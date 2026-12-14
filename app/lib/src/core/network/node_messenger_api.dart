@@ -69,7 +69,7 @@ class NodeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<LoginStep> startLogin(String platform, String flow) async {
+  Future<LoginStep> startLogin(String platform, String flow, {bool local = false}) async {
     final j = await _call('login_start', {'platform': platform, 'flow': flow}, _slow);
     return LoginStep.fromJson((j['step'] as Map).cast(), platform: '${j['platform']}');
   }
@@ -113,6 +113,44 @@ class NodeMessengerApi implements MessengerApi {
   Future<BrowserSession> browserStart(String process, {required int width, required int height}) async {
     final j = await _call('browser_start', {'process': process, 'w': width, 'h': height}, const Duration(seconds: 45));
     return BrowserSession.fromJson(j, windowUrl(_client.baseUrl, '${j['path']}', '${j['ticket']}'));
+  }
+
+  // ── local mode: what the node does for a chat that lives on the person's device ──
+
+  /// A request a web plugin cannot make itself (it needs `Cookie` or `Referer`): the node makes it as the plugin wrote it. It sees the request and answer and stores none of it.
+  Future<({int status, Map<String, String> headers, Uint8List body})> relayFetch(String url, String method, Map<String, String> headers, Uint8List? body) async {
+    final j = await _call('relay_fetch', {'url': url, 'method': method, 'headers': headers, if (body != null) 'body_b64': base64Encode(body)}, const Duration(seconds: 45));
+    return (
+      status: (j['status'] as num?)?.toInt() ?? 0,
+      headers: {for (final e in ((j['headers'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'},
+      body: base64Decode('${j['body_b64'] ?? ''}'),
+    );
+  }
+
+  /// The room entries of the person's on-device chats (an opaque id, the network, the kind, the activity to the minute, a sealed title). An older node answers `unknown action`: local chats work without it.
+  Future<List<Map<String, dynamic>>> localRoomsSync(List<Map<String, Object?>> upsert, List<String> remove) async {
+    final j = await _call('local_rooms_sync', {'upsert': upsert, 'remove': remove});
+    return [for (final r in (j['rooms'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+  }
+
+  Future<List<Map<String, dynamic>>> localRooms() async {
+    final j = await _call('local_rooms');
+    return [for (final r in (j['rooms'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+  }
+
+  /// A local-mode sign-in done in the node's browser: the node signs in and reads the session; [browserHandoff] gives the values once and the node forgets them.
+  Future<BrowserSession> browserHandoffStart(Map<String, dynamic> step, {required int width, required int height}) async {
+    final j = await _call('browser_handoff_start', {'step': step, 'w': width, 'h': height}, const Duration(seconds: 45));
+    return BrowserSession.fromJson(j, windowUrl(_client.baseUrl, '${j['path']}', '${j['ticket']}'));
+  }
+
+  Future<Map<String, String>> browserHandoff(String process, String session) async {
+    final j = await _call('browser_handoff', {'process': process, 'session': session}, const Duration(seconds: 30));
+    return {for (final e in ((j['values'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) '${e.key}': e.value as String};
+  }
+
+  Future<void> browserHandoffCancel(String process) async {
+    await _call('browser_handoff', {'process': process, 'cancel': true});
   }
 
   @override

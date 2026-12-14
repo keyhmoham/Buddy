@@ -54,7 +54,7 @@ class FakeMessengerApi implements MessengerApi {
   Future<List<MessengerPlatform>> platforms() async => platformList;
 
   @override
-  Future<LoginStep> startLogin(String platform, String flow) async {
+  Future<LoginStep> startLogin(String platform, String flow, {bool local = false}) async {
     loginCalls.add('start:$platform:$flow');
     return _next();
   }

@@ -96,9 +96,12 @@ sealed class LocalLoginAnswer {
 }
 
 class LocalStep extends LocalLoginAnswer {
-  const LocalStep(this.platform, this.step);
+  const LocalStep(this.platform, this.step, this.raw);
   final String platform;
   final LoginStep step;
+
+  /// The step as the plugin gave it (the node's step JSON), for a sign-in the node's browser does on this device's behalf.
+  final Map<String, dynamic> raw;
 }
 
 class LocalPending extends LocalLoginAnswer {
@@ -285,7 +288,7 @@ class LocalMessengerEngine {
     final inst = _logins[id]!;
     final stepJson = {...a, 'process_id': id};
     final step = LoginStep.fromJson(stepJson, platform: inst.network);
-    if (step.type != 'complete') return LocalStep(inst.network, step);
+    if (step.type != 'complete') return LocalStep(inst.network, step, stepJson);
     // Signed in: the plugin has already handed its session to secure storage (`session` event). Keep the account and go live.
     _logins.remove(id);
     final label = step.loginId.isNotEmpty ? step.loginId : inst.bundle.manifest.name;
@@ -294,7 +297,7 @@ class LocalMessengerEngine {
     await _d.kv.set(_accountsKey, jsonEncode([for (final x in _accounts) x.toJson()]));
     _live[id] = inst;
     unawaited(_attach(account, inst).catchError((Object e) => problems[id] = _err(e)));
-    return LocalStep(inst.network, step);
+    return LocalStep(inst.network, step, stepJson);
   }
 
   Future<void> loginCancel(String process) => _cancelLogin(process);

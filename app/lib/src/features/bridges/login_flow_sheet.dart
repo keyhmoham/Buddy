@@ -23,8 +23,8 @@ import 'platform_traits.dart';
 /// network's login is like; it knows the few kinds of step there are (a form,
 /// something to scan and wait on, a web page, done). Returns true once an
 /// account was connected.
-Future<bool> showLoginFlow(BuildContext context, MessengerApi api, MessengerPlatform platform, {LoginSignIn signIn = LoginSignIn.auto}) async {
-  final done = await showAppForm<bool>(context, LoginFlowSheet(api: api, platform: platform, signIn: signIn));
+Future<bool> showLoginFlow(BuildContext context, MessengerApi api, MessengerPlatform platform, {LoginSignIn signIn = LoginSignIn.auto, bool local = false}) async {
+  final done = await showAppForm<bool>(context, LoginFlowSheet(api: api, platform: platform, signIn: signIn, local: local));
   return done ?? false;
 }
 
@@ -33,7 +33,10 @@ Future<bool> showLoginFlow(BuildContext context, MessengerApi api, MessengerPlat
 enum LoginSignIn { auto, pasteOnly }
 
 class LoginFlowSheet extends StatefulWidget {
-  const LoginFlowSheet({super.key, required this.api, required this.platform, this.signIn = LoginSignIn.auto});
+  const LoginFlowSheet({super.key, required this.api, required this.platform, this.signIn = LoginSignIn.auto, this.local = false});
+
+  /// Connect the network's client on this device (a plugin), not through the node's bridge.
+  final bool local;
   final LoginSignIn signIn;
   final MessengerApi api;
   final MessengerPlatform platform;
@@ -73,7 +76,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
   }
 
   Future<void> _start(LoginFlow flow) async {
-    await _run(() => widget.api.startLogin(widget.platform.id, flow.id));
+    await _run(() => widget.api.startLogin(widget.platform.id, flow.id, local: widget.local));
   }
 
   Future<void> _run(Future<LoginStep> Function() call) async {

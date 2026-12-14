@@ -39,7 +39,11 @@ class MessengerRepository extends ChangeNotifier {
   /// null until the server has been asked; false when it has no gateway (the
   /// messenger features then do not appear at all).
   bool? available;
+  /// The networks the node runs (cloud mode).
   List<MessengerPlatform> platforms = const [];
+
+  /// The networks that run on this device (local mode), with their accounts.
+  List<MessengerPlatform> devicePlatforms = const [];
   List<BridgedChat> chats = const [];
   String? error;
   bool loadingChats = false;
@@ -129,11 +133,13 @@ class MessengerRepository extends ChangeNotifier {
   List<MessengerPlatform> get connectedPlatforms => [for (final p in platforms) if (p.logins.isNotEmpty) p];
 
   /// Whether at least one network has an account (so there is something to read).
-  bool get hasAccounts => connectedPlatforms.isNotEmpty;
+  bool get hasAccounts => connectedPlatforms.isNotEmpty || devicePlatforms.any((p) => p.logins.isNotEmpty);
 
   Future<void> refreshPlatforms() async {
     try {
-      platforms = await api.platforms();
+      final all = await api.platforms();
+      platforms = [for (final p in all) if (!p.onDevice) p];
+      devicePlatforms = [for (final p in all) if (p.onDevice) p];
       error = null;
     } on GatewayException catch (e) {
       error = e.message;

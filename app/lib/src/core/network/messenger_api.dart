@@ -14,7 +14,9 @@ abstract class MessengerApi {
   Future<bool> available();
 
   Future<List<MessengerPlatform>> platforms();
-  Future<LoginStep> startLogin(String platform, String flow);
+  ///
+  /// [local]: the network's client on this device (a plugin), not the node's bridge.
+  Future<LoginStep> startLogin(String platform, String flow, {bool local = false});
 
   /// Answers a step. [paste] is for a cookies step: what the person pasted (a cURL
   /// command, a JSON object or a Cookie header); the node reads it.
