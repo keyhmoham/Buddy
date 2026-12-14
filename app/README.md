@@ -29,9 +29,11 @@ and only draws what comes back. A node with messengers off shows "not available"
 Messengers page.
 
 **Bale payments** (docs/bale-payments.md) are the one thing served by Buddy's own small gateway
-(`../gateway`). Leave them out and the app simply has no payment button. To use them, build with
-`--dart-define=PAYMENTS_BASE_URL=https://<gateway host>`, or `same-origin` for a web build whose
-container proxies `/_buddy/` there (`BUDDY_PAYMENTS_URL`, see `deploy/render-api-conf.sh`).
+(`../gateway`). The web container proxies `/_buddy/` to it (`BUDDY_PAYMENTS_URL`; `../docker-compose.yml` and
+`../render.yaml` set it) and the app looks for it on its own origin by default. A native build has no
+origin of its own: give it `--dart-define=PAYMENTS_BASE_URL=https://<buddy web host>` (the Android
+workflow does). `PAYMENTS_BASE_URL=off` builds without Bale payments; where the gateway does not answer the
+wallet simply does not offer them.
 
 ## Finding and signing in to apps
 

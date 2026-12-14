@@ -1,15 +1,15 @@
 # Buddy on Render: the Flutter web client, served by nginx, which also proxies
-# the Decillion node's API (/v1, /fed, /healthz) on the same origin.
+# the Decillion node's API (/v1, /fed, /healthz) on the same origin, plus the
+# Bale payments gateway behind it.
 # Render Dashboard → New → Blueprint, and point it at this repository.
 #
 # Messengers need nothing here: their backend (Synapse, the bridges) is a feature
 # of the Decillion node, and the client calls it through the node's API.
 #
 # Selling credits through a Bale bot (docs/bale-payments.md) is the one thing
-# Buddy still runs itself. To turn it on, deploy gateway/ (it has its own
-# Dockerfile) as a second service with a PostgreSQL database, set
-# BUDDY_PAYMENTS_URL below to its address, and build this one with
-# PAYMENTS_BASE_URL=same-origin.
+# Buddy still runs itself: the private service `buddy-payments` (gateway/) and its
+# database. The web service proxies /_buddy/ to it, and the client finds it there.
+# It does nothing until the BUDDY_BALE_* variables below are set.
 services:
   - type: web
     name: decillion-web
@@ -24,10 +24,46 @@ services:
       # Optional. Hostname is derived from DECILLION_API_URL when unset.
       # - key: DECILLION_API_HOST
       #   value: preview.decillionai.com
-      # Optional: where nginx proxies /_buddy/ to (the Bale payments gateway).
-      # - key: BUDDY_PAYMENTS_URL
-      #   value: https://buddy-payments.onrender.com
+      # Where nginx proxies /_buddy/ to: the payments gateway, over Render's private network.
+      - key: BUDDY_PAYMENTS_URL
+        fromService:
+          type: pserv
+          name: buddy-payments
+          property: hostport
       # Build-time only (Docker build args of app/Dockerfile). Empty means the
       # full Buddy client, not one platform's published frontend.
       # Set these in the dashboard under Docker Build Args if you need them:
-      #   DEVELOPER_API_BASE, DECILLION_PLATFORM, WEB_RENDERER, PAYMENTS_BASE_URL
+      #   DEVELOPER_API_BASE, DECILLION_PLATFORM, WEB_RENDERER
+      # and PAYMENTS_BASE_URL=off for a build with no Bale payments.
+
+  - type: pserv
+    name: buddy-payments
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: ./gateway
+    envVars:
+      - key: BUDDY_GATEWAY_ADDR
+        value: 0.0.0.0:8480
+      - key: BUDDY_GATEWAY_DATABASE_URL
+        fromDatabase:
+          name: buddy-payments-db
+          property: connectionString
+      - key: DECILLION_API_URL
+        value: https://preview.decillionai.com
+      # Selling credits through a Bale bot (docs/bale-payments.md). Set all of the first
+      # five, or none: the gateway refuses to start half-configured.
+      - key: BUDDY_BALE_BOT_TOKEN        # the bot's API token from @botfather
+        sync: false
+      - key: BUDDY_BALE_PAY_TOKEN        # the bot's payment token (توکن پرداخت بازو)
+        sync: false
+      - key: BUDDY_BALE_DECILLION_API_KEY  # a key (Platform: Write) of the account that owns the gift cards
+        sync: false
+      - key: BUDDY_BALE_GIFT_CARD_CODES  # GC-… codes issued to that account, comma-separated
+        sync: false
+      - key: BUDDY_BALE_TOMAN_PER_CREDIT # what one credit costs, in Toman
+        sync: false
+
+databases:
+  - name: buddy-payments-db
+    plan: basic-256mb

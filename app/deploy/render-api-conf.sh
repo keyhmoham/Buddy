@@ -8,12 +8,13 @@
 # buddy-api.local.conf instead of the template below: nginx's own `resolver`
 # only speaks real DNS and cannot resolve "localhost".
 #
-# Also writes /etc/nginx/buddy-payments.conf: with BUDDY_PAYMENTS_URL set (the
-# Bale payments gateway, docs/bale-payments.md) it proxies /_buddy/ there, so a
-# web build made with PAYMENTS_BASE_URL=same-origin reaches it on the page's own
-# origin (the gateway sends no CORS headers). Unset: the file is empty.
-# BUDDY_PAYMENTS_RESOLVER (default 1.1.1.1 8.8.8.8) is the DNS server nginx asks
-# for the gateway's name; docker compose sets it to Docker's own, 127.0.0.11.
+# Also writes /etc/nginx/buddy-payments.conf: /_buddy/ proxied to the Bale payments
+# gateway (docs/bale-payments.md), on the page's own origin (the gateway sends no
+# CORS headers). BUDDY_PAYMENTS_URL says where it is (docker compose and the
+# Render blueprint set it); unset, /_buddy/ answers 404 so the app knows at once
+# that this deployment has no payments. A bare host:port gets http://.
+# BUDDY_PAYMENTS_RESOLVER is the DNS server nginx asks for the gateway's name;
+# default: the container's own (Docker's 127.0.0.11, Render's private network).
 #
 # Run before nginx starts: the release entrypoint
 # (docker-entrypoint.d/15-buddy-web.sh) and the debug server
@@ -51,23 +52,34 @@ case "$DECILLION_API_HOST" in
     ;;
 esac
 
-# The optional payments gateway, on the same origin under /_buddy/.
+# The payments gateway, on the same origin under /_buddy/.
 payments="${BUDDY_PAYMENTS_URL:-}"
 payments="${payments%/}"
 if [ -z "$payments" ]; then
-  : > /etc/nginx/buddy-payments.conf
+  cat > /etc/nginx/buddy-payments.conf <<'CONF'
+location ^~ /_buddy/ {
+    default_type application/json;
+    return 404 '{"error":"payments are not set up on this server"}';
+}
+CONF
 else
   case "$payments" in
     http://*|https://*) ;;
-    *)
+    *://*)
       echo "BUDDY_PAYMENTS_URL must be an http(s) URL: $payments" >&2
       exit 1
       ;;
+    *) payments="http://$payments" ;;
   esac
+  resolver="${BUDDY_PAYMENTS_RESOLVER:-}"
+  if [ -z "$resolver" ]; then
+    resolver=$(awk '/^nameserver/ && $2 !~ /:/ {print $2; exit}' /etc/resolv.conf 2>/dev/null || true)
+    resolver="${resolver:-1.1.1.1 8.8.8.8}"
+  fi
   cat > /etc/nginx/buddy-payments.conf <<CONF
 location ^~ /_buddy/ {
     # Resolved per request so nginx starts before the gateway does.
-    resolver ${BUDDY_PAYMENTS_RESOLVER:-1.1.1.1 8.8.8.8} ipv6=off valid=30s;
+    resolver ${resolver} ipv6=off valid=30s;
     set \$buddy_payments ${payments};
     proxy_pass \$buddy_payments;
     proxy_http_version 1.1;

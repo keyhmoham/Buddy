@@ -22,10 +22,12 @@ const String kApiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8080',
 );
 
-/// Where Buddy's payments gateway (`gateway/`, `/_buddy/v1`) lives, if this build sells credits through
-/// Bale (`--dart-define=PAYMENTS_BASE_URL=https://...`). Empty: this build has no Bale payments, and the
-/// wallet simply does not offer them. (Messengers are not here: they are the Decillion node's own
-/// `messenger` actions, called through the same signed client as everything else.)
+/// Where Buddy's payments gateway (`gateway/`, `/_buddy/v1`) lives, for Bale
+/// (`--dart-define=PAYMENTS_BASE_URL=https://...`). Left empty (or `same-origin`) a web build looks for it
+/// on the page's own origin, where Buddy's container proxies `/_buddy/` to it, and a native build has none
+/// (give it the gateway's URL). `off` turns Bale payments off for the build. Wherever the gateway is not
+/// answering the wallet simply does not offer them. (Messengers are not here: they are the Decillion
+/// node's own `messenger` actions, called through the same signed client as everything else.)
 const String kPaymentsBaseUrl = String.fromEnvironment('PAYMENTS_BASE_URL');
 
 /// The effective API base URL (resolves `same-origin` on the web).
@@ -36,12 +38,12 @@ String resolveApiBaseUrl() {
   return kApiBaseUrl;
 }
 
-/// The payments gateway's base URL: [kPaymentsBaseUrl] when set (`same-origin` means the page's origin on the
-/// web), else null: there are no Bale payments.
-String? resolvePaymentsBaseUrl(String apiBase, {String configured = kPaymentsBaseUrl}) {
+/// The payments gateway's base URL: [kPaymentsBaseUrl] when it is a URL; the page's own origin on the web
+/// when it is empty or `same-origin`; null (no Bale payments) on a native build without a URL, or for `off`.
+String? resolvePaymentsBaseUrl({String configured = kPaymentsBaseUrl}) {
   final raw = configured.trim();
-  if (raw.isEmpty) return null;
-  if (raw == 'same-origin') return kIsWeb ? Uri.base.origin : apiBase;
+  if (raw == 'off' || raw == 'none') return null;
+  if (raw.isEmpty || raw == 'same-origin') return kIsWeb ? Uri.base.origin : null;
   return raw.replaceAll(RegExp(r'/+$'), '');
 }
 
@@ -71,7 +73,7 @@ class AppDependencies {
     // everything else. A node without them says so (`messenger.status`) and the features do not appear.
     final messengerApi = NodeMessengerApi(client);
     // Selling credits through Bale is Buddy's own small gateway, only when this build names one.
-    final payUrl = paymentsBaseUrl ?? resolvePaymentsBaseUrl(client.baseUrl);
+    final payUrl = paymentsBaseUrl ?? resolvePaymentsBaseUrl();
     final balePay = payUrl == null ? null : BalePayGateway(baseUrl: payUrl, session: () => client.session);
     sessionController.addListener(() {
       if (!sessionController.isLoggedIn) {

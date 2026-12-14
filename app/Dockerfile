@@ -30,10 +30,10 @@ ARG DEVELOPER_API_BASE=""
 # A platform's own client: its slug. People sign in to that platform's
 # accounts and open its published frontend. Empty: main Buddy.
 ARG DECILLION_PLATFORM=""
-# Where the Bale payments gateway is (docs/bale-payments.md): `same-origin` when
-# the container proxies /_buddy/ to it (runtime env BUDDY_PAYMENTS_URL), or its
-# own URL. Empty: this build has no Bale payments. Messengers need none of this;
-# the app reaches them through the node itself.
+# Where the Bale payments gateway is (docs/bale-payments.md). Empty or `same-origin`
+# (the default): on this container's own origin, where nginx proxies /_buddy/ to
+# BUDDY_PAYMENTS_URL. A URL: there instead. `off`: no Bale payments in this build.
+# Messengers need none of this; the app reaches them through the node itself.
 ARG PAYMENTS_BASE_URL=""
 # Release web: tree-shake unused icons, self-host CanvasKit (paired with
 # long-cache nginx rules), and keep dart-defines for same-origin API.

@@ -54,10 +54,10 @@ messengers, run a node with its messenger stack on; see the Decillion docs
 The one server-side piece Buddy still has, the payments gateway in `gateway/`, can sell Decillion credits through a Bale bot's payment service
 (پرداخت بازو) and credit the buyer's wallet from gift cards. It is off until you
 set the `BUDDY_BALE_*` variables; see [`docs/bale-payments.md`](docs/bale-payments.md).
-`docker compose --profile payments up -d --build` runs it beside the client.
+`docker compose up -d --build` and `render.yaml` run it beside the client.
 
 ## Deploying
 
 [`render.yaml`](render.yaml) is a Render Blueprint that builds `app/` and
-serves it against `DECILLION_API_URL`. `gateway/Dockerfile` builds the optional
-payments gateway.
+serves it against `DECILLION_API_URL`, with the payments gateway (`gateway/Dockerfile`)
+as a private service behind it.

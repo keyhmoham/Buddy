@@ -9,9 +9,9 @@
 #   API_BASE_URL         the run's input → repository variable API_BASE_URL → https://preview.decillionai.com
 #                        Messengers need no setting of their own: the app calls them on that same node
 #                        (its `messenger` actions), which hosts Synapse and the bridges.
-#   PAYMENTS_BASE_URL    the run's input → repository variable PAYMENTS_BASE_URL → empty (optional)
-#                        where the Bale payments gateway (gateway/, docs/bale-payments.md) is hosted.
-#                        Empty: this build has no Bale payments.
+#   PAYMENTS_BASE_URL    the run's input → repository variable PAYMENTS_BASE_URL → https://aseman-vuri.onrender.com
+#                        the Buddy web container, which proxies /_buddy/ to the Bale payments gateway
+#                        (gateway/, docs/bale-payments.md). `off`: this build has no Bale payments.
 #   DEVELOPER_API_BASE   repository variable (optional), shown in Profile → Developer API
 #   OAUTH_REDIRECT_URI   repository variable (optional), see app/README.md
 #
@@ -36,9 +36,9 @@ on:
         required: false
         default: https://preview.decillionai.com
       payments_base_url:
-        description: Server hosting the Bale payments gateway (optional)
+        description: Buddy web server proxying the Bale payments gateway (/_buddy/), or off
         required: false
-        default: ''
+        default: https://aseman-vuri.onrender.com
 
 concurrency:
   group: android-${{ github.ref }}
@@ -52,7 +52,7 @@ jobs:
       contents: read
     env:
       API_BASE_URL: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://preview.decillionai.com' }}
-      PAYMENTS_BASE_URL: ${{ inputs.payments_base_url || vars.PAYMENTS_BASE_URL }}
+      PAYMENTS_BASE_URL: ${{ inputs.payments_base_url || vars.PAYMENTS_BASE_URL || 'https://aseman-vuri.onrender.com' }}
       DEVELOPER_API_BASE: ${{ vars.DEVELOPER_API_BASE }}
       OAUTH_REDIRECT_URI: ${{ vars.OAUTH_REDIRECT_URI }}
     defaults:
@@ -132,7 +132,7 @@ jobs:
           [ -n "$PAYMENTS_BASE_URL" ] && defines+=(--dart-define=PAYMENTS_BASE_URL="$PAYMENTS_BASE_URL")
           [ -n "$DEVELOPER_API_BASE" ] && defines+=(--dart-define=DEVELOPER_API_BASE="$DEVELOPER_API_BASE")
           [ -n "$OAUTH_REDIRECT_URI" ] && defines+=(--dart-define=OAUTH_REDIRECT_URI="$OAUTH_REDIRECT_URI")
-          echo "Building against $API_BASE_URL (payments: ${PAYMENTS_BASE_URL:-none})"
+          echo "Building against $API_BASE_URL (payments: $PAYMENTS_BASE_URL)"
           build flutter build apk --release --split-per-abi "${defines[@]}"
           build flutter build appbundle --release "${defines[@]}"
 

@@ -12,13 +12,12 @@
 # feature of the Decillion node and the client calls it through the node's API.
 #
 # Selling credits through a Bale bot is the one thing Buddy still runs itself:
-# the optional `payments` service (gateway/, docs/bale-payments.md). It is off
-# unless its profile is asked for:
-#
-#   docker compose --profile payments up -d --build
-#
-# with PAYMENTS_BASE_URL=same-origin and BUDDY_PAYMENTS_URL=http://payments:8480
-# (and the BUDDY_BALE_* variables) in the environment or an .env file.
+# the `payments` service (gateway/, docs/bale-payments.md) with its own small
+# database. The web container proxies /_buddy/ to it and the client finds it
+# there on its own. It does nothing until the BUDDY_BALE_* variables are set (in
+# the environment or an .env file); then the wallet offers Bale. To run without
+# it: `docker compose up -d --build web`, or build the client with
+# PAYMENTS_BASE_URL=off.
 name: buddy
 
 services:
@@ -29,7 +28,7 @@ services:
       args:
         # The developer API console shows where to call once a developer host is set.
         DEVELOPER_API_BASE: ${DEVELOPER_API_BASE:-${DEVELOPER_DOMAIN:+https://${DEVELOPER_DOMAIN}/v1}}
-        # `same-origin` once the payments gateway is behind this container (see above); empty: no Bale payments.
+        # Empty: the payments gateway behind this container's own /_buddy/. `off`: no Bale payments.
         PAYMENTS_BASE_URL: ${PAYMENTS_BASE_URL:-}
     image: buddy/web:latest
     restart: unless-stopped
@@ -38,9 +37,8 @@ services:
       DECILLION_API_URL: ${DECILLION_API_URL:-https://preview.decillionai.com}
       DECILLION_API_HOST: ${DECILLION_API_HOST:-}
       DECILLION_API_RESOLVER: ${DECILLION_API_RESOLVER:-1.1.1.1 8.8.8.8}
-      # Where /_buddy/ is proxied to; unset: nothing is. Docker's own DNS knows the service name.
-      BUDDY_PAYMENTS_URL: ${BUDDY_PAYMENTS_URL:-}
-      BUDDY_PAYMENTS_RESOLVER: ${BUDDY_PAYMENTS_RESOLVER:-127.0.0.11}
+      # Where /_buddy/ is proxied to (Docker's own DNS knows the service name).
+      BUDDY_PAYMENTS_URL: ${BUDDY_PAYMENTS_URL:-http://payments:8480}
     # So a literal "localhost" API (`./buddy.sh up --local`) can still be
     # reached from inside the container; see app/deploy/api.local.conf.
     extra_hosts:
@@ -49,9 +47,8 @@ services:
       - "${WEB_PORT:-3000}:80"
 
   # A local stand-in for the database the payments gateway keeps its records in.
-  # Not used when BUDDY_GATEWAY_DATABASE_URL points elsewhere.
+  # Not used when BUDDY_GATEWAY_DATABASE_URL points elsewhere (then `docker compose up -d --no-deps web payments`).
   payments-db:
-    profiles: [payments]
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
@@ -66,7 +63,6 @@ services:
       retries: 20
 
   payments:
-    profiles: [payments]
     build:
       context: ./gateway
       dockerfile: Dockerfile
