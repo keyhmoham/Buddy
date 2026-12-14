@@ -1,0 +1,36 @@
+{
+  "id": "bluesky",
+  "network": "bluesky",
+  "name": "Bluesky",
+  "version": "0.1.0",
+  "web": "yes",
+  "net": [
+    "bsky.social",
+    "*.bsky.network",
+    "public.api.bsky.app",
+    "plc.directory",
+    "api.bsky.chat",
+    "bsky.app"
+  ],
+  "dynamicHosts": true,
+  "flows": [
+    {
+      "id": "app-password",
+      "name": "Handle and app password",
+      "description": "Create an app password in Bluesky settings; your main password is not needed."
+    }
+  ],
+  "license": "Apache-2.0 OR MIT (AT Protocol; no code bundled)",
+  "upstream": "https://docs.bsky.app",
+  "caps": {
+    "reply": false,
+    "edit": false,
+    "delete": true,
+    "reaction": true,
+    "thread": false,
+    "files": false,
+    "read_receipts": true,
+    "typing": false,
+    "max_text": 1000
+  }
+}

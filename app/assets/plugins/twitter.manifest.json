@@ -1,0 +1,29 @@
+{
+  "id": "twitter",
+  "network": "twitter",
+  "name": "X (Twitter)",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": [
+    "x.com"
+  ],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in on X",
+      "description": "You sign in on X's own page; this app reads the session, never your password. Encrypted chats are not supported."
+    }
+  ],
+  "license": "Independent client (protocol learned from mautrix-twitter, AGPL-3.0; no code copied)",
+  "upstream": "https://github.com/mautrix/twitter",
+  "caps": {
+    "reply": true,
+    "edit": false,
+    "delete": false,
+    "reaction": false,
+    "thread": false,
+    "files": false,
+    "read_receipts": true,
+    "typing": false
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "whatsapp",
+  "network": "whatsapp",
+  "name": "WhatsApp",
+  "version": "0.1.0",
+  "web": "if-cors",
+  "net": [
+    "web.whatsapp.com",
+    "*.whatsapp.net",
+    "*.whatsapp.com",
+    "*.cdn.whatsapp.net"
+  ],
+  "flows": [
+    {
+      "id": "qr",
+      "name": "Scan a QR code",
+      "description": "Link this app as a device in WhatsApp \u2192 Settings \u2192 Linked devices."
+    }
+  ],
+  "license": "MPL-2.0 (whatsmeow)",
+  "upstream": "https://github.com/tulir/whatsmeow",
+  "caps": {
+    "reply": true,
+    "edit": true,
+    "delete": true,
+    "reaction": true,
+    "thread": false,
+    "files": true,
+    "read_receipts": true,
+    "typing": false,
+    "max_file_bytes": 67108864
+  },
+  "wasm": {
+    "asset": "whatsapp.wasm",
+    "sha256": "d38bcf0200f23509b832f4ccca961dce0656f1d12ad16246edaa91ac6826047b",
+    "bytes": 26564004
+  }
+}

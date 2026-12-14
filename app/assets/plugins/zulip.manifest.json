@@ -1,0 +1,34 @@
+{
+  "id": "zulip",
+  "network": "zulip",
+  "name": "Zulip",
+  "version": "0.2.0",
+  "web": "if-cors",
+  "net": [],
+  "dynamicHosts": true,
+  "flows": [
+    {
+      "id": "password",
+      "name": "Email and password",
+      "description": "Used once to fetch an API key; only the key is kept."
+    },
+    {
+      "id": "api_key",
+      "name": "API key",
+      "description": "For organisations that sign in with Google, GitHub or SSO."
+    }
+  ],
+  "license": "No code bundled (Zulip API)",
+  "upstream": "https://zulip.com/api/",
+  "caps": {
+    "reply": false,
+    "edit": true,
+    "delete": true,
+    "reaction": true,
+    "thread": false,
+    "files": true,
+    "read_receipts": false,
+    "typing": false,
+    "max_file_bytes": 26214400
+  }
+}

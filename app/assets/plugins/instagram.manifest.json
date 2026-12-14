@@ -1,0 +1,18 @@
+{
+  "id": "instagram",
+  "network": "instagram",
+  "name": "Instagram",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": ["instagram.com","*.instagram.com","*.cdninstagram.com","*.fbcdn.net"],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in on Instagram",
+      "description": "You sign in on Instagram's own page; this app reads the session, never your password. Unverified against a live account; encrypted chats are not supported."
+    }
+  ],
+  "license": "Independent client (protocol learned from mautrix-meta, AGPL-3.0; no code copied)",
+  "upstream": "https://github.com/mautrix/meta",
+  "caps": { "reply": true, "edit": true, "delete": true, "reaction": true, "thread": false, "files": false, "read_receipts": true, "typing": false }
+}
