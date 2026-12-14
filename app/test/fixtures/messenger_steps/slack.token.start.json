@@ -1,0 +1,43 @@
+{
+ "platform": "slack",
+ "step": {
+  "process_id": "slack.dce293dl35gg8puefe30",
+  "step_id": "fi.mau.slack.login.enter_auth_token",
+  "type": "cookies",
+  "instructions": "Enter a JSON object with your auth token and cookie token, or a cURL command copied from browser devtools.\n\nFor example: `{\"auth_token\":\"xoxc-...\",\"cookie_token\":\"xoxd-...\"}`",
+  "cookies": {
+   "url": "https://slack.com/signin",
+   "fields": [
+    {
+     "id": "auth_token",
+     "required": true,
+     "sources": [
+      {
+       "type": "special",
+       "name": "fi.mau.slack.auth_token"
+      },
+      {
+       "type": "request_body",
+       "name": "token",
+       "request_url_regex": "^https://.+?\\.slack\\.com/api/(client|experiments|api|users|teams|conversations)\\..+$"
+      }
+     ],
+     "pattern": "^xoxc-.+$"
+    },
+    {
+     "id": "cookie_token",
+     "required": true,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "d",
+       "cookie_domain": "slack.com"
+      }
+     ],
+     "pattern": "^xoxd-[a-zA-Z0-9/+=]+$"
+    }
+   ],
+   "extract_js": "\nnew Promise(resolve => {\n\tlet mautrixSlackTokenCheckInterval\n\tlet useSlackInBrowserClicked = false\n\tfunction mautrixFindSlackToken() {\n\t\t// Automatically click the \"Use Slack in Browser\" button\n\t\tif (/\\.slack\\.com$/.test(window.location.host)) {\n\t\t\tconst link = document?.querySelector?.(\".p-ssb_redirect__body\")?.querySelector?.(\".c-link\")\n\t\t\tif (link && !useSlackInBrowserClicked) {\n\t\t\t\tlocation.href = link.getAttribute(\"href\")\n\t\t\t\tuseSlackInBrowserClicked = true\n\t\t\t}\n\t\t}\n\t\tif (!localStorage.localConfig_v2?.includes(\"xoxc-\")) {\n\t\t\treturn\n\t\t}\n\t\tconst auth_token = Object.values(JSON.parse(localStorage.localConfig_v2).teams)[0].token\n\t\twindow.clearInterval(mautrixSlackTokenCheckInterval)\n\t\tresolve({ auth_token })\n\t}\n\tmautrixSlackTokenCheckInterval = window.setInterval(mautrixFindSlackToken, 1000)\n})\n"
+  }
+ }
+}

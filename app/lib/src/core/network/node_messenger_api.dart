@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../data/models/messenger.dart';
+import '../../features/bridges/login/remote_browser.dart' show windowUrl;
 import '../l10n/l10n.dart';
 import 'api_client.dart';
 import 'messenger_api.dart';
@@ -77,7 +78,7 @@ class NodeMessengerApi implements MessengerApi {
   final Set<String> _left = {};
 
   @override
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = ''}) async {
+  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''}) async {
     // A step can take as long as a person takes (typing a code into another app), so it is
     // asked for in short calls: the node answers "pending" and the same call is made again.
     // A call lost on the way (a phone's browser in the background, a proxy) is made again too:
@@ -87,7 +88,7 @@ class NodeMessengerApi implements MessengerApi {
     while (true) {
       if (_left.contains(process)) throw GatewayException('cancelled', appL10n.theLoginWasStopped);
       try {
-        final j = await _call('login_step', {'process': process, 'step_id': stepId, 'type': type, 'data': data, if (paste.isNotEmpty) 'paste': paste}, _slow);
+        final j = await _call('login_step', {'process': process, 'step_id': stepId, 'type': type, 'data': data, if (paste.isNotEmpty) 'paste': paste, if (browser.isNotEmpty) 'browser': browser}, _slow);
         lost = 0;
         if (j['pending'] == true) {
           if (DateTime.now().isAfter(deadline)) throw GatewayException('timeout', appL10n.thisTookTooLongStartAgain, status: 504);
@@ -106,6 +107,12 @@ class NodeMessengerApi implements MessengerApi {
         rethrow;
       }
     }
+  }
+
+  @override
+  Future<BrowserSession> browserStart(String process, {required int width, required int height}) async {
+    final j = await _call('browser_start', {'process': process, 'w': width, 'h': height}, const Duration(seconds: 45));
+    return BrowserSession.fromJson(j, windowUrl(_client.baseUrl, '${j['path']}', '${j['ticket']}'));
   }
 
   @override

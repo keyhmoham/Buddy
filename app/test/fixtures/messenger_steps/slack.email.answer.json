@@ -1,0 +1,17 @@
+{
+ "platform": "slack",
+ "step": {
+  "process_id": "slack.dce292tl35gg8puefe00",
+  "step_id": "fi.mau.slack.login.enter_email",
+  "type": "user_input",
+  "instructions": "Slack could not start email sign-in. Try again later.",
+  "fields": [
+   {
+    "id": "email",
+    "type": "email",
+    "name": "Email",
+    "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+   }
+  ]
+ }
+}

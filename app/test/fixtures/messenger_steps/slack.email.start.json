@@ -1,0 +1,17 @@
+{
+ "platform": "slack",
+ "step": {
+  "process_id": "slack.dce292tl35gg8puefe00",
+  "step_id": "fi.mau.slack.login.enter_email",
+  "type": "user_input",
+  "instructions": "Enter the email address associated with your Slack account.",
+  "fields": [
+   {
+    "id": "email",
+    "type": "email",
+    "name": "Email",
+    "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+   }
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "platform": "discord",
+ "step": {
+  "process_id": "discord.discord-token",
+  "step_id": "fi.mau.discord.login.token",
+  "type": "user_input",
+  "instructions": "Paste your Discord user token.",
+  "fields": [
+   {
+    "id": "token",
+    "type": "token",
+    "name": "Discord token",
+    "description": "Your own account's token. Treat it like a password."
+   }
+  ]
+ }
+}

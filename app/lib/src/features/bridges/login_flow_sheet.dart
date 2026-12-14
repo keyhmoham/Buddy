@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,9 @@ import '../../data/models/messenger.dart';
 import '../../shared/widgets/app_form.dart';
 import '../../shared/widgets/app_inputs.dart';
 import '../../shared/widgets/sky_ui.dart';
+import 'login/embedded_login.dart';
+import 'login/embedded_login_view.dart';
+import 'login/remote_window.dart';
 import 'platform_traits.dart';
 
 /// Connects an account of [platform]: the gateway hands over the bridge's own
@@ -19,13 +23,18 @@ import 'platform_traits.dart';
 /// network's login is like; it knows the few kinds of step there are (a form,
 /// something to scan and wait on, a web page, done). Returns true once an
 /// account was connected.
-Future<bool> showLoginFlow(BuildContext context, MessengerApi api, MessengerPlatform platform) async {
-  final done = await showAppForm<bool>(context, LoginFlowSheet(api: api, platform: platform));
+Future<bool> showLoginFlow(BuildContext context, MessengerApi api, MessengerPlatform platform, {LoginSignIn signIn = LoginSignIn.auto}) async {
+  final done = await showAppForm<bool>(context, LoginFlowSheet(api: api, platform: platform, signIn: signIn));
   return done ?? false;
 }
 
+/// How a step that wants a web sign-in is done: on the network's own page (a web view, or the
+/// node's browser where the app cannot read cookies), or only by pasting.
+enum LoginSignIn { auto, pasteOnly }
+
 class LoginFlowSheet extends StatefulWidget {
-  const LoginFlowSheet({super.key, required this.api, required this.platform});
+  const LoginFlowSheet({super.key, required this.api, required this.platform, this.signIn = LoginSignIn.auto});
+  final LoginSignIn signIn;
   final MessengerApi api;
   final MessengerPlatform platform;
 
@@ -40,6 +49,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
   int _generation = 0; // a step the person has left must not draw itself later
   bool _cancelSent = false;
   String? _inputProblem;
+  bool _pasteInstead = false; // the person chose to paste instead of signing in on the page
   final _form = GlobalKey<FormState>();
   final Map<String, TextEditingController> _text = {};
   final Map<String, String> _choice = {};
@@ -102,6 +112,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     }
     _text.clear();
     _choice.clear();
+    _pasteInstead = false;
     for (final f in step.fields) {
       if (f.type == 'select') {
         _choice[f.id] = f.defaultValue.isNotEmpty ? f.defaultValue : (f.options.isEmpty ? '' : f.options.first.id);
@@ -250,7 +261,14 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     final text = Theme.of(context).textTheme;
     switch (step.type) {
       case 'user_input':
+        final client = _pasteInstead || widget.signIn == LoginSignIn.pasteOnly ? null : clientPlan(step);
+        if (client != null) return [_signInOnPage(step, client, 'user_input')];
         return [
+          if (clientPlan(step) != null && _pasteInstead)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(key: const ValueKey('login-use-page'), onPressed: () => setState(() => _pasteInstead = false), child: const Text('Sign in on the page instead')),
+            ),
           Form(
             key: _form,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -292,6 +310,8 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       case 'complete':
         return [Center(child: Padding(padding: const EdgeInsets.all(16), child: Icon(Icons.check_circle_rounded, size: 48, color: AppColors.successOf(context))))];
       case 'cookies':
+        final plan = _pasteInstead || widget.signIn == LoginSignIn.pasteOnly ? const Embeddable.no('chosen') : embedPlan(step.cookies);
+        if (plan.ok) return [_signInOnPage(step, plan.plan!, 'cookies')];
         return [
           _CookiesStep(
             key: ValueKey('cookies-${step.stepId}'),
@@ -305,6 +325,38 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       default:
         return [_Unsupported(context.l10n.thisKindOfSignInStep(step.type))];
     }
+  }
+
+  /// The network's own sign-in page, one way or another: a web view on a phone, the node's
+  /// browser (shown as a live window) where the app cannot read cookies. Paste stays one tap away.
+  Widget _signInOnPage(LoginStep step, EmbedPlan plan, String type) {
+    void onPaste() => setState(() => _pasteInstead = true);
+    final name = widget.platform.name;
+    if (embeddedLoginSupported) {
+      final h = MediaQuery.sizeOf(context).height;
+      return EmbeddedLoginView(
+        key: ValueKey('embedded-${step.stepId}'),
+        plan: plan,
+        networkName: name,
+        height: (h * 0.6).clamp(360, 720).toDouble(),
+        onResult: (values) => _run(() => type == 'cookies'
+            ? widget.api.loginStep(step.processId, step.stepId, 'cookies', const {}, paste: jsonEncode(values))
+            : widget.api.loginStep(step.processId, step.stepId, 'user_input', values)),
+        onCancel: _cancel,
+        onPaste: onPaste,
+      );
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(plan.hint, style: const TextStyle(fontSize: 12))),
+      RemoteWindow(
+        key: ValueKey('remote-${step.stepId}'),
+        networkName: name,
+        open: (w, h) => widget.api.browserStart(step.processId, width: w, height: h),
+        onDone: (session) => _run(() => widget.api.loginStep(step.processId, step.stepId, type, const {}, browser: session.session)),
+        onCancel: _cancel,
+        onPaste: onPaste,
+      ),
+    ]);
   }
 
   Widget _field(LoginField f) {

@@ -1,0 +1,26 @@
+{
+ "platform": "zulip",
+ "step": {
+  "process_id": "zulip.dce298dl35gg8r3193dg",
+  "step_id": "fi.mau.zulip.apitoken",
+  "type": "user_input",
+  "fields": [
+   {
+    "id": "url",
+    "type": "url",
+    "name": "Zulip server URL"
+   },
+   {
+    "id": "email",
+    "type": "email",
+    "name": "Email"
+   },
+   {
+    "id": "token",
+    "type": "token",
+    "name": "API key",
+    "pattern": "^[A-Za-z0-9]{32}$"
+   }
+  ]
+ }
+}

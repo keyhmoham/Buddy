@@ -60,8 +60,8 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = ''}) async {
-    loginCalls.add('step:$stepId:$type:${data.entries.map((e) => '${e.key}=${e.value}').join(',')}${paste.isEmpty ? '' : 'paste=$paste'}');
+  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''}) async {
+    loginCalls.add('step:$stepId:$type:${data.entries.map((e) => '${e.key}=${e.value}').join(',')}${paste.isEmpty ? '' : 'paste=$paste'}${browser.isEmpty ? '' : 'browser=$browser'}');
     return _next();
   }
 
@@ -71,6 +71,10 @@ class FakeMessengerApi implements MessengerApi {
     if (s is GatewayException) throw s;
     return s as LoginStep;
   }
+
+  @override
+  Future<BrowserSession> browserStart(String process, {required int width, required int height}) async =>
+      const BrowserSession(session: 's', url: 'wss://node.test/b', status: BrowserStatus(state: 'waiting'));
 
   @override
   Future<void> cancelLogin(String process) async => cancelled.add(process);

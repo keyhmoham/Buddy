@@ -18,7 +18,15 @@ abstract class MessengerApi {
 
   /// Answers a step. [paste] is for a cookies step: what the person pasted (a cURL
   /// command, a JSON object or a Cookie header); the node reads it.
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = ''});
+  ///
+  /// [browser] is a finished sign-in browser's session (see [browserStart]): the node takes
+  /// what that browser found as this step's answer, so none of it passes through the app.
+  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''});
+
+  /// Opens a browser on the node for the cookies (or token) step a login process is on. The
+  /// person signs in in a live window of it; the node reads the cookies itself. Where a web
+  /// page cannot read another site's cookies (the web build), this is the way to sign in.
+  Future<BrowserSession> browserStart(String process, {required int width, required int height});
   Future<void> cancelLogin(String process);
   Future<void> logout(String platform, String loginId);
 

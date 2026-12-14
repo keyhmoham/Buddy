@@ -1,0 +1,10 @@
+{
+ "platform": "irc",
+ "step": {
+  "process_id": "irc.dce298dl35gg8mrdh5ag",
+  "step_id": "fi.mau.irc.complete",
+  "type": "complete",
+  "instructions": "Connecting to Libera.Chat as someone.invalid",
+  "login_id": "libera:@decillion_687575bb15f1d4839f265ac69de55300:decillion.local"
+ }
+}

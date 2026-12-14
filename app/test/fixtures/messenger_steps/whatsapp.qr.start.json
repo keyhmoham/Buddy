@@ -1,0 +1,13 @@
+{
+ "platform": "whatsapp",
+ "step": {
+  "process_id": "whatsapp.dce29etl35gg8qvofijg",
+  "step_id": "fi.mau.whatsapp.login.qr",
+  "type": "display_and_wait",
+  "instructions": "Scan the QR code with the WhatsApp mobile app to log in",
+  "display": {
+   "kind": "qr",
+   "data": "https://wa.me/settings/linked_devices#2@hMyqHunqzxkIpwsXTecSIGUUTuqFzUhzcDIgKXxmdQN9bS0stxyPfejJM95qgnYEuL2laUKxrdrJexDa4XySeduUjJ+m1G3oaII=,Ab/Afxi0T/WjMnMkhvYColOgAY7oIf3qWKpICq4trR4=,nBW2AP4Pryp56rtEfgUTDXfQAcAk9WYAwRvjRiHUuQg=,fLEkD0nepbgXhLDnEwwljGHV65braIGN/Q1pMUGeG/s=,9"
+  }
+ }
+}

@@ -235,6 +235,25 @@ class CookieField {
       );
 }
 
+/// A cookie to set in the web view before it loads the page.
+class InitialCookie {
+  const InitialCookie({required this.name, required this.value, required this.domain, this.path = '/', this.secure = true, this.httpOnly = false});
+  final String name;
+  final String value;
+  final String domain;
+  final String path;
+  final bool secure;
+  final bool httpOnly;
+  factory InitialCookie.fromJson(Map<String, dynamic> j) => InitialCookie(
+        name: _str(j['name']),
+        value: _str(j['value']),
+        domain: _str(j['domain']),
+        path: j['path'] is String && (j['path'] as String).isNotEmpty ? j['path'] as String : '/',
+        secure: j['secure'] == null ? true : _bool(j['secure']),
+        httpOnly: _bool(j['http_only']),
+      );
+}
+
 /// A step that has the person sign in on a web page and hand back what it stored.
 class LoginCookies {
   const LoginCookies({
@@ -245,8 +264,10 @@ class LoginCookies {
     this.extractJs = '',
     this.hidden = false,
     this.jsRequired = false,
+    this.initialCookies = const [],
   });
   final String url;
+  final List<InitialCookie> initialCookies;
   final String userAgent;
   final String waitForUrlPattern;
   final String extractJs;
@@ -263,6 +284,49 @@ class LoginCookies {
         hidden: _bool(j['hidden']),
         jsRequired: _bool(j['js_required']),
         fields: _list(j['fields'], CookieField.fromJson),
+        initialCookies: _list(j['initial_cookies'], InitialCookie.fromJson),
+      );
+}
+
+/// What the node says about its sign-in browser: where it is, its size, and why it stopped.
+class BrowserStatus {
+  const BrowserStatus({required this.state, this.host = '', this.reason = '', this.notice = '', this.width = 0, this.height = 0});
+
+  /// starting, waiting, done, failed or closed.
+  final String state;
+  final String host;
+  final String reason;
+  final String notice;
+  final int width;
+  final int height;
+  factory BrowserStatus.fromJson(Map<String, dynamic> j) => BrowserStatus(
+        state: _str(j['state']),
+        host: _str(j['host']),
+        reason: _str(j['reason']),
+        notice: _str(j['notice']),
+        width: j['w'] is num ? (j['w'] as num).toInt() : 0,
+        height: j['h'] is num ? (j['h'] as num).toInt() : 0,
+      );
+}
+
+/// A sign-in browser the node opened: the one-time ticket for its window and what it says.
+class BrowserSession {
+  const BrowserSession({required this.session, required this.url, required this.status, this.hint = '', this.process = ''});
+  final String session;
+
+  /// The window's WebSocket address, ticket included.
+  final String url;
+  final BrowserStatus status;
+  final String hint;
+
+  /// Set for a local-mode handoff: the process to take the values from.
+  final String process;
+  factory BrowserSession.fromJson(Map<String, dynamic> j, String url) => BrowserSession(
+        session: _str(j['session']),
+        url: url,
+        status: j['status'] is Map ? BrowserStatus.fromJson((j['status'] as Map).cast()) : const BrowserStatus(state: 'starting'),
+        hint: _str(j['hint']),
+        process: _str(j['process']),
       );
 }
 
