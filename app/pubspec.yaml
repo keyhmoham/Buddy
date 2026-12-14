@@ -64,7 +64,6 @@ flutter:
   assets:
     - assets/images/
     # Local messengers: the sandbox runtime and the network plugins (JS + manifest; WhatsApp's WASM core is Git LFS).
-    - assets/local_messenger/
     - assets/plugins/
     # The Elpian VM (WebAssembly) and QuickJS runtimes for the web build.
     - assets/elpian/decillion-elpian.js
