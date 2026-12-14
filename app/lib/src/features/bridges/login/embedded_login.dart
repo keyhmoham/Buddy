@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../data/models/messenger.dart';
 
 /// The logic of signing in inside the app: a `cookies` step the bridge describes (the page to
@@ -71,8 +72,7 @@ class Embeddable {
 
 /// Google's own words: it "may block sign-ins from browsers that are embedded in a different
 /// application" (support.google.com/accounts/answer/7675428).
-const googleHint =
-    'Google sometimes refuses to sign in inside an app (“This browser or app may not be secure”). If it does, close this and use “Paste instead”.';
+String get googleHint => appL10n.googleEmbeddedSignInHint;
 
 /// `www.facebook.com` → `facebook.com`: the last two labels, right for every network this app signs in to.
 String baseDomain(String host) {
@@ -334,17 +334,17 @@ EmbedPlan? clientPlan(LoginStep step) {
   if (step.type != 'user_input' || step.stepId != discordTokenStep) return null;
   if (!step.fields.any((f) => f.id == 'token')) return null;
   const rule = HeaderRule(field: 'token', header: 'authorization', urlRegex: r'^https://discord\.com/api/', pattern: r'^[A-Za-z0-9_.-]{20,}$');
-  return const EmbedPlan(
+  return EmbedPlan(
     url: 'https://discord.com/login',
     fields: [
-      CookieField(id: 'token', required: true, pattern: r'^[A-Za-z0-9_.-]{20,}$', sources: [
-        CookieSource(type: 'request_header', name: 'Authorization', requestUrlRegex: r'^https://discord\.com/api/'),
+      const CookieField(id: 'token', required: true, pattern: r'^[A-Za-z0-9_.-]{20,}$', sources: [
+        const CookieSource(type: 'request_header', name: 'Authorization', requestUrlRegex: r'^https://discord\.com/api/'),
       ]),
     ],
     hosts: ['discord.com'],
     cookieUrls: [],
     submit: LoginSubmit.userInput,
     headers: [rule],
-    hint: 'Discord forbids automating user accounts and may ban an account that looks suspicious. Use a spare account if you are worried.',
+    hint: appL10n.discordSignInHint,
   );
 }

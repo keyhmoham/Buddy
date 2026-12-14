@@ -177,7 +177,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
     return [
       if (accounts.isNotEmpty)
         SettingsGroup(
-          caption: 'On this device',
+          caption: context.l10n.onThisDevice,
           children: [
             for (final (p, l) in accounts)
               NetworkTile(
@@ -206,9 +206,8 @@ class _MessengersPanelState extends State<MessengersPanel> {
           ],
         ),
       SettingsGroup(
-        caption: 'Connect on this device',
-        footer: 'The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your Decillion server. '
-            'Nothing is received while the app is closed, and Decillion agents only see a chat when you ask one a question about it.',
+        caption: context.l10n.connectOnThisDevice,
+        footer: context.l10n.onDeviceFooter,
         children: [
           for (final p in platforms)
             if (p.flows.isNotEmpty)

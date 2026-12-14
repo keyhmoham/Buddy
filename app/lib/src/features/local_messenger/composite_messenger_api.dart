@@ -195,16 +195,16 @@ class CompositeMessengerApi implements MessengerApi {
 
   @override
   Future<BridgedChat> setAgentAccess(String chatId, bool allow) {
-    if (isLocalChat(chatId)) {
-      // An agent never reads a chat on this device by itself: it is asked one question with the messages the person chose.
-      if (allow) return Future.error(const GatewayException('unsupported', 'Agents cannot read a chat on this device on their own. Ask one a question from the chat instead.', source: 'device'));
-      return Future.value(_local.chat(chatId));
-    }
+    // For a chat on this device "access" only means the person may ask an agent about it: an agent never reads the chat on its own,
+    // it gets the messages shown with each question (`LocalAwareAgentApi`). The switch is kept on the device.
+    if (isLocalChat(chatId)) return _guard(() => _local.setPrefs(chatId, agentAccess: allow));
     return node.setAgentAccess(chatId, allow);
   }
 
   /// Pin, mute and clear of a chat on this device stay on it.
-  Future<BridgedChat> setLocalPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) => _guard(() => _local.setPrefs(chatId, pinned: pinned, muted: muted, clear: clear));
+  @override
+  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) =>
+      isLocalChat(chatId) ? _guard(() => _local.setPrefs(chatId, pinned: pinned, muted: muted, clear: clear)) : node.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
 
   @override
   Future<String> startDm(String platform, String login, String identifier) => login.startsWith('acct_') ? Future.error(_nodeOnly) : node.startDm(platform, login, identifier);

@@ -77,6 +77,9 @@ class FakeMessengerApi implements MessengerApi {
       const BrowserSession(session: 's', url: 'wss://node.test/b', status: BrowserStatus(state: 'waiting'));
 
   @override
+  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async => throw UnimplementedError();
+
+  @override
   Future<void> cancelLogin(String process) async => cancelled.add(process);
 
   @override

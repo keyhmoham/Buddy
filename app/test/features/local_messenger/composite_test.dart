@@ -95,7 +95,10 @@ void main() {
     await api.history('cloud-1');
     expect(calls.single, startsWith('history'));
     await expectLater(api.startPoll(local, question: 'q', answers: ['a', 'b']), throwsA(isA<GatewayException>()));
-    await expectLater(api.setAgentAccess(local, true), throwsA(isA<GatewayException>()));
+    // Agent access, pin, mute and clear for a chat on this device are device-only settings.
+    expect((await api.setAgentAccess(local, true)).agentAccess, isTrue);
+    expect((await api.setChatPrefs(local, pinned: true)).pinned, isTrue);
+    expect(calls.where((c) => c.contains('pin') || c.contains('agent')), isEmpty, reason: 'the node is not asked about a chat on this device');
   });
 
   test('a sign-in done in the node’s browser: the values come to this device once and go to the plugin, not to the node', () async {

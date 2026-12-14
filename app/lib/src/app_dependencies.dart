@@ -14,6 +14,7 @@ import 'data/repositories/room_repository.dart';
 import 'data/services/buddy_service.dart';
 import 'features/bridges/plugins/plugin_host.dart';
 import 'features/local_messenger/composite_messenger_api.dart';
+import 'features/local_messenger/local_aware_agent_api.dart';
 import 'features/local_messenger/local_messenger_hub.dart';
 import 'shared/widgets/avatar.dart';
 
@@ -101,7 +102,7 @@ class AppDependencies {
       messengerApi: messengerApi,
       balePay: balePay,
       messengers: messengers,
-      agentApi: DecillionAgentApi(service),
+      agentApi: LocalAwareAgentApi(DecillionAgentApi(service), nodeMessengers),
       messengerPlugins: plugins,
     );
   }

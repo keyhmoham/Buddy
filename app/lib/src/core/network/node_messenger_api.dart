@@ -115,6 +115,13 @@ class NodeMessengerApi implements MessengerApi {
     return BrowserSession.fromJson(j, windowUrl(_client.baseUrl, '${j['path']}', '${j['ticket']}'));
   }
 
+  /// One question to an agent about a chat on this device, with the messages the person chose (read on the device, sent now).
+  Future<({String runId, String status, String agentName})> localAgentAsk(String chat, String instruction, String agent, List<Map<String, Object?>> messages, {bool computer = true, bool memory = true, String submission = ''}) async {
+    final j = await _call('local_agent_ask', {'chat': chat, 'instruction': instruction, if (agent.isNotEmpty) 'agent': agent, 'messages': messages, 'computer': computer, 'memory': memory, if (submission.isNotEmpty) 'submission': submission}, _slow);
+    final who = j['agent'] is Map ? '${(j['agent'] as Map)['name']}' : '';
+    return (runId: '${j['run_id']}', status: '${j['status']}', agentName: who);
+  }
+
   // ── local mode: what the node does for a chat that lives on the person's device ──
 
   /// A request a web plugin cannot make itself (it needs `Cookie` or `Referer`): the node makes it as the plugin wrote it. It sees the request and answer and stores none of it.
@@ -236,6 +243,17 @@ class NodeMessengerApi implements MessengerApi {
   @override
   Future<void> markRead(String chatId) async {
     await _call('read', {'chat': chatId});
+  }
+
+  @override
+  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
+    Map<String, dynamic> j = const {};
+    if (pinned != null) j = await _call(pinned ? 'chat_pin' : 'chat_unpin', {'chat': chatId});
+    if (muted != null) j = await _call(muted ? 'chat_mute' : 'chat_unmute', {'chat': chatId});
+    if (clear) j = await _call('chat_clear', {'chat': chatId});
+    final c = j['chat'];
+    if (c is Map) return BridgedChat.fromJson(c.cast<String, dynamic>());
+    return BridgedChat.fromJson((await _call('chat', {'chat': chatId}))['chat'] as Map<String, dynamic>);
   }
 
   @override

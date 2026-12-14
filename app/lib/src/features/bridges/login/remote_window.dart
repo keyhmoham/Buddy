@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../data/models/messenger.dart';
 import 'remote_browser.dart';
 
@@ -97,7 +98,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
     } on GatewayException catch (e) {
       if (!_closed) setState(() => _error = e.message);
     } catch (_) {
-      if (!_closed) setState(() => _error = 'The sign-in browser could not be opened.');
+      if (!_closed) setState(() => _error = appL10n.remoteCouldNotOpen);
     }
   }
 
@@ -105,7 +106,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
     if (_closed || _finished) return;
     final s = _status;
     if (s != null && (s.state == 'failed' || s.state == 'done')) return;
-    setState(() => _status = BrowserStatus(state: 'failed', reason: 'The connection to the sign-in browser was lost. Start again.', width: _w, height: _h));
+    setState(() => _status = BrowserStatus(state: 'failed', reason: appL10n.remoteConnectionLost, width: _w, height: _h));
   }
 
   void _onData(Object? data) {
@@ -215,7 +216,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(_status != null && _status!.host.isNotEmpty ? '🔒 ${_status!.host}' : 'Sign in to ${widget.networkName}',
+          Text(_status != null && _status!.host.isNotEmpty ? '🔒 ${_status!.host}' : context.l10n.signInTo(widget.networkName),
               style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 8),
           ClipRRect(
@@ -251,7 +252,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
               enabled: !over && _error == null,
               autocorrect: false,
               enableSuggestions: false,
-              decoration: const InputDecoration(isDense: true, hintText: 'Tap the page, then type here', border: OutlineInputBorder()),
+              decoration: InputDecoration(isDense: true, hintText: context.l10n.remoteTypeHint, border: const OutlineInputBorder()),
               onChanged: (t) {
                 if (t.isNotEmpty) _send(textMessage(t));
                 _typing.clear();
@@ -262,9 +263,9 @@ class _RemoteWindowState extends State<RemoteWindow> {
           Text(_error ?? statusLine(_status, widget.networkName), style: text.bodySmall?.copyWith(color: _error != null ? scheme.error : scheme.onSurfaceVariant)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
-            if (!over && _error == null) OutlinedButton(key: const ValueKey('remote-force'), onPressed: () => _send(forceMessage), child: const Text('I’m signed in')),
-            if (widget.onPaste != null) TextButton(key: const ValueKey('remote-paste'), onPressed: widget.onPaste, child: const Text('Paste instead')),
-            TextButton(onPressed: widget.onCancel, child: const Text('Cancel')),
+            if (!over && _error == null) OutlinedButton(key: const ValueKey('remote-force'), onPressed: () => _send(forceMessage), child: Text(context.l10n.imSignedIn)),
+            if (widget.onPaste != null) TextButton(key: const ValueKey('remote-paste'), onPressed: widget.onPaste, child: Text(context.l10n.pasteInstead)),
+            TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),
           ]),
         ],
       );

@@ -43,6 +43,10 @@ abstract class MessengerApi {
   Future<void> react(String chatId, String eventId, String key, {required bool on});
   Future<void> markRead(String chatId);
   Future<BridgedChat> setAgentAccess(String chatId, bool allow);
+
+  /// The person's own view of a chat: pin it, mute it, or clear what it shows so far. Like agent access it
+  /// never reaches the network. Null leaves a setting as it is.
+  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false});
   Future<String> startDm(String platform, String login, String identifier);
 
   /// Sends a file (a photo, a clip, a voice note) as a message. Returns the event id.

@@ -40,9 +40,9 @@ LoginFlowSheet / chat list / chat  ->  CompositeMessengerApi  ->  NodeMessengerA
 - Nothing is received while the app is closed (no background sync, no push).
 - Linux desktop has no web view: local mode is off there and the cloud mode's node-browser sign-in is used.
 - The web build runs only plugins whose manifest allows it (`web` is not `no`); browsers enforce CORS.
-- Groups, polls, agent access and node plugins that draw messages are cloud-only; a chat on this device says so. Pin, mute and clear are device-only (the engine has them; the UI for them is not wired).
-- Agents on a local chat (`local_agent_ask`) are in the engine (`messagesForAgent`, `agentRoom`) but not yet in the chat UI.
-- Strings added for this are English only (not in the `.arb` files yet).
+- Groups, polls and node plugins that draw messages are cloud-only; a chat on this device says so. Pin, mute and clear are device-only and sit in the chat's menu (they never reach the node).
+- Agents on a local chat: the "agent access" switch is a device-only flag, and each question goes through `local_agent_ask` with only the messages shown (`LocalAwareAgentApi`; thread key `local:<chatId>`). The routing is unit-tested for the key only; the node call is untested against a live node.
+- New strings are in `app_en.arb` and `app_fa.arb`; the Persian is machine-written and has not been reviewed by a native speaker.
 
 ## Not verified
 

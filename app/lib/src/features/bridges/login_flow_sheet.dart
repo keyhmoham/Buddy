@@ -270,7 +270,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           if (clientPlan(step) != null && _pasteInstead)
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: TextButton(key: const ValueKey('login-use-page'), onPressed: () => setState(() => _pasteInstead = false), child: const Text('Sign in on the page instead')),
+              child: TextButton(key: const ValueKey('login-use-page'), onPressed: () => setState(() => _pasteInstead = false), child: Text(context.l10n.signInOnThePageInstead)),
             ),
           Form(
             key: _form,

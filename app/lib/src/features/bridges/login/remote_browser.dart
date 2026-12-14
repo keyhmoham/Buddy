@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../data/models/messenger.dart';
 
 /// The wire side of the node's sign-in browser (see `RemoteWindow`): where to connect, how big
@@ -66,9 +67,9 @@ BrowserStatus? readStatus(String text) {
 
 /// The sentence under the window for what the node reports.
 String statusLine(BrowserStatus? s, String networkName) {
-  if (s == null || s.state == 'starting') return 'Opening $networkName…';
-  if (s.state == 'failed') return s.reason.isNotEmpty ? s.reason : 'The sign-in browser stopped.';
-  if (s.state == 'done') return 'Signed in. Connecting…';
+  if (s == null || s.state == 'starting') return appL10n.remoteOpening(networkName);
+  if (s.state == 'failed') return s.reason.isNotEmpty ? s.reason : appL10n.remoteStopped;
+  if (s.state == 'done') return appL10n.remoteSignedIn;
   if (s.notice.isNotEmpty) return s.notice;
-  return 'Sign in as you normally do. This is $networkName’s own page, shown from your Decillion server.';
+  return appL10n.remoteDefaultNote(networkName);
 }

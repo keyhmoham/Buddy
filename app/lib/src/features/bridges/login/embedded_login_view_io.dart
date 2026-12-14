@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
+import '../../../core/l10n/l10n.dart';
 import 'embedded_login.dart';
 
 /// Whether a web view can run here (flutter_inappwebview has none on Linux).
@@ -118,7 +119,7 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
       await _wipe();
       widget.onResult(r.values);
     } else if (force) {
-      setState(() => _note = r.missing.isEmpty ? 'Finish signing in, then try again.' : 'Not found yet: ${r.missing.join(', ')}. Finish signing in, then try again.');
+      setState(() => _note = r.missing.isEmpty ? appL10n.finishSigningInThenTryAgain : appL10n.notFoundYetFinish(r.missing.join(', ')));
     }
   }
 
@@ -150,11 +151,11 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          Expanded(child: Text('Sign in to ${widget.networkName}', style: Theme.of(context).textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          TextButton(onPressed: widget.onCancel, child: const Text('Cancel')),
+          Expanded(child: Text(context.l10n.signInTo(widget.networkName), style: Theme.of(context).textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),
         ]),
         Text(
-          'Sign in as you normally do on ${widget.networkName}’s own page. Decillion reads the session it creates and never sees your password.',
+          context.l10n.signInOnItsOwnPage(widget.networkName),
           style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
         ),
         if (_plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_plan.hint, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant))),
@@ -187,7 +188,7 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
                     final u = action.request.url?.toString() ?? '';
                     // A frame inside the page (the CAPTCHA's) is the network's business; the page itself stays on the network's own domains.
                     if (action.isForMainFrame == false || allowedUrl(u, _plan)) return NavigationActionPolicy.ALLOW;
-                    if (mounted) setState(() => _note = 'That page is outside this sign-in, so it was not opened. If you can’t sign in this way, use “Paste instead”.');
+                    if (mounted) setState(() => _note = appL10n.pageOutsideThisSignIn);
                     return NavigationActionPolicy.CANCEL;
                   },
                   onUpdateVisitedHistory: (c, url, _) {
@@ -204,8 +205,8 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
         if (_note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_note!, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant))),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
-          FilledButton(key: const ValueKey('login-force'), onPressed: () => unawaited(_check(true)), child: const Text('I’m signed in')),
-          TextButton(key: const ValueKey('login-paste-instead'), onPressed: widget.onPaste, child: const Text('Paste instead')),
+          FilledButton(key: const ValueKey('login-force'), onPressed: () => unawaited(_check(true)), child: Text(context.l10n.imSignedIn)),
+          TextButton(key: const ValueKey('login-paste-instead'), onPressed: widget.onPaste, child: Text(context.l10n.pasteInstead)),
         ]),
       ],
     );

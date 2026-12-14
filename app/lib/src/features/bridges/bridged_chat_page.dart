@@ -393,6 +393,29 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     }
   }
 
+  Future<void> _chatPref(BridgedChat chat, String what) async {
+    try {
+      if (what == 'pin') {
+        await widget.repo.setChatPrefs(chat.id, pinned: !chat.pinned);
+      } else if (what == 'mute') {
+        await widget.repo.setChatPrefs(chat.id, muted: !chat.muted);
+      } else if (what == 'clear') {
+        final ok = await confirmAppAction(
+          context,
+          icon: Icons.cleaning_services_outlined,
+          title: context.l10n.clearChatHere,
+          message: context.l10n.clearChatHereMessage(_platformName),
+          action: context.l10n.clearAction,
+          destructive: true,
+        );
+        if (!ok || !mounted) return;
+        await widget.repo.setChatPrefs(chat.id, clear: true);
+      }
+    } catch (e) {
+      _snack(_errorText(e));
+    }
+  }
+
   Future<void> _delete(List<BridgedMessage> list) async {
     final chat = _chat;
     if (chat == null || list.isEmpty) return;
@@ -758,6 +781,16 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       leading: canBack ? IconButton(tooltip: context.l10n.back, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.of(context).maybePop()) : null,
       actions: [
         IconButton(key: const ValueKey('search'), tooltip: context.l10n.search2, icon: const Icon(Icons.search_rounded), onPressed: () => setState(() => _searching = true)),
+        PopupMenuButton<String>(
+          key: const ValueKey('chat-more'),
+          tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+          onSelected: (v) => unawaited(_chatPref(chat, v)),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: 'pin', child: Text(chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
+            PopupMenuItem(value: 'mute', child: Text(chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
+            PopupMenuItem(value: 'clear', child: Text(context.l10n.clearChatHere)),
+          ],
+        ),
         if (_agent != null)
           PopupMenuButton<String>(
             tooltip: context.l10n.agents,

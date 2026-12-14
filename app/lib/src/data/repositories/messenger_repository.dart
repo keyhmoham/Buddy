@@ -284,6 +284,17 @@ class MessengerRepository extends ChangeNotifier {
     _notify();
   }
 
+  /// Pin, mute or clear a chat (the person's own view of it).
+  Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
+    final updated = await api.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
+    chats = _sorted([for (final c in chats) c.id == chatId ? updated : c]);
+    if (clear) {
+      _messages.remove(chatId);
+      _older.remove(chatId);
+    }
+    _notify();
+  }
+
   // ── live ────────────────────────────────────────────────────────────────────
 
   bool? _liveSubscribed;
@@ -420,7 +431,7 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   static List<BridgedChat> _sorted(List<BridgedChat> list) =>
-      [...list]..sort((a, b) => b.activityAt != a.activityAt ? b.activityAt.compareTo(a.activityAt) : a.title.compareTo(b.title));
+      [...list]..sort((a, b) => a.pinned != b.pinned ? (a.pinned ? -1 : 1) : b.activityAt != a.activityAt ? b.activityAt.compareTo(a.activityAt) : a.title.compareTo(b.title));
 
   /// Folds [incoming] into [current]: a message with a known id replaces the
   /// old one (an edit, a reaction), a new one is placed by time.
