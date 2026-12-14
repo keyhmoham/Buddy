@@ -14,11 +14,21 @@ abstract class MessengerApi {
   Future<bool> available();
 
   Future<List<MessengerPlatform>> platforms();
-  Future<LoginStep> startLogin(String platform, String flow);
+  ///
+  /// [local]: the network's client on this device (a plugin), not the node's bridge.
+  Future<LoginStep> startLogin(String platform, String flow, {bool local = false});
 
   /// Answers a step. [paste] is for a cookies step: what the person pasted (a cURL
   /// command, a JSON object or a Cookie header); the node reads it.
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = ''});
+  ///
+  /// [browser] is a finished sign-in browser's session (see [browserStart]): the node takes
+  /// what that browser found as this step's answer, so none of it passes through the app.
+  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''});
+
+  /// Opens a browser on the node for the cookies (or token) step a login process is on. The
+  /// person signs in in a live window of it; the node reads the cookies itself. Where a web
+  /// page cannot read another site's cookies (the web build), this is the way to sign in.
+  Future<BrowserSession> browserStart(String process, {required int width, required int height});
   Future<void> cancelLogin(String process);
   Future<void> logout(String platform, String loginId);
 
@@ -33,6 +43,10 @@ abstract class MessengerApi {
   Future<void> react(String chatId, String eventId, String key, {required bool on});
   Future<void> markRead(String chatId);
   Future<BridgedChat> setAgentAccess(String chatId, bool allow);
+
+  /// The person's own view of a chat: pin it, mute it, or clear what it shows so far. Like agent access it
+  /// never reaches the network. Null leaves a setting as it is.
+  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false});
   Future<String> startDm(String platform, String login, String identifier);
 
   /// Sends a file (a photo, a clip, a voice note) as a message. Returns the event id.

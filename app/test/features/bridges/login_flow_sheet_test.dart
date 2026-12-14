@@ -1,6 +1,7 @@
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/features/bridges/login_flow_sheet.dart';
 import 'package:buddy/src/features/bridges/platform_traits.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,7 +30,7 @@ void main() {
   late FakeMessengerApi api;
   bool? result;
 
-  Future<void> show(WidgetTester tester, MessengerPlatform p) async {
+  Future<void> show(WidgetTester tester, MessengerPlatform p, {LoginSignIn signIn = LoginSignIn.auto, bool settle = true}) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -39,7 +40,7 @@ void main() {
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(
-              onPressed: () async => result = await showLoginFlow(context, api, p),
+              onPressed: () async => result = await showLoginFlow(context, api, p, signIn: signIn),
               child: const Text('open'),
             ),
           ),
@@ -47,7 +48,12 @@ void main() {
       ),
     ));
     await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
+    if (settle) {
+      await tester.pumpAndSettle();
+    } else {
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
   }
 
   setUp(() => api = FakeMessengerApi());
@@ -164,7 +170,7 @@ void main() {
       step('display_and_wait', id: 'fi.mau.gmessages.emoji', display: const LoginDisplay(kind: 'emoji', data: '😀')),
       step('complete', id: 'fi.mau.gmessages.complete'),
     ]);
-    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]));
+    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]), signIn: LoginSignIn.pasteOnly);
     expect(find.textContaining('signs in on its own web page'), findsOneWidget);
     expect(find.byKey(const ValueKey('open-signin-page')), findsOneWidget);
     expect(find.textContaining('SID, HSID'), findsOneWidget, reason: 'the values it needs are named');
@@ -187,7 +193,7 @@ void main() {
       const GatewayException('bad_input', 'Some values are missing: HSID, SID.', status: 400),
       step('complete', id: 'fi.mau.gmessages.complete'),
     ]);
-    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]));
+    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]), signIn: LoginSignIn.pasteOnly);
     await tester.enterText(find.byKey(const ValueKey('cookie-paste')), '{"nope": 1}');
     await tester.tap(find.byKey(const ValueKey('cookie-submit')));
     await tester.pump();
@@ -201,6 +207,20 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(result, isTrue);
+  });
+
+  testWidgets('a cookies step where the app has no web view opens the node’s browser, and “Paste instead” is one tap away', (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    api.steps.add(step('cookies', id: 'fi.mau.gmessages.google_account', cookies: googleCookies));
+    await show(tester, platform('gmessages', flows: const [LoginFlow(id: 'google', name: 'Google Account')]), settle: false);
+    expect(find.byKey(const ValueKey('remote-window')), findsOneWidget);
+    expect(find.byKey(const ValueKey('cookie-paste')), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('remote-paste')));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(const ValueKey('cookie-paste')), findsOneWidget, reason: 'the guided paste is the fallback');
+    await tester.tap(find.byTooltip('Cancel'));
+    await tester.pumpAndSettle();
+    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('a step kind the app cannot draw says so instead of failing', (tester) async {

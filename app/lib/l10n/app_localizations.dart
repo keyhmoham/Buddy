@@ -22056,6 +22056,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rerank'**
   String get rerank;
+
+  /// No description provided for @signInTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to {name}'**
+  String signInTo(Object name);
+
+  /// No description provided for @signInOnItsOwnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as you normally do on {name}’s own page. Decillion reads the session it creates and never sees your password.'**
+  String signInOnItsOwnPage(Object name);
+
+  /// No description provided for @pasteInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste instead'**
+  String get pasteInstead;
+
+  /// No description provided for @imSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'I’m signed in'**
+  String get imSignedIn;
+
+  /// No description provided for @notFoundYetFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found yet: {values}. Finish signing in, then try again.'**
+  String notFoundYetFinish(Object values);
+
+  /// No description provided for @finishSigningInThenTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish signing in, then try again.'**
+  String get finishSigningInThenTryAgain;
+
+  /// No description provided for @pageOutsideThisSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'That page is outside this sign-in, so it was not opened. If you can’t sign in this way, use “Paste instead”.'**
+  String get pageOutsideThisSignIn;
+
+  /// No description provided for @signInOnThePageInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in on the page instead'**
+  String get signInOnThePageInstead;
+
+  /// No description provided for @googleEmbeddedSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sometimes refuses to sign in inside an app (“This browser or app may not be secure”). If it does, close this and use “Paste instead”.'**
+  String get googleEmbeddedSignInHint;
+
+  /// No description provided for @discordSignInHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord forbids automating user accounts and may ban an account that looks suspicious. Use a spare account if you are worried.'**
+  String get discordSignInHint;
+
+  /// No description provided for @remoteOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {name}…'**
+  String remoteOpening(Object name);
+
+  /// No description provided for @remoteStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in browser stopped.'**
+  String get remoteStopped;
+
+  /// No description provided for @remoteSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in. Connecting…'**
+  String get remoteSignedIn;
+
+  /// No description provided for @remoteDefaultNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in as you normally do. This is {name}’s own page, shown from your Decillion server.'**
+  String remoteDefaultNote(Object name);
+
+  /// No description provided for @remoteTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the page, then type here'**
+  String get remoteTypeHint;
+
+  /// No description provided for @remoteConnectionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection to the sign-in browser was lost. Start again.'**
+  String get remoteConnectionLost;
+
+  /// No description provided for @remoteCouldNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in browser could not be opened.'**
+  String get remoteCouldNotOpen;
+
+  /// No description provided for @connectOnThisDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect on this device'**
+  String get connectOnThisDevice;
+
+  /// No description provided for @onDeviceFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your Decillion server. Nothing is received while the app is closed, and Decillion agents only see a chat when you ask one a question about it.'**
+  String get onDeviceFooter;
+
+  /// No description provided for @muteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get muteChat;
+
+  /// No description provided for @unmuteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmuteChat;
+
+  /// No description provided for @clearChatHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear this chat'**
+  String get clearChatHere;
+
+  /// No description provided for @clearChatHereMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Hides the messages shown so far. They stay on {platform}.'**
+  String clearChatHereMessage(Object platform);
+
+  /// No description provided for @clearAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearAction;
+
+  /// No description provided for @agentsOnDeviceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.'**
+  String get agentsOnDeviceNote;
 }
 
 class _AppLocalizationsDelegate

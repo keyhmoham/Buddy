@@ -1,0 +1,18 @@
+{
+  "id": "discord",
+  "network": "discord",
+  "name": "Discord",
+  "version": "0.1.0",
+  "web": "if-cors",
+  "net": ["discord.com"],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in on Discord",
+      "description": "You sign in on Discord's own page; this app notes the session token from the page's own requests, never your password. Direct messages and group chats only (no servers). Discord forbids user-account automation and may ban an account that looks suspicious; use a spare account if you are worried. Unverified against a live account."
+    }
+  ],
+  "license": "Independent client (Discord's public REST API; no code bundled)",
+  "upstream": "https://discord.com/developers/docs/reference",
+  "caps": { "reply": true, "edit": true, "delete": true, "reaction": true, "thread": false, "files": false, "read_receipts": true, "typing": false }
+}

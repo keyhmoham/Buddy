@@ -55,8 +55,8 @@ class _MessengersPanelState extends State<MessengersPanel> {
     if (widget.repo.available == true) await widget.repo.refreshPlatforms();
   }
 
-  Future<void> _connect(MessengerPlatform p) async {
-    final ok = await showLoginFlow(context, widget.api, p);
+  Future<void> _connect(MessengerPlatform p, {bool local = false}) async {
+    final ok = await showLoginFlow(context, widget.api, p, local: local);
     if (ok) {
       await widget.repo.refreshPlatforms();
       await widget.repo.refreshChats();
@@ -126,7 +126,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
                     icon: const Icon(Icons.more_horiz_rounded),
                     onSelected: (v) {
                       if (v == 'disconnect') unawaited(_disconnect(p, l));
-                      if (v == 'reconnect') unawaited(_connect(p));
+                      if (v == 'reconnect') unawaited(_connect(p, local: p.onDevice));
                     },
                     itemBuilder: (_) => [
                       if (l.needsAttention && p.canLogin) PopupMenuItem(value: 'reconnect', child: Text(context.l10n.signInAgain)),
@@ -158,6 +158,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
               ),
         ],
       ),
+      if (repo.devicePlatforms.isNotEmpty) ..._deviceSections(context),
       if (unavailable.isNotEmpty)
         SettingsGroup(
           caption: context.l10n.notAvailableHere,
@@ -166,6 +167,65 @@ class _MessengersPanelState extends State<MessengersPanel> {
           ],
         ),
     ]);
+  }
+
+  /// Networks whose client runs on this device: the session stays in this device's secure storage and the messages go
+  /// between this device and the network, not through the node. Nothing runs while the app is closed.
+  List<Widget> _deviceSections(BuildContext context) {
+    final platforms = widget.repo.devicePlatforms;
+    final accounts = [for (final p in platforms) for (final l in p.logins) (p, l)];
+    return [
+      if (accounts.isNotEmpty)
+        SettingsGroup(
+          caption: context.l10n.onThisDevice,
+          children: [
+            for (final (p, l) in accounts)
+              NetworkTile(
+                key: ValueKey('device-login-${p.id}-${l.id}'),
+                network: p.id,
+                title: l.label,
+                subtitle: p.error.isNotEmpty && l.needsAttention ? p.error : p.name,
+                status: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 7, height: 7, decoration: BoxDecoration(color: _stateColor(context, l), shape: BoxShape.circle)),
+                  const SizedBox(width: 6),
+                  Text(loginStateLabel(l), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _stateColor(context, l))),
+                ]),
+                trailing: AppPopupMenuButton<String>(
+                  tooltip: context.l10n.account,
+                  icon: const Icon(Icons.more_horiz_rounded),
+                  onSelected: (v) {
+                    if (v == 'disconnect') unawaited(_disconnect(p, l));
+                    if (v == 'reconnect') unawaited(_connect(p, local: true));
+                  },
+                  itemBuilder: (_) => [
+                    if (l.needsAttention) PopupMenuItem(value: 'reconnect', child: Text(context.l10n.signInAgain)),
+                    PopupMenuItem(value: 'disconnect', child: Text(context.l10n.disconnect2)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      SettingsGroup(
+        caption: context.l10n.connectOnThisDevice,
+        footer: context.l10n.onDeviceFooter,
+        children: [
+          for (final p in platforms)
+            if (p.flows.isNotEmpty)
+              NetworkTile(
+                key: ValueKey('device-connect-${p.id}'),
+                network: p.id,
+                title: p.name,
+                subtitle: PlatformTraits.of(p.id).connectHint,
+                onTap: () => _connect(p, local: true),
+                trailing: FilledButton.tonal(
+                  onPressed: () => _connect(p, local: true),
+                  style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2)),
+                  child: Text(p.logins.isEmpty ? context.l10n.connect : context.l10n.add2),
+                ),
+              ),
+        ],
+      ),
+    ];
   }
 
   static String _whyNot(MessengerPlatform p) {

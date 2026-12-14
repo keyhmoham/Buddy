@@ -1,0 +1,23 @@
+{
+ "platform": "instagram",
+ "step": {
+  "process_id": "instagram.dce28ttl35gg8lq95ta0",
+  "step_id": "fi.mau.meta.instagram.credentials",
+  "type": "user_input",
+  "instructions": "Enter your Instagram email or username and password.",
+  "fields": [
+   {
+    "id": "username",
+    "type": "username",
+    "name": "Email or username",
+    "description": "The email address or username for your Instagram account."
+   },
+   {
+    "id": "password",
+    "type": "password",
+    "name": "Password",
+    "description": "Your Instagram password."
+   }
+  ]
+ }
+}

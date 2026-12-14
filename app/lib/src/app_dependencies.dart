@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'core/network/api_client.dart';
@@ -11,6 +13,9 @@ import 'data/repositories/messenger_repository.dart';
 import 'data/repositories/room_repository.dart';
 import 'data/services/buddy_service.dart';
 import 'features/bridges/plugins/plugin_host.dart';
+import 'features/local_messenger/composite_messenger_api.dart';
+import 'features/local_messenger/local_aware_agent_api.dart';
+import 'features/local_messenger/local_messenger_hub.dart';
 import 'shared/widgets/avatar.dart';
 
 /// Base URL of the Decillion node the app is a client of. Override at build time with
@@ -71,7 +76,10 @@ class AppDependencies {
     final sessionController = SessionController(service);
     // Messengers are the Decillion node's `messenger` actions, called with the same signed client as
     // everything else. A node without them says so (`messenger.status`) and the features do not appear.
-    final messengerApi = NodeMessengerApi(client);
+    final nodeMessengers = NodeMessengerApi(client);
+    // The networks that run on this device (local mode) join the node's in one chat list; see local_messenger/.
+    final localMessengers = LocalMessengerHub(nodeMessengers);
+    final messengerApi = CompositeMessengerApi(nodeMessengers, localMessengers);
     // Selling credits through Bale is Buddy's own small gateway, only when this build names one.
     final payUrl = paymentsBaseUrl ?? resolvePaymentsBaseUrl();
     final balePay = payUrl == null ? null : BalePayGateway(baseUrl: payUrl, session: () => client.session);
@@ -80,6 +88,8 @@ class AppDependencies {
         messengerApi.reset();
         balePay?.reset();
       }
+      // The on-device messengers run for the signed-in person only; their sessions stay in this device's secure storage.
+      unawaited(localMessengers.setAccount(sessionController.isLoggedIn ? sessionController.session?.accountId : null).catchError((Object _) {}));
     });
     // A messenger's chats are read into the Chats tab once the node says which plugins draw it.
     final plugins = MessengerPluginHost(messengerApi);
@@ -92,7 +102,7 @@ class AppDependencies {
       messengerApi: messengerApi,
       balePay: balePay,
       messengers: messengers,
-      agentApi: DecillionAgentApi(service),
+      agentApi: LocalAwareAgentApi(DecillionAgentApi(service), nodeMessengers),
       messengerPlugins: plugins,
     );
   }

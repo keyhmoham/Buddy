@@ -1,0 +1,274 @@
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../data/models/messenger.dart';
+import 'remote_browser.dart';
+
+/// The node's sign-in browser as a live window: the person signs in on the network's own page,
+/// shown as a picture that each new frame replaces; a click, a scroll or a key goes to the
+/// node, which presses it in its Chromium. The node reads the cookies itself, so no cookie,
+/// token or password passes through this app.
+///
+/// This is how the web build signs in (a page cannot read another site's cookies), and the
+/// fallback on a phone for a network whose sign-in refuses an app's own web view (Google).
+///
+/// NOT TESTED against a live node: the protocol parts (`remote_browser.dart`) are unit tested;
+/// the drawing and input handling were written without a node or a phone to try them on.
+class RemoteWindow extends StatefulWidget {
+  const RemoteWindow({
+    super.key,
+    required this.open,
+    required this.networkName,
+    required this.onDone,
+    required this.onCancel,
+    this.onPaste,
+    this.connect,
+  });
+
+  /// Asks the node for a browser of this size (`MessengerApi.browserStart`, or a local handoff).
+  final Future<BrowserSession> Function(int width, int height) open;
+  final String networkName;
+
+  /// The node's browser has signed in: the session to hand to the step (or to take values from).
+  final void Function(BrowserSession session) onDone;
+  final VoidCallback onCancel;
+  final VoidCallback? onPaste;
+
+  /// Replaces the socket (tests).
+  final WebSocketChannel Function(Uri uri)? connect;
+
+  @override
+  State<RemoteWindow> createState() => _RemoteWindowState();
+}
+
+class _RemoteWindowState extends State<RemoteWindow> {
+  WebSocketChannel? _channel;
+  StreamSubscription<Object?>? _sub;
+  BrowserSession? _session;
+  BrowserStatus? _status;
+  Uint8List? _frame;
+  String? _error;
+  bool _finished = false;
+  bool _closed = false;
+  int _w = 1000;
+  int _h = 720;
+  double _boxW = 1;
+  final _typing = TextEditingController();
+  final _typingFocus = FocusNode();
+
+  // A touch: a tap is a click and a drag is a scroll; a mouse sends its own events.
+  Offset? _touchStart;
+  Offset _touchLast = Offset.zero;
+  bool _opened = false;
+
+  @override
+  void dispose() {
+    _closed = true;
+    unawaited(_sub?.cancel());
+    unawaited(_channel?.sink.close());
+    _typing.dispose();
+    _typingFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _start(double width) async {
+    if (_opened) return;
+    _opened = true;
+    try {
+      final size = windowSize(width);
+      final session = await widget.open(size.w, size.h);
+      if (_closed) return;
+      _session = session;
+      _w = session.status.width > 0 ? session.status.width : size.w;
+      _h = session.status.height > 0 ? session.status.height : size.h;
+      setState(() => _status = session.status);
+      final uri = Uri.parse(session.url);
+      final ch = widget.connect?.call(uri) ?? WebSocketChannel.connect(uri);
+      _channel = ch;
+      _sub = ch.stream.listen(
+        _onData,
+        onError: (Object _) => _lost(),
+        onDone: _lost,
+      );
+    } on GatewayException catch (e) {
+      if (!_closed) setState(() => _error = e.message);
+    } catch (_) {
+      if (!_closed) setState(() => _error = appL10n.remoteCouldNotOpen);
+    }
+  }
+
+  void _lost() {
+    if (_closed || _finished) return;
+    final s = _status;
+    if (s != null && (s.state == 'failed' || s.state == 'done')) return;
+    setState(() => _status = BrowserStatus(state: 'failed', reason: appL10n.remoteConnectionLost, width: _w, height: _h));
+  }
+
+  void _onData(Object? data) {
+    if (_closed) return;
+    if (data is List<int>) {
+      setState(() => _frame = data is Uint8List ? data : Uint8List.fromList(data));
+      return;
+    }
+    if (data is! String) return;
+    final st = readStatus(data);
+    if (st == null) return;
+    setState(() {
+      _status = st;
+      if (st.width > 0) _w = st.width;
+      if (st.height > 0) _h = st.height;
+    });
+    if (st.state == 'done' && !_finished) {
+      _finished = true;
+      widget.onDone(_session!);
+    }
+  }
+
+  void _send(String message) => _channel?.sink.add(message);
+
+  ({double x, double y}) _at(Offset local, double boxH) => toRemote(local.dx, local.dy, width: _boxW, height: boxH, remoteW: _w, remoteH: _h);
+
+  int _mods() {
+    final k = HardwareKeyboard.instance;
+    return modifiers(alt: k.isAltPressed, ctrl: k.isControlPressed, meta: k.isMetaPressed, shift: k.isShiftPressed);
+  }
+
+  void _down(PointerDownEvent e, double boxH) {
+    _typingFocus.requestFocus(); // a phone's keyboard opens on a tap
+    if (e.kind == PointerDeviceKind.touch) {
+      _touchStart = e.localPosition;
+      _touchLast = e.localPosition;
+      return;
+    }
+    final p = _at(e.localPosition, boxH);
+    _send(mouseMessage('move', p));
+    _send(mouseMessage('down', p, button: e.buttons & kSecondaryButton != 0 ? 'right' : 'left', mods: _mods()));
+  }
+
+  void _move(PointerMoveEvent e, double boxH) {
+    if (e.kind == PointerDeviceKind.touch) {
+      final d = e.localPosition - _touchLast;
+      _touchLast = e.localPosition;
+      // A drag scrolls the page as it moves.
+      final start = _touchStart;
+      if (start != null && (e.localPosition - start).distance > 8) {
+        _send(wheelMessage(_at(e.localPosition, boxH), -d.dx * _w / _boxW, -d.dy * _h / boxH));
+      }
+      return;
+    }
+    _send(mouseMessage('move', _at(e.localPosition, boxH), mods: _mods()));
+  }
+
+  void _up(PointerUpEvent e, double boxH) {
+    final p = _at(e.localPosition, boxH);
+    if (e.kind == PointerDeviceKind.touch) {
+      final start = _touchStart;
+      _touchStart = null;
+      if (start != null && (e.localPosition - start).distance <= 8) {
+        _send(mouseMessage('move', p));
+        _send(mouseMessage('down', p));
+        _send(mouseMessage('up', p));
+      }
+      return;
+    }
+    _send(mouseMessage('up', p, mods: _mods()));
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent e) {
+    final name = _named(e.logicalKey);
+    if (name == null) return KeyEventResult.ignored; // text goes through the field (an IME needs it)
+    if (e is KeyUpEvent) {
+      _send(keyMessage('up', name, vk: keyCodes[name] ?? 0, mods: _mods()));
+    } else {
+      _send(keyMessage('down', name, vk: keyCodes[name] ?? 0, mods: _mods()));
+    }
+    return KeyEventResult.handled;
+  }
+
+  String? _named(LogicalKeyboardKey k) {
+    if (k == LogicalKeyboardKey.enter || k == LogicalKeyboardKey.numpadEnter) return 'Enter';
+    if (k == LogicalKeyboardKey.backspace) return 'Backspace';
+    if (k == LogicalKeyboardKey.tab) return 'Tab';
+    if (k == LogicalKeyboardKey.escape) return 'Escape';
+    if (k == LogicalKeyboardKey.arrowLeft) return 'ArrowLeft';
+    if (k == LogicalKeyboardKey.arrowRight) return 'ArrowRight';
+    if (k == LogicalKeyboardKey.arrowUp) return 'ArrowUp';
+    if (k == LogicalKeyboardKey.arrowDown) return 'ArrowDown';
+    if (k == LogicalKeyboardKey.delete) return 'Delete';
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final over = _status?.state == 'failed' || _status?.state == 'closed';
+    return LayoutBuilder(builder: (context, c) {
+      _boxW = c.maxWidth.isFinite ? c.maxWidth : 360;
+      if (!_opened) WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_start(_boxW)));
+      final boxH = _boxW * _h / _w;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(_status != null && _status!.host.isNotEmpty ? '🔒 ${_status!.host}' : context.l10n.signInTo(widget.networkName),
+              style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: SizedBox(
+              width: _boxW,
+              height: boxH,
+              child: Listener(
+                key: const ValueKey('remote-window'),
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (e) => _down(e, boxH),
+                onPointerMove: (e) => _move(e, boxH),
+                onPointerUp: (e) => _up(e, boxH),
+                onPointerSignal: (e) {
+                  if (e is PointerScrollEvent) _send(wheelMessage(_at(e.localPosition, boxH), e.scrollDelta.dx, e.scrollDelta.dy, mods: _mods()));
+                },
+                child: ColoredBox(
+                  color: scheme.surfaceContainerHighest,
+                  child: _frame == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : Image.memory(_frame!, fit: BoxFit.fill, gaplessPlayback: true, filterQuality: FilterQuality.low),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Focus(
+            onKeyEvent: _key,
+            child: TextField(
+              key: const ValueKey('remote-typing'),
+              controller: _typing,
+              focusNode: _typingFocus,
+              enabled: !over && _error == null,
+              autocorrect: false,
+              enableSuggestions: false,
+              decoration: InputDecoration(isDense: true, hintText: context.l10n.remoteTypeHint, border: const OutlineInputBorder()),
+              onChanged: (t) {
+                if (t.isNotEmpty) _send(textMessage(t));
+                _typing.clear();
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(_error ?? statusLine(_status, widget.networkName), style: text.bodySmall?.copyWith(color: _error != null ? scheme.error : scheme.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            if (!over && _error == null) OutlinedButton(key: const ValueKey('remote-force'), onPressed: () => _send(forceMessage), child: Text(context.l10n.imSignedIn)),
+            if (widget.onPaste != null) TextButton(key: const ValueKey('remote-paste'), onPressed: widget.onPaste, child: Text(context.l10n.pasteInstead)),
+            TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),
+          ]),
+        ],
+      );
+    });
+  }
+}

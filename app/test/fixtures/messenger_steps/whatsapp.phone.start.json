@@ -1,0 +1,16 @@
+{
+ "platform": "whatsapp",
+ "step": {
+  "process_id": "whatsapp.dce296ll35gg8qvofih0",
+  "step_id": "fi.mau.whatsapp.login.phone",
+  "type": "user_input",
+  "fields": [
+   {
+    "id": "phone_number",
+    "type": "phone_number",
+    "name": "Phone number",
+    "description": "Your WhatsApp phone number in international format"
+   }
+  ]
+ }
+}

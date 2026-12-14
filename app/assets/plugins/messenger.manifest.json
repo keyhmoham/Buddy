@@ -1,0 +1,18 @@
+{
+  "id": "messenger",
+  "network": "messenger",
+  "name": "Messenger",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": ["messenger.com","*.messenger.com","*.facebook.com","*.fbcdn.net"],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in on Messenger",
+      "description": "You sign in on Messenger's own page; this app reads the session, never your password. Unverified against a live account; encrypted chats are not supported."
+    }
+  ],
+  "license": "Independent client (protocol learned from mautrix-meta, AGPL-3.0; no code copied)",
+  "upstream": "https://github.com/mautrix/meta",
+  "caps": { "reply": true, "edit": true, "delete": true, "reaction": true, "thread": false, "files": false, "read_receipts": true, "typing": false }
+}

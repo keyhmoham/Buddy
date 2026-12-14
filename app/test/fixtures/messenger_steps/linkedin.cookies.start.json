@@ -1,0 +1,111 @@
+{
+ "platform": "linkedin",
+ "step": {
+  "process_id": "linkedin.dce28q5l35gg8nt8pam0",
+  "step_id": "fi.mau.linkedin.login.enter_cookies",
+  "type": "cookies",
+  "instructions": "Enter a JSON object with your cookies, or a cURL command copied from browser devtools. It is recommended that you use a tab opened in Incognito/Private browsing mode and close the browser **before** pasting the cookies.",
+  "cookies": {
+   "url": "https://linkedin.com/login",
+   "fields": [
+    {
+     "id": "fi.mau.linkedin.login.cookie_header",
+     "required": true,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "Cookie",
+       "request_url_regex": "https://www.linkedin.com"
+      }
+     ],
+     "pattern": "\\bJSESSIONID=[^;]+"
+    },
+    {
+     "id": "fi.mau.linkedin.login.x_li_track",
+     "required": true,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "X-LI-Track",
+       "request_url_regex": "https://www.linkedin.com"
+      }
+     ],
+     "pattern": "clientVersion"
+    },
+    {
+     "id": "fi.mau.linkedin.login.x_li_page_instance",
+     "required": true,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "X-LI-Page-Instance",
+       "request_url_regex": "https://www.linkedin.com"
+      }
+     ],
+     "pattern": "urn:li:page"
+    },
+    {
+     "id": "fi.mau.linkedin.login.header.user-agent",
+     "required": false,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "User-Agent",
+       "request_url_regex": "^https://www\\.linkedin\\.com/"
+      },
+      {
+       "type": "special",
+       "name": "fi.mau.linkedin.login.header.user-agent"
+      }
+     ]
+    },
+    {
+     "id": "fi.mau.linkedin.login.header.sec-ch-ua",
+     "required": false,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "Sec-Ch-Ua",
+       "request_url_regex": "^https://www\\.linkedin\\.com/"
+      }
+     ]
+    },
+    {
+     "id": "fi.mau.linkedin.login.header.sec-ch-ua-platform",
+     "required": false,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "Sec-Ch-Ua-Platform",
+       "request_url_regex": "^https://www\\.linkedin\\.com/"
+      }
+     ]
+    },
+    {
+     "id": "fi.mau.linkedin.login.header.sec-ch-ua-mobile",
+     "required": false,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "Sec-Ch-Ua-Mobile",
+       "request_url_regex": "^https://www\\.linkedin\\.com/"
+      }
+     ]
+    },
+    {
+     "id": "fi.mau.linkedin.login.header.sec-ch-prefers-color-scheme",
+     "required": false,
+     "sources": [
+      {
+       "type": "request_header",
+       "name": "Sec-Ch-Prefers-Color-Scheme",
+       "request_url_regex": "^https://www\\.linkedin\\.com/"
+      }
+     ]
+    }
+   ],
+   "extract_js": "Promise.resolve({\"fi.mau.linkedin.login.header.user-agent\": navigator.userAgent})",
+   "wait_for_url_pattern": "^https://www\\.linkedin\\.com/feed.*$"
+  }
+ }
+}

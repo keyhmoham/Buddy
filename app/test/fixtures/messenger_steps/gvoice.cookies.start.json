@@ -1,0 +1,102 @@
+{
+ "platform": "gvoice",
+ "step": {
+  "process_id": "gvoice.dce298dl35gg8jn8nnfg",
+  "step_id": "fi.mau.gvoice.cookies",
+  "type": "cookies",
+  "instructions": "Enter a JSON object with your cookies, or a cURL command copied from browser devtools.",
+  "cookies": {
+   "url": "https://voice.google.com/signup",
+   "fields": [
+    {
+     "id": "SAPISID",
+     "required": true,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "SAPISID",
+       "cookie_domain": ".google.com"
+      }
+     ]
+    },
+    {
+     "id": "__Secure-1PSIDTS",
+     "required": false,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "__Secure-1PSIDTS",
+       "cookie_domain": ".google.com"
+      }
+     ]
+    },
+    {
+     "id": "OSID",
+     "required": false,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "OSID",
+       "cookie_domain": "voice.google.com"
+      }
+     ]
+    },
+    {
+     "id": "COMPASS",
+     "required": false,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "COMPASS",
+       "cookie_domain": "clients6.google.com"
+      }
+     ]
+    },
+    {
+     "id": "SID",
+     "required": true,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "SID",
+       "cookie_domain": ".google.com"
+      }
+     ]
+    },
+    {
+     "id": "HSID",
+     "required": true,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "HSID",
+       "cookie_domain": ".google.com"
+      }
+     ]
+    },
+    {
+     "id": "SSID",
+     "required": true,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "SSID",
+       "cookie_domain": ".google.com"
+      }
+     ]
+    },
+    {
+     "id": "APISID",
+     "required": true,
+     "sources": [
+      {
+       "type": "cookie",
+       "name": "APISID",
+       "cookie_domain": ".google.com"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

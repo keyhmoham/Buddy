@@ -1,0 +1,30 @@
+{
+  "id": "irc",
+  "network": "irc",
+  "name": "IRC",
+  "version": "0.1.0",
+  "web": "yes",
+  "net": [
+    "web.libera.chat"
+  ],
+  "dynamicHosts": true,
+  "flows": [
+    {
+      "id": "websocket",
+      "name": "Nickname",
+      "description": "Needs an IRC server or gateway that speaks IRC over WebSocket."
+    }
+  ],
+  "license": "No code bundled (IRCv3 WebSocket)",
+  "upstream": "https://ircv3.net/specs/extensions/websocket",
+  "caps": {
+    "reply": false,
+    "edit": false,
+    "delete": false,
+    "reaction": false,
+    "thread": false,
+    "files": false,
+    "read_receipts": false,
+    "typing": false
+  }
+}

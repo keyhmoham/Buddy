@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../data/models/messenger.dart';
+import '../../features/bridges/login/remote_browser.dart' show windowUrl;
 import '../l10n/l10n.dart';
 import 'api_client.dart';
 import 'messenger_api.dart';
@@ -68,7 +69,7 @@ class NodeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<LoginStep> startLogin(String platform, String flow) async {
+  Future<LoginStep> startLogin(String platform, String flow, {bool local = false}) async {
     final j = await _call('login_start', {'platform': platform, 'flow': flow}, _slow);
     return LoginStep.fromJson((j['step'] as Map).cast(), platform: '${j['platform']}');
   }
@@ -77,7 +78,7 @@ class NodeMessengerApi implements MessengerApi {
   final Set<String> _left = {};
 
   @override
-  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = ''}) async {
+  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = '', String browser = ''}) async {
     // A step can take as long as a person takes (typing a code into another app), so it is
     // asked for in short calls: the node answers "pending" and the same call is made again.
     // A call lost on the way (a phone's browser in the background, a proxy) is made again too:
@@ -87,7 +88,7 @@ class NodeMessengerApi implements MessengerApi {
     while (true) {
       if (_left.contains(process)) throw GatewayException('cancelled', appL10n.theLoginWasStopped);
       try {
-        final j = await _call('login_step', {'process': process, 'step_id': stepId, 'type': type, 'data': data, if (paste.isNotEmpty) 'paste': paste}, _slow);
+        final j = await _call('login_step', {'process': process, 'step_id': stepId, 'type': type, 'data': data, if (paste.isNotEmpty) 'paste': paste, if (browser.isNotEmpty) 'browser': browser}, _slow);
         lost = 0;
         if (j['pending'] == true) {
           if (DateTime.now().isAfter(deadline)) throw GatewayException('timeout', appL10n.thisTookTooLongStartAgain, status: 504);
@@ -106,6 +107,57 @@ class NodeMessengerApi implements MessengerApi {
         rethrow;
       }
     }
+  }
+
+  @override
+  Future<BrowserSession> browserStart(String process, {required int width, required int height}) async {
+    final j = await _call('browser_start', {'process': process, 'w': width, 'h': height}, const Duration(seconds: 45));
+    return BrowserSession.fromJson(j, windowUrl(_client.baseUrl, '${j['path']}', '${j['ticket']}'));
+  }
+
+  /// One question to an agent about a chat on this device, with the messages the person chose (read on the device, sent now).
+  Future<({String runId, String status, String agentName})> localAgentAsk(String chat, String instruction, String agent, List<Map<String, Object?>> messages, {bool computer = true, bool memory = true, String submission = ''}) async {
+    final j = await _call('local_agent_ask', {'chat': chat, 'instruction': instruction, if (agent.isNotEmpty) 'agent': agent, 'messages': messages, 'computer': computer, 'memory': memory, if (submission.isNotEmpty) 'submission': submission}, _slow);
+    final who = j['agent'] is Map ? '${(j['agent'] as Map)['name']}' : '';
+    return (runId: '${j['run_id']}', status: '${j['status']}', agentName: who);
+  }
+
+  // ── local mode: what the node does for a chat that lives on the person's device ──
+
+  /// A request a web plugin cannot make itself (it needs `Cookie` or `Referer`): the node makes it as the plugin wrote it. It sees the request and answer and stores none of it.
+  Future<({int status, Map<String, String> headers, Uint8List body})> relayFetch(String url, String method, Map<String, String> headers, Uint8List? body) async {
+    final j = await _call('relay_fetch', {'url': url, 'method': method, 'headers': headers, if (body != null) 'body_b64': base64Encode(body)}, const Duration(seconds: 45));
+    return (
+      status: (j['status'] as num?)?.toInt() ?? 0,
+      headers: {for (final e in ((j['headers'] as Map?) ?? const {}).entries) '${e.key}': '${e.value}'},
+      body: base64Decode('${j['body_b64'] ?? ''}'),
+    );
+  }
+
+  /// The room entries of the person's on-device chats (an opaque id, the network, the kind, the activity to the minute, a sealed title). An older node answers `unknown action`: local chats work without it.
+  Future<List<Map<String, dynamic>>> localRoomsSync(List<Map<String, Object?>> upsert, List<String> remove) async {
+    final j = await _call('local_rooms_sync', {'upsert': upsert, 'remove': remove});
+    return [for (final r in (j['rooms'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+  }
+
+  Future<List<Map<String, dynamic>>> localRooms() async {
+    final j = await _call('local_rooms');
+    return [for (final r in (j['rooms'] as List? ?? const [])) if (r is Map) r.cast<String, dynamic>()];
+  }
+
+  /// A local-mode sign-in done in the node's browser: the node signs in and reads the session; [browserHandoff] gives the values once and the node forgets them.
+  Future<BrowserSession> browserHandoffStart(Map<String, dynamic> step, {required int width, required int height}) async {
+    final j = await _call('browser_handoff_start', {'step': step, 'w': width, 'h': height}, const Duration(seconds: 45));
+    return BrowserSession.fromJson(j, windowUrl(_client.baseUrl, '${j['path']}', '${j['ticket']}'));
+  }
+
+  Future<Map<String, String>> browserHandoff(String process, String session) async {
+    final j = await _call('browser_handoff', {'process': process, 'session': session}, const Duration(seconds: 30));
+    return {for (final e in ((j['values'] as Map?) ?? const {}).entries) if (e.value is String && (e.value as String).isNotEmpty) '${e.key}': e.value as String};
+  }
+
+  Future<void> browserHandoffCancel(String process) async {
+    await _call('browser_handoff', {'process': process, 'cancel': true});
   }
 
   @override
@@ -191,6 +243,17 @@ class NodeMessengerApi implements MessengerApi {
   @override
   Future<void> markRead(String chatId) async {
     await _call('read', {'chat': chatId});
+  }
+
+  @override
+  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
+    Map<String, dynamic> j = const {};
+    if (pinned != null) j = await _call(pinned ? 'chat_pin' : 'chat_unpin', {'chat': chatId});
+    if (muted != null) j = await _call(muted ? 'chat_mute' : 'chat_unmute', {'chat': chatId});
+    if (clear) j = await _call('chat_clear', {'chat': chatId});
+    final c = j['chat'];
+    if (c is Map) return BridgedChat.fromJson(c.cast<String, dynamic>());
+    return BridgedChat.fromJson((await _call('chat', {'chat': chatId}))['chat'] as Map<String, dynamic>);
   }
 
   @override

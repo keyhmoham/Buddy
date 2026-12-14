@@ -1,0 +1,34 @@
+{
+  "id": "telegram",
+  "network": "telegram",
+  "name": "Telegram",
+  "version": "0.1.0",
+  "web": "yes",
+  "net": [
+    "*.web.telegram.org"
+  ],
+  "flows": [
+    {
+      "id": "qr",
+      "name": "Scan a QR code",
+      "description": "Scan with the Telegram app on your phone."
+    },
+    {
+      "id": "phone",
+      "name": "Phone number and code"
+    }
+  ],
+  "license": "MIT (GramJS 2.26.x)",
+  "upstream": "https://github.com/gram-js/gramjs",
+  "caps": {
+    "reply": true,
+    "edit": true,
+    "delete": true,
+    "reaction": true,
+    "thread": false,
+    "files": true,
+    "read_receipts": true,
+    "typing": false,
+    "max_file_bytes": 20971520
+  }
+}

@@ -1,0 +1,46 @@
+{
+ "platform": "irc",
+ "step": {
+  "process_id": "irc.dce298dl35gg8mrdh5ag",
+  "step_id": "fi.mau.irc.credentials",
+  "type": "user_input",
+  "fields": [
+   {
+    "id": "network",
+    "type": "select",
+    "name": "IRC network",
+    "options": [
+     {
+      "id": "libera",
+      "name": "libera"
+     },
+     {
+      "id": "oftc",
+      "name": "oftc"
+     },
+     {
+      "id": "ircnet",
+      "name": "ircnet"
+     },
+     {
+      "id": "ergo",
+      "name": "ergo"
+     }
+    ]
+   },
+   {
+    "id": "nick",
+    "type": "username",
+    "name": "IRC nick"
+   },
+   {
+    "id": "credentials",
+    "type": "password",
+    "name": "Auth credentials",
+    "description": "SASL username and password separated by a colon. To disable authentication, enter just a single colon (`:`)",
+    "placeholder": "username:password",
+    "pattern": "^.*:.*$"
+   }
+  ]
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "slack",
+  "network": "slack",
+  "name": "Slack",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": ["slack.com", "*.slack.com"],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in to a Slack workspace",
+      "description": "You sign in on Slack's own page; this app reads the web session (token and cookie) from the page, never your password. One workspace per sign-in. Unverified against a live workspace; Slack may limit accounts that use the web session this way."
+    }
+  ],
+  "license": "Independent client (Slack's public Web API methods; no code bundled; login scheme learned from mautrix-slack, AGPL-3.0, no code copied)",
+  "upstream": "https://api.slack.com/methods",
+  "caps": { "reply": true, "edit": true, "delete": true, "reaction": true, "thread": false, "files": false, "read_receipts": true, "typing": false }
+}

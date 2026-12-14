@@ -1,0 +1,30 @@
+{
+  "id": "gvoice",
+  "network": "gvoice",
+  "name": "Google Voice",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": [
+    "clients6.google.com",
+    "voice.google.com"
+  ],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in with Google",
+      "description": "You sign in on Google's own page; this app reads the session, never your password."
+    }
+  ],
+  "license": "Independent client (protocol learned from mautrix-gvoice, AGPL-3.0; no code copied)",
+  "upstream": "https://github.com/mautrix/gvoice",
+  "caps": {
+    "reply": false,
+    "edit": false,
+    "delete": false,
+    "reaction": false,
+    "thread": false,
+    "files": false,
+    "read_receipts": true,
+    "typing": false
+  }
+}

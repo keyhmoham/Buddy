@@ -12752,4 +12752,98 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get rerank => 'رتبه‌بندی مجدد';
+
+  @override
+  String signInTo(Object name) {
+    return 'ورود به $name';
+  }
+
+  @override
+  String signInOnItsOwnPage(Object name) {
+    return 'مثل همیشه در صفحهٔ خود $name وارد شوید. دسیلیون نشستی را که ساخته می‌شود می‌خواند و رمز عبور شما را هرگز نمی‌بیند.';
+  }
+
+  @override
+  String get pasteInstead => 'به‌جای آن چسباندن';
+
+  @override
+  String get imSignedIn => 'وارد شده‌ام';
+
+  @override
+  String notFoundYetFinish(Object values) {
+    return 'هنوز پیدا نشد: $values. ورود را کامل کنید و دوباره امتحان کنید.';
+  }
+
+  @override
+  String get finishSigningInThenTryAgain =>
+      'ورود را کامل کنید و دوباره امتحان کنید.';
+
+  @override
+  String get pageOutsideThisSignIn =>
+      'آن صفحه بیرون از این ورود است و باز نشد. اگر نمی‌توانید به این شکل وارد شوید، «به‌جای آن چسباندن» را بزنید.';
+
+  @override
+  String get signInOnThePageInstead => 'به‌جای آن در صفحه وارد شوید';
+
+  @override
+  String get googleEmbeddedSignInHint =>
+      'گوگل گاهی ورود درون یک برنامه را رد می‌کند («این مرورگر یا برنامه ممکن است امن نباشد»). در این صورت این را ببندید و «به‌جای آن چسباندن» را بزنید.';
+
+  @override
+  String get discordSignInHint =>
+      'دیسکورد خودکارسازی حساب‌های کاربری را ممنوع کرده و ممکن است حساب مشکوک را مسدود کند. اگر نگرانید از یک حساب کمکی استفاده کنید.';
+
+  @override
+  String remoteOpening(Object name) {
+    return 'در حال باز کردن $name…';
+  }
+
+  @override
+  String get remoteStopped => 'مرورگر ورود متوقف شد.';
+
+  @override
+  String get remoteSignedIn => 'وارد شدید. در حال اتصال…';
+
+  @override
+  String remoteDefaultNote(Object name) {
+    return 'مثل همیشه وارد شوید. این صفحهٔ خود $name است که از سرور دسیلیون شما نمایش داده می‌شود.';
+  }
+
+  @override
+  String get remoteTypeHint => 'روی صفحه بزنید، سپس اینجا تایپ کنید';
+
+  @override
+  String get remoteConnectionLost =>
+      'اتصال به مرورگر ورود قطع شد. دوباره شروع کنید.';
+
+  @override
+  String get remoteCouldNotOpen => 'مرورگر ورود باز نشد.';
+
+  @override
+  String get connectOnThisDevice => 'اتصال روی این دستگاه';
+
+  @override
+  String get onDeviceFooter =>
+      'ورود در حافظهٔ امن همین دستگاه می‌ماند و پیام‌ها مستقیم بین این دستگاه و شبکه می‌روند، نه از سرور دسیلیون شما. تا وقتی برنامه بسته است چیزی دریافت نمی‌شود و عامل‌های دسیلیون فقط وقتی درباره یک گفتگو از آن‌ها بپرسید آن را می‌بینند.';
+
+  @override
+  String get muteChat => 'بی‌صدا کردن';
+
+  @override
+  String get unmuteChat => 'فعال کردن صدا';
+
+  @override
+  String get clearChatHere => 'پاک کردن این گفتگو';
+
+  @override
+  String clearChatHereMessage(Object platform) {
+    return 'پیام‌های نمایش‌داده‌شده تا اینجا را پنهان می‌کند. آن‌ها در $platform می‌مانند.';
+  }
+
+  @override
+  String get clearAction => 'پاک کردن';
+
+  @override
+  String get agentsOnDeviceNote =>
+      'عامل‌ها هرگز خودشان گفتگوی روی این دستگاه را نمی‌خوانند: با هر پرسش فقط پیام‌های نشان‌داده‌شده برایشان فرستاده می‌شود.';
 }

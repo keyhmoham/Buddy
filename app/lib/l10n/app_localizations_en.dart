@@ -12741,4 +12741,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rerank => 'Rerank';
+
+  @override
+  String signInTo(Object name) {
+    return 'Sign in to $name';
+  }
+
+  @override
+  String signInOnItsOwnPage(Object name) {
+    return 'Sign in as you normally do on $name’s own page. Decillion reads the session it creates and never sees your password.';
+  }
+
+  @override
+  String get pasteInstead => 'Paste instead';
+
+  @override
+  String get imSignedIn => 'I’m signed in';
+
+  @override
+  String notFoundYetFinish(Object values) {
+    return 'Not found yet: $values. Finish signing in, then try again.';
+  }
+
+  @override
+  String get finishSigningInThenTryAgain =>
+      'Finish signing in, then try again.';
+
+  @override
+  String get pageOutsideThisSignIn =>
+      'That page is outside this sign-in, so it was not opened. If you can’t sign in this way, use “Paste instead”.';
+
+  @override
+  String get signInOnThePageInstead => 'Sign in on the page instead';
+
+  @override
+  String get googleEmbeddedSignInHint =>
+      'Google sometimes refuses to sign in inside an app (“This browser or app may not be secure”). If it does, close this and use “Paste instead”.';
+
+  @override
+  String get discordSignInHint =>
+      'Discord forbids automating user accounts and may ban an account that looks suspicious. Use a spare account if you are worried.';
+
+  @override
+  String remoteOpening(Object name) {
+    return 'Opening $name…';
+  }
+
+  @override
+  String get remoteStopped => 'The sign-in browser stopped.';
+
+  @override
+  String get remoteSignedIn => 'Signed in. Connecting…';
+
+  @override
+  String remoteDefaultNote(Object name) {
+    return 'Sign in as you normally do. This is $name’s own page, shown from your Decillion server.';
+  }
+
+  @override
+  String get remoteTypeHint => 'Tap the page, then type here';
+
+  @override
+  String get remoteConnectionLost =>
+      'The connection to the sign-in browser was lost. Start again.';
+
+  @override
+  String get remoteCouldNotOpen => 'The sign-in browser could not be opened.';
+
+  @override
+  String get connectOnThisDevice => 'Connect on this device';
+
+  @override
+  String get onDeviceFooter =>
+      'The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your Decillion server. Nothing is received while the app is closed, and Decillion agents only see a chat when you ask one a question about it.';
+
+  @override
+  String get muteChat => 'Mute';
+
+  @override
+  String get unmuteChat => 'Unmute';
+
+  @override
+  String get clearChatHere => 'Clear this chat';
+
+  @override
+  String clearChatHereMessage(Object platform) {
+    return 'Hides the messages shown so far. They stay on $platform.';
+  }
+
+  @override
+  String get clearAction => 'Clear';
+
+  @override
+  String get agentsOnDeviceNote =>
+      'Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.';
 }

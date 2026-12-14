@@ -1,0 +1,30 @@
+{
+  "id": "linkedin",
+  "network": "linkedin",
+  "name": "LinkedIn",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": [
+    "www.linkedin.com",
+    "*.licdn.com"
+  ],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in on LinkedIn",
+      "description": "You sign in on LinkedIn's own page; this app reads the session, never your password."
+    }
+  ],
+  "license": "Independent client (protocol learned from mautrix-linkedin, AGPL-3.0; no code copied)",
+  "upstream": "https://github.com/mautrix/linkedin",
+  "caps": {
+    "reply": true,
+    "edit": true,
+    "delete": true,
+    "reaction": true,
+    "thread": false,
+    "files": false,
+    "read_receipts": true,
+    "typing": false
+  }
+}

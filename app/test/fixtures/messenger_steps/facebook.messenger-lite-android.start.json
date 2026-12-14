@@ -1,0 +1,21 @@
+{
+ "platform": "facebook",
+ "step": {
+  "process_id": "facebook.dce28stl35gg8i2c6c80",
+  "step_id": "fi.mau.meta.messengerlite.email_password",
+  "type": "user_input",
+  "instructions": "Enter your Facebook credentials. The Messenger network will only work with Facebook accounts.",
+  "fields": [
+   {
+    "id": "username",
+    "type": "username",
+    "name": "Username or email address"
+   },
+   {
+    "id": "password",
+    "type": "password",
+    "name": "Password"
+   }
+  ]
+ }
+}

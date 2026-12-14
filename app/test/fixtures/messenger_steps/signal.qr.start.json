@@ -1,0 +1,13 @@
+{
+ "platform": "signal",
+ "step": {
+  "process_id": "signal.dce29fll35gg8p0ncma0",
+  "step_id": "fi.mau.signal.login.qr",
+  "type": "display_and_wait",
+  "instructions": "Scan the QR code on your Signal app to log in",
+  "display": {
+   "kind": "qr",
+   "data": "sgnl://linkdevice?capabilities=nopni2&pub_key=BRooK88sXCGkSSh98mt53HuxlitkN6IQ82NQbgIbEjNJ&uuid=hXNhi27--TFsSiuNRioxBw%3D%3D"
+  }
+ }
+}
