@@ -6027,16 +6027,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messengers => 'Messengers';
 
   @override
-  String get openBuddyV1HealthOnThis =>
-      'Open /_buddy/v1/health on this address: it should answer {\"status\":\"ok\"}. If it shows the app\'s own page, this was deployed from app/Dockerfile (the app alone): build the Dockerfile in the repository root. Which networks are on is set with BUDDY_BRIDGES.';
+  String get messengersAreNotAvailable => 'Messengers are not available';
 
   @override
-  String get theMessengerGatewayDidNotAnswer =>
-      'The messenger gateway did not answer';
-
-  @override
-  String get messengersNeedTheBuddyContainerWith =>
-      'Messengers need the Buddy container with its /_buddy/ route.';
+  String get messengersAreOffOnThisNode =>
+      'This Decillion node has no messengers switched on, or it could not be reached.';
 
   @override
   String get yourAccounts => 'Your accounts';

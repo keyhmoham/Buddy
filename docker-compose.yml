@@ -1,81 +1,46 @@
-# Buddy: ONE container that serves the Flutter client and hosts the messenger
-# stack (Synapse, the mautrix bridges and the unified gateway).
+# Buddy: the Flutter web client (app/Dockerfile), served by nginx, which also
+# proxies the Decillion node's API on the same origin.
 #
-#   ./buddy.sh up                 # hot-reload client only (no messenger stack)
-#   docker compose up -d --build   # the whole thing, built from ./Dockerfile
+#   ./buddy.sh up                  # hot-reload client
+#   docker compose up -d --build   # the release build
 #
 # The app's API is a Decillion node: by default https://preview.decillionai.com
 # (or DECILLION_API_URL). `./buddy.sh up --local` points it at a self-hosted
 # Decillion stack on the host's own localhost:8080 instead.
 #
-# Messengers: set BUDDY_BRIDGES to the ones to run (e.g. telegram,whatsapp).
-# They are off by default, because each one costs memory.
+# Messengers need nothing here. Their backend (Synapse, the bridges) is a
+# feature of the Decillion node and the client calls it through the node's API.
 #
-# Everything the stack stores (Synapse's data, every bridge's logins, the secrets)
-# is in PostgreSQL, reached through BUDDY_DATABASE_URL: back THAT up. In
-# production it is a Supabase project (see docs/messenger-container.md). Here it
-# defaults to the `db` service below, so a local `docker compose up` needs nothing.
-# The /data volume holds only Synapse's uploaded media.
+# Selling credits through a Bale bot is the one thing Buddy still runs itself:
+# the optional `payments` service (gateway/, docs/bale-payments.md). It is off
+# unless its profile is asked for:
+#
+#   docker compose --profile payments up -d --build
+#
+# with PAYMENTS_BASE_URL=same-origin and BUDDY_PAYMENTS_URL=http://payments:8480
+# (and the BUDDY_BALE_* variables) in the environment or an .env file.
 name: buddy
 
 services:
-  # A local stand-in for Supabase. Not used when BUDDY_DATABASE_URL points elsewhere
-  # (then `docker compose up --no-deps web`).
-  db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_PASSWORD: ${BUDDY_DB_PASSWORD:-buddy-dev-only}
-      POSTGRES_DB: buddy
-      # Synapse asks for a C-collated database, which Supabase cannot give but a local one can.
-      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
-    volumes:
-      - buddy-db:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d buddy"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-
   web:
     build:
-      context: .
+      context: ./app
       dockerfile: Dockerfile
       args:
         # The developer API console shows where to call once a developer host is set.
         DEVELOPER_API_BASE: ${DEVELOPER_API_BASE:-${DEVELOPER_DOMAIN:+https://${DEVELOPER_DOMAIN}/v1}}
-        # The bridges built into the image (which of them run is BUDDY_BRIDGES below).
-        BRIDGES: ${BUDDY_BUILD_BRIDGES:-whatsapp telegram signal facebook instagram gmessages discord slack twitter linkedin}
-    image: buddy/buddy:latest
+        # `same-origin` once the payments gateway is behind this container (see above); empty: no Bale payments.
+        PAYMENTS_BASE_URL: ${PAYMENTS_BASE_URL:-}
+    image: buddy/web:latest
     restart: unless-stopped
     init: true
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      # Supabase: the Session pooler string (port 5432), password percent-encoded.
-      BUDDY_DATABASE_URL: ${BUDDY_DATABASE_URL:-postgresql://postgres:${BUDDY_DB_PASSWORD:-buddy-dev-only}@db:5432/buddy?sslmode=disable}
       DECILLION_API_URL: ${DECILLION_API_URL:-https://preview.decillionai.com}
       DECILLION_API_HOST: ${DECILLION_API_HOST:-}
       DECILLION_API_RESOLVER: ${DECILLION_API_RESOLVER:-1.1.1.1 8.8.8.8}
-      # The homeserver's name is part of every Matrix id it makes: choose it once.
-      BUDDY_SERVER_NAME: ${BUDDY_SERVER_NAME:-buddy.local}
-      BUDDY_BRIDGES: ${BUDDY_BRIDGES:-}
-      # Telegram needs the node's own app credentials from https://my.telegram.org/apps
-      BUDDY_TELEGRAM_API_ID: ${BUDDY_TELEGRAM_API_ID:-}
-      BUDDY_TELEGRAM_API_HASH: ${BUDDY_TELEGRAM_API_HASH:-}
-      # Comma-separated Decillion account ids allowed to use the messengers; empty: everyone the node signs in.
-      BUDDY_ALLOWED_ACCOUNTS: ${BUDDY_ALLOWED_ACCOUNTS:-}
-      # Selling credits through a Bale bot (docs/bale-payments.md). Leave all empty to keep it off; set one and
-      # the gateway refuses to start until the rest it needs are set too.
-      BUDDY_BALE_BOT_TOKEN: ${BUDDY_BALE_BOT_TOKEN:-}
-      BUDDY_BALE_PAY_TOKEN: ${BUDDY_BALE_PAY_TOKEN:-}
-      BUDDY_BALE_DECILLION_API_KEY: ${BUDDY_BALE_DECILLION_API_KEY:-}
-      BUDDY_BALE_GIFT_CARD_CODES: ${BUDDY_BALE_GIFT_CARD_CODES:-}
-      BUDDY_BALE_TOMAN_PER_CREDIT: ${BUDDY_BALE_TOMAN_PER_CREDIT:-}
-      BUDDY_BALE_PACK_CREDITS: ${BUDDY_BALE_PACK_CREDITS:-}
-    volumes:
-      - buddy-data:/data
+      # Where /_buddy/ is proxied to; unset: nothing is. Docker's own DNS knows the service name.
+      BUDDY_PAYMENTS_URL: ${BUDDY_PAYMENTS_URL:-}
+      BUDDY_PAYMENTS_RESOLVER: ${BUDDY_PAYMENTS_RESOLVER:-127.0.0.11}
     # So a literal "localhost" API (`./buddy.sh up --local`) can still be
     # reached from inside the container; see app/deploy/api.local.conf.
     extra_hosts:
@@ -83,6 +48,49 @@ services:
     ports:
       - "${WEB_PORT:-3000}:80"
 
+  # A local stand-in for the database the payments gateway keeps its records in.
+  # Not used when BUDDY_GATEWAY_DATABASE_URL points elsewhere.
+  payments-db:
+    profiles: [payments]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${BUDDY_DB_PASSWORD:-buddy-dev-only}
+      POSTGRES_DB: buddy
+    volumes:
+      - payments-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d buddy"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  payments:
+    profiles: [payments]
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    image: buddy/payments:latest
+    restart: unless-stopped
+    init: true
+    depends_on:
+      payments-db:
+        condition: service_healthy
+    environment:
+      BUDDY_GATEWAY_DATABASE_URL: ${BUDDY_GATEWAY_DATABASE_URL:-postgresql://postgres:${BUDDY_DB_PASSWORD:-buddy-dev-only}@payments-db:5432/buddy?sslmode=disable}
+      DECILLION_API_URL: ${DECILLION_API_URL:-https://preview.decillionai.com}
+      # Comma-separated Decillion account ids allowed to sign in here; empty: everyone the node signs in.
+      BUDDY_ALLOWED_ACCOUNTS: ${BUDDY_ALLOWED_ACCOUNTS:-}
+      # Set all of the first five, or none: the gateway refuses to start half-configured.
+      BUDDY_BALE_BOT_TOKEN: ${BUDDY_BALE_BOT_TOKEN:-}
+      BUDDY_BALE_PAY_TOKEN: ${BUDDY_BALE_PAY_TOKEN:-}
+      BUDDY_BALE_DECILLION_API_KEY: ${BUDDY_BALE_DECILLION_API_KEY:-}
+      BUDDY_BALE_GIFT_CARD_CODES: ${BUDDY_BALE_GIFT_CARD_CODES:-}
+      BUDDY_BALE_TOMAN_PER_CREDIT: ${BUDDY_BALE_TOMAN_PER_CREDIT:-}
+      BUDDY_BALE_PACK_CREDITS: ${BUDDY_BALE_PACK_CREDITS:-}
+    volumes:
+      - payments-data:/data/gateway
+
 volumes:
-  buddy-data:
-  buddy-db:
+  payments-db:
+  payments-data:

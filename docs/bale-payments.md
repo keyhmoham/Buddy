@@ -1,9 +1,10 @@
 # Buying credits with Bale (پرداخت بازو)
 
-The Buddy gateway can sell Decillion credits through a **Bale bot's payment
-service** and credit the buyer's Decillion wallet from **gift cards**. It is the
-same approach as Quyi's ZarinPal checkout (`quyi_custom/server`), moved into
-Buddy's own gateway so there is no extra server.
+The Buddy payments gateway (`gateway/`) can sell Decillion credits through a **Bale
+bot's payment service** and credit the buyer's Decillion wallet from **gift
+cards**. It is the same approach as Quyi's ZarinPal checkout (`quyi_custom/server`).
+It is a small standalone Go service, the only server-side part Buddy has: messengers
+are served by the Decillion node, not by it.
 
 It is **off** until you set the `BUDDY_BALE_*` variables below.
 
@@ -63,7 +64,13 @@ It is **off** until you set the `BUDDY_BALE_*` variables below.
    (comma-separated). The stock of credits you can sell is exactly what is left on them.
 5. **Price.** `BUDDY_BALE_TOMAN_PER_CREDIT` is what one credit costs in Toman.
    There is deliberately **no default**: a wrong default price loses money.
-6. Start the gateway. The log says `bale payments are on` with the bot's username.
+6. Start the gateway: `docker compose --profile payments up -d --build`, or build
+   `gateway/Dockerfile` and give it `BUDDY_GATEWAY_DATABASE_URL` (a PostgreSQL) and
+   `DECILLION_API_URL`. Tell the client where it is with the build setting
+   `PAYMENTS_BASE_URL`: `same-origin` when the web container proxies `/_buddy/` to it
+   (`BUDDY_PAYMENTS_URL`), otherwise its own URL. Without it the app shows no Bale
+   panel. The gateway sends no CORS headers, so a web build needs `same-origin`.
+   The log says `bale payments are on` with the bot's username.
 
 | variable | meaning |
 |---|---|
@@ -78,9 +85,6 @@ It is **off** until you set the `BUDDY_BALE_*` variables below.
 All unset: payments are off and the app is told so (`GET /payments/bale` → `enabled: false`).
 **Any of the four secrets set but others missing: the gateway refuses to start** and
 names everything missing, so a half-configured shop never runs silently.
-
-In the container, the entrypoint writes these into the gateway's private env file and
-removes the secrets from the environment of Synapse and the bridges.
 
 ## The gateway API
 

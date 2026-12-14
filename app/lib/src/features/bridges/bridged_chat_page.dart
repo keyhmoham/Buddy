@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/network/messenger_gateway.dart';
+import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../data/models/messenger.dart';

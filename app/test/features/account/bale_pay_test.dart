@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:buddy/src/core/network/messenger_gateway.dart';
+import 'package:buddy/src/core/network/bale_pay_gateway.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/data/models/bale_pay.dart';
 import 'package:buddy/src/data/models/messenger.dart' show GatewayException;
@@ -23,9 +23,9 @@ const packs = [
 ];
 const onSale = BalePayInfo(enabled: true, bot: 'buddybot', packs: packs);
 
-MessengerGateway gateway(Future<http.Response> Function(http.Request) handler) {
+BalePayGateway gateway(Future<http.Response> Function(http.Request) handler) {
   final session = Session(accountId: '0000000000000001abcdefabcdefabcd', handle: 'ada', token: 'bearer', privateKey: '00' * 64, publicKey: '00' * 32);
-  return MessengerGateway(
+  return BalePayGateway(
     baseUrl: 'http://x',
     session: () => session,
     client: MockClient((req) async {
@@ -117,7 +117,7 @@ void main() {
   });
 
   group('the checkout panel', () {
-    Future<void> host(WidgetTester t, FakeMessengerApi api, {VoidCallback? onCredited, Future<bool> Function(Uri)? launch}) async {
+    Future<void> host(WidgetTester t, FakeBalePayApi api, {VoidCallback? onCredited, Future<bool> Function(Uri)? launch}) async {
       await t.binding.setSurfaceSize(const Size(420, 900));
       addTearDown(() => t.binding.setSurfaceSize(null));
       await t.pumpWidget(themedHost(
@@ -129,7 +129,7 @@ void main() {
     }
 
     testWidgets('shows the packs with the server prices', (t) async {
-      final api = FakeMessengerApi()..baleInfo = onSale;
+      final api = FakeBalePayApi()..baleInfo = onSale;
       await host(t, api);
       expect(find.text('500 credits'), findsOneWidget);
       expect(find.text('50,000 toman'), findsOneWidget);
@@ -138,7 +138,7 @@ void main() {
     });
 
     testWidgets('a pack starts a payment, opens Bale with the code, and the wallet is told once it is credited', (t) async {
-      final api = FakeMessengerApi()
+      final api = FakeBalePayApi()
         ..baleInfo = onSale
         ..baleStatuses.addAll([BalePayStatus.pending, BalePayStatus.invoiced, BalePayStatus.paid, BalePayStatus.credited]);
       var credited = 0;
@@ -178,7 +178,7 @@ void main() {
     });
 
     testWidgets('an expired payment says nothing was charged and can be started again', (t) async {
-      final api = FakeMessengerApi()
+      final api = FakeBalePayApi()
         ..baleInfo = onSale
         ..baleStatuses.add(BalePayStatus.expired);
       await host(t, api);
@@ -193,7 +193,7 @@ void main() {
     });
 
     testWidgets('when Bale cannot be opened the code stays on screen to be copied', (t) async {
-      final api = FakeMessengerApi()..baleInfo = onSale;
+      final api = FakeBalePayApi()..baleInfo = onSale;
       await host(t, api, launch: (_) async => false);
       await t.tap(find.text('500 credits'));
       await t.pump();
@@ -206,7 +206,7 @@ void main() {
     });
 
     testWidgets('a refused checkout is explained and the packs stay', (t) async {
-      final api = FakeMessengerApi()
+      final api = FakeBalePayApi()
         ..baleInfo = onSale
         ..baleCheckoutError = const GatewayException('rate_limited', 'slow down', status: 429);
       await host(t, api);
@@ -293,4 +293,4 @@ void main() {
 }
 
 /// A gateway whose sign-in the mock accepts without checking the proof; only the payment calls are under test.
-Future<MessengerGateway> _signedIn(Future<http.Response> Function(http.Request) handler) async => gateway(handler);
+Future<BalePayGateway> _signedIn(Future<http.Response> Function(http.Request) handler) async => gateway(handler);

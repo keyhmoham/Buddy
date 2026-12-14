@@ -12,8 +12,6 @@ func env(m map[string]string) Getenv { return func(k string) string { return m[k
 
 func good() map[string]string {
 	return map[string]string{
-		"BUDDY_SERVER_NAME":          "buddy.test",
-		"BUDDY_AS_TOKEN":             strings.Repeat("a", 32),
 		"BUDDY_GATEWAY_DATABASE_URL": "postgres://buddy_gateway:x@127.0.0.1:5432/postgres",
 	}
 }
@@ -23,7 +21,7 @@ func TestLoadAppliesDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Addr != "127.0.0.1:8480" || c.MatrixURL != "http://127.0.0.1:8008" || c.DecillionURL != "https://preview.decillionai.com" || c.SessionTTL != 30*time.Minute {
+	if c.Addr != "127.0.0.1:8480" || c.DecillionURL != "https://preview.decillionai.com" || c.SessionTTL != 30*time.Minute {
 		t.Fatalf("defaults: %+v", c)
 	}
 }
@@ -41,10 +39,9 @@ func TestLoadReportsEveryProblemAtOnce(t *testing.T) {
 	m := good()
 	m["DECILLION_API_URL"] = "ftp://x"
 	m["BUDDY_SESSION_SECRET"] = "short"
-	delete(m, "BUDDY_AS_TOKEN")
 	delete(m, "BUDDY_GATEWAY_DATABASE_URL")
 	_, err = Load(env(m))
-	for _, want := range []string{"BUDDY_AS_TOKEN", "DECILLION_API_URL", "BUDDY_SESSION_SECRET", "BUDDY_GATEWAY_DATABASE_URL"} {
+	for _, want := range []string{"DECILLION_API_URL", "BUDDY_SESSION_SECRET", "BUDDY_GATEWAY_DATABASE_URL"} {
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Fatalf("missing %q in %v", want, err)
 		}

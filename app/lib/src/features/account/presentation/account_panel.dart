@@ -124,7 +124,7 @@ class _AccountPanelState extends State<AccountPanel> {
   /// The wallet shows the Bale button only once the server says it takes payments.
   /// A failure here never blocks the wallet: the button just does not appear.
   Future<void> loadBalePay() async {
-    final api = widget.dependencies.messengerApi;
+    final api = widget.dependencies.balePay;
     if (widget.area != AccountArea.wallet || api == null) return;
     BalePayInfo info;
     try {
@@ -136,7 +136,7 @@ class _AccountPanelState extends State<AccountPanel> {
   }
 
   Future<void> buyWithBale() async {
-    final api = widget.dependencies.messengerApi;
+    final api = widget.dependencies.balePay;
     if (api == null || !balePay.canBuy) return;
     await showBalePayPanel(context, api: api, info: balePay, onCredited: () {
       if (mounted) load();

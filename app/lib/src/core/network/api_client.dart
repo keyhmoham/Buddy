@@ -43,7 +43,8 @@ class BuddyApiClient {
     required this.baseUrl,
     this.session,
     this.timeout = const Duration(seconds: 60),
-  }) : _http = http.Client();
+    http.Client? httpClient,
+  }) : _http = httpClient ?? http.Client();
 
   final String baseUrl;
   Session? session;

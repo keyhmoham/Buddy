@@ -1,0 +1,363 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import '../../data/models/messenger.dart';
+import '../l10n/l10n.dart';
+import 'api_client.dart';
+import 'messenger_api.dart';
+
+/// The messenger features of the Decillion node, as the app uses them.
+///
+/// Every call is one signed action of the node's `messenger` namespace, made with the same client (and so
+/// the same identity) as every other call of the app: there is no second server to sign in to, and no
+/// homeserver, bridge or secret that ever reaches the app. The node reads a person's other messengers into
+/// the same chat list as their Decillion chats, runs the plugins that draw what each network adds to a
+/// message, and keeps what the person opens as files of theirs.
+class NodeMessengerApi implements MessengerApi {
+  NodeMessengerApi(this._client);
+
+  final BuddyApiClient _client;
+
+  static const _ns = 'messenger';
+
+  /// A wait for a call that talks to a network (a bridge, a login) can be long.
+  static const _slow = Duration(seconds: 70);
+
+  /// Chat media the person opened: what a `media/<token>` became (a Decillion file id).
+  final Map<String, String> _opened = {};
+  final Map<String, Future<String>> _opening = {};
+
+  /// The node answers a refusal as `{error: "CODE: words", code: "CODE"}`: the words are for the person.
+  static final _codePrefix = RegExp(r'^[A-Z][A-Z_]+: ');
+
+  GatewayException _wrap(ApiException e) {
+    final code = switch (e.code) {
+      'NETWORK' => 'network',
+      'TIMEOUT' => 'timeout',
+      'UNAUTHENTICATED' => 'unauthenticated',
+      _ => e.code.toLowerCase(),
+    };
+    return GatewayException(code, e.message.replaceFirst(_codePrefix, ''), status: e.status);
+  }
+
+  Future<Map<String, dynamic>> _call(String action, [Map<String, dynamic> body = const {}, Duration? timeout]) async {
+    try {
+      final resp = await _client.call(_ns, action, body: body, requestTimeout: timeout);
+      final b = resp.body;
+      return b is Map ? b.cast<String, dynamic>() : <String, dynamic>{};
+    } on ApiException catch (e) {
+      throw _wrap(e);
+    }
+  }
+
+  @override
+  Future<bool> available() async {
+    try {
+      final j = await _call('status');
+      return j['enabled'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<List<MessengerPlatform>> platforms() async {
+    final j = await _call('platforms', const {}, _slow);
+    return [for (final p in (j['platforms'] as List? ?? const [])) if (p is Map) MessengerPlatform.fromJson(p.cast())];
+  }
+
+  @override
+  Future<LoginStep> startLogin(String platform, String flow) async {
+    final j = await _call('login_start', {'platform': platform, 'flow': flow}, _slow);
+    return LoginStep.fromJson((j['step'] as Map).cast(), platform: '${j['platform']}');
+  }
+
+  /// Logins the person left: their waiting calls stop at the next turn.
+  final Set<String> _left = {};
+
+  @override
+  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = ''}) async {
+    // A step can take as long as a person takes (typing a code into another app), so it is
+    // asked for in short calls: the node answers "pending" and the same call is made again.
+    // A call lost on the way (a phone's browser in the background, a proxy) is made again too:
+    // the node keeps the step going and joins it.
+    final deadline = DateTime.now().add(const Duration(minutes: 30));
+    var lost = 0;
+    while (true) {
+      if (_left.contains(process)) throw GatewayException('cancelled', appL10n.theLoginWasStopped);
+      try {
+        final j = await _call('login_step', {'process': process, 'step_id': stepId, 'type': type, 'data': data, if (paste.isNotEmpty) 'paste': paste}, _slow);
+        lost = 0;
+        if (j['pending'] == true) {
+          if (DateTime.now().isAfter(deadline)) throw GatewayException('timeout', appL10n.thisTookTooLongStartAgain, status: 504);
+          continue;
+        }
+        // What was pasted could not be read: nothing reached the network and the login goes on.
+        if (j['bad_input'] != null) throw GatewayException('bad_input', '${j['bad_input']}', status: 400);
+        return LoginStep.fromJson((j['step'] as Map).cast(), platform: '${j['platform']}');
+      } on GatewayException catch (e) {
+        final lostCall = e.code == 'network' || (e.code == 'timeout' && e.status == 504);
+        if (lostCall && lost < 8 && DateTime.now().isBefore(deadline)) {
+          lost++;
+          await Future<void>.delayed(Duration(milliseconds: 500 * lost));
+          continue;
+        }
+        rethrow;
+      }
+    }
+  }
+
+  @override
+  Future<void> cancelLogin(String process) async {
+    _left.add(process);
+    await _call('login_cancel', {'process': process});
+  }
+
+  @override
+  Future<void> logout(String platform, String loginId) async {
+    await _call('logout', {'platform': platform, 'login': loginId}, _slow);
+  }
+
+  @override
+  Future<PlatformSync> syncPlatform(String platform) async => PlatformSync.fromJson(await _call('platform_sync', {'platform': platform}, _slow));
+
+  @override
+  Future<List<BridgedChat>> chats() async {
+    final j = await _call('chats');
+    return [for (final c in (j['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())];
+  }
+
+  @override
+  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async {
+    final j = await _call('history', {'chat': chatId, 'limit': limit, if (before.isNotEmpty) 'before': before}, _slow);
+    return (
+      messages: [for (final m in (j['messages'] as List? ?? const [])) if (m is Map) BridgedMessage.fromJson(m.cast())],
+      next: '${j['next'] ?? ''}',
+    );
+  }
+
+  @override
+  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''}) async {
+    final j = await _call('send', {
+      'chat': chatId,
+      'text': text,
+      if (replyTo.isNotEmpty) 'reply_to': replyTo,
+      if (editOf.isNotEmpty) 'edit_of': editOf,
+      if (txn.isNotEmpty) 'txn': txn,
+    }, _slow);
+    return '${j['event_id']}';
+  }
+
+  @override
+  Future<void> deleteMessage(String chatId, String eventId) async {
+    await _call('delete', {'chat': chatId, 'event': eventId}, _slow);
+  }
+
+  @override
+  Future<void> react(String chatId, String eventId, String key, {required bool on}) async {
+    await _call('react', {'chat': chatId, 'event': eventId, 'key': key, 'on': on}, _slow);
+  }
+
+  @override
+  Future<String> sendMedia(String chatId, Uint8List bytes,
+      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0}) async {
+    final j = await _call('send_media', {
+      'chat': chatId,
+      'name': name,
+      'mime': mime,
+      'data': base64Encode(bytes),
+      if (caption.isNotEmpty) 'caption': caption,
+      if (replyTo.isNotEmpty) 'reply_to': replyTo,
+      if (voice) 'voice': true,
+      if (width > 0) 'width': width,
+      if (height > 0) 'height': height,
+      if (durationMs > 0) 'duration_ms': durationMs,
+    }, const Duration(minutes: 3));
+    return '${j['event_id'] ?? ''}';
+  }
+
+  @override
+  Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false}) async {
+    final j = await _call('poll_start', {'chat': chatId, 'question': question, 'answers': answers, 'max_selections': maxSelections, 'hidden': hidden}, _slow);
+    return '${j['id'] ?? ''}';
+  }
+
+  @override
+  Future<void> vote(String chatId, String pollId, List<String> answers) async {
+    await _call('poll_vote', {'chat': chatId, 'poll': pollId, 'answers': answers}, _slow);
+  }
+
+  @override
+  Future<void> markRead(String chatId) async {
+    await _call('read', {'chat': chatId});
+  }
+
+  @override
+  Future<BridgedChat> setAgentAccess(String chatId, bool allow) async {
+    final j = await _call('agent_access', {'chat': chatId, 'allow': allow});
+    return BridgedChat.fromJson((j['chat'] as Map).cast());
+  }
+
+  @override
+  Future<String> startDm(String platform, String login, String identifier) async {
+    final j = await _call('chat_start', {'platform': platform, 'identifier': identifier, if (login.isNotEmpty) 'login': login}, _slow);
+    return '${j['chat_id']}';
+  }
+
+  // ── plugins ──
+
+  @override
+  Future<List<PluginInfo>> plugins() async {
+    final j = await _call('plugins');
+    return [for (final p in (j['plugins'] as List? ?? const [])) if (p is Map) PluginInfo.fromJson(p.cast())];
+  }
+
+  @override
+  Future<Object?> pluginAction(String chatId, String messageId, String handler, Map<String, dynamic> data) =>
+      _call('plugin_action', {'chat': chatId, 'message': messageId, 'handler': handler, 'data': data});
+
+  @override
+  Future<Object?> composerEntries(String chatId) async => (await _call('composer', {'chat': chatId}))['entries'];
+
+  // ── groups ──
+
+  @override
+  Future<GroupTypes> groupTypes(String platform) async => GroupTypes.fromJson(await _call('group_types', {'platform': platform}));
+
+  @override
+  Future<PersonRef> resolvePerson(String platform, String login, String identifier) async {
+    final j = await _call('group_resolve', {'platform': platform, 'identifier': identifier, if (login.isNotEmpty) 'login': login}, _slow);
+    return PersonRef.fromJson((j['contact'] as Map).cast());
+  }
+
+  @override
+  Future<List<PersonRef>> contacts(String platform, String login) async {
+    final j = await _call('contacts', {'platform': platform, if (login.isNotEmpty) 'login': login}, _slow);
+    return [for (final c in (j['contacts'] as List? ?? const [])) if (c is Map) PersonRef.fromJson(c.cast())];
+  }
+
+  @override
+  Future<List<PersonRef>> searchPeople(String platform, String login, String query) async {
+    final j = await _call('search', {'platform': platform, 'query': query, if (login.isNotEmpty) 'login': login}, _slow);
+    return [for (final c in (j['results'] as List? ?? const [])) if (c is Map) PersonRef.fromJson(c.cast())];
+  }
+
+  @override
+  Future<String> uploadAvatar(Uint8List bytes, String mime) async {
+    final j = await _call('avatar_upload', {'mime': mime, 'data': base64Encode(bytes)}, _slow);
+    return '${j['mxc'] ?? ''}';
+  }
+
+  @override
+  Future<NewGroup> createGroup({
+    required String platform,
+    required String login,
+    required String type,
+    required String name,
+    String topic = '',
+    String username = '',
+    String avatarMxc = '',
+    List<String> participants = const [],
+    int disappearMs = 0,
+  }) async {
+    final j = await _call('group_create', {
+      'platform': platform,
+      if (login.isNotEmpty) 'login': login,
+      'type': type,
+      'name': name,
+      if (topic.isNotEmpty) 'topic': topic,
+      if (username.isNotEmpty) 'username': username,
+      if (avatarMxc.isNotEmpty) 'avatar_mxc': avatarMxc,
+      'participants': participants,
+      if (disappearMs > 0) 'disappear_ms': disappearMs,
+    }, _slow);
+    return NewGroup.fromJson(j);
+  }
+
+  @override
+  Future<GroupDetails> group(String chatId) async => GroupDetails.fromJson(await _call('group', {'chat': chatId}, _slow));
+
+  @override
+  Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) async => GroupOutcome.fromJson(
+      await _call('group_edit', {'chat': chatId, if (name != null) 'name': name, if (topic != null) 'topic': topic, if (avatarMxc.isNotEmpty) 'avatar_mxc': avatarMxc}, _slow));
+
+  @override
+  Future<GroupOutcome> addMember(String chatId, String user) async => GroupOutcome.fromJson(await _call('member_add', {'chat': chatId, 'user': user}, _slow));
+
+  @override
+  Future<GroupOutcome> removeMember(String chatId, String user) async => GroupOutcome.fromJson(await _call('member_remove', {'chat': chatId, 'user': user}, _slow));
+
+  @override
+  Future<GroupOutcome> setRole(String chatId, String user, {required bool admin}) async =>
+      GroupOutcome.fromJson(await _call('member_role', {'chat': chatId, 'user': user, 'role': admin ? 'admin' : 'member'}, _slow));
+
+  @override
+  Future<GroupOutcome> leaveGroup(String chatId) async => GroupOutcome.fromJson(await _call('group_leave', {'chat': chatId}, _slow));
+
+  // ── media ──
+
+  /// Where a Decillion file's bytes are read from. The session rides in the address, as it does for
+  /// every other picture and player of the app, because an image or a player cannot sign a request.
+  String _fileUrl(String id) {
+    final token = _client.session?.token ?? '';
+    final base = '${_client.baseUrl}/v1/files/$id/content';
+    return token.isEmpty ? base : '$base?token=${Uri.encodeQueryComponent(token)}';
+  }
+
+  static String _tokenOf(String relative) => relative.startsWith('media/') ? relative.substring(6) : relative;
+
+  @override
+  Future<String> mediaUrl(String relative, {String chat = ''}) async {
+    if (relative.isEmpty) return '';
+    final now = mediaUrlNow(relative);
+    if (now != null) return now;
+    // A block body, not `=> _opening.remove(...)`: that would hand back the very future being completed.
+    final id = await (_opening[relative] ??= _open(relative, chat).whenComplete(() {
+      _opening.remove(relative);
+    }));
+    return _fileUrl(id);
+  }
+
+  Future<String> _open(String relative, String chat) async {
+    final j = await _call('media_open', {'token': _tokenOf(relative), if (chat.isNotEmpty) 'chat': chat}, const Duration(minutes: 2));
+    final file = j['file'];
+    final id = file is Map ? '${file['id'] ?? ''}' : '';
+    if (id.isEmpty) throw GatewayException('media', appL10n.error, status: 502);
+    return _opened[relative] = id;
+  }
+
+  @override
+  String? mediaUrlNow(String relative) {
+    if (relative.isEmpty) return null;
+    if (relative.startsWith(BridgedChat.avatarFilePrefix)) return _fileUrl(relative.substring(BridgedChat.avatarFilePrefix.length));
+    final id = _opened[relative];
+    return id == null ? null : _fileUrl(id);
+  }
+
+  /// Forgets what was opened (on sign-out).
+  void reset() {
+    _opened.clear();
+    _opening.clear();
+    _left.clear();
+  }
+
+  // ── live ──
+
+  /// Follows `messenger.updates` with long polls (it works in a browser too, where a stream would
+  /// be held back until it ended): a `snapshot` of the chats first, then what changes.
+  @override
+  Stream<GatewayEvent> events() async* {
+    var cursor = '';
+    while (true) {
+      final j = await _call('updates', {if (cursor.isNotEmpty) 'cursor': cursor, 'wait_ms': 20000}, const Duration(seconds: 45));
+      cursor = '${j['cursor'] ?? ''}';
+      if (j['reset'] == true) {
+        yield GatewayEvent('snapshot', snapshot: [for (final c in (j['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())]);
+      }
+      for (final e in (j['events'] as List? ?? const [])) {
+        if (e is Map) yield GatewayEvent.parse('', e.cast());
+      }
+    }
+  }
+}

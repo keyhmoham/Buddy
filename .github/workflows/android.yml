@@ -7,9 +7,11 @@
 #
 # Build-time settings, each overridable without editing this file:
 #   API_BASE_URL         the run's input → repository variable API_BASE_URL → https://preview.decillionai.com
-#   MESSENGER_BASE_URL   the run's input → repository variable MESSENGER_BASE_URL → https://aseman-vuri.onrender.com
-#                        where the messenger gateway (/_buddy/v1: Synapse + the mautrix bridges) is hosted.
-#                        It is NOT on the API_BASE_URL node, so without this the messenger plugins cannot connect.
+#                        Messengers need no setting of their own: the app calls them on that same node
+#                        (its `messenger` actions), which hosts Synapse and the bridges.
+#   PAYMENTS_BASE_URL    the run's input → repository variable PAYMENTS_BASE_URL → empty (optional)
+#                        where the Bale payments gateway (gateway/, docs/bale-payments.md) is hosted.
+#                        Empty: this build has no Bale payments.
 #   DEVELOPER_API_BASE   repository variable (optional), shown in Profile → Developer API
 #   OAUTH_REDIRECT_URI   repository variable (optional), see app/README.md
 #
@@ -33,10 +35,10 @@ on:
         description: Server the app connects to
         required: false
         default: https://preview.decillionai.com
-      messenger_base_url:
-        description: Server hosting the messenger gateway (/_buddy/v1)
+      payments_base_url:
+        description: Server hosting the Bale payments gateway (optional)
         required: false
-        default: https://aseman-vuri.onrender.com
+        default: ''
 
 concurrency:
   group: android-${{ github.ref }}
@@ -50,7 +52,7 @@ jobs:
       contents: read
     env:
       API_BASE_URL: ${{ inputs.api_base_url || vars.API_BASE_URL || 'https://preview.decillionai.com' }}
-      MESSENGER_BASE_URL: ${{ inputs.messenger_base_url || vars.MESSENGER_BASE_URL || 'https://aseman-vuri.onrender.com' }}
+      PAYMENTS_BASE_URL: ${{ inputs.payments_base_url || vars.PAYMENTS_BASE_URL }}
       DEVELOPER_API_BASE: ${{ vars.DEVELOPER_API_BASE }}
       OAUTH_REDIRECT_URI: ${{ vars.OAUTH_REDIRECT_URI }}
     defaults:
@@ -126,10 +128,11 @@ jobs:
               sleep 30
             done
           }
-          defines=(--dart-define=API_BASE_URL="$API_BASE_URL" --dart-define=MESSENGER_BASE_URL="$MESSENGER_BASE_URL")
+          defines=(--dart-define=API_BASE_URL="$API_BASE_URL")
+          [ -n "$PAYMENTS_BASE_URL" ] && defines+=(--dart-define=PAYMENTS_BASE_URL="$PAYMENTS_BASE_URL")
           [ -n "$DEVELOPER_API_BASE" ] && defines+=(--dart-define=DEVELOPER_API_BASE="$DEVELOPER_API_BASE")
           [ -n "$OAUTH_REDIRECT_URI" ] && defines+=(--dart-define=OAUTH_REDIRECT_URI="$OAUTH_REDIRECT_URI")
-          echo "Building against $API_BASE_URL (messengers: $MESSENGER_BASE_URL)"
+          echo "Building against $API_BASE_URL (payments: ${PAYMENTS_BASE_URL:-none})"
           build flutter build apk --release --split-per-abi "${defines[@]}"
           build flutter build appbundle --release "${defines[@]}"
 

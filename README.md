@@ -6,6 +6,7 @@ agents, apps, billing) talking to a **Decillion** node as its API.
 ```
 Buddy/
 ├── app/        # Buddy Flutter client (web, iOS, Android, desktop) — see app/README.md
+├── gateway/    # the small Go service that sells credits through Bale (docs/bale-payments.md)
 └── workflows/  # Decillion workflow installers; buddy-peyda/ builds the Peyda search platform
 ```
 
@@ -38,13 +39,25 @@ derivable from the URL, `DECILLION_API_HOST`).
 See [`app/README.md`](app/README.md) for running the Flutter app directly
 (`flutter run`), its OAuth/sign-in flow, and the Elpian frontend engine.
 
+## Messengers
+
+Buddy is a pure client for messengers (Telegram, WhatsApp, Signal, …). Their
+whole backend (Synapse, the bridges, plugins, the unified chat model) is a feature
+of the Decillion node, served as its `messenger.*` actions; Buddy keeps none of
+it. The Flutter app signs those calls with the account's session like any other
+node call (`app/lib/src/core/network/node_messenger_api.dart`). To get
+messengers, run a node with its messenger stack on; see the Decillion docs
+(`docs/messenger.md` in DecillionAIOS).
+
 ## Buying credits with Bale
 
-The gateway can sell Decillion credits through a Bale bot's payment service
+The one server-side piece Buddy still has, the payments gateway in `gateway/`, can sell Decillion credits through a Bale bot's payment service
 (پرداخت بازو) and credit the buyer's wallet from gift cards. It is off until you
 set the `BUDDY_BALE_*` variables; see [`docs/bale-payments.md`](docs/bale-payments.md).
+`docker compose --profile payments up -d --build` runs it beside the client.
 
 ## Deploying
 
 [`render.yaml`](render.yaml) is a Render Blueprint that builds `app/` and
-serves it against `DECILLION_API_URL`.
+serves it against `DECILLION_API_URL`. `gateway/Dockerfile` builds the optional
+payments gateway.

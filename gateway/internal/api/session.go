@@ -7,9 +7,9 @@ import (
 	"github.com/keyhmoham/buddy/gateway/internal/identity"
 )
 
-// GET /health — for the container's own checks. It says nothing about people.
+// GET /health — for deployment checks. It says nothing about people.
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
-	write(w, http.StatusOK, map[string]any{"status": "ok", "bridges": s.Live.Enabled()})
+	write(w, http.StatusOK, map[string]any{"status": "ok", "bale_payments": s.BalePay != nil})
 }
 
 // POST /session {"proof": {authorization, nonce, timestamp, signature}}
@@ -42,7 +42,5 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request) {
 		fail(w, err, s.Log)
 		return
 	}
-	// Warm the person's chats while the client moves on to its first call.
-	s.Hub.Go(func() { _, _ = s.Hub.User(s.Hub.Context(), account) })
 	write(w, http.StatusOK, map[string]any{"token": token, "expires_at": expires.UTC().Format(time.RFC3339)})
 }

@@ -1,0 +1,102 @@
+import 'dart:typed_data';
+
+import '../../data/models/messenger.dart';
+
+/// What the app asks of the person's messengers (WhatsApp, Telegram, Signal, Discord, Slack, …).
+///
+/// Messengers are a feature of the Decillion node: its `messenger` action namespace connects the
+/// accounts, reads their chats into one list, writes back to the networks and draws what each network
+/// adds to a message with plugins that run on the node. The app is a thin client of it
+/// (`NodeMessengerApi`); a fake stands in for it in tests.
+abstract class MessengerApi {
+  /// Whether this node has messengers switched on at all. Never throws: a node without them (or an
+  /// unreachable one) simply has no messengers.
+  Future<bool> available();
+
+  Future<List<MessengerPlatform>> platforms();
+  Future<LoginStep> startLogin(String platform, String flow);
+
+  /// Answers a step. [paste] is for a cookies step: what the person pasted (a cURL
+  /// command, a JSON object or a Cookie header); the node reads it.
+  Future<LoginStep> loginStep(String process, String stepId, String type, Map<String, dynamic> data, {String paste = ''});
+  Future<void> cancelLogin(String process);
+  Future<void> logout(String platform, String loginId);
+
+  /// Reads a connected network's chat list into the person's chats (and says whether more
+  /// are still arriving). Never writes to a chat.
+  Future<PlatformSync> syncPlatform(String platform);
+
+  Future<List<BridgedChat>> chats();
+  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40});
+  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''});
+  Future<void> deleteMessage(String chatId, String eventId);
+  Future<void> react(String chatId, String eventId, String key, {required bool on});
+  Future<void> markRead(String chatId);
+  Future<BridgedChat> setAgentAccess(String chatId, bool allow);
+  Future<String> startDm(String platform, String login, String identifier);
+
+  /// Sends a file (a photo, a clip, a voice note) as a message. Returns the event id.
+  Future<String> sendMedia(String chatId, Uint8List bytes,
+      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0});
+
+  /// Starts a poll where the room's bridge takes them. Returns the event id.
+  Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false});
+
+  /// Sets the person's vote on a poll (no answers takes it back).
+  Future<void> vote(String chatId, String pollId, List<String> answers);
+
+  // ── plugins (they run on the node; a message arrives with what they drew) ──
+
+  /// The messenger plugins the node runs and which networks they draw.
+  Future<List<PluginInfo>> plugins();
+
+  /// What a plugin does when the person taps something it drew: the node's `{actions: [...]}` answer, as it is.
+  Future<Object?> pluginAction(String chatId, String messageId, String handler, Map<String, dynamic> data);
+
+  /// The entries plugins add to a chat's attach menu: the node's list, as it is.
+  Future<Object?> composerEntries(String chatId);
+
+  // ── groups ──
+  /// What groups [platform] can create (its bridge's own limits) and what it lets be changed.
+  Future<GroupTypes> groupTypes(String platform);
+
+  /// Who an identifier is on a network, to add them to a group.
+  Future<PersonRef> resolvePerson(String platform, String login, String identifier);
+  Future<List<PersonRef>> contacts(String platform, String login);
+  Future<List<PersonRef>> searchPeople(String platform, String login, String query);
+
+  /// Stores a picture for a group; returns its address (`mxc://`) to hand back.
+  Future<String> uploadAvatar(Uint8List bytes, String mime);
+  Future<NewGroup> createGroup({
+    required String platform,
+    required String login,
+    required String type,
+    required String name,
+    String topic = '',
+    String username = '',
+    String avatarMxc = '',
+    List<String> participants = const [],
+    int disappearMs = 0,
+  });
+  Future<GroupDetails> group(String chatId);
+  Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''});
+  Future<GroupOutcome> addMember(String chatId, String user);
+  Future<GroupOutcome> removeMember(String chatId, String user);
+  Future<GroupOutcome> setRole(String chatId, String user, {required bool admin});
+  Future<GroupOutcome> leaveGroup(String chatId);
+
+  // ── media ──
+
+  /// A URL a message's photo, clip, voice note or file can be shown from. The node stores what a person
+  /// opens as a file of theirs (kept with [chat], and gone with it when its network is disconnected),
+  /// so this asks it to, the first time.
+  Future<String> mediaUrl(String relative, {String chat = ''});
+
+  /// The same without waiting: a chat's own picture, or media that was already opened. Null otherwise
+  /// (the caller shows initials): the node does not store a picture for every sender and member.
+  String? mediaUrlNow(String relative);
+
+  /// Live changes, as a stream that follows the node's `messenger.updates`. May throw [UnsupportedError]
+  /// where following is not possible (the repository then polls).
+  Stream<GatewayEvent> events();
+}

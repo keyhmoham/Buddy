@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/network/messenger_gateway.dart';
+import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/messenger.dart';
@@ -94,10 +94,9 @@ class _MessengersPanelState extends State<MessengersPanel> {
     if (repo.available == false) {
       return SettingsCard(
         caption: context.l10n.messengers,
-        footer: context.l10n.openBuddyV1HealthOnThis,
         child: Column(children: [
-          SettingsEmpty(icon: Icons.cloud_off_rounded, title: context.l10n.theMessengerGatewayDidNotAnswer, message: context.l10n.messengersNeedTheBuddyContainerWith),
-          FilledButton.tonal(key: const ValueKey('retry-gateway'), onPressed: _load, child: Text(context.l10n.tryAgain)),
+          SettingsEmpty(icon: Icons.cloud_off_rounded, title: context.l10n.messengersAreNotAvailable, message: context.l10n.messengersAreOffOnThisNode),
+          FilledButton.tonal(key: const ValueKey('retry-messengers'), onPressed: _load, child: Text(context.l10n.tryAgain)),
         ]),
       );
     }

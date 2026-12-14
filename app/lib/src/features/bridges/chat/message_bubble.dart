@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/network/messenger_gateway.dart';
+import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../data/models/messenger.dart';

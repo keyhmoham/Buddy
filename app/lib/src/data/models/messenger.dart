@@ -1,4 +1,4 @@
-/// The unified shapes the messenger gateway (`/_buddy/v1`) speaks, for every
+/// The unified shapes the Decillion node's `messenger` actions speak, for every
 /// network alike. What differs between networks is data in these (a chat's
 /// [BridgedCaps], a platform's flows), never a different type.
 library;
@@ -12,7 +12,7 @@ List<T> _list<T>(Object? v, T Function(Map<String, dynamic>) f) => v is List
     ? [for (final e in v) if (e is Map) f(e.cast<String, dynamic>())]
     : <T>[];
 
-/// Thrown for an error answer of the gateway. [source] is `bridge` when the
+/// Thrown for an error answer of the node's messenger actions (or of the payments gateway). [source] is `bridge` when the
 /// network's own bridge said it: its [code] then tells a person why (a wrong
 /// phone number, a bad code).
 class GatewayException implements Exception {
@@ -508,6 +508,7 @@ class BridgedMessage {
     this.html = '',
     this.poll,
     this.native = const {},
+    this.plugin,
   });
   final String id;
   final String chatId;
@@ -532,6 +533,10 @@ class BridgedMessage {
   /// What the network's bridge added (fi.mau.*, com.beeper.*, org.matrix.msc*): the data a plugin draws from.
   final Map<String, dynamic> native;
 
+  /// What the node's plugins drew for this message (`{above, body, below, media}`), as it came: the node runs the
+  /// plugins and sends their result with the message. Read it with `PluginSlots.parse`; null when nothing was drawn.
+  final Map<String, dynamic>? plugin;
+
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(ts);
 
   factory BridgedMessage.fromJson(Map<String, dynamic> j) => BridgedMessage(
@@ -551,6 +556,7 @@ class BridgedMessage {
         html: _str(j['html']),
         poll: j['poll'] is Map ? BridgedPoll.fromJson((j['poll'] as Map).cast()) : null,
         native: j['native'] is Map ? (j['native'] as Map).cast<String, dynamic>() : const {},
+        plugin: j['plugin'] is Map && (j['plugin'] as Map).isNotEmpty ? (j['plugin'] as Map).cast<String, dynamic>() : null,
       );
 }
 
@@ -571,6 +577,8 @@ class BridgedChat {
     this.blocked = false,
     this.caps = const BridgedCaps(),
     this.agentAccess = false,
+    this.pinned = false,
+    this.muted = false,
   });
   final String id;
   final String platform;
@@ -592,13 +600,21 @@ class BridgedChat {
   /// Whether the person let their agents read this chat. Off until they do.
   final bool agentAccess;
 
+  /// The person's own choices about the chat, kept by the node (they never reach the network).
+  final bool pinned;
+  final bool muted;
+
+  /// The prefix of an [avatar] that is a Decillion file (the node stores a chat's picture as one): `file/<id>`.
+  static const avatarFilePrefix = 'file/';
+
   factory BridgedChat.fromJson(Map<String, dynamic> j) => BridgedChat(
         id: _str(j['id']),
         platform: _str(j['platform']),
         loginId: _str(j['login_id']),
         title: _str(j['title']).isEmpty ? appL10n.chat : _str(j['title']),
         kind: _str(j['kind']),
-        avatar: _str(j['avatar']),
+        // The node keeps a chat's picture as a Decillion file once it has stored it: that wins over the bridge's token.
+        avatar: _str(j['avatar_file']).isNotEmpty ? '${BridgedChat.avatarFilePrefix}${_str(j['avatar_file'])}' : _str(j['avatar']),
         workspace: _str(j['workspace']),
         members: _int(j['members']),
         unread: _int(j['unread']),
@@ -608,10 +624,12 @@ class BridgedChat {
         blocked: _bool(j['blocked']),
         caps: BridgedCaps.fromJson(j['caps']),
         agentAccess: _bool(j['agent_access']),
+        pinned: _bool(j['pinned']),
+        muted: _bool(j['muted']),
       );
 }
 
-/// One change the gateway streams.
+/// One change the node reports.
 class GatewayEvent {
   const GatewayEvent(this.type,
       {this.chatId = '', this.chat, this.message, this.typing = const [], this.snapshot, this.platform = '', this.state = '', this.count = 0});
@@ -667,7 +685,7 @@ class PlatformSync {
 }
 
 
-/// A messenger plugin the gateway offers: what it is, which networks it draws, and the hash of its code.
+/// A messenger plugin the node runs: what it is and which networks it draws. (Its code runs on the node; [hash] is its identity there.)
 class PluginInfo {
   const PluginInfo({
     required this.id,

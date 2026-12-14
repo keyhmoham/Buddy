@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/network/messenger_gateway.dart';
+import '../../../core/network/bale_pay_gateway.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/bale_pay.dart';
@@ -19,7 +19,7 @@ import '../../../shared/widgets/sky_ui.dart';
 /// wallet, so the wallet behind it can reload.
 Future<void> showBalePayPanel(
   BuildContext context, {
-  required MessengerApi api,
+  required BalePayApi api,
   required BalePayInfo info,
   VoidCallback? onCredited,
 }) => showFloatingPanel(
@@ -55,7 +55,7 @@ class BalePayPanel extends StatefulWidget {
     this.pollEvery = const Duration(seconds: 3),
   });
 
-  final MessengerApi api;
+  final BalePayApi api;
   final BalePayInfo info;
   final VoidCallback? onCredited;
 

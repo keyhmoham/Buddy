@@ -82,7 +82,8 @@ class PluginSlots {
     PluginMediaHint? media;
     final m = raw['media'];
     if (m is Map) {
-      media = PluginMediaHint(spoiler: m['spoiler'] == true, circle: m['shape'] == 'circle');
+      // The node sends `circle: true`; a plugin's own answer says `shape: circle`.
+      media = PluginMediaHint(spoiler: m['spoiler'] == true, circle: m['circle'] == true || m['shape'] == 'circle');
     }
     final slots = PluginSlots(above: above, body: body, below: below, media: media);
     return slots.isEmpty ? null : slots;

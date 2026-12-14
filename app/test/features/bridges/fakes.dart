@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:buddy/src/core/network/messenger_gateway.dart';
+import 'package:buddy/src/core/network/bale_pay_gateway.dart';
+import 'package:buddy/src/core/network/messenger_api.dart';
 import 'package:buddy/src/data/models/bale_pay.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
@@ -132,7 +133,6 @@ class FakeMessengerApi implements MessengerApi {
   final polls = <String>[];
   final mediaSent = <({String chat, String name, String mime, int size, String caption, bool voice})>[];
   List<PluginInfo> pluginList = [];
-  final Map<String, String> pluginSources = {};
 
   @override
   Future<String> sendMedia(String chatId, Uint8List bytes,
@@ -153,8 +153,21 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<List<PluginInfo>> plugins() async => pluginList;
 
+  /// What the node's plugins answer to a tap, by default a vote with the answers the widget sent.
+  final pluginCalls = <String>[];
+  Object? Function(String chat, String message, String handler, Map<String, dynamic> data)? onPluginAction;
+  Object? composerList = const [];
+
   @override
-  Future<String> pluginCode(String id) async => pluginSources[id] ?? (throw const GatewayException('plugin', 'no such plugin', status: 404));
+  Future<Object?> pluginAction(String chatId, String messageId, String handler, Map<String, dynamic> data) async {
+    pluginCalls.add('$chatId|$messageId|$handler');
+    final f = onPluginAction;
+    if (f != null) return f(chatId, messageId, handler, data);
+    return {'actions': [{'type': 'vote', 'poll': messageId, 'answers': data['answers']}]};
+  }
+
+  @override
+  Future<Object?> composerEntries(String chatId) async => composerList;
 
   @override
   Future<String> startDm(String platform, String login, String identifier) async => 'chat1';
@@ -261,44 +274,10 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<String> mediaUrl(String relative) async => 'http://example.test/$relative';
+  Future<String> mediaUrl(String relative, {String chat = ''}) async => 'http://example.test/$relative';
 
   @override
   String? mediaUrlNow(String relative) => relative.isEmpty ? null : 'http://example.test/$relative';
-
-  // ── paying for credits through Bale ──
-  BalePayInfo baleInfo = BalePayInfo.off;
-  final baleCheckouts = <String>[];
-  final baleStatusCalls = <String>[];
-
-  /// What each status poll answers, in order (the last one repeats).
-  final List<BalePayStatus> baleStatuses = [];
-  Object? baleCheckoutError;
-
-  @override
-  Future<BalePayInfo> balePayInfo() async => baleInfo;
-
-  @override
-  Future<BaleCheckout> balePayCheckout(String packId) async {
-    baleCheckouts.add(packId);
-    final err = baleCheckoutError;
-    if (err != null) throw err;
-    final pack = baleInfo.packs.firstWhere((p) => p.id == packId);
-    return BaleCheckout(
-      payment: BalePayment(id: 'pay1', status: BalePayStatus.pending, credits: pack.credits, priceToman: pack.priceToman, expiresAt: DateTime.now().add(const Duration(minutes: 30))),
-      code: 'ABCD-2345',
-      bot: baleInfo.bot,
-      botUrl: 'https://ble.ir/${baleInfo.bot}',
-      startUrl: 'https://ble.ir/${baleInfo.bot}?start=ABCD2345',
-    );
-  }
-
-  @override
-  Future<BalePayment> balePayStatus(String paymentId) async {
-    baleStatusCalls.add(paymentId);
-    final status = baleStatuses.length > 1 ? baleStatuses.removeAt(0) : (baleStatuses.isEmpty ? BalePayStatus.pending : baleStatuses.first);
-    return BalePayment(id: paymentId, status: status, credits: 500, priceToman: 50000);
-  }
 
   @override
   Stream<GatewayEvent> events() {
@@ -354,4 +333,41 @@ class FakeAgentApi implements AgentApi {
 
   @override
   Future<void> clear(String key) async => cleared.add(key);
+}
+
+/// The payments gateway, recording what was asked of it.
+class FakeBalePayApi implements BalePayApi {
+  BalePayInfo baleInfo = BalePayInfo.off;
+  final baleCheckouts = <String>[];
+  final baleStatusCalls = <String>[];
+
+  /// What each status poll answers, in order (the last one repeats).
+  final List<BalePayStatus> baleStatuses = [];
+  Object? baleCheckoutError;
+
+  @override
+  Future<BalePayInfo> balePayInfo() async => baleInfo;
+
+  @override
+  Future<BaleCheckout> balePayCheckout(String packId) async {
+    baleCheckouts.add(packId);
+    final err = baleCheckoutError;
+    if (err != null) throw err;
+    final pack = baleInfo.packs.firstWhere((p) => p.id == packId);
+    return BaleCheckout(
+      payment: BalePayment(id: 'pay1', status: BalePayStatus.pending, credits: pack.credits, priceToman: pack.priceToman, expiresAt: DateTime.now().add(const Duration(minutes: 30))),
+      code: 'ABCD-2345',
+      bot: baleInfo.bot,
+      botUrl: 'https://ble.ir/${baleInfo.bot}',
+      startUrl: 'https://ble.ir/${baleInfo.bot}?start=ABCD2345',
+    );
+  }
+
+  @override
+  Future<BalePayment> balePayStatus(String paymentId) async {
+    baleStatusCalls.add(paymentId);
+    final status = baleStatuses.length > 1 ? baleStatuses.removeAt(0) : (baleStatuses.isEmpty ? BalePayStatus.pending : baleStatuses.first);
+    return BalePayment(id: paymentId, status: status, credits: 500, priceToman: 50000);
+  }
+
 }
