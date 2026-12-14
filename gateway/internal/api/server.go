@@ -1,9 +1,12 @@
-// Package api is the gateway's HTTP surface: the one unified API the Flutter
-// client uses for every messenger.
+// Package api is the HTTP surface of Buddy's payments gateway.
 //
-// Everything except /session and /health needs a gateway session, which a
-// client earns by proving its Decillion identity. The bridges' secrets and
-// the homeserver's tokens never appear in any answer.
+// Messengers are no longer served here: they are a feature of the Decillion node
+// (its `messenger` action namespace), which the Flutter client calls directly. What
+// is left is selling credits through a Bale bot (see package balepay), which the
+// node does not do. A person proves their Decillion identity once and gets a
+// short-lived session for it.
+//
+// Everything except /session and /health needs a session.
 package api
 
 import (
@@ -21,15 +24,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/keyhmoham/buddy/gateway/internal/bridge"
-	"github.com/keyhmoham/buddy/gateway/internal/hub"
 	"github.com/keyhmoham/buddy/gateway/internal/identity"
-	"github.com/keyhmoham/buddy/gateway/internal/matrix"
-	"github.com/keyhmoham/buddy/gateway/internal/platform"
-	"github.com/keyhmoham/buddy/gateway/internal/plugins"
 )
 
-// Prefix is where nginx mounts the gateway.
+// Prefix is where the gateway is mounted.
 const Prefix = "/_buddy/v1"
 
 // Verifier proves a Decillion identity.
@@ -41,28 +39,15 @@ type Verifier interface {
 type Server struct {
 	Sessions *identity.Sessions
 	Verifier Verifier
-	Hub      *hub.Hub
-	Live     *platform.Live
 	Log      *slog.Logger
 	// Allowed restricts sign-in to these accounts when set.
 	Allowed map[string]bool
-	gt      groupTypeCache
-
-	// DMWait is how long a new chat is waited for after a bridge made it.
-	DMWait time.Duration
-	// Plugins are the messenger plugins served to the app (nil: none).
-	Plugins *plugins.Registry
-	// StepWait is the longest one request waits for a login step. A step that takes
-	// longer (a person typing a code on their phone) is answered "pending" and asked
-	// again, so no single request has to outlive a proxy or a backgrounded browser tab.
-	StepWait time.Duration
 
 	// BalePay sells credits through a Bale bot (nil: not set up on this server).
 	BalePay BalePayments
 
 	limiter    *limiter
 	payLimiter *limiter
-	procs      *procs
 }
 
 // New wires a server.
@@ -70,35 +55,14 @@ func New(s *Server) *Server {
 	if s.Log == nil {
 		s.Log = slog.Default()
 	}
-	if s.DMWait <= 0 {
-		s.DMWait = 15 * time.Second
-	}
-	if s.StepWait <= 0 {
-		s.StepWait = 25 * time.Second
-	}
 	s.limiter = newLimiter(30, time.Minute)
 	s.payLimiter = newLimiter(10, time.Minute)
-	s.procs = &procs{m: map[string]*procEntry{}}
 	return s
 }
 
 type ctxKey int
 
 const accountKey ctxKey = 1
-
-// ChatWriters are the routes that write into a chat, and so reach a remote
-// network. This list is the whole of the ways anything gets sent: an agent's
-// work is stored by Decillion and never goes through here. A test pins it, so
-// a new way to write to a chat cannot be added without noticing.
-var ChatWriters = []string{
-	"POST /chats/{chat}/messages",
-	"POST /chats/{chat}/media",
-	"DELETE /chats/{chat}/messages/{event}",
-	"PUT /chats/{chat}/messages/{event}/reactions/{key}",
-	"DELETE /chats/{chat}/messages/{event}/reactions/{key}",
-	"POST /chats/{chat}/polls",
-	"PUT /chats/{chat}/polls/{event}/vote",
-}
 
 type routeDef struct {
 	pattern string
@@ -107,57 +71,13 @@ type routeDef struct {
 
 // routes lists every route of the API with its handler (already protected).
 func (s *Server) routes() []routeDef {
-	authed := func(h http.HandlerFunc) http.HandlerFunc { return s.auth(h, false) }
 	return []routeDef{
 		{"GET /health", s.health},
 		{"POST /session", s.session},
 
-		{"GET /platforms", authed(s.platforms)},
-		{"POST /platforms/{id}/sync", authed(s.syncPlatform)},
-		{"GET /plugins", authed(s.pluginList)},
-		{"GET /plugins/{id}/main.js", authed(s.pluginCode)},
-		{"GET /logins", authed(s.logins)},
-		{"POST /logins/start", authed(s.loginStart)},
-		{"POST /logins/{process}/step", authed(s.loginStep)},
-		{"POST /logins/{process}/cancel", authed(s.loginCancel)},
-		{"DELETE /logins/{platform}/{login}", authed(s.logout)},
-		{"GET /contacts", authed(s.contacts)},
-		{"POST /search", authed(s.search)},
-		{"POST /chats/dm", authed(s.createDM)},
-
-		{"GET /chats", authed(s.chats)},
-		{"GET /chats/{chat}", authed(s.chat)},
-		{"GET /chats/{chat}/messages", authed(s.history)},
-		{"POST /chats/{chat}/messages", authed(s.send)},
-		{"POST /chats/{chat}/media", authed(s.sendMedia)},
-		{"DELETE /chats/{chat}/messages/{event}", authed(s.deleteMessage)},
-		{"PUT /chats/{chat}/messages/{event}/reactions/{key}", authed(s.react(true))},
-		{"DELETE /chats/{chat}/messages/{event}/reactions/{key}", authed(s.react(false))},
-		{"POST /chats/{chat}/polls", authed(s.startPoll)},
-		{"PUT /chats/{chat}/polls/{event}/vote", authed(s.vote)},
-		{"PUT /chats/{chat}/read", authed(s.read)},
-		{"PUT /chats/{chat}/typing", authed(s.typing)},
-		{"PUT /chats/{chat}/agent-access", authed(s.agentAccess)},
-
-		{"GET /groups/types", authed(s.groupTypes)},
-		{"POST /groups/resolve", authed(s.groupResolve)},
-		{"POST /groups", authed(s.createGroup)},
-		{"POST /uploads/avatar", authed(s.uploadAvatar)},
-		{"GET /chats/{chat}/group", authed(s.group)},
-		{"PATCH /chats/{chat}/group", authed(s.editGroup)},
-		{"POST /chats/{chat}/members", authed(s.addMember)},
-		{"DELETE /chats/{chat}/members/{user}", authed(s.removeMember)},
-		{"PUT /chats/{chat}/members/{user}/role", authed(s.setRole)},
-		{"POST /chats/{chat}/leave", authed(s.leaveGroup)},
-
-		// Media may be asked for by an <img> that cannot send headers, so it
-		// also accepts the session in the query.
-		{"GET /media/{token}", s.auth(s.media, true)},
-		{"GET /events", authed(s.events)},
-
-		{"GET /payments/bale", authed(s.balePayInfo)},
-		{"POST /payments/bale/checkout", authed(s.balePayCheckout)},
-		{"GET /payments/bale/{id}", authed(s.balePayStatus)},
+		{"GET /payments/bale", s.auth(s.balePayInfo)},
+		{"POST /payments/bale/checkout", s.auth(s.balePayCheckout)},
+		{"GET /payments/bale/{id}", s.auth(s.balePayStatus)},
 	}
 }
 
@@ -187,14 +107,10 @@ func (s *Server) wrap(next http.Handler) http.Handler {
 	})
 }
 
-// auth requires a valid session. When queryToken is set, ?token= is also
-// accepted (and only then).
-func (s *Server) auth(next http.HandlerFunc, queryToken bool) http.HandlerFunc {
+// auth requires a valid session.
+func (s *Server) auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		tok := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-		if tok == "" && queryToken {
-			tok = r.URL.Query().Get("token")
-		}
 		account, err := s.Sessions.Check(tok)
 		if err != nil {
 			fail(w, err, s.Log)
@@ -209,20 +125,6 @@ func (s *Server) auth(next http.HandlerFunc, queryToken bool) http.HandlerFunc {
 }
 
 func accountOf(r *http.Request) string { a, _ := r.Context().Value(accountKey).(string); return a }
-
-// user returns the caller's hub once their chats have loaded.
-func (s *Server) user(r *http.Request) (*hub.User, error) {
-	u, err := s.Hub.User(r.Context(), accountOf(r))
-	if err != nil {
-		return nil, err
-	}
-	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
-	defer cancel()
-	if err := u.Ready(ctx); err != nil {
-		return nil, err
-	}
-	return u, nil
-}
 
 // ---- JSON helpers ----------------------------------------------------------
 
@@ -265,24 +167,8 @@ func newRef() string {
 	return hex.EncodeToString(b)
 }
 
-// isCredentialFault says whether a bridge's refusal is about the gateway's own
-// secret or permissions (its authentication codes) and so is a fault in the setup.
-// Any other 401/403 (a login the network refused, "too many logins") is about
-// what the person did, and is passed on in the bridge's words.
-func isCredentialFault(code string) bool {
-	switch code {
-	case "M_UNKNOWN_TOKEN", "M_MISSING_TOKEN", "M_FORBIDDEN", "M_UNAUTHORIZED":
-		return true
-	}
-	return false
-}
-
-// fail turns any error into an answer. A bridge's own error is passed on
-// with its code, because that is what tells a person why a login failed.
+// fail turns any error into an answer.
 func fail(w http.ResponseWriter, err error, log *slog.Logger) {
-	var be *bridge.Error
-	var me *matrix.Error
-	var refused *hub.RefusedError
 	switch {
 	case errors.Is(err, identity.ErrExpired):
 		failCode(w, http.StatusUnauthorized, "session_expired", "your session has expired")
@@ -296,53 +182,6 @@ func fail(w http.ResponseWriter, err error, log *slog.Logger) {
 		failCode(w, http.StatusBadGateway, "node_unreachable", "the Decillion node could not be reached")
 	case errors.Is(err, errForbidden):
 		failCode(w, http.StatusForbidden, "forbidden", "this gateway is not open to your account")
-	case errors.Is(err, hub.ErrNoSuchChat):
-		failCode(w, http.StatusNotFound, "no_such_chat", "no such chat")
-	case errors.Is(err, hub.ErrNotReady):
-		failCode(w, http.StatusServiceUnavailable, "loading", "your chats are still loading, try again in a moment")
-	case errors.Is(err, hub.ErrEmpty), errors.Is(err, hub.ErrBadTxn), errors.Is(err, hub.ErrUnknownKind):
-		failCode(w, http.StatusBadRequest, "bad_request", err.Error())
-	case errors.Is(err, hub.ErrTooLong), errors.Is(err, hub.ErrFileTooBig):
-		failCode(w, http.StatusRequestEntityTooLarge, "too_large", err.Error())
-	case errors.Is(err, hub.ErrNotAllowed):
-		failCode(w, http.StatusUnprocessableEntity, "not_supported_here", err.Error())
-	case errors.Is(err, hub.ErrNotGroup), errors.Is(err, hub.ErrNoSuchMember), errors.Is(err, hub.ErrEmptyName), errors.Is(err, hub.ErrBadTarget):
-		failCode(w, http.StatusBadRequest, "bad_request", err.Error())
-	case errors.Is(err, hub.ErrNoPower):
-		failCode(w, http.StatusForbidden, "not_allowed_in_group", err.Error())
-	case errors.As(err, &refused):
-		failCode(w, http.StatusUnprocessableEntity, "network_refused", refused.Error())
-	case errors.Is(err, hub.ErrNotYours):
-		failCode(w, http.StatusForbidden, "not_yours", err.Error())
-	case errors.Is(err, bridge.ErrUnsupported):
-		failCode(w, http.StatusNotImplemented, "unsupported", "this network does not offer that")
-	case errors.Is(err, platform.ErrEmptyIdentifier), errors.Is(err, platform.ErrNoChatStart):
-		failCode(w, http.StatusBadRequest, "bad_request", err.Error())
-	case errors.As(err, &be):
-		// A bridge that refuses our own credentials is a setup fault, not the
-		// person's: do not show them as theirs.
-		if (be.Status == http.StatusUnauthorized || be.Status == http.StatusForbidden) && isCredentialFault(be.Code) {
-			log.Error("a bridge refused the gateway's credentials", "code", be.Code)
-			failCode(w, http.StatusBadGateway, "bridge_misconfigured", "the bridge is not set up correctly")
-			return
-		}
-		st := be.Status
-		if st < 400 || st > 599 {
-			st = http.StatusBadGateway
-		}
-		write(w, st, map[string]any{"error": apiError{Code: be.Code, Message: be.Message, Source: "bridge"}})
-	case errors.As(err, &me):
-		switch me.Code {
-		case "M_LIMIT_EXCEEDED":
-			failCode(w, http.StatusTooManyRequests, "rate_limited", "slow down a little")
-		case "M_FORBIDDEN":
-			failCode(w, http.StatusForbidden, "forbidden", "that is not allowed in this chat")
-		case "M_TOO_LARGE":
-			failCode(w, http.StatusRequestEntityTooLarge, "too_large", "that file is too large")
-		default:
-			log.Warn("homeserver error", "code", me.Code, "status", me.Status, "message", me.Message)
-			failCode(w, http.StatusBadGateway, "homeserver_error", "the message server could not do that")
-		}
 	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
 		failCode(w, http.StatusGatewayTimeout, "timeout", "that took too long")
 	default:
@@ -405,120 +244,4 @@ func (l *limiter) allow(key string) bool {
 		}
 	}
 	return true
-}
-
-// procs remembers which person started which login process, the last step it
-// showed, and the step calls that are under way. A step runs on its own context,
-// not the request's: the request that asked for it may end (a proxy's timeout, a
-// phone's browser put in the background) and the person asks again for the answer.
-type procs struct {
-	mu sync.Mutex
-	m  map[string]*procEntry
-}
-
-type procEntry struct {
-	account string
-	expires time.Time
-	last    *bridge.Step
-	calls   map[string]*stepCall
-}
-
-// stepCall is one call to a bridge for a login step.
-type stepCall struct {
-	done   chan struct{}
-	step   *bridge.Step
-	err    error
-	cancel context.CancelFunc
-}
-
-const procTTL = 40 * time.Minute
-
-// stepCallLimit is how long a bridge is given for one step.
-const stepCallLimit = 30 * time.Minute
-
-func (p *procs) add(id, account string) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	now := time.Now()
-	for k, v := range p.m {
-		if now.After(v.expires) {
-			v.cancelAll()
-			delete(p.m, k)
-		}
-	}
-	p.m[id] = &procEntry{account: account, expires: now.Add(procTTL), calls: map[string]*stepCall{}}
-}
-
-func (e *procEntry) cancelAll() {
-	for _, c := range e.calls {
-		c.cancel()
-	}
-}
-
-func (p *procs) owns(id, account string) bool {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	e, ok := p.m[id]
-	return ok && e.account == account && time.Now().Before(e.expires)
-}
-
-// drop forgets a login and stops anything still waiting for it.
-func (p *procs) drop(id string) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if e, ok := p.m[id]; ok {
-		e.cancelAll()
-		delete(p.m, id)
-	}
-}
-
-// setLast remembers the step the person is looking at.
-func (p *procs) setLast(id string, st *bridge.Step) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if e, ok := p.m[id]; ok {
-		e.last = st
-	}
-}
-
-func (p *procs) last(id string) *bridge.Step {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if e, ok := p.m[id]; ok {
-		return e.last
-	}
-	return nil
-}
-
-// call returns the call under way for key, or starts run for it. Asking again
-// for the same key joins the same call, so a request that ended and is repeated
-// does not do the step twice.
-func (p *procs) call(id, key string, run func(ctx context.Context) (*bridge.Step, error)) *stepCall {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	e, ok := p.m[id]
-	if !ok {
-		return nil
-	}
-	if c, ok := e.calls[key]; ok {
-		return c
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), stepCallLimit)
-	c := &stepCall{done: make(chan struct{}), cancel: cancel}
-	e.calls[key] = c
-	go func() {
-		defer close(c.done)
-		defer cancel()
-		c.step, c.err = run(ctx)
-	}()
-	return c
-}
-
-// forget removes a call whose answer was handed over.
-func (p *procs) forget(id, key string) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	if e, ok := p.m[id]; ok {
-		delete(e.calls, key)
-	}
 }

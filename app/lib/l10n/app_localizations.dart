@@ -10641,23 +10641,17 @@ abstract class AppLocalizations {
   /// **'Messengers'**
   String get messengers;
 
-  /// No description provided for @openBuddyV1HealthOnThis.
+  /// No description provided for @messengersAreNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Open /_buddy/v1/health on this address: it should answer \'{\'\"status\":\"ok\"\'}\'. If it shows the app\'\'s own page, this was deployed from app/Dockerfile (the app alone): build the Dockerfile in the repository root. Which networks are on is set with BUDDY_BRIDGES.'**
-  String get openBuddyV1HealthOnThis;
+  /// **'Messengers are not available'**
+  String get messengersAreNotAvailable;
 
-  /// No description provided for @theMessengerGatewayDidNotAnswer.
+  /// No description provided for @messengersAreOffOnThisNode.
   ///
   /// In en, this message translates to:
-  /// **'The messenger gateway did not answer'**
-  String get theMessengerGatewayDidNotAnswer;
-
-  /// No description provided for @messengersNeedTheBuddyContainerWith.
-  ///
-  /// In en, this message translates to:
-  /// **'Messengers need the Buddy container with its /_buddy/ route.'**
-  String get messengersNeedTheBuddyContainerWith;
+  /// **'This Decillion node has no messengers switched on, or it could not be reached.'**
+  String get messengersAreOffOnThisNode;
 
   /// No description provided for @yourAccounts.
   ///

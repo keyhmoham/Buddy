@@ -102,20 +102,20 @@ func TestPaymentsInPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	c.Close(context.Background())
-	checkPayments(t, open(t, dsn, ""))
+	checkPayments(t, open(t, dsn))
 }
 
 func TestPaymentsSurviveReopen(t *testing.T) {
 	dsn := testDSN(t)
 	ctx := context.Background()
-	s := open(t, dsn, "")
+	s := open(t, dsn)
 	at := time.Now().UTC().Truncate(time.Millisecond)
 	p := samplePayment("persist-"+at.Format("150405.000"), "PERSIST"+at.Format("0405"), PaymentInvoiced, at)
 	if err := s.SavePayment(ctx, p); err != nil {
 		t.Fatal(err)
 	}
 	s.Close()
-	s2 := open(t, dsn, "")
+	s2 := open(t, dsn)
 	got, ok, err := s2.Payment(ctx, p.ID)
 	if err != nil || !ok || got.Status != PaymentInvoiced {
 		t.Fatalf("after reopen: %+v ok=%v err=%v", got, ok, err)

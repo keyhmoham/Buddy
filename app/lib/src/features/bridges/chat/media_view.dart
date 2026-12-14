@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/network/messenger_gateway.dart';
+import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/messenger.dart';
 import '../../rooms/presentation/widgets/audio_bubble.dart';
@@ -46,13 +46,13 @@ class MessageMediaView extends StatefulWidget {
 }
 
 class _MessageMediaViewState extends State<MessageMediaView> {
-  late Future<String> _url = widget.api.mediaUrl(widget.message.media!.url);
+  late Future<String> _url = widget.api.mediaUrl(widget.message.media!.url, chat: widget.message.chatId);
   bool _revealed = false;
 
   @override
   void didUpdateWidget(MessageMediaView old) {
     super.didUpdateWidget(old);
-    if (old.message.media?.url != widget.message.media?.url) _url = widget.api.mediaUrl(widget.message.media!.url);
+    if (old.message.media?.url != widget.message.media?.url) _url = widget.api.mediaUrl(widget.message.media!.url, chat: widget.message.chatId);
   }
 
   static const _maxW = 260.0;

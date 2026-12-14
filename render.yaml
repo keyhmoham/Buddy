@@ -1,73 +1,69 @@
-# Buddy as one container: the Flutter web client plus the messenger stack
-# (Synapse, mautrix bridges, a database, the gateway).
+# Buddy on Render: the Flutter web client, served by nginx, which also proxies
+# the Decillion node's API (/v1, /fed, /healthz) on the same origin, plus the
+# Bale payments gateway behind it.
 # Render Dashboard → New → Blueprint, and point it at this repository.
 #
-# The build context is the repository root (./Dockerfile). The container serves
-# the client and proxies /v1, /fed and /healthz to DECILLION_API_URL; the
-# messenger gateway is on the same origin under /_buddy/.
+# Messengers need nothing here: their backend (Synapse, the bridges) is a feature
+# of the Decillion node, and the client calls it through the node's API.
 #
-# A service made by hand in the Render dashboard does NOT read this file. Its own
-# settings must say: Root Directory empty, Dockerfile Path ./Dockerfile,
-# Docker Build Context Directory . (the repository root). If they still say
-# app/Dockerfile or app, it builds the app alone and Messengers will say the
-# gateway did not answer. Check with: curl https://<host>/_buddy/v1/health
-# (JSON {"status":"ok"} is right; an HTML page is the app-only image.)
-#
-# The database is NOT in the container: set BUDDY_DATABASE_URL (below) to a
-# Supabase project's Session pooler connection string. Everything the stack
-# stores is there: Synapse, the gateway, every bridge's logins, the secrets.
-#
-# The disk now holds only Synapse's uploaded media (and keeps deploys one at a
-# time: two Synapses must never run on one database). The plan needs more memory
-# than the starter plan has: Synapse and each bridge are separate processes.
+# Selling credits through a Bale bot (docs/bale-payments.md) is the one thing
+# Buddy still runs itself: the private service `buddy-payments` (gateway/) and its
+# database. The web service proxies /_buddy/ to it, and the client finds it there.
+# It does nothing until the BUDDY_BALE_* variables below are set.
 services:
   - type: web
     name: decillion-web
     runtime: docker
-    plan: standard
+    plan: starter
     dockerfilePath: ./Dockerfile
-    dockerContext: .
-    healthCheckPath: /_buddy/v1/health
-    disk:
-      name: buddy-data
-      mountPath: /data
-      sizeGB: 10
+    dockerContext: ./app
+    healthCheckPath: /
     envVars:
-      # Supabase: project → Connect → Session pooler (NOT Direct connection: it is
-      # IPv6 only and Render has no outbound IPv6; NOT Transaction pooler: port 6543).
-      #   postgresql://postgres.<project ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
-      # A password with special characters must be percent-encoded.
-      # Choose the Supabase region next to this service's region: Synapse is chatty.
-      - key: BUDDY_DATABASE_URL
-        sync: false
       - key: DECILLION_API_URL
         value: https://preview.decillionai.com
       # Optional. Hostname is derived from DECILLION_API_URL when unset.
       # - key: DECILLION_API_HOST
       #   value: preview.decillionai.com
-      # The homeserver's name is part of every Matrix id: choose it once, never change it.
-      - key: BUDDY_SERVER_NAME
-        value: chat.example.com
-      # Which messengers run, e.g. "telegram,whatsapp". Empty: none.
-      - key: BUDDY_BRIDGES
-        value: ""
-      # Telegram only: https://my.telegram.org/apps
-      # - key: BUDDY_TELEGRAM_API_ID
-      #   sync: false
-      # - key: BUDDY_TELEGRAM_API_HASH
-      #   sync: false
-      # Selling credits through a Bale bot (docs/bale-payments.md). Set all of the first five, or none.
-      # - key: BUDDY_BALE_BOT_TOKEN        # the bot's API token from @botfather
-      #   sync: false
-      # - key: BUDDY_BALE_PAY_TOKEN        # the bot's payment token (توکن پرداخت بازو)
-      #   sync: false
-      # - key: BUDDY_BALE_DECILLION_API_KEY  # a key (Platform: Write) of the account that owns the gift cards
-      #   sync: false
-      # - key: BUDDY_BALE_GIFT_CARD_CODES  # GC-… codes issued to that account, comma-separated
-      #   sync: false
-      # - key: BUDDY_BALE_TOMAN_PER_CREDIT # what one credit costs, in Toman
-      #   value: "1000"
-      # Build-time only (Docker build args of ./Dockerfile). Empty means the
+      # Where nginx proxies /_buddy/ to: the payments gateway, over Render's private network.
+      - key: BUDDY_PAYMENTS_URL
+        fromService:
+          type: pserv
+          name: buddy-payments
+          property: hostport
+      # Build-time only (Docker build args of app/Dockerfile). Empty means the
       # full Buddy client, not one platform's published frontend.
       # Set these in the dashboard under Docker Build Args if you need them:
-      #   DEVELOPER_API_BASE, DECILLION_PLATFORM, WEB_RENDERER, BRIDGES
+      #   DEVELOPER_API_BASE, DECILLION_PLATFORM, WEB_RENDERER
+      # and PAYMENTS_BASE_URL=off for a build with no Bale payments.
+
+  - type: pserv
+    name: buddy-payments
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: ./gateway
+    envVars:
+      - key: BUDDY_GATEWAY_ADDR
+        value: 0.0.0.0:8480
+      - key: BUDDY_GATEWAY_DATABASE_URL
+        fromDatabase:
+          name: buddy-payments-db
+          property: connectionString
+      - key: DECILLION_API_URL
+        value: https://preview.decillionai.com
+      # Selling credits through a Bale bot (docs/bale-payments.md). Set all of the first
+      # five, or none: the gateway refuses to start half-configured.
+      - key: BUDDY_BALE_BOT_TOKEN        # the bot's API token from @botfather
+        sync: false
+      - key: BUDDY_BALE_PAY_TOKEN        # the bot's payment token (توکن پرداخت بازو)
+        sync: false
+      - key: BUDDY_BALE_DECILLION_API_KEY  # a key (Platform: Write) of the account that owns the gift cards
+        sync: false
+      - key: BUDDY_BALE_GIFT_CARD_CODES  # GC-… codes issued to that account, comma-separated
+        sync: false
+      - key: BUDDY_BALE_TOMAN_PER_CREDIT # what one credit costs, in Toman
+        sync: false
+
+databases:
+  - name: buddy-payments-db
+    plan: basic-256mb

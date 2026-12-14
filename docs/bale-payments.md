@@ -1,9 +1,10 @@
 # Buying credits with Bale (پرداخت بازو)
 
-The Buddy gateway can sell Decillion credits through a **Bale bot's payment
-service** and credit the buyer's Decillion wallet from **gift cards**. It is the
-same approach as Quyi's ZarinPal checkout (`quyi_custom/server`), moved into
-Buddy's own gateway so there is no extra server.
+The Buddy payments gateway (`gateway/`) can sell Decillion credits through a **Bale
+bot's payment service** and credit the buyer's Decillion wallet from **gift
+cards**. It is the same approach as Quyi's ZarinPal checkout (`quyi_custom/server`).
+It is a small standalone Go service, the only server-side part Buddy has: messengers
+are served by the Decillion node, not by it.
 
 It is **off** until you set the `BUDDY_BALE_*` variables below.
 
@@ -63,7 +64,16 @@ It is **off** until you set the `BUDDY_BALE_*` variables below.
    (comma-separated). The stock of credits you can sell is exactly what is left on them.
 5. **Price.** `BUDDY_BALE_TOMAN_PER_CREDIT` is what one credit costs in Toman.
    There is deliberately **no default**: a wrong default price loses money.
-6. Start the gateway. The log says `bale payments are on` with the bot's username.
+6. Start the gateway. It is already part of the deployment and does nothing until the
+   variables above are set: `docker compose up -d --build` runs it (service `payments`,
+   with its own small PostgreSQL), and `render.yaml` declares it (`buddy-payments`, a
+   private service with a database). Set the `BUDDY_BALE_*` variables on it and
+   restart. The web container proxies `/_buddy/` to it (`BUDDY_PAYMENTS_URL`) and the
+   client looks for it there by default (build setting `PAYMENTS_BASE_URL`: empty or
+   `same-origin` = the page's own origin, a URL = elsewhere, `off` = no Bale in that
+   build; the gateway sends no CORS headers, so a web build needs the proxy). Where no
+   gateway is configured `/_buddy/` answers 404 and the app shows no Bale panel.
+   The log says `bale payments are on` with the bot's username.
 
 | variable | meaning |
 |---|---|
@@ -78,9 +88,6 @@ It is **off** until you set the `BUDDY_BALE_*` variables below.
 All unset: payments are off and the app is told so (`GET /payments/bale` → `enabled: false`).
 **Any of the four secrets set but others missing: the gateway refuses to start** and
 names everything missing, so a half-configured shop never runs silently.
-
-In the container, the entrypoint writes these into the gateway's private env file and
-removes the secrets from the environment of Synapse and the bridges.
 
 ## The gateway API
 

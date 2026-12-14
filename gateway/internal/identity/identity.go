@@ -179,17 +179,3 @@ func (s *Sessions) Check(token string) (string, error) {
 	}
 	return c.Sub, nil
 }
-
-// MXID is the Matrix user id of an account on server.
-func MXID(account, server string) string { return "@buddy_" + account + ":" + server }
-
-// AccountOf reads the account out of an MXID this gateway made, and says
-// whether it is one.
-func AccountOf(mxid, server string) (string, bool) {
-	suffix := ":" + server
-	if !strings.HasPrefix(mxid, "@buddy_") || !strings.HasSuffix(mxid, suffix) {
-		return "", false
-	}
-	id := strings.TrimSuffix(strings.TrimPrefix(mxid, "@buddy_"), suffix)
-	return id, ValidAccountID(id)
-}

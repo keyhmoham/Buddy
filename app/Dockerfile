@@ -30,6 +30,11 @@ ARG DEVELOPER_API_BASE=""
 # A platform's own client: its slug. People sign in to that platform's
 # accounts and open its published frontend. Empty: main Buddy.
 ARG DECILLION_PLATFORM=""
+# Where the Bale payments gateway is (docs/bale-payments.md). Empty or `same-origin`
+# (the default): on this container's own origin, where nginx proxies /_buddy/ to
+# BUDDY_PAYMENTS_URL. A URL: there instead. `off`: no Bale payments in this build.
+# Messengers need none of this; the app reaches them through the node itself.
+ARG PAYMENTS_BASE_URL=""
 # Release web: tree-shake unused icons, self-host CanvasKit (paired with
 # long-cache nginx rules), and keep dart-defines for same-origin API.
 # Optional Wasm build (smaller/faster start when plugins allow) via
@@ -40,13 +45,15 @@ RUN if [ "$WEB_RENDERER" = "wasm" ]; then \
         --tree-shake-icons \
         --dart-define=API_BASE_URL=same-origin \
         --dart-define=DEVELOPER_API_BASE=${DEVELOPER_API_BASE} \
-        --dart-define=DECILLION_PLATFORM=${DECILLION_PLATFORM}; \
+        --dart-define=DECILLION_PLATFORM=${DECILLION_PLATFORM} \
+        --dart-define=PAYMENTS_BASE_URL=${PAYMENTS_BASE_URL}; \
     else \
       flutter build web --release --no-web-resources-cdn \
         --tree-shake-icons \
         --dart-define=API_BASE_URL=same-origin \
         --dart-define=DEVELOPER_API_BASE=${DEVELOPER_API_BASE} \
-        --dart-define=DECILLION_PLATFORM=${DECILLION_PLATFORM}; \
+        --dart-define=DECILLION_PLATFORM=${DECILLION_PLATFORM} \
+        --dart-define=PAYMENTS_BASE_URL=${PAYMENTS_BASE_URL}; \
     fi
 
 FROM nginx:1.29-alpine

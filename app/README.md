@@ -22,12 +22,18 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080 \
   --dart-define=DEVELOPER_API_BASE=https://api.example.com/v1
 ```
 
-The messenger gateway (`/_buddy/v1`: Synapse + the mautrix bridges) is served by the Buddy
-container, not by the Decillion node `API_BASE_URL` points at. The web build is served by that
-container, so it finds the gateway on its own origin. A **native build (Android, iOS, desktop)
-must be told where it is**: `--dart-define=MESSENGER_BASE_URL=https://<buddy container host>`
-(the Android workflow sets it, default `https://aseman-vuri.onrender.com`). Left empty, the
-gateway is looked for beside the API and the messengers cannot connect.
+**Messengers** need no server of their own. The node `API_BASE_URL` points at hosts the whole
+messenger backend (Synapse, the bridges, plugins) and serves it as its `messenger.*` actions;
+the app calls them like any other node action (`lib/src/core/network/node_messenger_api.dart`)
+and only draws what comes back. A node with messengers off shows "not available" on the
+Messengers page.
+
+**Bale payments** (docs/bale-payments.md) are the one thing served by Buddy's own small gateway
+(`../gateway`). The web container proxies `/_buddy/` to it (`BUDDY_PAYMENTS_URL`; `../docker-compose.yml` and
+`../render.yaml` set it) and the app looks for it on its own origin by default. A native build has no
+origin of its own: give it `--dart-define=PAYMENTS_BASE_URL=https://<buddy web host>` (the Android
+workflow does). `PAYMENTS_BASE_URL=off` builds without Bale payments; where the gateway does not answer the
+wallet simply does not offer them.
 
 ## Finding and signing in to apps
 

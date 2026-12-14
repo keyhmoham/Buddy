@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'core/network/api_client.dart';
-import 'core/network/messenger_gateway.dart';
+import 'core/network/bale_pay_gateway.dart';
+import 'core/network/messenger_api.dart';
+import 'core/network/node_messenger_api.dart';
 import 'core/network/session_controller.dart';
 import 'data/repositories/agent_overlay_repository.dart';
 import 'data/repositories/market_repository.dart';
@@ -11,7 +13,7 @@ import 'data/services/buddy_service.dart';
 import 'features/bridges/plugins/plugin_host.dart';
 import 'shared/widgets/avatar.dart';
 
-/// Base URL of the Buddy gateway. Override at build time with
+/// Base URL of the Decillion node the app is a client of. Override at build time with
 /// `--dart-define=API_BASE_URL=...` (web/mobile) or edit here. The special
 /// value `same-origin` makes a web build call the server it is served from
 /// (the docker compose setup serves the app and proxies the API on one origin).
@@ -20,14 +22,13 @@ const String kApiBaseUrl = String.fromEnvironment(
   defaultValue: 'http://10.0.2.2:8080',
 );
 
-/// Where the messenger gateway (`/_buddy/v1`) lives, when it is not on the same
-/// server as the Decillion API. The web build is served by the Buddy container, so
-/// its gateway is on the page's own origin and this stays empty. A native build
-/// (Android, iOS, desktop) talks to the Decillion node for the API, and that node
-/// has no `/_buddy/` route: set this to the Buddy container's address
-/// (`--dart-define=MESSENGER_BASE_URL=https://...`) or the messengers cannot connect.
-/// Empty (or `same-origin`) means the gateway is beside the API.
-const String kMessengerBaseUrl = String.fromEnvironment('MESSENGER_BASE_URL');
+/// Where Buddy's payments gateway (`gateway/`, `/_buddy/v1`) lives, for Bale
+/// (`--dart-define=PAYMENTS_BASE_URL=https://...`). Left empty (or `same-origin`) a web build looks for it
+/// on the page's own origin, where Buddy's container proxies `/_buddy/` to it, and a native build has none
+/// (give it the gateway's URL). `off` turns Bale payments off for the build. Wherever the gateway is not
+/// answering the wallet simply does not offer them. (Messengers are not here: they are the Decillion
+/// node's own `messenger` actions, called through the same signed client as everything else.)
+const String kPaymentsBaseUrl = String.fromEnvironment('PAYMENTS_BASE_URL');
 
 /// The effective API base URL (resolves `same-origin` on the web).
 String resolveApiBaseUrl() {
@@ -37,12 +38,12 @@ String resolveApiBaseUrl() {
   return kApiBaseUrl;
 }
 
-/// The effective messenger gateway base URL: [kMessengerBaseUrl] when set, else the
-/// API's own ([apiBase]). `same-origin` means the page's origin on the web.
-String resolveMessengerBaseUrl(String apiBase, {String configured = kMessengerBaseUrl}) {
+/// The payments gateway's base URL: [kPaymentsBaseUrl] when it is a URL; the page's own origin on the web
+/// when it is empty or `same-origin`; null (no Bale payments) on a native build without a URL, or for `off`.
+String? resolvePaymentsBaseUrl({String configured = kPaymentsBaseUrl}) {
   final raw = configured.trim();
-  if (raw.isEmpty) return apiBase;
-  if (raw == 'same-origin') return kIsWeb ? Uri.base.origin : apiBase;
+  if (raw == 'off' || raw == 'none') return null;
+  if (raw.isEmpty || raw == 'same-origin') return kIsWeb ? Uri.base.origin : null;
   return raw.replaceAll(RegExp(r'/+$'), '');
 }
 
@@ -55,6 +56,7 @@ class AppDependencies {
     required this.marketRepository,
     required this.roomRepository,
     this.messengerApi,
+    this.balePay,
     this.messengers,
     this.agentApi,
     this.messengerPlugins,
@@ -63,30 +65,32 @@ class AppDependencies {
     Avatars.resolve = service.avatarImage;
   }
 
-  factory AppDependencies.create({String? baseUrl, String? messengerBaseUrl}) {
+  factory AppDependencies.create({String? baseUrl, String? paymentsBaseUrl}) {
     final client = BuddyApiClient(baseUrl: baseUrl ?? resolveApiBaseUrl());
     final service = BuddyService(client);
     final sessionController = SessionController(service);
-    // The messenger gateway lives beside the API on the same origin unless
-    // MESSENGER_BASE_URL says otherwise (native builds: the API is a Decillion
-    // node, the gateway is the Buddy container). A server without one answers
-    // 404 and the messenger features simply do not appear.
-    final gateway = MessengerGateway(
-      baseUrl: messengerBaseUrl ?? resolveMessengerBaseUrl(client.baseUrl),
-      session: () => client.session,
-    );
+    // Messengers are the Decillion node's `messenger` actions, called with the same signed client as
+    // everything else. A node without them says so (`messenger.status`) and the features do not appear.
+    final messengerApi = NodeMessengerApi(client);
+    // Selling credits through Bale is Buddy's own small gateway, only when this build names one.
+    final payUrl = paymentsBaseUrl ?? resolvePaymentsBaseUrl();
+    final balePay = payUrl == null ? null : BalePayGateway(baseUrl: payUrl, session: () => client.session);
     sessionController.addListener(() {
-      if (!sessionController.isLoggedIn) gateway.reset();
+      if (!sessionController.isLoggedIn) {
+        messengerApi.reset();
+        balePay?.reset();
+      }
     });
-    // A messenger's chats are read into the Chats tab when its plugin loads.
-    final plugins = MessengerPluginHost(gateway);
-    final messengers = MessengerRepository(gateway)..attachPlugins(plugins);
+    // A messenger's chats are read into the Chats tab once the node says which plugins draw it.
+    final plugins = MessengerPluginHost(messengerApi);
+    final messengers = MessengerRepository(messengerApi)..attachPlugins(plugins);
     return AppDependencies(
       sessionController: sessionController,
       service: service,
       marketRepository: MarketRepository(service),
       roomRepository: RoomRepository(service),
-      messengerApi: gateway,
+      messengerApi: messengerApi,
+      balePay: balePay,
       messengers: messengers,
       agentApi: DecillionAgentApi(service),
       messengerPlugins: plugins,
@@ -109,12 +113,15 @@ class AppDependencies {
   final MarketRepository marketRepository;
   final RoomRepository roomRepository;
 
-  /// The messenger gateway and what is built on it; null where there is none
+  /// The node's messenger features and what is built on them; null where there are none
   /// (tests, or a build that does not include messengers).
   final MessengerApi? messengerApi;
+
+  /// Credits through Bale; null where this build has no payments gateway.
+  final BalePayApi? balePay;
   final MessengerRepository? messengers;
   final AgentApi? agentApi;
 
-  /// The messenger plugins the server offers (they draw messages and add composer entries).
+  /// The messenger plugins of the node (they draw messages and add composer entries).
   final MessengerPluginHost? messengerPlugins;
 }

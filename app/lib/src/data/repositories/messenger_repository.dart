@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../core/network/messenger_gateway.dart';
+import '../../core/network/messenger_api.dart';
 import '../models/messenger.dart';
 
 /// What the repository needs of the messenger plugins to sync chats when one is loaded. A plugin

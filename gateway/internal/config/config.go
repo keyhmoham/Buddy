@@ -1,7 +1,6 @@
-// Package config reads the gateway's settings from the environment.
+// Package config reads the payments gateway's settings from the environment.
 //
-// The container's entrypoint generates the secrets and the bridge list and
-// exports them; nothing here is ever sent to a client.
+// Nothing here is ever sent to a client.
 package config
 
 import (
@@ -19,14 +18,8 @@ import (
 
 // Config is everything the gateway needs to run.
 type Config struct {
-	// Addr is where the gateway listens (loopback: nginx is the only caller).
+	// Addr is where the gateway listens.
 	Addr string
-	// MatrixURL is Synapse's client-server API, reachable from the container only.
-	MatrixURL string
-	// ServerName is Synapse's server_name: the domain of every MXID.
-	ServerName string
-	// ASToken is the gateway appservice's token (its registration's as_token).
-	ASToken string
 	// DecillionURL is the node every person signs in to.
 	DecillionURL string
 	// SessionSecret signs gateway sessions.
@@ -34,14 +27,12 @@ type Config struct {
 	// SessionTTL is how long a gateway session lasts before the client proves
 	// its Decillion identity again.
 	SessionTTL time.Duration
-	// DatabaseURL is the gateway's own PostgreSQL login (its role and schema),
-	// made by the container's entrypoint.
+	// DatabaseURL is the gateway's own PostgreSQL login. It keeps the payments in
+	// the "gateway" schema, which it makes when missing.
 	DatabaseURL string
 	// DataDir holds only what the gateway keeps on disk: the session secret
-	// when none was configured, and an old state.json to import once.
+	// when none was configured.
 	DataDir string
-	// BridgesFile lists the bridges the container runs (see bridge.LoadFile).
-	BridgesFile string
 	// AllowedAccounts, when set, restricts the gateway to those Decillion
 	// accounts (comma-separated ids). Empty: every person the node signs in.
 	AllowedAccounts map[string]bool
@@ -66,15 +57,11 @@ func Load(get Getenv) (*Config, error) {
 	}
 	c := &Config{
 		Addr:         def("BUDDY_GATEWAY_ADDR", "127.0.0.1:8480"),
-		MatrixURL:    strings.TrimRight(def("BUDDY_MATRIX_URL", "http://127.0.0.1:8008"), "/"),
-		ServerName:   def("BUDDY_SERVER_NAME", ""),
-		ASToken:      def("BUDDY_AS_TOKEN", ""),
 		DecillionURL: strings.TrimRight(def("DECILLION_API_URL", "https://preview.decillionai.com"), "/"),
 		DatabaseURL:  def("BUDDY_GATEWAY_DATABASE_URL", ""),
 		DataDir:      def("BUDDY_DATA_DIR", "/data/gateway"),
 		SessionTTL:   30 * time.Minute,
 	}
-	c.BridgesFile = def("BUDDY_BRIDGES_FILE", filepath.Join(filepath.Dir(c.DataDir), "bridges", "bridges.json"))
 	if v := get("BUDDY_SESSION_TTL"); strings.TrimSpace(v) != "" {
 		d, err := time.ParseDuration(strings.TrimSpace(v))
 		if err != nil || d < time.Minute {
@@ -92,14 +79,8 @@ func Load(get Getenv) (*Config, error) {
 	}
 
 	var problems []error
-	if c.ServerName == "" {
-		problems = append(problems, errors.New("BUDDY_SERVER_NAME is required"))
-	}
 	if c.DatabaseURL == "" {
-		problems = append(problems, errors.New("BUDDY_GATEWAY_DATABASE_URL is required (the container's entrypoint makes it)"))
-	}
-	if len(c.ASToken) < 32 {
-		problems = append(problems, errors.New("BUDDY_AS_TOKEN is required and must be at least 32 characters"))
+		problems = append(problems, errors.New("BUDDY_GATEWAY_DATABASE_URL is required "))
 	}
 	if !strings.HasPrefix(c.DecillionURL, "http://") && !strings.HasPrefix(c.DecillionURL, "https://") {
 		problems = append(problems, fmt.Errorf("DECILLION_API_URL must be an http(s) URL, got %q", c.DecillionURL))

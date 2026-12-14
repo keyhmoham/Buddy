@@ -109,4 +109,5 @@ exec flutter run -d web-server \
   --no-web-resources-cdn \
   --dart-define=API_BASE_URL=same-origin \
   --dart-define=DEVELOPER_API_BASE="${DEVELOPER_API_BASE:-}" \
+  --dart-define=PAYMENTS_BASE_URL="${PAYMENTS_BASE_URL:-}" \
   --pid-file "$PIDFILE"

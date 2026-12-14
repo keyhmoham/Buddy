@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
@@ -7,8 +5,6 @@ import 'package:buddy/src/features/bridges/agent_widgets.dart';
 import 'package:buddy/src/features/bridges/bridged_chat_page.dart';
 import 'package:buddy/src/features/bridges/chat/attachments.dart';
 import 'package:buddy/src/features/bridges/plugins/plugin_host.dart';
-import 'package:buddy/src/features/bridges/plugins/plugin_runtime.dart';
-import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +30,7 @@ BridgedMessage m(
   BridgedMedia? media,
   bool redacted = false,
   bool edited = false,
+  Map<String, dynamic>? plugin,
 }) =>
     BridgedMessage(
       id: id,
@@ -49,39 +46,11 @@ BridgedMessage m(
       media: media,
       redacted: redacted,
       edited: edited,
+      plugin: plugin,
     );
 
 BridgedChat chat({String kind = 'dm', BridgedCaps caps = const BridgedCaps(reply: true, edit: true, delete: true, reaction: true, files: true, poll: true), bool blocked = false, int unread = 0}) =>
     BridgedChat(id: 'chat1', platform: 'whatsapp', title: 'Dana', kind: kind, caps: caps, blocked: blocked, unread: unread, members: kind == 'dm' ? 0 : 5);
-
-/// A plugin runtime that answers like the generic plugin does for a poll.
-class _PollRuntime implements PluginRuntime {
-  @override
-  Future<Object?> call(String fn, Object? input) async {
-    final i = input as Map;
-    if (fn == 'renderMessage') {
-      final msg = i['message'] as Map;
-      final p = msg['poll'];
-      if (p is! Map) return null;
-      return {
-        'body': {
-          'type': 'ChatPoll',
-          'key': 'poll-${msg['id']}',
-          'props': {'question': p['question'], 'answers': p['answers'], 'maxSelections': p['max_selections'], 'voters': p['voters'], 'disclosed': true, 'ended': false, 'canVote': true},
-          'events': {'vote': 'vote'},
-        },
-      };
-    }
-    if (fn == 'onAction') {
-      final d = i['data'] as Map;
-      return {'actions': [{'type': 'vote', 'poll': (i['message'] as Map)['id'], 'answers': d['answers']}]};
-    }
-    return null;
-  }
-
-  @override
-  Future<void> dispose() async {}
-}
 
 void main() {
   agentCardTests();
@@ -106,10 +75,8 @@ void main() {
       ..chatList = [c ?? chat()]
       ..messages['chat1'] = messages;
     if (withPlugins) {
-      const code = 'x';
-      api.pluginList = [PluginInfo(id: 'generic', name: 'Generic', version: '1', hash: sha256.convert(utf8.encode(code)).toString(), networks: const ['*'], hooks: const ['renderMessage', 'onAction'], capabilities: const ['messenger.render', 'messenger.vote'])];
-      api.pluginSources['generic'] = code;
-      host = MessengerPluginHost(api, factory: (id, code) async => _PollRuntime());
+      api.pluginList = const [PluginInfo(id: 'generic', name: 'Generic', version: '1', hash: 'h', networks: ['*'], hooks: ['renderMessage', 'onAction'], capabilities: ['messenger.render', 'messenger.vote'])];
+      host = MessengerPluginHost(api);
     } else {
       host = null;
     }
@@ -315,7 +282,24 @@ void main() {
 
   testWidgets('what a network\'s plugin draws is in the bubble, and a vote on it goes to the network', (tester) async {
     const poll = BridgedPoll(question: 'Lunch?', answers: [PollAnswer(id: 'a', text: 'Pizza'), PollAnswer(id: 'b', text: 'Sushi')]);
-    await open(tester, [m('1', 'Lunch?\n1. Pizza\n2. Sushi', poll: poll)], withPlugins: true);
+    // The node runs the plugins: the message arrives with the tree the generic plugin drew for the poll.
+    final drawn = {
+      'body': {
+        'type': 'ChatPoll',
+        'key': 'poll-1',
+        'props': {
+          'question': 'Lunch?',
+          'answers': [{'id': 'a', 'text': 'Pizza', 'votes': 0, 'mine': false}, {'id': 'b', 'text': 'Sushi', 'votes': 0, 'mine': false}],
+          'maxSelections': 1,
+          'voters': 0,
+          'disclosed': true,
+          'ended': false,
+          'canVote': true,
+        },
+        'events': {'vote': 'vote'},
+      },
+    };
+    await open(tester, [m('1', 'Lunch?\n1. Pizza\n2. Sushi', poll: poll, plugin: drawn)], withPlugins: true);
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump();
     expect(find.text('Pizza'), findsOneWidget);
@@ -323,6 +307,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     await tester.pump();
+    expect(api.pluginCalls, ['chat1|1|vote'], reason: 'a tap on what a plugin drew is asked of the node');
     expect(api.votes, ['chat1|1|a']);
     await close(tester);
   });

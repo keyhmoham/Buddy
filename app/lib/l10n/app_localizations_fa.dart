@@ -6038,15 +6038,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get messengers => 'پیام‌رسان‌ها';
 
   @override
-  String get openBuddyV1HealthOnThis =>
-      '/_buddy/v1/health را روی این نشانی باز کنید: باید {\"status\":\"ok\"} پاسخ دهد. اگر صفحهٔ خود برنامه را نشان داد، از app/Dockerfile (فقط برنامه) مستقر شده است: Dockerfile ریشهٔ مخزن را بسازید. شبکه‌های روشن با BUDDY_BRIDGES تعیین می‌شوند.';
+  String get messengersAreNotAvailable => 'پیام‌رسان‌ها در دسترس نیستند';
 
   @override
-  String get theMessengerGatewayDidNotAnswer => 'دروازهٔ پیام‌رسان پاسخ نداد';
-
-  @override
-  String get messengersNeedTheBuddyContainerWith =>
-      'پیام‌رسان‌ها به کانتینر بادی با مسیر /_buddy/ نیاز دارند.';
+  String get messengersAreOffOnThisNode =>
+      'در این گره دسیلیون پیام‌رسانی روشن نیست یا گره در دسترس نیست.';
 
   @override
   String get yourAccounts => 'حساب‌های شما';
