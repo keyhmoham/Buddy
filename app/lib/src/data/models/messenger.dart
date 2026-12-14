@@ -105,9 +105,13 @@ class MessengerPlatform {
     this.flows = const [],
     this.logins = const [],
     this.error = '',
+    this.onDevice = false,
   });
   final String id;
   final String name;
+
+  /// A network whose client runs on this device (local mode), not on the node.
+  final bool onDevice;
 
   /// up, down, error, disabled or unsupported.
   final String state;
