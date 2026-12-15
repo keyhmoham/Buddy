@@ -11,6 +11,7 @@ import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/theme_chrome.dart';
+import 'adaptive_sheet.dart';
 import 'glass_surface.dart';
 
 /// Panels and dialogs appear in place. The animation arguments are unused.
@@ -231,7 +232,7 @@ class AppSheetScope extends InheritedWidget {
 /// Drag handle painted *inside* [GlassSurface] so it never sits on clear
 /// Material chrome (Material's own handle is drawn above the builder).
 class _AppSheetDragHandle extends StatelessWidget {
-  const _AppSheetDragHandle();
+  const _AppSheetDragHandle({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -260,43 +261,6 @@ class _AppSheetDragHandle extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Frosted sheet chrome: glass + optional handle wrap [child], and
-/// [AppSheetScope] tells content containers to stay transparent.
-///
-/// The body sits in [_SheetScroll]. A short body stays short; a body taller
-/// than the room under the handle scrolls instead of being clipped.
-Widget _appSheetChrome({
-  required Widget child,
-  bool showDragHandle = true,
-  bool expandBody = false,
-}) {
-  final body = _SheetScroll(child: AppSheetScope(child: child));
-  final column = Column(
-    mainAxisSize: expandBody ? MainAxisSize.max : MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (showDragHandle) const _AppSheetDragHandle(),
-      // Loose fit: the body may be shorter than the leftover height, and it
-      // is never taller, so the handle stays on screen while the body scrolls.
-      if (expandBody) Expanded(child: body) else Flexible(child: body),
-    ],
-  );
-  return Builder(
-    builder: (context) {
-      final radius = BorderRadius.vertical(
-        top: Radius.circular(AppShape.cardOf(context)),
-      );
-      return GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
-        blur: AppSurfaces.blurSigmaOf(context),
-        borderRadius: radius,
-        border: false,
-        child: column,
-      );
-    },
-  );
 }
 
 /// Hugs [child] when it fits. When [child] is taller than the height the sheet
@@ -527,54 +491,42 @@ class _SheetScrollBehavior extends MaterialScrollBehavior {
 /// inside should pass `embedded: true` / read [AppSheetScope] so their
 /// bodies stay transparent.
 ///
-/// The sheet grows with [child] up to the screen. Past that, the body
-/// scrolls vertically, so the rest of a tall sheet stays reachable. When
-/// [heightFactor] is set the sheet is fixed at that share of the screen
-/// and the body scrolls inside it.
+/// Every sheet shares one behaviour (see [showAdaptiveSheet]): a sheet whose
+/// content is taller than 2/3 of the screen opens full screen and can be
+/// dragged to 2/3, back to full screen, or down to close, its top corners
+/// straightening as it reaches the top edge; a shorter sheet hugs its content.
+/// The body scrolls inside the sheet when it is taller than the sheet.
 ///
-/// [isScrollControlled] is accepted for existing callers. The sheet is
-/// always scroll-controlled so it is not clipped at the default fraction
-/// of the screen.
+/// [heightFactor] marks a sheet as always expandable (it used to fix the
+/// height to that share of the screen) and opens it at that share of the
+/// screen, never lower than 2/3. [isScrollControlled] is accepted for
+/// existing callers.
 Future<T?> showAppSheet<T>(
   BuildContext context,
   Widget child, {
   double? heightFactor,
   bool isScrollControlled = false,
   bool showDragHandle = true,
-}) => showModalBottomSheet<T>(
-  context: context,
-  // A sheet belongs to the whole screen, never to the pane or tab that opened
-  // it. [showModalBottomSheet] defaults to the *nearest* navigator, which for
-  // a sheet opened from inside a nested one (a panel with its own navigator)
-  // would sit inside that panel, under the floating chrome of the screen
-  // around it. Dialogs already default to the root navigator.
-  useRootNavigator: true,
-  backgroundColor: Colors.transparent,
-  // Handle is drawn inside [_appSheetChrome] so it sits on glass.
-  showDragHandle: false,
-  // Always scroll-controlled: a tall body may use the full screen and then
-  // scroll. [isScrollControlled] remains for existing callers.
-  isScrollControlled: true,
-  useSafeArea: true,
-  clipBehavior: Clip.antiAlias,
-  builder: (_) {
-    final body = ScrollConfiguration(
-      behavior: const _SheetScrollBehavior(),
-      child: child,
-    );
-    if (heightFactor != null) {
-      return FractionallySizedBox(
-        heightFactor: heightFactor,
-        widthFactor: 1,
-        child: _appSheetChrome(
-          showDragHandle: showDragHandle,
-          expandBody: true,
-          child: body,
-        ),
-      );
-    }
-    return _appSheetChrome(showDragHandle: showDragHandle, child: body);
-  },
+  bool fullScreen = true,
+}) => showAdaptiveSheet<T>(
+  context,
+  cornerRadius: AppShape.cardOf(context),
+  alwaysExpandable: heightFactor != null,
+  initialExtent: fullScreen ? 1 : (heightFactor ?? 1),
+  handle: showDragHandle
+      ? const _AppSheetDragHandle(key: ValueKey('app-sheet-handle'))
+      : null,
+  surface: (context, radius, content) => GlassSurface(
+    alpha: AppSurfaces.overlayAlphaOf(context),
+    blur: AppSurfaces.blurSigmaOf(context),
+    borderRadius: radius,
+    border: false,
+    child: content,
+  ),
+  body: ScrollConfiguration(
+    behavior: const _SheetScrollBehavior(),
+    child: _SheetScroll(child: AppSheetScope(child: child)),
+  ),
 );
 
 /// Opens [child] as a bottom sheet on compact widths and as an animated

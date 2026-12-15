@@ -1,3 +1,4 @@
+import '../../shared/widgets/adaptive_sheet.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -56,21 +57,13 @@ Future<void> showComputerSheet(
       maxWidth: 960,
     );
   }
-  return showModalBottomSheet<void>(
-    context: context,
-    // Remote screen — opaque bezel, not the frosted app-sheet chrome.
-    backgroundColor: const Color(0xFF1B1F25),
-    isScrollControlled: true,
-    useSafeArea: true,
-    enableDrag: false,
-    showDragHandle: true,
-    clipBehavior: Clip.antiAlias,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (sheet) => FractionallySizedBox(
-      heightFactor: .94,
-      child: ComputerSession(
+  return showOpaqueAdaptiveSheet<void>(
+    context,
+    // Opaque bezel, not the frosted app-sheet chrome. The screen is touched,
+    // so only the handle moves the sheet.
+    color: const Color(0xFF1B1F25),
+    body: Builder(
+      builder: (sheet) => ComputerSession(
         service: service,
         spaceId: spaceId,
         onClose: () => Navigator.of(sheet).pop(),

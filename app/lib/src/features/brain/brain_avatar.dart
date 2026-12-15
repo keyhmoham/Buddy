@@ -1074,12 +1074,7 @@ Future<BrainAvatarPrefs?> showBrainAvatarSettings(
 }) {
   final sheet = _AvatarSettingsSheet(initial: prefs, appAccent: appAccent);
   if (MediaQuery.sizeOf(context).width < Breakpoints.expanded) {
-    return showModalBottomSheet<BrainAvatarPrefs>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => sheet,
-    );
+    return showAppSheet<BrainAvatarPrefs>(context, sheet);
   }
   return showDockedPanel<BrainAvatarPrefs>(
     context: context,
@@ -1119,8 +1114,11 @@ class _AvatarSettingsSheetState extends State<_AvatarSettingsSheet> {
     final scheme = Theme.of(context).colorScheme;
     final accent = prefs.accentOr(widget.appAccent);
     final docked = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+    // On a phone it sits in the app's shared bottom sheet, which brings its
+    // own surface and handle.
+    final inSheet = AppSheetScope.inSheetOf(context);
     final body = <Widget>[
-      if (!docked)
+      if (!docked && !inSheet)
         Center(
           child: Container(
             width: 36,
@@ -1131,7 +1129,7 @@ class _AvatarSettingsSheetState extends State<_AvatarSettingsSheet> {
             ),
           ),
         ),
-      if (!docked) const SizedBox(height: 16),
+      if (!docked && !inSheet) const SizedBox(height: 16),
               Row(
                 children: [
                   BrainAvatar(prefs: prefs, accent: accent, size: 64),
@@ -1223,8 +1221,8 @@ class _AvatarSettingsSheetState extends State<_AvatarSettingsSheet> {
               ),
     ];
     return Material(
-      color: scheme.surface.withValues(alpha: .96),
-      borderRadius: docked
+      color: inSheet ? Colors.transparent : scheme.surface.withValues(alpha: .96),
+      borderRadius: docked || inSheet
           ? BorderRadius.zero
           : const BorderRadius.vertical(top: Radius.circular(24)),
       child: SafeArea(

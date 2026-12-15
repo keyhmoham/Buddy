@@ -110,12 +110,13 @@ List<ShellTabMeta> settingsSectionsOf(BuildContext context) {
 
 /// Ordered home phone tab metas from the active shell (built-ins + islands).
 ///
-/// The assistant is always the first tab, whatever the theme's `phone_tabs`
-/// or `disabled` list say: themes arrange the tabs after it.
+/// The assistant is no tab: the phone home shows it as a round button beside
+/// the tab pill (opening a bottom sheet), whatever the theme's `phone_tabs`
+/// or `disabled` list say, so it is dropped from the list here.
 List<ShellTabMeta> homePhoneTabsOf(BuildContext context) {
   final ui = BuddyTokens.maybeOf(context)?.ui ?? const ThemeUiSpec();
   final tabs = _enabled(context, shellOf(context).home.resolvedPhoneTabs);
-  final out = <ShellTabMeta>[ShellTabMeta.assistant];
+  final out = <ShellTabMeta>[];
   for (final id in tabs) {
     if (id == FeatureSlots.homeAssistant) continue;
     final builtin = ShellTabMeta.home[id];

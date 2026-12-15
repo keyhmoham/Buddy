@@ -1,3 +1,4 @@
+import '../../shared/widgets/adaptive_sheet.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -100,22 +101,13 @@ Future<void> openPreview(
     );
     return;
   }
-  await showModalBottomSheet<void>(
-    context: context,
-    // Live preview screen — opaque bezel, not frosted sheet chrome.
-    backgroundColor: const Color(0xFF1B1F25),
-    isScrollControlled: true,
-    useSafeArea: true,
-    // The page scrolls and is touched: only the handle bar moves the sheet.
-    enableDrag: false,
-    showDragHandle: true,
-    clipBehavior: Clip.antiAlias,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (sheet) => FractionallySizedBox(
-      heightFactor: .94,
-      child: LivePreview(
+  await showOpaqueAdaptiveSheet<void>(
+    context,
+    // Opaque bezel, not the frosted app-sheet chrome. The screen is touched,
+    // so only the handle moves the sheet.
+    color: const Color(0xFF1B1F25),
+    body: Builder(
+      builder: (sheet) => LivePreview(
         service: service,
         spaceId: spaceId,
         page: page,

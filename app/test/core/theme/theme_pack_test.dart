@@ -808,7 +808,7 @@ void main() {
     expect(nav, theme.colorScheme.primary);
   });
 
-  testWidgets('the assistant is always the first phone home tab', (
+  testWidgets('the assistant is never a phone home tab (it is a round button)', (
     tester,
   ) async {
     Future<List<String>> tabsOf(ThemePack pack) async {
@@ -832,20 +832,18 @@ void main() {
     // Default packs, including one that reorders the tabs after it.
     for (final pack in DefaultThemePacks.all) {
       final slots = await tabsOf(pack);
-      expect(slots.first, FeatureSlots.homeAssistant, reason: pack.id);
-      expect(slots.where((s) => s == FeatureSlots.homeAssistant), hasLength(1));
+      expect(slots, isNot(contains(FeatureSlots.homeAssistant)), reason: pack.id);
     }
     expect(
       await tabsOf(DefaultThemePacks.compact),
       [
-        FeatureSlots.homeAssistant,
         FeatureSlots.homeExplore,
         FeatureSlots.homeChats,
         FeatureSlots.homeYou,
       ],
     );
 
-    // A theme cannot move or hide it, only arrange the tabs after it.
+    // A theme cannot turn it into a tab, whatever its phone_tabs say.
     final pushy = DefaultThemePacks.sky.copyWith(
       shell: const ShellLayoutSpec(
         home: HomeShellSpec(
@@ -862,7 +860,7 @@ void main() {
     );
     expect(
       await tabsOf(pushy),
-      [FeatureSlots.homeAssistant, FeatureSlots.homeYou, FeatureSlots.homeChats],
+      [FeatureSlots.homeYou, FeatureSlots.homeChats],
     );
   });
 

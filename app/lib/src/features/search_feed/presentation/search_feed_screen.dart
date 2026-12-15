@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/split_pane.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
@@ -22,6 +23,7 @@ import '../../../shared/widgets/avatar_face.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/glow_painter.dart';
 import '../../../shared/widgets/notifications_menu.dart';
+import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/profile_menu.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
@@ -40,9 +42,12 @@ import 'search_feed_view_model.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill
-/// switches Assistant, Chats, Explore and You. Assistant (the Decillion
-/// assistant's chat / desk page) is the first tab and the one the app opens
-/// on. You is the former top-right profile sheet.
+/// switches Chats, Explore and You, with the Decillion assistant's own round
+/// button beside it: it opens the assistant's chat / desk page as a bottom
+/// sheet over whichever tab is showing. You is the former top-right profile
+/// sheet.
+///
+/// [assistant] is no tab of its own on a phone: the home opens on Chats.
 enum HomeMobileTab { assistant, chats, explore, you }
 
 class SearchFeedScreen extends StatefulWidget {
@@ -103,9 +108,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   late String _mobileSlot;
 
-  /// On the phone's Assistant tab the tab pill is put away; its shortcut in
-  /// the assistant's header pops it up. Whether it is up now.
-  bool _assistantNavOpen = false;
+  bool _assistantOpen = false;
 
   ChatSummary? _buddyChat;
   Object? _buddyError;
@@ -115,7 +118,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   void initState() {
     super.initState();
     _mobileSlot = switch (widget.initialMobileTab) {
-      HomeMobileTab.assistant => FeatureSlots.homeAssistant,
+      HomeMobileTab.assistant => FeatureSlots.homeChats,
       HomeMobileTab.chats => FeatureSlots.homeChats,
       HomeMobileTab.explore => FeatureSlots.homeExplore,
       HomeMobileTab.you => FeatureSlots.homeYou,
@@ -227,32 +230,44 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   }
 
   void _setMobileSlot(String slot) {
-    if (_mobileSlot == slot) {
-      if (_assistantNavOpen) setState(() => _assistantNavOpen = false);
-      return;
-    }
-    setState(() {
-      _mobileSlot = slot;
-      _assistantNavOpen = false;
-    });
+    if (_mobileSlot == slot) return;
+    setState(() => _mobileSlot = slot);
   }
 
-  /// The phone's Assistant tab gives the whole screen to the assistant: no
-  /// floating home app bar (the assistant's own header takes its place).
-  bool get _assistantTab =>
-      _compact && _mobileSlot == FeatureSlots.homeAssistant;
-
-  /// On the Assistant tab the tab pill is put away behind a shortcut in the
-  /// assistant's header, once its chat page is there to carry it (while it
-  /// loads or failed, the pill stays, so the person can always leave).
-  bool get _assistantNavCollapsible =>
-      _assistantTab &&
-      !_buddyLoading &&
-      (_buddyChat?.direct ?? false) &&
-      !themeSlotDisabled(context, ThemeChromeSlots.homeTabBar);
-
-  void _toggleAssistantNav() =>
-      setState(() => _assistantNavOpen = !_assistantNavOpen);
+  /// Opens the assistant's chat / desk page as a bottom sheet: full screen
+  /// by default, draggable to 2/3 of the screen or down to close.
+  Future<void> _openAssistant() async {
+    if (_assistantOpen) return;
+    _assistantOpen = true;
+    try {
+      if (_buddyChat == null) {
+        setState(() {
+          _buddyLoading = true;
+          _buddyError = null;
+        });
+        await _loadBuddy();
+        if (!mounted) return;
+        if (_buddyChat == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                context.l10n.couldNotOpenDecillionAssistant3('$_buddyError'),
+              ),
+            ),
+          );
+          return;
+        }
+      }
+      await showAppSheet<void>(
+        context,
+        _buddyPane(bottomInset: MediaQuery.viewPaddingOf(context).bottom),
+        // The page has its own header; a handle of its own sits above it.
+        heightFactor: 1,
+      );
+    } finally {
+      _assistantOpen = false;
+    }
+  }
 
   /// The search bar opens the search panel: people, spaces, Following posts,
   /// direct chats and the market.
@@ -439,24 +454,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                               .indexWhere((t) => t.slot == _mobileSlot)
                               .clamp(0, phoneTabs.length - 1);
                     Widget tabBody(String slot) {
-                      if (slot == FeatureSlots.homeAssistant) {
-                        // The assistant's chat / desk page, the same one the
-                        // wide layouts dock beside the feed. Its own header
-                        // is the app bar here, and with the tab pill put
-                        // away the desk, board and chat reach the bottom
-                        // (clear of the home indicator).
-                        final collapsible = _assistantNavCollapsible;
-                        return glassTab(
-                          _buddyPane(
-                            topInset: 0,
-                            bottomInset: collapsible
-                                ? MediaQuery.viewPaddingOf(context).bottom
-                                : HomeTabBar.occupied(context),
-                            onHomeNav: collapsible ? _toggleAssistantNav : null,
-                            homeNavOpen: collapsible && _assistantNavOpen,
-                          ),
-                        );
-                      }
                       if (slot == FeatureSlots.homeChats) {
                         return glassTab(
                           MessengerPanel(
@@ -582,9 +579,9 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
               ),
             ),
           ),
-          // Phones keep the floating pill (but the Assistant tab, under the
-          // assistant's own header). Desktop draws its bar in the page column.
-          if (compact && !_assistantTab)
+          // Phones keep the floating pill. Desktop draws its bar in the page
+          // column.
+          if (compact)
             SafeArea(
               bottom: false,
               child: ThemeSlotHost(
@@ -601,70 +598,28 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     );
   }
 
-  /// The phone's floating tab pill. On the Assistant tab it is put away and
-  /// pops up (with a scrim that puts it away again) from the shortcut in the
-  /// assistant's header; elsewhere it always floats at the bottom.
+  /// The phone's floating tab pill, with the assistant's round button beside
+  /// it.
   List<Widget> _phoneTabBar(ColorScheme scheme) {
     final session = widget.dependencies.sessionController;
-    final bar = ThemeSlotHost(
-      slot: ThemeChromeSlots.homeTabBar,
-      child: ListenableBuilder(
-        listenable: session,
-        builder: (context, _) => HomeTabBar(
-          selectedSlot: _mobileSlot,
-          onSelect: _setMobileSlot,
-          handle: session.session?.handle ?? '',
-          accountId: session.session?.accountId ?? '',
-          avatar: widget.dependencies.service.avatarImage(session.avatar),
-        ),
-      ),
-    );
-    if (!_assistantNavCollapsible) {
-      return [Positioned(left: 0, right: 0, bottom: 0, child: bar)];
-    }
-    final open = _assistantNavOpen;
-    const duration = Duration(milliseconds: 320);
     return [
-      if (open)
-        Positioned.fill(
-          child: GestureDetector(
-            key: const ValueKey('home-nav-scrim'),
-            behavior: HitTestBehavior.opaque,
-            onTap: _toggleAssistantNav,
-            child: ColoredBox(color: scheme.scrim.withValues(alpha: .18)),
-          ),
-        ),
       Positioned(
         left: 0,
         right: 0,
         bottom: 0,
-        child: PopScope(
-          // Back puts the popped-up pill away first.
-          canPop: !open,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && _assistantNavOpen) _toggleAssistantNav();
-          },
-          child: IgnorePointer(
-            ignoring: !open,
-            child: ExcludeSemantics(
-              excluding: !open,
-              child: AnimatedSlide(
-                key: const ValueKey('home-nav-popup'),
-                offset: open ? Offset.zero : const Offset(0, 1.2),
-                duration: duration,
-                curve: open ? Curves.easeOutBack : Curves.easeInCubic,
-                child: AnimatedScale(
-                  scale: open ? 1 : .85,
-                  duration: duration,
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.bottomCenter,
-                  child: AnimatedOpacity(
-                    opacity: open ? 1 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: bar,
-                  ),
-                ),
-              ),
+        child: ThemeSlotHost(
+          slot: ThemeChromeSlots.homeTabBar,
+          child: ListenableBuilder(
+            listenable: session,
+            builder: (context, _) => HomeTabBar(
+              selectedSlot: _mobileSlot,
+              onSelect: _setMobileSlot,
+              handle: session.session?.handle ?? '',
+              accountId: session.session?.accountId ?? '',
+              avatar: widget.dependencies.service.avatarImage(session.avatar),
+              assistant: _buddyChat,
+              assistantUserId: session.session?.accountId ?? '',
+              onOpenAssistant: _openAssistant,
             ),
           ),
         ),
@@ -941,6 +896,9 @@ class HomeTabBar extends StatelessWidget {
     this.handle = '',
     this.accountId = '',
     this.avatar,
+    this.assistant,
+    this.assistantUserId = '',
+    this.onOpenAssistant,
   });
 
   /// Fallback height when the pack does not set [BuddyTokens.navHeight].
@@ -970,6 +928,14 @@ class HomeTabBar extends StatelessWidget {
   final String handle;
   final String accountId;
   final ImageProvider? avatar;
+
+  /// The assistant's chat. Its avatar is the round button beside the pill; null
+  /// (still loading) shows a spark in its place.
+  final ChatSummary? assistant;
+  final String assistantUserId;
+
+  /// Opens the assistant. Without it there is no round button.
+  final VoidCallback? onOpenAssistant;
 
   static _HomeTabSpec _specFor(ShellTabMeta meta) {
     if (meta.slot == FeatureSlots.homeAssistant) {
@@ -1032,12 +998,7 @@ class HomeTabBar extends StatelessWidget {
     final selectedIndex = tabs
         .indexWhere((s) => s.slot == selectedSlot)
         .clamp(0, tabs.length - 1);
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: floatGap + MediaQuery.viewPaddingOf(context).bottom,
-      ),
-      child: Center(
-        child: DecoratedBox(
+    final pill = DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: capsuleRadius,
             boxShadow:
@@ -1094,6 +1055,133 @@ class HomeTabBar extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+          ),
+        );
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: floatGap + MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      child: Center(
+        // A narrow window or a pack with extra tabs scales the pair down
+        // instead of overflowing.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              pill,
+              if (onOpenAssistant != null) ...[
+                const SizedBox(width: 10),
+                _AssistantFab(
+                  size: barH,
+                  chat: assistant,
+                  userId: assistantUserId,
+                  onTap: onOpenAssistant!,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The assistant's round button beside the tab pill: its own avatar on the
+/// same glass, with its unread count or a working glow.
+class _AssistantFab extends StatelessWidget {
+  const _AssistantFab({
+    required this.size,
+    required this.chat,
+    required this.userId,
+    required this.onTap,
+  });
+
+  final double size;
+  final ChatSummary? chat;
+  final String userId;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = BuddyTokens.maybeOf(context);
+    final chat = this.chat;
+    final avatarRadius = (size - 14) / 2;
+    final unread = chat?.unread ?? 0;
+    final working = chat?.working ?? false;
+    return Semantics(
+      button: true,
+      label: appL10n.data('Assistant'),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow:
+              tokens?.language.shadow.resolve(scheme, accent: scheme.primary) ??
+              AppFab.glowOf(scheme),
+        ),
+        child: GlassSurface(
+          key: const ValueKey('assistant-fab'),
+          alpha: AppSurfaces.overlayAlphaResolved(tokens),
+          blur: AppSurfaces.blurSigmaResolved(tokens),
+          borderRadius: BorderRadius.circular(size / 2),
+          onTap: onTap,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                if (chat == null)
+                  Icon(
+                    Icons.auto_awesome_rounded,
+                    color: scheme.primary,
+                    size: avatarRadius,
+                  )
+                else
+                  ChatAvatar(chat: chat, radius: avatarRadius, userId: userId),
+                if (unread > 0)
+                  PositionedDirectional(
+                    top: 2,
+                    end: 0,
+                    child: Container(
+                      constraints: const BoxConstraints(
+                        minWidth: 18,
+                        minHeight: 18,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Text(
+                        unread > 99 ? '99+' : '$unread',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                  )
+                else if (working)
+                  PositionedDirectional(
+                    top: 8,
+                    end: 8,
+                    child: Container(
+                      width: 9,
+                      height: 9,
+                      decoration: BoxDecoration(
+                        color: AppColors.successOf(context),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
