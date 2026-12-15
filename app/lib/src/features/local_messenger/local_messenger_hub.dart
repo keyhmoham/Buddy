@@ -10,6 +10,7 @@ import 'broker.dart' show namespacedKv;
 import 'device_net.dart';
 import 'engine.dart';
 import 'protocol.dart';
+import 'node_browser_net.dart';
 import 'relay_net.dart';
 import 'room_sync.dart';
 import 'runtime_source.dart';
@@ -85,6 +86,8 @@ class LocalMessengerHub extends ChangeNotifier {
       sandbox: _sandbox ?? createSandbox,
       net: net,
       relayNet: kIsWeb ? RelayDeviceNet(net, _node.relayFetch) : null,
+      nodeFetch: (via) => NodeBrowserNet(net, via, _node.browserFetch),
+      nodeForget: _node.browserForget,
       kv: namespacedKv(_kv ?? createSecureKv(), 'u${crypto.sha256.convert(utf8.encode(accountId)).toString().substring(0, 24)}'),
       trustedKeys: [for (final k in _trustedKeys.split(',')) if (k.trim().isNotEmpty) k.trim()],
       random: secureRandom,

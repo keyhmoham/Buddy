@@ -51,3 +51,18 @@ LoginFlowSheet / chat list / chat  ->  CompositeMessengerApi  ->  NodeMessengerA
 - The in-app sign-in web view against real pages (Google and Meta may refuse an embedded view).
 - The node-browser window against a live node (touch and keyboard handling).
 - Checked for real in Chromium (`app/tool/browser_probe`): the iframe sandbox, the RPC, a plugin's fetch through the host, WebCrypto storage, and that the sandbox refuses eval, parent access and storage.
+
+## AI assistants as chats (Dots, Grok Bot, Muse, Claude)
+
+None of these has a public way to message it from outside, so each is reached through a messenger it already lives in. Nothing here was run against a live account.
+
+- **OpenAI Dots: through Slack.** Dots can be messaged in Slack (OpenAI's own Dots docs). Connect Slack in Decillion, message your dot in Slack, and the DM appears as a chat. Needs a ChatGPT plan and workspace admin setting that allow the Slack integration.
+- **Grok Bot: through Slack, with a relay you run.** Grok Bot has Slack event triggers, not a chat of its own in Slack. Community relays (for example `xukp20/grok-slack-bridge`) turn Slack DMs into webhook runs and post the answer back as a Slack bot. Decillion only sees the Slack side. The relays are experimental.
+- **Meta Muse: through WhatsApp.** Muse is a separate chat inside WhatsApp. Connect WhatsApp in Decillion and it should show like any other chat (to be confirmed with a real account).
+- **Claude (claude.ai): `claudeai` plugin, through a browser the node keeps.** claude.ai sits behind bot protection, so the device does not call it. You sign in on claude.ai in the node's browser (like the other cookie sign-ins), the device keeps the `sessionKey` cookie, and every request the plugin makes is passed to the node (`browser_fetch`), which makes it from inside a real Chromium page that stays signed in. It lists your Claude conversations, plus a "New conversation" chat. It reaches ordinary chats only: Claude Duet's own agent features have no known web requests. Every claude.ai path and answer shape in the plugin is a guess, and Anthropic's terms may not allow automating a consumer account.
+
+  **What this costs in privacy, unlike the sign-in browser (which keeps nothing):** the node keeps the signed-in browser profile on its disk (`DECILLION_SITE_BROWSER_DIR`, a short path; default `/var/lib/decillion/br` or the temp directory) until the person disconnects (`browser_forget` deletes it) and sees every request and answer. `DECILLION_SITE_BROWSER=off` turns it off. A device may ask only for the listed sites (claude.ai), `/api/` paths, GET or POST. Works on the web build too, because the node makes the request.
+
+What the Slack plugin does so these answers show: it reads Block Kit and attachment text when a bot sends no `text`; it reads the newest reply in a thread, and thread replies in the history of chats with people or apps (not channels); and it re-reads a chat the other side wrote in during the last two minutes, so an answer edited while it streams updates. Tests: Tests live in the Decillion repo (`frontend/src/features/localMessenger/__tests__/slack.test.ts`, `claudeai.test.ts`); the plugin files here are copies of those.
+
+Known gaps: Slack still polls (every 20 s); a thread has no view of its own; Claude chats poll every 30 s, no files, no editing.

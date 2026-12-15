@@ -134,6 +134,18 @@ class NodeMessengerApi implements MessengerApi {
     );
   }
 
+  /// For a site that answers only a real browser (claude.ai): the node keeps a browser signed in for the person and makes the request from
+  /// inside the site's own page. It keeps the session until [browserForget], and sees every request and answer.
+  Future<({int status, String body, String contentType})> browserFetch(String site, String method, String path, {Map<String, String> headers = const {}, String? body, String? accept, String? session}) async {
+    final j = await _call('browser_fetch', {'site': site, 'method': method, 'path': path, if (headers.isNotEmpty) 'headers': headers, if (body != null) 'body': body, if (accept != null) 'accept': accept, if (session != null) 'session': session}, const Duration(seconds: 130));
+    return (status: (j['status'] as num?)?.toInt() ?? 0, body: '${j['body'] ?? ''}', contentType: '${j['content_type'] ?? ''}');
+  }
+
+  /// Stops the person's kept browser for a site and deletes its session from the node.
+  Future<void> browserForget(String site) async {
+    await _call('browser_forget', {'site': site}, const Duration(seconds: 30));
+  }
+
   /// The room entries of the person's on-device chats (an opaque id, the network, the kind, the activity to the minute, a sealed title). An older node answers `unknown action`: local chats work without it.
   Future<List<Map<String, dynamic>>> localRoomsSync(List<Map<String, Object?>> upsert, List<String> remove) async {
     final j = await _call('local_rooms_sync', {'upsert': upsert, 'remove': remove});
