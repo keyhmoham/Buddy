@@ -25,6 +25,7 @@ import '../../../shared/widgets/workspace_header.dart'
     show promptCreateWorkspace;
 import '../../bridges/bridged_summary.dart';
 import '../../bridges/groups/new_group_page.dart';
+import '../../bridges/network_badges.dart';
 import '../../bridges/network_mark.dart';
 import '../../bridges/new_messenger_chat.dart';
 import '../../search_feed/presentation/rich_post_parser.dart'
@@ -281,6 +282,9 @@ class _ChatListState extends State<_ChatList> {
   bool _loading = true;
   String? _error;
   _Filter _filter = _Filter.all;
+
+  /// The messenger badge picked above the list (null: every chat).
+  String? _network;
   Timer? _poll;
   bool _refreshing = false;
 
@@ -608,6 +612,7 @@ class _ChatListState extends State<_ChatList> {
     for (final chat in _chats) {
       if (chat.isBuddy || chat.home) continue;
       if (!_inFilter(_filter, chat)) continue;
+      if (!_inNetwork(chat)) continue;
       if (chat.direct) {
         if (_chatMatches(chat, q)) directs.add(_DirectEntry(chat));
         continue;
@@ -626,6 +631,36 @@ class _ChatListState extends State<_ChatList> {
     final entries = <_ChatEntry>[...directs, ...rooms];
     entries.sort(_newerFirst);
     return entries;
+  }
+
+  bool _inNetwork(ChatSummary chat) {
+    final n = _network;
+    if (n == null) return true;
+    return n == decillionNetwork ? !chat.isBridged : chat.network == n;
+  }
+
+  /// Ids of the networks with a login, or null while that is not known.
+  Set<String>? get _connectedIds {
+    final repo = widget.dependencies.messengers;
+    if (repo == null || repo.available != true) return null;
+    return {
+      for (final p in repo.connectedPlatforms) p.id,
+      for (final p in repo.devicePlatforms) if (p.logins.isNotEmpty) p.id,
+    };
+  }
+
+  /// The badge row above the chat list; empty when no messenger has a chat.
+  Widget _badgeBar() {
+    final badges = networkBadgesOf(_chats, connected: _connectedIds);
+    // A badge that has gone (disconnected, or its chats left) cannot stay picked.
+    if (_network != null && !badges.any((b) => b.id == _network)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _network != null) setState(() => _network = null);
+      });
+    }
+    // Only worth showing once there is a messenger to tell Decillion apart from.
+    if (!badges.any((b) => b.id != decillionNetwork)) return const SizedBox.shrink();
+    return NetworkBadgeBar(badges: badges, selected: _network, onSelect: (id) => setState(() => _network = id));
   }
 
   /// Whether a chat belongs under a filter. Messengers is the one filter that
@@ -859,6 +894,7 @@ class _ChatListState extends State<_ChatList> {
     final tiles = pageScroll
         ? _groupedTiles(shown, dense)
         : _chatTiles(shown, dense);
+    final badgeBar = _badgeBar();
     final syncNotice = _syncNotice();
 
     if (pageScroll) {
@@ -872,6 +908,7 @@ class _ChatListState extends State<_ChatList> {
             final rows = <Widget>[
               chrome,
               if (syncNotice != null) syncNotice,
+              badgeBar,
               if (waiting)
                 _listPlaceholder(shown, expand: false)
               else
@@ -900,6 +937,7 @@ class _ChatListState extends State<_ChatList> {
           children: [
             chrome,
             if (syncNotice != null) syncNotice,
+            badgeBar,
             Expanded(
               child: waiting
                   ? _listPlaceholder(shown, expand: true)
