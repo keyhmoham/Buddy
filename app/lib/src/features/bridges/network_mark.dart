@@ -40,6 +40,7 @@ String _nameOf(String id) => switch (id) {
       'bluesky' => 'Bluesky',
       'zulip' => 'Zulip',
       'irc' => 'IRC',
+      'claudeai' => 'Claude',
       _ => id.isEmpty ? appL10n.messenger : '${id[0].toUpperCase()}${id.substring(1)}',
     };
 

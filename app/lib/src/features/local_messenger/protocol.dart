@@ -27,6 +27,7 @@ class PluginManifest {
     this.upstream = '',
     this.wasm,
     this.web = 'no',
+    this.via,
     this.raw = const {},
   });
 
@@ -55,6 +56,11 @@ class PluginManifest {
   /// `yes`, `if-cors`, `relay` or `no`: does it work in the web build.
   final String web;
 
+  /// The plugin's requests are made by a browser the node keeps signed in for the person (`browser_fetch`), because the site answers only
+  /// a real browser. `site` is the node's own name for the site; `cookie` the session cookie the plugin sends, which the node moves into
+  /// its browser's profile. The node sees the requests and keeps the session until the account is disconnected.
+  final PluginVia? via;
+
   /// The manifest as read (the signature covers it).
   final Map<String, dynamic> raw;
 
@@ -73,9 +79,16 @@ class PluginManifest {
       upstream: '${j['upstream'] ?? ''}',
       wasm: w is Map ? PluginWasm('${w['asset']}', '${w['sha256']}', (w['bytes'] as num).toInt()) : null,
       web: '${j['web'] ?? 'no'}',
+      via: j['via'] is Map ? PluginVia('${(j['via'] as Map)['site']}', '${(j['via'] as Map)['cookie']}') : null,
       raw: j,
     );
   }
+}
+
+class PluginVia {
+  const PluginVia(this.site, this.cookie);
+  final String site;
+  final String cookie;
 }
 
 class PluginWasm {

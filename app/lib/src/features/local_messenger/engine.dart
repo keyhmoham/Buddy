@@ -35,6 +35,8 @@ class EngineDeps {
     required this.random,
     this.assets,
     this.relayNet,
+    this.nodeFetch,
+    this.nodeForget,
     this.trustedKeys = const [],
     this.roomSync,
     this.roomLinks,
@@ -54,6 +56,12 @@ class EngineDeps {
 
   /// The web build: requests of `web: "relay"` plugins go through the node, which makes them with the headers the plugin wrote.
   final DeviceNet? relayNet;
+
+  /// A net whose requests the node's kept browser makes, for plugins whose manifest has `via` (`node_browser_net.dart`). Absent: those plugins cannot make requests.
+  final DeviceNet Function(PluginVia via)? nodeFetch;
+
+  /// Tells the node to forget the person's kept browser for a site (when the account is disconnected).
+  final Future<void> Function(String site)? nodeForget;
   final SecureKV kv;
   final List<String> trustedKeys;
   final Uint8List Function(int n) random;
@@ -195,7 +203,11 @@ class LocalMessengerEngine {
     });
   }
 
-  DeviceNet _netFor(PluginManifest m) => m.web == 'relay' && _d.relayNet != null ? _d.relayNet! : _d.net;
+  DeviceNet _netFor(PluginManifest m) {
+    final via = m.via;
+    if (via != null) return _d.nodeFetch != null ? _d.nodeFetch!(via) : const _NoNodeBrowser();
+    return m.web == 'relay' && _d.relayNet != null ? _d.relayNet! : _d.net;
+  }
 
   _Live _spawn(PluginBundle bundle, String account, void Function(String name, Object? data) onEvent) {
     final transport = _d.sandbox(sandboxHtml(_d.runtime, bundle.source, wasm: bundle.manifest.wasm != null));
@@ -324,6 +336,8 @@ class LocalMessengerEngine {
     final broker = inst?.broker ?? Broker(manifest: bundle.manifest, account: account.id, net: _d.net, kv: _d.kv, asset: null, pushSocket: (_) {});
     await broker.wipe();
     await _d.kv.del('lm.${account.id}.session');
+    final via = bundle.manifest.via;
+    if (via != null && !_accounts.any((a) => a.id != account.id && a.network == network)) await _d.nodeForget?.call(via.site).catchError((Object _) {});
     _accounts.removeWhere((a) => a.id == account.id);
     await _d.kv.set(_accountsKey, jsonEncode([for (final x in _accounts) x.toJson()]));
     var n = 0;
@@ -591,4 +605,14 @@ class LocalMessengerEngine {
     _logins.clear();
     _started = false;
   }
+}
+
+/// What a `via` plugin gets when the node's browser is not wired in: every request fails, in words.
+class _NoNodeBrowser implements DeviceNet {
+  const _NoNodeBrowser();
+  @override
+  Future<FetchResult> fetch(String url, {required String method, required Map<String, String> headers, Uint8List? body, required Duration timeout}) =>
+      Future.error(StateError("This needs the Decillion node's browser, which is not available here."));
+  @override
+  DeviceSocket openSocket(String url, List<String>? protocols) => throw StateError("This needs the Decillion node's browser, which is not available here.");
 }

@@ -1,0 +1,33 @@
+{
+  "id": "claudeai",
+  "network": "claudeai",
+  "name": "Claude (claude.ai)",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": [
+    "claude.ai"
+  ],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in to claude.ai",
+      "description": "You sign in on claude.ai's own page in the node's browser. The Decillion node then keeps a signed-in browser for you and makes this app's requests from inside it (claude.ai answers only real browsers), so the node sees these requests and keeps your session until you disconnect. This reaches your Claude chats, not Claude Duet's own agent features. Unofficial and unverified against a live account: Anthropic's terms may not allow automating a consumer account this way."
+    }
+  ],
+  "license": "Independent client (claude.ai's own web requests, learned from public write-ups; no code bundled)",
+  "upstream": "https://claude.ai",
+  "caps": {
+    "reply": false,
+    "edit": false,
+    "delete": false,
+    "reaction": false,
+    "thread": false,
+    "files": false,
+    "read_receipts": false,
+    "typing": false
+  },
+  "via": {
+    "site": "claude.ai",
+    "cookie": "sessionKey"
+  }
+}
