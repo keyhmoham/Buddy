@@ -21,6 +21,6 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -900));
     await tester.pump();
     expect(tester.getTopLeft(find.text('Decillion Store')), before);
-    expect(tester.widget<PageAppBar>(find.byType(PageAppBar)).toolbarHeight, 64);
+    expect(tester.widget<PageAppBar>(find.byType(PageAppBar)).toolbarHeight, PageAppBar.height);
   });
 }

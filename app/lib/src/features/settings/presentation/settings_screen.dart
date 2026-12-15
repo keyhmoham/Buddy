@@ -377,7 +377,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 side,
                 AppSpacing.xs,
                 side,
-                AppSpacing.md,
+                AppSpacing.sm,
               ),
               child: Row(
                 children: [
