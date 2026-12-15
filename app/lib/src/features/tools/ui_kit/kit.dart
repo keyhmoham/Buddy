@@ -14,11 +14,13 @@ import 'package:flutter/material.dart';
 
 import '../../../elpian/core/elpian_engine.dart';
 import '../../../elpian/core/elpian_services.dart';
+import '../../../elpian/core/lenient.dart';
 import '../../../elpian/core/node_events.dart';
 import '../../../elpian/css/css_properties.dart';
 import '../../../elpian/models/elpian_node.dart';
 import 'app_widgets.dart';
 import 'charts/cartesian_chart.dart';
+import 'charts/chart_frame.dart';
 import 'charts/distribution_charts.dart';
 import 'charts/flow_charts.dart';
 import 'charts/matrix_charts.dart';
@@ -73,6 +75,18 @@ typedef KitBuilder = Widget Function(
 
 Widget _chart(Map<String, dynamic> props, ChartSelect? onSelect) {
   return Builder(builder: (context) {
+    // A payload that cannot be read draws a note, never a crashed widget.
+    try {
+      return _chartBody(context, props, onSelect);
+    } catch (_) {
+      return ChartFallback(title: looseStr(props['title']));
+    }
+  });
+}
+
+Widget _chartBody(
+    BuildContext context, Map<String, dynamic> props, ChartSelect? onSelect) {
+  {
     final p = VizPalette.of(context);
     final type = '${props['type'] ?? 'line'}'.toLowerCase();
     switch (type) {
@@ -114,7 +128,7 @@ Widget _chart(Map<String, dynamic> props, ChartSelect? onSelect) {
         return CartesianChart(
             spec: ChartSpec.fromProps(props, p), onSelect: onSelect);
     }
-  });
+  }
 }
 
 /// Every kit node type and its builder.

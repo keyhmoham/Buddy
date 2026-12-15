@@ -260,7 +260,13 @@ class _CartesianChartState extends State<CartesianChart> {
           // An infinite width makes the plot rectangle unusable.
           final width = box.maxWidth.isFinite ? box.maxWidth : 280.0;
           final size = Size(width, spec.height);
-          final geo = _Geo(spec, size, p);
+          final _Geo geo;
+          try {
+            geo = _Geo(spec, size, p);
+          } catch (_) {
+            // Numbers no scale can hold (not finite, out of range).
+            return ChartFallback(height: spec.height);
+          }
           final hit = _hit;
           return SizedBox(
             width: width,

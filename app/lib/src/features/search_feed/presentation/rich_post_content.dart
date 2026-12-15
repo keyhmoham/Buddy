@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -633,7 +635,7 @@ class _ChartWidget extends StatelessWidget {
             if (type == 'line')
               SizedBox(
                 height: 88,
-                width: width - 24,
+                width: math.max(0.0, width - 24),
                 child: CustomPaint(
                   painter: _ChartPainter(
                       type: type, values: values, color: scheme.primary),
@@ -684,9 +686,13 @@ class _ChartWidget extends StatelessWidget {
 }
 
 double? _chartNum(Object? v) {
-  if (v is num) return v.toDouble();
-  if (v is String) return double.tryParse(v.trim().replaceAll(',', ''));
-  return null;
+  final d = v is num
+      ? v.toDouble()
+      : v is String
+          ? double.tryParse(v.trim().replaceAll(',', ''))
+          : null;
+  // "NaN" and "Infinity" parse, but nothing can be drawn at them.
+  return d != null && d.isFinite ? d : null;
 }
 
 String _chartLabel(double v) {

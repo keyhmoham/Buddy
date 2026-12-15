@@ -12,6 +12,33 @@ import 'surface.dart';
 
 /// Renders an [AgUiSurface] in chat (or compact desk) by reusing the App UI
 /// kit builders — one component vocabulary, no parallel widget set.
+/// What stands where one part of a card could not be drawn.
+class AgUiPartError extends StatelessWidget {
+  const AgUiPartError({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.error_outline_rounded,
+              size: 14, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              "This part couldn't be shown",
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class AgUiSurfaceView extends StatelessWidget {
   const AgUiSurfaceView({
     super.key,
@@ -120,7 +147,17 @@ class AgUiSurfaceView extends StatelessWidget {
     for (var i = 0; i < kids.length; i++) _node(kids[i], '$path.$i'),
   ];
 
+  /// One part of the card. A part that cannot be read becomes a small note,
+  /// so the rest of the card (and the message) still shows.
   Widget _node(dynamic raw, String path) {
+    try {
+      return _nodeUnsafe(raw, path);
+    } catch (_) {
+      return const AgUiPartError();
+    }
+  }
+
+  Widget _nodeUnsafe(dynamic raw, String path) {
     if (raw == null) return const SizedBox.shrink();
     if (raw is String) {
       return Text(raw, style: const TextStyle(fontSize: 13.5, height: 1.4));
@@ -566,7 +603,12 @@ class AgUiSurfaceView extends StatelessWidget {
     final kitProps = chartPropsForKit(props);
     return Builder(
       builder: (context) {
-        final spec = ChartSpec.fromProps(kitProps, VizPalette.of(context));
+        final ChartSpec spec;
+        try {
+          spec = ChartSpec.fromProps(kitProps, VizPalette.of(context));
+        } catch (_) {
+          return const AgUiPartError();
+        }
         if (spec.rows.isNotEmpty && spec.series.isNotEmpty) {
           return _kit(context.l10n.chart, kitProps, kids);
         }

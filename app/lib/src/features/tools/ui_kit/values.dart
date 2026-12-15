@@ -448,23 +448,37 @@ String formatDate(DateTime d, String kind) {
 /// 10ⁿ), about [count] of them, covering the range.
 List<double> niceTicks(double min, double max, {int count = 5}) {
   if (!min.isFinite || !max.isFinite) return const [0, 1];
+  // A reversed range (min above max) is the same axis read the other way.
+  if (min > max) {
+    final t = min;
+    min = max;
+    max = t;
+  }
   if (min == max) {
     final pad = min == 0 ? 1.0 : min.abs() * 0.1;
     min -= pad;
     max += pad;
   }
-  final raw = (max - min) / math.max(1, count - 1);
+  final range = max - min;
+  // A range that overflows, or one smaller than the numbers' own precision,
+  // has no round steps to find.
+  if (!range.isFinite || range <= 0 || range < min.abs() * 1e-12) {
+    return [min, max];
+  }
+  final raw = range / math.max(1, count - 1);
   final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
   final step = [1.0, 2.0, 2.5, 5.0, 10.0]
       .map((m) => m * mag)
       .firstWhere((s) => s >= raw, orElse: () => 10 * mag);
+  if (!step.isFinite || step <= 0) return [min, max];
   final start = (min / step).floor() * step;
   final end = (max / step).ceil() * step;
   final ticks = <double>[];
-  for (var v = start; v <= end + step / 2; v += step) {
+  // The cap keeps a bad range from ever looping for long.
+  for (var v = start; v <= end + step / 2 && ticks.length < 64; v += step) {
     ticks.add(double.parse(v.toStringAsPrecision(12)));
   }
-  return ticks;
+  return ticks.length < 2 ? [min, max] : ticks;
 }
 
 // ---------------------------------------------------------------------------

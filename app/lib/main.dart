@@ -2,17 +2,55 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 import 'src/app.dart';
 import 'src/app_dependencies.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // In a release build a widget that fails to build is drawn as a plain grey
+  // box that can cover a whole message. Draw a small note in its place.
+  if (kReleaseMode) {
+    ErrorWidget.builder = (details) => const _BuildFailed();
+  }
   // The app draws its own menus. On the web, keep the browser's right-click
   // menu from opening over any of it.
   if (kIsWeb) {
     unawaited(BrowserContextMenu.disableContextMenu());
   }
   runApp(BuddyApp(dependencies: AppDependencies.create()));
+}
+
+/// Stands where a widget could not be built (release builds only).
+class _BuildFailed extends StatelessWidget {
+  const _BuildFailed();
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: const [
+            Icon(Icons.error_outline_rounded, size: 14, color: Color(0xFF8A8A8A)),
+            SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                "This part couldn't be shown",
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF8A8A8A),
+                  decoration: TextDecoration.none,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

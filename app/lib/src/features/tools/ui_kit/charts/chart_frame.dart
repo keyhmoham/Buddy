@@ -244,3 +244,36 @@ class NoData extends StatelessWidget {
     );
   }
 }
+
+/// What stands where a chart could not be drawn: a small note in the chart's
+/// own frame, so one odd payload never turns the message into a grey box.
+class ChartFallback extends StatelessWidget {
+  const ChartFallback({super.key, this.title, this.height = 72});
+  final String? title;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = VizPalette.of(context);
+    return ChartFrame(
+      title: title,
+      child: SizedBox(
+        height: height,
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.insert_chart_outlined_rounded,
+                  size: 16, color: p.scheme.onSurfaceVariant),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text("This chart couldn't be drawn",
+                    style: VizText.subtitle(p)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
