@@ -1,0 +1,60 @@
+import 'package:buddy/src/data/models/messenger.dart';
+import 'package:buddy/src/data/models/space.dart';
+import 'package:buddy/src/features/bridges/bridged_room_page.dart';
+import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
+import 'package:buddy/src/shared/widgets/floating_chat_header.dart';
+import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../fake_buddy_service.dart';
+import 'fakes.dart';
+import 'themed.dart';
+
+/// A network's chat and a direct chat are laid out the same: the header, the Desk and Chat tabs and
+/// the composer sit at the same places on the same screen.
+void main() {
+  for (final size in const [Size(450, 900), Size(1400, 900)]) {
+    parity(size);
+  }
+}
+
+void parity(Size size) {
+  Future<Map<String, Rect>> rects(WidgetTester tester, Widget page, Size size) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(home: page));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    Rect of(Finder f) => f.evaluate().isEmpty ? Rect.zero : tester.getRect(f.first);
+    return {
+      'header': of(find.byType(FloatingChatHeader)),
+      'tabs': of(find.byType(SegmentedTabBar)),
+      'composer': of(find.byType(TextField).last),
+      'menu': of(find.byIcon(Icons.menu_rounded)),
+    };
+  }
+
+  testWidgets('header, tabs, library button and composer sit where a direct chat has them at ${size.width.toInt()} wide', (tester) async {
+    final api = FakeMessengerApi()
+      ..chatList = [chatOf(caps: const BridgedCaps(reply: true, reaction: true, files: true, voice: true))]
+      ..messages['chat1'] = [msg(r'$1', 'Hello', ts: 1)];
+    final deps = fakeDeps(messenger: api);
+    await deps.messengers!.init();
+    final bridged = await rects(tester, BridgedRoomPage(dependencies: deps, repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram'), size);
+    await tester.pumpWidget(const SizedBox());
+
+    final direct = await rects(
+      tester,
+      ChatPage(
+        dependencies: fakeDeps(),
+        chat: ChatSummary(spaceId: FakeBuddyService.homeId, roomId: 'direct-1', direct: true, spaceName: 'Direct', roomName: 'Dana', role: 'owner', peer: ChatPeer(id: 'peer-1', handle: 'dana', name: 'Dana')),
+      ),
+      size,
+    );
+    for (final k in direct.keys) {
+      expect(bridged[k], direct[k], reason: '$k differs: messenger ${bridged[k]} vs direct ${direct[k]}');
+    }
+  });
+}

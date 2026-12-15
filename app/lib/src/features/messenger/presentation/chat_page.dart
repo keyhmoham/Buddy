@@ -1251,7 +1251,7 @@ class _ChatPageState extends State<ChatPage> {
               ),
             ),
             side: AppPane(
-              child: _DeferredDmDeskPanel(
+              child: DeferredDmDeskPanel(
                 dependencies: widget.dependencies,
                 controller: _desk,
                 spaceId: chat.spaceId,
@@ -1287,7 +1287,7 @@ class _ChatPageState extends State<ChatPage> {
               index: _surface,
               sizing: StackFit.expand,
               children: [
-                _DeferredDmDeskPanel(
+                DeferredDmDeskPanel(
                   dependencies: widget.dependencies,
                   controller: _desk,
                   spaceId: chat.spaceId,
@@ -1860,8 +1860,8 @@ String _avatarInitial(String name, {String fallback = '?'}) {
 
 /// Loads the DM desk (tools / Elpian / computer) only when the Desk tab is
 /// painted — keeps that stack out of the Pulse/chats entry chunk.
-class _DeferredDmDeskPanel extends StatefulWidget {
-  const _DeferredDmDeskPanel({
+class DeferredDmDeskPanel extends StatefulWidget {
+  const DeferredDmDeskPanel({
     required this.dependencies,
     required this.controller,
     required this.spaceId,
@@ -1884,10 +1884,10 @@ class _DeferredDmDeskPanel extends StatefulWidget {
   final Widget? trailing;
 
   @override
-  State<_DeferredDmDeskPanel> createState() => _DeferredDmDeskPanelState();
+  State<DeferredDmDeskPanel> createState() => DeferredDmDeskPanelState();
 }
 
-class _DeferredDmDeskPanelState extends State<_DeferredDmDeskPanel> {
+class DeferredDmDeskPanelState extends State<DeferredDmDeskPanel> {
   bool _ready = false;
 
   @override

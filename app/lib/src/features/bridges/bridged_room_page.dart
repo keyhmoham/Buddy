@@ -15,11 +15,15 @@ import '../../data/models/space.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
 import '../../data/repositories/messenger_repository.dart';
 import '../../shared/widgets/app_form.dart';
-import '../../shared/widgets/floating_chat_header.dart';
+import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
+import '../home/presentation/workspace_screen.dart' show DirectChatLibrary;
 import '../local_messenger/room_sync.dart' show isLocalChat;
 import '../messenger/presentation/chat_page.dart' show ChatAvatar;
+import '../messenger/presentation/chat_shell.dart';
 import '../rooms/presentation/widgets/room_chat.dart';
+import '../tools/connect/add_app.dart';
+import '../tools/connect/mcp_connect_dialog.dart';
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
 import 'bridged_summary.dart';
@@ -80,7 +84,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   final _input = TextEditingController();
   final _chrome = RoomChatChrome();
-  final ValueNotifier<double> _collapse = ValueNotifier(0);
   late final BridgedChatActions _actions = BridgedChatActions(repo: widget.repo, api: widget.api, chatId: widget.chatId);
   AgentChatController? _agent;
   List<Bot> _mentionable = const [];
@@ -127,7 +130,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     _agent?.dispose();
     _input.removeListener(_saveDraft);
     _input.dispose();
-    _collapse.dispose();
     super.dispose();
   }
 
@@ -152,6 +154,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     if (a != null && a.hasDesk && _botsFor != a.spaceId && !isLocalChat(widget.chatId)) {
       _botsFor = a.spaceId;
       unawaited(_loadMentionable(a.spaceId));
+      unawaited(_loadLibrary(a.spaceId));
     }
     setState(() {});
   }
@@ -389,18 +392,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     if (mounted) _snack(context.l10n.yourAgentsCanNoLongerRead);
   }
 
-  Future<void> _openDesk(BridgedChat chat) async {
-    final agent = _agent;
-    final build = widget.deskBuilder;
-    if (agent == null || build == null || !agent.hasDesk) return;
-    await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (ctx) => Scaffold(
-        appBar: AppBar(title: Text(context.l10n.agentDesk(chat.title)), bottom: PreferredSize(preferredSize: const Size.fromHeight(24), child: Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(onlyYouNotice(_platformName), style: Theme.of(ctx).textTheme.labelSmall)))),
-        body: build(ctx, agent.spaceId, agent.roomId, chat.title),
-      ),
-    ));
-  }
-
   Future<void> _openGroup(BridgedChat chat) async {
     final platform = widget.repo.platforms.where((p) => p.id == chat.platform).firstOrNull;
     final r = await Navigator.of(context).push<String>(MaterialPageRoute(
@@ -432,21 +423,109 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
   }
 
-  // ── build ──────────────────────────────────────────────────────────────────
+  // ── library (the same drawer a direct chat has) ───────────────────────────
 
-  static const _expandedWide = 132.0;
-  static const _expandedTight = 64.0;
-  static const _collapsedBar = 56.0;
+  List<Bot> _apps = const [];
+  List<Bot> _allBots = const [];
+  Map<String, ({String auth, bool connected, String name})> _connections = const {};
+  int _libraryTab = 1;
+  final _shell = ChatShellController();
 
-  /// The header is big only at the very start of the conversation and shrinks to a slim bar as the
-  /// person comes back down to the latest messages, like the Decillion chats.
-  bool _onScrollNote(ScrollNotification n) {
-    if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
-    final next = ((n.metrics.maxScrollExtent - n.metrics.pixels) / 120).clamp(0.0, 1.0);
-    final now = _collapse.value;
-    if ((next - now).abs() > 0.02 || (next != now && (next == 0 || next == 1))) _collapse.value = next;
-    return false;
+  Future<void> _loadLibrary(String spaceId) async {
+    final service = widget.dependencies.service;
+    try {
+      final bots = await service.fetchSpaceBots(spaceId);
+      var all = const <Bot>[];
+      var connections = const <String, ({String auth, bool connected, String name})>{};
+      try {
+        all = await service.fetchBots();
+      } catch (_) {}
+      try {
+        connections = await service.toolConnections(spaceId);
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() {
+        _apps = [for (final b in bots) if (b.isTool && !b.isSandbox) b];
+        _allBots = all;
+        _connections = connections;
+      });
+    } catch (_) {}
   }
+
+  Future<void> _reloadLibrary() async {
+    final a = _agent;
+    if (a == null || !a.hasDesk) return;
+    await _loadMentionable(a.spaceId);
+    await _loadLibrary(a.spaceId);
+  }
+
+  Future<void> _addLibraryBot(Bot bot) async {
+    final space = _agent?.spaceId ?? '';
+    if (space.isEmpty) return;
+    try {
+      await widget.dependencies.service.addBotToSpace(space, bot.id);
+      if (bot.kind == 'tool' && mounted) {
+        await connectMcpToolIfNeeded(context, widget.dependencies.service, botId: bot.id, spaceId: space, name: bot.name);
+      }
+      await _reloadLibrary();
+    } catch (e) {
+      _snack(context.l10n.couldNotAdd(e));
+    }
+  }
+
+  Future<void> _removeLibraryBot(Bot bot) async {
+    final space = _agent?.spaceId ?? '';
+    if (space.isEmpty) return;
+    try {
+      await widget.dependencies.service.removeBotFromSpace(space, bot.id);
+      await _reloadLibrary();
+    } catch (e) {
+      _snack(context.l10n.couldNotRemove2(e));
+    }
+  }
+
+  Future<void> _addLibraryApp() async {
+    final space = _agent?.spaceId ?? '';
+    if (space.isEmpty) return;
+    final added = await showAddApp(context, widget.dependencies.service, spaceId: space);
+    if (added) await _reloadLibrary();
+  }
+
+  Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
+    final space = _agent?.spaceId ?? '';
+    if (space.isEmpty) return;
+    final ok = await connectMcpTool(context, widget.dependencies.service, botId: bot.id, spaceId: space, name: bot.name, reconnect: reconnect);
+    if (ok && mounted) await _reloadLibrary();
+  }
+
+  Widget _library(BridgedChat chat, {bool card = false}) {
+    final a = _agent;
+    return DirectChatLibrary(
+      title: chat.title,
+      tab: _libraryTab,
+      onTab: (t) {
+        setState(() => _libraryTab = t);
+        _shell.closeLibrary();
+      },
+      dependencies: widget.dependencies,
+      spaceId: a?.spaceId ?? '',
+      roomId: a?.roomId ?? '',
+      agents: _mentionable,
+      apps: _apps,
+      allBots: _allBots,
+      onAddBot: _addLibraryBot,
+      onRemoveBot: _removeLibraryBot,
+      onAddApp: _addLibraryApp,
+      onOpenApp: (bot) {
+        if (bot.isUnifiedTool) _shell.openApp(bot.id, bot.name);
+      },
+      appConnections: _connections,
+      onConnectApp: _connectLibraryApp,
+      card: card,
+    );
+  }
+
+  // ── build ──────────────────────────────────────────────────────────────────
 
   List<RoomChatEntry> _extras(BridgedChat chat, List<BridgedMessage> msgs) {
     final agent = _agent;
@@ -491,150 +570,87 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     final rooms = [for (final m in msgs) roomMessageOf(m)];
     final byId = {for (final m in msgs) m.id: m};
     final repo = widget.repo;
-    final typing = repo.typingIn(chat.id);
-    return Scaffold(
-      body: LayoutBuilder(builder: (context, box) {
-        final tight = box.maxWidth < 420;
-        final topPad = MediaQuery.paddingOf(context).top;
-        final expanded = tight ? _expandedTight : _expandedWide;
-        final agent = _agent;
-        return Stack(children: [
-          Positioned.fill(
-            child: Column(children: [
-              if (chat.request) _Notice(icon: Icons.mark_email_unread_outlined, text: context.l10n.thisIsAMessageRequestNothing),
-              Expanded(
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: _onScrollNote,
-                  child: RoomChat(
-                    room: chat.title,
-                    messages: rooms,
-                    me: bridgedMe,
-                    dependencies: widget.dependencies,
-                    spaceId: agent?.spaceId ?? '',
-                    roomId: agent?.roomId ?? '',
-                    actions: _actions,
-                    mentionable: _mentionable,
-                    onSend: _send,
-                    onEdit: _edit,
-                    onDelete: _delete,
-                    onTyping: () => unawaited(repo.typing(chat.id, on: true)),
-                    typing: typing,
-                    composerNotice: chat.blocked ? context.l10n.youBlockedThisChat : null,
-                    chrome: _chrome,
-                    inputController: _input,
-                    bare: true,
-                    flat: true,
-                    showListHeader: false,
-                    topContentInset: topPad + expanded,
-                    hint: context.l10n.message3(_platformName),
-                    hasMore: repo.hasOlder(chat.id),
-                    loading: msgs.isEmpty && repo.error == null,
-                    onLoadOlder: () => unawaited(repo.loadOlder(chat.id)),
-                    memberNames: {for (final m in msgs) if (!m.sender.me && m.sender.id.isNotEmpty) m.sender.id: m.sender.name.isEmpty ? m.sender.id : m.sender.name},
-                    extraEntries: _extras(chat, msgs),
-                    attachExtras: [
-                      if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_outlined, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
-                      for (final e in _entries) RoomChatAttachOption(icon: Icons.extension_rounded, label: e.label, onTap: () => unawaited(_run(e.action, null))),
-                    ],
-                    bodyBuilder: (context, m, fg) {
-                      final b = byId[m.id];
-                      if (b == null) return null;
-                      return bridgedBody(context, b, fg, api: widget.api, slots: widget.plugins?.peek(b, chat), onOpenLink: (u) => unawaited(_openUrl(u)), onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)));
-                    },
-                  ),
-                ),
-              ),
-            ]),
-          ),
-          Positioned(
-            top: topPad,
-            left: 0,
-            right: 0,
-            child: ValueListenableBuilder<double>(
-              valueListenable: _collapse,
-              builder: (context, collapse, _) => _bar(chat, expanded + (_collapsedBar - expanded) * collapse, tight),
-            ),
-          ),
-        ]);
-      }),
-    );
-  }
-
-  Widget _bar(BridgedChat chat, double height, bool tight) {
-    final scheme = Theme.of(context).colorScheme;
-    final typing = widget.repo.typingIn(chat.id);
-    final subtitle = typing.isNotEmpty
-        ? context.l10n.typing(typing.join(', '), typing.length == 1 ? 'is' : 'are')
-        : (chat.kind != 'dm' && chat.members > 0 ? '${chat.members} members · $_platformName' : _platformName);
+    final agent = _agent;
     final summary = summaryOfBridged(chat, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? '');
-    final canBack = !widget.embedded && (ModalRoute.of(context)?.canPop ?? false);
-    return FloatingChatHeader(
-      height: height,
-      collapse: _collapse.value,
+    return ChatShell(
+      dependencies: widget.dependencies,
+      controller: _shell,
+      embedded: widget.embedded,
       title: chat.title,
-      subtitle: subtitle,
-      subtitleKey: const ValueKey('chat-subtitle'),
-      subtitleColor: typing.isNotEmpty ? scheme.primary : null,
-      subtitleWhenTight: true,
-      pinSubtitle: typing.isNotEmpty,
-      titleKey: const ValueKey('chat-title'),
-      onTap: chat.kind == 'dm' ? null : () => unawaited(_openGroup(chat)),
+      subtitle: chat.kind != 'dm' && chat.members > 0 ? '${chat.members} members · $_platformName' : _platformName,
+      onTitleTap: chat.kind == 'dm' ? null : () => unawaited(_openGroup(chat)),
       avatarBuilder: (size) => ChatAvatar(chat: summary, radius: size / 2),
-      leading: canBack ? IconButton(tooltip: context.l10n.back, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.of(context).maybePop()) : null,
+      spaceId: agent?.spaceId ?? '',
+      roomId: agent?.roomId ?? '',
       actions: [
         IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(Icons.history_rounded)),
         IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(Icons.schedule_rounded)),
-        PopupMenuButton<String>(
-          key: const ValueKey('chat-more'),
-          tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-          onSelected: (v) => unawaited(_chatPref(chat, v)),
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'pin', child: Text(chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
-            PopupMenuItem(value: 'mute', child: Text(chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
-            PopupMenuItem(value: 'clear', child: Text(context.l10n.clearChatHere)),
-          ],
-        ),
-        if (_agent != null)
-          PopupMenuButton<String>(
-            tooltip: context.l10n.agents,
-            icon: Icon(chat.agentAccess ? Icons.auto_awesome_rounded : Icons.auto_awesome_outlined),
-            onSelected: (v) {
-              if (v == 'ask') unawaited(_ask());
-              if (v == 'revoke') unawaited(_revoke());
-              if (v == 'clear') unawaited(_agent!.clear());
-              if (v == 'desk') unawaited(_openDesk(chat));
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(enabled: false, child: Text(chat.agentAccess ? context.l10n.yourAgentsMayReadThisChat : context.l10n.agentsHaveNoAccessToThis)),
-              PopupMenuItem(value: 'ask', child: Text(context.l10n.askAnAgent)),
-              if (widget.deskBuilder != null && (_agent?.hasDesk ?? false)) PopupMenuItem(value: 'desk', child: Text(context.l10n.agentDesk2)),
-              if (chat.agentAccess) PopupMenuItem(value: 'revoke', child: Text(context.l10n.stopAgentsReadingThisChat)),
-              if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'clear', child: Text(context.l10n.clearWhatIAskedAgentsHere)),
-            ],
-          ),
       ],
+      menu: _menu(chat),
+      library: (context, {bool card = false}) => _library(chat, card: card),
+      chat: (context, topInset) => RoomChat(
+        room: chat.title,
+        messages: rooms,
+        me: bridgedMe,
+        dependencies: widget.dependencies,
+        spaceId: agent?.spaceId ?? '',
+        roomId: agent?.roomId ?? '',
+        actions: _actions,
+        mentionable: _mentionable,
+        onSend: _send,
+        onEdit: _edit,
+        onDelete: _delete,
+        onTyping: () => unawaited(repo.typing(chat.id, on: true)),
+        typing: repo.typingIn(chat.id),
+        composerNotice: chat.blocked ? context.l10n.youBlockedThisChat : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null),
+        chrome: _chrome,
+        inputController: _input,
+        bare: true,
+        flat: true,
+        showListHeader: false,
+        topContentInset: topInset,
+        hint: context.l10n.message4(chat.title),
+        subtitle: _platformName,
+        hasMore: repo.hasOlder(chat.id),
+        loading: msgs.isEmpty && repo.error == null,
+        onLoadOlder: () => unawaited(repo.loadOlder(chat.id)),
+        memberNames: {for (final m in msgs) if (!m.sender.me && m.sender.id.isNotEmpty) m.sender.id: m.sender.name.isEmpty ? m.sender.id : m.sender.name},
+        extraEntries: _extras(chat, msgs),
+        attachExtras: [
+          if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_outlined, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
+          for (final e in _entries) RoomChatAttachOption(icon: Icons.extension_rounded, label: e.label, onTap: () => unawaited(_run(e.action, null))),
+        ],
+        bodyBuilder: (context, m, fg) {
+          final b = byId[m.id];
+          if (b == null) return null;
+          return bridgedBody(context, b, fg, api: widget.api, slots: widget.plugins?.peek(b, chat), onOpenLink: (u) => unawaited(_openUrl(u)), onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)));
+        },
+      ),
     );
   }
-}
 
-class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-  @override
-  Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      color: s.secondaryContainer,
-      padding: EdgeInsets.fromLTRB(AppSpacing.md, MediaQuery.paddingOf(context).top + 140, AppSpacing.md, AppSpacing.xs),
-      child: Row(children: [
-        Icon(icon, size: 18, color: s.onSecondaryContainer),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(child: Text(text, style: TextStyle(color: s.onSecondaryContainer, fontSize: 13))),
-      ]),
-    );
-  }
+  /// The direct chat's own options menu (same widget, same rows), with what a network chat adds.
+  Widget _menu(BridgedChat chat) => AppPopupMenuButton<String>(
+        tooltip: context.l10n.chatOptions,
+        icon: const Icon(Icons.more_vert_rounded),
+        onSelected: (v) {
+          if (v == 'ask') unawaited(_ask());
+          if (v == 'revoke') unawaited(_revoke());
+          if (v == 'forget') unawaited(_agent!.clear());
+          if (v == 'pin' || v == 'mute' || v == 'clear') unawaited(_chatPref(chat, v));
+        },
+        itemBuilder: (context) {
+          Widget row(IconData icon, String text) => ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
+          return [
+            PopupMenuItem(value: 'pin', child: row(chat.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
+            PopupMenuItem(value: 'mute', child: row(chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
+            PopupMenuItem(value: 'clear', child: row(Icons.delete_sweep_outlined, context.l10n.clearChatHere)),
+            if (_agent != null) PopupMenuItem(value: 'ask', child: row(Icons.auto_awesome_rounded, context.l10n.askAnAgent)),
+            if (_agent != null && chat.agentAccess) PopupMenuItem(value: 'revoke', child: row(Icons.visibility_off_outlined, context.l10n.stopAgentsReadingThisChat)),
+            if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'forget', child: row(Icons.cleaning_services_outlined, context.l10n.clearWhatIAskedAgentsHere)),
+          ];
+        },
+      );
 }
 
 class _UnreadDivider extends StatelessWidget {
