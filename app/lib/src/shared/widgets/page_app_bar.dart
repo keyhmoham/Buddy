@@ -9,15 +9,29 @@ class PageAppBar extends AppBar {
   /// Reserved height of the bar below the status bar: 8 above and 12 below a
   /// 48 px back button, exactly what the Settings pages reserve.
   static const double height = 68;
+  static const double _inset = 12;
 
   PageAppBar({
     super.key,
     required Widget title,
     super.actions,
-    super.leading,
+    Widget? leading,
     super.bottom,
   }) : super(
           toolbarHeight: height,
+          // Same inset as the Settings pages: the back arrow sits 12 px
+          // further in than AppBar's default, and the title follows it.
+          leadingWidth: 56 + _inset,
+          automaticallyImplyLeading: false,
+          leading: Builder(
+            builder: (context) => Padding(
+              padding: const EdgeInsetsDirectional.only(start: _inset),
+              child: leading ??
+                  (Navigator.of(context).canPop()
+                      ? const BackButton()
+                      : const SizedBox.shrink()),
+            ),
+          ),
           centerTitle: false,
           titleSpacing: 0,
           backgroundColor: Colors.transparent,

@@ -103,7 +103,11 @@ class BotsStoreScreen extends StatelessWidget {
           builder: (context) {
             final controller = DefaultTabController.of(context);
             return Padding(
-              padding: AppSpacing.panelPadding(compact).copyWith(bottom: 0),
+              // As a pushed page the fixed PageAppBar above already reserves
+              // the top space, so no extra inset here (it made the store's
+              // bar look thicker than every other page's).
+              padding: AppSpacing.panelPadding(compact)
+                  .copyWith(top: page ? 0 : null, bottom: 0),
               child: ScrollHeaderScope(
                 header: _StoreBar(
                   tabs: resolved,
