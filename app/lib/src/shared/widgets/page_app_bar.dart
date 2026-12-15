@@ -6,6 +6,10 @@ import 'package:flutter/material.dart';
 /// [AppBar] offers (actions, a leading override, a bottom such as a TabBar)
 /// works as usual.
 class PageAppBar extends AppBar {
+  /// Reserved height of the bar below the status bar: 8 above and 12 below a
+  /// 48 px back button, exactly what the Settings pages reserve.
+  static const double height = 68;
+
   PageAppBar({
     super.key,
     required Widget title,
@@ -13,7 +17,7 @@ class PageAppBar extends AppBar {
     super.leading,
     super.bottom,
   }) : super(
-          toolbarHeight: 64,
+          toolbarHeight: height,
           centerTitle: false,
           titleSpacing: 0,
           backgroundColor: Colors.transparent,
