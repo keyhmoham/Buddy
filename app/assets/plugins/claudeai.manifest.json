@@ -1,0 +1,18 @@
+{
+  "id": "claudeai",
+  "network": "claudeai",
+  "name": "Claude (claude.ai)",
+  "version": "0.1.0",
+  "web": "relay",
+  "net": ["claude.ai"],
+  "flows": [
+    {
+      "id": "browser",
+      "name": "Sign in to claude.ai",
+      "description": "You sign in on claude.ai's own page in the node's browser; this app keeps the web session (the sessionKey cookie), never your password. This talks to your Claude chats, not to Claude Duet's own agent features. Unofficial and unverified against a live account: Anthropic's terms may not allow automating a consumer account this way, and the account can be limited."
+    }
+  ],
+  "license": "Independent client (claude.ai's own web requests, learned from public write-ups; no code bundled)",
+  "upstream": "https://claude.ai",
+  "caps": { "reply": false, "edit": false, "delete": false, "reaction": false, "thread": false, "files": false, "read_receipts": false, "typing": false }
+}

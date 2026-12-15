@@ -5,7 +5,8 @@
  * on the workspace's own address; (2) `client.counts` (an undocumented method the web client uses) for unread state, with a slower
  * documented fallback; (3) the shape of its answers.
  * Limits: one workspace per sign-in; no live socket (Slack's websocket handshake needs the cookie, which a device socket cannot send),
- * so new messages arrive by polling while the app is open; no thread view (replies are sent as thread replies); no file sending.
+ * so new messages arrive by polling while the app is open; no thread view (replies are sent as thread replies, and the newest thread reply is
+ * read as the chat's latest message so apps that answer in a thread still show); no file sending.
  * Runs only where the host can send a Cookie header (the phone apps), never in the web build. */
 (function () {
   "use strict";
@@ -25,7 +26,7 @@
   var EMOJI = { "👍": "+1", "👎": "-1", "❤️": "heart", "❤": "heart", "😂": "joy", "😮": "open_mouth", "😢": "cry", "🎉": "tada", "🙏": "pray", "😀": "grinning", "🔥": "fire", "👀": "eyes", "✅": "white_check_mark" };
   var BACK = {}; Object.keys(EMOJI).forEach(function (k) { if (!BACK[EMOJI[k]]) BACK[EMOJI[k]] = k; });
   var S = null;                      // { token, cookie, base, me, team, name }
-  var chats = {}, users = {}, seen = {}, timer = null, polling = false, bad = false;
+  var chats = {}, users = {}, seen = {}, timer = null, polling = false, bad = false, HOT_MS = 120000;
 
   function form(o) { return Object.keys(o).filter(function (k) { return o[k] !== undefined && o[k] !== null; }).map(function (k) { return encodeURIComponent(k) + "=" + encodeURIComponent(o[k]); }).join("&"); }
   function call(method, params) {
@@ -58,8 +59,25 @@
     return String(t || "").replace(/<@([UW][A-Z0-9]+)(?:\|[^>]*)?>/g, function (_, id) { return "@" + (users[id] || id); }).replace(/<#[A-Z0-9]+\|([^>]+)>/g, "#$1").replace(/<(https?:[^|>]+)\|([^>]+)>/g, "$2 ($1)").replace(/<(https?:[^>]+)>/g, "$1").replace(/<!(here|channel|everyone)[^>]*>/g, "@$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
   }
   function ms(ts) { return Math.round(parseFloat(ts) * 1000) || 0; }
+  // Bots (Dots, Grok relays, most apps) often send Block Kit or attachments with little or no `text`: read the visible text from those.
+  function blockText(b) {
+    if (!b || typeof b !== "object") return "";
+    if (typeof b.text === "string") return b.text;
+    if (b.text && typeof b.text.text === "string") return b.text.text;
+    var parts = [];
+    ["fields", "elements"].forEach(function (k) { (b[k] || []).forEach(function (x) { var t = blockText(x); if (t) parts.push(t); }); });
+    return parts.join(b.type === "rich_text_section" || b.type === "rich_text_preformatted" ? "" : "\n");
+  }
+  function richBody(m) {
+    var out = [];
+    (m.blocks || []).forEach(function (b) { var t = blockText(b); if (t) out.push(t); });
+    var fromBlocks = out.join("\n");
+    if (fromBlocks && (!m.text || fromBlocks.length > String(m.text).length)) return fromBlocks;
+    if (m.text) return m.text;
+    return (m.attachments || []).map(function (a) { return [a.pretext, a.title, a.text || a.fallback].filter(Boolean).join("\n"); }).filter(Boolean).join("\n");
+  }
   function toMessage(m, chat) {
-    var kind = "text", body = text(m.text), files = m.files || [];
+    var kind = "text", body = text(richBody(m)), files = m.files || [];
     if (files.length) { var f = files[0], img = /^image\//.test(f.mimetype || ""); kind = img ? "image" : "file"; body = body || "[" + (img ? "photo" : "file") + (f.name ? ": " + f.name : "") + "]"; }
     var uid = m.user || m.bot_id || "";
     var out = { id: m.ts, chat_id: chat, sender: { id: uid, name: uid === S.me ? "Me" : userName(m.user) || m.username || "Slack", me: uid === S.me }, kind: kind, body: body, ts: ms(m.ts) };
@@ -97,23 +115,56 @@
       return true;
     }, function (e) { if (e.auth) throw e; return false; });
   }
+  // Replies in a thread are not in conversations.history. Apps that answer in a thread (relays for Grok Bot, many Dots set-ups) would
+  // otherwise never show: when the newest top-level message has a newer reply, the reply is the chat's newest message.
+  function newestReply(c, m) {
+    if (!(m.reply_count > 0) || !m.latest_reply || m.latest_reply <= m.ts) return Promise.resolve(m);
+    return call("conversations.replies", { channel: c.id, ts: m.thread_ts || m.ts, oldest: m.latest_reply, inclusive: "true", limit: "5" }).then(function (r) {
+      var rs = (r.messages || []).filter(function (x) { return x.ts !== (m.thread_ts || m.ts); });
+      return rs.length ? rs[rs.length - 1] : m;
+    }, function (e) { if (e.auth) throw e; return m; });
+  }
+  function stamp(m) { return m && m.edited && m.edited.ts ? String(m.edited.ts) : ""; }
   function newest(c) {
     return call("conversations.history", { channel: c.id, limit: "1" }).then(function (r) {
-      var m = (r.messages || [])[0];
-      if (m) { return loadUsers([m.user]).then(function () { c.latest = m.ts; c.last = toMessage(m, c.id); c.activity_at = c.last.ts; }); }
+      var top = (r.messages || [])[0];
+      if (!top) return;
+      return newestReply(c, top).then(function (m) {
+        return loadUsers([m.user]).then(function () { c.top = top.ts; c.latest = m.ts; c.rev = stamp(m); c.last = toMessage(m, c.id); c.activity_at = c.last.ts; });
+      });
     }, function (e) { if (e.auth) throw e; });
   }
+  // A bot that streams its answer edits one message in place, and an edit changes neither `latest` nor the counts: keep re-reading a
+  // chat for a couple of minutes after the other side last spoke.
+  function hot(c) { return c.kind !== "channel" && c.last && !c.last.sender.me && Date.now() - c.last.ts < HOT_MS; }
   function refresh(cs, announce) {
     return counts().then(function (ok) {
-      var need = cs.filter(function (c) { return c.latest && (!c.last || c.last.id !== c.latest); });
+      var need = cs.filter(function (c) { return hot(c) || (c.latest && (!c.last || (c.last.id !== c.latest && c.top !== c.latest))); });
       if (!ok) need = cs.filter(function (c) { return c.kind !== "channel"; }).slice(0, 25);
       var chain = Promise.resolve();
-      need.slice(0, 40).forEach(function (c) { chain = chain.then(function () { var had = c.last && c.last.id; return newest(c).then(function () {
+      need.slice(0, 40).forEach(function (c) { chain = chain.then(function () { var had = c.last ? c.last.id + ":" + (c.rev || "") : ""; return newest(c).then(function () {
         if (!ok && c.last) c.unread = !c.last.sender.me && c.read !== c.last.id ? 1 : 0;
-        if (c.last && !seen[c.last.id]) { seen[c.last.id] = 1; if (announce && had !== c.last.id) Decillion.emit("message", { chat: c.id, message: c.last }); }
+        var key = c.last ? c.last.id + ":" + (c.rev || "") : "";
+        if (c.last && !seen[key]) { seen[key] = 1; if (announce && had !== key) Decillion.emit("message", { chat: c.id, message: c.last }); }
       }); }); });
       return chain.then(function () { return cs; });
     });
+  }
+  // Thread replies for the newest few threads on this page, in chats with people or apps (not busy channels), so an app that answers in
+  // a thread shows its answer in the history too. Capped, to stay inside Slack's rate limits.
+  function threadReplies(chat, msgs) {
+    var c = chats[chat];
+    if (!c || c.kind === "channel") return Promise.resolve(msgs);
+    var parents = msgs.filter(function (m) { return m.reply_count > 0 && (!m.thread_ts || m.thread_ts === m.ts); }).slice(0, 5);
+    var all = msgs.slice(), have = {};
+    all.forEach(function (m) { have[m.ts] = 1; });
+    var chain = Promise.resolve();
+    parents.forEach(function (m) { chain = chain.then(function () {
+      return call("conversations.replies", { channel: chat, ts: m.ts, limit: "100" }).then(function (r) {
+        (r.messages || []).forEach(function (x) { if (!have[x.ts]) { have[x.ts] = 1; all.push(x); } });
+      }, function (e) { if (e.auth) throw e; });
+    }); });
+    return chain.then(function () { return all; });
   }
   function poll() {
     if (polling || !S) return;
@@ -152,17 +203,19 @@
     history: function (p) {
       var limit = Math.min(p.limit || 40, 100);
       return call("conversations.history", { channel: p.chat, limit: String(limit), latest: p.before || undefined }).then(function (r) {
-        var msgs = r.messages || [];
-        return loadUsers(msgs.map(function (m) { return m.user; })).then(function () {
-          var out = msgs.map(function (m) { return toMessage(m, p.chat); }).sort(function (a, b) { return a.ts - b.ts; });
-          return { messages: out, next: r.has_more && msgs.length ? msgs[msgs.length - 1].ts : undefined };
+        var msgs = r.messages || [], next = r.has_more && msgs.length ? msgs[msgs.length - 1].ts : undefined;
+        return threadReplies(p.chat, msgs).then(function (all) {
+          return loadUsers(all.map(function (m) { return m.user; })).then(function () {
+            var out = all.map(function (m) { return toMessage(m, p.chat); }).sort(function (a, b) { return a.ts - b.ts; });
+            return { messages: out, next: next };
+          });
         });
       });
     },
     send: function (p) {
       if (p.media) throw new Error("Sending files to Slack is not supported on this device yet.");
       if (p.edit_of) return call("chat.update", { channel: p.chat, ts: p.edit_of, text: p.text }).then(function (r) { return { event_id: r.ts }; });
-      return call("chat.postMessage", { channel: p.chat, text: p.text, thread_ts: p.reply_to || undefined, as_user: "true" }).then(function (r) { seen[r.ts] = 1; return { event_id: r.ts }; });
+      return call("chat.postMessage", { channel: p.chat, text: p.text, thread_ts: p.reply_to || undefined, as_user: "true" }).then(function (r) { seen[r.ts + ":"] = 1; return { event_id: r.ts }; });
     },
     "delete": function (p) { return call("chat.delete", { channel: p.chat, ts: p.event }).then(function () { return null; }); },
     react: function (p) {
