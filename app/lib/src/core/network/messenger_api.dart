@@ -42,6 +42,9 @@ abstract class MessengerApi {
   Future<void> deleteMessage(String chatId, String eventId);
   Future<void> react(String chatId, String eventId, String key, {required bool on});
   Future<void> markRead(String chatId);
+
+  /// Tells the chat the person is typing (or has stopped). Best effort: a network that shows no typing ignores it.
+  Future<void> typing(String chatId, {required bool on});
   Future<BridgedChat> setAgentAccess(String chatId, bool allow);
 
   /// The person's own view of a chat: pin it, mute it, or clear what it shows so far. Like agent access it

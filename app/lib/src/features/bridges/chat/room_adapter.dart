@@ -1,0 +1,252 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/network/messenger_api.dart';
+import '../../../data/models/messenger.dart';
+import '../../../data/models/space.dart';
+import '../../../data/models/uploaded_file.dart';
+import '../../../data/repositories/messenger_repository.dart';
+import '../../rooms/presentation/room_chat_actions.dart';
+import '../plugins/chat_kit.dart';
+import '../plugins/plugin_contract.dart';
+import 'media_view.dart';
+import 'message_text.dart';
+import 'timeline.dart';
+
+/// The account id [RoomChat] is told is the signed-in person: every message the network says is
+/// the person's own is given this sender.
+const bridgedMe = 'me';
+
+/// A network's message as the Decillion chat screen reads it. The screen draws its bubble, name,
+/// time, quote, reactions and menu; what the network adds (a file, a poll, a plugin's card) is
+/// drawn from the original by [bridgedBody].
+RoomMessage roomMessageOf(BridgedMessage m) {
+  final mine = m.sender.me;
+  final at = DateTime.fromMillisecondsSinceEpoch(m.ts);
+  return RoomMessage(
+    id: m.id,
+    spaceId: '',
+    roomId: m.chatId,
+    senderId: mine ? bridgedMe : (m.sender.id.isEmpty ? m.sender.name : m.sender.id),
+    senderName: m.sender.name,
+    body: m.redacted ? '' : _textOf(m),
+    createdAt: at,
+    replyTo: m.replyTo,
+    editedAt: m.edited && !m.redacted ? at : null,
+    reactions: m.redacted
+        ? const []
+        : [
+            for (final r in m.reactions)
+              for (var i = 0; i < (r.count < 1 ? 1 : r.count); i++) MessageReaction(userId: r.mine && i == 0 ? bridgedMe : 'other-${r.key}-$i', emoji: r.key),
+          ],
+    kind: m.kind == 'notice' && m.sender.id.isEmpty ? 'message' : 'message',
+  );
+}
+
+String _textOf(BridgedMessage m) {
+  if (m.poll != null) return '${m.poll!.question}\n${[for (final a in m.poll!.answers) '• ${a.text}'].join('\n')}';
+  if (m.media != null && m.body == m.media!.name) return '';
+  return m.body;
+}
+
+/// What a network's message shows inside the bubble: its file, what the network's plugin draws,
+/// its text (with the network's own formatting) and its place.
+Widget bridgedBody(
+  BuildContext context,
+  BridgedMessage m,
+  Color fg, {
+  required MessengerApi api,
+  PluginSlots? slots,
+  void Function(Uri url)? onOpenLink,
+  PluginEventSink? onPluginEvent,
+}) {
+  final scheme = Theme.of(context).colorScheme;
+  final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: 1.4);
+  if (m.redacted) {
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(Icons.block_rounded, size: 14, color: fg.withValues(alpha: .6)),
+      const SizedBox(width: 6),
+      Flexible(child: Text(context.l10n.thisMessageWasDeleted, style: style.copyWith(fontStyle: FontStyle.italic, color: fg.withValues(alpha: .6)))),
+    ]);
+  }
+  Widget node(Map<String, dynamic> n) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: PluginNodeView(
+          key: ValueKey('${m.id}|${n.hashCode}'),
+          node: n,
+          onEvent: (h, d) => onPluginEvent?.call(h, d),
+          imageUrl: (r) => api.mediaUrlNow(r),
+        ),
+      );
+  final caption = (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(m.media != null && m.body == m.media!.name);
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (final n in slots?.above ?? const <Map<String, dynamic>>[]) node(n),
+      if (m.media != null)
+        Padding(
+          padding: EdgeInsets.only(bottom: caption || slots?.body != null ? 4 : 0),
+          child: MessageMediaView(message: m, api: api, foreground: fg, hint: slots?.media),
+        ),
+      if (slots?.body != null)
+        node(slots!.body!)
+      else if (caption)
+        AutoDirection(
+          text: m.body,
+          child: m.kind == 'emote'
+              ? Text('* ${m.sender.name} ${m.body}', style: style.copyWith(fontStyle: FontStyle.italic))
+              : NetworkMessageText(body: m.body, html: m.html, style: style, linkColor: m.sender.me ? fg : scheme.primary, onOpenLink: onOpenLink),
+        ),
+      if (m.location.isNotEmpty && slots?.body == null)
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(Icons.place_rounded, size: 16, color: fg),
+            const SizedBox(width: 4),
+            Flexible(child: Text(m.location, style: style)),
+          ]),
+        ),
+      for (final n in slots?.below ?? const <Map<String, dynamic>>[]) node(n),
+    ],
+  );
+}
+
+/// The Decillion chat screen's actions, answered by a connected network: what the network cannot
+/// do is switched off from the chat's own capabilities, so the screen does not offer it.
+class BridgedChatActions extends RoomChatActions {
+  BridgedChatActions({required this.repo, required this.api, required this.chatId, this.onError});
+
+  final MessengerRepository repo;
+  final MessengerApi api;
+  final String chatId;
+  final void Function(Object error)? onError;
+
+  BridgedChat? get _chat => repo.chat(chatId);
+  BridgedCaps get _caps => _chat?.caps ?? const BridgedCaps();
+  BridgedMessage? _msg(String id) {
+    for (final m in repo.messagesOf(chatId)) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  // Files waiting to be sent, by the id handed to the screen. They are sent with the message.
+  final Map<String, UploadedFile> pending = {};
+  int _n = 0;
+
+  @override
+  List<String> get reactionEmojis => quickReactions(_caps);
+
+  @override
+  bool get canReact => _caps.reaction;
+  @override
+  bool get canHide => false;
+  @override
+  bool get canKeep => false;
+  @override
+  bool get canViewEditHistory => false;
+  @override
+  bool get canPickFolder => false;
+  @override
+  bool get canDesign => false;
+  @override
+  bool get optimisticReactions => false;
+
+  @override
+  bool get canAttach => _caps.files;
+
+  @override
+  bool get canRecordVoice => _caps.files && (_caps.voice || _caps.audio);
+
+  @override
+  bool get storesVoice => true;
+
+  @override
+  bool canReplyTo(RoomMessage m) => _caps.reply && !(_msg(m.id)?.redacted ?? false);
+
+  @override
+  bool canEdit(RoomMessage m) {
+    final b = _msg(m.id);
+    return b != null && canEditNow(b, _caps);
+  }
+
+  @override
+  bool canDelete(RoomMessage m, {required bool mine, required bool moderator}) {
+    final b = _msg(m.id);
+    return b != null && canDeleteNow(b, _caps);
+  }
+
+  @override
+  bool canForwardMessage(RoomMessage m) {
+    final b = _msg(m.id);
+    return b != null && b.media == null && b.poll == null && !b.redacted && b.body.trim().isNotEmpty;
+  }
+
+  @override
+  Future<void> react(RoomMessage m, String emoji) async {
+    final b = _msg(m.id);
+    if (b == null || !_caps.reaction) return;
+    final mine = [for (final r in b.reactions) if (r.mine) r.key];
+    if (mine.contains(emoji)) {
+      await repo.react(chatId, b.id, emoji, on: false);
+      return;
+    }
+    // A network that allows one reaction per message (WhatsApp) replaces it.
+    final limit = _caps.reactionLimit;
+    if (limit > 0) {
+      for (var i = 0; i <= mine.length - limit; i++) {
+        await repo.react(chatId, b.id, mine[i], on: false);
+      }
+    }
+    await repo.react(chatId, b.id, emoji, on: true);
+  }
+
+  @override
+  Future<void> hide(RoomMessage m) async => throw UnsupportedError('hide');
+
+  @override
+  Future<void> keep(RoomMessage m) async => throw UnsupportedError('keep');
+
+  @override
+  Future<UploadedFile> upload({
+    required String name,
+    required String mime,
+    required Uint8List bytes,
+    bool voice = false,
+    int durationMs = 0,
+    List<int> waveform = const [],
+  }) async {
+    final max = _caps.maxFileBytes;
+    if (max > 0 && bytes.length > max) {
+      throw StateError('That file is larger than this network takes (${humanSize(max)}).');
+    }
+    final f = UploadedFile(id: 'pending-${++_n}', name: name, mime: mime, size: bytes.length, bytes: bytes, voice: voice, durationMs: durationMs, waveform: waveform);
+    pending[f.id] = f;
+    return f;
+  }
+
+  @override
+  Future<void> discard(UploadedFile file) async {
+    pending.remove(file.id);
+  }
+
+  @override
+  Map<String, String> get mediaHeaders => const {};
+
+  @override
+  String? mediaUrl(UploadedFile file) => file.contentUrl.isEmpty ? null : file.contentUrl;
+
+  @override
+  Future<Uint8List> mediaBytes(UploadedFile file) async => file.bytes ?? Uint8List(0);
+
+  @override
+  ImageProvider<Object>? avatarOf(RoomMessage m) {
+    final b = _msg(m.id);
+    if (b == null || b.sender.avatar.isEmpty) return null;
+    final url = api.mediaUrlNow(b.sender.avatar);
+    return url == null ? null : NetworkImage(url);
+  }
+}

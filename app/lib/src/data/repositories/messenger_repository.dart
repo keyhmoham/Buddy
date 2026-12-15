@@ -209,6 +209,14 @@ class MessengerRepository extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> typing(String chatId, {required bool on}) async {
+    try {
+      await api.typing(chatId, on: on);
+    } catch (_) {
+      // Typing is a courtesy; it never interrupts anyone.
+    }
+  }
+
   Future<void> markRead(String chatId) async {
     try {
       await api.markRead(chatId);

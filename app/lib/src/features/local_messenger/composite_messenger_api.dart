@@ -184,6 +184,12 @@ class CompositeMessengerApi implements MessengerApi {
   @override
   Future<void> markRead(String chatId) => isLocalChat(chatId) ? _guard(() => _local.markRead(chatId)) : node.markRead(chatId);
 
+  /// Local plugins have no way to send typing yet, so a device chat stays quiet.
+  @override
+  Future<void> typing(String chatId, {required bool on}) async {
+    if (!isLocalChat(chatId)) await node.typing(chatId, on: on);
+  }
+
   @override
   Future<String> sendMedia(String chatId, Uint8List bytes,
       {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0}) {

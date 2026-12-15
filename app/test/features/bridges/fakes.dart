@@ -127,6 +127,13 @@ class FakeMessengerApi implements MessengerApi {
   Future<void> markRead(String chatId) async {}
 
   @override
+  Future<void> typing(String chatId, {required bool on}) async {
+    typed.add((chatId, on));
+  }
+
+  final typed = <(String, bool)>[];
+
+  @override
   Future<BridgedChat> setAgentAccess(String chatId, bool allow) async {
     accessCalls.add((chat: chatId, allow: allow));
     final i = chatList.indexWhere((c) => c.id == chatId);

@@ -16,6 +16,7 @@ import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../data/models/bot.dart';
 import '../../../../data/models/space.dart';
+import '../../../../data/models/uploaded_file.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
@@ -33,6 +34,7 @@ import '../../../voice/voice_model.dart';
 import '../../../voice/voice_recorder.dart';
 import '../../../voice/voice_recorder_bar.dart';
 import '../../domain/room_work.dart';
+import '../room_chat_actions.dart';
 import '../room_chat_scroll.dart';
 import '../room_work_controller.dart';
 import 'attachment_bubble.dart';
@@ -44,6 +46,22 @@ import 'workspace_links.dart';
 
 /// Lets a host header open the same work and routines panels as the room
 /// header. [RoomChat] fills the callbacks while it builds.
+/// One thing a host adds to the message list, placed by its time.
+class RoomChatEntry {
+  const RoomChatEntry({required this.at, required this.child, this.id = ''});
+  final DateTime at;
+  final Widget child;
+  final String id;
+}
+
+/// One more entry of the attach sheet.
+class RoomChatAttachOption {
+  const RoomChatAttachOption({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
 class RoomChatChrome {
   VoidCallback? openWork;
   VoidCallback? openRoutines;
@@ -98,6 +116,11 @@ class RoomChat extends StatefulWidget {
     this.saved = false,
     this.peerId = '',
     this.chrome,
+    this.actions,
+    this.bodyBuilder,
+    this.extraEntries = const [],
+    this.attachExtras = const [],
+    this.inputController,
   });
   final String room;
   final List<RoomMessage> messages;
@@ -211,6 +234,26 @@ class RoomChat extends StatefulWidget {
   /// Routines on its own bar.
   final RoomChatChrome? chrome;
 
+  /// What the chat does with a message (react, hide, keep, uploads, showing files). Null: the
+  /// Decillion service does it, from [dependencies], as rooms and direct chats always have.
+  final RoomChatActions? actions;
+
+  /// Draws a message's content (files and text) in place of the screen's own, for a host whose
+  /// messages carry more than text and files (a network's polls, previews and plugin cards).
+  /// Return null to let the screen draw the message as usual.
+  final Widget? Function(BuildContext context, RoomMessage message, Color foreground)?
+  bodyBuilder;
+
+  /// Things the host puts in the list between messages, in time order (a private agent answer).
+  final List<RoomChatEntry> extraEntries;
+
+  /// More choices in the attach sheet (a poll, what a network's plugins add).
+  final List<RoomChatAttachOption> attachExtras;
+
+  /// The composer's text field controller, when the host wants to read or fill it (a draft kept
+  /// per chat, an answer put in as a draft). Null: the screen keeps its own.
+  final TextEditingController? inputController;
+
   @override
   State<RoomChat> createState() => _RoomChatState();
 }
@@ -291,7 +334,8 @@ class _RoomChatState extends State<RoomChat> {
   /// The message whose reply chips are offered (the newest, from an agent).
   String _repliesFor = '';
 
-  final input = TextEditingController();
+  late final TextEditingController input =
+      widget.inputController ?? TextEditingController();
   final Set<String> _mentions = {};
   final Map<String, String> _mentionNames = {};
   final List<_DraftAttachment> _drafts = [];
@@ -327,6 +371,21 @@ class _RoomChatState extends State<RoomChat> {
   /// before the first paint. A lazy estimate would place the list, then
   /// glide as the real height arrives.
   static const _messageCacheExtent = 10000000.0;
+
+  /// Who does the chat's message actions: the host's, or the Decillion service.
+  RoomChatActions? get _actions {
+    final given = widget.actions;
+    if (given != null) return given;
+    final service = widget.dependencies?.service;
+    if (service == null) return null;
+    return ServiceChatActions(
+      service,
+      direct: widget.direct,
+      spaceId: widget.spaceId,
+      roomId: widget.roomId,
+      peerId: widget.peerId,
+    );
+  }
 
   /// The room's agent work (runs, live drafts, questions), when the chat
   /// knows its project and room.
@@ -583,7 +642,7 @@ class _RoomChatState extends State<RoomChat> {
     _work?.removeListener(_workChanged);
     _work?.dispose();
     unawaited(_voiceRecorder?.dispose() ?? Future<void>.value());
-    input.dispose();
+    if (widget.inputController == null) input.dispose();
     _chatScroll.dispose();
     super.dispose();
   }
@@ -760,22 +819,42 @@ class _RoomChatState extends State<RoomChat> {
     if (m.id.isEmpty || m.kind == 'log') return;
     final mine = _isMine(m);
     final canWrite = widget.onSend != null && widget.composerNotice == null;
-    final canSocial = widget.dependencies != null && m.id.isNotEmpty;
+    final actionsApi = _actions;
+    final canSocial = actionsApi != null && m.id.isNotEmpty;
     final actions = <(IconData, String, String)>[
-      if (canWrite) (Icons.reply_rounded, appL10n.data('Reply'), 'reply'),
-      if (canSocial) (Icons.add_reaction_outlined, appL10n.data('React'), 'react'),
+      if (canWrite && (actionsApi?.canReplyTo(m) ?? true))
+        (Icons.reply_rounded, appL10n.data('Reply'), 'reply'),
+      if (canSocial && actionsApi.canReact)
+        (Icons.add_reaction_outlined, appL10n.data('React'), 'react'),
       if (widget.dependencies != null &&
+          (actionsApi?.canForwardMessage(m) ?? true) &&
           (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
         (Icons.forward_rounded, appL10n.data('Forward'), 'forward'),
       if (m.body.trim().isNotEmpty) (Icons.copy_rounded, appL10n.data('Copy text'), 'copy'),
-      if (mine && widget.onEdit != null && canWrite && m.body.trim().isNotEmpty)
+      if (mine &&
+          widget.onEdit != null &&
+          canWrite &&
+          (actionsApi?.canEdit(m) ?? true) &&
+          m.body.trim().isNotEmpty)
         (Icons.edit_outlined, appL10n.data('Edit'), 'edit'),
-      if (m.edited && widget.dependencies != null)
+      if (m.edited &&
+          widget.dependencies != null &&
+          (actionsApi?.canViewEditHistory ?? true))
         (Icons.history_rounded, appL10n.data('Edit history'), 'history'),
-      if (canSocial && !mine && m.attachments.isNotEmpty)
+      if (canSocial &&
+          actionsApi.canKeep &&
+          !mine &&
+          m.attachments.isNotEmpty)
         (Icons.bookmark_add_outlined, appL10n.data('Keep files'), 'keep'),
-      if (canSocial) (Icons.visibility_off_outlined, appL10n.data('Hide for me'), 'hide'),
-      if ((mine || widget.canModerate) && widget.onDelete != null)
+      if (canSocial && actionsApi.canHide)
+        (Icons.visibility_off_outlined, appL10n.data('Hide for me'), 'hide'),
+      if (widget.onDelete != null &&
+          (actionsApi?.canDelete(
+                m,
+                mine: mine,
+                moderator: widget.canModerate,
+              ) ??
+              (mine || widget.canModerate)))
         (Icons.delete_outline_rounded, appL10n.data('Delete for everyone'), 'delete'),
       if (!mine && widget.onReport != null)
         (Icons.flag_outlined, appL10n.data('Report'), 'report'),
@@ -841,9 +920,12 @@ class _RoomChatState extends State<RoomChat> {
           );
         }
       case 'history':
+        final api = _actions;
         final service = widget.dependencies?.service;
-        if (service != null) {
+        if (api is ServiceChatActions && service != null) {
           await showMessageEditHistory(context, service: service, message: m);
+        } else if (api != null) {
+          await api.showEditHistory(context, m);
         }
       case 'keep':
         await _keepFiles(m);
@@ -883,7 +965,7 @@ class _RoomChatState extends State<RoomChat> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              for (final e in _reactEmojis)
+              for (final e in (_actions?.reactionEmojis.isNotEmpty ?? false) ? _actions!.reactionEmojis : _reactEmojis)
                 InkWell(
                   borderRadius: AppShape.borderRadius(context, 24),
                   onTap: () => Navigator.pop(context, e),
@@ -902,14 +984,10 @@ class _RoomChatState extends State<RoomChat> {
   }
 
   Future<void> _react(RoomMessage m, String emoji) async {
-    final service = widget.dependencies?.service;
-    if (service == null) return;
+    final api = _actions;
+    if (api == null) return;
     try {
-      if (widget.direct) {
-        await service.dmReact(m.id, emoji: emoji);
-      } else {
-        await service.messageReact(widget.spaceId, m.id, emoji: emoji);
-      }
+      await api.react(m, emoji);
       if (mounted) {
         setState(() => _myReaction[m.id] = emoji);
         ScaffoldMessenger.of(
@@ -926,14 +1004,10 @@ class _RoomChatState extends State<RoomChat> {
   }
 
   Future<void> _hideForMe(RoomMessage m) async {
-    final service = widget.dependencies?.service;
-    if (service == null) return;
+    final api = _actions;
+    if (api == null) return;
     try {
-      if (widget.direct) {
-        await service.dmHide(m.id);
-      } else {
-        await service.messageHide(widget.spaceId, m.id);
-      }
+      await api.hide(m);
       if (mounted) {
         setState(() => _hiddenHere.add(m.id));
         ScaffoldMessenger.of(
@@ -954,14 +1028,10 @@ class _RoomChatState extends State<RoomChat> {
       .toList(growable: false);
 
   Future<void> _keepFiles(RoomMessage m) async {
-    final service = widget.dependencies?.service;
-    if (service == null) return;
+    final api = _actions;
+    if (api == null) return;
     try {
-      if (widget.direct) {
-        await service.dmKeep(m.id);
-      } else {
-        await service.messageKeep(widget.spaceId, m.id);
-      }
+      await api.keep(m);
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -981,7 +1051,9 @@ class _RoomChatState extends State<RoomChat> {
     for (final r in m.reactions) {
       counts[r.emoji] = (counts[r.emoji] ?? 0) + 1;
     }
-    final mine = _myReaction[m.id];
+    final mine = (_actions?.optimisticReactions ?? true)
+        ? _myReaction[m.id]
+        : null;
     if (mine != null && mine.isNotEmpty) {
       counts[mine] = (counts[mine] ?? 0) + 1;
     }
@@ -1225,6 +1297,7 @@ class _RoomChatState extends State<RoomChat> {
                 spacing: 10,
                 runSpacing: 10,
                 children: [
+                  if (_actions?.canAttach ?? true) ...[
                   _attachOption(Icons.photo_rounded, context.l10n.photoGif, () {
                     Navigator.pop(context);
                     _pickFile(_imageTypes);
@@ -1245,8 +1318,15 @@ class _RoomChatState extends State<RoomChat> {
                       _pickFile(_documentTypes);
                     },
                   ),
+                  ],
+                  for (final o in widget.attachExtras)
+                    _attachOption(o.icon, o.label, () {
+                      Navigator.pop(context);
+                      o.onTap();
+                    }),
                   // A folder of a project computer, in the prompt's
                   // context; the agent works in it there.
+                  if (_actions?.canPickFolder ?? true)
                   _attachOption(
                     Icons.folder_shared_rounded,
                     context.l10n.projectFolder,
@@ -1255,6 +1335,7 @@ class _RoomChatState extends State<RoomChat> {
                       _attachFolder();
                     },
                   ),
+                  if (_actions?.canDesign ?? true)
                   _attachOption(
                     Icons.auto_awesome_rounded,
                     context.l10n.designAMessage,
@@ -1393,12 +1474,10 @@ class _RoomChatState extends State<RoomChat> {
   /// `spaces.message_send` for Directs still claims `direct_attachments`, so
   /// `spaces.file_upload` ids 400. Person↔person and person↔agent DMs both use
   /// this path.
-  bool get _useDmFileUpload => widget.direct && widget.peerId.isNotEmpty;
-
   Future<void> _pickFile(List<XTypeGroup> types) async {
     final deps = widget.dependencies;
     // Person DMs: users.dm_file_upload (peer account id). Rooms: spaces.file_upload.
-    if (deps == null || (!_useDmFileUpload && widget.spaceId.isEmpty)) return;
+    if (deps == null || !(_actions?.canAttach ?? false)) return;
     final XFile? picked;
     try {
       picked = await openFile(acceptedTypeGroups: types);
@@ -1449,27 +1528,19 @@ class _RoomChatState extends State<RoomChat> {
   }
 
   Future<void> _uploadDraft(_DraftAttachment draft) async {
-    final deps = widget.dependencies;
-    if (deps == null) return;
+    final api = _actions;
+    if (api == null) return;
     setState(() => draft.uploading = true);
     try {
-      final uploaded = _useDmFileUpload
-          ? await deps.service.dmFileUpload(
-              widget.peerId,
-              name: draft.name,
-              mime: draft.mime,
-              bytes: draft.bytes,
-              voice: draft.voice,
-              durationMs: draft.durationMs,
-              waveform: draft.waveform,
-            )
-          : await deps.service.uploadFile(
-              widget.spaceId,
-              roomId: widget.roomId,
-              name: draft.name,
-              mime: draft.mime,
-              bytes: draft.bytes,
-            );
+      final uploaded = await api.upload(
+        name: draft.name,
+        mime: draft.mime,
+        bytes: draft.bytes,
+        voice: draft.voice,
+        durationMs: draft.durationMs,
+        waveform: draft.waveform,
+      );
+      draft.file = uploaded;
       draft.fileId = uploaded.id;
       draft.uploaded = true;
     } catch (e) {
@@ -1483,17 +1554,16 @@ class _RoomChatState extends State<RoomChat> {
 
   /// Empty composer → record a voice note (Decillion: send button is a mic).
   bool get _canRecordVoice {
-    if (widget.dependencies == null || widget.composerNotice != null) {
+    final api = _actions;
+    if (api == null || widget.composerNotice != null) {
       return false;
     }
     // Saved notes use live voice / dictation, not chat voice notes.
     if (widget.saved) return false;
     if (_sending || _editing != null || _voicePhase != null) return false;
     if (input.text.trim().isNotEmpty || _drafts.isNotEmpty) return false;
-    // Person DMs / notes: users.dm_file_upload with voice metadata.
-    if (_useDmFileUpload) return true;
-    // Project rooms only (not Direct desks): spaces.file_upload audio.
-    return !widget.direct && widget.spaceId.isNotEmpty;
+    // Person DMs / notes, project rooms, or a connected network's chat that takes voice.
+    return api.canRecordVoice;
   }
 
   Future<void> _startVoiceMessage() async {
@@ -1608,8 +1678,8 @@ class _RoomChatState extends State<RoomChat> {
         name: file.name,
         mime: file.mime,
         bytes: file.bytes,
-        // Only users.dm_file_upload stores voice / duration_ms / waveform.
-        voice: _useDmFileUpload,
+        // Only a store that keeps voice notes as such takes the length and waveform.
+        voice: _actions?.storesVoice ?? false,
         durationMs: file.durationMs,
         waveform: file.waveform,
       );
@@ -1640,7 +1710,8 @@ class _RoomChatState extends State<RoomChat> {
         draft.fileId.isNotEmpty &&
         !draft.fileId.startsWith('folder:')) {
       try {
-        await widget.dependencies?.service.deleteFile(draft.fileId);
+        final api = _actions;
+        if (api != null && draft.file != null) await api.discard(draft.file!);
       } catch (_) {}
     }
     if (mounted) setState(() => _drafts.remove(draft));
@@ -1746,6 +1817,26 @@ class _RoomChatState extends State<RoomChat> {
     );
   }
 
+  /// The message rows with the host's own entries placed among them by time.
+  List<Widget> _withExtras(List<RoomMessage> messages, List<Widget> rows) {
+    if (widget.extraEntries.isEmpty) return rows;
+    final extras = [...widget.extraEntries]
+      ..sort((a, b) => a.at.compareTo(b.at));
+    final out = <Widget>[];
+    var e = 0;
+    for (var i = 0; i < messages.length; i++) {
+      while (e < extras.length &&
+          !extras[e].at.isAfter(messages[i].createdAt)) {
+        out.add(extras[e++].child);
+      }
+      out.add(rows[i]);
+    }
+    while (e < extras.length) {
+      out.add(extras[e++].child);
+    }
+    return out;
+  }
+
   List<Widget> _messageChildren(
     BuildContext context,
     List<RoomMessage> messages,
@@ -1764,12 +1855,15 @@ class _RoomChatState extends State<RoomChat> {
               )
             : const _NoMessages())
       else ...[
-        ...List.generate(
-          messages.length,
-          (i) => _chatBubble(
-            context,
-            messages[i],
-            previous: i == 0 ? null : messages[i - 1],
+        ..._withExtras(
+          messages,
+          List.generate(
+            messages.length,
+            (i) => _chatBubble(
+              context,
+              messages[i],
+              previous: i == 0 ? null : messages[i - 1],
+            ),
           ),
         ),
         if (working != null) working,
@@ -2344,7 +2438,14 @@ class _RoomChatState extends State<RoomChat> {
 
   /// One-row bar: attach / mention, the text field, mic and send.
   Widget _composerInputRow(ColorScheme scheme) {
-    final canAttach = !_sending;
+    final api = _actions;
+    final canAttach =
+        !_sending &&
+        (api == null ||
+            api.canAttach ||
+            api.canPickFolder ||
+            api.canDesign ||
+            widget.attachExtras.isNotEmpty);
     final actions = [
       _composerAction(
         Icons.add_rounded,
@@ -2548,18 +2649,22 @@ class _RoomChatState extends State<RoomChat> {
               : CrossAxisAlignment.start,
           children: [
             if (m.replyTo.isNotEmpty) _quote(m, fg),
+            if (widget.bodyBuilder?.call(context, m, fg) case final custom?)
+              custom
+            else ...[
             if (m.attachments.isNotEmpty)
               ...m.attachments.map(
                 (f) => Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: AttachmentBubble(
                     file: f,
-                    headers: deps?.service.authHeaders() ?? const {},
-                    resolveUrl: deps == null
+                    headers: _actions?.mediaHeaders ?? const {},
+                    resolveUrl: _actions == null
                         ? null
-                        : (file) => deps.service.fileContentUrl(file.id),
+                        : (file) =>
+                              _actions!.mediaUrl(file) ?? file.contentUrl,
                     fetchBytes: (file) =>
-                        deps?.service.downloadFile(file.id) ??
+                        _actions?.mediaBytes(file) ??
                         Future.value(Uint8List(0)),
                     mine: mine,
                   ),
@@ -2568,6 +2673,7 @@ class _RoomChatState extends State<RoomChat> {
             if (m.body.trim().isNotEmpty)
               for (final w in _agUiBody(context, m, deps, fg))
                 AutoDirection(text: m.body, child: w),
+            ],
             // A gateway proxy message gets an "open in webview" button
             // so the room's users can view the page served from the
             // sandbox behind it.
@@ -2589,13 +2695,20 @@ class _RoomChatState extends State<RoomChat> {
                   _EditedLabel(
                     time: time,
                     color: fg.withValues(alpha: .65),
-                    onTap: deps == null
+                    onTap: deps == null || !(_actions?.canViewEditHistory ?? true)
                         ? null
-                        : () => showMessageEditHistory(
-                            context,
-                            service: deps.service,
-                            message: m,
-                          ),
+                        : () {
+                            final api = _actions;
+                            if (api is ServiceChatActions) {
+                              showMessageEditHistory(
+                                context,
+                                service: deps.service,
+                                message: m,
+                              );
+                            } else {
+                              api?.showEditHistory(context, m);
+                            }
+                          },
                   )
                 else
                   Text(
@@ -2646,7 +2759,8 @@ class _RoomChatState extends State<RoomChat> {
                 const radius = 15.0;
                 final faceSize = radius * 2;
                 final corners = context.avatarBorderRadius(faceSize);
-                final picture = Avatars.of(_avatarOf(m));
+                final picture =
+                    _actions?.avatarOf(m) ?? Avatars.of(_avatarOf(m));
                 return HaloRing(
                   identity: HaloRingCache.person(m.senderId),
                   accent: scheme.secondary,
@@ -2868,6 +2982,9 @@ class _DraftAttachment {
   final String name;
   final String mime;
   final Uint8List bytes;
+
+  /// What the chat's store returned for it, once uploaded.
+  UploadedFile? file;
 
   /// Direct voice note → `users.dm_file_upload` voice metadata.
   final bool voice;

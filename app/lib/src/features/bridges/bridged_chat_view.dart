@@ -7,7 +7,11 @@ import '../../data/models/space.dart';
 import 'agent_desk_page.dart' deferred as agent_desk;
 import 'agent_reply.dart';
 import 'bridged_chat_page.dart';
+import 'bridged_room_page.dart';
 import 'network_mark.dart';
+
+/// Whether messenger chats use the same screen as Decillion direct chats.
+bool useDecillionChatScreen = true;
 
 /// The agents' desk, loaded the first time one is opened.
 final _agentDesk = DeferredLoader(() => agent_desk.loadLibrary());
@@ -26,6 +30,21 @@ class BridgedChatView extends StatelessWidget {
     final api = dependencies.messengerApi;
     if (repo == null || api == null) {
       return Scaffold(body: Center(child: Text(context.l10n.messengersAreNotAvailableOnThis)));
+    }
+    // The Decillion chat screen is the default; the earlier page stays for one release as a way back.
+    if (useDecillionChatScreen) {
+      return BridgedRoomPage(
+        dependencies: dependencies,
+        repo: repo,
+        api: api,
+        chatId: chat.roomId,
+        agents: dependencies.agentApi,
+        platformName: networkName(chat.network),
+        plugins: dependencies.messengerPlugins,
+        richHost: AgentRichHost(service: dependencies.service),
+        deskBuilder: (context, space, room, title) => _DeferredAgentDesk(dependencies: dependencies, spaceId: space, roomId: room, title: title),
+        embedded: embedded,
+      );
     }
     return BridgedChatPage(
       repo: repo,

@@ -1,0 +1,79 @@
+import 'package:buddy/src/data/models/messenger.dart';
+import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/features/bridges/bridged_room_page.dart';
+import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+import 'themed.dart';
+
+/// A network's chat is drawn by the same screen as a Decillion direct chat.
+void main() {
+  late FakeMessengerApi api;
+
+  Future<MessengerRepository> open(WidgetTester tester, {BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true, files: true, typing: true)}) async {
+    tester.view.physicalSize = const Size(900, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    api = FakeMessengerApi()
+      ..chatList = [chatOf(caps: caps)]
+      ..messages['chat1'] = [msg(r'$1', 'Send me the invoice today', ts: 1), msg(r'$2', 'Sure', ts: 2, me: true)];
+    final deps = fakeDeps(messenger: api);
+    final repo = deps.messengers!;
+    await repo.init();
+    await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: deps, repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+    await tester.pump();
+    await tester.pump();
+    return repo;
+  }
+
+  testWidgets('draws the chat with the Decillion chat screen', (tester) async {
+    final repo = await open(tester);
+    expect(find.byType(RoomChat), findsOneWidget);
+    expect(find.text('Send me the invoice today'), findsOneWidget);
+    expect(find.text('Sure'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('what is typed goes to the network as written, and typing is told to the chat', (tester) async {
+    final repo = await open(tester);
+    await tester.enterText(find.byType(TextField).last, 'On it');
+    await tester.pump();
+    expect(api.typed, contains(('chat1', true)));
+    await tester.tap(find.byTooltip('Send'));
+    await tester.pump();
+    await tester.pump();
+    expect(api.sent.map((s) => s.text), ['On it']);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('the message menu offers what the network can do, and a reaction reaches the network', (tester) async {
+    final repo = await open(tester);
+    await tester.longPress(find.text('Send me the invoice today'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reply'), findsOneWidget);
+    expect(find.text('React'), findsOneWidget);
+    expect(find.text('Hide for me'), findsNothing, reason: 'a network has no per-message hide');
+    expect(find.text('Edit history'), findsNothing);
+    await tester.tap(find.text('React'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('❤️'));
+    await tester.pumpAndSettle();
+    expect(api.reactions, [r'+❤️@$1']);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('a network without reactions or replies gets neither in the menu', (tester) async {
+    final repo = await open(tester, caps: const BridgedCaps());
+    await tester.longPress(find.text('Send me the invoice today'));
+    await tester.pumpAndSettle();
+    expect(find.text('React'), findsNothing);
+    expect(find.text('Reply'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+}

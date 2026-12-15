@@ -1,5 +1,5 @@
 import 'package:buddy/src/data/models/messenger.dart';
-import 'package:buddy/src/features/bridges/bridged_chat_page.dart';
+import 'package:buddy/src/features/bridges/bridged_room_page.dart';
 import 'package:buddy/src/features/bridges/network_mark.dart';
 import 'package:buddy/src/features/messenger/presentation/chats_page.dart';
 import 'package:buddy/src/features/messenger/presentation/messenger_panel.dart';
@@ -61,7 +61,7 @@ void main() {
     await tester.tap(find.text('Dana Whitfield'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(BridgedChatPage), findsOneWidget);
+    expect(find.byType(BridgedRoomPage), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -108,7 +108,7 @@ void main() {
     await tester.tap(find.text('Dana Whitfield'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    final page = tester.element(find.byType(BridgedChatPage));
+    final page = tester.element(find.byType(BridgedRoomPage));
     expect(Navigator.of(page), same(Navigator.of(page, rootNavigator: true)), reason: 'on the root navigator: the whole screen, no tab bar');
     // A Discord server's channel is a messenger chat too, not a project room of a workspace.
     await tester.pumpWidget(const SizedBox());
@@ -134,10 +134,10 @@ void main() {
     await tester.tap(find.text('Dana Whitfield'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(BridgedChatPage), findsOneWidget);
+    expect(find.byType(BridgedRoomPage), findsOneWidget);
     expect(find.text('Dana Whitfield'), findsWidgets, reason: 'the list is still beside it');
-    expect(find.descendant(of: find.byType(BridgedChatPage), matching: find.byType(FloatingChatHeader)), findsOneWidget, reason: 'the floating header is the bar');
-    expect(find.descendant(of: find.byType(BridgedChatPage), matching: find.byTooltip('Back')), findsNothing, reason: 'no back button in the pane');
+    expect(find.descendant(of: find.byType(BridgedRoomPage), matching: find.byType(FloatingChatHeader)), findsOneWidget, reason: 'the floating header is the bar');
+    expect(find.descendant(of: find.byType(BridgedRoomPage), matching: find.byTooltip('Back')), findsNothing, reason: 'no back button in the pane');
 
     // The Discord server folds into a space row; its channel opens in the pane as well.
     await tester.tap(find.text('Pixel Guild'));
@@ -148,7 +148,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump(const Duration(milliseconds: 500));
     expect(workspaces, isEmpty, reason: 'a messenger server is not a Decillion workspace');
-    expect(find.descendant(of: find.byType(BridgedChatPage), matching: find.text('general')), findsWidgets, reason: 'the channel is what the pane shows now');
+    expect(find.descendant(of: find.byType(BridgedRoomPage), matching: find.text('general')), findsWidgets, reason: 'the channel is what the pane shows now');
     await tester.pumpWidget(const SizedBox());
   });
 }

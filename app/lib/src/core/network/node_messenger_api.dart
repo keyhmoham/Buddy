@@ -258,6 +258,11 @@ class NodeMessengerApi implements MessengerApi {
   }
 
   @override
+  Future<void> typing(String chatId, {required bool on}) async {
+    await _call('typing', {'chat': chatId, 'typing': on});
+  }
+
+  @override
   Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
     Map<String, dynamic> j = const {};
     if (pinned != null) j = await _call(pinned ? 'chat_pin' : 'chat_unpin', {'chat': chatId});
