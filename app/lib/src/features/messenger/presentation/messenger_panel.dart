@@ -1117,7 +1117,6 @@ class _SpaceChatTile extends StatelessWidget {
                     ChatAvatar(
                       chat: latest,
                       radius: dense ? 18 : 24,
-                      userId: me,
                     ),
                     if (space.working)
                       Positioned(
@@ -1343,7 +1342,7 @@ class _ChatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final unread = chat.unread > 0;
-    // Agent humanoid may wear a picture badge at BR; park the working
+    // An agent's creature fills its avatar; park the working
     // indicator at TR so they do not overlap.
     final agentRow =
         chat.direct && !chat.isBuddy && (chat.peer?.isAgent ?? false);
@@ -1375,7 +1374,6 @@ class _ChatTile extends StatelessWidget {
                     ChatAvatar(
                       chat: chat,
                       radius: topic ? (dense ? 15 : 18) : (dense ? 18 : 24),
-                      userId: me,
                       agent: agent,
                     ),
                     if (chat.isBridged)
@@ -2166,7 +2164,7 @@ class _PickTile extends StatelessWidget {
   /// The picture shown over [icon], when there is one.
   final String avatar;
 
-  /// When set (an agent), shows the unified humanoid + picture badge.
+  /// When set (an agent), shows its creature, picture or initials.
   final Bot? bot;
   final String userId;
   final String title;
@@ -2179,7 +2177,7 @@ class _PickTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
     ),
     leading: bot != null
-        ? BotAvatar(bot: bot!, radius: 20, userId: userId)
+        ? BotAvatar(bot: bot!, radius: 20)
         : Builder(builder: (context) {
             const radius = 20.0;
             final size = radius * 2;
@@ -2275,7 +2273,6 @@ class _AgentStrip extends StatelessWidget {
                       ChatAvatar(
                         chat: a.chat,
                         radius: 15,
-                        userId: me,
                         agent: a.agent,
                       ),
                       const SizedBox(width: 8),

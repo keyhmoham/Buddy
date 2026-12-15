@@ -1276,13 +1276,6 @@ class _PublishDialogState extends State<_PublishDialog> {
                       leading: BotAvatar(
                         bot: b,
                         radius: 20,
-                        userId:
-                            widget
-                                .dependencies
-                                .sessionController
-                                .session
-                                ?.accountId ??
-                            '',
                       ),
                       title: Text(
                         b.name,

@@ -14,7 +14,6 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/halo_ring_cache.dart';
 import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/theme/theme_roles.dart';
-import '../../../../data/models/agent_humanoid.dart';
 import '../../../../data/models/bot.dart';
 import '../../../../data/models/space.dart';
 import '../../../../data/services/buddy_service.dart';
@@ -623,7 +622,7 @@ class _RoomChatState extends State<RoomChat> {
                     final b = agents[i];
                     final already = _mentions.contains(b.id);
                     return ListTile(
-                      leading: BotAvatar(bot: b, radius: 14, userId: widget.me),
+                      leading: BotAvatar(bot: b, radius: 14),
                       title: Text(b.name, style: const TextStyle(fontSize: 13)),
                       subtitle: Text(
                         b.kind,
@@ -1108,18 +1107,6 @@ class _RoomChatState extends State<RoomChat> {
       }
     }
     return m.senderId;
-  }
-
-  AgentHumanoid? _agentHumanoidOf(RoomMessage m) {
-    for (final b in widget.mentionable) {
-      if ((m.agentId.isNotEmpty &&
-              (b.id == m.agentId || b.accountId == m.agentId)) ||
-          b.id == m.senderId ||
-          b.accountId == m.senderId) {
-        return b.humanoid;
-      }
-    }
-    return null;
   }
 
   Bot? _agentBotOf(RoomMessage m) {
@@ -2651,10 +2638,8 @@ class _RoomChatState extends State<RoomChat> {
                     vmType: '',
                     status: '',
                     avatar: _avatarOf(m),
-                    humanoid: _agentHumanoidOf(m),
                   ),
               radius: 15,
-              userId: widget.me,
             )
           : Builder(
               builder: (context) {

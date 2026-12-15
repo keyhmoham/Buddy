@@ -248,9 +248,6 @@ class _DmFacilitySheetState extends State<DmFacilitySheet> {
                       leading: BotAvatar(
                         bot: b,
                         radius: 16,
-                        userId: widget.dependencies.sessionController
-                                .session?.accountId ??
-                            '',
                       ),
                       title: Text(b.name),
                       subtitle: Text('${b.kind} · ${b.vmType}'),
@@ -500,7 +497,6 @@ class _BotList extends StatelessWidget {
                 leading: BotAvatar(
                   bot: bot,
                   radius: 20,
-                  userId: userId,
                 ),
                 title: Text(
                   bot.name,

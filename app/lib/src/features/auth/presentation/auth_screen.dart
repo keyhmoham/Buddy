@@ -17,7 +17,7 @@ import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
-import '../../brain/brain_avatar.dart';
+import '../../../shared/pet/decillion_look.dart';
 import '../../marketing/marketing_links.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
@@ -65,15 +65,11 @@ class _AuthGateState extends State<AuthGate> {
     final session = widget.dependencies.sessionController;
     if (!session.isReady) return;
     if (!session.isLoggedIn) {
-      BrainAvatarPrefs.viewerId = '';
-      BrainAvatarPrefs.clearLive();
+      DecillionLook.clear();
       _themeSyncedFor = null;
       return;
     }
     final accountId = session.session?.accountId ?? '';
-    if (BrainAvatarPrefs.viewerId != accountId) {
-      BrainAvatarPrefs.viewerId = accountId;
-    }
     if (_themeSyncedFor != accountId) {
       _themeSyncedFor = accountId;
       WidgetsBinding.instance.addPostFrameCallback((_) {

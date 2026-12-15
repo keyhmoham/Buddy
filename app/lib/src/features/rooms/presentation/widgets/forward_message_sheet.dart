@@ -493,7 +493,6 @@ class _ChatRow extends StatelessWidget {
               ChatAvatar(
                 chat: chat,
                 radius: 20,
-                userId: userId,
               ),
               const SizedBox(width: 12),
               Expanded(

@@ -12835,4 +12835,132 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get agentsOnDeviceNote =>
       'Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.';
+
+  @override
+  String get petYourCreature => 'Your creature. Tap it.';
+
+  @override
+  String get petGiveTap => 'Give it a tap';
+
+  @override
+  String get petSurprise => 'Surprise me';
+
+  @override
+  String get petMoodChill => 'Chill';
+
+  @override
+  String get petMoodBusy => 'Busy';
+
+  @override
+  String get petMoodCurious => 'Curious';
+
+  @override
+  String get petMoodSleepy => 'Sleepy';
+
+  @override
+  String get petColour => 'Colour';
+
+  @override
+  String get petTopper => 'Topper';
+
+  @override
+  String get petExtras => 'Extras';
+
+  @override
+  String get petPattern => 'Pattern';
+
+  @override
+  String get petEyes => 'Eyes';
+
+  @override
+  String get petAdmin => 'Admin';
+
+  @override
+  String petAdminOnly(Object name) {
+    return '$name, admin only';
+  }
+
+  @override
+  String get petCreature => 'Creature';
+
+  @override
+  String get petColorMint => 'Mint';
+
+  @override
+  String get petColorSky => 'Sky';
+
+  @override
+  String get petColorGrape => 'Grape';
+
+  @override
+  String get petColorBerry => 'Berry';
+
+  @override
+  String get petColorSunset => 'Sunset';
+
+  @override
+  String get petColorHoney => 'Honey';
+
+  @override
+  String get petColorOcean => 'Ocean';
+
+  @override
+  String get petColorSlate => 'Slate';
+
+  @override
+  String get petTopperSprout => 'Sprout';
+
+  @override
+  String get petTopperAntenna => 'Antenna';
+
+  @override
+  String get petTopperEars => 'Ears';
+
+  @override
+  String get petTopperBow => 'Bow';
+
+  @override
+  String get petTopperNone => 'None';
+
+  @override
+  String get petEyesRound => 'Round';
+
+  @override
+  String get petEyesWide => 'Wide';
+
+  @override
+  String get petEyesSleepy => 'Sleepy';
+
+  @override
+  String get petAccNone => 'None';
+
+  @override
+  String get petAccGlasses => 'Glasses';
+
+  @override
+  String get petAccHeadphones => 'Headphones';
+
+  @override
+  String get petAccScarf => 'Scarf';
+
+  @override
+  String get petAccCap => 'Cap';
+
+  @override
+  String get petAccSanta => 'Santa hat';
+
+  @override
+  String get petAccWitch => 'Witch hat';
+
+  @override
+  String get petAccParty => 'Party hat';
+
+  @override
+  String get petPatternNone => 'Plain';
+
+  @override
+  String get petPatternSpots => 'Spots';
+
+  @override
+  String get petPatternBelly => 'Belly';
 }

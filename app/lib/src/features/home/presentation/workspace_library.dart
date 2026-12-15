@@ -1001,9 +1001,6 @@ class _LibraryBotCard extends StatelessWidget {
               BotAvatar(
                 bot: bot,
                 radius: 18,
-                userId: dependencies
-                        ?.sessionController.session?.accountId ??
-                    '',
               ),
               const SizedBox(width: 9),
               Expanded(
@@ -1171,7 +1168,6 @@ class _AddBotTile extends StatelessWidget {
                       leading: BotAvatar(
                         bot: b,
                         radius: 16,
-                        userId: userId,
                       ),
                       title: Text(b.name, style: const TextStyle(fontSize: 13)),
                       subtitle: Text(
@@ -1285,9 +1281,6 @@ class _LibraryToolCard extends StatelessWidget {
               BotAvatar(
                 bot: bot!,
                 radius: 18,
-                userId: dependencies
-                        ?.sessionController.session?.accountId ??
-                    '',
               )
             else
               Container(

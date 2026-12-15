@@ -3,28 +3,52 @@ import 'package:flutter/material.dart';
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../data/models/bot.dart';
-import '../../features/brain/brain_avatar.dart';
+import '../pet/pet.dart';
+import '../pet/pet_disc.dart';
+import '../pet/pet_look.dart';
 import 'avatar.dart';
 import 'sky_ui.dart';
 
-/// Unified bot mark used across the app.
+/// Turn a name into up to two initials (the Expo client's `initialsOf`).
+String initialsOf(String? name) {
+  final clean = (name ?? '').trim();
+  if (clean.isEmpty) return '•';
+  final parts = clean.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  if (parts.length == 1) {
+    return String.fromCharCodes(parts.first.runes.take(2)).toUpperCase();
+  }
+  return (String.fromCharCode(parts.first.runes.first) +
+          String.fromCharCode(parts.last.runes.first))
+      .toUpperCase();
+}
+
+/// Unified bot mark used across the app, drawn as the Expo client draws it.
 ///
-/// Agents: soft 3D [AgentHumanoidAvatar] with the creator picture as a
-/// bottom-right badge when present. Apps/tools: [AvatarPicture] of their
-/// uploaded avatar, with a rounded icon fallback.
+/// Agents: the creature someone made (its look is kept in the avatar field as
+/// `pet:v1:…`, see shared/pet/pet_look.dart) on a soft disc in its colour;
+/// else the picture they uploaded; else initials. Apps/tools: [AvatarPicture]
+/// of their uploaded avatar, with a rounded icon fallback.
 class BotAvatar extends StatelessWidget {
   const BotAvatar({
     super.key,
     required this.bot,
     this.radius = 20,
-    this.userId = '',
-    this.listening = false,
+    this.mood = PetMood.idle,
+    this.animated,
+    this.ring = true,
   });
 
   final Bot bot;
   final double radius;
-  final String userId;
-  final bool listening;
+
+  /// How a creature feels; it moves as the mood says (when it is alive).
+  final PetMood mood;
+
+  /// Alive or still; a creature is alive from 88 px up when omitted.
+  final bool? animated;
+
+  /// Draws the bound sweep ring around it.
+  final bool ring;
 
   /// Convenience when only ids / avatar / kind are known (search hits, etc.).
   factory BotAvatar.fromFields({
@@ -34,24 +58,21 @@ class BotAvatar extends StatelessWidget {
     required String name,
     String kind = 'agent',
     String avatar = '',
-    String userId = '',
     double radius = 20,
-  }) =>
-      BotAvatar(
-        key: key,
-        bot: Bot(
-          id: id,
-          ownerId: '',
-          accountId: accountId,
-          name: name,
-          kind: kind,
-          vmType: '',
-          status: '',
-          avatar: avatar,
-        ),
-        userId: userId,
-        radius: radius,
-      );
+  }) => BotAvatar(
+    key: key,
+    bot: Bot(
+      id: id,
+      ownerId: '',
+      accountId: accountId,
+      name: name,
+      kind: kind,
+      vmType: '',
+      status: '',
+      avatar: avatar,
+    ),
+    radius: radius,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -59,16 +80,35 @@ class BotAvatar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final corners = context.avatarBorderRadius(size);
     final Widget mark;
-    if (bot.isAgent) {
-      mark = ClipRRect(
+    final look = bot.isAgent ? parsePetLook(bot.avatar) : null;
+    if (look != null) {
+      mark = PetDisc(
+        look: look,
+        size: size,
         borderRadius: corners,
-        child: AgentHumanoidAvatar(
-          agentId: bot.id.isNotEmpty ? bot.id : bot.accountId,
-          picture: bot.avatar,
-          userId: BrainAvatarPrefs.resolveUserId(userId),
-          platform: bot.humanoid,
-          radius: radius,
-          listening: listening,
+        mood: mood,
+        animated: animated,
+        semanticLabel: bot.name,
+      );
+    } else if (bot.isAgent) {
+      // A small chip has room for one letter only; from there up, two.
+      final small = size < 28;
+      final initials = initialsOf(bot.name);
+      mark = AvatarFace(
+        size: size,
+        borderRadius: corners,
+        backgroundColor: scheme.primaryContainer,
+        foregroundImage: Avatars.of(bot.avatar),
+        child: Text(
+          small ? String.fromCharCode(initials.runes.first) : initials,
+          maxLines: 1,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: small
+                ? (size * .5).roundToDouble()
+                : (size * .36).roundToDouble().clamp(11, double.infinity),
+            color: scheme.onPrimaryContainer,
+          ),
         ),
       );
     } else {
@@ -84,6 +124,7 @@ class BotAvatar extends StatelessWidget {
         ),
       );
     }
+    if (!ring) return mark;
     final id = bot.id.isNotEmpty ? bot.id : bot.accountId;
     return HaloRing(
       identity: HaloRingCache.agent(id),

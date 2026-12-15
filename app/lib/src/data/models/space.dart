@@ -2,7 +2,6 @@
 import 'dart:convert';
 
 import '../../core/l10n/l10n.dart';
-import 'agent_humanoid.dart';
 import 'uploaded_file.dart';
 
 class Workspace {
@@ -449,7 +448,6 @@ class ChatPeer {
     this.kind = 'user',
     this.botId = '',
     this.avatar = '',
-    this.humanoid,
   });
 
   final String id;
@@ -463,8 +461,6 @@ class ChatPeer {
   final String botId;
   final String avatar;
 
-  /// Platform-default humanoid for an agent peer (null for people).
-  final AgentHumanoid? humanoid;
 
   bool get isAgent => kind == 'bot';
   String get displayName => name.isNotEmpty
@@ -480,7 +476,6 @@ class ChatPeer {
     kind: '${json['kind'] ?? 'user'}',
     botId: '${json['bot_id'] ?? ''}',
     avatar: '${json['avatar'] ?? ''}',
-    humanoid: AgentHumanoid.tryParse(json['humanoid']),
   );
 }
 

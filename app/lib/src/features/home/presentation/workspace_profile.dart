@@ -637,11 +637,6 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
                                     avatar: _bot!.avatar,
                                   ),
                                   radius: 31,
-                                  userId: widget.dependencies
-                                          ?.sessionController
-                                          .session
-                                          ?.accountId ??
-                                      '',
                                 )
                               : Builder(builder: (context) {
                                   const size = 62.0;

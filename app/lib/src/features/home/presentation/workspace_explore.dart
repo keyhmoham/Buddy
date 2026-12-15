@@ -1045,9 +1045,6 @@ class _SearchResultCard extends StatelessWidget {
                       kind: section == 'Apps' ? 'tool' : 'agent',
                       avatar: avatar,
                       radius: 18,
-                      userId: dependencies
-                              ?.sessionController.session?.accountId ??
-                          '',
                     )
                   : Builder(builder: (context) {
                       const radius = 18.0;

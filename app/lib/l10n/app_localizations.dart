@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -22206,6 +22203,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.'**
   String get agentsOnDeviceNote;
+
+  /// No description provided for @petYourCreature.
+  ///
+  /// In en, this message translates to:
+  /// **'Your creature. Tap it.'**
+  String get petYourCreature;
+
+  /// No description provided for @petGiveTap.
+  ///
+  /// In en, this message translates to:
+  /// **'Give it a tap'**
+  String get petGiveTap;
+
+  /// No description provided for @petSurprise.
+  ///
+  /// In en, this message translates to:
+  /// **'Surprise me'**
+  String get petSurprise;
+
+  /// No description provided for @petMoodChill.
+  ///
+  /// In en, this message translates to:
+  /// **'Chill'**
+  String get petMoodChill;
+
+  /// No description provided for @petMoodBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy'**
+  String get petMoodBusy;
+
+  /// No description provided for @petMoodCurious.
+  ///
+  /// In en, this message translates to:
+  /// **'Curious'**
+  String get petMoodCurious;
+
+  /// No description provided for @petMoodSleepy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepy'**
+  String get petMoodSleepy;
+
+  /// No description provided for @petColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour'**
+  String get petColour;
+
+  /// No description provided for @petTopper.
+  ///
+  /// In en, this message translates to:
+  /// **'Topper'**
+  String get petTopper;
+
+  /// No description provided for @petExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras'**
+  String get petExtras;
+
+  /// No description provided for @petPattern.
+  ///
+  /// In en, this message translates to:
+  /// **'Pattern'**
+  String get petPattern;
+
+  /// No description provided for @petEyes.
+  ///
+  /// In en, this message translates to:
+  /// **'Eyes'**
+  String get petEyes;
+
+  /// No description provided for @petAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get petAdmin;
+
+  /// No description provided for @petAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, admin only'**
+  String petAdminOnly(Object name);
+
+  /// No description provided for @petCreature.
+  ///
+  /// In en, this message translates to:
+  /// **'Creature'**
+  String get petCreature;
+
+  /// No description provided for @petColorMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get petColorMint;
+
+  /// No description provided for @petColorSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get petColorSky;
+
+  /// No description provided for @petColorGrape.
+  ///
+  /// In en, this message translates to:
+  /// **'Grape'**
+  String get petColorGrape;
+
+  /// No description provided for @petColorBerry.
+  ///
+  /// In en, this message translates to:
+  /// **'Berry'**
+  String get petColorBerry;
+
+  /// No description provided for @petColorSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get petColorSunset;
+
+  /// No description provided for @petColorHoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Honey'**
+  String get petColorHoney;
+
+  /// No description provided for @petColorOcean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get petColorOcean;
+
+  /// No description provided for @petColorSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get petColorSlate;
+
+  /// No description provided for @petTopperSprout.
+  ///
+  /// In en, this message translates to:
+  /// **'Sprout'**
+  String get petTopperSprout;
+
+  /// No description provided for @petTopperAntenna.
+  ///
+  /// In en, this message translates to:
+  /// **'Antenna'**
+  String get petTopperAntenna;
+
+  /// No description provided for @petTopperEars.
+  ///
+  /// In en, this message translates to:
+  /// **'Ears'**
+  String get petTopperEars;
+
+  /// No description provided for @petTopperBow.
+  ///
+  /// In en, this message translates to:
+  /// **'Bow'**
+  String get petTopperBow;
+
+  /// No description provided for @petTopperNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get petTopperNone;
+
+  /// No description provided for @petEyesRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Round'**
+  String get petEyesRound;
+
+  /// No description provided for @petEyesWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get petEyesWide;
+
+  /// No description provided for @petEyesSleepy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleepy'**
+  String get petEyesSleepy;
+
+  /// No description provided for @petAccNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get petAccNone;
+
+  /// No description provided for @petAccGlasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Glasses'**
+  String get petAccGlasses;
+
+  /// No description provided for @petAccHeadphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get petAccHeadphones;
+
+  /// No description provided for @petAccScarf.
+  ///
+  /// In en, this message translates to:
+  /// **'Scarf'**
+  String get petAccScarf;
+
+  /// No description provided for @petAccCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Cap'**
+  String get petAccCap;
+
+  /// No description provided for @petAccSanta.
+  ///
+  /// In en, this message translates to:
+  /// **'Santa hat'**
+  String get petAccSanta;
+
+  /// No description provided for @petAccWitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Witch hat'**
+  String get petAccWitch;
+
+  /// No description provided for @petAccParty.
+  ///
+  /// In en, this message translates to:
+  /// **'Party hat'**
+  String get petAccParty;
+
+  /// No description provided for @petPatternNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain'**
+  String get petPatternNone;
+
+  /// No description provided for @petPatternSpots.
+  ///
+  /// In en, this message translates to:
+  /// **'Spots'**
+  String get petPatternSpots;
+
+  /// No description provided for @petPatternBelly.
+  ///
+  /// In en, this message translates to:
+  /// **'Belly'**
+  String get petPatternBelly;
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/theme_chrome.dart';
+import '../pet/pet_disc.dart';
+import '../pet/pet_look.dart';
 import 'avatar_face.dart';
 import 'sky_ui.dart';
 
@@ -16,7 +18,8 @@ abstract final class Avatars {
   /// The picture of [ref]; null when there is none.
   static ImageProvider? of(Object? ref) {
     final s = ref is String ? ref.trim() : '';
-    return s.isEmpty ? null : resolve(s);
+    // A creature's look is text, not a picture (see shared/pet/pet_look.dart).
+    return s.isEmpty || isPetAvatar(s) ? null : resolve(s);
   }
 }
 
@@ -54,15 +57,18 @@ class AppAvatar extends StatelessWidget {
         : HaloRingCache.person(identity);
     final size = radius * 2;
     final corners = context.avatarBorderRadius(size);
-    final face = AvatarFace(
-      size: size,
-      borderRadius: corners,
-      backgroundColor: color.withValues(alpha: .18),
-      foregroundImage: picture,
-      child: Text(text,
-          style: TextStyle(
-              color: color, fontWeight: FontWeight.w800, fontSize: 12)),
-    );
+    final creature = image == null ? parsePetLook(avatar) : null;
+    final face = creature != null
+        ? PetDisc(look: creature, size: size, borderRadius: corners)
+        : AvatarFace(
+            size: size,
+            borderRadius: corners,
+            backgroundColor: color.withValues(alpha: .18),
+            foregroundImage: picture,
+            child: Text(text,
+                style: TextStyle(
+                    color: color, fontWeight: FontWeight.w800, fontSize: 12)),
+          );
     return HaloRing(
       identity: ringId,
       accent: color,
@@ -101,6 +107,10 @@ class AvatarPicture extends StatelessWidget {
         (radius != null
             ? BorderRadius.circular(radius!)
             : context.avatarBorderRadius(size));
+    final creature = parsePetLook(avatar);
+    if (creature != null) {
+      return PetDisc(look: creature, size: size, borderRadius: corners);
+    }
     if (image == null) {
       return SizedBox(
         width: size,

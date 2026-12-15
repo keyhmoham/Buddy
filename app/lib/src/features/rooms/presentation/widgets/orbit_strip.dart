@@ -125,7 +125,7 @@ class _OrbitAvatar extends StatelessWidget {
     // Face diameter stays [size]; HaloRing (inside BotAvatar / here) sits outside.
     final face = size / 2;
     if (bot != null) {
-      return BotAvatar(bot: bot, radius: face, userId: userId);
+      return BotAvatar(bot: bot, radius: face);
     }
     final picture = Avatars.of(item.avatar);
     final initial = item.label.trim().isEmpty

@@ -110,7 +110,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
         loadLlmCatalog: widget.dependencies.service.fetchLlmCatalog);
     if (result == null || !mounted) return;
     try {
-      await widget.dependencies.service.createBot(
+      final created = await widget.dependencies.service.createBot(
         name: result.name,
         kind: result.kind,
         vmType: result.vmType,
@@ -128,6 +128,15 @@ class _AgentsScreenState extends State<AgentsScreen> {
         memoryMb: result.memoryMb,
         diskMb: result.diskMb,
       );
+      if (result.avatar.isNotEmpty && created.id.isNotEmpty) {
+        // Its creature, kept in the avatar field as the Expo client does.
+        try {
+          await widget.dependencies.service
+              .setBotAvatar(created.id, result.avatar);
+        } catch (_) {
+          // The agent exists; it shows its initials until a creature is set.
+        }
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('${result.name} created')));
@@ -146,7 +155,8 @@ class _AgentsScreenState extends State<AgentsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final BotFormResult before;
     try {
-      before = BotFormResult.fromDetail(await service.fetchBotDetail(bot.id));
+      before = BotFormResult.fromDetail(await service.fetchBotDetail(bot.id))
+          .withAvatar(bot.avatar);
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(context.l10n.couldNotLoad2(e))));
       return;
@@ -171,7 +181,8 @@ class _AgentsScreenState extends State<AgentsScreen> {
         after.maxTokens == before.maxTokens &&
         !backbone &&
         !reskilled &&
-        !resized) {
+        !resized &&
+        after.avatar == before.avatar) {
       return;
     }
     try {
@@ -189,6 +200,9 @@ class _AgentsScreenState extends State<AgentsScreen> {
         memoryMb: resized ? after.memoryMb : null,
         diskMb: resized ? after.diskMb : null,
       );
+      if (after.avatar != before.avatar) {
+        await service.setBotAvatar(bot.id, after.avatar);
+      }
       messenger.showSnackBar(SnackBar(content: Text('${after.name} saved')));
       await _load();
     } catch (e) {
@@ -682,7 +696,6 @@ class _AgentCard extends StatelessWidget {
               BotAvatar(
                 bot: bot,
                 radius: 23,
-                userId: service.session?.accountId ?? '',
               ),
               Positioned(
                 right: -6,

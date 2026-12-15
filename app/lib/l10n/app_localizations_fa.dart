@@ -12846,4 +12846,132 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get agentsOnDeviceNote =>
       'عامل‌ها هرگز خودشان گفتگوی روی این دستگاه را نمی‌خوانند: با هر پرسش فقط پیام‌های نشان‌داده‌شده برایشان فرستاده می‌شود.';
+
+  @override
+  String get petYourCreature => 'موجود شما. رویش بزنید.';
+
+  @override
+  String get petGiveTap => 'یک ضربه به آن بزنید';
+
+  @override
+  String get petSurprise => 'غافلگیرم کن';
+
+  @override
+  String get petMoodChill => 'آرام';
+
+  @override
+  String get petMoodBusy => 'مشغول';
+
+  @override
+  String get petMoodCurious => 'کنجکاو';
+
+  @override
+  String get petMoodSleepy => 'خواب‌آلود';
+
+  @override
+  String get petColour => 'رنگ';
+
+  @override
+  String get petTopper => 'روی سر';
+
+  @override
+  String get petExtras => 'وسایل';
+
+  @override
+  String get petPattern => 'طرح';
+
+  @override
+  String get petEyes => 'چشم‌ها';
+
+  @override
+  String get petAdmin => 'مدیر';
+
+  @override
+  String petAdminOnly(Object name) {
+    return '$name، فقط مدیر';
+  }
+
+  @override
+  String get petCreature => 'موجود';
+
+  @override
+  String get petColorMint => 'نعنایی';
+
+  @override
+  String get petColorSky => 'آسمانی';
+
+  @override
+  String get petColorGrape => 'انگوری';
+
+  @override
+  String get petColorBerry => 'توتی';
+
+  @override
+  String get petColorSunset => 'غروب';
+
+  @override
+  String get petColorHoney => 'عسلی';
+
+  @override
+  String get petColorOcean => 'اقیانوسی';
+
+  @override
+  String get petColorSlate => 'سربی';
+
+  @override
+  String get petTopperSprout => 'جوانه';
+
+  @override
+  String get petTopperAntenna => 'آنتن';
+
+  @override
+  String get petTopperEars => 'گوش';
+
+  @override
+  String get petTopperBow => 'پاپیون';
+
+  @override
+  String get petTopperNone => 'هیچ';
+
+  @override
+  String get petEyesRound => 'گرد';
+
+  @override
+  String get petEyesWide => 'درشت';
+
+  @override
+  String get petEyesSleepy => 'خواب‌آلود';
+
+  @override
+  String get petAccNone => 'هیچ';
+
+  @override
+  String get petAccGlasses => 'عینک';
+
+  @override
+  String get petAccHeadphones => 'هدفون';
+
+  @override
+  String get petAccScarf => 'شال‌گردن';
+
+  @override
+  String get petAccCap => 'کلاه لبه‌دار';
+
+  @override
+  String get petAccSanta => 'کلاه بابانوئل';
+
+  @override
+  String get petAccWitch => 'کلاه جادوگر';
+
+  @override
+  String get petAccParty => 'کلاه جشن';
+
+  @override
+  String get petPatternNone => 'ساده';
+
+  @override
+  String get petPatternSpots => 'خال‌خالی';
+
+  @override
+  String get petPatternBelly => 'شکم روشن';
 }

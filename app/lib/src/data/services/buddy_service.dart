@@ -1701,7 +1701,6 @@ class BuddyService implements BackendService {
               'image_ref': j['image_ref'] ?? '',
               'has_frontend': j['has_frontend'] ?? false,
               'avatar': j['avatar'] ?? '',
-              'humanoid': j['humanoid'],
             }))
         .where((b) => !b.isSandbox)
         .toList();

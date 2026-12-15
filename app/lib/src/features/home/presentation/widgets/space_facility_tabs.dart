@@ -579,7 +579,7 @@ class _WhoseChip extends StatelessWidget {
       avatar: icon != null
           ? Icon(icon, size: 16)
           : bot != null
-              ? BotAvatar(bot: bot!, radius: 10, userId: userId)
+              ? BotAvatar(bot: bot!, radius: 10)
               : null,
       label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
     );

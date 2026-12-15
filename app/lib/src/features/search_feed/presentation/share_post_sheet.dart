@@ -743,7 +743,7 @@ class _ChatTarget extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
           child: Row(
             children: [
-              ChatAvatar(chat: chat, radius: 20, userId: userId),
+              ChatAvatar(chat: chat, radius: 20),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

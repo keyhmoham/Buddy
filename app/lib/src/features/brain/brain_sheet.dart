@@ -4,12 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/settings/app_settings.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/theme_chrome.dart';
+import '../../shared/pet/decillion_look.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../messenger/presentation/chat_page.dart';
-import 'brain_avatar.dart';
 
 /// Opens the personal Decillion assistant chat (self chat) using the messenger panel flow.
 Future<void> openSavedMessages(
@@ -55,8 +54,6 @@ class BuddyBrainButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final accent =
-        AppSettingsScope.maybeOf(context)?.accent ?? scheme.primary;
 
     void open() => openSavedMessages(context, dependencies);
 
@@ -79,7 +76,7 @@ class BuddyBrainButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _MiniMark(accent: accent, size: 28),
+                _MiniMark(size: 28),
                 const SizedBox(width: 8),
                 Text(
                   context.l10n.decillionAssistant,
@@ -110,24 +107,18 @@ class BuddyBrainButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Center(child: _MiniMark(accent: accent, size: size * .62)),
+          child: Center(child: _MiniMark(size: size * .62)),
         ),
       ),
     );
   }
 }
 
+/// Decillion's creature, as the assistant button shows it.
 class _MiniMark extends StatelessWidget {
-  const _MiniMark({required this.accent, required this.size});
-  final Color accent;
+  const _MiniMark({required this.size});
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    return BrainAvatar(
-      prefs: const BrainAvatarPrefs(),
-      accent: accent,
-      size: size,
-    );
-  }
+  Widget build(BuildContext context) => DecillionPet(size: size);
 }

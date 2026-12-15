@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/llm_provider.dart';
+import '../../../shared/pet/pet_creator.dart';
+import '../../../shared/pet/pet_look.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/skeleton.dart';
@@ -28,6 +30,7 @@ class BotFormResult {
     this.cpu = 1,
     this.memoryMb = 512,
     this.diskMb = 512,
+    this.avatar = '',
   });
 
   final String name;
@@ -46,6 +49,31 @@ class BotFormResult {
   final int cpu;
   final int memoryMb;
   final int diskMb;
+
+  /// Its avatar: the creature someone made for it (`pet:v1:…`, see
+  /// shared/pet/pet_look.dart) or a stored picture's id; "" when it has none.
+  final String avatar;
+
+  /// The same form with another avatar.
+  BotFormResult withAvatar(String avatar) => BotFormResult(
+        name: name,
+        kind: kind,
+        vmType: vmType,
+        description: description,
+        instructions: instructions,
+        provider: provider,
+        model: model,
+        maxTurns: maxTurns,
+        maxTokens: maxTokens,
+        skills: skills,
+        module: module,
+        frontend: frontend,
+        widgetDsl: widgetDsl,
+        cpu: cpu,
+        memoryMb: memoryMb,
+        diskMb: diskMb,
+        avatar: avatar,
+      );
 
   /// An agent as bots.bot_detail reports it to its owner: what its form was
   /// filled with, so it opens in the editor as it is configured today.
@@ -125,6 +153,11 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
   int maxTokens = 2000;
   final Set<String> capabilities = {};
 
+  // Its creature: a new agent starts with one already waiting (a first look,
+  // not an empty form); an edited one keeps what it has until it is changed.
+  late PetLook look = randomPetLook();
+  bool lookChanged = false;
+
   // Resources.
   int cpu = 1;
   int memory = 512;
@@ -137,6 +170,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
     super.initState();
     final initial = widget.initial;
     if (initial != null) {
+      look = parsePetLook(initial.avatar) ?? defaultPetLook;
       name.text = initial.name;
       description.text = initial.description;
       instructions.text = initial.instructions;
@@ -239,6 +273,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
       cpu: cpu,
       memoryMb: memory,
       diskMb: disk,
+      avatar: editing && !lookChanged ? widget.initial!.avatar : look.encoded,
     );
   }
 
@@ -268,6 +303,13 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
           Navigator.pop(context, result);
         },
         children: [
+          PetCreator(
+            value: look,
+            onChanged: (next) => setState(() {
+              look = next;
+              lookChanged = true;
+            }),
+          ),
           _field(context, context.l10n.name, name,
               hint: context.l10n.eGNovaHelper, autofocus: true),
           _field(context, context.l10n.description, description,

@@ -16,6 +16,7 @@ import 'features/bridges/plugins/plugin_host.dart';
 import 'features/local_messenger/composite_messenger_api.dart';
 import 'features/local_messenger/local_aware_agent_api.dart';
 import 'features/local_messenger/local_messenger_hub.dart';
+import 'shared/pet/decillion_look.dart';
 import 'shared/widgets/avatar.dart';
 
 /// Base URL of the Decillion node the app is a client of. Override at build time with
@@ -68,6 +69,7 @@ class AppDependencies {
   }) {
     // Avatars anywhere in the app show their pictures through this service.
     Avatars.resolve = service.avatarImage;
+    DecillionLook.fetch = service.fetchDmAssistant;
   }
 
   factory AppDependencies.create({String? baseUrl, String? paymentsBaseUrl}) {

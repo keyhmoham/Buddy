@@ -9,7 +9,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/split_pane.dart';
-import '../../../core/settings/app_settings.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
@@ -17,7 +16,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
-import '../../../data/models/agent_humanoid.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/space.dart';
 import '../../../data/services/buddy_service.dart';
@@ -28,7 +26,8 @@ import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/sky_ui.dart';
-import '../../brain/brain_avatar.dart';
+import '../../../shared/pet/decillion_look.dart';
+import '../../../shared/pet/pet.dart';
 import '../../bridges/bridged_chat_view.dart';
 import '../../calls/call_page.dart' deferred as call_page;
 import '../../desk/data/desk_api.dart';
@@ -92,8 +91,8 @@ Future<void> showChat(
 /// One conversation of the messenger, direct or a project room. Direct chats
 /// use a Chat/Desk dual-tab shell (like a space room); each participant has
 /// their own desk. Every direct gets a collapsible avatar header above the
-/// tabs — agents use the configurable humanoid; person↔person uses that
-/// peer's picture. AI / Buddy directs also get a voice-call FAB.
+/// tabs — agents show their creature (as in the Expo client); person↔person
+/// uses that peer's picture. AI / Buddy directs also get a voice-call FAB.
 class ChatPage extends StatefulWidget {
   const ChatPage({
     super.key,
@@ -189,7 +188,6 @@ class _ChatPageState extends State<ChatPage> {
   /// Collapse progress for the AI avatar header (0 expanded → 1 collapsed).
   double _avatarCollapse = 0;
 
-  BrainAvatarPrefs _avatarPrefs = const BrainAvatarPrefs();
   LiveVoiceController? _voice;
 
   ChatSummary get chat => _chat;
@@ -240,27 +238,9 @@ class _ChatPageState extends State<ChatPage> {
       _voice = LiveVoiceController(
         backend: ServiceLiveVoiceBackend(_service, peer: _peerId),
       )..addListener(_onVoice);
-      unawaited(_bootAvatar());
+      unawaited(_voice?.loadConfig());
     }
     await Future.wait([_load(), _loadAgents()]);
-  }
-
-  String get _avatarAgentId {
-    if (chat.saved) return '';
-    final peer = chat.peer;
-    if (peer == null) return '';
-    return peer.botId.isNotEmpty ? peer.botId : peer.id;
-  }
-
-  Future<void> _bootAvatar() async {
-    final prefs = await BrainAvatarPrefs.load(
-      agentId: _avatarAgentId,
-      userId: _me,
-      platform: chat.peer?.humanoid,
-    );
-    if (!mounted) return;
-    setState(() => _avatarPrefs = prefs);
-    await _voice?.loadConfig();
   }
 
   void _onVoice() {
@@ -721,8 +701,6 @@ class _ChatPageState extends State<ChatPage> {
                   spaceId: chat.spaceId,
                   roomId: chat.roomId,
                   peer: chat.direct ? _peerId : ''));
-            case 'avatar':
-              unawaited(_editAvatar());
           }
         },
         itemBuilder: (context) => [
@@ -734,13 +712,6 @@ class _ChatPageState extends State<ChatPage> {
                       ? Icons.push_pin_rounded
                       : Icons.push_pin_outlined),
                   title: Text(chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat))),
-          if (_isAiChat)
-            PopupMenuItem(
-                value: 'avatar',
-                child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.face_retouching_natural_outlined),
-                    title: Text(context.l10n.customizeAvatar))),
           if (chat.direct)
             PopupMenuItem(
                 value: 'clear',
@@ -764,16 +735,6 @@ class _ChatPageState extends State<ChatPage> {
                     title: Text(context.l10n.reportChat))),
         ],
       );
-
-  Future<void> _editAvatar() async {
-    final next = await showBrainAvatarSettings(
-      context,
-      prefs: _avatarPrefs.copyWith(agentId: _avatarAgentId, userId: _me),
-      appAccent: AppSettingsScope.maybeOf(context)?.accent ??
-          Theme.of(context).colorScheme.primary,
-    );
-    if (next != null && mounted) setState(() => _avatarPrefs = next);
-  }
 
   bool get _canCall =>
       chat.direct &&
@@ -978,11 +939,8 @@ class _ChatPageState extends State<ChatPage> {
       _AgentVoiceSheet(
         title: chat.title,
         voice: voice,
-        avatarPrefs: _avatarPrefs,
-        picture: chat.peer?.avatar ?? '',
-        platform: chat.peer?.humanoid,
-        userId: _me,
-        onCustomize: _editAvatar,
+        isBuddy: chat.isBuddy,
+        peerAvatar: chat.peer?.avatar ?? '',
       ),
       maxWidth: 420,
       maxHeight: 640,
@@ -1034,21 +992,44 @@ class _ChatPageState extends State<ChatPage> {
     return context.l10n.directChat2(handle);
   }
 
-  /// Avatar in the collapsing DM header: configurable humanoid for AI,
-  /// the other person's picture for person↔person.
+  /// Avatar in the collapsing DM header: Decillion's own creature for the
+  /// personal assistant, the agent's creature (or picture) for other AI, the
+  /// other person's picture for person↔person.
   Widget _headerAvatar(double size) {
-    if (_isAiChat) {
-      return AgentHumanoidAvatar(
-        agentId: _avatarPrefs.agentId,
-        picture: chat.peer?.avatar ?? '',
-        userId: _me,
-        platform: chat.peer?.humanoid,
-        prefs: _avatarPrefs,
-        radius: size / 2,
-        listening: _voice?.state == LiveState.listening,
+    if (chat.isBuddy) {
+      return DecillionPet(
+        size: size,
+        mood: _voice?.state == LiveState.listening
+            ? PetMood.asking
+            : _page.working.isNotEmpty
+                ? PetMood.working
+                : PetMood.idle,
+        interactive: true,
       );
     }
-    return ChatAvatar(chat: chat, radius: size / 2, userId: _me);
+    if (_isAiChat) {
+      final peer = chat.peer;
+      return BotAvatar(
+        bot: Bot(
+          id: peer?.botId.isNotEmpty == true ? peer!.botId : (peer?.id ?? ''),
+          ownerId: '',
+          accountId: peer?.id ?? '',
+          name: chat.title,
+          kind: 'agent',
+          vmType: '',
+          status: '',
+          avatar: peer?.avatar ?? '',
+        ),
+        radius: size / 2,
+        ring: false,
+        mood: _voice?.state == LiveState.listening
+            ? PetMood.asking
+            : _page.working.isNotEmpty
+                ? PetMood.working
+                : PetMood.idle,
+      );
+    }
+    return ChatAvatar(chat: chat, radius: size / 2);
   }
 
   @override
@@ -1181,7 +1162,7 @@ class _ChatPageState extends State<ChatPage> {
                 : null),
         avatar: useOuterAvatar
             ? null
-            : ChatAvatar(chat: chat, radius: 21, userId: _me),
+            : ChatAvatar(chat: chat, radius: 21),
         hasMore: _page.hasMore,
         loadingOlder: _loadingOlder,
         onLoadOlder: _loadOlder,
@@ -1253,7 +1234,6 @@ class _ChatPageState extends State<ChatPage> {
                               ),
                             ),
                       onRoom: _openLibrary,
-                      onCustomize: _isAiChat ? _editAvatar : null,
                       actions: _directHeaderActions(),
                       menu: _menu(),
                     ),
@@ -1337,7 +1317,7 @@ class _ChatPageState extends State<ChatPage> {
           ),
           // Avatar then Desk/Chat tabs — tabs sit under the avatar and ride
           // up as it collapses. Person DMs match agent chrome; only the
-          // avatar widget differs (peer picture vs configurable humanoid).
+          // avatar widget differs (peer picture vs the agent's creature).
           Positioned(
             top: topPad,
             left: 0,
@@ -1361,7 +1341,6 @@ class _ChatPageState extends State<ChatPage> {
                               ? Icons.close_rounded
                               : Icons.arrow_back_rounded),
                         ),
-                  onCustomize: _isAiChat ? _editAvatar : null,
                   actions: _directHeaderActions(),
                   menu: _menu(),
                 ),
@@ -1510,20 +1489,18 @@ class _AgentVoiceSheet extends StatelessWidget {
   const _AgentVoiceSheet({
     required this.title,
     required this.voice,
-    required this.avatarPrefs,
-    this.picture = '',
-    this.platform,
-    this.userId = '',
-    this.onCustomize,
+    this.isBuddy = false,
+    this.peerAvatar = '',
   });
 
   final String title;
   final LiveVoiceController voice;
-  final BrainAvatarPrefs avatarPrefs;
-  final String picture;
-  final AgentHumanoid? platform;
-  final String userId;
-  final VoidCallback? onCustomize;
+
+  /// The personal assistant: Decillion's own creature.
+  final bool isBuddy;
+
+  /// The agent's avatar (its creature's look, or a picture's id).
+  final String peerAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -1544,12 +1521,6 @@ class _AgentVoiceSheet extends StatelessWidget {
                   Row(
                     children: [
                       const Spacer(),
-                      if (onCustomize != null)
-                        IconButton(
-                          tooltip: context.l10n.customizeAvatar,
-                          onPressed: onCustomize,
-                          icon: const Icon(Icons.settings_outlined, size: 20),
-                        ),
                       IconButton(
                         tooltip: context.l10n.close,
                         onPressed: () => Navigator.of(context).maybePop(),
@@ -1557,15 +1528,28 @@ class _AgentVoiceSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  AgentHumanoidAvatar(
-                    agentId: avatarPrefs.agentId,
-                    picture: picture,
-                    userId: userId,
-                    platform: platform,
-                    prefs: avatarPrefs,
-                    radius: 54,
-                    listening: state == LiveState.listening,
-                  ),
+                  if (isBuddy)
+                    DecillionPet(
+                      size: 108,
+                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
+                      interactive: true,
+                    )
+                  else
+                    BotAvatar(
+                      bot: Bot(
+                        id: '',
+                        ownerId: '',
+                        accountId: '',
+                        name: title,
+                        kind: 'agent',
+                        vmType: '',
+                        status: '',
+                        avatar: peerAvatar,
+                      ),
+                      radius: 54,
+                      ring: false,
+                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
+                    ),
                   const SizedBox(height: 14),
                   Text(
                     title,
@@ -1720,21 +1704,17 @@ class _VoiceProposal extends StatelessWidget {
 /// A chat's picture: the person or agent of a direct chat, or the room's
 /// initial for a project room.
 ///
-/// Agent directs use [BotAvatar] (soft 3D humanoid + picture badge).
+/// Agent directs use [BotAvatar] (the agent's creature, picture or initials).
 class ChatAvatar extends StatelessWidget {
   const ChatAvatar({
     super.key,
     required this.chat,
     this.radius = 24,
-    this.userId = '',
     this.agent,
   });
 
   final ChatSummary chat;
   final double radius;
-
-  /// Account viewing the list — keys personal humanoid customization.
-  final String userId;
 
   /// The agent's own record when the list has it. A thread peer only carries
   /// the account id, so without this the list seeds a different face from the
@@ -1811,10 +1791,8 @@ class ChatAvatar extends StatelessWidget {
             vmType: known?.vmType ?? '',
             status: known?.status ?? '',
             avatar: picture,
-            humanoid: known?.humanoid ?? person.humanoid,
           ),
           radius: radius,
-          userId: BrainAvatarPrefs.resolveUserId(userId),
         );
       }
       final name = peer?.displayName.replaceFirst('@', '') ?? '';

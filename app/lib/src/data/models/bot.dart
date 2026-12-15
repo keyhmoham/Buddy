@@ -1,5 +1,4 @@
 import '../../core/l10n/l10n.dart';
-import 'agent_humanoid.dart';
 
 /// A bot VM (an agent, or an app) as returned by the bots namespace.
 class Bot {
@@ -14,7 +13,6 @@ class Bot {
     this.imageRef = '',
     this.hasFrontend = false,
     this.avatar = '',
-    this.humanoid,
   });
 
   final String id;
@@ -27,12 +25,9 @@ class Bot {
   final String imageRef;
   final bool hasFrontend;
 
-  /// Its picture: a stored file's id, "" when it has none.
+  /// Its picture: a stored file's id, or the creature someone made for it
+  /// (`pet:v1:…`, see shared/pet/pet_look.dart); "" when it has none.
   final String avatar;
-
-  /// Platform-default humanoid look (random at create). Personal overrides
-  /// live on-device per person and are not stored here.
-  final AgentHumanoid? humanoid;
 
   bool get isAgent => kind == 'agent';
   bool get isTool => kind == 'tool';
@@ -82,7 +77,6 @@ class Bot {
         imageRef: imageRef,
         hasFrontend: hasFrontend,
         avatar: avatar,
-        humanoid: humanoid,
       );
 
   /// What it is, for display: an agent, an app, or a theme.
@@ -100,7 +94,6 @@ class Bot {
         imageRef: json['image_ref'] as String? ?? '',
         hasFrontend: json['has_frontend'] as bool? ?? false,
         avatar: '${json['avatar'] ?? ''}',
-        humanoid: AgentHumanoid.tryParse(json['humanoid']),
       );
 }
 

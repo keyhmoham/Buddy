@@ -45,7 +45,7 @@ class FloatingChatPill extends StatelessWidget {
 }
 
 /// Collapsing app bar shared by agent, person and messenger chats.
-/// [avatarBuilder] supplies the face (configurable humanoid vs the peer's
+/// [avatarBuilder] supplies the face (the agent's creature vs the peer's
 /// picture).
 ///
 /// It is the floating pill of the Decillion chats: the avatar and subtitle
@@ -60,7 +60,6 @@ class FloatingChatHeader extends StatelessWidget {
     required this.subtitle,
     required this.avatarBuilder,
     this.leading,
-    this.onCustomize,
     this.onRoom,
     this.actions = const [],
     this.menu,
@@ -78,7 +77,6 @@ class FloatingChatHeader extends StatelessWidget {
   final String subtitle;
   final Widget Function(double size) avatarBuilder;
   final Widget? leading;
-  final VoidCallback? onCustomize;
   final VoidCallback? onRoom;
   final List<Widget> actions;
   final Widget? menu;
@@ -184,16 +182,6 @@ class FloatingChatHeader extends StatelessWidget {
                         child: face,
                       ),
               ),
-              if (onCustomize != null)
-                IconButton(
-                  tooltip: context.l10n.customizeAvatar,
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onCustomize,
-                  icon: const Icon(
-                    Icons.face_retouching_natural_outlined,
-                    size: 20,
-                  ),
-                ),
               for (final action in actions)
                 IconButtonTheme(
                   data: const IconButtonThemeData(
