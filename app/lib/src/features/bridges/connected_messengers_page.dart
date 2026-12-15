@@ -13,6 +13,7 @@ import '../../shared/widgets/app_form.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/settings_kit.dart';
 import '../../shared/widgets/sky_ui.dart';
+import 'ai_messengers_section.dart';
 import 'login_flow_sheet.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
@@ -22,10 +23,13 @@ import 'platform_traits.dart';
 /// cannot run says why. The chats of these accounts are not here: they are in
 /// the Chats tab, among everything else.
 class MessengersPanel extends StatefulWidget {
-  const MessengersPanel({super.key, required this.repo, required this.api, this.agents});
+  const MessengersPanel({super.key, required this.repo, required this.api, this.agents, this.onOpenChat});
   final MessengerRepository repo;
   final MessengerApi api;
   final AgentApi? agents;
+
+  /// Opens a chat of the person's (the AI assistants' sheets open theirs this way).
+  final OpenBridgedChat? onOpenChat;
 
   @override
   State<MessengersPanel> createState() => _MessengersPanelState();
@@ -136,6 +140,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
                 ),
           ],
         ),
+      AiMessengersGroup(repo: repo, api: widget.api, onOpenChat: widget.onOpenChat),
       SettingsGroup(
         caption: context.l10n.addAMessenger,
         footer: connected.isEmpty ? context.l10n.onceConnectedAMessengerSChats : null,

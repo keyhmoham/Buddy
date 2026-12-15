@@ -66,6 +66,11 @@ class PlatformTraits {
     'gvoice': PlatformTraits(color: Color(0xFF34A853), short: 'GV', connectHint: 'You will sign in with your Google account.', identifierKeyboard: TextInputType.phone),
     'bluesky': PlatformTraits(color: Color(0xFF0085FF), short: 'BS', connectHint: 'Use your handle and an app password.'),
     'claudeai': PlatformTraits(color: Color(0xFFD97757), short: 'CL', connectHint: 'Sign in to claude.ai in the window that opens. Unofficial: Anthropic\'s terms may not allow this, and it only reaches your Claude chats.'),
+    // The AI assistants (ai_messengers.dart): not networks of their own, but badged like them.
+    'grokbot': PlatformTraits(color: Color(0xFF16181C), short: 'GK', connectHint: 'Through Slack.'),
+    'dots': PlatformTraits(color: Color(0xFF10A37F), short: 'DT', connectHint: 'Through Slack.'),
+    'duet': PlatformTraits(color: Color(0xFFD97757), short: 'DU', connectHint: 'Through your claude.ai sign-in.'),
+    'muse': PlatformTraits(color: Color(0xFF7C3AED), short: 'MU', connectHint: 'Through WhatsApp.'),
     'zulip': PlatformTraits(color: Color(0xFF6492FE), short: 'ZU', connectHint: 'Use your Zulip address and an API key.'),
     'irc': PlatformTraits(color: Color(0xFF607D8B), short: 'IR', connectHint: 'Choose a network and a nickname.'),
     'imessage': PlatformTraits(color: Color(0xFF34C759), short: 'iM', connectHint: ''),

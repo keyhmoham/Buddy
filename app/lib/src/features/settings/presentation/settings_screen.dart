@@ -26,9 +26,11 @@ import '../../../shared/widgets/user_profile_sheet.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart';
 import '../../assistant/assistant.dart';
+import '../../bridges/bridged_summary.dart';
 import '../../bridges/connected_messengers_page.dart';
 import '../../market/presentation/bots_store_screen.dart';
 import '../../marketing/marketing_links.dart';
+import '../../messenger/presentation/chat_page.dart' show showChat;
 import 'widgets/devices_panel.dart';
 import 'widgets/notify_prefs_panel.dart';
 import 'widgets/privacy_settings_panel.dart';
@@ -869,7 +871,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case _SettingsPane.messengers:
         final repo = deps?.messengers, api = deps?.messengerApi;
         if (repo == null || api == null) return const [];
-        return [MessengersPanel(repo: repo, api: api, agents: deps?.agentApi)];
+        return [
+          MessengersPanel(
+            repo: repo,
+            api: api,
+            agents: deps?.agentApi,
+            onOpenChat: deps == null
+                ? null
+                : (chat) => showChat(context, deps, summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '')),
+          ),
+        ];
 
       case _SettingsPane.agents:
         return [
