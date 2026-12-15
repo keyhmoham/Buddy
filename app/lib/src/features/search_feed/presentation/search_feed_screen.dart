@@ -19,6 +19,8 @@ import '../../../core/theme/shell_layout_builder.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_ui_spec.dart';
 import '../../../data/models/space.dart';
+import '../../../shared/pet/decillion_look.dart';
+import '../../../shared/pet/pet.dart';
 import '../../../shared/widgets/avatar_face.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/glow_painter.dart';
@@ -1135,14 +1137,11 @@ class _AssistantFab extends StatelessWidget {
               alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: [
-                if (chat == null)
-                  Icon(
-                    Icons.auto_awesome_rounded,
-                    color: scheme.primary,
-                    size: avatarRadius,
-                  )
-                else
-                  ChatAvatar(chat: chat, radius: avatarRadius, userId: userId),
+                // Decillion's own creature, busy while the assistant works.
+                DecillionPet(
+                  size: avatarRadius * 2,
+                  mood: working ? PetMood.working : PetMood.idle,
+                ),
                 if (unread > 0)
                   PositionedDirectional(
                     top: 2,
