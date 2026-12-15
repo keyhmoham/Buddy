@@ -133,14 +133,14 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     _composer.text = _drafts[widget.chatId] ?? '';
     _composer.addListener(_saveDraft);
     widget.repo.addListener(_changed);
-    widget.plugins?.addListener(_changed);
+    widget.plugins?.addListener(_redraw);
     widget.repo.watch(widget.chatId);
     unawaited(widget.repo.openChat(widget.chatId));
     unawaited(widget.plugins?.ensureLoaded());
     final chat = _chat;
     final agents = widget.agents;
     if (agents != null && chat != null) {
-      _agent = AgentChatController(agents, platform: chat.platform, chatId: chat.id)..addListener(_changed);
+      _agent = AgentChatController(agents, platform: chat.platform, chatId: chat.id)..addListener(_redraw);
       unawaited(_agent!.load());
     }
     _scroll.addListener(_onScroll);
@@ -149,7 +149,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
   @override
   void dispose() {
     widget.repo.removeListener(_changed);
-    widget.plugins?.removeListener(_changed);
+    widget.plugins?.removeListener(_redraw);
     widget.repo.watch(null);
     _highlightTimer?.cancel();
     _agent?.dispose();
@@ -202,9 +202,42 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     return false;
   }
 
+  // What this page draws from the repository; a change elsewhere (another chat,
+  // the sync state) leaves it as it was, and then nothing here is rebuilt.
+  Object? _seenChat, _seenMessages, _seenPlatforms;
+  String? _seenError, _seenTyping;
+  bool? _seenOlder;
+
+  bool _repoChangedForMe() {
+    final repo = widget.repo;
+    final id = widget.chatId;
+    final chat = repo.chat(id);
+    final messages = repo.messagesOf(id);
+    final platforms = repo.platforms;
+    final typing = repo.typingIn(id).join('\u0000');
+    final older = repo.hasOlder(id);
+    final same = identical(chat, _seenChat) &&
+        identical(messages, _seenMessages) &&
+        identical(platforms, _seenPlatforms) &&
+        repo.error == _seenError &&
+        typing == _seenTyping &&
+        older == _seenOlder;
+    _seenChat = chat;
+    _seenMessages = messages;
+    _seenPlatforms = platforms;
+    _seenError = repo.error;
+    _seenTyping = typing;
+    _seenOlder = older;
+    return !same;
+  }
+
+  void _redraw() {
+    if (mounted) setState(() {});
+  }
+
   void _changed() {
     if (!mounted) return;
-    setState(() {});
+    if (_repoChangedForMe()) setState(() {});
     final msgs = widget.repo.messagesOf(widget.chatId);
     if (msgs.isNotEmpty && msgs.last.id != _lastSeen) {
       final newest = msgs.last;

@@ -65,14 +65,22 @@ flutter:
     - assets/images/
     # Local messengers: the sandbox runtime and the network plugins (JS + manifest; WhatsApp's WASM core is Git LFS).
     - assets/plugins/
-    # The Elpian VM (WebAssembly) and QuickJS runtimes for the web build.
     - assets/elpian/decillion-elpian.js
-    - assets/elpian/web_runtime/quickjs_web_runtime.js
-    - assets/elpian/web_runtime/elpian_wasm_loader.js
-    - assets/elpian/web_runtime/vendor/quickjs-emscripten.mjs
-    - assets/elpian/web_runtime/vendor/quickjs-emscripten.wasm
-    - assets/elpian/web_runtime/wasm/elpian_vm/elpian_vm.js
-    - assets/elpian/web_runtime/wasm/elpian_vm/elpian_vm_bg.wasm
+    # The Elpian VM (WebAssembly) and QuickJS runtimes are loaded only by the
+    # web build; native builds run the VM through FFI, so they do not carry
+    # these ~1.5 MB (per-asset `platforms` needs Flutter 3.41).
+    - path: assets/elpian/web_runtime/quickjs_web_runtime.js
+      platforms: [web]
+    - path: assets/elpian/web_runtime/elpian_wasm_loader.js
+      platforms: [web]
+    - path: assets/elpian/web_runtime/vendor/quickjs-emscripten.mjs
+      platforms: [web]
+    - path: assets/elpian/web_runtime/vendor/quickjs-emscripten.wasm
+      platforms: [web]
+    - path: assets/elpian/web_runtime/wasm/elpian_vm/elpian_vm.js
+      platforms: [web]
+    - path: assets/elpian/web_runtime/wasm/elpian_vm/elpian_vm_bg.wasm
+      platforms: [web]
 
   # Generic CSS families for Elpian content: `serif` and `monospace` (and the
   # stacks that fall back to them) need real faces; Flutter has only its sans.
