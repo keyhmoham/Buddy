@@ -5,6 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 
 /// Single sign-on with the organization's identity provider (OIDC).
 ///
@@ -90,7 +91,7 @@ class _SsoWebViewState extends State<_SsoWebView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(context.l10n.singleSignOn)),
+        appBar: PageAppBar(title: Text(context.l10n.singleSignOn)),
         body: WebViewWidget(controller: controller),
       );
 }

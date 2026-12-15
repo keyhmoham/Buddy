@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/shell_layout.dart';
 import '../../../core/theme/shell_layout_builder.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/scroll_header.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../agents/presentation/agents_screen.dart';
@@ -30,7 +31,7 @@ Future<void> showBotsStore(
           // A standard app bar, fixed above the content: back arrow (which
           // follows the reading direction) and the store's title. Only the
           // sections and listings below it scroll.
-          appBar: AppBar(title: Text(context.l10n.decillionStore)),
+          appBar: PageAppBar(title: Text(context.l10n.decillionStore)),
           body: SafeArea(
             top: false,
             child: BotsStoreScreen(dependencies: dependencies, page: true),

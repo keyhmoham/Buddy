@@ -15,6 +15,7 @@ import '../../data/repositories/messenger_repository.dart';
 import '../../shared/widgets/app_form.dart';
 import '../../shared/widgets/floating_chat_header.dart';
 import '../../shared/widgets/overlay_panels.dart';
+import '../../shared/widgets/page_app_bar.dart';
 import '../messenger/presentation/chat_page.dart' show ChatAvatar;
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
@@ -661,7 +662,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
   Widget build(BuildContext context) {
     final chat = _chat;
     if (chat == null) {
-      return Scaffold(appBar: AppBar(), body: Center(child: Text(context.l10n.thisChatIsNotAvailable)));
+      return Scaffold(appBar: PageAppBar(title: const SizedBox.shrink()), body: Center(child: Text(context.l10n.thisChatIsNotAvailable)));
     }
     final msgs = widget.repo.messagesOf(chat.id);
     _prefetch(msgs, chat);

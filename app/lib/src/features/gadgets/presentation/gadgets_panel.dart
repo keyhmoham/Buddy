@@ -4,6 +4,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/deferred/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../computer/preview_view.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../tools/elpian_app/elpian_app_view.dart' deferred as elpian_app;
@@ -169,7 +170,7 @@ Future<void> openGadgetPage(BuildContext context, AppDependencies dependencies,
       roomId: roomId);
   return Navigator.of(context).push<void>(MaterialPageRoute(
     builder: (context) => Scaffold(
-      appBar: AppBar(title: Text(gadget.name)),
+      appBar: PageAppBar(title: Text(gadget.name)),
       body: SafeArea(child: view),
     ),
   ));

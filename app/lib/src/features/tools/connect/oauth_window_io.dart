@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 
 /// Where the provider sends the person back. The in-app web view stops at
 /// it before it loads, so it only has to be an address the provider accepts:
@@ -116,7 +117,7 @@ class _SignInPageState extends State<_SignInPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
+        appBar: PageAppBar(
           title: Text(context.l10n.signIn),
           leading: IconButton(
               tooltip: context.l10n.cancel,

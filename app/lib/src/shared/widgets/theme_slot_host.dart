@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../core/deferred/deferred_loader.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/theme_ui_spec.dart';
-import '../../core/deferred/deferred_loader.dart';
+import 'page_app_bar.dart';
 import 'theme_elpian_surface.dart' deferred as theme_surface;
 
 /// The Elpian theme surface library, loaded on first use (once).
@@ -293,7 +294,7 @@ Future<void> openThemeIslandPage(
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => Scaffold(
-        appBar: AppBar(title: Text(island.title)),
+        appBar: PageAppBar(title: Text(island.title)),
         body: SafeArea(
           child: ThemeIslandHost(
             island: island,

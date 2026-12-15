@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../shared/widgets/overlay_panels.dart';
+import '../../shared/widgets/page_app_bar.dart';
 import '../../shared/widgets/settings_kit.dart';
 
 /// Shared plumbing for the assistant's panels: JSON helpers, a loader that
@@ -122,9 +123,7 @@ class _LoadedPanelState extends State<LoadedPanel> {
     }
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        surfaceTintColor: Colors.transparent,
+      appBar: PageAppBar(
         title: Text(widget.title),
         actions: [
           ...widget.actions,

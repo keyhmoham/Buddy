@@ -7,6 +7,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/panel_empty.dart';
 import '../../../shared/widgets/panel_header.dart';
 import '../../../shared/widgets/panel_scaffold.dart';
@@ -363,7 +364,7 @@ class _TalentRequestFormState extends State<TalentRequestForm> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.newRequestForTalent)),
+      appBar: PageAppBar(title: Text(context.l10n.newRequestForTalent)),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

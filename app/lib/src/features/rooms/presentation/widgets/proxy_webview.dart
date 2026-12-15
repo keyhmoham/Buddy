@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../data/services/buddy_service.dart';
+import '../../../../shared/widgets/page_app_bar.dart';
 import '../../../computer/preview_view.dart';
 
 /// A web page of the space (a sandbox preview behind the gateway) full
@@ -22,7 +23,7 @@ class ProxyWebView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageAppBar(
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.of(context).pop(),

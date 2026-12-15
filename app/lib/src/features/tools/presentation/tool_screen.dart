@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/bot.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/status_tag.dart';
 import '../connect/mcp_connect_dialog.dart';
 import '../data/tools_api.dart';
@@ -81,7 +82,7 @@ class _ToolScreenState extends State<ToolScreen> {
   Widget build(BuildContext context) {
     final info = _info;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageAppBar(
         title: Text(_payload?.title.isNotEmpty == true
             ? _payload!.title
             : widget.bot.name),

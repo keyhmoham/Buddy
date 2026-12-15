@@ -11,6 +11,7 @@ import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../messenger/presentation/chat_page.dart' show ChatAvatar;
 import '../bridged_summary.dart';
 import '../chat/attachments.dart';
@@ -196,7 +197,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     final g = _group;
     final chat = _chat;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.groupInfo)),
+      appBar: PageAppBar(title: Text(context.l10n.groupInfo)),
       body: SafeArea(
         child: g == null
             ? Center(

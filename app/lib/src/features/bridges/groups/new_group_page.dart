@@ -12,6 +12,7 @@ import '../../../data/models/messenger.dart';
 import '../../../data/models/space.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../shared/widgets/app_inputs.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../bridged_summary.dart';
 import '../chat/attachments.dart';
 import 'people_picker.dart';
@@ -211,7 +212,7 @@ class _NewGroupPageState extends State<NewGroupPage> {
     final problem = _problem;
     final multiNet = widget.offers.length > 1;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.newGroup)),
+      appBar: PageAppBar(title: Text(context.l10n.newGroup)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),

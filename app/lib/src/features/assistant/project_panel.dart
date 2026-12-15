@@ -4,6 +4,7 @@ import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
+import '../../shared/widgets/page_app_bar.dart';
 import 'assistant_common.dart';
 import 'governance_views.dart';
 import 'responsibilities_view.dart';
@@ -38,7 +39,7 @@ class ProjectAgentsPanel extends StatelessWidget {
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: PageAppBar(
           title: Text(title.isEmpty ? context.l10n.agents : context.l10n.agents2(title)),
           bottom: TabBar(
             isScrollable: true,

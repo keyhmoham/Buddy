@@ -370,11 +370,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       onTap: () => setState(() => _mobilePane = pane),
     );
 
-    return CustomScrollView(
-      key: const ValueKey('settings-hub'),
-      slivers: [
-        SliverToBoxAdapter(
-          child: SafeArea(
+    final header = SafeArea(
             bottom: false,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
@@ -407,8 +403,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               ),
             ),
-          ),
-        ),
+          );
+
+    // The title bar is fixed above the list; only the rows scroll.
+    final list = CustomScrollView(
+      key: const ValueKey('settings-hub'),
+      slivers: [
         SliverPadding(
           padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.xxl),
           sliver: SliverList.list(
@@ -542,6 +542,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [header, Expanded(child: list)],
     );
   }
 

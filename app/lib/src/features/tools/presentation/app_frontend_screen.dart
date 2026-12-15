@@ -6,6 +6,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../data/models/bot.dart';
 import '../../../elpian/elpian.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../elpian/app_bridge.dart';
 import 'app_frontend_theme.dart';
@@ -68,7 +69,7 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageAppBar(
         title: Text(_manifest != null
             ? '${widget.bot.name} v${_manifest!['version'] ?? '?'}'
             : widget.bot.name),

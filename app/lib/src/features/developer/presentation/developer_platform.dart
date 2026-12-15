@@ -136,7 +136,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
     final title = '${frontend['title']}';
     await Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: PageAppBar(title: Text(title)),
         body: ElpianAppView(
           service: widget.service,
           page: url,
