@@ -868,18 +868,23 @@ class _ChatListState extends State<_ChatList> {
         backgroundColor: Colors.transparent,
         body: RefreshIndicator(
           onRefresh: _load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(gutter, top, gutter, listBottom),
-            children: [
+          child: Builder(builder: (context) {
+            final rows = <Widget>[
               chrome,
               if (syncNotice != null) syncNotice,
               if (waiting)
                 _listPlaceholder(shown, expand: false)
               else
                 ...tiles,
-            ],
-          ),
+            ];
+            // Rows are built as they scroll into view, not all at once.
+            return ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.fromLTRB(gutter, top, gutter, listBottom),
+              itemCount: rows.length,
+              itemBuilder: (context, i) => rows[i],
+            );
+          }),
         ),
       );
     }
@@ -900,9 +905,10 @@ class _ChatListState extends State<_ChatList> {
                   ? _listPlaceholder(shown, expand: true)
                   : RefreshIndicator(
                       onRefresh: _load,
-                      child: ListView(
+                      child: ListView.builder(
                         padding: EdgeInsets.only(bottom: listBottom),
-                        children: tiles,
+                        itemCount: tiles.length,
+                        itemBuilder: (context, i) => tiles[i],
                       ),
                     ),
             ),

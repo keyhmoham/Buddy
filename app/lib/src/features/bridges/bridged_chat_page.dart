@@ -98,10 +98,11 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
   ComposerContext? _ctx;
   String _stash = '';
   bool _sending = false;
-  bool _showJump = false;
+  final ValueNotifier<bool> _showJump = ValueNotifier(false);
 
   /// How far the floating header has collapsed (0 expanded → 1 collapsed), set by the scroll.
-  double _collapse = 0;
+  /// A notifier, so a scroll step rebuilds the header alone, not every message.
+  final ValueNotifier<double> _collapse = ValueNotifier(0);
 
   final Set<String> _selected = {};
   bool _searching = false;
@@ -156,6 +157,8 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     _composer.dispose();
     _focus.dispose();
     _scroll.dispose();
+    _showJump.dispose();
+    _collapse.dispose();
     _query.dispose();
     super.dispose();
   }
@@ -174,7 +177,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final p = _scroll.position;
     if (p.pixels > p.maxScrollExtent - 300) unawaited(widget.repo.loadOlder(widget.chatId));
     final away = p.pixels > 400;
-    if (away != _showJump) setState(() => _showJump = away);
+    _showJump.value = away;
   }
 
   /// The header is big only at the very start of the conversation, like the Decillion chats,
@@ -182,8 +185,9 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
   void _collapseTo(ScrollMetrics m) {
     if (m.axis != Axis.vertical) return;
     final next = ((m.maxScrollExtent - m.pixels) / 120).clamp(0.0, 1.0);
-    if ((next - _collapse).abs() > 0.02 || (next != _collapse && (next == 0 || next == 1))) {
-      setState(() => _collapse = next);
+    final now = _collapse.value;
+    if ((next - now).abs() > 0.02 || (next != now && (next == 0 || next == 1))) {
+      _collapse.value = next;
     }
   }
 
@@ -667,6 +671,11 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final msgs = widget.repo.messagesOf(chat.id);
     _prefetch(msgs, chat);
     final entries = _entries(chat);
+    // Keys are kept only for messages still in the chat.
+    if (_keys.length > msgs.length + 64) {
+      final live = {for (final m in msgs) m.id};
+      _keys.removeWhere((id, _) => !live.contains(id));
+    }
     final scheme = Theme.of(context).colorScheme;
     return PopScope(
       canPop: !_selecting && !_searching,
@@ -685,7 +694,6 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
           final tight = box.maxWidth < 420;
           final topPad = MediaQuery.paddingOf(context).top;
           final expanded = tight ? _expandedTight : _expandedWide;
-          final barHeight = _busyBar ? _collapsedBar : expanded + (_collapsedBar - expanded) * _collapse;
           return Stack(children: [
             Positioned.fill(
               child: Column(children: [
@@ -695,10 +703,13 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
                     Positioned(
                       right: AppSpacing.md,
                       bottom: AppSpacing.md,
-                      child: AnimatedScale(
-                        scale: _showJump ? 1 : 0,
-                        duration: const Duration(milliseconds: 160),
-                        child: FloatingActionButton.small(key: const ValueKey('jump-bottom'), tooltip: context.l10n.latestMessages, onPressed: _toBottom, child: const Icon(Icons.keyboard_arrow_down_rounded)),
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: _showJump,
+                        builder: (context, show, _) => AnimatedScale(
+                          scale: show ? 1 : 0,
+                          duration: const Duration(milliseconds: 160),
+                          child: FloatingActionButton.small(key: const ValueKey('jump-bottom'), tooltip: context.l10n.latestMessages, onPressed: _toBottom, child: const Icon(Icons.keyboard_arrow_down_rounded)),
+                        ),
                       ),
                     ),
                   ]),
@@ -708,7 +719,15 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
                 if (_searching) _searchBar(scheme) else if (!chat.blocked) _composerBar(chat),
               ]),
             ),
-            Positioned(top: topPad, left: 0, right: 0, child: _bar(chat, barHeight, tight)),
+            Positioned(
+              top: topPad,
+              left: 0,
+              right: 0,
+              child: ValueListenableBuilder<double>(
+                valueListenable: _collapse,
+                builder: (context, collapse, _) => _bar(chat, _busyBar ? _collapsedBar : expanded + (_collapsedBar - expanded) * collapse, tight),
+              ),
+            ),
           ]);
         }),
       ),
@@ -768,7 +787,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final canBack = !widget.embedded && (ModalRoute.of(context)?.canPop ?? false);
     return FloatingChatHeader(
       height: height,
-      collapse: _collapse,
+      collapse: _collapse.value,
       title: chat.title,
       subtitle: subtitle,
       subtitleKey: const ValueKey('chat-subtitle'),

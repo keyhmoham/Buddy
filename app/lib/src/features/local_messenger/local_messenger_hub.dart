@@ -29,13 +29,16 @@ const localMessengersOn = String.fromEnvironment('LOCAL_MESSENGERS') != '0';
 Future<List<PluginBundle>> loadBundledPlugins([AssetBundle? bundle]) async {
   final b = bundle ?? rootBundle;
   final assets = (await AssetManifest.loadFromAssetBundle(b)).listAssets();
-  final out = <PluginBundle>[];
-  for (final key in assets.where((k) => k.startsWith('assets/plugins/') && k.endsWith('.manifest.json')).toList()..sort()) {
-    final m = PluginManifest.fromJson(jsonDecode(await b.loadString(key)) as Map<String, dynamic>);
-    final source = await b.loadString('assets/plugins/${m.id}.plugin.js');
-    out.add(PluginBundle(manifest: m, source: source, sha256: crypto.sha256.convert(utf8.encode(source)).toString()));
-  }
-  return out;
+  final keys = assets.where((k) => k.startsWith('assets/plugins/') && k.endsWith('.manifest.json')).toList()..sort();
+  // Read the bundles side by side; the order of [keys] is kept.
+  return Future.wait([
+    for (final key in keys)
+      () async {
+        final m = PluginManifest.fromJson(jsonDecode(await b.loadString(key)) as Map<String, dynamic>);
+        final source = await b.loadString('assets/plugins/${m.id}.plugin.js');
+        return PluginBundle(manifest: m, source: source, sha256: crypto.sha256.convert(utf8.encode(source)).toString());
+      }(),
+  ]);
 }
 
 /// Owns the on-device messenger engine for the signed-in person: starts it after sign-in (with a storage
