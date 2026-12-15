@@ -96,6 +96,8 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             url,
             width: size.width,
             height: size.height,
+            // Decode at the size it is shown (capped), not the picture's own.
+            cacheWidth: (size.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 1600),
             fit: sticker ? BoxFit.contain : BoxFit.cover,
             gaplessPlayback: true,
             loadingBuilder: (c, w, p) => p == null ? w : _placeholder(scheme, null, ''),

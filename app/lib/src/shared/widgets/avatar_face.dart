@@ -40,7 +40,12 @@ class AvatarFace extends StatelessWidget {
               if (child != null) Center(child: child),
               if (foregroundImage != null)
                 Image(
-                  image: foregroundImage!,
+                  // Decode at the size it is shown, not the picture's own.
+                  image: ResizeImage.resizeIfNeeded(
+                    (size * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                    null,
+                    foregroundImage!,
+                  ),
                   fit: BoxFit.cover,
                   gaplessPlayback: true,
                   errorBuilder: (context, error, stack) {

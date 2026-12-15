@@ -146,6 +146,12 @@ class GlassSurface extends StatelessWidget {
         (alpha == overlayA || alpha == AppSurfaces.overlayAlpha);
     final slot = overlay ? 'sheet' : 'card';
     final recipe = tokens?.control(slot);
+    // A card that scrolls with a page sits over the plain page background, so
+    // blurring what is behind it changes nothing you can see, yet every such
+    // card costs a saved layer and a blur pass each frame (a list of them is
+    // the biggest paint cost). Cards inside a scroll view are tinted only;
+    // modal chrome (overlay) and fixed cards keep the frost.
+    final scrolls = !overlay && Scrollable.maybeOf(context) != null;
     final useBlur =
         (blur != null && blur! > 0) ||
         (blur == null && ThemeChrome.wantsGlassBlur(context, slot: slot));
@@ -195,13 +201,13 @@ class GlassSurface extends StatelessWidget {
             ),
     );
 
-    if (!useBlur || solidFill) return body;
+    if (!useBlur || solidFill || scrolls) return body;
 
     return ClipPath(
       clipper: ShapeBorderClipper(shape: shape),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: body,
+        child: RepaintBoundary(child: body),
       ),
     );
   }

@@ -411,6 +411,8 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
       ),
     );
 
+    // Its frames repaint on their own layer, not the page's.
+    creature = RepaintBoundary(child: creature);
     if (!tappable) return creature;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
