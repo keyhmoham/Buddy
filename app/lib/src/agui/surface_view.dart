@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
@@ -37,6 +38,13 @@ class AgUiPartError extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Says why a part of a card was dropped. Debug and profile builds only, so
+/// the cause of a "couldn't be shown" note can be read from the log.
+void _logPartError(String where, StackTrace st, [Object? error]) {
+  if (kReleaseMode) return;
+  debugPrint('AG-UI part failed ($where): ${error ?? ''}\n$st');
 }
 
 class AgUiSurfaceView extends StatelessWidget {
@@ -152,7 +160,8 @@ class AgUiSurfaceView extends StatelessWidget {
   Widget _node(dynamic raw, String path) {
     try {
       return _nodeUnsafe(raw, path);
-    } catch (_) {
+    } catch (e, st) {
+      _logPartError('node $path', st, e);
       return const AgUiPartError();
     }
   }
@@ -606,11 +615,12 @@ class AgUiSurfaceView extends StatelessWidget {
         final ChartSpec spec;
         try {
           spec = ChartSpec.fromProps(kitProps, VizPalette.of(context));
-        } catch (_) {
+        } catch (e, st) {
+          _logPartError('chart spec', st, e);
           return const AgUiPartError();
         }
         if (spec.rows.isNotEmpty && spec.series.isNotEmpty) {
-          return _kit(context.l10n.chart, kitProps, kids);
+          return _kit('Chart', kitProps, kids);
         }
         final data =
             kitProps['data'] ??
@@ -634,7 +644,11 @@ class AgUiSurfaceView extends StatelessWidget {
     List<dynamic> kids, [
     String path = '0',
   ]) {
-    final build = kitBuilders[type]!;
+    final build = kitBuilders[type];
+    if (build == null) {
+      _logPartError('no kit builder for "$type"', StackTrace.current);
+      return const AgUiPartError();
+    }
     final childWidgets = _kids(kids, path);
     return build(props, childWidgets, (event) {
       if (onReply == null) return null;
