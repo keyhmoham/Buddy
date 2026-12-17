@@ -65,11 +65,14 @@
   </div>
 
   <script>
-    // The Flutter view handles right-click. Block the browser menu on the
-    // whole page, including before the app finishes booting.
-    document.addEventListener('contextmenu', function (event) {
-      event.preventDefault();
-    }, true);
+    // The Flutter view handles right-click. Block the browser menu while the
+    // app boots; once it runs, Flutter's BrowserContextMenu takes over (it
+    // allows the browser menu over a focused text field, for Paste).
+    function blockMenu(event) { event.preventDefault(); }
+    document.addEventListener('contextmenu', blockMenu, true);
+    window.addEventListener('flutter-first-frame', function () {
+      document.removeEventListener('contextmenu', blockMenu, true);
+    });
 
     // Drop the HTML splash once Flutter paints its first frame.
     window.addEventListener('flutter-first-frame', function () {

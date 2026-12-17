@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'src/app.dart';
 import 'src/app_dependencies.dart';
+import 'src/shared/native_text_menu.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,9 +16,11 @@ void main() {
     ErrorWidget.builder = (details) => const _BuildFailed();
   }
   // The app draws its own menus. On the web, keep the browser's right-click
-  // menu from opening over any of it.
+  // menu from opening over any of it, except over a focused text field, where
+  // the browser's menu is the one that can always paste.
   if (kIsWeb) {
     unawaited(BrowserContextMenu.disableContextMenu());
+    installNativeTextMenu();
   }
   runApp(BuddyApp(dependencies: AppDependencies.create()));
 }
