@@ -77,7 +77,7 @@ class PlatformTraits {
     'googlechat': PlatformTraits(color: Color(0xFF00AC47), short: 'GC', connectHint: ''),
   };
 
-  static PlatformTraits of(String platformId) => _all[platformId] ?? generic;
+  static PlatformTraits of(String platformId) => _all[platformId == 'messenger' ? 'facebook' : platformId] ?? generic;
 
   /// The ids this table knows (a test checks it covers everything the gateway can list).
   static Iterable<String> get known => _all.keys;

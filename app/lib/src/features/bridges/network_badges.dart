@@ -27,8 +27,9 @@ List<NetworkBadge> networkBadgesOf(Iterable<ChatSummary> chats, {Set<String>? co
     if (c.isBuddy || c.home) continue;
     if (!c.isBridged) {
       own++;
-    } else if (connected == null || connected.contains(c.network)) {
-      byNetwork[c.network] = (byNetwork[c.network] ?? 0) + 1;
+    } else if (connected == null || connected.map(canonicalNetwork).contains(canonicalNetwork(c.network))) {
+      final id = canonicalNetwork(c.network);
+      byNetwork[id] = (byNetwork[id] ?? 0) + 1;
     }
   }
   final others = [

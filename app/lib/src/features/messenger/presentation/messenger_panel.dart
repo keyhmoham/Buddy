@@ -636,17 +636,14 @@ class _ChatListState extends State<_ChatList> {
   bool _inNetwork(ChatSummary chat) {
     final n = _network;
     if (n == null) return true;
-    return n == decillionNetwork ? !chat.isBridged : chat.network == n;
+    return n == decillionNetwork ? !chat.isBridged : chat.isBridged && canonicalNetwork(chat.network) == n;
   }
 
   /// Ids of the networks with a login, or null while that is not known.
   Set<String>? get _connectedIds {
     final repo = widget.dependencies.messengers;
     if (repo == null || repo.available != true) return null;
-    return {
-      for (final p in repo.connectedPlatforms) p.id,
-      for (final p in repo.devicePlatforms) if (p.logins.isNotEmpty) p.id,
-    };
+    return repo.connectedIds;
   }
 
   /// The badge row above the chat list; empty when no messenger has a chat.

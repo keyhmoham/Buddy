@@ -25,6 +25,27 @@ void main() {
       expect(repo.chats, isEmpty);
     });
 
+    test('a chat of a network the account list has not caught up with reads the accounts again', () async {
+      MessengerPlatform slack(bool on) => MessengerPlatform(
+            id: 'slack',
+            name: 'Slack',
+            state: 'up',
+            support: 'supported',
+            logins: [if (on) const MessengerLogin(id: 'l1', name: 'work', state: 'CONNECTED')],
+          );
+      api.platformList = [slack(false)];
+      api.chatList = [chatOf(platform: 'slack')];
+      await repo.init();
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(repo.connectedIds, isNot(contains('slack')));
+
+      // The account shows up on the node; a 'bridge' event makes the repository ask again.
+      api.platformList = [slack(true)];
+      repo.applyEvent(const GatewayEvent('bridge', platform: 'slack', state: 'CONNECTED'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(repo.connectedIds, contains('slack'));
+    });
+
     test('chats come newest first', () async {
       api.chatList = [chatOf(id: 'a', activity: 1), chatOf(id: 'b', activity: 9), chatOf(id: 'c', activity: 5)];
       await repo.init();

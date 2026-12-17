@@ -136,6 +136,7 @@ class MessengerRepository extends ChangeNotifier {
   bool get hasAccounts => connectedPlatforms.isNotEmpty || devicePlatforms.any((p) => p.logins.isNotEmpty);
 
   Future<void> refreshPlatforms() async {
+    _platformsAt = DateTime.now();
     try {
       final all = await api.platforms();
       platforms = [for (final p in all) if (!p.onDevice) p];
@@ -167,6 +168,29 @@ class MessengerRepository extends ChangeNotifier {
       loadingChats = false;
       _notify();
     }
+    _refreshPlatformsIfStale();
+  }
+
+  DateTime? _platformsAt;
+
+  /// The ids of the networks with an account, as the last [refreshPlatforms] saw them.
+  Set<String> get connectedIds => {
+        for (final p in connectedPlatforms) p.id,
+        for (final p in devicePlatforms) if (p.logins.isNotEmpty) p.id,
+      };
+
+  /// Chats and accounts are read separately, so the chats can name a network the account list has
+  /// not caught up with (an on-device engine that started after the first read, a bridge that was
+  /// still coming up, a login made elsewhere). The badge row hides a network with no account, so a
+  /// stale list made a network's badge vanish while its chats showed. Reads the accounts again,
+  /// at most once every 20 seconds, when a chat names a network not in the list.
+  void _refreshPlatformsIfStale() {
+    if (_disposed || available != true) return;
+    final known = connectedIds;
+    if (chats.every((c) => c.platform.isEmpty || known.contains(c.platform))) return;
+    final at = _platformsAt;
+    if (at != null && DateTime.now().difference(at) < const Duration(seconds: 20)) return;
+    unawaited(refreshPlatforms());
   }
 
   BridgedChat? chat(String id) {
@@ -428,6 +452,9 @@ class MessengerRepository extends ChangeNotifier {
           // A list that has settled is read once more, so nothing that arrived during the burst is missed.
           if (e.state == 'idle') unawaited(refreshChats());
         }
+      case 'bridge':
+        // A login came up or went down: the accounts (and so the badges) have changed.
+        unawaited(refreshPlatforms());
       case 'typing':
         if (e.typing.isEmpty) {
           _typing.remove(e.chatId);

@@ -24,6 +24,10 @@ class NetworkMark extends StatelessWidget {
   }
 }
 
+/// One id per messenger. The on-device Messenger plugin calls itself `messenger`, the node's bridge
+/// `facebook`: both are Facebook Messenger, so they share a badge, a colour and a filter.
+String canonicalNetwork(String id) => id == 'messenger' ? 'facebook' : id;
+
 /// The name people know a network by (for labels), from its id.
 String _nameOf(String id) => switch (id) {
       'whatsapp' => 'WhatsApp',
@@ -48,4 +52,4 @@ String _nameOf(String id) => switch (id) {
       _ => id.isEmpty ? appL10n.messenger : '${id[0].toUpperCase()}${id.substring(1)}',
     };
 
-String networkName(String id) => _nameOf(id);
+String networkName(String id) => _nameOf(canonicalNetwork(id));

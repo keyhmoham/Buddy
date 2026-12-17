@@ -30,6 +30,13 @@ void main() {
       expect(networkBadgesOf(const []), isEmpty);
     });
 
+    test('the on-device Messenger plugin and the node\'s Facebook bridge share one badge', () {
+      final chats = [chat('1', network: 'messenger'), chat('2', network: 'facebook')];
+      final b = networkBadgesOf(chats, connected: {'messenger'});
+      expect(b.map((e) => e.id), ['facebook']);
+      expect(b.single.chats, 2);
+    });
+
     test('a network that is not connected is hidden', () {
       final chats = [chat('1'), chat('2', network: 'telegram'), chat('3', network: 'signal')];
       expect(networkBadgesOf(chats, connected: {'signal'}).map((e) => e.id), ['decillion', 'signal']);
