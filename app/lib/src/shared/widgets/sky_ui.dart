@@ -12,10 +12,12 @@ import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/control_look.dart';
 import '../../core/theme/design_language.dart';
 import '../../core/theme/halo_ring_cache.dart';
+import '../../core/theme/liquid_glass_style.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_pack.dart';
 import '../../core/theme/theme_roles.dart';
 import 'avatar_face.dart';
+import 'liquid_glass.dart';
 
 /// Buddy UI primitives — quiet structure first.
 ///
@@ -324,11 +326,18 @@ class HaloRing extends StatelessWidget {
             : _accentSweep(haloAccent, haloSecondary);
     final corners = borderRadius ?? context.avatarBorderRadius(48);
     final scheme = Theme.of(context).colorScheme;
+    // The pack scales every ring (Sky draws fine lines). The slot around the
+    // avatar stays [pad] wide so layouts do not move; a thinner ring is drawn
+    // flush against the picture, in the outer edge of that slot.
+    final scale = tokens?.haloScale ?? 1;
+    final stroke =
+        solid ? 1.25 : (scale == 1 ? pad : math.min(pad, math.max(1.0, pad * scale)));
     return CustomPaint(
       painter: _HaloRingPainter(
         colors: colors,
         solidColor: solid ? scheme.outline : null,
-        stroke: solid ? 1.25 : pad,
+        stroke: stroke,
+        inset: solid ? null : pad - stroke / 2,
         borderRadius: corners,
       ),
       child: Padding(
@@ -352,9 +361,15 @@ class _HaloRingPainter extends CustomPainter {
     required this.stroke,
     required this.borderRadius,
     this.solidColor,
+    this.inset,
   });
   final List<Color> colors;
   final double stroke;
+
+  /// Distance from the edge to the ring's centre line; defaults to half the
+  /// stroke (ring on the edge). Larger values leave a transparent margin
+  /// outside the ring.
+  final double? inset;
   final BorderRadius borderRadius;
 
   /// Flat hairline. When set, the sweep gradient is not painted.
@@ -364,12 +379,12 @@ class _HaloRingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (solidColor == null && colors.isEmpty) return;
     if (size.shortestSide <= stroke) return;
-    final inset = stroke / 2;
+    final inset = this.inset ?? stroke / 2;
     final rect = Rect.fromLTWH(
       inset,
       inset,
-      size.width - stroke,
-      size.height - stroke,
+      size.width - inset * 2,
+      size.height - inset * 2,
     );
     if (rect.width <= 0 || rect.height <= 0) return;
     final circular = borderRadius.topLeft.x >= rect.shortestSide / 2 - 0.5;
@@ -393,6 +408,7 @@ class _HaloRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _HaloRingPainter old) =>
       old.stroke != stroke ||
+      old.inset != inset ||
       old.borderRadius != borderRadius ||
       old.solidColor != solidColor ||
       !_sameColors(old.colors, colors);
@@ -695,8 +711,10 @@ class SoftCard extends StatelessWidget {
     );
 
     final ink = look.ink;
+    final glass = LiquidGlassStyle.enabled(context);
     Widget painted = Material(
-      color: fill,
+      // Liquid glass paints its own (translucent) fill behind this.
+      color: glass ? Colors.transparent : fill,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -722,6 +740,17 @@ class SoftCard extends StatelessWidget {
             ),
     );
 
+    if (glass) {
+      painted = LiquidGlass(
+        shape: shape,
+        tint: selected
+            ? accentColor.withValues(alpha: .10)
+            : wash
+                ? accentColor.withValues(alpha: .05)
+                : null,
+        child: painted,
+      );
+    }
     if (shadows != null && shadows.isNotEmpty) {
       painted = DecoratedBox(
         decoration: ShapeDecoration(shape: shape, shadows: shadows),
@@ -1101,9 +1130,10 @@ class QuietList extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final shape = ThemeChrome.cardShape(context);
+    final glass = LiquidGlassStyle.enabled(context);
     final fill = ThemeChrome.cardFillColor(context);
-    return Material(
-      color: fill,
+    final list = Material(
+      color: glass ? Colors.transparent : fill,
       elevation: 0,
       shadowColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -1124,6 +1154,7 @@ class QuietList extends StatelessWidget {
         ],
       ),
     );
+    return glass ? LiquidGlass(shape: shape, child: list) : list;
   }
 }
 

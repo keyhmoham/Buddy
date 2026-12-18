@@ -6,7 +6,9 @@ import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/design_language.dart';
+import '../../core/theme/liquid_glass_style.dart';
 import '../../core/theme/theme_chrome.dart';
+import 'liquid_glass.dart';
 
 /// Frosted glass fill used across the app: a light blur of whatever sits
 /// behind plus a translucent surface tint from [AppSurfaces].
@@ -153,6 +155,38 @@ class GlassSurface extends StatelessWidget {
     final shape = _shape(context, borderRadius ?? radius, overlay: overlay);
     final slot = overlay ? 'sheet' : 'card';
     final recipe = tokens?.control(slot);
+    if (LiquidGlassStyle.enabled(context)) {
+      // Liquid glass. Only surfaces that float (not inside a scroll view)
+      // pay for the backdrop blur; scrolling cards share the same look from
+      // the static fill + rim, which costs no extra layer.
+      final floats = Scrollable.maybeOf(context) == null;
+      final sigmaOk = (blur ?? AppSurfaces.blurSigmaResolved(tokens)) > 0;
+      return LiquidGlass(
+        shape: shape,
+        thick: overlay,
+        blur: floats && sigmaOk,
+        tint: color?.withValues(alpha: .5),
+        child: Material(
+          color: Colors.transparent,
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: onTap == null
+              ? child
+              : InkWell(
+                  onTap: onTap,
+                  customBorder: shape,
+                  splashFactory: ThemeChrome.splashFactory(context, ink: ink),
+                  highlightColor:
+                      ThemeChrome.pressHighlight(context, ink: ink),
+                  splashColor: ThemeChrome.pressSplash(context, ink: ink),
+                  child: child,
+                ),
+        ),
+      );
+    }
     // A card that scrolls with a page sits over the plain page background, so
     // blurring what is behind it changes nothing you can see, yet every such
     // card costs a saved layer and a blur pass each frame (a list of them is

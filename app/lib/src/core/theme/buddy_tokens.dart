@@ -47,6 +47,8 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
     this.parts = const ThemePartColors(),
     this.ui = const ThemeUiSpec(),
     this.cardBorders = true,
+    this.liquidGlass = false,
+    this.haloScale = 1,
   });
 
   final String packId;
@@ -90,6 +92,13 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
   /// Whether in-page cards draw a hairline outline (see
   /// [ThemeGraphics.cardBorders]). Overlays and selection rings keep theirs.
   final bool cardBorders;
+
+  /// Liquid-glass material on cards, panels and floating chrome
+  /// ([ThemeGraphics.liquidGlass]).
+  final bool liquidGlass;
+
+  /// Multiplier on avatar halo ring stroke widths ([ThemeGraphics.haloScale]).
+  final double haloScale;
 
   /// Whether decorative accents collapse to [accent].
   bool get unifiedAccent => parts.unified || parts.overrides.isEmpty;
@@ -269,6 +278,8 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
       parts: parts,
       ui: ui,
       cardBorders: graphics.cardBorders,
+      liquidGlass: graphics.liquidGlass,
+      haloScale: graphics.haloScale,
     );
   }
 
@@ -327,6 +338,8 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
     ThemePartColors? parts,
     ThemeUiSpec? ui,
     bool? cardBorders,
+    bool? liquidGlass,
+    double? haloScale,
   }) =>
       BuddyTokens(
         packId: packId ?? this.packId,
@@ -361,6 +374,8 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
         parts: parts ?? this.parts,
         ui: ui ?? this.ui,
         cardBorders: cardBorders ?? this.cardBorders,
+        liquidGlass: liquidGlass ?? this.liquidGlass,
+        haloScale: haloScale ?? this.haloScale,
       );
 
   @override

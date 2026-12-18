@@ -716,6 +716,8 @@ class ThemeGraphics {
     this.noiseSeed = 0,
     this.backdropStyle = 'auto',
     this.cardBorders = true,
+    this.liquidGlass = false,
+    this.haloScale = 1,
   });
 
   final String atmosphere;
@@ -739,6 +741,13 @@ class ThemeGraphics {
   /// separate cards from the page by tone alone (Sky) turn this off.
   final bool cardBorders;
 
+  /// Liquid-glass surfaces: translucent fills with a specular rim, and a
+  /// blur + saturation lift on floating chrome (see `LiquidGlassStyle`).
+  final bool liquidGlass;
+
+  /// Multiplier on avatar halo ring stroke widths (1 = as designed).
+  final double haloScale;
+
   Map<String, dynamic> toJson() => {
         'atmosphere': atmosphere,
         'halo_style': haloStyle,
@@ -753,6 +762,8 @@ class ThemeGraphics {
         if (noiseSeed != 0) 'noise_seed': noiseSeed,
         if (backdropStyle != 'auto') 'backdrop_style': backdropStyle,
         if (!cardBorders) 'card_borders': false,
+        if (liquidGlass) 'liquid_glass': true,
+        if (haloScale != 1) 'halo_scale': haloScale,
       };
 
   factory ThemeGraphics.fromJson(Map<String, dynamic> json) => ThemeGraphics(
@@ -774,6 +785,8 @@ class ThemeGraphics {
         noiseSeed: parseInt(json['noise_seed'], 0),
         backdropStyle: '${json['backdrop_style'] ?? 'auto'}',
         cardBorders: json['card_borders'] != false,
+        liquidGlass: json['liquid_glass'] == true,
+        haloScale: parseDouble(json['halo_scale'], 1).clamp(.2, 2.0),
       );
 }
 

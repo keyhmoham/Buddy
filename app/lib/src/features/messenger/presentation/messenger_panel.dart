@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/liquid_glass_style.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/bot.dart';
@@ -16,6 +17,7 @@ import '../../../data/models/space.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
+import '../../../shared/widgets/liquid_glass.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/panel_empty.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
@@ -2464,6 +2466,30 @@ class _ChatGroup extends StatelessWidget {
   final String label;
   final List<Widget> children;
 
+  /// The card behind the rows: liquid glass in packs that ask for it,
+  /// otherwise the pack's card fill (Paper: a tone off the page, not the page
+  /// surface) with its hairline.
+  Widget _groupCard(BuildContext context, {required Widget child}) {
+    final radius = BorderRadius.circular(AppShape.innerOf(context));
+    if (LiquidGlassStyle.enabled(context)) {
+      return LiquidGlass(
+        shape: RoundedRectangleBorder(borderRadius: radius),
+        child: ClipRRect(borderRadius: radius, child: child),
+      );
+    }
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: ThemeChrome.cardFillColor(context),
+        borderRadius: radius,
+        border: ThemeChrome.cardBorders(context)
+            ? Border.all(color: Theme.of(context).colorScheme.outlineVariant)
+            : null,
+      ),
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -2484,17 +2510,8 @@ class _ChatGroup extends StatelessWidget {
               ),
             ),
           ),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              // The pack's card fill (Paper: a tone off the page), not the
-              // page surface, so the list reads as a card in every theme.
-              color: ThemeChrome.cardFillColor(context),
-              borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-              border: ThemeChrome.cardBorders(context)
-                  ? Border.all(color: scheme.outlineVariant)
-                  : null,
-            ),
+          _groupCard(
+            context,
             child: Column(
               children: [
                 for (var i = 0; i < children.length; i++) ...[

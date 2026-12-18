@@ -8,6 +8,7 @@ import 'buddy_tokens.dart';
 import 'control_look.dart';
 import 'default_theme_packs.dart';
 import 'design_language.dart';
+import 'liquid_glass_style.dart';
 
 /// Single entry for chrome that must follow the active theme pack.
 ///
@@ -622,6 +623,10 @@ abstract final class ThemeChrome {
   static bool cardBorders(BuildContext context) =>
       BuddyTokens.maybeOf(context)?.cardBorders ?? true;
 
+  /// Whether surfaces are painted as liquid glass (see [LiquidGlassStyle]).
+  static bool liquidGlass(BuildContext context) =>
+      LiquidGlassStyle.enabled(context);
+
   /// Shared shape / padding / type for pack buttons (no fill — callers set
   /// M3 Expressive color roles so [FilledButton.tonal] can keep
   /// secondary-container).
@@ -787,7 +792,12 @@ abstract final class ThemeChrome {
     final tokens = BuddyTokens.maybeOf(context);
     final card = tokens?.control('card');
     final accentColor = accent ?? scheme.primary;
-    final cardFill = AppSurfaces.card(scheme, tokens: tokens);
+    // Liquid glass: flat call sites get the glass tint (a translucent fill),
+    // so every pack surface built on this colour follows the material.
+    final glass = LiquidGlassStyle.enabled(context);
+    final cardFill = glass
+        ? LiquidGlassStyle.of(context).mid
+        : AppSurfaces.card(scheme, tokens: tokens);
     final fillKind = card?.fill ?? FillKind.solid;
     final paper = DefaultThemePacks.isFlat(tokens?.packId);
     if (paper &&
@@ -812,6 +822,7 @@ abstract final class ThemeChrome {
     if (wash) {
       return Color.alphaBlend(accentColor.withValues(alpha: .05), cardFill);
     }
+    if (glass) return cardFill;
     // Prefer opaque pack surface for in-page cards; glass stays for overlays.
     return switch (fillKind) {
       FillKind.solid || FillKind.tonal => scheme.surface,

@@ -44,12 +44,14 @@ abstract final class DefaultThemePacks {
           light: skyLightTokens(),
           dark: skyDarkTokens(),
         ),
-        // Cards are white (light) / raised (dark) tiles on the tinted page
-        // and are told apart by tone, not by an outline.
+        // Cards are liquid glass on the tinted page — told apart by tone and
+        // a specular rim, not an outline — and avatar halos are fine lines.
         graphics: const ThemeGraphics(
           atmosphere: 'mist',
           backdropStyle: 'solid',
           cardBorders: false,
+          liquidGlass: true,
+          haloScale: .5,
         ),
         shell: const ShellLayoutSpec(),
         // Accents colour interactive chrome only — surfaces stay neutral greys.

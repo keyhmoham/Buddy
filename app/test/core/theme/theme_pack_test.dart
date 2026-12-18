@@ -13,6 +13,7 @@ import 'package:buddy/src/core/theme/theme_pack.dart';
 import 'package:buddy/src/core/theme/theme_roles.dart';
 import 'package:buddy/src/core/theme/theme_ui_spec.dart';
 import 'package:buddy/src/shared/widgets/avatar.dart';
+import 'package:buddy/src/shared/widgets/liquid_glass.dart';
 import 'package:buddy/src/shared/widgets/sky_ui.dart';
 import 'package:buddy/src/shared/widgets/theme_slot_host.dart';
 import 'package:flutter/material.dart';
@@ -41,10 +42,17 @@ void main() {
     for (final b in Brightness.values) {
       expect(BuddyTokens.fromPack(sky, b).cardBorders, isFalse);
     }
-    // Every other built-in keeps its hairline.
+    expect(sky.graphics.liquidGlass, isTrue);
+    expect(sky.graphics.haloScale, lessThan(1));
+    final again = ThemePack.decode(sky.encode()).graphics;
+    expect(again.liquidGlass, isTrue);
+    expect(again.haloScale, sky.graphics.haloScale);
+    // Every other built-in keeps its hairline, solid surfaces and full rings.
     for (final pack in DefaultThemePacks.all) {
       if (pack.id == DefaultThemePacks.skyId) continue;
       expect(pack.graphics.cardBorders, isTrue, reason: pack.id);
+      expect(pack.graphics.liquidGlass, isFalse, reason: pack.id);
+      expect(pack.graphics.haloScale, 1, reason: pack.id);
     }
   });
 
@@ -284,8 +292,13 @@ void main() {
         ),
       ),
     );
-    expect(fill, theme.colorScheme.surface);
+    // Sky's card is liquid glass: a translucent neutral white — no rose in
+    // it, and no accent wash laid over the glass.
+    expect(fill.a, lessThan(1));
+    expect(fill.r, fill.g);
+    expect(fill.g, fill.b);
     expect(theme.colorScheme.surfaceTint, Colors.transparent);
+    expect(tester.widget<LiquidGlass>(find.byType(LiquidGlass)).tint, isNull);
     final material = tester.widget<Material>(
       find
           .descendant(
@@ -294,7 +307,7 @@ void main() {
           )
           .first,
     );
-    expect(material.color, theme.colorScheme.surface);
+    expect(material.color, Colors.transparent);
   });
 
   test('design language presets reshape control recipes', () {
