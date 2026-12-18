@@ -515,7 +515,7 @@ class _CountTile extends StatelessWidget {
             : scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: highlight
+          side: highlight || !ThemeChrome.cardBorders(context)
               ? BorderSide.none
               : BorderSide(color: scheme.outlineVariant.withValues(alpha: .7)),
         ),

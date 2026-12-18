@@ -50,7 +50,14 @@ class GlassSurface extends StatelessWidget {
   /// already paints glass. Use for content-container bodies shown in a sheet.
   final bool embedded;
 
-  OutlinedBorder _shape(BuildContext context, BorderRadius? radius) {
+  OutlinedBorder _shape(
+    BuildContext context,
+    BorderRadius? radius, {
+    bool overlay = false,
+  }) {
+    // In-page cards follow the pack's `card_borders`; modal chrome keeps its
+    // hairline so it still reads against the scrim.
+    final border = this.border && (overlay || ThemeChrome.cardBorders(context));
     final scheme = Theme.of(context).colorScheme;
     final tokens = BuddyTokens.maybeOf(context);
     final card = tokens?.control('card');
@@ -133,7 +140,6 @@ class GlassSurface extends StatelessWidget {
 
     final scheme = Theme.of(context).colorScheme;
     final radius = _resolveRadius(context, borderRadius);
-    final shape = _shape(context, borderRadius ?? radius);
     final sigma = blur ?? AppSurfaces.blurSigmaResolved(tokens);
     final overlayA = AppSurfaces.overlayAlphaResolved(tokens);
     final cardA = AppSurfaces.cardAlphaResolved(tokens);
@@ -144,6 +150,7 @@ class GlassSurface extends StatelessWidget {
     final overlay =
         alpha != null &&
         (alpha == overlayA || alpha == AppSurfaces.overlayAlpha);
+    final shape = _shape(context, borderRadius ?? radius, overlay: overlay);
     final slot = overlay ? 'sheet' : 'card';
     final recipe = tokens?.control(slot);
     // A card that scrolls with a page sits over the plain page background, so

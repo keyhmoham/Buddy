@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/buddy_tokens.dart';
+import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/widgets/app_form.dart';
@@ -173,7 +174,9 @@ class _PacketCard extends StatelessWidget {
         side: BorderSide(
           color: needsAnswer
               ? scheme.primary.withValues(alpha: .22)
-              : AppSurfaces.cardBorder(scheme),
+              : ThemeChrome.cardBorders(context)
+                  ? AppSurfaces.cardBorder(scheme)
+                  : Colors.transparent,
         ),
       ),
       clipBehavior: Clip.antiAlias,

@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/buddy_tokens.dart';
+import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/space.dart';
@@ -1267,7 +1268,9 @@ class _PublishDialogState extends State<_PublishDialog> {
                       side: BorderSide(
                         color: _selected?.id == b.id
                             ? scheme.primary.withValues(alpha: .35)
-                            : AppSurfaces.cardBorder(scheme),
+                            : ThemeChrome.cardBorders(context)
+                                ? AppSurfaces.cardBorder(scheme)
+                                : Colors.transparent,
                       ),
                     ),
                     clipBehavior: Clip.antiAlias,

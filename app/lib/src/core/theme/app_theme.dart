@@ -387,7 +387,9 @@ abstract final class AppTheme {
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(cardR),
-            side: BorderSide(color: AppSurfaces.cardBorder(scheme)),
+            side: extension.cardBorders
+                ? BorderSide(color: AppSurfaces.cardBorder(scheme))
+                : BorderSide.none,
           ),
         ),
       ),

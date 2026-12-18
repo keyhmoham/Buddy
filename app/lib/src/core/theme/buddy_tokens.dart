@@ -46,6 +46,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
     this.accent = AppColors.primary,
     this.parts = const ThemePartColors(),
     this.ui = const ThemeUiSpec(),
+    this.cardBorders = true,
   });
 
   final String packId;
@@ -85,6 +86,10 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
 
   /// Disable / Elpian-extend shell slots.
   final ThemeUiSpec ui;
+
+  /// Whether in-page cards draw a hairline outline (see
+  /// [ThemeGraphics.cardBorders]). Overlays and selection rings keep theirs.
+  final bool cardBorders;
 
   /// Whether decorative accents collapse to [accent].
   bool get unifiedAccent => parts.unified || parts.overrides.isEmpty;
@@ -263,6 +268,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
       accent: brand,
       parts: parts,
       ui: ui,
+      cardBorders: graphics.cardBorders,
     );
   }
 
@@ -320,6 +326,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
     Color? accent,
     ThemePartColors? parts,
     ThemeUiSpec? ui,
+    bool? cardBorders,
   }) =>
       BuddyTokens(
         packId: packId ?? this.packId,
@@ -353,6 +360,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
         accent: accent ?? this.accent,
         parts: parts ?? this.parts,
         ui: ui ?? this.ui,
+        cardBorders: cardBorders ?? this.cardBorders,
       );
 
   @override

@@ -374,9 +374,11 @@ class _AccountHubContentState extends State<AccountHubContent> {
             decoration: BoxDecoration(
               color: scheme.surface.withValues(alpha: .55),
               borderRadius: BorderRadius.circular(AppShape.inner),
-              border: Border.all(
-                color: scheme.outlineVariant.withValues(alpha: .5),
-              ),
+              border: ThemeChrome.cardBorders(context)
+                  ? Border.all(
+                      color: scheme.outlineVariant.withValues(alpha: .5),
+                    )
+                  : null,
             ),
             child: Row(
               children: [

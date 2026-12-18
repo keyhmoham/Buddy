@@ -2301,7 +2301,9 @@ class _AgentStrip extends StatelessWidget {
               color: ThemeChrome.cardFillColor(context),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: scheme.outlineVariant),
+                side: ThemeChrome.cardBorders(context)
+                    ? BorderSide(color: scheme.outlineVariant)
+                    : BorderSide.none,
               ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -2489,7 +2491,9 @@ class _ChatGroup extends StatelessWidget {
               // page surface, so the list reads as a card in every theme.
               color: ThemeChrome.cardFillColor(context),
               borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-              border: Border.all(color: scheme.outlineVariant),
+              border: ThemeChrome.cardBorders(context)
+                  ? Border.all(color: scheme.outlineVariant)
+                  : null,
             ),
             child: Column(
               children: [

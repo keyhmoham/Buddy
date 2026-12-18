@@ -32,6 +32,51 @@ void main() {
     expect(_fill(tester), theme.colorScheme.surface);
   });
 
+  Future<BorderSide> cardSide(
+    WidgetTester tester,
+    ThemeData theme, {
+    double? alpha,
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: GlassSurface(
+          alpha: alpha,
+          child: const SizedBox(width: 120, height: 80),
+        ),
+      ),
+    );
+    // MaterialApp animates between themes; read the settled one.
+    await tester.pumpAndSettle();
+    final material = tester.widget<Material>(
+      find.descendant(
+        of: find.byType(GlassSurface),
+        matching: find.byType(Material),
+      ),
+    );
+    return (material.shape! as OutlinedBorder).side;
+  }
+
+  testWidgets('Sky cards carry no outline in light or dark; its modal glass '
+      'and other packs keep theirs', (tester) async {
+    for (final b in Brightness.values) {
+      final sky = AppTheme.fromPack(DefaultThemePacks.sky, b);
+      expect(await cardSide(tester, sky), BorderSide.none, reason: '$b');
+      final overlay = sky.extension<BuddyTokens>()!.overlayAlpha;
+      expect(
+        (await cardSide(tester, sky, alpha: overlay)).style,
+        BorderStyle.solid,
+        reason: 'modal chrome keeps its hairline ($b)',
+      );
+      final paper = AppTheme.fromPack(DefaultThemePacks.paper, b);
+      expect(
+        (await cardSide(tester, paper)).style,
+        BorderStyle.solid,
+        reason: 'paper cards keep theirs ($b)',
+      );
+    }
+  });
+
   testWidgets('light modal glass stays translucent', (tester) async {
     final theme = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light);
     final tokens = theme.extension<BuddyTokens>()!;

@@ -715,6 +715,7 @@ class ThemeGraphics {
     this.scanlines = 0,
     this.noiseSeed = 0,
     this.backdropStyle = 'auto',
+    this.cardBorders = true,
   });
 
   final String atmosphere;
@@ -734,6 +735,10 @@ class ThemeGraphics {
   /// auto | frost | solid | flat | none
   final String backdropStyle;
 
+  /// Whether in-page cards and panels draw a hairline outline. Packs that
+  /// separate cards from the page by tone alone (Sky) turn this off.
+  final bool cardBorders;
+
   Map<String, dynamic> toJson() => {
         'atmosphere': atmosphere,
         'halo_style': haloStyle,
@@ -747,6 +752,7 @@ class ThemeGraphics {
         if (scanlines > 0) 'scanlines': scanlines,
         if (noiseSeed != 0) 'noise_seed': noiseSeed,
         if (backdropStyle != 'auto') 'backdrop_style': backdropStyle,
+        if (!cardBorders) 'card_borders': false,
       };
 
   factory ThemeGraphics.fromJson(Map<String, dynamic> json) => ThemeGraphics(
@@ -767,6 +773,7 @@ class ThemeGraphics {
         scanlines: parseDouble(json['scanlines'], 0),
         noiseSeed: parseInt(json['noise_seed'], 0),
         backdropStyle: '${json['backdrop_style'] ?? 'auto'}',
+        cardBorders: json['card_borders'] != false,
       );
 }
 

@@ -437,18 +437,10 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
               builder: (context, _) => LayoutBuilder(
                 builder: (context, box) {
                   if (compact) {
-                    Widget glassTab(Widget child) => GlassSurface(
-                      alpha: AppSurfaces.cardAlphaOf(context),
-                      blur: AppSurfaces.blurSigmaOf(context),
-                      borderRadius: BorderRadius.zero,
-                      border: false,
-                      // Kashi: tabs sit on the limestone / night page so
-                      // their cards read as raised.
-                      color: ThemeChrome.isKashi(context)
-                          ? Theme.of(context).scaffoldBackgroundColor
-                          : null,
-                      child: child,
-                    );
+                    // Every tab sits straight on the page — the pack's scaffold
+                    // colour plus the shell glow, exactly like Explore — so
+                    // cards (which carry their own fill) read as raised in
+                    // light and dark alike. No full-bleed veil per tab.
                     final phoneTabs = homePhoneTabsOf(context);
                     final tabIndex = phoneTabs.isEmpty
                         ? 0
@@ -457,22 +449,20 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                               .clamp(0, phoneTabs.length - 1);
                     Widget tabBody(String slot) {
                       if (slot == FeatureSlots.homeChats) {
-                        return glassTab(
-                          MessengerPanel(
-                            dependencies: widget.dependencies,
-                            embedded: true,
-                            // The app bar and tab pill below float over this
-                            // tab: what it opens must go to the app navigator,
-                            // above them, not into a navigator inside the tab.
-                            ownNavigator: false,
-                            topContentInset: appBarInset,
-                            onOpenSpaceRoom: widget.onOpenSpaceRoom == null
-                                ? null
-                                : _enterWorkspaceRoom,
-                            onOpenWorkspace: widget.onOpenWorkspace == null
-                                ? null
-                                : _enterWorkspace,
-                          ),
+                        return MessengerPanel(
+                          dependencies: widget.dependencies,
+                          embedded: true,
+                          // The app bar and tab pill below float over this
+                          // tab: what it opens must go to the app navigator,
+                          // above them, not into a navigator inside the tab.
+                          ownNavigator: false,
+                          topContentInset: appBarInset,
+                          onOpenSpaceRoom: widget.onOpenSpaceRoom == null
+                              ? null
+                              : _enterWorkspaceRoom,
+                          onOpenWorkspace: widget.onOpenWorkspace == null
+                              ? null
+                              : _enterWorkspace,
                         );
                       }
                       if (slot == FeatureSlots.homeExplore) {
@@ -484,18 +474,16 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                         );
                       }
                       if (slot == FeatureSlots.homeYou) {
-                        return glassTab(_youTab(topInset: appBarInset));
+                        return _youTab(topInset: appBarInset);
                       }
                       final island = themeIslandOf(context, slot);
                       if (island != null) {
-                        return glassTab(
-                          Padding(
-                            padding: EdgeInsets.only(top: appBarInset),
-                            child: ThemeIslandHost(island: island),
-                          ),
+                        return Padding(
+                          padding: EdgeInsets.only(top: appBarInset),
+                          child: ThemeIslandHost(island: island),
                         );
                       }
-                      return glassTab(const SizedBox.shrink());
+                      return const SizedBox.shrink();
                     }
 
                     return IndexedStack(

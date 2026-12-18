@@ -20,6 +20,12 @@ abstract final class DefaultThemePacks {
   static const neoBrutalId = 'builtin.neo_brutal';
   static const cupertinoId = 'builtin.cupertino';
 
+  /// Sky's design language: Material Expressive with outline-free cards.
+  static DesignLanguage get skyLanguage {
+    final base = DesignLanguage.presetOf(DesignLanguage.materialExpressive);
+    return base.copyWith(card: base.card.copyWith(borderWidth: 0));
+  }
+
   static ThemePack get sky => ThemePack(
         meta: ThemePackMeta(
           id: skyId,
@@ -33,14 +39,17 @@ abstract final class DefaultThemePacks {
           ],
           builtin: true,
         ),
-        language: DesignLanguage.presetOf(DesignLanguage.materialExpressive),
+        language: skyLanguage,
         tokens: ThemeTokenSet(
           light: skyLightTokens(),
           dark: skyDarkTokens(),
         ),
+        // Cards are white (light) / raised (dark) tiles on the tinted page
+        // and are told apart by tone, not by an outline.
         graphics: const ThemeGraphics(
           atmosphere: 'mist',
           backdropStyle: 'solid',
+          cardBorders: false,
         ),
         shell: const ShellLayoutSpec(),
         // Accents colour interactive chrome only — surfaces stay neutral greys.

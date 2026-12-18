@@ -32,6 +32,22 @@ void main() {
     expect(again.palettes.first.id, 'blue');
   });
 
+  test('sky cards are outline-free and the choice is a pack setting', () {
+    final sky = DefaultThemePacks.sky;
+    expect(sky.graphics.cardBorders, isFalse);
+    expect(sky.language.card.borderWidth, 0);
+    // Survives a JSON round trip, so an installed copy keeps it.
+    expect(ThemePack.decode(sky.encode()).graphics.cardBorders, isFalse);
+    for (final b in Brightness.values) {
+      expect(BuddyTokens.fromPack(sky, b).cardBorders, isFalse);
+    }
+    // Every other built-in keeps its hairline.
+    for (final pack in DefaultThemePacks.all) {
+      if (pack.id == DefaultThemePacks.skyId) continue;
+      expect(pack.graphics.cardBorders, isTrue, reason: pack.id);
+    }
+  });
+
   test('paper pack is flat material expressive without sky glow', () {
     final pack = DefaultThemePacks.paper;
     expect(pack.validate(), isNull);

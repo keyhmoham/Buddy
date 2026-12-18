@@ -616,6 +616,12 @@ abstract final class ThemeChrome {
   static Color cardBorder(BuildContext context) =>
       AppSurfaces.cardBorder(Theme.of(context).colorScheme);
 
+  /// Whether in-page cards draw a hairline outline in the active pack.
+  /// Sky says no (tone separates the card from the page); unthemed previews
+  /// keep the outline.
+  static bool cardBorders(BuildContext context) =>
+      BuddyTokens.maybeOf(context)?.cardBorders ?? true;
+
   /// Shared shape / padding / type for pack buttons (no fill — callers set
   /// M3 Expressive color roles so [FilledButton.tonal] can keep
   /// secondary-container).

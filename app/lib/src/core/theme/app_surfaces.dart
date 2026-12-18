@@ -147,9 +147,13 @@ abstract final class AppSurfaces {
         context,
         radius ?? AppShape.inner,
       ),
-      border: Border.all(
-        color: accent?.withValues(alpha: .35) ?? cardBorder(scheme),
-      ),
+      // An accent ring marks a state, so it stays; the plain hairline
+      // follows the pack's `card_borders`.
+      border: accent == null && !ThemeChrome.cardBorders(context)
+          ? null
+          : Border.all(
+              color: accent?.withValues(alpha: .35) ?? cardBorder(scheme),
+            ),
     );
   }
 }
