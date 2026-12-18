@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:buddy/src/features/explore/explore_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -90,7 +91,7 @@ void main() {
     expect(find.text('Global'), findsNothing);
     expect(find.text('People'), findsNothing);
     expect(find.text('Following'), findsOneWidget);
-    expect(find.text('Search people, agents, posts…'), findsOneWidget);
+    expect(find.text('Search Buddy, or ask…'), findsOneWidget);
 
     // Large desktop: the feed is the supporting pane, Buddy the flexible
     // pane on its right. Chats are a destination, not a third column.
@@ -245,7 +246,7 @@ void main() {
     await showHomeNav(tester);
     await tester.tap(navLabel('Explore'));
     await tester.pumpAndSettle();
-    expect(find.text('Search people, agents, posts…'), findsOneWidget);
+    expect(find.text('Search Buddy, or ask…'), findsOneWidget);
     expect(
       find.text('Private update inside the Home workspace.'),
       findsOneWidget,
@@ -254,7 +255,8 @@ void main() {
 
     await tester.tap(navLabel('You'));
     await tester.pumpAndSettle();
-    expect(find.text('Store'), findsOneWidget);
+    // The Store lives in Explore now, not on the You tab.
+    expect(find.text('Store'), findsNothing);
     expect(find.text('Wallet'), findsOneWidget);
     expect(find.text('Invitations'), findsNothing);
     expect(find.text('Settings'), findsNothing);
@@ -281,7 +283,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the feed search bar opens Explore without the space tabs', (
+  /// Types into the Explore page's own search field and waits out the debounce.
+  Future<void> searchExplore(WidgetTester tester, String text) async {
+    await tester.enterText(
+      find.byKey(const ValueKey('explore-search-field')),
+      text,
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+  }
+
+  Finder inScopes(String text) => find.descendant(
+    of: find.byType(ExploreSearchHeader),
+    matching: find.text(text),
+    // The chips scroll sideways; one off the edge is still in the tree.
+    skipOffstage: false,
+  );
+  Finder inResults(String text) => find.descendant(
+    of: find.byType(ExploreResults),
+    matching: find.text(text),
+  );
+
+  testWidgets('the Explore page searches Buddy in place, one scope at a time', (
     tester,
   ) async {
     await seedSession();
@@ -293,39 +316,43 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Search people, agents, posts…'));
-    await tester.pumpAndSettle();
-    expect(find.text('Explore'), findsOneWidget);
-    // Outside a space there is no space/explore scope to pick.
-    expect(find.text('Explore Buddy'), findsNothing);
+    expect(find.byType(ExploreResults), findsNothing);
+    await searchExplore(tester, 'a');
+    expect(find.byType(ExploreResults), findsOneWidget);
+    // The Ask Buddy row leads the answers.
+    expect(find.byKey(const ValueKey('explore-ask-row')), findsOneWidget);
 
-    // Explore sits over the feed, whose side panels list the same names.
-    Finder inExplore(String text) =>
-        find.descendant(of: find.byKey(exploreKey), matching: find.text(text));
-    await tester.enterText(find.byType(TextField).last, 'a');
+    await tester.tap(inScopes('People'));
     await tester.pumpAndSettle();
-    expect(inExplore('maya'), findsOneWidget);
+    expect(inResults('maya'), findsOneWidget);
 
-    await tester.tap(inExplore('Chats'));
+    await tester.tap(inScopes('Chats'));
     await tester.pumpAndSettle();
-    expect(inExplore('Maya Chen'), findsOneWidget);
+    expect(inResults('Maya Chen'), findsOneWidget);
 
-    await tester.tap(inExplore('Spaces'));
+    await tester.tap(inScopes('Spaces'));
     await tester.pumpAndSettle();
-    expect(inExplore('Atlas Collective'), findsOneWidget);
+    expect(inResults('Atlas Collective'), findsOneWidget);
 
-    await tester.tap(inExplore('Agents'));
+    await tester.ensureVisible(inScopes('Agents'));
+    await tester.tap(inScopes('Agents'));
     await tester.pumpAndSettle();
-    expect(inExplore('AlphaBot'), findsOneWidget);
+    expect(inResults('AlphaBot'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField).last, 'home');
-    await tester.tap(inExplore('Posts'));
+    await searchExplore(tester, 'home');
+    await tester.ensureVisible(inScopes('Posts'));
+    await tester.tap(inScopes('Posts'));
     await tester.pumpAndSettle();
     expect(
-      inExplore('Private update inside the Home workspace.'),
+      inResults('Private update inside the Home workspace.'),
       findsOneWidget,
     );
     expect(service.postSearches.last, ('home', true));
+
+    // Cancel puts the resting page back.
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExploreResults), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -338,24 +365,19 @@ void main() {
     await tester.pumpWidget(BuddyApp(dependencies: app()));
     await tester.pumpAndSettle();
 
-    // Explore sits over the feed, whose side panels list the same names.
-    Finder inExplore(String text) =>
-        find.descendant(of: find.byKey(exploreKey), matching: find.text(text));
-    // The feed's search bar opens Explore.
-    await tester.tap(find.text('Search people, agents, posts…'));
+    await searchExplore(tester, 'a');
+    await tester.tap(inScopes('Chats'));
     await tester.pumpAndSettle();
-    await tester.tap(inExplore('Chats'));
-    await tester.pumpAndSettle();
-    await tester.tap(inExplore('Maya Chen'));
+    await tester.tap(inResults('Maya Chen'));
     await tester.pumpAndSettle();
     expect(find.text('Message Maya Chen…'), findsOneWidget);
     // The chat opened from Explore is a modal over it.
     await tester.tap(find.byTooltip('Close').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(inExplore('Spaces'));
+    await tester.tap(inScopes('Spaces'));
     await tester.pumpAndSettle();
-    await tester.tap(inExplore('Atlas Collective'));
+    await tester.tap(inResults('Atlas Collective'));
     await tester.pumpAndSettle();
     expect(find.text('My desk'), findsOneWidget);
   });
@@ -501,7 +523,7 @@ void main() {
     expect(find.text('Please summarize the room notes'), findsOneWidget);
   });
 
-  testWidgets('profile menu opens the store and wallet', (tester) async {
+  testWidgets('profile menu has the wallet; Explore opens the store', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -515,7 +537,7 @@ void main() {
         of: find.byType(ProfileMenuBody),
         matching: find.text('Store'),
       ),
-      findsOneWidget,
+      findsNothing,
     );
     expect(find.text('Wallet'), findsOneWidget);
     expect(
@@ -543,12 +565,10 @@ void main() {
     // Messages is a workspace-desk entry, not the feed's.
     expect(find.text('Messages'), findsNothing);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.text('Store'),
-      ),
-    );
+    // Close the popup, then open the Store from Explore's shelves.
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Library ›').first);
     await tester.pumpAndSettle();
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('Discover'), findsOneWidget);
@@ -558,7 +578,7 @@ void main() {
     expect(find.text('Install'), findsNothing); // empty market list
   });
 
-  testWidgets('profile panels are responsive on mobile', (tester) async {
+  testWidgets('the You tab on mobile has no Store card', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -567,14 +587,8 @@ void main() {
 
     // Mobile: the You tab shows the profile body inline.
     await openYouTab(tester);
-    expect(find.text('Store'), findsOneWidget);
-
-    // Open the Store panel as a bottom sheet; no overflow should occur.
-    await tester.tap(find.text('Store'));
-    await tester.pumpAndSettle();
-    expect(find.text('Create'), findsOneWidget);
-    expect(find.text('Agents'), findsOneWidget);
-    expect(find.text('Library'), findsOneWidget);
+    expect(find.text('Store'), findsNothing);
+    expect(find.text('Wallet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -627,7 +641,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openYouTab(tester);
-    expect(find.text('Store'), findsOneWidget);
+    expect(find.text('Wallet'), findsOneWidget);
     expect(find.text('Admin console'), findsNothing);
   });
 
@@ -646,7 +660,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(ProfileMenuBody),
-        matching: find.text('Store'),
+        matching: find.text('Wallet'),
       ),
       findsOneWidget,
     );
@@ -683,7 +697,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(ProfileMenuBody),
-        matching: find.text('Store'),
+        matching: find.text('Wallet'),
       ),
       findsOneWidget,
     );

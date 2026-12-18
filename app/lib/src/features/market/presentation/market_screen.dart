@@ -155,33 +155,8 @@ class _MarketScreenState extends State<MarketScreen> {
     ];
   }
 
-  Future<void> _addTo(MarketListing listing) async {
-    final choice = await showAdaptivePanel<_SpaceChoice>(
-      context,
-      _AddToDialog(
-        dependencies: widget.dependencies,
-        listingName: listing.name,
-      ),
-      maxWidth: 440,
-      maxHeight: 560,
-    );
-    if (choice == null || !mounted) return;
-    try {
-      await widget.dependencies.service.installListing(
-        listing.id,
-        spaceId: choice.id,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.addedTo(listing.name, choice.title))),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotAdd2(listing.name, e))),
-      );
-    }
-  }
+  Future<void> _addTo(MarketListing listing) =>
+      addMarketListingToSpace(context, widget.dependencies, listing);
 
   Future<void> _openPublish() async {
     final published = await showAppForm<bool>(
@@ -1324,5 +1299,37 @@ class _PublishDialogState extends State<_PublishDialog> {
         ],
       ],
     );
+  }
+}
+
+
+/// Asks where to put [listing] (a workspace or a direct chat) and installs
+/// it there. Shared by the Store's Discover tab and Explore's "Get" buttons.
+/// Returns whether it was added.
+Future<bool> addMarketListingToSpace(
+  BuildContext context,
+  AppDependencies dependencies,
+  MarketListing listing,
+) async {
+  final choice = await showAdaptivePanel<_SpaceChoice>(
+    context,
+    _AddToDialog(dependencies: dependencies, listingName: listing.name),
+    maxWidth: 440,
+    maxHeight: 560,
+  );
+  if (choice == null || !context.mounted) return false;
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  try {
+    await dependencies.service.installListing(listing.id, spaceId: choice.id);
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.addedTo(listing.name, choice.title))),
+    );
+    return true;
+  } catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.couldNotAdd2(listing.name, e))),
+    );
+    return false;
   }
 }

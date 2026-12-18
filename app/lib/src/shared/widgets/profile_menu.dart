@@ -298,7 +298,7 @@ Future<void> dispatchProfileAction(
   }
 }
 
-/// Profile menu body: identity masthead, two feature stages (Store + Wallet),
+/// Profile menu body: identity masthead, the Wallet feature stage,
 /// then a quiet list for the rest — no raw icon grid. Settings lives only on
 /// the masthead icon (no duplicate list row).
 class ProfileMenuBody extends StatelessWidget {
@@ -320,7 +320,6 @@ class ProfileMenuBody extends StatelessWidget {
     final handle = session?.handle ?? 'guest';
     final initials = handle.isEmpty ? '?' : handle[0].toUpperCase();
     final entries = profileEntriesOf(context).toSet();
-    final showStore = entries.contains(FeatureSlots.profileStore);
     final showWallet = entries.contains(FeatureSlots.profileWallet);
     final showSettings = entries.contains(FeatureSlots.profileSettings);
     final showAdminEntry =
@@ -349,29 +348,6 @@ class ProfileMenuBody extends StatelessWidget {
                 ? () => onSelect(ProfileAction.settings)
                 : null,
           ),
-          if (showStore) ...[
-            const SizedBox(height: AppSpacing.md),
-            ThemeSlotHost(
-              slot: FeatureSlots.profileStore,
-              child: FeatureStageCard(
-                title: context.l10n.store,
-                eyebrow: context.l10n.decillionStore,
-                // Kashi keeps the Store card compact: eyebrow, title, chips.
-                subtitle: ThemeChrome.isKashi(context)
-                    ? ''
-                    : context.l10n.agentsAppsAndThemesInOne,
-                icon: Icons.storefront_rounded,
-                accent: scheme.primary,
-                secondary: scheme.tertiary,
-                badges: [
-                  FeatureStageBadge(Icons.smart_toy_outlined, context.l10n.myBots),
-                  FeatureStageBadge(Icons.travel_explore_rounded, context.l10n.market),
-                  FeatureStageBadge(Icons.palette_outlined, context.l10n.themes),
-                ],
-                onTap: () => onSelect(ProfileAction.store),
-              ),
-            ),
-          ],
           if (showWallet) ...[
             const SizedBox(height: AppSpacing.sm),
             ThemeSlotHost(
@@ -380,15 +356,10 @@ class ProfileMenuBody extends StatelessWidget {
                 filled: true,
                 highlight: _WalletBalance(dependencies: dependencies),
                 title: context.l10n.wallet,
-                eyebrow: context.l10n.balanceUsage,
-                subtitle: context.l10n.creditsPurchasesAndWhatEachProject,
+                subtitle: '',
                 icon: Icons.account_balance_wallet_rounded,
                 accent: scheme.primary,
                 secondary: scheme.tertiary,
-                badges: [
-                  FeatureStageBadge(Icons.add_rounded, context.l10n.topUp, primary: true),
-                  FeatureStageBadge(Icons.query_stats_rounded, context.l10n.usage),
-                ],
                 onTap: () => onSelect(ProfileAction.wallet),
               ),
             ),

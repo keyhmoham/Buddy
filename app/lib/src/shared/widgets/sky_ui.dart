@@ -994,14 +994,16 @@ extension on FeatureStageCard {
                     const SizedBox(height: AppSpacing.sm),
                     highlight!,
                   ],
-                  const SizedBox(height: AppSpacing.sm - 2),
-                  Text(
-                    subtitle,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: ink.withValues(alpha: .85),
-                          height: 1.35,
-                        ),
-                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm - 2),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: ink.withValues(alpha: .85),
+                            height: 1.35,
+                          ),
+                    ),
+                  ],
                   if (badges.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     Wrap(

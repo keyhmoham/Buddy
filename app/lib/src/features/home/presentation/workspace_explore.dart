@@ -1182,3 +1182,27 @@ class _PostPreview extends StatelessWidget {
   }
 }
 
+
+
+/// Opens what an inline Explore result names: a person, agent, app or space
+/// profile. [section] is one of Users, Agents, Apps, Spaces.
+Future<void> showExploreEntity(
+  BuildContext context,
+  AppDependencies dependencies, {
+  required String section,
+  required String title,
+  String id = '',
+}) async => _openEntityProfile(context, section, title, dependencies, '', id);
+
+/// Opens a post found by an inline Explore search.
+Future<void> showExplorePost(
+  BuildContext context,
+  AppDependencies dependencies,
+  SocialPost post,
+) => showFloatingPanel(
+  context,
+  _PostPreview(post: post, dependencies: dependencies),
+  maxWidth: 640,
+  maxHeight: 700,
+  barrierLabel: context.l10n.closePost,
+);

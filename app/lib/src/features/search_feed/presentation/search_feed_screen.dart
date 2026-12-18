@@ -33,9 +33,11 @@ import '../../../shared/widgets/sky_ui.dart';
 import '../../../shared/widgets/theme_slot_host.dart';
 import '../../../shared/widgets/workspace_header.dart';
 import '../../../shared/widgets/workspace_panel_motion.dart';
-import '../../assistant/assistant.dart';
 import '../../desk/presentation/widgets_library.dart';
-import '../../home/presentation/workspace_entry.dart';
+import '../../explore/explore_search.dart';
+import '../../explore/explore_shelves.dart';
+import '../../explore/today_controller.dart';
+import '../../explore/today_hero.dart';
 import '../../messenger/presentation/chat_page.dart';
 import '../../messenger/presentation/messenger_panel.dart';
 import '../domain/feed_post.dart';
@@ -106,6 +108,13 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   final scrollController = ScrollController();
   Timer? _chatsPoll;
 
+  /// The brief + tasks card's data, and the page's own search.
+  late final TodayController today;
+  late final ExploreSearchController exploreSearch;
+
+  /// Whether the Today hero has scrolled away, so its strip shows instead.
+  final ValueNotifier<bool> _stripVisible = ValueNotifier(false);
+
   /// How many notifications are unread, badging the app bar's bell.
   int _unreadNotifications = 0;
 
@@ -131,6 +140,11 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       workspace: widget.workspace,
     );
     scrollController.addListener(_onScroll);
+    today = TodayController(widget.dependencies)..start();
+    exploreSearch = ExploreSearchController(
+      widget.dependencies,
+      today: today,
+    )..addListener(_onSearchChanged);
     model.load();
     // Bell badge; chats refresh themselves inside MessengerPanel.
     _chatsPoll = Timer.periodic(const Duration(seconds: 10), (_) {
@@ -210,9 +224,29 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   void _onScroll() {
     if (!scrollController.hasClients) return;
+    _stripVisible.value = scrollController.offset > _stripAfter;
     if (scrollController.position.extentAfter < 300) {
       unawaited(model.loadMore());
     }
+  }
+
+  /// The hero is about this tall (search field, chips and the card); past
+  /// it the one-line strip takes over.
+  static const _stripAfter = 330.0;
+
+  void _onSearchChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _scrollToToday() {
+    if (!scrollController.hasClients) return;
+    unawaited(
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      ),
+    );
   }
 
   @override
@@ -226,6 +260,11 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   @override
   void dispose() {
     _chatsPoll?.cancel();
+    exploreSearch
+      ..removeListener(_onSearchChanged)
+      ..dispose();
+    today.dispose();
+    _stripVisible.dispose();
     scrollController.dispose();
     motion.dispose();
     model.dispose();
@@ -239,7 +278,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   /// Opens the assistant's chat / desk page as a bottom sheet: full screen
   /// by default, draggable to 2/3 of the screen or down to close.
-  Future<void> _openAssistant() async {
+  Future<void> _openAssistant({String draft = ''}) async {
     if (_assistantOpen) return;
     _assistantOpen = true;
     try {
@@ -263,7 +302,10 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       }
       await showAppSheet<void>(
         context,
-        _buddyPane(bottomInset: MediaQuery.viewPaddingOf(context).bottom),
+        _buddyPane(
+          bottomInset: MediaQuery.viewPaddingOf(context).bottom,
+          initialDraft: draft,
+        ),
         // The page has its own header; a handle of its own sits above it.
         heightFactor: 1,
       );
@@ -271,15 +313,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       _assistantOpen = false;
     }
   }
-
-  /// The search bar opens the search panel: people, spaces, Following posts,
-  /// direct chats and the market.
-  Future<void> _openExplore([String query = '']) => showExplore(
-    context,
-    widget.dependencies,
-    query: query,
-    onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
-  );
 
   Future<void> _openComposer() async {
     final body = await showPostEditor(context, hint: context.l10n.shareYourAnalysis);
@@ -350,6 +383,34 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
           phone: phone,
           reserveComposer: showComposer,
         ),
+        // Once the Today card has scrolled away, a one-line strip keeps what
+        // needs the person in reach and leads back up to it.
+        PositionedDirectional(
+          top: topInset + 4,
+          start: 14,
+          end: 14,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _stripVisible,
+            builder: (context, visible, _) => IgnorePointer(
+              ignoring: !visible || exploreSearch.active,
+              child: AnimatedSlide(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                offset: visible && !exploreSearch.active
+                    ? Offset.zero
+                    : const Offset(0, -1.4),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 180),
+                  opacity: visible && !exploreSearch.active ? 1 : 0,
+                  child: TodayStrip(
+                    controller: today,
+                    onOpen: _scrollToToday,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
         if (showComposer)
           PositionedDirectional(
             end: 16,
@@ -370,6 +431,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     double topInset = 0,
     VoidCallback? onHomeNav,
     bool homeNavOpen = false,
+    String initialDraft = '',
   }) {
     if (_buddyLoading) {
       return const Center(child: CircularProgressIndicator());
@@ -411,6 +473,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       topInset: topInset,
       onHomeNav: onHomeNav,
       homeNavOpen: homeNavOpen,
+      initialDraft: initialDraft,
     );
   }
 
@@ -637,12 +700,13 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         controller: scrollController,
         slivers: [
           SliverToBoxAdapter(child: SizedBox(height: topInset)),
-          SliverPersistentHeader(
-            pinned: false,
-            delegate: _SearchHeroDelegate(
-              compact: compact,
-              model: model,
-              onSearch: _openExplore,
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(horizontalPad, 8, horizontalPad, 0),
+            sliver: SliverToBoxAdapter(
+              child: ExploreSearchHeader(
+                controller: exploreSearch,
+                onAsk: (q) => unawaited(_openAssistant(draft: q)),
+              ),
             ),
           ),
           ..._feedSlivers(horizontalPad, bottom: bottom, phone: phone),
@@ -714,19 +778,43 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     bool phone = false,
   }) {
     final posts = model.followingPosts;
+    if (exploreSearch.active) {
+      return [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, bottom),
+          sliver: SliverToBoxAdapter(
+            child: ExploreResults(
+              controller: exploreSearch,
+              dependencies: widget.dependencies,
+              onAsk: (q) => unawaited(_openAssistant(draft: q)),
+              onOpenSpace: widget.onOpenWorkspace == null
+                  ? null
+                  : _enterWorkspace,
+            ),
+          ),
+        ),
+      ];
+    }
     return [
-      // The person's assistant leads their home: the brief, what waits on
-      // them and what their agents suggest.
+      // The person's brief and tasks lead the page as one card, then the
+      // Store's shelves, then the Following feed.
       SliverPadding(
-        padding: EdgeInsets.fromLTRB(horizontalPad, 4, horizontalPad, 0),
+        padding: EdgeInsets.fromLTRB(horizontalPad, 12, horizontalPad, 0),
         sliver: SliverToBoxAdapter(
           child: ThemeSlotHost(
             slot: ThemeChromeSlots.feedAssistant,
-            child: HomeAssistant(
+            child: TodayHero(
               key: const ValueKey('home-assistant'),
+              controller: today,
               dependencies: widget.dependencies,
             ),
           ),
+        ),
+      ),
+      SliverPadding(
+        padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, 0),
+        sliver: SliverToBoxAdapter(
+          child: ExploreShelves(dependencies: widget.dependencies),
         ),
       ),
       SliverPadding(
@@ -791,91 +879,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         ),
       if (model.loadingMore) const SliverToBoxAdapter(child: SkeletonPost()),
     ];
-  }
-}
-
-class _SearchHeroDelegate extends SliverPersistentHeaderDelegate {
-  _SearchHeroDelegate({
-    required this.compact,
-    required this.model,
-    required this.onSearch,
-  });
-
-  final bool compact;
-  final SearchFeedViewModel model;
-  final ValueChanged<String> onSearch;
-
-  @override
-  double get minExtent => 0;
-  @override
-  double get maxExtent => _HeroContent.extent(compact);
-  @override
-  bool shouldRebuild(covariant _SearchHeroDelegate old) =>
-      old.compact != compact || old.model != model || old.onSearch != onSearch;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    final progress = (shrinkOffset / maxExtent).clamp(0.0, 1.0);
-    return _HeroContent(
-      progress: progress,
-      compact: compact,
-      onSearch: onSearch,
-    );
-  }
-}
-
-class _HeroContent extends StatelessWidget {
-  const _HeroContent({
-    required this.progress,
-    required this.compact,
-    required this.onSearch,
-  });
-
-  final double progress;
-  final bool compact;
-  final ValueChanged<String> onSearch;
-
-  static const _barHeight = 44.0;
-
-  /// Height that fits the compact search bar with a small bottom pad.
-  static double extent(bool compact) => 12 + _barHeight + 8;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final fade = (1 - progress).clamp(0.0, 1.0);
-    return Stack(
-      clipBehavior: Clip.hardEdge,
-      children: [
-        if (ThemeChrome.paintsAtmosphere(context))
-          Positioned.fill(
-            child: IgnorePointer(
-              child: Opacity(
-                opacity: fade,
-                child: CustomPaint(
-                  painter: GlowPainter(scheme.primary, scheme.tertiary),
-                ),
-              ),
-            ),
-          ),
-        Positioned(
-          top: 12,
-          left: 0,
-          right: 0,
-          child: Opacity(
-            opacity: fade,
-            child: Transform.translate(
-              offset: Offset(0, -progress * 8),
-              child: _SearchBar(onTap: () => onSearch(''), compact: compact),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 }
 
@@ -1291,61 +1294,6 @@ class _HomeTabButton extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.onTap, required this.compact});
-
-  /// Opens Explore, where the search is typed.
-  final VoidCallback onTap;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 0),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: GlassSurface(
-            alpha: AppSurfaces.cardAlphaOf(context),
-            blur: AppSurfaces.blurSigmaOf(context),
-            borderRadius: ThemeChrome.inputShell(context).radius,
-            onTap: onTap,
-            child: SizedBox(
-              height: _HeroContent._barHeight,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.search_rounded,
-                      color: scheme.onSurfaceVariant,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        context.l10n.searchPeopleAgentsPosts,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ),
         ),
       ),

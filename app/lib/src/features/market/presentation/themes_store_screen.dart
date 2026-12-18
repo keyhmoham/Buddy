@@ -65,41 +65,13 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
   }
 
   Future<void> _applyBuiltin(ThemePack pack) async {
-    final packs = ThemePackScope.of(context);
-    await packs.applyBuiltin(pack.id);
-    // Drop the account-level store apply so login cannot restore it.
-    try {
-      await widget.dependencies.service.uninstallActiveTheme();
-    } catch (_) {}
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.applied(context.l10n.dataLoose(pack.meta.name)))),
-    );
-    setState(() {});
+    await applyBuiltinThemePack(context, widget.dependencies, pack);
+    if (mounted) setState(() {});
   }
 
   Future<void> _installListing(MarketListing listing) async {
-    try {
-      await widget.dependencies.service.installThemeListing(listing.id);
-      final active = await widget.dependencies.service.fetchActiveTheme();
-      if (active != null) {
-        await ThemePackScope.of(context).syncFromServer(
-          next: active.pack,
-          listing: listing.id,
-          botId: listing.botId,
-        );
-      }
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.themeApplied(listing.name))),
-      );
-      setState(() {});
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldNotInstallTheme(e))),
-      );
-    }
+    await installThemeListingAndApply(context, widget.dependencies, listing);
+    if (mounted) setState(() {});
   }
 
   Future<void> _openStudio() async {
@@ -415,6 +387,55 @@ class _Swatch extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Applies one of the themes that ship with Decillion.
+Future<void> applyBuiltinThemePack(
+  BuildContext context,
+  AppDependencies dependencies,
+  ThemePack pack,
+) async {
+  final packs = ThemePackScope.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  await packs.applyBuiltin(pack.id);
+  // Drop the account-level store apply so login cannot restore it.
+  try {
+    await dependencies.service.uninstallActiveTheme();
+  } catch (_) {}
+  messenger.showSnackBar(
+    SnackBar(content: Text(l10n.applied(l10n.dataLoose(pack.meta.name)))),
+  );
+}
+
+/// Installs a theme from the Store and switches to it.
+Future<void> installThemeListingAndApply(
+  BuildContext context,
+  AppDependencies dependencies,
+  MarketListing listing,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  final packs = ThemePackScope.of(context);
+  try {
+    await dependencies.service.installThemeListing(listing.id);
+    final active = await dependencies.service.fetchActiveTheme();
+    if (active != null) {
+      await packs.syncFromServer(
+        next: active.pack,
+        listing: listing.id,
+        botId: listing.botId,
+      );
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.themeApplied(listing.name))),
+    );
+  } catch (e) {
+    messenger.showSnackBar(
+      SnackBar(content: Text(l10n.couldNotInstallTheme(e))),
     );
   }
 }

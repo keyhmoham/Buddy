@@ -383,9 +383,14 @@ void main() {
       await t.tap(find.text(tt('Invites')).last);
     },
     'search': (t) async {
-      await t.tap(find.text(tt('Search people, agents, posts…')));
+      await t.enterText(
+        find.byKey(const ValueKey('explore-search-field')),
+        'a',
+      );
+      await t.pump(const Duration(milliseconds: 400));
+      // People only, as the audit's fake agents and posts are English data.
+      await t.tap(find.text('افراد'));
       await settle(t);
-      await t.enterText(find.byType(TextField).last, 'a');
     },
     'workspace': (t) async {
       await t.tap(find.text(tt('Chats')).first);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/deferred/deferred_loader.dart';
+import '../../../data/models/post.dart';
 import '../../navigation/presentation/deferred_destination.dart';
 import 'workspace_screen.dart' deferred as workspace;
 
@@ -29,6 +30,36 @@ Future<void> showExplore(
     query: query,
     onOpenSpace: onOpenSpace,
   );
+}
+
+/// Opens a profile (person, agent, app, space) found by an inline search.
+Future<void> showExploreEntity(
+  BuildContext context,
+  AppDependencies dependencies, {
+  required String section,
+  required String title,
+  String id = '',
+}) async {
+  await _workspace.ensure();
+  if (!context.mounted) return;
+  return workspace.showExploreEntity(
+    context,
+    dependencies,
+    section: section,
+    title: title,
+    id: id,
+  );
+}
+
+/// Opens a post found by an inline search.
+Future<void> showExplorePost(
+  BuildContext context,
+  AppDependencies dependencies,
+  SocialPost post,
+) async {
+  await _workspace.ensure();
+  if (!context.mounted) return;
+  return workspace.showExplorePost(context, dependencies, post);
 }
 
 /// A person's profile, wherever a post names them.

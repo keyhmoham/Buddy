@@ -104,10 +104,15 @@ class ChatPage extends StatefulWidget {
     this.topInset = 0,
     this.onHomeNav,
     this.homeNavOpen = false,
+    this.initialDraft = '',
   });
 
   final AppDependencies dependencies;
   final ChatSummary chat;
+
+  /// Text the composer starts with (Explore's "Ask Buddy" hands its query
+  /// over this way); the person still has to press send.
+  final String initialDraft;
 
   /// Shown as a floating desktop panel: close control instead of back-to-list.
   final bool asModal;
@@ -135,6 +140,9 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> {
+  late final TextEditingController? _draft = widget.initialDraft.isEmpty
+      ? null
+      : TextEditingController(text: widget.initialDraft);
   RoomChatPage _page = const RoomChatPage();
   List<Bot> _agents = const [];
   List<Bot> _apps = const [];
@@ -253,6 +261,7 @@ class _ChatPageState extends State<ChatPage> {
     _desk.dispose();
     _voice?.removeListener(_onVoice);
     _voice?.dispose();
+    _draft?.dispose();
     super.dispose();
   }
 
@@ -1071,6 +1080,7 @@ class _ChatPageState extends State<ChatPage> {
     Widget chatBody = NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: RoomChat(
+        inputController: _draft,
         room: chat.title,
         messages: _page.messages,
         working: chat.saved && _page.working.isEmpty ? '' : _page.working,
