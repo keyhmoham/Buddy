@@ -1045,7 +1045,10 @@ class _AccountHubContentState extends State<AccountHubContent> {
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: AppColors.dangerOf(context),
+                backgroundColor: ThemeChrome.glassFill(
+                  context,
+                  AppColors.dangerOf(context),
+                ),
               ),
               onPressed: () => widget.onAction('auth', 'account_delete', {
                 'confirmation': 'DELETE',

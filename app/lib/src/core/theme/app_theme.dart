@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../shared/widgets/liquid_glass.dart';
 import '../l10n/l10n.dart';
 import '../layout/app_layout.dart';
 import 'app_shape.dart';
@@ -9,6 +10,7 @@ import 'app_surfaces.dart';
 import 'buddy_tokens.dart';
 import 'default_theme_packs.dart';
 import 'design_language.dart';
+import 'liquid_glass_style.dart';
 import 'theme_chrome.dart';
 import 'theme_pack.dart';
 
@@ -1081,7 +1083,18 @@ class SkyFab extends StatelessWidget {
     final radius = mini
         ? (tokens?.radiusFabSmall ?? AppShape.fabSmall)
         : (fab?.radius ?? tokens?.radiusFab ?? AppShape.fab);
-    final ink = AppFab.inkOf(scheme, danger: danger, tokens: tokens);
+    // Liquid glass: a translucent container with the glass sheen and rim on
+    // top. The ink is re-checked against the see-through fill.
+    final glass = LiquidGlassStyle.enabled(context)
+        ? LiquidGlassStyle.accent(
+            base: AppFab.containerOf(scheme, danger: danger, tokens: tokens),
+            ink: AppFab.inkOf(scheme, danger: danger, tokens: tokens),
+            page: Theme.of(context).scaffoldBackgroundColor,
+            brightness: scheme.brightness,
+          )
+        : null;
+    final ink = glass?.ink ??
+        AppFab.inkOf(scheme, danger: danger, tokens: tokens);
     final iconSz = tokens?.language.iconSize ?? (mini ? 20 : 22);
     final pad = label == null
         ? EdgeInsets.all(mini ? 10 : (fab?.paddingV ?? 14))
@@ -1140,8 +1153,9 @@ class SkyFab extends StatelessWidget {
           )
         : null;
     Widget button = Material(
-      color: AppFab.containerOf(scheme, danger: danger, tokens: tokens),
-      elevation: elevation > 0 ? elevation : 3,
+      color: glass?.mid ??
+          AppFab.containerOf(scheme, danger: danger, tokens: tokens),
+      elevation: elevation > 0 ? elevation : (glass != null ? 0 : 3),
       shadowColor: scheme.shadow,
       clipBehavior: Clip.antiAlias,
       shape: shape,
@@ -1159,7 +1173,14 @@ class SkyFab extends StatelessWidget {
           accent: ink,
           ink: inkKind,
         ),
-        child: body,
+        child: glass == null
+            ? body
+            : LiquidGlass(
+                shape: shape,
+                accent: glass,
+                fill: false,
+                child: body,
+              ),
       ),
     );
     if (shadows != null && shadows.isNotEmpty) {

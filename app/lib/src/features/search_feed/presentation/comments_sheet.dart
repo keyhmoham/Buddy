@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/post.dart';
 import '../../../data/models/profile.dart';
@@ -286,7 +287,11 @@ class _CommentsSheetState extends State<CommentsSheet> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
+              backgroundColor: ThemeChrome.glassFill(
+                context,
+                Theme.of(context).colorScheme.error,
+                ink: Theme.of(context).colorScheme.onError,
+              ),
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),

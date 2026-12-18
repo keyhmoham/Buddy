@@ -913,10 +913,24 @@ class FeatureStageCard extends StatelessWidget {
 
 extension on FeatureStageCard {
   Widget _filled(BuildContext context, ColorScheme scheme) {
-    final fill = FeatureStageCard.filledColor(scheme);
-    final ink = AppTheme.readableOn(fill, Colors.white, 4.5);
+    var fill = FeatureStageCard.filledColor(scheme);
+    var ink = AppTheme.readableOn(fill, Colors.white, 4.5);
     final radius = AppShape.borderRadius(context, AppShape.inner);
-    return Material(
+    // Liquid glass: the accent block becomes translucent accent glass with
+    // a sheen and rim; the ink is re-checked against the see-through fill.
+    final glass = LiquidGlassStyle.enabled(context)
+        ? LiquidGlassStyle.accent(
+            base: fill,
+            ink: ink,
+            page: Theme.of(context).scaffoldBackgroundColor,
+            brightness: scheme.brightness,
+          )
+        : null;
+    if (glass != null) {
+      fill = glass.mid;
+      ink = glass.ink;
+    }
+    final card = Material(
       color: fill,
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
@@ -1034,6 +1048,13 @@ extension on FeatureStageCard {
           ),
         ),
       ),
+    );
+    if (glass == null) return card;
+    return LiquidGlass(
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      accent: glass,
+      fill: false,
+      child: card,
     );
   }
 }

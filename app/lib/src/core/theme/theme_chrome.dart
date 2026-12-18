@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../shared/widgets/liquid_glass.dart';
 import 'app_shape.dart';
 import 'app_surfaces.dart';
 import 'buddy_tokens.dart';
@@ -661,15 +662,87 @@ abstract final class ThemeChrome {
     );
   }
 
+  /// Translucent liquid-glass colour for a control that was given a solid
+  /// [color] at a call site (destructive buttons, the Post pill, …). Packs
+  /// without liquid glass get [color] back untouched. The glass layer
+  /// (sheen + rim) comes from the theme's button style; this only makes the
+  /// fill see-through, deepened as needed so [ink] keeps its contrast.
+  static Color glassFill(
+    BuildContext context,
+    Color color, {
+    Color ink = Colors.white,
+  }) {
+    if (!LiquidGlassStyle.enabled(context)) return color;
+    final theme = Theme.of(context);
+    return LiquidGlassStyle.accent(
+      base: color,
+      ink: ink,
+      page: theme.scaffoldBackgroundColor,
+      brightness: theme.brightness,
+    ).mid;
+  }
+
+  /// Turns a button style into liquid glass: a translucent accent fill
+  /// (painted by the button's own Material, so ripples stay visible) with
+  /// the glass sheen and specular rim on top. Disabled buttons stay flat.
+  static ButtonStyle _glassButton(
+    ButtonStyle style,
+    ThemeData base, {
+    required BuddyTokens tokens,
+    required Color fill,
+    required Color ink,
+  }) {
+    if (!tokens.liquidGlass) return style;
+    final scheme = base.colorScheme;
+    final glass = LiquidGlassStyle.accent(
+      base: fill,
+      ink: ink,
+      page: base.scaffoldBackgroundColor,
+      brightness: base.brightness,
+    );
+    final shape = style.shape?.resolve(const <WidgetState>{});
+    return style.copyWith(
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: .12)
+            : glass.mid,
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: .38)
+            : glass.ink,
+      ),
+      elevation: const WidgetStatePropertyAll(0),
+      foregroundBuilder: shape == null
+          ? null
+          : (context, states, child) =>
+              states.contains(WidgetState.disabled) ||
+                  !LiquidGlassStyle.enabled(context)
+              ? child!
+              : LiquidGlass(
+                  shape: shape,
+                  accent: glass,
+                  fill: false,
+                  child: child!,
+                ),
+    );
+  }
+
   /// M3 Expressive filled: primary / on-primary (solid, no mist or rim).
+  /// Liquid-glass packs make it a translucent primary glass.
   ///
   /// Colors stay off the shared [FilledButtonTheme] so [FilledButton.tonal]
   /// can still resolve to secondary-container / on-secondary-container.
   static ButtonStyle filledButtonStyle(
     ThemeData base, {
     required BuddyTokens tokens,
-  }) =>
-      buttonStyle(base, tokens: tokens);
+  }) => _glassButton(
+    buttonStyle(base, tokens: tokens),
+    base,
+    tokens: tokens,
+    fill: base.colorScheme.primary,
+    ink: base.colorScheme.onPrimary,
+  );
 
   /// M3 Expressive tonal: secondary-container / on-secondary-container.
   static ButtonStyle tonalButtonStyle(
@@ -677,21 +750,27 @@ abstract final class ThemeChrome {
     required BuddyTokens tokens,
   }) {
     final scheme = base.colorScheme;
-    return buttonStyle(base, tokens: tokens).copyWith(
-      backgroundColor: WidgetStatePropertyAll(scheme.secondaryContainer),
-      foregroundColor: WidgetStatePropertyAll(scheme.onSecondaryContainer),
-      overlayColor: WidgetStateProperty.resolveWith((states) {
-        final ink = scheme.onSecondaryContainer;
-        if (states.contains(WidgetState.pressed)) {
-          return ink.withValues(alpha: .12);
-        }
-        if (states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.focused)) {
-          return ink.withValues(
-              alpha: tokens.language.interaction.hoverAlpha);
-        }
-        return null;
-      }),
+    return _glassButton(
+      buttonStyle(base, tokens: tokens).copyWith(
+        backgroundColor: WidgetStatePropertyAll(scheme.secondaryContainer),
+        foregroundColor: WidgetStatePropertyAll(scheme.onSecondaryContainer),
+        overlayColor: WidgetStateProperty.resolveWith((states) {
+          final ink = scheme.onSecondaryContainer;
+          if (states.contains(WidgetState.pressed)) {
+            return ink.withValues(alpha: .12);
+          }
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused)) {
+            return ink.withValues(
+                alpha: tokens.language.interaction.hoverAlpha);
+          }
+          return null;
+        }),
+      ),
+      base,
+      tokens: tokens,
+      fill: scheme.secondaryContainer,
+      ink: scheme.onSecondaryContainer,
     );
   }
 
@@ -702,12 +781,18 @@ abstract final class ThemeChrome {
   }) {
     final scheme = base.colorScheme;
     final button = tokens.control('button');
-    return buttonStyle(base, tokens: tokens).copyWith(
-      backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
-      foregroundColor: WidgetStatePropertyAll(scheme.primary),
-      elevation: WidgetStatePropertyAll(
-          button.elevation > 0 ? button.elevation : 1),
-      shadowColor: WidgetStatePropertyAll(scheme.shadow),
+    return _glassButton(
+      buttonStyle(base, tokens: tokens).copyWith(
+        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
+        foregroundColor: WidgetStatePropertyAll(scheme.primary),
+        elevation: WidgetStatePropertyAll(
+            button.elevation > 0 ? button.elevation : 1),
+        shadowColor: WidgetStatePropertyAll(scheme.shadow),
+      ),
+      base,
+      tokens: tokens,
+      fill: scheme.surfaceContainerLow,
+      ink: scheme.primary,
     );
   }
 

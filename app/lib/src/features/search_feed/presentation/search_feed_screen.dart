@@ -743,8 +743,11 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                         icon: const Icon(Icons.edit_rounded, size: 18),
                         label: Text(context.l10n.post),
                         style: FilledButton.styleFrom(
-                          backgroundColor:
-                              Theme.of(context).colorScheme.onSurface,
+                          backgroundColor: ThemeChrome.glassFill(
+                            context,
+                            Theme.of(context).colorScheme.onSurface,
+                            ink: Theme.of(context).colorScheme.surface,
+                          ),
                           foregroundColor:
                               Theme.of(context).colorScheme.surface,
                           minimumSize: const Size(0, 40),

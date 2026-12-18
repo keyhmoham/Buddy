@@ -82,6 +82,53 @@ class LiquidGlassStyle {
     );
   }
 
+  /// Translucent glass in an accent colour, for filled controls (buttons,
+  /// FABs, the filled Wallet card) whose text is [ink].
+  ///
+  /// A see-through fill lets the page lighten the colour, which weakens the
+  /// ink on it. So the colour is nudged away from the ink (darker under
+  /// light ink, lighter under dark ink) until the ink reaches [minContrast]
+  /// against the worst case: the fill's most transparent edge over [page].
+  /// If a mid-tone ink still cannot, the better of white and black is used.
+  static AccentGlass accent({
+    required Color base,
+    required Color ink,
+    required Color page,
+    required Brightness brightness,
+    double minContrast = 4.5,
+  }) {
+    final dark = brightness == Brightness.dark;
+    final topA = dark ? .88 : .90;
+    final bottomA = dark ? .72 : .78;
+    Color over(Color c) => Color.alphaBlend(c.withValues(alpha: bottomA), page);
+    final away = ink.computeLuminance() > .5 ? Colors.black : Colors.white;
+    var c = base.withValues(alpha: 1);
+    for (var i = 0; i < 12; i++) {
+      if (_contrast(ink, over(c)) >= minContrast) break;
+      c = Color.lerp(c, away, .08)!;
+    }
+    final seen = over(c);
+    var text = ink;
+    if (_contrast(text, seen) < minContrast) {
+      text = _contrast(Colors.white, seen) >= _contrast(Colors.black, seen)
+          ? Colors.white
+          : Colors.black;
+    }
+    return AccentGlass(
+      top: c.withValues(alpha: topA),
+      bottom: c.withValues(alpha: bottomA),
+      ink: text,
+      sheen: Colors.white.withValues(alpha: dark ? .12 : .22),
+      rim: Colors.white.withValues(alpha: dark ? .38 : .70),
+    );
+  }
+
+  static double _contrast(Color a, Color b) {
+    final la = a.computeLuminance(), lb = b.computeLuminance();
+    final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
+    return (hi + .05) / (lo + .05);
+  }
+
   /// What a floating surface does to the pixels behind it: blur, then lift
   /// their saturation so colour behind the glass stays vivid, not muddy.
   ui.ImageFilter get backdropFilter => ui.ImageFilter.compose(
@@ -103,4 +150,31 @@ class LiquidGlassStyle {
       0, 0, 0, 1, 0,
     ];
   }
+}
+
+/// A translucent accent glass colour pair plus the ink that stays readable
+/// on it (see [LiquidGlassStyle.accent]).
+@immutable
+class AccentGlass {
+  const AccentGlass({
+    required this.top,
+    required this.bottom,
+    required this.ink,
+    required this.sheen,
+    required this.rim,
+  });
+
+  final Color top;
+  final Color bottom;
+
+  /// Text / icon colour that reaches contrast on [bottom] over the page.
+  final Color ink;
+
+  /// Highlight laid over the top half, and the rim stroke colour.
+  final Color sheen;
+  final Color rim;
+
+  /// One colour for Material fills, which cannot take a gradient; the glass
+  /// layer on top adds the gradient and sheen.
+  Color get mid => Color.lerp(top, bottom, .5)!;
 }

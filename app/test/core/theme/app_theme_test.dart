@@ -5,7 +5,27 @@ import 'package:buddy/src/core/theme/default_theme_packs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance(), lb = b.computeLuminance();
+  return ((la > lb ? la : lb) + .05) / ((la > lb ? lb : la) + .05);
+}
+
 void main() {
+  test('non-glass packs keep the solid M3 button roles', () {
+    for (final b in Brightness.values) {
+      final theme = AppTheme.fromPack(DefaultThemePacks.paper, b);
+      final scheme = theme.colorScheme;
+      expect(
+        theme.elevatedButtonTheme.style?.backgroundColor?.resolve({}),
+        scheme.surfaceContainerLow,
+      );
+      expect(
+        theme.elevatedButtonTheme.style?.foregroundColor?.resolve({}),
+        scheme.primary,
+      );
+    }
+  });
+
   for (final (name, theme) in [
     ('dark', AppTheme.darkWith(Colors.teal, pack: DefaultThemePacks.sky)),
     ('light', AppTheme.lightWith(Colors.teal, pack: DefaultThemePacks.sky)),
@@ -54,13 +74,21 @@ void main() {
         final scheme = theme.colorScheme;
         // Filled theme leaves colors to Material so FilledButton.tonal can use
         // secondary-container; elevated / outlined set explicit roles.
+        // Sky's buttons are liquid glass: a translucent fill seeded from the
+        // role colour, and an ink re-checked against it (see
+        // liquid_glass_controls_test for the contrast sweep).
+        final elevatedFill =
+            theme.elevatedButtonTheme.style?.backgroundColor?.resolve({});
+        expect(elevatedFill, isNotNull);
+        expect(elevatedFill!.a, lessThan(1));
+        final elevatedInk =
+            theme.elevatedButtonTheme.style?.foregroundColor?.resolve({})!;
         expect(
-          theme.elevatedButtonTheme.style?.backgroundColor?.resolve({}),
-          scheme.surfaceContainerLow,
-        );
-        expect(
-          theme.elevatedButtonTheme.style?.foregroundColor?.resolve({}),
-          scheme.primary,
+          _contrast(
+            elevatedInk!,
+            Color.alphaBlend(elevatedFill, theme.scaffoldBackgroundColor),
+          ),
+          greaterThanOrEqualTo(4.5),
         );
         expect(
           theme.outlinedButtonTheme.style?.foregroundColor?.resolve({}),

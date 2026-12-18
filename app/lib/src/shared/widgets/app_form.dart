@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_surfaces.dart';
+import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
 import 'app_inputs.dart';
 import 'glass_surface.dart';
@@ -124,7 +125,9 @@ class AppFormFrame extends StatelessWidget {
               child: FilledButton(
                 style: destructive
                     ? FilledButton.styleFrom(
-                        backgroundColor: scheme.error,
+                        backgroundColor: ThemeChrome.glassFill(
+                            context, scheme.error,
+                            ink: scheme.onError),
                         foregroundColor: scheme.onError)
                     : null,
                 onPressed: onSubmit,

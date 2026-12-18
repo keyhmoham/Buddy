@@ -1630,7 +1630,11 @@ class _AgentVoiceSheet extends StatelessWidget {
                         icon: const Icon(Icons.call_end_rounded),
                         label: Text(context.l10n.end),
                         style: FilledButton.styleFrom(
-                          backgroundColor: scheme.error,
+                          backgroundColor: ThemeChrome.glassFill(
+                            context,
+                            scheme.error,
+                            ink: scheme.onError,
+                          ),
                           foregroundColor: scheme.onError,
                         ),
                       ),

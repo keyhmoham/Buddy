@@ -414,7 +414,11 @@ class _TasksPulseCard extends StatelessWidget {
                         FilledButton(
                           onPressed: onOpen,
                           style: FilledButton.styleFrom(
-                            backgroundColor: scheme.onSurface,
+                            backgroundColor: ThemeChrome.glassFill(
+                              context,
+                              scheme.onSurface,
+                              ink: scheme.surface,
+                            ),
                             foregroundColor: scheme.surface,
                             minimumSize: const Size(0, 34),
                             padding: const EdgeInsets.symmetric(

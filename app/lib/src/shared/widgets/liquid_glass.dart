@@ -27,6 +27,8 @@ class LiquidGlass extends StatelessWidget {
     this.thick = false,
     this.blur = false,
     this.tint,
+    this.accent,
+    this.fill = true,
   });
 
   final ShapeBorder shape;
@@ -41,13 +43,28 @@ class LiquidGlass extends StatelessWidget {
   /// Optional colour laid over the fill (an accent wash, a state tint).
   final Color? tint;
 
+  /// Accent glass for filled controls: the fill is this colour (translucent)
+  /// instead of white / surface, with a sheen over the top half.
+  final AccentGlass? accent;
+
+  /// Paint the fill. Turn off when a Material underneath already paints it
+  /// (buttons, FABs: so ink splashes stay visible) and only the sheen and
+  /// rim should go on top.
+  final bool fill;
+
   @override
   Widget build(BuildContext context) {
     final style = LiquidGlassStyle.of(context, thick: thick);
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     Widget glass = CustomPaint(
-      painter: _GlassPainter(shape, direction, style, tint),
-      foregroundPainter: _RimPainter(shape, direction, style),
+      painter: fill ? _GlassPainter(shape, direction, style, tint, accent) : null,
+      foregroundPainter: _RimPainter(
+        shape,
+        direction,
+        style,
+        accent,
+        sheenHere: !fill,
+      ),
       child: child,
     );
     if (blur && style.sigma > 0) {
@@ -64,11 +81,18 @@ class LiquidGlass extends StatelessWidget {
 }
 
 class _GlassPainter extends CustomPainter {
-  const _GlassPainter(this.shape, this.direction, this.style, this.tint);
+  const _GlassPainter(
+    this.shape,
+    this.direction,
+    this.style,
+    this.tint,
+    this.accent,
+  );
   final ShapeBorder shape;
   final TextDirection direction;
   final LiquidGlassStyle style;
   final Color? tint;
+  final AccentGlass? accent;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -80,10 +104,11 @@ class _GlassPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [style.top, style.bottom],
+          colors: [accent?.top ?? style.top, accent?.bottom ?? style.bottom],
         ).createShader(rect),
     );
     if (tint != null) canvas.drawPath(path, Paint()..color = tint!);
+    if (accent != null) _sheen(canvas, path, rect, accent!.sheen);
   }
 
   @override
@@ -91,20 +116,52 @@ class _GlassPainter extends CustomPainter {
       old.shape != shape ||
       old.direction != direction ||
       old.tint != tint ||
+      old.accent != accent ||
       old.style.top != style.top ||
       old.style.bottom != style.bottom;
 }
 
+/// Light pooling along the top of an accent-glass surface: strongest at the
+/// top edge, gone by the middle.
+void _sheen(Canvas canvas, Path path, Rect rect, Color color) {
+  canvas.drawPath(
+    path,
+    Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [color, color.withValues(alpha: 0)],
+        stops: const [0, .35],
+      ).createShader(rect),
+  );
+}
+
 class _RimPainter extends CustomPainter {
-  const _RimPainter(this.shape, this.direction, this.style);
+  const _RimPainter(
+    this.shape,
+    this.direction,
+    this.style,
+    this.accent, {
+    required this.sheenHere,
+  });
   final ShapeBorder shape;
   final TextDirection direction;
   final LiquidGlassStyle style;
+  final AccentGlass? accent;
+
+  /// The fill is painted elsewhere, so the sheen goes on with the rim.
+  final bool sheenHere;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.shortestSide < 4) return;
     final rect = Offset.zero & size;
+    // With the fill painted elsewhere (buttons, FABs) the sheen still has
+    // to land above it.
+    if (accent != null && sheenHere) {
+      _sheen(canvas, shape.getOuterPath(rect, textDirection: direction), rect,
+          accent!.sheen);
+    }
     // Half a pixel in, so the 1px stroke lies fully inside the surface.
     final path = shape.getOuterPath(rect.deflate(.5), textDirection: direction);
     canvas.drawPath(
@@ -116,7 +173,11 @@ class _RimPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [style.rim, style.rim.withValues(alpha: 0), style.glint],
+          colors: [
+            accent?.rim ?? style.rim,
+            (accent?.rim ?? style.rim).withValues(alpha: 0),
+            style.glint,
+          ],
           stops: const [0, .5, 1],
         ).createShader(rect),
     );
@@ -125,6 +186,8 @@ class _RimPainter extends CustomPainter {
   @override
   bool shouldRepaint(_RimPainter old) =>
       old.shape != shape ||
+      old.accent != accent ||
+      old.sheenHere != sheenHere ||
       old.direction != direction ||
       old.style.rim != style.rim ||
       old.style.glint != style.glint;
