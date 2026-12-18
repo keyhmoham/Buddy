@@ -15,6 +15,7 @@ import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/shell_layout.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../core/theme/theme_ui_spec.dart';
 import '../../data/models/space.dart';
 import 'avatar_face.dart';
@@ -414,14 +415,10 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final iconStyle = _barIconStyle(context);
     return Material(
-      color: scheme.surfaceContainer,
+      color: context.surfaceColor(SurfaceRole.card),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: .5),
-            ),
-          ),
+          border: Border(bottom: context.surfaceEdge(SurfaceRole.card)),
         ),
         child: SizedBox(
           height: 64,

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/settings/app_settings.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import 'web/web_page_frame.dart';
@@ -263,7 +264,7 @@ class _WebPageViewState extends State<WebPageView> {
         Container(
           height: 34,
           padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
-          color: scheme.surfaceContainer,
+          color: context.surfaceColor(SurfaceRole.inset),
           child: Row(
             children: [
               Icon(

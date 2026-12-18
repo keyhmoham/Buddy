@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_chrome.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../data/models/bot.dart';
 import '../../data/models/post.dart';
 import '../../features/search_feed/presentation/feed_post_card.dart';
@@ -455,7 +456,6 @@ class _ProfileHeader extends StatelessWidget {
                                   final corners = context.avatarBorderRadius(
                                     size,
                                   );
-                                  final scheme = Theme.of(context).colorScheme;
                                   return HaloRing(
                                     pad: 3,
                                     borderRadius: corners,
@@ -463,7 +463,7 @@ class _ProfileHeader extends StatelessWidget {
                                       size: size,
                                       borderRadius: corners,
                                       backgroundColor:
-                                          scheme.surfaceContainerHighest,
+                                          context.surfaceColor(SurfaceRole.inset),
                                       child: Text(
                                         initials,
                                         style: const TextStyle(

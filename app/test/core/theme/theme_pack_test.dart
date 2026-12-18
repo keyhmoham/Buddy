@@ -778,7 +778,10 @@ void main() {
     // Quiet fills — not solid Material container washes.
     expect(selected, isNot(equals(theme.colorScheme.primaryContainer)));
     expect(bubble, isNot(equals(theme.colorScheme.primaryContainer)));
-    expect(well, theme.colorScheme.surfaceContainerHighest);
+    // Sky is liquid glass: a well is a see-through wash that sits on whatever
+    // glass or page is behind it (flat packs keep the solid container tone).
+    expect(well.a, lessThan(.2));
+    expect(well.a, greaterThan(0));
   });
 
   test('parts colours round-trip in pack JSON', () {

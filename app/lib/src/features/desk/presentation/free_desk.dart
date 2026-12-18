@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
 import 'board/board_geometry.dart';
@@ -1406,7 +1407,6 @@ class _FreeDeskState extends State<FreeDesk>
   // --- bars --------------------------------------------------------------------
 
   Widget _bars(BuildContext context, List<DeskWindow> windows) {
-    final scheme = Theme.of(context).colorScheme;
     final tools = BoardToolbar(
       tool: _tool,
       onTool: _setTool,
@@ -1416,7 +1416,7 @@ class _FreeDeskState extends State<FreeDesk>
       onColor: (v) => setState(() => _color = v),
       apps: _appsMenu(windows),
     );
-    final history = _pill(scheme, [
+    final history = _pill(context, [
       BoardBarButton(
         key: const ValueKey('board-undo'),
         icon: Icons.undo_rounded,
@@ -1458,7 +1458,7 @@ class _FreeDeskState extends State<FreeDesk>
     );
     // A phone zooms with two fingers: its pill keeps the level (tap to
     // reset) and Show everything, not the − / + of a mouse.
-    final zoom = _pill(scheme, [
+    final zoom = _pill(context, [
       if (!narrow)
         BoardBarButton(
           key: const ValueKey('board-zoom-out'),
@@ -1567,10 +1567,10 @@ class _FreeDeskState extends State<FreeDesk>
     );
   }
 
-  Widget _pill(ColorScheme scheme, List<Widget> children) => Material(
+  Widget _pill(BuildContext context, List<Widget> children) => Material(
     elevation: 2,
-    color: scheme.surfaceContainerHigh,
-    shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+    color: context.surfaceColor(SurfaceRole.overlay),
+    shape: StadiumBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       child: Row(mainAxisSize: MainAxisSize.min, children: children),

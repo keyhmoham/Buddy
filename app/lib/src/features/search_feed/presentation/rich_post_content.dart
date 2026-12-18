@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/code_highlight.dart';
 import '../../../shared/widgets/network_content_image.dart';
@@ -47,7 +48,7 @@ class _BlockedMedia extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -231,7 +232,7 @@ class _BlockView extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
+            color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: BorderRadius.circular(10),
             border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
           ),
@@ -302,11 +303,9 @@ class _BlockView extends StatelessWidget {
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: AppShape.borderRadius(context, 12),
-              border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: .5))),
+          decoration: context.surfaceDecoration(
+              SurfaceRole.card,
+              borderRadius: AppShape.borderRadius(context, 12)),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Table(
@@ -396,7 +395,7 @@ class _BlockView extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
+              color: context.surfaceColor(SurfaceRole.inset),
               borderRadius: AppShape.borderRadius(context, 12)),
           child: LayoutBuilder(
               builder: (context, box) => AudioBubble(
@@ -434,7 +433,7 @@ Widget _mediaFallback(IconData icon, String label) =>
       return Container(
         height: 140,
         alignment: Alignment.center,
-        color: scheme.surfaceContainerHighest,
+        color: context.surfaceColor(SurfaceRole.inset),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 30, color: scheme.onSurfaceVariant),
           const SizedBox(height: 6),
@@ -498,7 +497,7 @@ InlineSpan _tokenSpan(
               fontFamily: 'monospace',
               fontSize: fontSize - 1,
               color: scheme.primary,
-              backgroundColor: scheme.surfaceContainerHighest));
+              backgroundColor: context.surfaceColor(SurfaceRole.inset)));
     case InlineKind.link:
       return WidgetSpan(
           alignment: PlaceholderAlignment.baseline,
@@ -606,11 +605,9 @@ class _ChartWidget extends StatelessWidget {
         width: width,
         child: Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                  color: scheme.outlineVariant.withValues(alpha: .5))),
+          decoration: context.surfaceDecoration(
+              SurfaceRole.card,
+              borderRadius: BorderRadius.circular(14)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Icon(
@@ -892,7 +889,7 @@ class _ForwardedPost extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+        color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(14),
         border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
       ),

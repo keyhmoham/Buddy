@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/theme/app_shape.dart';
+import '../core/theme/theme_surface.dart';
 
 /// How a card's state reads: the tone picks the colour of its pill.
 enum AgUiTone { info, success, warning, danger, neutral }
@@ -83,10 +84,9 @@ class AgUiCard extends StatelessWidget {
     final statusColor = agUiToneColor(context, statusTone);
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+      decoration: context.surfaceDecoration(
+        SurfaceRole.card,
         borderRadius: AppShape.borderRadius(context, 16),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -279,8 +279,8 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
         child: Container(
           width: 260,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+          decoration: context.surfaceDecoration(
+            SurfaceRole.inset,
             borderRadius: AppShape.borderRadius(context, 16),
           ),
           child: Column(

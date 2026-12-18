@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../domain/tool_models.dart';
@@ -409,7 +410,7 @@ class _ToolFormState extends State<_ToolForm> {
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest.withValues(alpha: .45),
+          color: context.surfaceColor(SurfaceRole.inset),
           borderRadius: AppShape.borderRadius(context, 12),
         ),
         child: Row(children: [

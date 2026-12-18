@@ -14,6 +14,7 @@ import '../../../core/theme/default_theme_packs.dart';
 import '../../../core/theme/shell_layout.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_pack_controller.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart' show AppChoice;
 import '../../../shared/widgets/app_inputs.dart';
@@ -244,13 +245,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final side = split
         ? AppLayout.gutterWidth
         : math.max(windowClass.margin, (width - 840) / 2);
-    final scheme = Theme.of(context).colorScheme;
     final isAdmin = widget.dependencies?.sessionController.isAdmin ?? false;
 
     if (!split) return _buildMobile(context, side, isAdmin);
 
     final page = Scaffold(
-      backgroundColor: scheme.surface,
+      backgroundColor: context.surfaceColor(SurfaceRole.page),
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
@@ -291,14 +291,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
     return Scaffold(
-      backgroundColor: scheme.surface,
+      backgroundColor: context.surfaceColor(SurfaceRole.page),
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
             width: AppLayout.listPaneWidth,
             child: Material(
-              color: scheme.surfaceContainerLow,
+              color: context.surfaceColor(SurfaceRole.card),
               child: _SettingsNav(
                 selected: _pane,
                 showSignedIn: widget.dependencies != null,
@@ -319,7 +319,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Phone layout: a grouped hub of rows, each opening its own page. Back
   /// from a page returns to the hub before it leaves Settings.
   Widget _buildMobile(BuildContext context, double side, bool isAdmin) {
-    final scheme = Theme.of(context).colorScheme;
     final pane = _mobilePane;
     return PopScope(
       canPop: pane == null,
@@ -327,7 +326,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (!didPop && pane != null) setState(() => _mobilePane = null);
       },
       child: Scaffold(
-        backgroundColor: scheme.surface,
+        backgroundColor: context.surfaceColor(SurfaceRole.page),
         body: AnimatedSwitcher(
           duration: const Duration(milliseconds: 220),
           switchInCurve: Curves.easeOutCubic,

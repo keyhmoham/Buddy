@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../rooms/presentation/widgets/audio_bubble.dart';
 import '../../rooms/presentation/widgets/video_bubble.dart';
@@ -122,7 +123,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
   }
 
   Widget _placeholder(ColorScheme s, IconData? icon, String text) => Container(
-        color: s.surfaceContainerHighest,
+        color: context.surfaceColor(SurfaceRole.inset),
         alignment: Alignment.center,
         child: icon == null
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))

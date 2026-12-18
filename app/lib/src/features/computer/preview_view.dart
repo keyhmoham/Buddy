@@ -1,3 +1,4 @@
+import '../../core/theme/theme_surface.dart';
 import '../../shared/widgets/adaptive_sheet.dart';
 import 'dart:async';
 
@@ -353,7 +354,7 @@ class _LivePreviewState extends State<LivePreview> {
     if (widget.onClose == null) return body;
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: scheme.surface,
+      color: context.surfaceColor(SurfaceRole.page),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -361,7 +362,7 @@ class _LivePreviewState extends State<LivePreview> {
             height: 56,
             padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
             decoration: BoxDecoration(
-              color: scheme.surfaceContainer,
+              color: context.surfaceColor(SurfaceRole.card),
               border: Border(
                 bottom: BorderSide(color: scheme.outlineVariant, width: .5),
               ),
@@ -541,7 +542,7 @@ class _Problem extends StatelessWidget {
                   constraints: const BoxConstraints(maxHeight: 160),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest,
+                    color: context.surfaceColor(SurfaceRole.inset),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: SingleChildScrollView(
@@ -602,10 +603,9 @@ class PreviewThumbnail extends StatelessWidget {
       decoration: BoxDecoration(color: c, shape: BoxShape.circle),
     );
     return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+      decoration: context.surfaceDecoration(
+        SurfaceRole.inset,
         borderRadius: AppShape.borderRadius(context, 12),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .6)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -614,7 +614,7 @@ class PreviewThumbnail extends StatelessWidget {
           Container(
             height: 20,
             padding: const EdgeInsets.symmetric(horizontal: 8),
-            color: scheme.surfaceContainerHigh,
+            color: context.surfaceColor(SurfaceRole.inset),
             child: Row(
               children: [
                 dot(const Color(0xFFFF5F57)),
@@ -627,7 +627,7 @@ class PreviewThumbnail extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     alignment: AlignmentDirectional.centerStart,
                     decoration: BoxDecoration(
-                      color: scheme.surfaceContainerLowest,
+                      color: context.surfaceColor(SurfaceRole.insetSoft),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(

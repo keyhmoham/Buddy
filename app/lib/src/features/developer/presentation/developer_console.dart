@@ -11,6 +11,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -356,7 +357,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
           .indexWhere((e) => e.$1 == _section && e.$2 == _page)
           .clamp(0, flat.length - 1);
       return Scaffold(
-        backgroundColor: scheme.surface,
+        backgroundColor: context.surfaceColor(SurfaceRole.page),
         body: SafeArea(
           child: Column(
             children: [
@@ -419,7 +420,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
     }
 
     return Scaffold(
-      backgroundColor: scheme.surfaceContainerLowest,
+      backgroundColor: context.surfaceColor(SurfaceRole.page),
       body: SafeArea(
         child: Row(
           children: [
@@ -462,12 +463,12 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
               child: Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10),
                 child: Material(
-                  color: scheme.surface,
+                  color: context.surfaceColor(SurfaceRole.card),
                   clipBehavior: Clip.antiAlias,
                   shape: RoundedRectangleBorder(
                     borderRadius:
                         BorderRadius.circular(AppShape.cardOf(context) + 4),
-                    side: BorderSide(color: AppSurfaces.cardBorder(scheme)),
+                    side: context.surfaceEdge(SurfaceRole.card),
                   ),
                   child: contentChrome(body),
                 ),

@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/scroll_header.dart';
@@ -877,13 +878,11 @@ class _ActionCapsule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+      decoration: context.surfaceDecoration(
+        SurfaceRole.card,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .45)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: children),
     );
@@ -1214,7 +1213,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                             decoration: BoxDecoration(
                               color: isUser
                                   ? ThemeRoles.bubbleFill(context)
-                                  : scheme.surfaceContainerHighest,
+                                  : context.surfaceColor(SurfaceRole.inset),
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(m['body'] ?? ''),

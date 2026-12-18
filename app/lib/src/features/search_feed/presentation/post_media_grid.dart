@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/uploaded_file.dart';
 import '../../../shared/widgets/network_content_image.dart';
 import '../../files/presentation/play_badge.dart';
@@ -78,7 +79,7 @@ class PostMediaGrid extends StatelessWidget {
             headers: headers,
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => ColoredBox(
-                color: scheme.surfaceContainerHighest,
+                color: context.surfaceColor(SurfaceRole.inset),
                 child: Icon(Icons.broken_image_outlined,
                     color: scheme.onSurfaceVariant)))
         : const DecoratedBox(

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import 'remote_browser.dart';
 
@@ -234,7 +235,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
                   if (e is PointerScrollEvent) _send(wheelMessage(_at(e.localPosition, boxH), e.scrollDelta.dx, e.scrollDelta.dy, mods: _mods()));
                 },
                 child: ColoredBox(
-                  color: scheme.surfaceContainerHighest,
+                  color: context.surfaceColor(SurfaceRole.inset),
                   child: _frame == null
                       ? const Center(child: CircularProgressIndicator())
                       : Image.memory(_frame!, fit: BoxFit.fill, gaplessPlayback: true, filterQuality: FilterQuality.low),

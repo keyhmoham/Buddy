@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/post.dart';
 import '../../../data/models/profile.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -520,9 +521,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       ? context.l10n.signInToComment
                       : context.l10n.addAComment,
                   filled: true,
-                  fillColor: scheme.surfaceContainerHighest.withValues(
-                    alpha: .6,
-                  ),
+                  fillColor: context.surfaceColor(SurfaceRole.inset),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 11,
@@ -660,9 +659,7 @@ class _CommentTile extends StatelessWidget {
                       width: double.infinity,
                       padding: const EdgeInsets.fromLTRB(14, 9, 14, 11),
                       decoration: BoxDecoration(
-                        color: scheme.surfaceContainerHighest.withValues(
-                          alpha: .55,
-                        ),
+                        color: context.surfaceColor(SurfaceRole.inset),
                         borderRadius: const BorderRadiusDirectional.only(
                           topStart: Radius.circular(6),
                           topEnd: Radius.circular(18),
@@ -866,9 +863,7 @@ class _CommentSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = Theme.of(
-      context,
-    ).colorScheme.surfaceContainerHighest.withValues(alpha: .6);
+    final tone = context.surfaceColor(SurfaceRole.inset);
     Widget bar(double width, double height) => Container(
       width: width,
       height: height,
@@ -927,7 +922,7 @@ class _EmptyState extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: scheme.surfaceContainerHighest,
+              color: context.surfaceColor(SurfaceRole.inset),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 30, color: scheme.onSurfaceVariant),

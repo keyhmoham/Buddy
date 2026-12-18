@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../shared/widgets/glass_surface.dart';
 import 'assistant_common.dart';
 import 'tasks_panel.dart';
@@ -516,12 +517,10 @@ class _CountTile extends StatelessWidget {
       child: Material(
         color: highlight
             ? Color.alphaBlend(color.withValues(alpha: .16), scheme.surface)
-            : scheme.surfaceContainerLow,
+            : context.surfaceColor(SurfaceRole.insetSoft),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
-          side: highlight || !ThemeChrome.cardBorders(context)
-              ? BorderSide.none
-              : BorderSide(color: scheme.outlineVariant.withValues(alpha: .7)),
+          side: highlight ? BorderSide.none : context.surfaceEdge(SurfaceRole.card),
         ),
         child: InkWell(
           onTap: onTap,
@@ -596,7 +595,7 @@ class _PulseRing extends StatelessWidget {
           suggested: pulse.suggested,
           done: pulse.done,
           breath: breath,
-          track: scheme.surfaceContainerHighest,
+          track: context.surfaceColor(SurfaceRole.inset),
           needsColor: AppColors.warningOf(context),
           workingColor: AppColors.successOf(context),
           suggestedColor: scheme.primary,

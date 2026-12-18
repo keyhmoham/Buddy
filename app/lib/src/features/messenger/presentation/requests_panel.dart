@@ -5,10 +5,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/buddy_tokens.dart';
-import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -168,16 +166,12 @@ class _PacketCard extends StatelessWidget {
     return Material(
       color: needsAnswer
           ? ThemeRoles.selectedFill(context)
-          : AppSurfaces.card(scheme, tokens: BuddyTokens.maybeOf(context)),
+          : context.surfaceColor(SurfaceRole.card),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-        side: BorderSide(
-          color: needsAnswer
-              ? scheme.primary.withValues(alpha: .22)
-              : ThemeChrome.cardBorders(context)
-                  ? AppSurfaces.cardBorder(scheme)
-                  : Colors.transparent,
-        ),
+        side: needsAnswer
+            ? BorderSide(color: scheme.primary.withValues(alpha: .22))
+            : context.surfaceEdge(SurfaceRole.card),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -295,8 +289,7 @@ class _ReplyFormState extends State<_ReplyForm> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: AppSurfaces.cardDecoration(context,
-              radius: AppShape.control),
+          decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.control),
           child: Text(widget.ask.body,
               style: TextStyle(
                   fontSize: 14,

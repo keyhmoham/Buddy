@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../elpian/core/media_file.dart';
 import '../../../shared/widgets/audio_waveform.dart';
 import '../../../shared/widgets/skeleton.dart';
@@ -303,7 +304,6 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
   @override
   Widget build(BuildContext context) {
     if (_error != null) return _Unplayable(Icons.music_off_rounded, _error!);
-    final scheme = Theme.of(context).colorScheme;
     final playing = _player.playing;
     return Center(
       child: ConstrainedBox(
@@ -353,8 +353,8 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                 const SkeletonField(height: 64)
               else
                 Container(
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHigh,
+                  decoration: context.surfaceDecoration(
+                    SurfaceRole.card,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: _Transport(

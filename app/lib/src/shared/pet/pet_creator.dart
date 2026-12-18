@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_surface.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
 import 'pet_look.dart';
@@ -201,7 +202,7 @@ class _PetCreatorState extends State<PetCreator> {
                       horizontal: AppSpacing.md,
                     ),
                     decoration: BoxDecoration(
-                      color: scheme.surface,
+                      color: context.surfaceColor(SurfaceRole.card),
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(color: hex.withValues(alpha: .33)),
                     ),

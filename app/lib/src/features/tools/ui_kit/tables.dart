@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import 'charts/cartesian_chart.dart' show ChartSelect;
 import 'charts/chart_frame.dart';
 import 'data_widgets.dart';
@@ -116,10 +117,10 @@ class PivotTable extends StatelessWidget {
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       border: TableBorder(horizontalInside: BorderSide(color: p.grid)),
       children: [
-        TableRow(decoration: BoxDecoration(color: p.scheme.surfaceContainerHigh), children: header),
+        TableRow(decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)), children: header),
         for (final (i, r) in body.indexed)
           TableRow(
-            decoration: totals && rowKeys.length > 1 && i == body.length - 1 ? BoxDecoration(color: p.scheme.surfaceContainer) : null,
+            decoration: totals && rowKeys.length > 1 && i == body.length - 1 ? BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)) : null,
             children: r,
           ),
       ],

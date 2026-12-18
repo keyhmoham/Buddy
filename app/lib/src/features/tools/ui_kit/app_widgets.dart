@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import 'charts/viz_canvas.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
@@ -277,7 +278,7 @@ class _KitCalendarState extends State<KitCalendar> {
           Container(
             margin: const EdgeInsets.only(bottom: 6),
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-            decoration: BoxDecoration(color: s.surfaceContainerHigh, borderRadius: AppShape.borderRadius(context, 16)),
+            decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 4, height: 32, decoration: BoxDecoration(color: colorOf(e), borderRadius: BorderRadius.circular(2))),
               const SizedBox(width: 12),
@@ -394,7 +395,7 @@ class _KitKanbanState extends State<KitKanban> {
         width: colW,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: _over == c ? ThemeRoles.selectedFill(context) : s.surfaceContainer,
+          color: _over == c ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
           borderRadius: AppShape.borderRadius(context, 24),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -404,7 +405,7 @@ class _KitKanbanState extends State<KitKanban> {
             Expanded(child: Text(asText(col['title'] ?? col['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(color: s.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(10)),
               child: Text('${cards.length}', style: theme.textTheme.labelMedium),
             ),
           ]),
@@ -489,11 +490,10 @@ class _KitCarouselState extends State<KitCarousel> {
   }
 
   Widget _item(BuildContext context, Map<String, dynamic> m) {
-    final s = Theme.of(context).colorScheme;
     final img = asText(m['image'] ?? m['src'] ?? m['url']);
     return Stack(fit: StackFit.expand, children: [
       if (img.isNotEmpty)
-        Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: s.surfaceContainerHighest))
+        Image.network(img, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: context.surfaceColor(SurfaceRole.inset)))
       else
         Container(color: ThemeRoles.wellFill(context)),
       if (m['title'] != null || m['subtitle'] != null)
@@ -593,7 +593,7 @@ class KitStepper extends StatelessWidget {
         'done' || 'complete' || 'completed' => (s.primary, s.onPrimary, Icon(Icons.check_rounded, size: size * 0.6, color: s.onPrimary)),
         'current' || 'active' => (s.primary, s.onPrimary, Text('${i + 1}', style: TextStyle(color: s.onPrimary, fontWeight: FontWeight.w700))),
         'error' || 'failed' => (s.error, s.onError, Icon(Icons.priority_high_rounded, size: size * 0.6, color: s.onError)),
-        _ => (s.surfaceContainerHighest, s.onSurfaceVariant, Text('${i + 1}', style: TextStyle(color: s.onSurfaceVariant, fontWeight: FontWeight.w600))),
+        _ => (context.surfaceColor(SurfaceRole.inset), s.onSurfaceVariant, Text('${i + 1}', style: TextStyle(color: s.onSurfaceVariant, fontWeight: FontWeight.w600))),
       };
       return InkResponse(
         onTap: on('select') == null ? null : () => _fire(on, 'select', {'index': i, 'step': steps[i]}),
@@ -703,7 +703,7 @@ class KitChat extends StatelessWidget {
                 constraints: BoxConstraints(maxWidth: maxBubble),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: mine ? ThemeRoles.bubbleFill(context) : s.surfaceContainerHigh,
+                  color: mine ? ThemeRoles.bubbleFill(context) : context.surfaceColor(SurfaceRole.inset),
                   borderRadius: BorderRadiusDirectional.only(
                     topStart: !mine && prevSame ? small : big,
                     bottomStart: !mine && nextSame ? small : (mine ? big : small),
@@ -739,7 +739,7 @@ class KitChat extends StatelessWidget {
           if (asBool(props['typing']))
             Padding(
               padding: EdgeInsetsDirectional.only(top: 10, start: avatars ? 40 : 0),
-              child: Align(alignment: AlignmentDirectional.centerStart, child: _Typing(color: s.onSurfaceVariant, bg: s.surfaceContainerHigh)),
+              child: Align(alignment: AlignmentDirectional.centerStart, child: _Typing(color: s.onSurfaceVariant, bg: context.surfaceColor(SurfaceRole.inset))),
             ),
           if (asList(props['suggestions']).isNotEmpty) ...[
             const SizedBox(height: 12),
@@ -1054,7 +1054,7 @@ class KitAvatarGroup extends StatelessWidget {
               width: size,
               height: size,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: s.surfaceContainerHighest, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: BoxShape.circle),
               child: Text('+$more', style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w700, color: s.onSurfaceVariant)),
             )),
           ),

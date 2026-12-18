@@ -6,6 +6,7 @@ import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/sky_ui.dart';
 import '../../tools/connect/mcp_sign_in.dart';
@@ -895,7 +896,7 @@ class _AppScreenState extends State<AdminScreen> {
 
       if (compact) {
         return Scaffold(
-          backgroundColor: scheme.surface,
+          backgroundColor: context.surfaceColor(SurfaceRole.page),
           drawer: _Navigation(
             selectedSection: section,
             selectedPage: page,
@@ -905,7 +906,7 @@ class _AppScreenState extends State<AdminScreen> {
             },
           ),
           appBar: AppBar(
-            backgroundColor: scheme.surface,
+            backgroundColor: context.surfaceColor(SurfaceRole.page),
             surfaceTintColor: Colors.transparent,
             titleSpacing: 0,
             title: Column(
@@ -945,7 +946,7 @@ class _AppScreenState extends State<AdminScreen> {
         );
       }
       return Scaffold(
-        backgroundColor: scheme.surfaceContainerLowest,
+        backgroundColor: context.surfaceColor(SurfaceRole.page),
         body: SafeArea(
           child: Row(
             children: [
@@ -962,12 +963,12 @@ class _AppScreenState extends State<AdminScreen> {
                 child: Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10),
                   child: Material(
-                    color: scheme.surface,
+                    color: context.surfaceColor(SurfaceRole.card),
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.circular(AppShape.cardOf(context)+ 4),
-                      side: BorderSide(color: AppSurfaces.cardBorder(scheme)),
+                      side: context.surfaceEdge(SurfaceRole.card),
                     ),
                     child: content,
                   ),

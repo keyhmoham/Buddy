@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/theme/theme_surface.dart';
 import 'card_frame.dart';
 
 /// Calls a node action for a card (an approval's answer, a secret, a task).
@@ -203,7 +204,7 @@ class _AgUiApprovalState extends State<AgUiApproval> {
           Container(
             padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
             decoration: BoxDecoration(
-              color: scheme.surface,
+              color: context.surfaceColor(SurfaceRole.inset),
               borderRadius: BorderRadius.circular(10),
               border: Border(
                 left: BorderSide(color: scheme.outlineVariant, width: 3),
@@ -324,7 +325,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surface,
+              fillColor: context.surfaceColor(SurfaceRole.inset),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -460,7 +461,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: Theme.of(context).colorScheme.surface,
+              fillColor: context.surfaceColor(SurfaceRole.inset),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
               ),

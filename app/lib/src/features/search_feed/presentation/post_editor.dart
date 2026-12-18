@@ -6,6 +6,7 @@ import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import 'markup_document.dart';
 import 'rich_post_content.dart';
@@ -462,7 +463,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
       helperText:
           context.l10n.switchBackToDesignToEdit,
       filled: true,
-      fillColor: scheme.surfaceContainerHighest.withValues(alpha: .4),
+      fillColor: context.surfaceColor(SurfaceRole.inset),
     ),
   );
 
@@ -479,7 +480,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
             child: CircularProgressIndicator(
               value: (length / max).clamp(0, 1).toDouble(),
               strokeWidth: 2.5,
-              backgroundColor: scheme.surfaceContainerHighest,
+              backgroundColor: context.surfaceColor(SurfaceRole.inset),
               color: _tooLong
                   ? scheme.error
                   : length > max * .9
@@ -551,7 +552,7 @@ class _Palette extends StatelessWidget {
           Tooltip(
             message: context.l10n.add(k.label.toLowerCase()),
             child: Material(
-              color: scheme.surfaceContainerHighest.withValues(alpha: .6),
+              color: context.surfaceColor(SurfaceRole.inset),
               shape: const StadiumBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -699,9 +700,7 @@ class _BlockCard extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
           decoration: BoxDecoration(
-            color: active
-                ? scheme.surfaceContainerLow
-                : scheme.surfaceContainerLow.withValues(alpha: .6),
+            color: context.surfaceColor(SurfaceRole.insetSoft),
             borderRadius: AppShape.borderRadius(context, 16),
             border: Border.all(
               color: active
@@ -931,7 +930,7 @@ class _BlockCard extends StatelessWidget {
       case DesignKind.raw:
         return Container(
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest.withValues(alpha: .6),
+            color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: BorderRadius.circular(10),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1598,10 +1597,9 @@ class _Preview extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .35),
+      decoration: context.surfaceDecoration(
+        SurfaceRole.inset,
         borderRadius: AppShape.borderRadius(context, 16),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .5)),
       ),
       child: markup.isEmpty
           ? Center(

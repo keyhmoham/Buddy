@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../../shared/widgets/network_content_image.dart';
 import 'audio_bubble.dart';
@@ -67,7 +68,7 @@ class AttachmentBubble extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: maxWidth),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
+            color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: AppShape.borderRadius(context, 12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.folder_shared_rounded, color: scheme.primary),
@@ -162,7 +163,7 @@ class AttachmentBubble extends StatelessWidget {
       decoration: BoxDecoration(
         color: mine
             ? scheme.onPrimaryContainer.withValues(alpha: .08)
-            : scheme.surfaceContainerHighest,
+            : context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -191,7 +192,7 @@ class AttachmentBubble extends StatelessWidget {
   /// A link: a page's globe, its name and where it opens.
   Widget _link(BuildContext context, ColorScheme scheme) {
     return Material(
-      color: scheme.surfaceContainerHighest,
+      color: context.surfaceColor(SurfaceRole.inset),
       borderRadius: BorderRadius.circular(14),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -262,7 +263,7 @@ class AttachmentBubble extends StatelessWidget {
                     headers: headers,
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
-                      color: scheme.surfaceContainerHighest,
+                      color: context.surfaceColor(SurfaceRole.inset),
                       alignment: Alignment.center,
                       child: Icon(Icons.broken_image_outlined,
                           color: scheme.onSurfaceVariant),
@@ -328,7 +329,7 @@ class AttachmentBubble extends StatelessWidget {
   Widget _fallbackMediaCard(BuildContext context, IconData icon, String label) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: scheme.surfaceContainerHighest,
+      color: context.surfaceColor(SurfaceRole.inset),
       borderRadius: AppShape.borderRadius(context, 12),
       child: InkWell(
         borderRadius: AppShape.borderRadius(context, 12),
@@ -351,7 +352,7 @@ class AttachmentBubble extends StatelessWidget {
     final color = _docColor(context, file);
     final ext = file.extension.isEmpty ? 'FILE' : file.extension.toUpperCase();
     return Material(
-      color: scheme.surfaceContainerHighest,
+      color: context.surfaceColor(SurfaceRole.inset),
       borderRadius: AppShape.borderRadius(context, 12),
       child: InkWell(
         borderRadius: AppShape.borderRadius(context, 12),

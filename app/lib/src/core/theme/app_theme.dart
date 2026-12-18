@@ -13,6 +13,7 @@ import 'design_language.dart';
 import 'liquid_glass_style.dart';
 import 'theme_chrome.dart';
 import 'theme_pack.dart';
+import 'theme_surface.dart';
 
 abstract final class AppTheme {
   static ThemeData get dark =>
@@ -540,14 +541,18 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
   final glass = tokens.liquidGlass
       ? LiquidGlassStyle.resolve(scheme, tokens)
       : null;
-  final thickGlass = tokens.liquidGlass
-      ? LiquidGlassStyle.resolve(scheme, tokens, thick: true)
-      : null;
-  final menuFill = kashi
-      ? scheme.surface
-      : (paper
-            ? scheme.surfaceContainerHigh
-            : (thickGlass?.mid ?? overlay));
+  // Role colours come from one place ([ThemeSurface]); this only decides
+  // which Material slot takes which role.
+  Color role(SurfaceRole r) => ThemeSurface.resolve(
+    r,
+    scheme: scheme,
+    page: base.scaffoldBackgroundColor,
+    tokens: tokens,
+    liquid: tokens.liquidGlass,
+  );
+  final glassCard = glass == null ? null : role(SurfaceRole.card);
+  final glassOverlay = glass == null ? null : role(SurfaceRole.overlay);
+  final menuFill = role(SurfaceRole.overlay);
   final navFill = kashi
       ? scheme.surface
       : (paper ? scheme.surfaceContainer : overlay);
@@ -725,7 +730,7 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
         horizontal: chip.paddingH,
         vertical: chip.paddingV,
       ),
-      backgroundColor: paper ? scheme.surfaceContainerHigh : glass?.mid,
+      backgroundColor: paper ? scheme.surfaceContainerHigh : glassCard,
       selectedColor: paper
           ? scheme.secondaryContainer
           : scheme.primary.withValues(alpha: .18),
@@ -752,7 +757,7 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     dialogTheme: DialogThemeData(
       backgroundColor: paper
           ? scheme.surfaceContainerHigh
-          : (thickGlass?.mid ??
+          : (glassOverlay ??
                 (dialog.fill == FillKind.glass ? overlay : scheme.surface)),
       surfaceTintColor: paper ? scheme.surfaceTint : Colors.transparent,
       barrierColor: tokens.barrier,
@@ -795,7 +800,7 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     cardTheme: CardThemeData(
       color: paper
           ? scheme.surfaceContainerHigh
-          : (glass?.mid ??
+          : (glassCard ??
                 (card.fill == FillKind.glass
                     ? AppSurfaces.card(scheme, tokens: tokens)
                     : scheme.surface)),
@@ -807,7 +812,7 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
       filled: true,
       fillColor: paper
           ? scheme.surfaceContainerHighest
-          : (glass?.mid ??
+          : (glassCard ??
                 (input.fill == FillKind.solid
                     ? scheme.surface
                     : scheme.surfaceContainerHighest.withValues(

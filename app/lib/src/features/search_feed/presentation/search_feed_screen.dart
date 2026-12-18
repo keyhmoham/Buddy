@@ -17,6 +17,7 @@ import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/shell_layout.dart';
 import '../../../core/theme/shell_layout_builder.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../core/theme/theme_ui_spec.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/pet/decillion_look.dart';
@@ -1394,7 +1395,7 @@ class _FeedHeader extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
+            color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
@@ -1425,7 +1426,7 @@ class _EmptyFeed extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: ShapeDecoration(
-              color: scheme.surfaceContainerHighest,
+              color: context.surfaceColor(SurfaceRole.inset),
               shape: RoundedRectangleBorder(
                 borderRadius: AppShape.borderRadius(context, 24),
               ),

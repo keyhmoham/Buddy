@@ -10,6 +10,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/space.dart';
 import '../../../elpian/core/media.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -1642,7 +1643,7 @@ class _PinRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Material(
-        color: scheme.surfaceContainerLow.withValues(alpha: .65),
+        color: context.surfaceColor(SurfaceRole.card),
         borderRadius: AppShape.borderRadius(context, 16),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),

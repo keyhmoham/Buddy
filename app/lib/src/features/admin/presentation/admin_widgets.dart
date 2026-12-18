@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -470,7 +471,7 @@ class AdminSearchField extends StatelessWidget {
             isDense: true,
             hintText: hint,
             filled: true,
-            fillColor: scheme.surfaceContainerHigh,
+            fillColor: context.surfaceColor(SurfaceRole.inset),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
             prefixIcon: const Padding(
@@ -556,7 +557,7 @@ class AdminFilterChips<T> extends StatelessWidget {
                   decoration: BoxDecoration(
                       color: option.value == selected
                           ? scheme.onSecondaryContainer.withValues(alpha: .14)
-                          : scheme.surfaceContainerHighest,
+                          : context.surfaceColor(SurfaceRole.inset),
                       borderRadius: BorderRadius.circular(999)),
                   child: Text('${option.count}',
                       style: const TextStyle(
@@ -639,7 +640,7 @@ class AdminDataTable extends StatelessWidget {
         );
 
     return Material(
-      color: scheme.surfaceContainerLow,
+      color: context.surfaceColor(SurfaceRole.card),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppShape.cardOf(context)- 4)),
@@ -649,7 +650,7 @@ class AdminDataTable extends StatelessWidget {
           width: width,
           child: Column(children: [
             Container(
-              color: scheme.surfaceContainer,
+              color: context.surfaceColor(SurfaceRole.inset),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
               child: Row(children: [
                 for (final col in columns)
@@ -730,8 +731,8 @@ class AdminLiveChart extends StatelessWidget {
     final tone = color ?? AppColors.cyanOf(context);
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+      decoration: context.surfaceDecoration(
+        SurfaceRole.card,
         borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -891,7 +892,7 @@ class AdminDonutChart extends StatelessWidget {
             slices: slices,
             total: total,
             progress: t,
-            track: scheme.surfaceContainerHighest,
+            track: context.surfaceColor(SurfaceRole.inset),
             thickness: thickness,
           ),
           child: child,
@@ -1130,7 +1131,7 @@ class AdminStackedBar extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: total <= 0
-            ? Container(color: scheme.surfaceContainerHighest)
+            ? Container(color: context.surfaceColor(SurfaceRole.inset))
             : TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: 1),
                 duration: const Duration(milliseconds: 700),
@@ -1221,7 +1222,7 @@ class AdminGauge extends StatelessWidget {
           painter: _GaugePainter(
               value: t,
               color: tint,
-              track: scheme.surfaceContainerHighest,
+              track: context.surfaceColor(SurfaceRole.inset),
               thickness: thickness),
           child: child,
         ),
@@ -1328,7 +1329,7 @@ class AdminColumnChart extends StatelessWidget {
                                     : columns[i].total / top * height * t),
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
-                              color: scheme.surfaceContainerHighest,
+                              color: context.surfaceColor(SurfaceRole.inset),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Column(children: [

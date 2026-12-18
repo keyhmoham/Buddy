@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/split_pane.dart' show PaneLayout;
+import '../../../core/theme/theme_surface.dart';
 import 'compact_desk.dart' show compactDeskWidth;
 
 /// Whether a desk too narrow for the free whiteboard (a phone, or a narrow
@@ -45,8 +46,8 @@ class DeskLayoutSwitch extends StatelessWidget {
     return Material(
       key: const ValueKey('desk-layout-switch'),
       elevation: 2,
-      color: scheme.surfaceContainerHigh,
-      shape: CircleBorder(side: BorderSide(color: scheme.outlineVariant)),
+      color: context.surfaceColor(SurfaceRole.overlay),
+      shape: CircleBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
       child: IconButton(
         tooltip: board ? context.l10n.showAsWidgetGrid : context.l10n.showAsWhiteboard,
         onPressed: () => (onChanged ?? DeskBoardMode.set)(!board),

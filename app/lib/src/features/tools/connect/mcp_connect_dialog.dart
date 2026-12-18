@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../domain/mcp_directory.dart';
@@ -307,7 +308,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                   Container(
                     padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
                     decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHighest,
+                      color: context.surfaceColor(SurfaceRole.inset),
                       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
                     ),
                     child: Row(

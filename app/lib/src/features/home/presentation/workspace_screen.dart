@@ -17,6 +17,7 @@ import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/shell_layout.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../core/theme/theme_ui_spec.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/post.dart';

@@ -956,7 +956,7 @@ Widget _buildChatReportsPage(_AppPageContentState state) {
                               decoration: BoxDecoration(
                                 color: '${m['id']}' == '${r['message_id']}'
                                     ? scheme.errorContainer
-                                    : scheme.surfaceContainerHigh,
+                                    : state.context.surfaceColor(SurfaceRole.inset),
                                 borderRadius: BorderRadius.circular(AppShape.innerOf(state.context),
                                 ),
                               ),

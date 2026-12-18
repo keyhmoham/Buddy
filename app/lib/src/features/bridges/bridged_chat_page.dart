@@ -9,6 +9,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_chrome.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../data/models/messenger.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
 import '../../data/repositories/messenger_repository.dart';
@@ -1009,7 +1010,7 @@ class _DayChip extends StatelessWidget {
       child: Center(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(color: s.surfaceContainerHighest.withValues(alpha: .8), borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(999)),
           child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
         ),
       ),

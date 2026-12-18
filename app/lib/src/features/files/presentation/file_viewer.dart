@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/skeleton.dart';
@@ -568,14 +569,13 @@ class _ZoomableState extends State<_Zoomable> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Stack(
       children: [
         Positioned.fill(
           child: CustomPaint(
             painter: _Checkerboard(
-              scheme.surfaceContainerLow,
-              scheme.surfaceContainerHigh,
+              Theme.of(context).colorScheme.surfaceContainerLow,
+              Theme.of(context).colorScheme.surfaceContainerHigh,
             ),
           ),
         ),
@@ -597,7 +597,7 @@ class _ZoomableState extends State<_Zoomable> {
           end: 10,
           bottom: 10,
           child: Material(
-            color: scheme.surfaceContainerHighest.withValues(alpha: .9),
+            color: context.surfaceColor(SurfaceRole.overlay),
             borderRadius: BorderRadius.circular(14),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -665,7 +665,6 @@ class _PdfViewState extends State<_PdfView> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Stack(
       children: [
         Positioned.fill(
@@ -675,7 +674,7 @@ class _PdfViewState extends State<_PdfView> {
             controller: _controller,
             params: PdfViewerParams(
               margin: 12,
-              backgroundColor: scheme.surfaceContainerLowest,
+              backgroundColor: context.surfaceColor(SurfaceRole.page),
               onViewerReady: (doc, controller) =>
                   setState(() => _pages = doc.pages.length),
               onPageChanged: (page) {
@@ -696,7 +695,7 @@ class _PdfViewState extends State<_PdfView> {
             right: 0,
             child: Center(
               child: Material(
-                color: scheme.surfaceContainerHighest.withValues(alpha: .92),
+                color: context.surfaceColor(SurfaceRole.overlay),
                 borderRadius: BorderRadius.circular(18),
                 elevation: 2,
                 child: Row(
@@ -823,7 +822,7 @@ class _HexView extends StatelessWidget {
       children: [
         Container(
           width: double.infinity,
-          color: scheme.surfaceContainer,
+          color: context.surfaceColor(SurfaceRole.inset),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           child: Text(
             bytes.length > _limit

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/deferred/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 
 /// Builds [builder] after [loader]'s deferred library has loaded.
 ///
@@ -50,9 +51,8 @@ class _DeferredDestinationState extends State<DeferredDestination> {
   @override
   Widget build(BuildContext context) {
     if (_ready) return widget.builder(context);
-    final scheme = Theme.of(context).colorScheme;
     return ColoredBox(
-      color: scheme.surface,
+      color: context.surfaceColor(SurfaceRole.page),
       child: Center(
         child: _error == null
             ? const SizedBox(

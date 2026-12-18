@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../core/theme/theme_surface.dart';
 import '../l10n/l10n.dart';
 
 /// What the person arranged on the desktop panes, kept on this device:
@@ -508,8 +509,8 @@ class _SeamButton extends StatelessWidget {
     return Tooltip(
       message: tooltip,
       child: Material(
-        color: scheme.surfaceContainerHigh,
-        shape: CircleBorder(side: BorderSide(color: scheme.outlineVariant)),
+        color: context.surfaceColor(SurfaceRole.overlay),
+        shape: CircleBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPressed,
@@ -603,7 +604,7 @@ class _RevealTab extends StatelessWidget {
     // The tab hangs off the edge the pane left from.
     final radius = const Radius.circular(12);
     final shape = RoundedRectangleBorder(
-      side: BorderSide(color: scheme.outlineVariant),
+      side: context.surfaceEdge(SurfaceRole.overlay),
       borderRadius: BorderRadiusDirectional.only(
         topEnd: leading ? radius : Radius.zero,
         bottomEnd: leading ? radius : Radius.zero,
@@ -620,7 +621,7 @@ class _RevealTab extends StatelessWidget {
         child: Tooltip(
           message: context.l10n.showLabel2(label),
           child: Material(
-            color: scheme.surfaceContainerHigh,
+            color: context.surfaceColor(SurfaceRole.overlay),
             shape: shape,
             clipBehavior: Clip.antiAlias,
             child: InkWell(

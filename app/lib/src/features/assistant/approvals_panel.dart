@@ -5,6 +5,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/settings_kit.dart';
 import '../../shared/widgets/sky_ui.dart';
@@ -238,9 +239,7 @@ class ApprovalsPanel extends StatelessWidget {
                         margin: const EdgeInsets.only(top: AppSpacing.sm),
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: BoxDecoration(
-                          color: scheme.surfaceContainerHighest.withValues(
-                            alpha: .5,
-                          ),
+                          color: context.surfaceColor(SurfaceRole.inset),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: SelectableText(

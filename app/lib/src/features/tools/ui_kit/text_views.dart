@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/theme_surface.dart';
 import 'app_widgets.dart' show KitOn;
 import 'palette.dart';
 import 'qr_encoder.dart';
@@ -174,7 +175,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
         i--;
         blocks.add(Container(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-          decoration: BoxDecoration(color: s.surfaceContainerHigh, borderRadius: AppShape.borderRadius(context, 16), border: BorderDirectional(start: BorderSide(color: s.primary, width: 3))),
+          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16), border: BorderDirectional(start: BorderSide(color: s.primary, width: 3))),
           child: rich(quote.join(' '), body.copyWith(color: s.onSurfaceVariant, fontStyle: FontStyle.italic)),
         ));
         continue;
@@ -195,7 +196,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
               defaultColumnWidth: const FlexColumnWidth(),
               border: TableBorder(horizontalInside: BorderSide(color: s.outlineVariant.withValues(alpha: .6))),
               children: [
-                TableRow(decoration: BoxDecoration(color: s.surfaceContainerHigh), children: [
+                TableRow(decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)), children: [
                   for (final c in head) Padding(padding: const EdgeInsets.all(10), child: rich(c, body.copyWith(fontWeight: FontWeight.w700))),
                 ]),
                 for (final r in rows)
@@ -339,13 +340,13 @@ class _KitLogViewState extends State<KitLogView> {
     ]);
     final maxH = asSize(widget.props['maxHeight'], 320);
     return Container(
-      decoration: BoxDecoration(color: s.surfaceContainerHighest.withValues(alpha: .6), borderRadius: AppShape.borderRadius(context, 16)),
+      decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16)),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         if (widget.props['title'] != null)
           Container(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-            color: s.surfaceContainerHigh,
+            color: context.surfaceColor(SurfaceRole.inset),
             child: Row(children: [
               Icon(Icons.terminal_rounded, size: 16, color: s.onSurfaceVariant),
               const SizedBox(width: 8),
@@ -507,7 +508,7 @@ class _KitDiffViewState extends State<KitDiffView> {
           InkWell(
             onTap: () => setState(() => _open.add(start)),
             child: Container(
-              color: s.surfaceContainerHigh,
+              color: context.surfaceColor(SurfaceRole.inset),
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
               child: Row(children: [
                 Icon(Icons.unfold_more_rounded, size: 16, color: s.primary),
@@ -523,7 +524,7 @@ class _KitDiffViewState extends State<KitDiffView> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Container(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-          color: s.surfaceContainerHigh,
+          color: context.surfaceColor(SurfaceRole.inset),
           child: Row(children: [
             Icon(Icons.difference_rounded, size: 16, color: s.onSurfaceVariant),
             const SizedBox(width: 8),

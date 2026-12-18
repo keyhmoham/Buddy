@@ -8,6 +8,7 @@ import 'dart:convert' show jsonDecode, jsonEncode;
 
 import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 
 /// The kinds of blocks the designer edits.
 enum DesignKind {
@@ -568,7 +569,7 @@ class MarkupTextController extends TextEditingController {
             7 => base.copyWith(
               fontFamily: 'monospace',
               color: scheme.primary,
-              backgroundColor: scheme.surfaceContainerHighest,
+              backgroundColor: context.surfaceColor(SurfaceRole.inset),
             ),
             10 => base.copyWith(
               color: scheme.primary,

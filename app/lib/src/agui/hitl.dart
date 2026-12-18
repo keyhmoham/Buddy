@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/theme/app_shape.dart';
+import '../core/theme/theme_surface.dart';
 import 'card_frame.dart';
 
 /// Shared human-in-the-loop controls for AG-UI chat (and RoomWorkNeeds).
@@ -184,7 +185,7 @@ InputDecoration _fieldLook(
   return InputDecoration(
     isDense: true,
     filled: true,
-    fillColor: scheme.surface,
+    fillColor: context.surfaceColor(SurfaceRole.inset),
     hintText: hint.isEmpty ? null : hint,
     labelText: label,
     suffixIcon: suffix,

@@ -724,7 +724,7 @@ class _SearchResultsState extends State<_SearchResults> {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  color: context.surfaceColor(SurfaceRole.inset),
                   borderRadius: BorderRadius.circular(13),
                 ),
                 child: Icon(_sectionIcon(section), size: 19),
@@ -817,7 +817,7 @@ class _SearchResultsState extends State<_SearchResults> {
                       last ? 8 : 0,
                     ),
                     decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerLow,
+                      color: context.surfaceColor(SurfaceRole.card),
                       borderRadius: BorderRadius.vertical(
                         top: first ? r : Radius.zero,
                         bottom: last ? r : Radius.zero,
@@ -922,7 +922,7 @@ class _SearchMediaCard extends StatelessWidget {
         : type.kind.name[0].toUpperCase() + type.kind.name.substring(1);
     final when = file.createdAt == null ? '' : _timeAgo(file.createdAt!);
     return Material(
-      color: scheme.surfaceContainerLow,
+      color: context.surfaceColor(SurfaceRole.card),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppShape.cardOf(context)- 2),
       ),

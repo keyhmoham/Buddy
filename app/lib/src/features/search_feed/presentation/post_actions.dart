@@ -3,9 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/buddy_tokens.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../domain/feed_post.dart';
 import 'rich_post_parser.dart';
@@ -134,14 +133,12 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                   child: Material(
                     color: _reason == key
                         ? scheme.errorContainer.withValues(alpha: .55)
-                        : AppSurfaces.card(scheme, tokens: BuddyTokens.maybeOf(context)),
+                        : context.surfaceColor(SurfaceRole.card),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(
-                        color: _reason == key
-                            ? scheme.error
-                            : AppSurfaces.cardBorder(scheme),
-                      ),
+                      side: _reason == key
+                          ? BorderSide(color: scheme.error)
+                          : context.surfaceEdge(SurfaceRole.card),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(

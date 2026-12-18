@@ -10,6 +10,7 @@ import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/avatar_face.dart';
 import '../../../shared/widgets/profile_menu.dart';
 import '../../../shared/widgets/sky_ui.dart';
@@ -325,7 +326,7 @@ class _AppShellState extends State<AppShell> {
         return DeferredDestination(
           loader: _storeLibrary,
           builder: (context) => ColoredBox(
-            color: Theme.of(context).colorScheme.surface,
+            color: context.surfaceColor(SurfaceRole.page),
             child: SafeArea(
               child: store_ui.BotsStoreScreen(
                 dependencies: widget.dependencies,
@@ -418,7 +419,7 @@ class _DesktopShell extends StatelessWidget {
       child: Focus(
         autofocus: true,
         child: Scaffold(
-          backgroundColor: scheme.surface,
+          backgroundColor: context.surfaceColor(SurfaceRole.page),
           body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -429,7 +430,7 @@ class _DesktopShell extends StatelessWidget {
                 minWidth: AppLayout.navigationRailWidth,
                 groupAlignment: -1,
                 labelType: NavigationRailLabelType.all,
-                backgroundColor: scheme.surfaceContainerLow,
+                backgroundColor: context.surfaceColor(SurfaceRole.card),
                 indicatorShape: const StadiumBorder(),
                 leadingAtTop: true,
                 trailingAtBottom: true,
@@ -486,7 +487,7 @@ class _RailHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12),
                 color: ThemeChrome.paintsAtmosphere(context)
                     ? null
-                    : scheme.surfaceContainerHigh,
+                    : context.surfaceColor(SurfaceRole.inset),
                 border: ThemeChrome.paintsAtmosphere(context)
                     ? null
                     : Border.all(color: scheme.outlineVariant),

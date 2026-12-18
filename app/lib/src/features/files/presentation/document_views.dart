@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../domain/documents.dart';
 
 /// A text document as a page of paper: headings, paragraphs, lists and
@@ -13,9 +14,8 @@ class DocumentPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return ColoredBox(
-      color: scheme.surfaceContainerLowest,
+      color: context.surfaceColor(SurfaceRole.page),
       child: LayoutBuilder(
         builder: (context, box) {
           final narrow = box.maxWidth < 520;
@@ -238,7 +238,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
                       children: [
                         TableRow(
                           decoration: BoxDecoration(
-                            color: scheme.surfaceContainerHigh,
+                            color: context.surfaceColor(SurfaceRole.inset),
                           ),
                           children: [
                             cell('', style: header),
@@ -252,7 +252,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
                               cell(
                                 '${i + 1}',
                                 style: header,
-                                fill: scheme.surfaceContainerHigh,
+                                fill: context.surfaceColor(SurfaceRole.inset),
                               ),
                               for (final v in row)
                                 cell(
@@ -274,7 +274,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
         ),
         if (widget.sheets.length > 1 || sheet.rows.length > _maxRows)
           Container(
-            color: scheme.surfaceContainer,
+            color: context.surfaceColor(SurfaceRole.inset),
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -320,7 +320,7 @@ class SlidesView extends StatelessWidget {
       return Center(child: Text(context.l10n.thisPresentationHasNoSlides));
     }
     return ColoredBox(
-      color: scheme.surfaceContainerLowest,
+      color: context.surfaceColor(SurfaceRole.page),
       child: ListView.separated(
         padding: const EdgeInsets.all(18),
         itemCount: slides.length,

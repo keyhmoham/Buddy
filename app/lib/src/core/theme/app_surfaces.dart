@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'app_shape.dart';
 import 'buddy_tokens.dart';
 import 'design_language.dart';
-import 'theme_chrome.dart';
 
 /// Shared surface colour and frost. Overlays (sheets, dialogs, floating
 /// panels) use translucent glass; **in-page** cards stay quiet — a single
@@ -130,30 +129,5 @@ abstract final class AppSurfaces {
     return BorderRadius.circular(radius == AppShape.inner
         ? (tokens?.radiusInner ?? radius)
         : radius);
-  }
-
-  /// Quiet in-page card: flat tint + hairline. Prefer [GlassSurface] /
-  /// [AppCard] when the surface should also frost what sits behind it.
-  static BoxDecoration cardDecoration(
-    BuildContext context, {
-    double? radius,
-    Color? accent,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
-    return BoxDecoration(
-      color: card(scheme, tokens: tokens),
-      borderRadius: ThemeChrome.softCardCorners(
-        context,
-        radius ?? AppShape.inner,
-      ),
-      // An accent ring marks a state, so it stays; the plain hairline
-      // follows the pack's `card_borders`.
-      border: accent == null && !ThemeChrome.cardBorders(context)
-          ? null
-          : Border.all(
-              color: accent?.withValues(alpha: .35) ?? cardBorder(scheme),
-            ),
-    );
   }
 }

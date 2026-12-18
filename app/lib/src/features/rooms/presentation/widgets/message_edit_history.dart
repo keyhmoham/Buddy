@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_roles.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/space.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
@@ -182,7 +183,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
       decoration: BoxDecoration(
         color: current
             ? ThemeRoles.selectedFill(context)
-            : scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+            : context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
         border: Border.all(
           color: current

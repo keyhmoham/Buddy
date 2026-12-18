@@ -150,9 +150,7 @@ class _LibraryPanel extends StatelessWidget {
           margin: const EdgeInsetsDirectional.fromSTEB(8, 10, 6, 10),
           padding: const EdgeInsets.symmetric(vertical: 7),
           decoration: BoxDecoration(
-            color: Theme.of(
-              context,
-            ).colorScheme.surfaceContainerHighest.withValues(alpha: .58),
+            color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: ThemeChrome.softCardCorners(context, AppShape.inner),
           ),
           // The library tabs, then (past a divider) the space's
@@ -916,7 +914,7 @@ class _LibraryListCard extends StatelessWidget {
               width: 34,
               height: 34,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                color: context.surfaceColor(SurfaceRole.inset),
                 borderRadius: well,
               ),
               child: Icon(icon, size: 17),
@@ -1069,7 +1067,7 @@ class _AddAppTile extends StatelessWidget {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest,
+                  color: context.surfaceColor(SurfaceRole.inset),
                   borderRadius: well,
                 ),
                 child: Icon(

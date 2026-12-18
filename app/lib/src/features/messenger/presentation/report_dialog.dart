@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 
@@ -126,7 +127,7 @@ class _ReportDialogState extends State<_ReportDialog> {
     ];
     if (widget.docked) {
       return Material(
-        color: scheme.surface,
+        color: context.surfaceColor(SurfaceRole.page),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),

@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/theme_roles.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/bot.dart';
 import '../../../../shared/widgets/app_form.dart';
 import '../../../../shared/widgets/app_inputs.dart';
@@ -488,7 +489,7 @@ class _RoutineCard extends StatelessWidget {
         ]);
 
     return Material(
-      color: scheme.surfaceContainerLow,
+      color: context.surfaceColor(SurfaceRole.card),
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppShape.innerOf(context)+ 2)),
       clipBehavior: Clip.antiAlias,
@@ -572,8 +573,7 @@ class _RoutineCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: status == 'failed'
                               ? AppColors.dangerOf(context).withValues(alpha: .12)
-                              : scheme.surfaceContainerHighest
-                                  .withValues(alpha: .55),
+                              : context.surfaceColor(SurfaceRole.inset),
                           borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
                         ),
                         child: Row(

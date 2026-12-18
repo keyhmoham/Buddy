@@ -9,8 +9,8 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_surfaces.dart';
-import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/theme_chrome.dart';
+import '../../core/theme/theme_surface.dart';
 import 'adaptive_sheet.dart';
 import 'glass_surface.dart';
 
@@ -115,10 +115,7 @@ Widget _frostDialog(BuildContext context, Widget child) {
     child: Theme(
       data: Theme.of(context).copyWith(
         dialogTheme: Theme.of(context).dialogTheme.copyWith(
-          backgroundColor: AppSurfaces.overlay(
-            Theme.of(context).colorScheme,
-            tokens: BuddyTokens.maybeOf(context),
-          ),
+          backgroundColor: context.surfaceColor(SurfaceRole.overlay),
         ),
       ),
       child: child,
@@ -873,7 +870,6 @@ class FloatingPanelSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final lift = elevation ?? 0;
     final shell = ThemeChrome.floatingShell(context, lift: lift);
     final radius =
@@ -883,7 +879,7 @@ class FloatingPanelSurface extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: radius,
-          border: Border.all(color: AppSurfaces.cardBorder(scheme)),
+          border: Border.fromBorderSide(context.surfaceEdge(SurfaceRole.overlay)),
         ),
         child: GlassSurface(
           alpha: AppSurfaces.overlayAlphaOf(context),
@@ -970,7 +966,6 @@ Future<T?> showDockedPanel<T>({
       final size = MediaQuery.sizeOf(routeContext);
       final panelWidth = math.min(width, size.width);
       final full = panelWidth >= size.width - 1;
-      final scheme = Theme.of(routeContext).colorScheme;
       final onTrailing = edge == DockedEdge.trailing;
       final radius = full
           ? BorderRadius.zero
@@ -978,13 +973,11 @@ Future<T?> showDockedPanel<T>({
               left: onTrailing ? const Radius.circular(16) : Radius.zero,
               right: onTrailing ? Radius.zero : const Radius.circular(16),
             );
-      final edgeLine = BorderSide(
-        color: scheme.outlineVariant.withValues(alpha: .5),
-      );
+      final edgeLine = routeContext.surfaceEdge(SurfaceRole.overlay);
       // The slide child is the panel, so Offset(1, 0) travels [panelWidth],
       // not the window.
       Widget panel = Material(
-        color: scheme.surfaceContainer,
+        color: routeContext.surfaceColor(SurfaceRole.overlay),
         elevation: 1,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: radius),

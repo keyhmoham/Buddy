@@ -4,6 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/design_language.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import 'desk_controller.dart';
@@ -163,7 +164,7 @@ class _DockButtonState extends State<_DockButton> {
                 decoration: BoxDecoration(
                   color: widget.selected
                       ? scheme.primary
-                      : scheme.surfaceContainerHighest,
+                      : context.surfaceColor(SurfaceRole.inset),
                   borderRadius: _dockWellRadius(context, s, widget.selected),
                 ),
                 child: Icon(widget.icon,

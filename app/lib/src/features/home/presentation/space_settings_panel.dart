@@ -8,9 +8,9 @@ import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/models/profile.dart';
 import '../../../data/models/space.dart';
@@ -886,7 +886,7 @@ class _StatTile extends StatelessWidget {
     return Container(
       width: math.max(92, (MediaQuery.sizeOf(context).width - 120) / 5),
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-      decoration: AppSurfaces.cardDecoration(context, radius: AppShape.inner),
+      decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.inner),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 18, color: colors.primary),
         const SizedBox(height: 8),

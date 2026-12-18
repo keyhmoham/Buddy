@@ -8,6 +8,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/space.dart';
 import '../../../data/repositories/messenger_repository.dart';
@@ -331,7 +332,7 @@ class _PictureButton extends StatelessWidget {
         onLongPress: onClear,
         child: CircleAvatar(
           radius: 34,
-          backgroundColor: scheme.surfaceContainerHighest,
+          backgroundColor: context.surfaceColor(SurfaceRole.inset),
           foregroundImage: picture == null ? null : MemoryImage(Uint8List.fromList(picture!.bytes)),
           // A file that is not a picture shows the icon, not an error; the server refuses it properly.
           onForegroundImageError: picture == null ? null : (_, __) {},

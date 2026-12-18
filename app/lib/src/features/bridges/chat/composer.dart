@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import 'timeline.dart';
 
@@ -100,7 +101,7 @@ class ChatComposer extends StatelessWidget {
                   margin: const EdgeInsets.fromLTRB(4, 2, 4, 6),
                   padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6),
                   decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHighest,
+                    color: context.surfaceColor(SurfaceRole.inset),
                     borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
                     border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
                   ),

@@ -8,6 +8,7 @@ import '../../../core/theme/theme_roles.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/theme_surface.dart';
 import 'palette.dart';
 import 'values.dart';
 
@@ -152,8 +153,8 @@ class _ExpandableState extends State<Expandable> {
       curve: Curves.easeInOutCubicEmphasized,
       decoration: BoxDecoration(
         color: _open
-            ? p.scheme.surfaceContainerHigh
-            : p.scheme.surfaceContainerLow,
+            ? context.surfaceColor(SurfaceRole.inset)
+            : context.surfaceColor(SurfaceRole.insetSoft),
         borderRadius: radius,
       ),
       clipBehavior: Clip.antiAlias,

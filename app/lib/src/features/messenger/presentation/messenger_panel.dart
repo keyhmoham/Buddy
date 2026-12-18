@@ -12,6 +12,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/liquid_glass_style.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/space.dart';
 import '../../../data/services/buddy_service.dart';
@@ -1625,7 +1626,7 @@ class _TypeTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
+        color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
@@ -2303,9 +2304,7 @@ class _AgentStrip extends StatelessWidget {
               color: ThemeChrome.cardFillColor(context),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: ThemeChrome.cardBorders(context)
-                    ? BorderSide(color: scheme.outlineVariant)
-                    : BorderSide.none,
+                side: context.surfaceEdge(SurfaceRole.card),
               ),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
@@ -2395,7 +2394,7 @@ class _FilterSegments extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
+        color: context.surfaceColor(SurfaceRole.card),
         borderRadius: BorderRadius.circular(r),
       ),
       child: Row(
@@ -2479,12 +2478,9 @@ class _ChatGroup extends StatelessWidget {
     }
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: ThemeChrome.cardFillColor(context),
+      decoration: context.surfaceDecoration(
+        SurfaceRole.card,
         borderRadius: radius,
-        border: ThemeChrome.cardBorders(context)
-            ? Border.all(color: Theme.of(context).colorScheme.outlineVariant)
-            : null,
       ),
       child: child,
     );

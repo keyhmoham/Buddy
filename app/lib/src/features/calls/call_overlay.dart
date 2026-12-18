@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../core/theme/theme_ui_spec.dart';
 import '../../shared/widgets/avatar_face.dart';
 import '../../shared/widgets/sky_ui.dart';
@@ -160,7 +161,7 @@ class _CallOverlayState extends State<CallOverlay> {
               child: Material(
                 elevation: 6,
                 borderRadius: AppShape.borderRadius(context, 16),
-                color: scheme.surfaceContainerHighest,
+                color: context.surfaceColor(SurfaceRole.overlay),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12),
                   child: Row(

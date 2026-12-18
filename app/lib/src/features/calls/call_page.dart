@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../shared/widgets/avatar_face.dart';
 import '../../shared/widgets/sky_ui.dart';
 import 'call_service.dart';
@@ -289,7 +290,7 @@ class _CallPageState extends State<CallPage> {
     final remote = rtc?.remoteView;
     final local = rtc?.localView;
     return Scaffold(
-      backgroundColor: scheme.surface,
+      backgroundColor: context.surfaceColor(SurfaceRole.page),
       body: SafeArea(
         child: Column(
           children: [
@@ -313,7 +314,7 @@ class _CallPageState extends State<CallPage> {
                         Positioned.fill(
                           child: remote ??
                               ColoredBox(
-                                color: scheme.surfaceContainerHighest,
+                                color: context.surfaceColor(SurfaceRole.inset),
                                 child: Center(
                                   child: Text(_status,
                                       style: TextStyle(
@@ -389,7 +390,7 @@ class _CallPageState extends State<CallPage> {
                     _RoundAction(
                       color: _muted
                           ? scheme.secondary
-                          : scheme.surfaceContainerHighest,
+                          : context.surfaceColor(SurfaceRole.inset),
                       icon: _muted
                           ? Icons.mic_off_rounded
                           : Icons.mic_rounded,
@@ -405,7 +406,7 @@ class _CallPageState extends State<CallPage> {
                       _RoundAction(
                         color: _cameraOff
                             ? scheme.secondary
-                            : scheme.surfaceContainerHighest,
+                            : context.surfaceColor(SurfaceRole.inset),
                         icon: _cameraOff
                             ? Icons.videocam_off_rounded
                             : Icons.videocam_rounded,

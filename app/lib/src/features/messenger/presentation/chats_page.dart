@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/split_pane.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/space.dart';
 import '../../bridges/bridged_chat_view.dart';
 import '../../home/presentation/workspace_entry.dart' as workspace_entry;
@@ -66,7 +67,6 @@ class _ChatsPageState extends State<ChatsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final size = MediaQuery.sizeOf(context);
     final split =
         !AppHeightClass.fromHeight(size.height).isCompact && size.width >= 720;
@@ -123,7 +123,7 @@ class _ChatsPageState extends State<ChatsPage> {
             embedded: true,
           );
     return ColoredBox(
-      color: scheme.surface,
+      color: context.surfaceColor(SurfaceRole.page),
       // The list's width is the person's to drag, and the list can be put
       // away so the open chat (or room) takes the whole page.
       child: split

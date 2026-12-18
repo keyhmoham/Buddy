@@ -4,10 +4,9 @@ import 'package:flutter/services.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/buddy_tokens.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -522,7 +521,7 @@ class SharePostPreview extends StatelessWidget {
     final text = markupPreview(post.body);
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: AppSurfaces.cardDecoration(context, radius: AppShape.inner),
+      decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.inner),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -579,10 +578,10 @@ class _QuickAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: AppSurfaces.card(scheme, tokens: BuddyTokens.maybeOf(context)),
+      color: context.surfaceColor(SurfaceRole.card),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-        side: BorderSide(color: AppSurfaces.cardBorder(scheme)),
+        side: context.surfaceEdge(SurfaceRole.card),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

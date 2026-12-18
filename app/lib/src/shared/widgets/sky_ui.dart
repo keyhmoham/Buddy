@@ -16,6 +16,7 @@ import '../../core/theme/liquid_glass_style.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_pack.dart';
 import '../../core/theme/theme_roles.dart';
+import '../../core/theme/theme_surface.dart';
 import 'avatar_face.dart';
 import 'liquid_glass.dart';
 
@@ -216,7 +217,7 @@ class SkySectionHeader extends StatelessWidget {
             onPressed: onClose,
             style: IconButton.styleFrom(
               backgroundColor:
-                  scheme.surfaceContainerHighest.withValues(alpha: .45),
+                  context.surfaceColor(SurfaceRole.inset),
             ),
             icon: const Icon(Icons.close_rounded),
           );

@@ -941,7 +941,7 @@ class _MachineEditorState extends State<_MachineEditor> {
               AdminChartSlice(
                 '',
                 top - (max ?? billed * 2) + .0001,
-                scheme.surfaceContainerHighest,
+                context.surfaceColor(SurfaceRole.inset),
               ),
             ],
           ),
@@ -1367,14 +1367,14 @@ class _DetailFrame extends StatelessWidget {
     final narrow = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     return Builder(
       builder: (context) => Dialog.fullscreen(
-        backgroundColor: scheme.surface,
+        backgroundColor: context.surfaceColor(SurfaceRole.page),
         child: DefaultTabController(
           length: tabs.length,
           initialIndex: tab,
           child: Scaffold(
-            backgroundColor: scheme.surface,
+            backgroundColor: context.surfaceColor(SurfaceRole.page),
             appBar: AppBar(
-              backgroundColor: scheme.surface,
+              backgroundColor: context.surfaceColor(SurfaceRole.page),
               surfaceTintColor: Colors.transparent,
               toolbarHeight: 72,
               leading: IconButton(
@@ -1789,7 +1789,7 @@ class _ActionTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final color = tone ?? scheme.primary;
     return Material(
-      color: scheme.surfaceContainer,
+      color: context.surfaceColor(SurfaceRole.card),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)+ 4),
       ),
@@ -2420,7 +2420,7 @@ class _Tag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: color == null
-            ? scheme.surfaceContainerHighest
+            ? context.surfaceColor(SurfaceRole.inset)
             : tint.withValues(alpha: .15),
         borderRadius: BorderRadius.circular(8),
       ),

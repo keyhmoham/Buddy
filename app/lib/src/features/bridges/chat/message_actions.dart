@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import 'media_view.dart';
@@ -88,7 +89,7 @@ class _ActionsSheet extends StatelessWidget {
                         width: 46,
                         height: 46,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: mine.contains(e) ? scheme.primary.withValues(alpha: .2) : scheme.surfaceContainerHighest.withValues(alpha: .6)),
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: mine.contains(e) ? scheme.primary.withValues(alpha: .2) : context.surfaceColor(SurfaceRole.inset)),
                         child: Text(e, style: const TextStyle(fontSize: 24)),
                       ),
                     ),

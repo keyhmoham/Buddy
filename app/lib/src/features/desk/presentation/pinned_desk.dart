@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/panel_empty.dart';
 import '../../../shared/widgets/sky_ui.dart';
 import '../domain/desk_models.dart';
@@ -181,7 +182,7 @@ class _PinTileState extends State<_PinTile> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Material(
-                    color: scheme.surface.withValues(alpha: .72),
+                    color: context.surfaceColor(SurfaceRole.inset),
                     shape: ThemeChrome.cardShape(context),
                     clipBehavior: Clip.antiAlias,
                     child: IgnorePointer(

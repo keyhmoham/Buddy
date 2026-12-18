@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
@@ -114,7 +115,7 @@ class SharedFileViewer extends StatelessWidget {
         !file.isPlayableAudio &&
         get != null) {
       return Material(
-        color: Theme.of(context).colorScheme.surface,
+        color: context.surfaceColor(SurfaceRole.page),
         child: WorkspaceFileViewer(
           key: ValueKey('shared-${file.id}-$url'),
           path: file.name.isEmpty ? 'file' : file.name,
@@ -140,7 +141,7 @@ class SharedFileViewer extends StatelessWidget {
               : context.l10n.file
         : file.name;
     return Material(
-      color: scheme.surface,
+      color: context.surfaceColor(SurfaceRole.page),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -241,8 +242,8 @@ class SharedFileViewer extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.all(24),
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHigh,
+          decoration: context.surfaceDecoration(
+            SurfaceRole.card,
             borderRadius: AppShape.borderRadius(context, 24),
           ),
           child: Column(

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'buddy_tokens.dart';
 import 'default_theme_packs.dart';
+import 'liquid_glass_style.dart';
 import 'theme_pack.dart';
+import 'theme_surface.dart';
 
 /// Pack-aware colour roles for widgets that used to hardcode Material Accents
 /// or Sky literals. Prefer these over `Colors.green` / `AppColors.primary`.
@@ -74,7 +76,7 @@ abstract final class ThemeRoles {
     final accent = partAccent(context, ThemePartId.selection);
     return Color.alphaBlend(
       accent.withValues(alpha: .10),
-      scheme.surface,
+      _washBase(context, scheme),
     );
   }
 
@@ -86,9 +88,15 @@ abstract final class ThemeRoles {
     return partAccent(context, ThemePartId.selection);
   }
 
-  /// Neutral icon / empty-state well (pack surface, not a container wash).
+  /// What an accent wash is mixed into: the opaque surface, or nothing under
+  /// liquid glass so the wash stays see-through and sits on whatever glass
+  /// or page is behind it.
+  static Color _washBase(BuildContext context, ColorScheme scheme) =>
+      LiquidGlassStyle.enabled(context) ? Colors.transparent : scheme.surface;
+
+  /// Neutral icon / empty-state well. The `inset` surface role.
   static Color wellFill(BuildContext context) =>
-      Theme.of(context).colorScheme.surfaceContainerHighest;
+      ThemeSurface.color(context, SurfaceRole.inset);
 
   /// Ink for [wellFill].
   static Color wellInk(BuildContext context) =>
@@ -103,7 +111,7 @@ abstract final class ThemeRoles {
     final accent = partAccent(context, ThemePartId.bubbles);
     return Color.alphaBlend(
       accent.withValues(alpha: .12),
-      scheme.surface,
+      _washBase(context, scheme),
     );
   }
 }

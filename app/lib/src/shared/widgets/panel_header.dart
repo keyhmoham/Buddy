@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_surface.dart';
 import 'sky_ui.dart';
 
 /// Responsive header for the app's modal panels. On wide screens the icon +
@@ -50,10 +51,7 @@ class PanelHeader extends StatelessWidget {
             tooltip: context.l10n.close,
             onPressed: onClose,
             style: IconButton.styleFrom(
-              backgroundColor: Theme.of(context)
-                  .colorScheme
-                  .surfaceContainerHighest
-                  .withValues(alpha: .45),
+              backgroundColor: context.surfaceColor(SurfaceRole.inset),
             ),
             icon: const Icon(Icons.close_rounded),
           ),

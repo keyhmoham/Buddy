@@ -649,7 +649,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
                                       size: size,
                                       borderRadius: corners,
                                       backgroundColor:
-                                          scheme.surfaceContainerHighest,
+                                          context.surfaceColor(SurfaceRole.inset),
                                       child: AvatarPicture(
                                         avatar: _avatar,
                                         size: size,

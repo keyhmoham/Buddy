@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../data/gadgets_api.dart';
 import 'gadgets_controller.dart';
@@ -245,7 +246,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
                                   decoration: BoxDecoration(
                                     color: (_dragging
                                             ? ThemeRoles.selectedFill(context)
-                                            : scheme.surfaceContainerHighest)
+                                            : context.surfaceColor(SurfaceRole.inset))
                                         .withValues(alpha: _dragging ? .95 : .72),
                                     borderRadius: BorderRadius.circular(99),
                                     border: Border.all(

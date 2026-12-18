@@ -14,6 +14,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/halo_ring_cache.dart';
 import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/theme/theme_roles.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/bot.dart';
 import '../../../../data/models/space.dart';
 import '../../../../data/models/uploaded_file.dart';
@@ -1091,7 +1092,7 @@ class _RoomChatState extends State<RoomChat> {
       margin: const EdgeInsets.fromLTRB(4, 2, 4, 6),
       padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
         border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
       ),
@@ -1354,7 +1355,6 @@ class _RoomChatState extends State<RoomChat> {
   }
 
   Widget _attachOption(IconData icon, String label, VoidCallback onTap) {
-    final scheme = Theme.of(context).colorScheme;
     return InkWell(
       onTap: onTap,
       borderRadius: AppShape.borderRadius(context, 16),
@@ -1362,7 +1362,7 @@ class _RoomChatState extends State<RoomChat> {
         width: 96,
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest,
+          color: context.surfaceColor(SurfaceRole.inset),
           borderRadius: AppShape.borderRadius(context, 16),
         ),
         child: Column(
@@ -1718,12 +1718,11 @@ class _RoomChatState extends State<RoomChat> {
   }
 
   Widget _draftChip(_DraftAttachment d) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: 160,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+        color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: AppShape.borderRadius(context, 12),
       ),
       child: Row(
@@ -3426,10 +3425,9 @@ class _LogSection extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       margin: const EdgeInsets.only(top: 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+      decoration: context.surfaceDecoration(
+        SurfaceRole.card,
         borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3510,17 +3508,15 @@ class _Panel extends StatelessWidget {
   final bool flat;
   @override
   Widget build(BuildContext context) => flat
-      ? Material(color: Theme.of(context).colorScheme.surface, child: child)
+      ? Material(color: context.surfaceColor(SurfaceRole.page), child: child)
       : Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withValues(alpha: .92),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: Theme.of(
-                context,
-              ).colorScheme.outlineVariant.withValues(alpha: .6),
-            ),
+          decoration: context
+              .surfaceDecoration(
+                SurfaceRole.overlay,
+                borderRadius: BorderRadius.circular(30),
+              )
+              .copyWith(
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: .12),

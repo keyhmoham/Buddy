@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../agui/agui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../data/services/buddy_service.dart';
 import '../files/presentation/html_preview/html_preview.dart';
 import '../rooms/presentation/widgets/workspace_links.dart';
@@ -168,10 +169,9 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .5),
+      decoration: context.surfaceDecoration(
+        SurfaceRole.inset,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .6)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [

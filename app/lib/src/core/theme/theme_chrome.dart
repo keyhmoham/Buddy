@@ -10,6 +10,7 @@ import 'control_look.dart';
 import 'default_theme_packs.dart';
 import 'design_language.dart';
 import 'liquid_glass_style.dart';
+import 'theme_surface.dart';
 
 /// Single entry for chrome that must follow the active theme pack.
 ///
@@ -605,16 +606,6 @@ abstract final class ThemeChrome {
           [double fallback = AppShape.control]) =>
       context?.radiusControl ?? fallback;
 
-  static Color card(BuildContext context) {
-    final tokens = BuddyTokens.maybeOf(context);
-    return AppSurfaces.card(Theme.of(context).colorScheme, tokens: tokens);
-  }
-
-  static Color overlay(BuildContext context) {
-    final tokens = BuddyTokens.maybeOf(context);
-    return AppSurfaces.overlay(Theme.of(context).colorScheme, tokens: tokens);
-  }
-
   static Color cardBorder(BuildContext context) =>
       AppSurfaces.cardBorder(Theme.of(context).colorScheme);
 
@@ -867,54 +858,19 @@ abstract final class ThemeChrome {
   }
 
   /// Unified card / panel fill from the pack (shape-agnostic color).
+  /// Implemented once in [ThemeSurface]; kept as the card-role shorthand.
   static Color cardFillColor(
     BuildContext context, {
     Color? accent,
     bool selected = false,
     bool wash = false,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
-    final card = tokens?.control('card');
-    final accentColor = accent ?? scheme.primary;
-    // Liquid glass: flat call sites get the glass tint (a translucent fill),
-    // so every pack surface built on this colour follows the material.
-    final glass = LiquidGlassStyle.enabled(context);
-    final cardFill = glass
-        ? LiquidGlassStyle.of(context).mid
-        : AppSurfaces.card(scheme, tokens: tokens);
-    final fillKind = card?.fill ?? FillKind.solid;
-    final paper = DefaultThemePacks.isFlat(tokens?.packId);
-    if (paper &&
-        (fillKind == FillKind.solid || fillKind == FillKind.tonal)) {
-      if (selected) return scheme.secondaryContainer;
-      // Whisper of accent over a neutral surface — the full container color
-      // is far too loud for in-page cards (both light and dark).
-      if (wash) {
-        return Color.alphaBlend(
-          scheme.primaryContainer.withValues(alpha: .22),
-          scheme.surfaceContainerLow,
-        );
-      }
-      // Kashi cards sit raised on the page; Paper cards are a tone darker.
-      return tokens?.packId == DefaultThemePacks.kashiId
-          ? scheme.surface
-          : scheme.surfaceContainerHigh;
-    }
-    if (selected) {
-      return Color.alphaBlend(accentColor.withValues(alpha: .10), cardFill);
-    }
-    if (wash) {
-      return Color.alphaBlend(accentColor.withValues(alpha: .05), cardFill);
-    }
-    if (glass) return cardFill;
-    // Prefer opaque pack surface for in-page cards; glass stays for overlays.
-    return switch (fillKind) {
-      FillKind.solid || FillKind.tonal => scheme.surface,
-      FillKind.glass || FillKind.gradient => cardFill,
-      FillKind.outline || FillKind.text => Colors.transparent,
-    };
-  }
+  }) => ThemeSurface.color(
+    context,
+    SurfaceRole.card,
+    accent: accent,
+    selected: selected,
+    wash: wash,
+  );
 
   /// True [OutlinedBorder] for SoftCard / GlassSurface / QuietList.
   static OutlinedBorder cardShape(
@@ -940,9 +896,7 @@ abstract final class ThemeChrome {
   }
 
   /// Unified card / panel fill, border, and elevation from the pack.
-  ///
-  /// Prefer [cardShape] + Material for cut / stadium packs; this decoration
-  /// still works for radius-based [BoxDecoration] call sites.
+  /// Shorthand for `ThemeSurface.decoration(context, SurfaceRole.card)`.
   static BoxDecoration cardDecoration(
     BuildContext context, {
     Color? accent,
@@ -951,49 +905,16 @@ abstract final class ThemeChrome {
     bool wash = false,
     double? radiusOverride,
     BorderRadius? borderRadius,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
-    final card = tokens?.control('card');
-    final accentColor = accent ?? scheme.primary;
-    final fill = cardFillColor(
-      context,
-      accent: accent,
-      selected: selected,
-      wash: wash,
-    );
-    final corners = borderRadius ??
-        softCardCorners(context, radiusOverride ?? AppShape.inner);
-    final borderW = selected
-        ? math.max(card?.borderWidth ?? 0, 1.4)
-        : (card?.borderWidth ?? 0);
-    final borderColor = selected
-        ? accentColor.withValues(alpha: .55)
-        : AppSurfaces.cardBorder(scheme).withValues(
-            alpha: card != null && card.borderWidth > 0
-                ? card.borderAlpha
-                : 1);
-    final wantShadow =
-        elevated || selected || (card != null && card.elevation > 0);
-    final shadows = !wantShadow
-        ? null
-        : (tokens?.language.shadow.resolve(scheme, accent: accentColor) ??
-            [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: elevated ? .08 : .05),
-                blurRadius: elevated ? 16 : 10,
-                offset: const Offset(0, 4),
-              ),
-            ]);
-    return BoxDecoration(
-      color: fill,
-      borderRadius: corners,
-      border: borderW > 0
-          ? Border.all(color: borderColor, width: borderW)
-          : null,
-      boxShadow: shadows,
-    );
-  }
+  }) => ThemeSurface.decoration(
+    context,
+    SurfaceRole.card,
+    accent: accent,
+    selected: selected,
+    elevated: elevated,
+    wash: wash,
+    radiusOverride: radiusOverride,
+    borderRadius: borderRadius,
+  );
 
   /// Search / command / composer field chrome from the `input` recipe.
   static InputDecoration searchDecoration(

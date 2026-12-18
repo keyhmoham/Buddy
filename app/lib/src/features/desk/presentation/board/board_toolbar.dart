@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../domain/desk_board.dart';
 import 'board_palette.dart';
 
@@ -175,8 +176,8 @@ class BoardToolbar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       elevation: 3,
-      color: scheme.surfaceContainerHigh,
-      shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+      color: context.surfaceColor(SurfaceRole.overlay),
+      shape: StadiumBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
         child: Row(
@@ -285,8 +286,8 @@ class BoardContextBar extends StatelessWidget {
     );
     return Material(
       elevation: 3,
-      color: scheme.surfaceContainerHigh,
-      shape: StadiumBorder(side: BorderSide(color: scheme.outlineVariant)),
+      color: context.surfaceColor(SurfaceRole.overlay),
+      shape: StadiumBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         child: Row(

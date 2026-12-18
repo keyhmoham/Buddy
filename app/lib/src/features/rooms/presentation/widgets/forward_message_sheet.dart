@@ -4,6 +4,7 @@ import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_roles.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/space.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/skeleton.dart';
@@ -186,8 +187,9 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final chats = _visible;
+    // The adaptive panel hosting this body paints the surface.
     return Material(
-      color: scheme.surface,
+      color: Colors.transparent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -238,7 +240,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
                 hintText: context.l10n.searchChats,
                 filled: true,
-                fillColor: scheme.surfaceContainerHighest.withValues(alpha: .55),
+                fillColor: context.surfaceColor(SurfaceRole.inset),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
                   borderSide: BorderSide.none,
@@ -400,11 +402,9 @@ class _Preview extends StatelessWidget {
     final files = message.attachments.length;
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+      decoration: context.surfaceDecoration(
+        SurfaceRole.inset,
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-        border: Border.all(
-            color: scheme.outlineVariant.withValues(alpha: .4)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

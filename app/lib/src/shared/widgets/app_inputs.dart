@@ -7,6 +7,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/theme_roles.dart';
+import '../../core/theme/theme_surface.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart';
 
@@ -737,7 +738,7 @@ class AppMeter extends StatelessWidget {
         builder: (context, constraints) => Container(
           height: height,
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
+            color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: BorderRadius.circular(height),
           ),
           alignment: AlignmentDirectional.centerStart,

@@ -6,10 +6,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/buddy_tokens.dart';
-import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/widgets/scroll_header.dart';
@@ -1257,21 +1255,16 @@ class _PublishDialogState extends State<_PublishDialog> {
                   child: Material(
                     color: _selected?.id == b.id
                         ? ThemeRoles.selectedFill(context)
-                        : AppSurfaces.card(
-                            scheme,
-                            tokens: BuddyTokens.maybeOf(context),
-                          ),
+                        : context.surfaceColor(SurfaceRole.card),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(
                         AppShape.controlOf(context),
                       ),
-                      side: BorderSide(
-                        color: _selected?.id == b.id
-                            ? scheme.primary.withValues(alpha: .35)
-                            : ThemeChrome.cardBorders(context)
-                                ? AppSurfaces.cardBorder(scheme)
-                                : Colors.transparent,
-                      ),
+                      side: _selected?.id == b.id
+                          ? BorderSide(
+                              color: scheme.primary.withValues(alpha: .35),
+                            )
+                          : context.surfaceEdge(SurfaceRole.card),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: ListTile(

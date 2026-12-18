@@ -7,9 +7,9 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/buddy_tokens.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/mini_tag.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -421,13 +421,11 @@ class _PostAction extends StatelessWidget {
       child: Material(
         color: active
             ? color.withValues(alpha: .14)
-            : AppSurfaces.card(scheme, tokens: BuddyTokens.maybeOf(context)),
+            : context.surfaceColor(SurfaceRole.card),
         shape: StadiumBorder(
-          side: BorderSide(
-            color: active
-                ? color.withValues(alpha: .28)
-                : AppSurfaces.cardBorder(scheme),
-          ),
+          side: active
+              ? BorderSide(color: color.withValues(alpha: .28))
+              : context.surfaceEdge(SurfaceRole.card),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -465,7 +463,7 @@ class _KindTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
+        color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(

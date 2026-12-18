@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../core/theme/theme_surface.dart';
 import 'resources.dart';
 
 /// Where an image, video or audio `src` is loaded from: the network (with the
@@ -257,7 +258,7 @@ class _ElpianMediaImageState extends State<ElpianMediaImage> {
       width: widget.width,
       height: widget.height ?? (widget.width == null ? 120 : null),
       child: ColoredBox(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .6),
+        color: context.surfaceColor(SurfaceRole.inset),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(8),
@@ -279,12 +280,10 @@ class _ElpianMediaImageState extends State<ElpianMediaImage> {
   }
 
   Widget _loading() {
-    final scheme = Theme.of(context).colorScheme;
     return SizedBox(
       width: widget.width,
       height: widget.height ?? (widget.width == null ? 120 : null),
-      child: ColoredBox(
-          color: scheme.surfaceContainerHighest.withValues(alpha: .35)),
+      child: ColoredBox(color: context.surfaceColor(SurfaceRole.insetSoft)),
     );
   }
 

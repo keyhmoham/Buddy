@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../../shared/widgets/network_content_image.dart';
 import 'audio_bubble.dart';
@@ -171,8 +172,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       return Container(
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest,
+        decoration: context.surfaceDecoration(
+          SurfaceRole.card,
           borderRadius: AppShape.borderRadius(context, 16),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -194,8 +195,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     return Container(
       margin: const EdgeInsets.all(24),
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
+      decoration: context.surfaceDecoration(
+        SurfaceRole.card,
         borderRadius: AppShape.borderRadius(context, 16),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [

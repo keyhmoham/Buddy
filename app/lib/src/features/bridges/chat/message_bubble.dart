@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../plugins/chat_kit.dart';
@@ -246,7 +247,7 @@ class BridgedBubble extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: r.mine ? scheme.primary.withValues(alpha: .18) : scheme.surfaceContainerHighest,
+                  color: r.mine ? scheme.primary.withValues(alpha: .18) : context.surfaceColor(SurfaceRole.inset),
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: r.mine ? scheme.primary.withValues(alpha: .7) : scheme.outlineVariant.withValues(alpha: .5)),
                 ),

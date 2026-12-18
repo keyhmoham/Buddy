@@ -7,9 +7,9 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
+import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/workspace_header.dart';
 import '../data/gadgets_api.dart';
@@ -115,7 +115,7 @@ class _KashiEdgeTab extends StatelessWidget {
       width: 30,
       height: 52,
       decoration: BoxDecoration(
-        color: scheme.surface,
+        color: context.surfaceColor(SurfaceRole.card),
         borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(12)),
         border: BorderDirectional(
           start: BorderSide(color: scheme.outlineVariant),
@@ -528,8 +528,7 @@ class _GadgetTile extends StatelessWidget {
       child: Material(
         color: onScreen
             ? ThemeRoles.selectedFill(context)
-            : scheme.surfaceContainerHighest.withValues(
-                alpha: AppSurfaces.overlayAlphaOf(context) * .45),
+            : context.surfaceColor(SurfaceRole.inset),
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(

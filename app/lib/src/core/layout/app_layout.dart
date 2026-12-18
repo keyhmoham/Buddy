@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/theme/theme_surface.dart';
 import 'breakpoints.dart';
 
 /// Shared desktop layout metrics.
@@ -234,12 +235,11 @@ class AppPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return SizedBox(
       width: width,
       height: height,
       child: Material(
-        color: scheme.surfaceContainerLow,
+        color: context.surfaceColor(SurfaceRole.card),
         clipBehavior: clipBehavior,
         child: Padding(padding: padding, child: child),
       ),

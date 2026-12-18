@@ -5,6 +5,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/theme_roles.dart';
+import '../../core/theme/theme_surface.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/panel_header.dart';
@@ -276,7 +277,7 @@ class _PulseStrip extends StatelessWidget {
               child: SizedBox(
                 height: 10,
                 child: total == 0
-                    ? ColoredBox(color: scheme.surfaceContainerHighest)
+                    ? ColoredBox(color: context.surfaceColor(SurfaceRole.inset))
                     : Row(
                         children: [
                           if (needsYou > 0)

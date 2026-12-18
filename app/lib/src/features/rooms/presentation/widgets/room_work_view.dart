@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../agui/agui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/theme_surface.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/panel_header.dart';
 import '../../../../shared/widgets/panel_scaffold.dart';
@@ -60,7 +61,7 @@ class RoomWorkNeeds extends StatelessWidget {
       if (q.options.isEmpty && q.approval) ...[context.l10n.yesGoAhead, context.l10n.no],
     ];
     return Material(
-      color: scheme.surfaceContainerHighest,
+      color: context.surfaceColor(SurfaceRole.inset),
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
