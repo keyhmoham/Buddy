@@ -504,25 +504,28 @@ class SoftSearchField extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final iconSz =
         (BuddyTokens.maybeOf(context)?.language.iconSize ?? 22) - (dense ? 2 : 0);
-    return TextField(
-      controller: controller,
-      autofocus: autofocus,
-      enabled: enabled,
-      readOnly: readOnly,
-      onTap: onTap,
-      onChanged: onChanged,
-      onSubmitted: onSubmitted,
-      style: TextStyle(fontSize: dense ? 13 : 14.5),
-      decoration: ThemeChrome.searchDecoration(
-        context,
-        hintText: context.l10n.data(hintText),
-        dense: dense,
-        prefixIcon: Icon(
-          Icons.search_rounded,
-          size: iconSz,
-          color: scheme.onSurfaceVariant,
+    return ThemeChrome.searchFrame(
+      context,
+      TextField(
+        controller: controller,
+        autofocus: autofocus,
+        enabled: enabled,
+        readOnly: readOnly,
+        onTap: onTap,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        style: TextStyle(fontSize: dense ? 13 : 14.5),
+        decoration: ThemeChrome.searchDecoration(
+          context,
+          hintText: context.l10n.data(hintText),
+          dense: dense,
+          prefixIcon: Icon(
+            Icons.search_rounded,
+            size: iconSz,
+            color: scheme.onSurfaceVariant,
+          ),
+          suffixIcon: trailing,
         ),
-        suffixIcon: trailing,
       ),
     );
   }

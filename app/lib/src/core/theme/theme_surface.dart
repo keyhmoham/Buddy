@@ -40,6 +40,11 @@ enum SurfaceRole {
 
   /// A quieter [inset]: striping, hover rows, secondary wells.
   insetSoft,
+
+  /// A control lifted out of a track or card: the selected segment of a
+  /// segmented control. Flat packs raise it as a surface on a hairline; under
+  /// liquid glass it is a see-through accent tint with no outline.
+  raised,
 }
 
 /// Resolves a [SurfaceRole] to a colour or a decoration for the active theme.
@@ -101,6 +106,10 @@ abstract final class ThemeSurface {
           );
         }
         return scheme.surfaceContainerLow;
+      case SurfaceRole.raised:
+        return liquid
+            ? scheme.primary.withValues(alpha: dark ? .22 : .12)
+            : scheme.surface;
     }
   }
 
@@ -185,6 +194,11 @@ abstract final class ThemeSurface {
       case SurfaceRole.inset:
       case SurfaceRole.insetSoft:
         return BorderSide.none;
+      case SurfaceRole.raised:
+        if (LiquidGlassStyle.enabled(context)) return BorderSide.none;
+        return BorderSide(
+          color: AppSurfaces.cardBorder(Theme.of(context).colorScheme),
+        );
       case SurfaceRole.pane:
         // A divider between regions, not an outline: it stays in every pack.
         return BorderSide(
@@ -235,7 +249,8 @@ abstract final class ThemeSurface {
     if (role == SurfaceRole.page ||
         role == SurfaceRole.pane ||
         role == SurfaceRole.inset ||
-        role == SurfaceRole.insetSoft) {
+        role == SurfaceRole.insetSoft ||
+        role == SurfaceRole.raised) {
       return BoxDecoration(
         color: color(context, role),
         borderRadius:

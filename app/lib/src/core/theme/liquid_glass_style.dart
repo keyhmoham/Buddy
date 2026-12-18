@@ -85,7 +85,7 @@ class LiquidGlassStyle {
         bottom: base.withValues(alpha: bottomA),
         rim: Colors.white.withValues(alpha: .30),
         glint: Colors.white.withValues(alpha: .10),
-        line: Colors.white.withValues(alpha: .16),
+        line: Colors.white.withValues(alpha: .11),
         sigma: tokens?.blurSigma ?? 18,
         saturation: 1.35,
       );

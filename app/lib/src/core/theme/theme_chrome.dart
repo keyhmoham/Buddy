@@ -916,7 +916,30 @@ abstract final class ThemeChrome {
     borderRadius: borderRadius,
   );
 
+  /// Corners of the search / command field, from the `input` recipe.
+  static BorderRadius searchCorners(BuildContext context) {
+    final tokens = BuddyTokens.maybeOf(context);
+    final input = tokens?.control('input');
+    return input?.borderRadius ??
+        BorderRadius.circular(
+          input?.shape == ShapeKind.stadium ? 999 : (tokens?.radiusControl ?? 16),
+        );
+  }
+
+  /// Under liquid glass a search field is framed like every other glass
+  /// surface (fill, rim), not outlined: [searchDecoration] then paints
+  /// nothing and this paints the frame. Other packs: [child] unchanged.
+  static Widget searchFrame(BuildContext context, Widget child) {
+    if (!LiquidGlassStyle.enabled(context)) return child;
+    return LiquidGlass(
+      shape: RoundedRectangleBorder(borderRadius: searchCorners(context)),
+      blur: false,
+      child: child,
+    );
+  }
+
   /// Search / command / composer field chrome from the `input` recipe.
+  /// Wrap the field in [searchFrame].
   static InputDecoration searchDecoration(
     BuildContext context, {
     String? hintText,
@@ -927,9 +950,7 @@ abstract final class ThemeChrome {
     final scheme = Theme.of(context).colorScheme;
     final tokens = BuddyTokens.maybeOf(context);
     final input = tokens?.control('input');
-    final corners = input?.borderRadius ?? BorderRadius.circular(
-      input?.shape == ShapeKind.stadium ? 999 : (tokens?.radiusControl ?? 16),
-    );
+    final corners = searchCorners(context);
     final paper = DefaultThemePacks.isFlat(tokens?.packId);
     final glass = LiquidGlassStyle.enabled(context)
         ? LiquidGlassStyle.of(context)
@@ -973,6 +994,24 @@ abstract final class ThemeChrome {
       );
     }
 
+    if (glass != null) {
+      // The frame ([searchFrame]) paints the glass; only focus draws here.
+      const none = OutlineInputBorder(borderSide: BorderSide.none);
+      return InputDecoration(
+        prefixIcon: prefixIcon,
+        suffixIcon: suffixIcon,
+        hintText: hintText,
+        filled: false,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: input?.paddingH ?? 8,
+          vertical: dense ? 10 : (input?.paddingV ?? 14),
+        ),
+        border: none.copyWith(borderRadius: corners),
+        enabledBorder: none.copyWith(borderRadius: corners),
+        disabledBorder: none.copyWith(borderRadius: corners),
+        focusedBorder: outline(scheme.primary, focusedW),
+      );
+    }
     return InputDecoration(
       prefixIcon: prefixIcon,
       suffixIcon: suffixIcon,
@@ -1005,11 +1044,14 @@ abstract final class ThemeChrome {
     final tokens = BuddyTokens.maybeOf(context);
     final input = tokens?.control('input');
     final card = tokens?.control('card');
-    final color = switch (input?.fill) {
-      FillKind.solid => scheme.surface,
-      FillKind.glass => AppSurfaces.overlay(scheme, tokens: tokens),
-      _ => scheme.surfaceContainerHigh,
-    };
+    // Floating composers are overlay chrome under liquid glass.
+    final color = LiquidGlassStyle.enabled(context)
+        ? ThemeSurface.color(context, SurfaceRole.overlay)
+        : switch (input?.fill) {
+            FillKind.solid => scheme.surface,
+            FillKind.glass => AppSurfaces.overlay(scheme, tokens: tokens),
+            _ => scheme.surfaceContainerHigh,
+          };
     final radius = input?.borderRadius ??
         card?.borderRadius ??
         BorderRadius.circular(tokens?.radiusCard ?? AppShape.card);

@@ -135,6 +135,58 @@ void main() {
     expect(edge.style, BorderStyle.solid);
   });
 
+  testWidgets('raised: accent tint without outline under glass, surface on '
+      'a hairline in flat packs', (tester) async {
+    final skyTheme = AppTheme.fromPack(sky, Brightness.light);
+    final fill = await _read(
+      tester,
+      skyTheme,
+      (c) => c.surfaceColor(SurfaceRole.raised),
+    );
+    final edge = await _read(
+      tester,
+      skyTheme,
+      (c) => c.surfaceEdge(SurfaceRole.raised),
+    );
+    expect(fill.a, lessThan(.5));
+    expect(edge, BorderSide.none);
+    final kashiTheme = AppTheme.fromPack(kashi, Brightness.light);
+    final flat = await _read(
+      tester,
+      kashiTheme,
+      (c) => c.surfaceColor(SurfaceRole.raised),
+    );
+    final flatEdge = await _read(
+      tester,
+      kashiTheme,
+      (c) => c.surfaceEdge(SurfaceRole.raised),
+    );
+    expect(flat, kashiTheme.colorScheme.surface);
+    expect(flatEdge.style, BorderStyle.solid);
+  });
+
+  testWidgets('search field is framed by glass in Sky, outlined elsewhere', (
+    tester,
+  ) async {
+    final sky = DefaultThemePacks.sky;
+    final skyDeco = await _read(
+      tester,
+      AppTheme.fromPack(sky, Brightness.dark),
+      (c) => ThemeChrome.searchDecoration(c),
+    );
+    expect(skyDeco.filled, isFalse);
+    expect(
+      (skyDeco.enabledBorder! as OutlineInputBorder).borderSide,
+      BorderSide.none,
+    );
+    final paperDeco = await _read(
+      tester,
+      AppTheme.fromPack(DefaultThemePacks.paper, Brightness.dark),
+      (c) => ThemeChrome.searchDecoration(c),
+    );
+    expect(paperDeco.filled, isTrue);
+  });
+
   testWidgets('high contrast turns glass roles solid again', (tester) async {
     final theme = AppTheme.fromPack(sky, Brightness.light);
     final card = await _read(

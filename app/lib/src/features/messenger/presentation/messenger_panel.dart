@@ -2415,12 +2415,16 @@ class _FilterSegments extends StatelessWidget {
                     height: 36,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: i == selected ? scheme.surface : null,
+                      color: i == selected
+                          ? context.surfaceColor(SurfaceRole.raised)
+                          : null,
                       borderRadius: BorderRadius.circular(
                         (r - 3).clamp(4.0, 99.0),
                       ),
                       border: i == selected
-                          ? Border.all(color: scheme.outlineVariant)
+                          ? Border.fromBorderSide(
+                              context.surfaceEdge(SurfaceRole.raised),
+                            )
                           : null,
                     ),
                     child: Text.rich(
