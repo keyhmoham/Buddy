@@ -1,8 +1,10 @@
 import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/core/theme/buddy_tokens.dart';
 import 'package:buddy/src/core/theme/default_theme_packs.dart';
 import 'package:buddy/src/core/theme/liquid_glass_style.dart';
 import 'package:buddy/src/core/theme/theme_chrome.dart';
 import 'package:buddy/src/shared/widgets/liquid_glass.dart';
+import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
 import 'package:buddy/src/shared/widgets/sky_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -134,6 +136,80 @@ void main() {
     );
     expect(sky.a, lessThan(1));
     expect(paper, red);
+  });
+
+  group('themed components follow the glass system', () {
+    final sky = DefaultThemePacks.sky;
+    final paper = DefaultThemePacks.paper;
+
+    test('Sky inputs, chips, menus, dialogs and cards use glass fills', () {
+      for (final b in Brightness.values) {
+        final t = AppTheme.fromPack(sky, b);
+        final glass = LiquidGlassStyle.resolve(
+          t.colorScheme,
+          t.extension<BuddyTokens>(),
+        );
+        final thick = LiquidGlassStyle.resolve(
+          t.colorScheme,
+          t.extension<BuddyTokens>(),
+          thick: true,
+        );
+        expect(t.inputDecorationTheme.fillColor, glass.mid, reason: '$b input');
+        expect(t.inputDecorationTheme.fillColor!.a, lessThan(1));
+        expect(t.chipTheme.backgroundColor, glass.mid, reason: '$b chip');
+        expect(t.chipTheme.side!.color, glass.line);
+        expect(t.dialogTheme.backgroundColor, thick.mid, reason: '$b dialog');
+        expect(t.cardTheme.color, glass.mid, reason: '$b card');
+      }
+    });
+
+    test('Paper keeps solid inputs, chips and dialogs', () {
+      final t = AppTheme.fromPack(paper, Brightness.light);
+      expect(t.inputDecorationTheme.fillColor!.a, 1);
+      expect(t.dialogTheme.backgroundColor!.a, 1);
+      expect(t.chipTheme.backgroundColor!.a, 1);
+    });
+
+    testWidgets('segmented bar is a glass pill in Sky, flat in Paper', (
+      tester,
+    ) async {
+      const bar = DefaultTabController(
+        length: 2,
+        child: SegmentedTabBar(labels: ['Agents', 'Apps']),
+      );
+      await _pump(tester, AppTheme.fromPack(sky, Brightness.light), bar);
+      expect(find.byType(LiquidGlass), findsOneWidget);
+      await _pump(tester, AppTheme.fromPack(paper, Brightness.light), bar);
+      expect(find.byType(LiquidGlass), findsNothing);
+    });
+
+    testWidgets('chat bubbles: glass gradient in Sky, solid in Paper', (
+      tester,
+    ) async {
+      late BoxDecoration other, mine;
+      Widget probe() => Builder(
+        builder: (context) {
+          other = ThemeChrome.chatBubble(context, mine: false);
+          mine = ThemeChrome.chatBubble(context, mine: true);
+          return const SizedBox();
+        },
+      );
+      await _pump(tester, AppTheme.fromPack(sky, Brightness.light), probe());
+      expect(other.gradient, isNotNull);
+      expect(other.color, isNull);
+      expect(
+        (other.gradient! as LinearGradient).colors.every((c) => c.a < 1),
+        isTrue,
+      );
+      // Your own bubble stays opaque so its text keeps its contrast.
+      expect(
+        (mine.gradient! as LinearGradient).colors.every((c) => c.a == 1),
+        isTrue,
+      );
+      await _pump(tester, AppTheme.fromPack(paper, Brightness.light), probe());
+      expect(other.gradient, isNull);
+      expect(other.color!.a, 1);
+    });
   });
 }
 

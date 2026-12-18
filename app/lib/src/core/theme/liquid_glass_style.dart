@@ -18,6 +18,7 @@ class LiquidGlassStyle {
     required this.bottom,
     required this.rim,
     required this.glint,
+    required this.line,
     required this.sigma,
     required this.saturation,
   });
@@ -30,6 +31,12 @@ class LiquidGlassStyle {
   /// the opposite edge.
   final Color rim;
   final Color glint;
+
+  /// A flat 1px edge for surfaces that cannot paint the gradient rim
+  /// (text fields, chips, menus, bubbles — anything drawn by a Material
+  /// theme or a `BoxDecoration`): the rim's colour at the strength it has
+  /// along the lit edge.
+  final Color line;
 
   /// Backdrop blur and saturation lift for floating surfaces.
   final double sigma;
@@ -49,9 +56,19 @@ class LiquidGlassStyle {
 
   /// [thick] is modal chrome (sheets, dialogs, floating panels): denser, so
   /// text over a busy backdrop stays legible.
-  static LiquidGlassStyle of(BuildContext context, {bool thick = false}) {
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
+  static LiquidGlassStyle of(BuildContext context, {bool thick = false}) =>
+      resolve(
+        Theme.of(context).colorScheme,
+        BuddyTokens.maybeOf(context),
+        thick: thick,
+      );
+
+  /// Same as [of] without a [BuildContext], for building [ThemeData].
+  static LiquidGlassStyle resolve(
+    ColorScheme scheme,
+    BuddyTokens? tokens, {
+    bool thick = false,
+  }) {
     final dark = scheme.brightness == Brightness.dark;
     final a = ((thick ? tokens?.overlayAlpha : tokens?.cardAlpha) ?? .9) *
         (thick ? 1.0 : .85);
@@ -68,6 +85,7 @@ class LiquidGlassStyle {
         bottom: base.withValues(alpha: bottomA),
         rim: Colors.white.withValues(alpha: .30),
         glint: Colors.white.withValues(alpha: .10),
+        line: Colors.white.withValues(alpha: .16),
         sigma: tokens?.blurSigma ?? 18,
         saturation: 1.35,
       );
@@ -77,6 +95,7 @@ class LiquidGlassStyle {
       bottom: Colors.white.withValues(alpha: bottomA),
       rim: Colors.white.withValues(alpha: .95),
       glint: Colors.white.withValues(alpha: .55),
+      line: Colors.white.withValues(alpha: .90),
       sigma: tokens?.blurSigma ?? 16,
       saturation: 1.6,
     );

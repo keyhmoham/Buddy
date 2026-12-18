@@ -6,7 +6,9 @@ import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/design_language.dart';
+import '../../core/theme/liquid_glass_style.dart';
 import '../../core/theme/theme_chrome.dart';
+import 'liquid_glass.dart';
 
 /// The app's signature segmented pill tab control (the same component used by
 /// the search feed's Global / Following / People tabs). A rounded container
@@ -142,12 +144,13 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
         final navH = tokens?.language.denseControlHeight ?? 40;
         final barH = navH + 12;
         final iconSz = (tokens?.language.iconSize ?? 22) - 5;
+        final liquid = LiquidGlassStyle.enabled(context);
         return Container(
           width: math.min(natural, room),
           height: barH,
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
+          decoration: liquid ? null : BoxDecoration(
             color: tokens?.control('nav_pill').fill == FillKind.glass
                 ? AppSurfaces.overlay(scheme, tokens: tokens)
                 : ThemeChrome.isPaper(context)
@@ -167,7 +170,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
                 ? context.themeShadow(accent: scheme.primary)
                 : null,
           ),
-          child: TabBar(
+          child: _glassPill(context, liquid: liquid, child: TabBar(
             controller: tabs,
             onTap: widget.onTap,
             isScrollable: true,
@@ -192,9 +195,24 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
                   ]),
                 ),
             ],
-          ),
+          )),
         );
       }),
+    );
+  }
+
+  /// Sky's liquid-glass pill: the track is a [LiquidGlass] (no backdrop blur,
+  /// the bar sits in scrolling content) instead of a bordered flat fill.
+  Widget _glassPill(
+    BuildContext context, {
+    required bool liquid,
+    required Widget child,
+  }) {
+    if (!liquid) return child;
+    return LiquidGlass(
+      shape: RoundedRectangleBorder(borderRadius: context.navPillBorderRadius),
+      blur: false,
+      child: child,
     );
   }
 }

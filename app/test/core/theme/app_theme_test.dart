@@ -2,6 +2,7 @@ import 'package:buddy/src/core/theme/app_surfaces.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/core/theme/buddy_tokens.dart';
 import 'package:buddy/src/core/theme/default_theme_packs.dart';
+import 'package:buddy/src/core/theme/liquid_glass_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,7 +34,13 @@ void main() {
     test('$name theme gives every modal surface the same colour and scrim', () {
       // The pack's tokens set the overlay opacity (Sky: its own per mode).
       final tokens = theme.extension<BuddyTokens>();
-      final overlay = AppSurfaces.overlay(theme.colorScheme, tokens: tokens);
+      // Sky is liquid glass: every raw Material modal (dialog, menus) shares
+      // the thick-glass body colour GlassSurface paints.
+      final overlay = LiquidGlassStyle.resolve(
+        theme.colorScheme,
+        tokens,
+        thick: true,
+      ).mid;
       expect(theme.dialogTheme.backgroundColor, overlay);
       // Sheets / drawers paint [GlassSurface] themselves; chrome stays clear.
       expect(theme.bottomSheetTheme.backgroundColor, Colors.transparent);
@@ -50,9 +57,11 @@ void main() {
       expect(theme.bottomSheetTheme.modalBarrierColor, AppSurfaces.barrier);
       expect(theme.dialogTheme.shape, AppSurfaces.overlayShape);
       expect(theme.bottomSheetTheme.shape, AppSurfaces.sheetShape);
-      // In-page cards follow the pack's card recipe: Sky keeps them quiet,
-      // a solid surface.
-      expect(theme.cardTheme.color, theme.colorScheme.surface);
+      // In-page cards are the thin-glass body, without an outline.
+      expect(
+        theme.cardTheme.color,
+        LiquidGlassStyle.resolve(theme.colorScheme, tokens).mid,
+      );
     });
 
     test('$name FABs use M3 primary-container, not mist wash', () {

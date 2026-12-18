@@ -1010,7 +1010,12 @@ abstract final class ThemeChrome {
       input?.shape == ShapeKind.stadium ? 999 : (tokens?.radiusControl ?? 16),
     );
     final paper = DefaultThemePacks.isFlat(tokens?.packId);
-    final fill = paper
+    final glass = LiquidGlassStyle.enabled(context)
+        ? LiquidGlassStyle.of(context)
+        : null;
+    final fill = glass != null
+        ? glass.mid
+        : paper
         ? (tokens?.packId == DefaultThemePacks.kashiId
             ? scheme.surfaceContainerHigh
             : scheme.surfaceContainerHighest)
@@ -1023,9 +1028,9 @@ abstract final class ThemeChrome {
           alpha: tokens?.cardAlpha ?? .42,
         ),
     };
-    final side = AppSurfaces.cardBorder(scheme);
+    final side = glass?.line ?? AppSurfaces.cardBorder(scheme);
     final width = input?.borderWidth ?? 0;
-    final enabledW = width > 0 ? width : 0.0;
+    final enabledW = glass != null ? 1.0 : (width > 0 ? width : 0.0);
     final focusedW = width > 0 ? math.max(width, 1.4) : 1.4;
     InputBorder outline(Color c, double w) {
       if (input?.shape == ShapeKind.sharp) {
@@ -1157,6 +1162,29 @@ abstract final class ThemeChrome {
       fill = scheme.surfaceContainerHigh;
     }
     final borderW = bubble?.borderWidth ?? 0;
+    // Liquid glass: bubbles live in a scrolling list, so they get the glass
+    // gradient and a flat hairline edge but never a backdrop blur. Your own
+    // bubble stays opaque (a light-to-container sheen) so its text keeps the
+    // contrast the theme already guarantees.
+    if (LiquidGlassStyle.enabled(context) && !agent) {
+      final glass = LiquidGlassStyle.of(context);
+      return BoxDecoration(
+        color: mine ? fill : null,
+        gradient: mine
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color.lerp(fill, Colors.white, .14)!, fill],
+              )
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [glass.top, glass.bottom],
+              ),
+        borderRadius: corners,
+        border: Border.all(color: glass.line),
+      );
+    }
     return BoxDecoration(
       color: fill,
       borderRadius: corners,

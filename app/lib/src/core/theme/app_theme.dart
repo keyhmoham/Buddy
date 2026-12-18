@@ -534,16 +534,27 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
   final overlay = AppSurfaces.overlay(scheme, tokens: tokens);
   final paper = DefaultThemePacks.isFlat(tokens.packId);
   final kashi = tokens.packId == DefaultThemePacks.kashiId;
+  // Liquid glass: fields, chips, menus, dialogs and Material cards are drawn
+  // by Material themes, which cannot paint the gradient rim — they get the
+  // glass fill and its flat 1px edge instead.
+  final glass = tokens.liquidGlass
+      ? LiquidGlassStyle.resolve(scheme, tokens)
+      : null;
+  final thickGlass = tokens.liquidGlass
+      ? LiquidGlassStyle.resolve(scheme, tokens, thick: true)
+      : null;
   final menuFill = kashi
       ? scheme.surface
-      : (paper ? scheme.surfaceContainerHigh : overlay);
+      : (paper
+            ? scheme.surfaceContainerHigh
+            : (thickGlass?.mid ?? overlay));
   final navFill = kashi
       ? scheme.surface
       : (paper ? scheme.surfaceContainer : overlay);
   final quiet = tokens.packId == DefaultThemePacks.paperId
       ? FontWeight.w500
       : FontWeight.w700;
-  final borderColor = AppSurfaces.cardBorder(scheme);
+  final borderColor = glass?.line ?? AppSurfaces.cardBorder(scheme);
   final buttonShape = button.border(sideColor: scheme.outline);
   final menuStyle = MenuStyle(
     backgroundColor: WidgetStatePropertyAll(menuFill),
@@ -701,7 +712,9 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     ),
     chipTheme: base.chipTheme.copyWith(
       shape: chip.border(sideColor: scheme.outlineVariant),
-      side: chip.borderWidth > 0
+      side: glass != null
+          ? BorderSide(color: glass.line)
+          : chip.borderWidth > 0
           ? BorderSide(
               color: scheme.outlineVariant.withValues(alpha: chip.borderAlpha),
               width: chip.borderWidth,
@@ -712,7 +725,7 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
         horizontal: chip.paddingH,
         vertical: chip.paddingV,
       ),
-      backgroundColor: paper ? scheme.surfaceContainerHigh : null,
+      backgroundColor: paper ? scheme.surfaceContainerHigh : glass?.mid,
       selectedColor: paper
           ? scheme.secondaryContainer
           : scheme.primary.withValues(alpha: .18),
@@ -739,7 +752,8 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     dialogTheme: DialogThemeData(
       backgroundColor: paper
           ? scheme.surfaceContainerHigh
-          : (dialog.fill == FillKind.glass ? overlay : scheme.surface),
+          : (thickGlass?.mid ??
+                (dialog.fill == FillKind.glass ? overlay : scheme.surface)),
       surfaceTintColor: paper ? scheme.surfaceTint : Colors.transparent,
       barrierColor: tokens.barrier,
       elevation: dialog.elevation,
@@ -781,9 +795,10 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     cardTheme: CardThemeData(
       color: paper
           ? scheme.surfaceContainerHigh
-          : (card.fill == FillKind.glass
-                ? AppSurfaces.card(scheme, tokens: tokens)
-                : scheme.surface),
+          : (glass?.mid ??
+                (card.fill == FillKind.glass
+                    ? AppSurfaces.card(scheme, tokens: tokens)
+                    : scheme.surface)),
       surfaceTintColor: paper ? scheme.surfaceTint : Colors.transparent,
       elevation: card.elevation,
       shape: card.border(sideColor: borderColor),
@@ -792,19 +807,24 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
       filled: true,
       fillColor: paper
           ? scheme.surfaceContainerHighest
-          : (input.fill == FillKind.solid
-                ? scheme.surface
-                : scheme.surfaceContainerHighest.withValues(
-                    alpha: tokens.cardAlpha * .7,
-                  )),
+          : (glass?.mid ??
+                (input.fill == FillKind.solid
+                    ? scheme.surface
+                    : scheme.surfaceContainerHighest.withValues(
+                        alpha: tokens.cardAlpha * .7,
+                      ))),
       border: fieldBorder(
-        input.borderWidth > 0 ? scheme.outlineVariant : Colors.transparent,
+        glass?.line ??
+            (input.borderWidth > 0
+                ? scheme.outlineVariant
+                : Colors.transparent),
         input.borderWidth > 0 ? input.borderWidth : 1,
       ),
       enabledBorder: fieldBorder(
-        input.borderWidth > 0
-            ? scheme.outlineVariant.withValues(alpha: input.borderAlpha)
-            : Colors.transparent,
+        glass?.line ??
+            (input.borderWidth > 0
+                ? scheme.outlineVariant.withValues(alpha: input.borderAlpha)
+                : Colors.transparent),
         input.borderWidth > 0 ? input.borderWidth : 1,
       ),
       focusedBorder: fieldBorder(scheme.primary, 2),
