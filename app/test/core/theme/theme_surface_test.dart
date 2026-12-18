@@ -103,6 +103,38 @@ void main() {
     });
   }
 
+  testWidgets('docked panes are the page under glass (cards stay raised on '
+      'them) and a flat tone elsewhere', (tester) async {
+    for (final b in Brightness.values) {
+      final skyTheme = AppTheme.fromPack(sky, b);
+      final pane = await _read(
+        tester,
+        skyTheme,
+        (c) => c.surfaceColor(SurfaceRole.pane),
+      );
+      final card = await _read(
+        tester,
+        skyTheme,
+        (c) => c.surfaceColor(SurfaceRole.card),
+      );
+      expect(pane, skyTheme.scaffoldBackgroundColor);
+      expect(pane, isNot(card));
+      final paperTheme = AppTheme.fromPack(paper, b);
+      final paperPane = await _read(
+        tester,
+        paperTheme,
+        (c) => c.surfaceColor(SurfaceRole.pane),
+      );
+      expect(paperPane, paperTheme.colorScheme.surfaceContainerLow);
+    }
+    final edge = await _read(
+      tester,
+      AppTheme.fromPack(sky, Brightness.light),
+      (c) => c.surfaceEdge(SurfaceRole.pane),
+    );
+    expect(edge.style, BorderStyle.solid);
+  });
+
   testWidgets('high contrast turns glass roles solid again', (tester) async {
     final theme = AppTheme.fromPack(sky, Brightness.light);
     final card = await _read(

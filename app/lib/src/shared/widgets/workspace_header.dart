@@ -415,10 +415,10 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final iconStyle = _barIconStyle(context);
     return Material(
-      color: context.surfaceColor(SurfaceRole.card),
+      color: context.surfaceColor(SurfaceRole.pane),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(bottom: context.surfaceEdge(SurfaceRole.card)),
+          border: Border(bottom: context.surfaceEdge(SurfaceRole.pane)),
         ),
         child: SizedBox(
           height: 64,

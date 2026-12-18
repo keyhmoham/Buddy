@@ -239,7 +239,7 @@ class AppPane extends StatelessWidget {
       width: width,
       height: height,
       child: Material(
-        color: context.surfaceColor(SurfaceRole.card),
+        color: context.surfaceColor(SurfaceRole.pane),
         clipBehavior: clipBehavior,
         child: Padding(padding: padding, child: child),
       ),

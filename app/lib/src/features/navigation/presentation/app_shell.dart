@@ -430,7 +430,7 @@ class _DesktopShell extends StatelessWidget {
                 minWidth: AppLayout.navigationRailWidth,
                 groupAlignment: -1,
                 labelType: NavigationRailLabelType.all,
-                backgroundColor: context.surfaceColor(SurfaceRole.card),
+                backgroundColor: context.surfaceColor(SurfaceRole.pane),
                 indicatorShape: const StadiumBorder(),
                 leadingAtTop: true,
                 trailingAtBottom: true,

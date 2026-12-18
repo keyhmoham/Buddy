@@ -19,6 +19,13 @@ enum SurfaceRole {
   /// The full-bleed page behind everything (tabs, screens, panes).
   page,
 
+  /// A docked, full-height region beside or above content: side rails,
+  /// navigation panes, header bars. It is the ground the cards of its
+  /// contents sit on, so under liquid glass it is the page itself (cards
+  /// must stay raised against it); flat packs give it their own tone. A
+  /// hairline ([ThemeSurface.edge]) separates it from its neighbours.
+  pane,
+
   /// A raised in-page container: cards, panels, list groups, tiles.
   card,
 
@@ -59,6 +66,8 @@ abstract final class ThemeSurface {
     switch (role) {
       case SurfaceRole.page:
         return page;
+      case SurfaceRole.pane:
+        return liquid ? page : scheme.surfaceContainerLow;
       case SurfaceRole.card:
         return _card(
           scheme,
@@ -176,6 +185,11 @@ abstract final class ThemeSurface {
       case SurfaceRole.inset:
       case SurfaceRole.insetSoft:
         return BorderSide.none;
+      case SurfaceRole.pane:
+        // A divider between regions, not an outline: it stays in every pack.
+        return BorderSide(
+          color: AppSurfaces.cardBorder(Theme.of(context).colorScheme),
+        );
       case SurfaceRole.card:
         if (!ThemeChrome.cardBorders(context)) return BorderSide.none;
       case SurfaceRole.overlay:
@@ -219,11 +233,13 @@ abstract final class ThemeSurface {
         borderRadius ??
         ThemeChrome.softCardCorners(context, radiusOverride ?? AppShape.inner);
     if (role == SurfaceRole.page ||
+        role == SurfaceRole.pane ||
         role == SurfaceRole.inset ||
         role == SurfaceRole.insetSoft) {
       return BoxDecoration(
         color: color(context, role),
-        borderRadius: role == SurfaceRole.page ? null : corners,
+        borderRadius:
+            role == SurfaceRole.page || role == SurfaceRole.pane ? null : corners,
       );
     }
     final card = tokens?.control('card');

@@ -362,7 +362,7 @@ class _LivePreviewState extends State<LivePreview> {
             height: 56,
             padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
             decoration: BoxDecoration(
-              color: context.surfaceColor(SurfaceRole.card),
+              color: context.surfaceColor(SurfaceRole.pane),
               border: Border(
                 bottom: BorderSide(color: scheme.outlineVariant, width: .5),
               ),

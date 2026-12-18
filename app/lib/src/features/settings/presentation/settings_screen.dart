@@ -298,7 +298,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SizedBox(
             width: AppLayout.listPaneWidth,
             child: Material(
-              color: context.surfaceColor(SurfaceRole.card),
+              color: context.surfaceColor(SurfaceRole.pane),
               child: _SettingsNav(
                 selected: _pane,
                 showSignedIn: widget.dependencies != null,

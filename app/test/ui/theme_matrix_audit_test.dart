@@ -93,6 +93,8 @@ void main() {
   final screens = <String, Widget Function(AppDependencies)>{
     'settings': (d) => SettingsScreen(dependencies: d),
     'messenger': (d) => MessengerPanel(dependencies: d),
+    // The phone Chats tab: pinned / recent rows grouped into cards.
+    'chats_tab': (d) => MessengerPanel(dependencies: d, embedded: true),
     'chat_direct': (d) => ChatPage(
       dependencies: d,
       chat: FakeBuddyService().chats.firstWhere(
