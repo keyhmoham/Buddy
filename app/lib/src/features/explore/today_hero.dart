@@ -751,6 +751,9 @@ class _TaskCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final noTasks = controller.total == 0;
+    // Nothing to do: the task section goes away, leaving only the brief link.
+    if (noTasks && controller.brief.isEmpty) return const SizedBox.shrink();
     final rows = _rows(context);
     final shown = rows.take(3).toList();
     final link = TextStyle(
@@ -768,7 +771,7 @@ class _TaskCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (shown.isEmpty)
+            if (shown.isEmpty && !noTasks)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 18),
                 child: Text(
@@ -787,28 +790,29 @@ class _TaskCard extends StatelessWidget {
               if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
               _TaskRow(data: shown[i]),
             ],
-            Divider(height: 1, color: scheme.outlineVariant),
+            if (!noTasks) Divider(height: 1, color: scheme.outlineVariant),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  TextButton(
-                    onPressed: () => _openTasks(context),
-                    style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      minimumSize: const Size(0, 36),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: Text(
-                      exploreText(
-                        context,
-                        'All ${controller.total} tasks ›',
-                        'همه ${controller.total} کار ›',
+                  if (!noTasks)
+                    TextButton(
+                      onPressed: () => _openTasks(context),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        minimumSize: const Size(0, 36),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
-                      style: link,
+                      child: Text(
+                        exploreText(
+                          context,
+                          'All ${controller.total} tasks ›',
+                          'همه ${controller.total} کار ›',
+                        ),
+                        style: link,
+                      ),
                     ),
-                  ),
-                  const Spacer(),
+                  if (!noTasks) const Spacer(),
                   if (controller.brief.isNotEmpty)
                     TextButton(
                       onPressed: () => _openBrief(context),

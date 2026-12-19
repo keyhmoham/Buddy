@@ -207,6 +207,33 @@ void main() {
     expect(find.text('Your day at a glance'), findsNothing);
   });
 
+  testWidgets('with no tasks the task section is hidden', (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final deps = AppDependencies.withService(_Empty());
+    final controller = TodayController(
+      deps,
+      refresh: const Duration(hours: 1),
+    )..start(poll: false);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: TodayHero(controller: controller, dependencies: deps),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('Your day at a glance'), findsOneWidget);
+    expect(find.textContaining('tasks ›'), findsNothing);
+    expect(find.text('Nothing here right now.'), findsNothing);
+    expect(find.text('All clear'), findsNothing);
+    expect(find.text('Full brief ›'), findsOneWidget);
+  });
+
   testWidgets('the strip shows the ring and what needs the person', (
     tester,
   ) async {
@@ -224,6 +251,24 @@ void main() {
     await tester.tap(find.text('Open'));
     expect(opened, 1);
   });
+}
+
+class _Empty extends FakeBuddyService {
+  @override
+  Future<dynamic> invokeAction(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? timeout,
+    bool anonymous = false,
+  }) async => switch ('$namespace.$action') {
+        'proactive.tasks_list' => {'tasks': <Map<String, dynamic>>[]},
+        'proactive.brief_today' => {
+            'brief': {'day': 'Friday', 'content': {}},
+          },
+        'governance.approval_list' => {'approvals': <Map<String, dynamic>>[]},
+        _ => super.invokeAction(namespace, action, body: body),
+      };
 }
 
 class _NoProactive extends FakeBuddyService {
