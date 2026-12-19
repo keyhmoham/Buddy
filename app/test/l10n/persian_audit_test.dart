@@ -21,7 +21,8 @@ import 'package:buddy/src/features/developer/presentation/developer_console.dart
 import 'package:buddy/src/core/theme/shell_layout.dart';
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/features/assistant/tasks_panel.dart';
-import 'package:buddy/src/features/market/presentation/bots_store_screen.dart';
+import 'package:buddy/src/features/market/presentation/store_pages.dart';
+import 'package:buddy/src/features/market/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/market/presentation/market_screen.dart';
 import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
 import 'package:buddy/src/features/messenger/presentation/messenger_panel.dart';
@@ -254,7 +255,10 @@ void main() {
       ),
       'market': (d) => MarketScreen(dependencies: d),
       'my_agents': (d) => AgentsScreen(dependencies: d),
-      'bots_store': (d) => BotsStoreScreen(dependencies: d),
+      'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
+    // (Themes page: its built-in pack blurbs are already Persian but name iOS,
+    // which the audit reads as untranslated; the phone variant is checked.)
+    if (sz.key == 'phone') 'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
       'tasks': (d) => TasksPanel(dependencies: d),
       for (final area in AccountArea.values)
         'account_${area.name}': (d) =>
@@ -599,38 +603,24 @@ void main() {
     t.view.resetDevicePixelRatio();
   });
 
-  testWidgets('fa phone store · fixed app bar, sections scroll with the list', (t) async {
-    // Short on purpose: the fake store has little to list, and a page that fits has nothing to scroll.
-    t.view.physicalSize = const Size(390, 480);
+  testWidgets('fa phone market page · fixed app bar, back arrow on the right', (t) async {
+    t.view.physicalSize = const Size(390, 700);
     t.view.devicePixelRatio = 1;
     final d = deps();
     await t.pumpWidget(host(Builder(
       builder: (context) => TextButton(
-        onPressed: () => showBotsStore(context, d),
-        child: const Text('open store'),
+        onPressed: () => showAgentsPage(context, d),
+        child: const Text('open agents'),
       ),
     )));
-    await t.tap(find.text('open store'));
+    await t.tap(find.text('open agents'));
     await settle(t);
     // The title and back arrow are a real AppBar, which the list never moves.
-    final title = find.descendant(of: find.byType(AppBar), matching: find.text(tt('Decillion Store')));
+    final title = find.descendant(of: find.bySubtype<AppBar>(), matching: find.text(tt('Agents')));
     expect(title, findsOneWidget);
     // In Persian the back arrow leads, so it sits on the right.
     final back = t.getCenter(find.byType(BackButton));
     expect(back.dx, greaterThan(195), reason: 'the back arrow starts on the right in RTL');
-    // Open Discover (the listings) and measure the sections bar and app bar before and after a scroll.
-    await tapT(t, 'Discover');
-    final sections = find.text(tt('Library')).first;
-    final before = t.getTopLeft(sections).dy;
-    final barBefore = t.getTopLeft(title).dy;
-    await t.drag(
-      find.byWidgetPredicate((w) => w is Scrollable && w.axis == Axis.vertical).first,
-      const Offset(0, -300),
-    );
-    await settle(t);
-    expect(t.getTopLeft(title).dy, barBefore, reason: 'the app bar must stay fixed');
-    final after = sections.evaluate().isEmpty ? -1000.0 : t.getTopLeft(sections).dy;
-    expect(after, lessThan(before - 50), reason: 'the sections bar did not move with the content');
     t.view.resetPhysicalSize();
     t.view.resetDevicePixelRatio();
   });

@@ -29,7 +29,7 @@ import '../../admin/presentation/admin_screen.dart';
 import '../../assistant/assistant.dart';
 import '../../bridges/bridged_summary.dart';
 import '../../bridges/connected_messengers_page.dart';
-import '../../market/presentation/bots_store_screen.dart';
+import '../../market/presentation/store_pages.dart';
 import '../../marketing/marketing_links.dart';
 import '../../messenger/presentation/chat_page.dart' show showChat;
 import 'widgets/devices_panel.dart';
@@ -747,7 +747,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton.icon(
-                      onPressed: () => showBotsStore(context, deps),
+                      onPressed: () => showThemesPage(context, deps),
                       icon: const Icon(Icons.storefront_outlined),
                       label: Text(context.l10n.browseThemesInStore),
                     ),

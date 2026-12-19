@@ -10,7 +10,7 @@ import 'package:buddy/src/core/theme/theme_pack.dart';
 import 'package:buddy/src/core/theme/theme_pack_controller.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/features/market/presentation/bots_store_screen.dart';
+import 'package:buddy/src/features/market/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/market/presentation/market_screen.dart';
 import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
 import 'package:buddy/src/features/messenger/presentation/messenger_panel.dart';
@@ -109,7 +109,8 @@ void main() {
     ),
     'market': (d) => MarketScreen(dependencies: d),
     'my_bots': (d) => AgentsScreen(dependencies: d),
-    'bots_store': (d) => BotsStoreScreen(dependencies: d),
+    'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
+    'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
     'wallet': (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),
     'account': (d) => AccountPanel(dependencies: d, area: AccountArea.account),
   };

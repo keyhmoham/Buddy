@@ -17,7 +17,6 @@ import '../../../shared/widgets/sky_ui.dart';
 import '../../assistant/assistant.dart';
 import '../../gadgets/presentation/gadgets_controller.dart';
 import '../../home/presentation/workspace_entry.dart' as workspace_entry;
-import '../../market/presentation/bots_store_screen.dart' deferred as store_ui;
 import '../../messenger/presentation/chats_page.dart';
 import '../../search_feed/presentation/rich_post_content.dart';
 import '../../search_feed/presentation/search_feed_screen.dart';
@@ -26,10 +25,9 @@ import '../../settings/presentation/settings_screen.dart'
 import 'deferred_destination.dart';
 
 /// The store, settings and workspace libraries load on first use.
-final _storeLibrary = DeferredLoader(() => store_ui.loadLibrary());
 final _settingsLibrary = DeferredLoader(() => settings_ui.loadLibrary());
 
-enum _ShellDestination { home, chats, store, settings }
+enum _ShellDestination { home, chats, settings }
 
 /// Root shell.
 ///
@@ -322,19 +320,6 @@ class _AppShellState extends State<AppShell> {
           onOpenSpaceRoom: _openWorkspaceRoom,
           onOpenWorkspace: _openWorkspace,
         );
-      case _ShellDestination.store:
-        return DeferredDestination(
-          loader: _storeLibrary,
-          builder: (context) => ColoredBox(
-            color: context.surfaceColor(SurfaceRole.page),
-            child: SafeArea(
-              child: store_ui.BotsStoreScreen(
-                dependencies: widget.dependencies,
-                fullPage: true,
-              ),
-            ),
-          ),
-        );
       case _ShellDestination.settings:
         return DeferredDestination(
           loader: _settingsLibrary,
@@ -372,11 +357,6 @@ class _DesktopShell extends StatelessWidget {
       label: appL10n.data('Chats'),
       icon: Icons.forum_outlined,
       selectedIcon: Icons.forum_rounded,
-    ),
-    AppDestination(
-      label: appL10n.data('Store'),
-      icon: Icons.storefront_outlined,
-      selectedIcon: Icons.storefront_rounded,
     ),
     AppDestination(
       label: appL10n.data('Settings'),

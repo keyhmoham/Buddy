@@ -59,15 +59,6 @@ class ShellTabMeta {
         ShellTabMeta(FeatureSlots.homeYou, 'You', Icons.person_rounded),
   };
 
-  static const store = <String, ShellTabMeta>{
-    FeatureSlots.storeLibrary: ShellTabMeta(
-        FeatureSlots.storeLibrary, 'Library', Icons.grid_view_rounded),
-    FeatureSlots.storeDiscover: ShellTabMeta(
-        FeatureSlots.storeDiscover, 'Discover', Icons.travel_explore_rounded),
-    FeatureSlots.storeThemes: ShellTabMeta(
-        FeatureSlots.storeThemes, 'Themes', Icons.palette_rounded),
-  };
-
   static const settings = <String, ShellTabMeta>{
     FeatureSlots.settingsAppearance: ShellTabMeta(
         FeatureSlots.settingsAppearance,
@@ -88,15 +79,6 @@ List<String> _enabled(BuildContext context, Iterable<String> slots) {
   final ui = BuddyTokens.maybeOf(context)?.ui;
   if (ui == null || ui.disabled.isEmpty) return slots.toList();
   return [for (final s in slots) if (!ui.isDisabled(s)) s];
-}
-
-/// Ordered store tab metas from the active shell (unknown / disabled dropped).
-List<ShellTabMeta> storeTabsOf(BuildContext context) {
-  final tabs = _enabled(context, shellOf(context).store.resolvedTabs);
-  return [
-    for (final id in tabs)
-      if (ShellTabMeta.store[id] != null) ShellTabMeta.store[id]!,
-  ];
 }
 
 /// Ordered settings section metas from the active shell.

@@ -16,7 +16,7 @@ import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
 import 'package:buddy/src/features/home/presentation/space_settings_panel.dart';
 import 'package:buddy/src/features/home/presentation/widgets/routines_panel.dart';
 import 'package:buddy/src/features/home/presentation/widgets/space_facility_tabs.dart';
-import 'package:buddy/src/features/market/presentation/bots_store_screen.dart';
+import 'package:buddy/src/features/market/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/market/presentation/market_screen.dart';
 import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
 import 'package:buddy/src/features/messenger/presentation/messenger_panel.dart';
@@ -155,7 +155,8 @@ void main() {
         ),
     'market': (d) => MarketScreen(dependencies: d),
     'my_bots': (d) => AgentsScreen(dependencies: d),
-    'bots_store': (d) => BotsStoreScreen(dependencies: d),
+    'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
+    'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
     for (final area in AccountArea.values)
       'account_${area.name}': (d) => AccountPanel(dependencies: d, area: area),
     // The space's facility tabs, at the left panel's width.

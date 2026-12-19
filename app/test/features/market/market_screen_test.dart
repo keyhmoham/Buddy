@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/data/models/bot.dart';
-import 'package:buddy/src/features/market/presentation/bots_store_screen.dart';
+import 'package:buddy/src/features/market/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/market/presentation/market_screen.dart';
 
 import '../../fake_buddy_service.dart';
@@ -43,18 +43,22 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: BotsStoreScreen(dependencies: deps, fullPage: true),
+            body: MarketScreen(dependencies: deps, embedded: true, kind: 'agent'),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Decillion Store'), findsOneWidget);
-      await tester.tap(find.text('Discover'));
-      await tester.pumpAndSettle();
+      // One kind per page: no Agents / Apps switch.
       expect(find.text('FEATURED'), findsOneWidget);
       expect(find.text('Top charts'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Themes'));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ThemesStoreScreen(dependencies: deps, embedded: true),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Included with Decillion'), findsOneWidget);
       // The shelf leads with the default pack.

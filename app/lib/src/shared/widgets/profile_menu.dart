@@ -16,8 +16,6 @@ import '../../features/account/presentation/account_panel.dart';
 import '../../features/admin/presentation/admin_screen.dart' deferred as admin;
 import '../../features/developer/presentation/developer_console.dart'
     deferred as developer;
-import '../../features/market/presentation/bots_store_screen.dart'
-    deferred as market;
 import '../../features/settings/presentation/settings_screen.dart'
     deferred as settings_ui;
 import '../../features/settings/presentation/widgets/devices_panel.dart'
@@ -29,18 +27,16 @@ import 'sky_ui.dart';
 import 'theme_slot_host.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
-final _store = DeferredLoader(() => market.loadLibrary());
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
 final _adminConsole = DeferredLoader(() => admin.loadLibrary());
 final _settingsScreen = DeferredLoader(() => settings_ui.loadLibrary());
 final _devicesPanel = DeferredLoader(() => devices_ui.loadLibrary());
 
-/// Loads the profile menu's screens (store, developer console, admin
+/// Loads the profile menu's screens (developer console, admin
 /// console, settings, devices).
 Future<void> loadProfileScreens() async {
   await Future.wait([
     for (final loader in [
-      _store,
       _developerConsole,
       _adminConsole,
       _settingsScreen,
@@ -51,7 +47,6 @@ Future<void> loadProfileScreens() async {
 }
 
 enum ProfileAction {
-  store,
   wallet,
   devices,
   developer,
@@ -236,12 +231,6 @@ Future<void> dispatchProfileAction(
 ) async {
   try {
     switch (action) {
-      case ProfileAction.store:
-        await _store.ensure();
-        final ctx = _navContext(context);
-        if (ctx == null) return;
-        await market.showBotsStore(ctx, dependencies);
-        return;
       case ProfileAction.wallet:
         final ctx = _navContext(context);
         if (ctx == null) return;

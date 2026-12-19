@@ -233,7 +233,7 @@ class _ThemeMasthead extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const EyebrowLabel('THEMES'),
+                    EyebrowLabel(context.l10n.themes.toUpperCase()),
                     Text(
                       context.l10n.restyleTheWholeApp,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(

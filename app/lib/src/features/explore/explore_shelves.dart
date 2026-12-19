@@ -99,7 +99,7 @@ class _ExploreShelvesState extends State<ExploreShelves> {
         _Header(
           title: exploreText(context, 'My bots', 'ربات‌های من'),
           link: exploreText(context, 'Library ›', 'کتابخانه ›'),
-          onLink: () => store.openStore(context, deps),
+          onLink: () => store.openMyBots(context, deps),
         ),
         SizedBox(
           height: 86,
@@ -108,7 +108,7 @@ class _ExploreShelvesState extends State<ExploreShelves> {
             children: [
               for (final b in _mine.take(12))
                 _MyBot(bot: b, onTap: () => _open(b.name, b.isTool, b.id)),
-              _NewBot(onTap: () => store.openStore(context, deps)),
+              _NewBot(onTap: () => store.openMyBots(context, deps)),
             ],
           ),
         ),
@@ -116,7 +116,7 @@ class _ExploreShelvesState extends State<ExploreShelves> {
           _Header(
             title: exploreText(context, 'Trending agents', 'عامل‌های پرطرفدار'),
             link: exploreText(context, 'See all ›', 'همه ›'),
-            onLink: () => store.openStore(context, deps),
+            onLink: () => store.openAgents(context, deps),
           ),
           _Rail(
             children: [
@@ -133,7 +133,7 @@ class _ExploreShelvesState extends State<ExploreShelves> {
           _Header(
             title: exploreText(context, 'Apps', 'برنامه‌ها'),
             link: exploreText(context, 'See all ›', 'همه ›'),
-            onLink: () => store.openStore(context, deps),
+            onLink: () => store.openApps(context, deps),
           ),
           _Rail(
             children: [
@@ -148,8 +148,8 @@ class _ExploreShelvesState extends State<ExploreShelves> {
         ],
         _Header(
           title: exploreText(context, 'Themes', 'پوسته‌ها'),
-          link: exploreText(context, 'Studio ›', 'استودیو ›'),
-          onLink: () => store.openThemeStudio(context, deps),
+          link: exploreText(context, 'See all ›', 'همه ›'),
+          onLink: () => store.openThemes(context, deps),
         ),
         _Rail(
           height: 118,

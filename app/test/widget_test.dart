@@ -9,8 +9,6 @@ import 'package:buddy/src/core/layout/app_layout.dart';
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/data/models/space.dart';
-import 'package:buddy/src/features/home/presentation/workspace_screen.dart'
-    show exploreKey;
 import 'package:buddy/src/shared/widgets/glass_surface.dart';
 import 'package:buddy/src/shared/widgets/profile_menu.dart';
 import 'package:buddy/src/shared/widgets/workspace_header.dart';
@@ -523,7 +521,7 @@ void main() {
     expect(find.text('Please summarize the room notes'), findsOneWidget);
   });
 
-  testWidgets('profile menu has the wallet; Explore opens the store', (tester) async {
+  testWidgets('profile menu has the wallet; Explore opens the agents page', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -565,17 +563,16 @@ void main() {
     // Messages is a workspace-desk entry, not the feed's.
     expect(find.text('Messages'), findsNothing);
 
-    // Close the popup, then open the Store from Explore's shelves.
+    // Close the popup, then open the agents page from Explore's shelves.
     await tester.tapAt(const Offset(8, 8));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Library ›').first);
+    await tester.tap(find.text('See all ›').first);
     await tester.pumpAndSettle();
-    expect(find.text('Library'), findsOneWidget);
-    expect(find.text('Discover'), findsOneWidget);
-    await tester.tap(find.text('Discover'));
-    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents')),
+      findsOneWidget,
+    );
     expect(find.text('Publish'), findsOneWidget);
-    expect(find.text('Install'), findsNothing); // empty market list
   });
 
   testWidgets('the You tab on mobile has no Store card', (tester) async {

@@ -33,10 +33,15 @@ class MarketScreen extends StatefulWidget {
     super.key,
     required this.dependencies,
     this.embedded = false,
+    this.kind,
   });
 
   final AppDependencies dependencies;
   final bool embedded;
+
+  /// 'agent' or 'tool' (an app): the page lists only that kind, with no
+  /// Agents / Apps switch. Null shows both, as the panel does.
+  final String? kind;
 
   @override
   State<MarketScreen> createState() => _MarketScreenState();
@@ -92,15 +97,16 @@ class _MarketScreenState extends State<MarketScreen> {
     });
     final query = search.text.trim();
     try {
+      final kind = widget.kind;
       final results = await Future.wait([
-        _fetch('agent', query, 0),
-        _fetch('tool', query, 0),
+        if (kind != 'tool') _fetch('agent', query, 0),
+        if (kind != 'agent') _fetch('tool', query, 0),
       ]);
       if (!mounted || generation != _generation) return;
       setState(() {
         for (final (feed, page) in [
-          (_agents, results[0]),
-          (_tools, results[1]),
+          if (kind != 'tool') (_agents, results[0]),
+          if (kind != 'agent') (_tools, results[kind == 'tool' ? 0 : 1]),
         ]) {
           feed.items = _dedupe(page);
           feed.hasMore = page.length >= _pageSize;
@@ -209,6 +215,43 @@ class _MarketScreenState extends State<MarketScreen> {
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
+    final only = widget.kind;
+    if (only != null) {
+      final tools = only == 'tool';
+      final feed = tools ? _tools : _agents;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: _searchField()),
+              const SizedBox(width: 8),
+              ..._actions,
+            ],
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: _loading
+                ? const SkeletonList(
+                    item: SkeletonCard(mediaHeight: 0),
+                    spacing: 10,
+                  )
+                : _error != null
+                ? Center(child: Text(_error!))
+                : _ListingList(
+                    items: feed.items,
+                    editorial: _query.isEmpty,
+                    shelfNoun: tools ? 'apps' : 'agents',
+                    hasMore: feed.hasMore,
+                    loadingMore: feed.loadingMore,
+                    loadMoreFailed: feed.loadMoreFailed,
+                    onLoadMore: () => _loadMore(feed, only),
+                    onInstall: _addTo,
+                  ),
+          ),
+        ],
+      );
+    }
     // On a phone the store hands its header down: this page's own controls
     // join it, and the lot scrolls with the listings.
     final outer = widget.embedded ? ScrollHeaderScope.maybeOf(context) : null;
