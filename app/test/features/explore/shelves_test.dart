@@ -42,17 +42,9 @@ void main() {
   ) async {
     await pumpShelves(tester);
     expect(find.text('Decillion Store'), findsNothing);
-
-    await openPage(tester, find.text('Library ›'));
-    expect(appBarTitle('My bots'), findsOneWidget);
-    expect(find.text('Decillion Store'), findsNothing);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-
-    await openPage(tester, find.text('New'));
-    expect(appBarTitle('My bots'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    // No horizontal bots row: agents and apps have their own shelves.
+    expect(find.text('My bots'), findsNothing);
+    expect(find.text('Library ›'), findsNothing);
 
     // The See all links lead to Agents, Apps and Themes in that order.
     final seeAll = find.text('See all ›');
@@ -60,6 +52,12 @@ void main() {
     await openPage(tester, seeAll.at(0));
     expect(appBarTitle('Agents'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    // My bots is one tap away from the market pages.
+    await tester.tap(find.byTooltip('My bots'));
+    await tester.pumpAndSettle();
+    expect(appBarTitle('My bots'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
 

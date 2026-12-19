@@ -15,11 +15,12 @@ import 'themes_store_screen.dart';
 Future<void> _page(
   BuildContext context,
   String title,
-  Widget Function(BuildContext) body,
-) => Navigator.of(context).push(
+  Widget Function(BuildContext) body, {
+  List<Widget> Function(BuildContext)? actions,
+}) => Navigator.of(context).push(
   MaterialPageRoute<void>(
     builder: (context) => Scaffold(
-      appBar: PageAppBar(title: Text(title)),
+      appBar: PageAppBar(title: Text(title), actions: actions?.call(context)),
       body: SafeArea(
         top: false,
         child: Padding(
@@ -36,6 +37,13 @@ Future<void> _page(
   ),
 );
 
+/// The way from the market pages to the person's own bots.
+Widget _myBotsAction(BuildContext context, AppDependencies deps) => IconButton(
+  tooltip: exploreText(context, 'My bots', 'ربات‌های من'),
+  onPressed: () => showMyBotsPage(context, deps),
+  icon: const Icon(Icons.smart_toy_outlined),
+);
+
 /// The person's own bots, with creating a new one.
 Future<void> showMyBotsPage(BuildContext context, AppDependencies deps) => _page(
   context,
@@ -48,6 +56,7 @@ Future<void> showAgentsPage(BuildContext context, AppDependencies deps) => _page
   context,
   context.l10n.data('Agents'),
   (_) => MarketScreen(dependencies: deps, embedded: true, kind: 'agent'),
+  actions: (context) => [_myBotsAction(context, deps)],
 );
 
 /// Apps on the market: search, categories, Get.
@@ -55,6 +64,7 @@ Future<void> showAppsPage(BuildContext context, AppDependencies deps) => _page(
   context,
   context.l10n.data('Apps'),
   (_) => MarketScreen(dependencies: deps, embedded: true, kind: 'tool'),
+  actions: (context) => [_myBotsAction(context, deps)],
 );
 
 /// Themes: the ones that ship with Decillion and the Store's.

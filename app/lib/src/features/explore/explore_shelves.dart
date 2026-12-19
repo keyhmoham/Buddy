@@ -96,22 +96,6 @@ class _ExploreShelvesState extends State<ExploreShelves> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Header(
-          title: exploreText(context, 'My bots', 'ربات‌های من'),
-          link: exploreText(context, 'Library ›', 'کتابخانه ›'),
-          onLink: () => store.openMyBots(context, deps),
-        ),
-        SizedBox(
-          height: 86,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              for (final b in _mine.take(12))
-                _MyBot(bot: b, onTap: () => _open(b.name, b.isTool, b.id)),
-              _NewBot(onTap: () => store.openMyBots(context, deps)),
-            ],
-          ),
-        ),
         if (_agents.isNotEmpty) ...[
           _Header(
             title: exploreText(context, 'Trending agents', 'عامل‌های پرطرفدار'),
@@ -228,87 +212,6 @@ class _Rail extends StatelessWidget {
           itemBuilder: (_, i) => children[i],
         ),
       );
-}
-
-class _MyBot extends StatelessWidget {
-  const _MyBot({required this.bot, required this.onTap});
-  final Bot bot;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 66,
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: scheme.primary, width: 2),
-              ),
-              child: BotAvatar(bot: bot, radius: 24),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              bot.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NewBot extends StatelessWidget {
-  const _NewBot({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox(
-        width: 66,
-        child: Column(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: scheme.primary.withValues(alpha: .7),
-                  width: 1.6,
-                ),
-              ),
-              child: Icon(Icons.add_rounded, color: scheme.primary),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              exploreText(context, 'New', 'جدید'),
-              style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 class _ListingCard extends StatelessWidget {
