@@ -154,33 +154,8 @@ class _RimPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.shortestSide < 4) return;
-    final rect = Offset.zero & size;
-    // With the fill painted elsewhere (buttons, FABs) the sheen still has
-    // to land above it.
-    if (accent != null && sheenHere) {
-      _sheen(canvas, shape.getOuterPath(rect, textDirection: direction), rect,
-          accent!.sheen);
-    }
-    // Half a pixel in, so the 1px stroke lies fully inside the surface.
-    final path = shape.getOuterPath(rect.deflate(.5), textDirection: direction);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..isAntiAlias = true
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent?.rim ?? style.rim,
-            (accent?.rim ?? style.rim).withValues(alpha: 0),
-            style.glint,
-          ],
-          stops: const [0, .5, 1],
-        ).createShader(rect),
-    );
+    paintGlassRim(canvas, size, shape, direction, style, accent,
+        sheen: sheenHere);
   }
 
   @override
@@ -191,4 +166,117 @@ class _RimPainter extends CustomPainter {
       old.direction != direction ||
       old.style.rim != style.rim ||
       old.style.glint != style.glint;
+}
+
+/// Paints the glass sheen (optional) and the 1px specular rim for a surface
+/// of [size] shaped by [shape].
+void paintGlassRim(
+  Canvas canvas,
+  Size size,
+  ShapeBorder shape,
+  TextDirection direction,
+  LiquidGlassStyle style,
+  AccentGlass? accent, {
+  required bool sheen,
+}) {
+  if (size.shortestSide < 4) return;
+  final rect = Offset.zero & size;
+  // With the fill painted elsewhere (buttons, FABs) the sheen still has
+  // to land above it.
+  if (accent != null && sheen) {
+    _sheen(canvas, shape.getOuterPath(rect, textDirection: direction), rect,
+        accent.sheen);
+  }
+  // Half a pixel in, so the 1px stroke lies fully inside the surface.
+  final path = shape.getOuterPath(rect.deflate(.5), textDirection: direction);
+  canvas.drawPath(
+    path,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..isAntiAlias = true
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          accent?.rim ?? style.rim,
+          (accent?.rim ?? style.rim).withValues(alpha: 0),
+          style.glint,
+        ],
+        stops: const [0, .5, 1],
+      ).createShader(rect),
+  );
+}
+
+/// A button/FAB outline that paints the liquid-glass sheen and rim as the
+/// shape's own border.
+///
+/// `ButtonStyle.foregroundBuilder` only wraps the label, inside the button's
+/// padding, so glass drawn there covers the text box instead of the button.
+/// Material paints a shape's border over the whole surface, so doing it here
+/// covers the full size, corners and radius, with ripples still beneath.
+class GlassButtonBorder extends OutlinedBorder {
+  const GlassButtonBorder({
+    required this.inner,
+    required this.style,
+    required this.accent,
+  }) : super(side: BorderSide.none);
+
+  final OutlinedBorder inner;
+  final LiquidGlassStyle style;
+  final AccentGlass accent;
+
+  @override
+  EdgeInsetsGeometry get dimensions => inner.dimensions;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      inner.getInnerPath(rect, textDirection: textDirection);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      inner.getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  OutlinedBorder copyWith({BorderSide? side}) => GlassButtonBorder(
+        inner: inner.copyWith(side: side),
+        style: style,
+        accent: accent,
+      );
+
+  @override
+  ShapeBorder scale(double t) => GlassButtonBorder(
+        inner: inner.scale(t) as OutlinedBorder,
+        style: style,
+        accent: accent,
+      );
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    // The pack's own outline (if any) first, then the glass on top.
+    inner.paint(canvas, rect, textDirection: textDirection);
+    canvas.save();
+    canvas.translate(rect.left, rect.top);
+    paintGlassRim(
+      canvas,
+      rect.size,
+      inner,
+      textDirection ?? TextDirection.ltr,
+      style,
+      accent,
+      sheen: true,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassButtonBorder &&
+      other.inner == inner &&
+      other.style.rim == style.rim &&
+      other.style.glint == style.glint &&
+      other.accent == accent;
+
+  @override
+  int get hashCode => Object.hash(inner, style.rim, style.glint, accent);
 }

@@ -704,18 +704,19 @@ abstract final class ThemeChrome {
             : glass.ink,
       ),
       elevation: const WidgetStatePropertyAll(0),
-      foregroundBuilder: shape == null
+      // Glass sheen + rim are the shape's border, so they cover the whole
+      // button (a foregroundBuilder only wraps the label).
+      shape: shape == null
           ? null
-          : (context, states, child) =>
-              states.contains(WidgetState.disabled) ||
-                  !LiquidGlassStyle.enabled(context)
-              ? child!
-              : LiquidGlass(
-                  shape: shape,
-                  accent: glass,
-                  fill: false,
-                  child: child!,
-                ),
+          : WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.disabled)
+                  ? shape
+                  : GlassButtonBorder(
+                      inner: shape,
+                      style: LiquidGlassStyle.resolve(scheme, tokens),
+                      accent: glass,
+                    ),
+            ),
     );
   }
 
