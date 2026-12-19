@@ -1167,6 +1167,30 @@ abstract final class ThemeChrome {
     );
   }
 
+  /// A chat message's bubble, kept plain: one flat fill, no border, no gradient, no shadow, whatever the theme pack. The corner on
+  /// the sender's side is tight at the bottom (the tail) and, where messages of one sender follow each other, at the top ([joinedAbove]),
+  /// so a run of messages reads as one stack with a tail, as in Telegram.
+  static BoxDecoration messageBubble(
+    BuildContext context, {
+    required bool mine,
+    bool joinedAbove = false,
+    bool joinedBelow = false, // reserved: the tail stays on every bubble
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    const big = Radius.circular(17);
+    const tight = Radius.circular(5);
+    final top = joinedAbove ? tight : big;
+    return BoxDecoration(
+      color: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
+      borderRadius: BorderRadiusDirectional.only(
+        topStart: mine ? big : top,
+        topEnd: mine ? top : big,
+        bottomStart: mine ? big : tight,
+        bottomEnd: mine ? tight : big,
+      ),
+    );
+  }
+
   static EdgeInsets chatBubblePadding(BuildContext context) {
     final bubble = BuddyTokens.maybeOf(context)?.control('chat_bubble');
     return EdgeInsets.fromLTRB(

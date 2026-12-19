@@ -25,10 +25,6 @@ class NodeMessengerApi implements MessengerApi {
   /// A wait for a call that talks to a network (a bridge, a login) can be long.
   static const _slow = Duration(seconds: 70);
 
-  /// Chat media the person opened: what a `media/<token>` became (a Decillion file id).
-  final Map<String, String> _opened = {};
-  final Map<String, Future<String>> _opening = {};
-
   /// The node answers a refusal as `{error: "CODE: words", code: "CODE"}`: the words are for the person.
   static final _codePrefix = RegExp(r'^[A-Z][A-Z_]+: ');
 
@@ -387,38 +383,26 @@ class NodeMessengerApi implements MessengerApi {
 
   static String _tokenOf(String relative) => relative.startsWith('media/') ? relative.substring(6) : relative;
 
-  @override
-  Future<String> mediaUrl(String relative, {String chat = ''}) async {
-    if (relative.isEmpty) return '';
-    final now = mediaUrlNow(relative);
-    if (now != null) return now;
-    // A block body, not `=> _opening.remove(...)`: that would hand back the very future being completed.
-    final id = await (_opening[relative] ??= _open(relative, chat).whenComplete(() {
-      _opening.remove(relative);
-    }));
-    return _fileUrl(id);
+  /// A chat's media is streamed by the node from its network each time it loads (`/v1/messenger/media/{token}`): nothing is
+  /// stored, so there is nothing to open first. The session rides in the address, as it does for every other picture and player.
+  String _streamUrl(String relative) {
+    final token = _client.session?.token ?? '';
+    final base = '${_client.baseUrl}/v1/messenger/media/${Uri.encodeComponent(_tokenOf(relative))}';
+    return token.isEmpty ? base : '$base?token=${Uri.encodeQueryComponent(token)}';
   }
 
-  Future<String> _open(String relative, String chat) async {
-    final j = await _call('media_open', {'token': _tokenOf(relative), if (chat.isNotEmpty) 'chat': chat}, const Duration(minutes: 2));
-    final file = j['file'];
-    final id = file is Map ? '${file['id'] ?? ''}' : '';
-    if (id.isEmpty) throw GatewayException('media', appL10n.error, status: 502);
-    return _opened[relative] = id;
-  }
+  @override
+  Future<String> mediaUrl(String relative, {String chat = ''}) async => relative.isEmpty ? '' : mediaUrlNow(relative) ?? '';
 
   @override
   String? mediaUrlNow(String relative) {
     if (relative.isEmpty) return null;
     if (relative.startsWith(BridgedChat.avatarFilePrefix)) return _fileUrl(relative.substring(BridgedChat.avatarFilePrefix.length));
-    final id = _opened[relative];
-    return id == null ? null : _fileUrl(id);
+    return _streamUrl(relative);
   }
 
   /// Forgets what was opened (on sign-out).
   void reset() {
-    _opened.clear();
-    _opening.clear();
     _left.clear();
   }
 

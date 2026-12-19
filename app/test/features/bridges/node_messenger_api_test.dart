@@ -138,23 +138,12 @@ void main() {
       expect(t.calls, isEmpty, reason: 'nothing is asked of the node for it');
     });
 
-    test('a message\'s media is opened as a file of the person, once, and kept with its chat', () async {
-      final t = node((a, b) async => json(200, {'file': {'id': 'file9', 'name': 'a.jpg', 'mime': 'image/jpeg', 'size': 3}}), session: _session);
-      expect(t.api.mediaUrlNow('media/abc'), isNull, reason: 'sender and member pictures are not stored: initials');
-      final urls = await Future.wait([t.api.mediaUrl('media/abc', chat: 'chat1'), t.api.mediaUrl('media/abc', chat: 'chat1')]);
-      expect(urls, everyElement('https://node.test/v1/files/file9/content?token=tok-1'));
-      expect(await t.api.mediaUrl('media/abc', chat: 'chat1'), urls.first);
-      expect(t.api.mediaUrlNow('media/abc'), urls.first);
-      expect(t.calls.map((c) => c.action), ['media_open'], reason: 'opened once, however many times it is asked');
-      expect(t.calls.single.body, {'token': 'abc', 'chat': 'chat1'});
+    test('a message\'s media is streamed by the node: an address with the session, nothing is opened or stored', () async {
+      final t = node((a, b) async => json(200, {}), session: _session);
+      expect(t.api.mediaUrlNow('media/abc'), 'https://node.test/v1/messenger/media/abc?token=tok-1');
+      expect(await t.api.mediaUrl('media/abc', chat: 'chat1'), 'https://node.test/v1/messenger/media/abc?token=tok-1');
+      expect(t.calls, isEmpty, reason: 'the node is asked nothing until the picture loads');
       expect(await t.api.mediaUrl(''), '');
-    });
-
-    test('forgetting the session forgets what was opened', () async {
-      final t = node((a, b) async => json(200, {'file': {'id': 'file9'}}), session: _session);
-      await t.api.mediaUrl('media/abc');
-      t.api.reset();
-      expect(t.api.mediaUrlNow('media/abc'), isNull);
     });
   });
 

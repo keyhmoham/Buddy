@@ -26,6 +26,8 @@ class AttachmentBubble extends StatelessWidget {
     this.resolveUrl,
     this.mine = false,
     this.maxWidth = 240,
+    this.compact = false,
+    this.overlay,
   });
 
   final UploadedFile file;
@@ -38,6 +40,11 @@ class AttachmentBubble extends StatelessWidget {
   final String Function(UploadedFile file)? resolveUrl;
   final bool mine;
   final double maxWidth;
+
+  /// A chat message's photo, Telegram-style: in its own proportions (not a fixed crop), nothing under it, and [overlay] (the time
+  /// and ticks) on the picture when it is the whole message.
+  final bool compact;
+  final Widget? overlay;
 
   String get _url => resolveUrl?.call(file) ?? file.contentUrl;
 
@@ -248,6 +255,7 @@ class AttachmentBubble extends StatelessWidget {
 
   Widget _image(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    if (compact) return _compactImage(context, scheme);
     final child = Column(mainAxisSize: MainAxisSize.min, children: [
       ClipRRect(
         borderRadius: BorderRadius.circular(10),
@@ -323,6 +331,63 @@ class AttachmentBubble extends StatelessWidget {
           : openSharedFile(context,
               file: file, url: _url, headers: headers, download: fetchBytes),
       child: child,
+    );
+  }
+
+  /// The picture alone, in its own proportions (wide ones no wider than 4:3's height, tall ones no taller than 4:5), rounded to sit
+  /// inside a message's thin frame.
+  Widget _compactImage(BuildContext context, ColorScheme scheme) {
+    final radius = BorderRadius.circular(14);
+    Widget picture(double aspect) => ClipRRect(
+          borderRadius: radius,
+          child: SizedBox(
+            width: maxWidth,
+            child: AspectRatio(
+              aspectRatio: aspect,
+              child: Stack(fit: StackFit.expand, children: [
+                file.bytes != null
+                    ? Image.memory(file.bytes!, fit: BoxFit.cover)
+                    : NetworkContentImage(
+                        url: _url,
+                        headers: headers,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: context.surfaceColor(SurfaceRole.inset),
+                          alignment: Alignment.center,
+                          child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant),
+                        ),
+                        loadingBuilder: (_, child, progress) => progress == null ? child : ColoredBox(color: context.surfaceColor(SurfaceRole.inset)),
+                      ),
+                if (file.isGif)
+                  PositionedDirectional(
+                    start: 8,
+                    top: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+                      child: const Text('GIF', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                if (overlay != null) PositionedDirectional(end: 7, bottom: 6, child: overlay!),
+              ]),
+            ),
+          ),
+        );
+    final key = file.id.isNotEmpty ? file.id : _url;
+    final tap = file.id.isEmpty && file.bytes != null
+        ? () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => MediaPreviewScreen(file: file, headers: headers, bytes: file.bytes, url: _url),
+            ))
+        : () => openSharedFile(context, file: file, url: _url, headers: headers, download: fetchBytes);
+    return GestureDetector(
+      onTap: tap,
+      child: _NaturalAspect(
+        cacheKey: key,
+        bytes: file.bytes,
+        url: file.bytes == null ? _url : null,
+        headers: headers,
+        builder: picture,
+      ),
     );
   }
 
@@ -478,4 +543,77 @@ class AttachmentBubble extends StatelessWidget {
           .showSnackBar(SnackBar(content: Text(context.l10n.downloadFailed(e))));
     }
   }
+}
+
+
+/// What proportions a picture has, learned from the picture itself and remembered, so a photo takes its own shape in the list
+/// (clamped to 4:5 .. 3:2) and the list does not jump when it loads again.
+class _NaturalAspect extends StatefulWidget {
+  const _NaturalAspect({required this.cacheKey, required this.builder, this.bytes, this.url, this.headers = const {}});
+  final String cacheKey;
+  final Uint8List? bytes;
+  final String? url;
+  final Map<String, String> headers;
+  final Widget Function(double aspect) builder;
+
+  static final Map<String, double> _known = {};
+
+  @override
+  State<_NaturalAspect> createState() => _NaturalAspectState();
+}
+
+class _NaturalAspectState extends State<_NaturalAspect> {
+  ImageStream? _stream;
+  ImageStreamListener? _listener;
+  double? _aspect;
+
+  @override
+  void initState() {
+    super.initState();
+    _aspect = _NaturalAspect._known[widget.cacheKey];
+    if (_aspect == null) _resolve();
+  }
+
+  void _resolve() {
+    final provider = widget.bytes != null
+        ? MemoryImage(widget.bytes!) as ImageProvider
+        : widget.url == null
+            ? null
+            : NetworkImage(widget.url!, headers: _headersFor(widget.url!, widget.headers));
+    if (provider == null) return;
+    final stream = provider.resolve(const ImageConfiguration());
+    final listener = ImageStreamListener((info, _) {
+      final w = info.image.width, h = info.image.height;
+      if (w > 0 && h > 0) {
+        final a = (w / h).clamp(0.8, 1.5).toDouble();
+        _NaturalAspect._known[widget.cacheKey] = a;
+        if (mounted) setState(() => _aspect = a);
+      }
+      _detach();
+    }, onError: (_, __) => _detach());
+    _stream = stream;
+    _listener = listener;
+    stream.addListener(listener);
+  }
+
+  // The same headers the picture itself is loaded with, so both share one cache entry (one download).
+  static Map<String, String>? _headersFor(String url, Map<String, String> h) {
+    final r = mediaRequestHeaders(url, h);
+    return r.isEmpty ? null : r;
+  }
+
+  void _detach() {
+    final l = _listener;
+    if (l != null) _stream?.removeListener(l);
+    _listener = null;
+  }
+
+  @override
+  void dispose() {
+    _detach();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(_aspect ?? 4 / 3);
 }
