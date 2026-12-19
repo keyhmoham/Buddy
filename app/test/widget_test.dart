@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:buddy/src/features/explore/explore_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buddy/src/app.dart';
 import 'package:buddy/src/core/layout/app_layout.dart';
@@ -245,9 +246,11 @@ void main() {
     await tester.tap(navLabel('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Search Buddy, or ask…'), findsOneWidget);
+    // The resting page is a minimal search page: no feed under it.
+    expect(find.byKey(const ValueKey('explore-assistant')), findsOneWidget);
     expect(
       find.text('Private update inside the Home workspace.'),
-      findsOneWidget,
+      findsNothing,
     );
     expect(tester.takeException(), isNull);
 
@@ -521,7 +524,7 @@ void main() {
     expect(find.text('Please summarize the room notes'), findsOneWidget);
   });
 
-  testWidgets('profile menu has the wallet; Explore opens the agents page', (tester) async {
+  testWidgets('profile menu has the wallet; Explore suggestions open pages', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
@@ -563,16 +566,93 @@ void main() {
     // Messages is a workspace-desk entry, not the feed's.
     expect(find.text('Messages'), findsNothing);
 
-    // Close the popup, then open the agents page from Explore's shelves.
+    // Close the popup, then open the agents page from Explore's suggestions.
     await tester.tapAt(const Offset(8, 8));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('See all ›').first);
+    await tester.tap(find.text('Browse agents'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
     await tester.pumpAndSettle();
     expect(
       find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents')),
       findsOneWidget,
     );
     expect(find.text('Publish'), findsOneWidget);
+  });
+
+  testWidgets('Explore starts as a minimal search page with shortcuts', (
+    tester,
+  ) async {
+    // The chat composer creates an audio recorder; tests have no plugin.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.llfbandit.record/messages'),
+          (_) async => null,
+        );
+    await seedSession();
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpAndSettle();
+
+    // Nothing but the assistant, the field and a few shortcuts.
+    expect(find.byKey(const ValueKey('explore-assistant')), findsOneWidget);
+    expect(find.text('Search Buddy, or ask anything'), findsOneWidget);
+    expect(find.text('Trending agents'), findsNothing);
+    expect(find.byType(ExploreResults), findsNothing);
+    expect(
+      find.text('Private update inside the Home workspace.'),
+      findsNothing,
+    );
+    // Typing turns it into the results page, with the scopes; clearing
+    // brings the resting page back.
+    await searchExplore(tester, 'a');
+    expect(find.byType(ExploreResults), findsOneWidget);
+    expect(find.byKey(const ValueKey('explore-assistant')), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('explore-assistant')), findsOneWidget);
+
+    // A shortcut can scope the search.
+    await tester.tap(find.text('Find a chat'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExploreResults), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    // Apps and Themes open their own pages.
+    Future<void> open(String chip, String title) async {
+      await tester.tap(find.text(chip));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.bySubtype<AppBar>(),
+          matching: find.text(title),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+    }
+
+    await open('Browse apps', 'Apps');
+    await open('Themes', 'Themes');
+
+    // Following is a page of its own now.
+    await tester.tap(find.widgetWithText(ActionChip, 'Following'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Private update inside the Home workspace.'),
+      findsOneWidget,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
   });
 
   testWidgets('the You tab on mobile has no Store card', (tester) async {

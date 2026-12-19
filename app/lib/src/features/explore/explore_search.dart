@@ -22,19 +22,29 @@ import 'today_controller.dart';
 
 /// What the Explore search can be narrowed to. [all] searches every kind and
 /// groups the answers; the others show only their own kind.
-enum ExploreScope { all, people, spaces, chats, posts, agents, apps, themes, tasks }
+enum ExploreScope {
+  all,
+  people,
+  spaces,
+  chats,
+  posts,
+  agents,
+  apps,
+  themes,
+  tasks,
+}
 
 String exploreScopeLabel(BuildContext context, ExploreScope s) => switch (s) {
-      ExploreScope.all => exploreText(context, 'All', 'همه'),
-      ExploreScope.people => exploreText(context, 'People', 'افراد'),
-      ExploreScope.spaces => exploreText(context, 'Spaces', 'فضاها'),
-      ExploreScope.chats => exploreText(context, 'Chats', 'گفتگوها'),
-      ExploreScope.posts => exploreText(context, 'Posts', 'پست‌ها'),
-      ExploreScope.agents => exploreText(context, 'Agents', 'عامل‌ها'),
-      ExploreScope.apps => exploreText(context, 'Apps', 'برنامه‌ها'),
-      ExploreScope.themes => exploreText(context, 'Themes', 'پوسته‌ها'),
-      ExploreScope.tasks => exploreText(context, 'Tasks', 'کارها'),
-    };
+  ExploreScope.all => exploreText(context, 'All', 'همه'),
+  ExploreScope.people => exploreText(context, 'People', 'افراد'),
+  ExploreScope.spaces => exploreText(context, 'Spaces', 'فضاها'),
+  ExploreScope.chats => exploreText(context, 'Chats', 'گفتگوها'),
+  ExploreScope.posts => exploreText(context, 'Posts', 'پست‌ها'),
+  ExploreScope.agents => exploreText(context, 'Agents', 'عامل‌ها'),
+  ExploreScope.apps => exploreText(context, 'Apps', 'برنامه‌ها'),
+  ExploreScope.themes => exploreText(context, 'Themes', 'پوسته‌ها'),
+  ExploreScope.tasks => exploreText(context, 'Tasks', 'کارها'),
+};
 
 /// One search answer, whatever kind it is.
 class ExploreHit {
@@ -179,7 +189,11 @@ class ExploreSearchController extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<List<ExploreHit>> _fetch(ExploreScope kind, String q, int limit) async {
+  Future<List<ExploreHit>> _fetch(
+    ExploreScope kind,
+    String q,
+    int limit,
+  ) async {
     final service = dependencies.service;
     switch (kind) {
       case ExploreScope.people:
@@ -235,10 +249,7 @@ class ExploreSearchController extends ChangeNotifier {
               scope: kind,
               title: _firstLine(p.body),
               id: p.id,
-              subtitle: _t(
-                'From your Following feed',
-                'از فید دنبال‌شده‌ها',
-              ),
+              subtitle: _t('From your Following feed', 'از فید دنبال‌شده‌ها'),
               payload: p,
             ),
         ];
@@ -324,11 +335,20 @@ class ExploreSearchHeader extends StatefulWidget {
     required this.controller,
     required this.onAsk,
     this.focusNode,
+    this.crest,
+    this.below,
   });
 
   final ExploreSearchController controller;
   final ValueChanged<String> onAsk;
   final FocusNode? focusNode;
+
+  /// Shown above a larger field while nothing is being searched (the
+  /// assistant's avatar and greeting).
+  final Widget? crest;
+
+  /// Shown under the field while nothing is being searched (suggestions).
+  final Widget? below;
 
   @override
   State<ExploreSearchHeader> createState() => _ExploreSearchHeaderState();
@@ -336,6 +356,9 @@ class ExploreSearchHeader extends StatefulWidget {
 
 class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
   final _field = TextEditingController();
+  // Keeps the field's text and focus when the page swaps between the
+  // landing layout and the results layout.
+  final _pillKey = GlobalKey();
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
 
   @override
@@ -366,82 +389,25 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
         Localizations.localeOf(context).languageCode == 'fa';
     final c = widget.controller;
     final scheme = Theme.of(context).colorScheme;
-    final focused = _focus.hasFocus || c.active;
+    if (!c.active && (widget.crest != null || widget.below != null)) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.crest != null) widget.crest!,
+          KeyedSubtree(key: _pillKey, child: _pill(context, large: true)),
+          if (widget.below != null) widget.below!,
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           children: [
             Expanded(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHighest.withValues(alpha: .55),
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(
-                    color: focused ? scheme.primary : scheme.outlineVariant,
-                    width: focused ? 1.5 : 1,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: scheme.primary.withValues(alpha: .10),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 16),
-                    Icon(
-                      Icons.search_rounded,
-                      size: 21,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        key: const ValueKey('explore-search-field'),
-                        controller: _field,
-                        focusNode: _focus,
-                        onChanged: c.setQuery,
-                        onTap: () => setState(() {}),
-                        textInputAction: TextInputAction.search,
-                        style: const TextStyle(fontSize: 14.5),
-                        decoration: InputDecoration(
-                          isCollapsed: true,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 16),
-                          hintText: exploreText(
-                            context,
-                            'Search Buddy, or ask…',
-                            'در بادی جستجو کنید یا بپرسید…',
-                          ),
-                          hintStyle: TextStyle(color: scheme.onSurfaceVariant),
-                        ),
-                      ),
-                    ),
-                    if (c.query.isNotEmpty)
-                      IconButton(
-                        tooltip: exploreText(context, 'Clear', 'پاک کردن'),
-                        onPressed: () {
-                          c.setQuery('');
-                          _field.clear();
-                        },
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                      )
-                    else
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(end: 10),
-                        child: _AskTag(
-                          onTap: () => widget.onAsk(c.query.trim()),
-                        ),
-                      ),
-                  ],
-                ),
+              child: KeyedSubtree(
+                key: _pillKey,
+                child: _pill(context, large: false),
               ),
             ),
             if (c.active)
@@ -492,6 +458,79 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _pill(BuildContext context, {required bool large}) {
+    final c = widget.controller;
+    final scheme = Theme.of(context).colorScheme;
+    final focused = _focus.hasFocus || c.active;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
+        borderRadius: BorderRadius.circular(large ? 30 : 26),
+        border: Border.all(
+          color: focused ? scheme.primary : scheme.outlineVariant,
+          width: focused ? 1.5 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: .10),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: 16),
+          Icon(
+            Icons.search_rounded,
+            size: large ? 24 : 21,
+            color: scheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              key: const ValueKey('explore-search-field'),
+              controller: _field,
+              focusNode: _focus,
+              onChanged: c.setQuery,
+              onTap: () => setState(() {}),
+              textInputAction: TextInputAction.search,
+              style: TextStyle(fontSize: large ? 16 : 14.5),
+              decoration: InputDecoration(
+                isCollapsed: true,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                contentPadding: EdgeInsets.symmetric(vertical: large ? 19 : 16),
+                hintText: exploreText(
+                  context,
+                  'Search Buddy, or ask…',
+                  'در بادی جستجو کنید یا بپرسید…',
+                ),
+                hintStyle: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+            ),
+          ),
+          if (c.query.isNotEmpty)
+            IconButton(
+              tooltip: exploreText(context, 'Clear', 'پاک کردن'),
+              onPressed: () {
+                c.setQuery('');
+                _field.clear();
+              },
+              icon: const Icon(Icons.close_rounded, size: 18),
+            )
+          else
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              child: _AskTag(onTap: () => widget.onAsk(c.query.trim())),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -549,91 +588,91 @@ class ExploreResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          final scheme = Theme.of(context).colorScheme;
-          final q = controller.query.trim();
-          final groups = _groups(context);
-          final empty = groups.every((g) => g.hits.isEmpty);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (q.isNotEmpty) _AskRow(query: q, onAsk: onAsk),
-              if (controller.loading && empty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 36),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else if (empty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 36),
-                  child: Text(
-                    controller.failed
-                        ? exploreText(
-                            context,
-                            'Search is unavailable right now.',
-                            'جستجو فعلاً در دسترس نیست.',
-                          )
-                        : q.isEmpty
-                            ? exploreText(
-                                context,
-                                'Type to search this kind.',
-                                'برای جستجو چیزی بنویسید.',
-                              )
-                            : exploreText(
-                                context,
-                                'No results for “$q”.',
-                                'نتیجه‌ای برای «$q» نیست.',
-                              ),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: scheme.onSurfaceVariant),
+    listenable: controller,
+    builder: (context, _) {
+      final scheme = Theme.of(context).colorScheme;
+      final q = controller.query.trim();
+      final groups = _groups(context);
+      final empty = groups.every((g) => g.hits.isEmpty);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (q.isNotEmpty) _AskRow(query: q, onAsk: onAsk),
+          if (controller.loading && empty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 36),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (empty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 36),
+              child: Text(
+                controller.failed
+                    ? exploreText(
+                        context,
+                        'Search is unavailable right now.',
+                        'جستجو فعلاً در دسترس نیست.',
+                      )
+                    : q.isEmpty
+                    ? exploreText(
+                        context,
+                        'Type to search this kind.',
+                        'برای جستجو چیزی بنویسید.',
+                      )
+                    : exploreText(
+                        context,
+                        'No results for “$q”.',
+                        'نتیجه‌ای برای «$q» نیست.',
+                      ),
+                textAlign: TextAlign.center,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+            ),
+          for (final g in groups)
+            if (g.hits.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 4, 6),
+                child: Text(
+                  g.label.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: .8,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-              for (final g in groups)
-                if (g.hits.isNotEmpty) ...[
-                  Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 4, 6),
-                    child: Text(
-                      g.label.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: .8,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
+              ),
+              GlassSurface(
+                borderRadius: AppShape.borderRadius(context, 20),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < g.hits.length; i++) ...[
+                        if (i > 0)
+                          Divider(height: 1, color: scheme.outlineVariant),
+                        _HitRow(
+                          hit: g.hits[i],
+                          dependencies: dependencies,
+                          controller: controller,
+                          onOpenSpace: onOpenSpace,
+                        ),
+                      ],
+                    ],
                   ),
-                  GlassSurface(
-                    borderRadius: AppShape.borderRadius(context, 20),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < g.hits.length; i++) ...[
-                            if (i > 0)
-                              Divider(height: 1, color: scheme.outlineVariant),
-                            _HitRow(
-                              hit: g.hits[i],
-                              dependencies: dependencies,
-                              controller: controller,
-                              onOpenSpace: onOpenSpace,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                ),
+              ),
             ],
-          );
-        },
+        ],
       );
+    },
+  );
 
   List<_Group> _groups(BuildContext context) {
     final r = controller.results;
     List<ExploreHit> of(List<ExploreScope> kinds) => [
-          for (final k in kinds) ...?r[k],
-        ];
+      for (final k in kinds) ...?r[k],
+    ];
     if (controller.scope != ExploreScope.all) {
       return [
         _Group(
@@ -648,7 +687,11 @@ class ExploreResults extends StatelessWidget {
         of([ExploreScope.tasks]),
       ),
       _Group(
-        exploreText(context, 'Agents & apps · Store', 'عامل‌ها و برنامه‌ها · فروشگاه'),
+        exploreText(
+          context,
+          'Agents & apps · Store',
+          'عامل‌ها و برنامه‌ها · فروشگاه',
+        ),
         of([ExploreScope.agents, ExploreScope.apps, ExploreScope.themes]),
       ),
       _Group(
@@ -831,7 +874,9 @@ class _HitRow extends StatelessWidget {
             await controller.today.load();
             await controller.reload();
           }
-        } else if (p is Map && p['task'] is Map && p['task']['status'] == 'suggested') {
+        } else if (p is Map &&
+            p['task'] is Map &&
+            p['task']['status'] == 'suggested') {
           final out = await runAction(
             context,
             dependencies,
@@ -865,7 +910,9 @@ class _HitRow extends StatelessWidget {
         if (p is Map && p['approval'] is Map) {
           return exploreText(context, 'Approve', 'تأیید');
         }
-        if (p is Map && p['task'] is Map && p['task']['status'] == 'suggested') {
+        if (p is Map &&
+            p['task'] is Map &&
+            p['task']['status'] == 'suggested') {
           return context.l10n.start;
         }
         return null;
@@ -888,7 +935,8 @@ class _HitRow extends StatelessWidget {
           radius: size / 2,
         );
       case ExploreScope.tasks:
-        final approval = hit.payload is Map && (hit.payload as Map)['approval'] is Map;
+        final approval =
+            hit.payload is Map && (hit.payload as Map)['approval'] is Map;
         return _Badge(
           icon: approval
               ? Icons.verified_user_outlined
@@ -974,14 +1022,14 @@ class _Badge extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: .14),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, size: 19, color: color),
-      );
+    width: 38,
+    height: 38,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .14),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Icon(icon, size: 19, color: color),
+  );
 }
 
 class _Initial extends StatelessWidget {
@@ -990,16 +1038,16 @@ class _Initial extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        width: 38,
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: .16),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          text.isEmpty ? '?' : text.characters.first.toUpperCase(),
-          style: TextStyle(fontWeight: FontWeight.w800, color: color),
-        ),
-      );
+    width: 38,
+    height: 38,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .16),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Text(
+      text.isEmpty ? '?' : text.characters.first.toUpperCase(),
+      style: TextStyle(fontWeight: FontWeight.w800, color: color),
+    ),
+  );
 }

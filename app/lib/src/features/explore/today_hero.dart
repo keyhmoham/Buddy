@@ -951,6 +951,57 @@ class _TaskRow extends StatelessWidget {
   );
 }
 
+/// The brief on the resting page: a one-line strip that opens, in place,
+/// into the full card (and folds back). Collapsed by default.
+class TodayCollapsible extends StatefulWidget {
+  const TodayCollapsible({
+    super.key,
+    required this.controller,
+    required this.dependencies,
+  });
+
+  final TodayController controller;
+  final AppDependencies dependencies;
+
+  @override
+  State<TodayCollapsible> createState() => _TodayCollapsibleState();
+}
+
+class _TodayCollapsibleState extends State<TodayCollapsible> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSize(
+    duration: const Duration(milliseconds: 220),
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
+    child: !_open
+        ? TodayStrip(
+            controller: widget.controller,
+            onOpen: () => setState(() => _open = true),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TodayHero(
+                key: const ValueKey('home-assistant'),
+                controller: widget.controller,
+                dependencies: widget.dependencies,
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  key: const ValueKey('today-collapse'),
+                  onPressed: () => setState(() => _open = false),
+                  icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 18),
+                  label: Text(exploreText(context, 'Collapse', 'بستن')),
+                ),
+              ),
+            ],
+          ),
+  );
+}
+
 /// The one-line stand-in for the hero once it has scrolled away: the ring,
 /// what needs the person, and a button back up to the full card.
 class TodayStrip extends StatelessWidget {
@@ -967,11 +1018,18 @@ class TodayStrip extends StatelessWidget {
         return const SizedBox.shrink();
       }
       final ink = todayInk(context);
-      final line = exploreText(
-        context,
-        '${controller.needsYou} need you · ${controller.working} working',
-        '${controller.needsYou} مورد نیاز به شما · ${controller.working} در حال انجام',
-      );
+      final quiet = controller.needsYou == 0 && controller.working == 0;
+      final line = quiet
+          ? exploreText(
+              context,
+              'Nothing needs you right now',
+              'فعلاً کاری منتظر شما نیست',
+            )
+          : exploreText(
+              context,
+              '${controller.needsYou} need you · ${controller.working} working',
+              '${controller.needsYou} مورد نیاز به شما · ${controller.working} در حال انجام',
+            );
       return Semantics(
         button: true,
         child: GestureDetector(
@@ -1016,7 +1074,7 @@ class TodayStrip extends StatelessWidget {
                         Text(
                           exploreText(
                             context,
-                            'Brief ready · tap to expand',
+                            'Your day at a glance · tap to expand',
                             'خلاصه آماده است · برای باز کردن بزنید',
                           ),
                           maxLines: 1,

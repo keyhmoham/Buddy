@@ -27,6 +27,7 @@ import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/glow_painter.dart';
 import '../../../shared/widgets/notifications_menu.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/profile_menu.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
@@ -35,7 +36,8 @@ import '../../../shared/widgets/workspace_header.dart';
 import '../../../shared/widgets/workspace_panel_motion.dart';
 import '../../desk/presentation/widgets_library.dart';
 import '../../explore/explore_search.dart';
-import '../../explore/explore_shelves.dart';
+import '../../explore/explore_landing.dart';
+import '../../explore/explore_market.dart' as market;
 import '../../explore/today_controller.dart';
 import '../../explore/today_hero.dart';
 import '../../messenger/presentation/chat_page.dart';
@@ -112,9 +114,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   late final TodayController today;
   late final ExploreSearchController exploreSearch;
 
-  /// Whether the Today hero has scrolled away, so its strip shows instead.
-  final ValueNotifier<bool> _stripVisible = ValueNotifier(false);
-
   /// How many notifications are unread, badging the app bar's bell.
   int _unreadNotifications = 0;
 
@@ -139,12 +138,9 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       dependencies: widget.dependencies,
       workspace: widget.workspace,
     );
-    scrollController.addListener(_onScroll);
     today = TodayController(widget.dependencies)..start();
-    exploreSearch = ExploreSearchController(
-      widget.dependencies,
-      today: today,
-    )..addListener(_onSearchChanged);
+    exploreSearch = ExploreSearchController(widget.dependencies, today: today)
+      ..addListener(_onSearchChanged);
     model.load();
     // Bell badge; chats refresh themselves inside MessengerPanel.
     _chatsPoll = Timer.periodic(const Duration(seconds: 10), (_) {
@@ -222,31 +218,8 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       !widget.desktopShell &&
       MediaQuery.sizeOf(context).width < Breakpoints.expanded;
 
-  void _onScroll() {
-    if (!scrollController.hasClients) return;
-    _stripVisible.value = scrollController.offset > _stripAfter;
-    if (scrollController.position.extentAfter < 300) {
-      unawaited(model.loadMore());
-    }
-  }
-
-  /// The hero is about this tall (search field, chips and the card); past
-  /// it the one-line strip takes over.
-  static const _stripAfter = 330.0;
-
   void _onSearchChanged() {
     if (mounted) setState(() {});
-  }
-
-  void _scrollToToday() {
-    if (!scrollController.hasClients) return;
-    unawaited(
-      scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 320),
-        curve: Curves.easeOutCubic,
-      ),
-    );
   }
 
   @override
@@ -264,7 +237,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       ..removeListener(_onSearchChanged)
       ..dispose();
     today.dispose();
-    _stripVisible.dispose();
     scrollController.dispose();
     motion.dispose();
     model.dispose();
@@ -315,13 +287,20 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   }
 
   Future<void> _openComposer() async {
-    final body = await showPostEditor(context, hint: context.l10n.shareYourAnalysis);
+    final body = await showPostEditor(
+      context,
+      hint: context.l10n.shareYourAnalysis,
+    );
     if (body == null || body.trim().isEmpty) return;
     final id = await model.publish(body.trim());
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(id != null ? context.l10n.postPublished : context.l10n.failedToPublish),
+        content: Text(
+          id != null
+              ? context.l10n.postPublished
+              : context.l10n.failedToPublish,
+        ),
       ),
     );
   }
@@ -332,48 +311,11 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     model.toggleLike(id, post.liked);
   }
 
-  /// Lift the Post button above the home tab pill. The pill overlays tab
-  /// content and does not reserve layout space; the button's own margin is 16.
-  double _fabNavLift(BuildContext context) {
-    const margin = 16.0;
-    const gap = 12.0;
-    return (HomeTabBar.occupied(context) + gap - margin).clamp(
-      0.0,
-      double.infinity,
-    );
-  }
-
-  bool _feedComposerVisible(bool phone) {
-    if (themeSlotDisabled(context, FeatureSlots.homeComposer) ||
-        themeSlotDisabled(context, ThemeChromeSlots.feedComposer)) {
-      return false;
-    }
-    if (!phone) return true;
-    return shellOf(context).home.composerOn.contains(FeatureSlots.homeExplore);
-  }
-
-  Widget _feedComposerButton() => ThemeSlotHost(
-    slot: FeatureSlots.homeComposer,
-    child: ThemeSlotHost(
-      slot: ThemeChromeSlots.feedComposer,
-      child: SkyFab(
-        heroTag: 'feed-composer',
-        onPressed: _openComposer,
-        icon: Icons.edit_rounded,
-        label: context.l10n.post,
-        tooltip: context.l10n.newPost,
-      ),
-    ),
-  );
-
   /// Posts column with the composer pinned to that pane, not the scaffold.
   ///
   /// [phone] is the home tab layout. The search chrome stays compact in both
   /// the phone Explore tab and the wide posts pane.
   Widget _feedPane({required bool phone, required double topInset}) {
-    // Phones put Post in the Following header instead of floating it over
-    // the posts.
-    final showComposer = _feedComposerVisible(phone) && !phone;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -381,42 +323,8 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
           compact: true,
           topInset: topInset,
           phone: phone,
-          reserveComposer: showComposer,
+          reserveComposer: false,
         ),
-        // Once the Today card has scrolled away, a one-line strip keeps what
-        // needs the person in reach and leads back up to it.
-        PositionedDirectional(
-          top: topInset + 4,
-          start: 14,
-          end: 14,
-          child: ValueListenableBuilder<bool>(
-            valueListenable: _stripVisible,
-            builder: (context, visible, _) => IgnorePointer(
-              ignoring: !visible || exploreSearch.active,
-              child: AnimatedSlide(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                offset: visible && !exploreSearch.active
-                    ? Offset.zero
-                    : const Offset(0, -1.4),
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 180),
-                  opacity: visible && !exploreSearch.active ? 1 : 0,
-                  child: TodayStrip(
-                    controller: today,
-                    onOpen: _scrollToToday,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (showComposer)
-          PositionedDirectional(
-            end: 16,
-            bottom: phone ? 16 + _fabNavLift(context) : 16,
-            child: _feedComposerButton(),
-          ),
       ],
     );
   }
@@ -446,7 +354,9 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
               Text(
                 _buddyError == null
                     ? context.l10n.couldNotOpenDecillionAssistant2
-                    : context.l10n.couldNotOpenDecillionAssistant3('$_buddyError'),
+                    : context.l10n.couldNotOpenDecillionAssistant3(
+                        '$_buddyError',
+                      ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
@@ -706,6 +616,13 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
               child: ExploreSearchHeader(
                 controller: exploreSearch,
                 onAsk: (q) => unawaited(_openAssistant(draft: q)),
+                crest: ExploreCrest(
+                  handle:
+                      widget.dependencies.sessionController.session?.handle ??
+                      '',
+                  onTap: () => unawaited(_openAssistant()),
+                ),
+                below: ExploreSuggestions(items: _suggestions()),
               ),
             ),
           ),
@@ -772,12 +689,65 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     );
   }
 
+  List<ExploreSuggestion> _suggestions() {
+    final deps = widget.dependencies;
+    return [
+      ExploreSuggestion(
+        Icons.chat_bubble_outline_rounded,
+        'Find a chat',
+        'پیدا کردن گفتگو',
+        () => exploreSearch.setScope(ExploreScope.chats),
+      ),
+      ExploreSuggestion(
+        Icons.receipt_long_outlined,
+        'My unpaid invoices',
+        'فاکتورهای پرداخت‌نشده من',
+        () => exploreSearch.setQuery('my unpaid invoices'),
+      ),
+      ExploreSuggestion(
+        Icons.smart_toy_outlined,
+        'Browse agents',
+        'مرور عامل‌ها',
+        () => unawaited(market.openAgents(context, deps)),
+      ),
+      ExploreSuggestion(
+        Icons.apps_rounded,
+        'Browse apps',
+        'مرور برنامه‌ها',
+        () => unawaited(market.openApps(context, deps)),
+      ),
+      ExploreSuggestion(
+        Icons.palette_outlined,
+        'Themes',
+        'پوسته‌ها',
+        () => unawaited(market.openThemes(context, deps)),
+      ),
+      ExploreSuggestion(
+        Icons.dynamic_feed_rounded,
+        'Following',
+        'دنبال‌شده‌ها',
+        _openFollowing,
+      ),
+    ];
+  }
+
+  /// The posts of the people, agents and spaces the person follows.
+  Future<void> _openFollowing() => Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => _FollowingPage(
+        model: model,
+        dependencies: widget.dependencies,
+        onPost: _openComposer,
+        onLike: _toggleLike,
+      ),
+    ),
+  );
+
   List<Widget> _feedSlivers(
     double horizontalPad, {
     required double bottom,
     bool phone = false,
   }) {
-    final posts = model.followingPosts;
     if (exploreSearch.active) {
       return [
         SliverPadding(
@@ -796,88 +766,19 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       ];
     }
     return [
-      // The person's brief and tasks lead the page as one card, then the
-      // Store's shelves, then the Following feed.
+      // Resting page: the brief, folded to one line until asked for.
       SliverPadding(
-        padding: EdgeInsets.fromLTRB(horizontalPad, 12, horizontalPad, 0),
+        padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, bottom),
         sliver: SliverToBoxAdapter(
           child: ThemeSlotHost(
             slot: ThemeChromeSlots.feedAssistant,
-            child: TodayHero(
-              key: const ValueKey('home-assistant'),
+            child: TodayCollapsible(
               controller: today,
               dependencies: widget.dependencies,
             ),
           ),
         ),
       ),
-      SliverPadding(
-        padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, 0),
-        sliver: SliverToBoxAdapter(
-          child: ExploreShelves(dependencies: widget.dependencies),
-        ),
-      ),
-      SliverPadding(
-        padding: EdgeInsets.fromLTRB(horizontalPad, 16, horizontalPad, 12),
-        sliver: SliverToBoxAdapter(
-          child: _FeedHeader(
-            count: posts.length,
-            post: phone && _feedComposerVisible(true)
-                ? ThemeSlotHost(
-                    slot: FeatureSlots.homeComposer,
-                    child: ThemeSlotHost(
-                      slot: ThemeChromeSlots.feedComposer,
-                      child: FilledButton.icon(
-                        onPressed: _openComposer,
-                        icon: const Icon(Icons.edit_rounded, size: 18),
-                        label: Text(context.l10n.post),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: ThemeChrome.glassFill(
-                            context,
-                            Theme.of(context).colorScheme.onSurface,
-                            ink: Theme.of(context).colorScheme.surface,
-                          ),
-                          foregroundColor:
-                              Theme.of(context).colorScheme.surface,
-                          minimumSize: const Size(0, 40),
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                        ),
-                      ),
-                    ),
-                  )
-                : null,
-          ),
-        ),
-      ),
-      if (posts.isEmpty)
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: _EmptyFeed(
-            message:
-                context.l10n.nothingHereYetFollowPeopleOr,
-          ),
-        )
-      else
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, bottom),
-          sliver: SliverList.builder(
-            itemCount: posts.length,
-            itemBuilder: (context, index) {
-              final post = posts[index];
-              final id = post.serverId ?? '';
-              return FeedPostCard(
-                key: ValueKey('feed-post-$id'),
-                post: post,
-                dependencies: widget.dependencies,
-                onToggleLike: () => _toggleLike(post),
-                onEdited: (body) => model.edited(id, body),
-                onDeleted: () => model.deleted(id),
-                onShared: model.load,
-              );
-            },
-          ),
-        ),
-      if (model.loadingMore) const SliverToBoxAdapter(child: SkeletonPost()),
     ];
   }
 }
@@ -996,65 +897,59 @@ class HomeTabBar extends StatelessWidget {
         .indexWhere((s) => s.slot == selectedSlot)
         .clamp(0, tabs.length - 1);
     final pill = DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: capsuleRadius,
-            boxShadow:
-                tokens?.language.shadow.resolve(
-                  scheme,
-                  accent: scheme.primary,
-                ) ??
-                AppFab.glowOf(scheme),
-          ),
-          child: GlassSurface(
-            alpha: AppSurfaces.overlayAlphaResolved(tokens),
-            blur: AppSurfaces.blurSigmaResolved(tokens),
-            borderRadius: capsuleRadius,
-            child: SizedBox(
-              height: barH,
-              child: Padding(
-                padding: EdgeInsets.all(nav?.paddingV.clamp(3, 10) ?? 5),
-                child: Stack(
+      decoration: BoxDecoration(
+        borderRadius: capsuleRadius,
+        boxShadow:
+            tokens?.language.shadow.resolve(scheme, accent: scheme.primary) ??
+            AppFab.glowOf(scheme),
+      ),
+      child: GlassSurface(
+        alpha: AppSurfaces.overlayAlphaResolved(tokens),
+        blur: AppSurfaces.blurSigmaResolved(tokens),
+        borderRadius: capsuleRadius,
+        child: SizedBox(
+          height: barH,
+          child: Padding(
+            padding: EdgeInsets.all(nav?.paddingV.clamp(3, 10) ?? 5),
+            child: Stack(
+              children: [
+                // `start`, not `left`: the tabs run right to left in Persian.
+                AnimatedPositionedDirectional(
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  start: tabWidth * selectedIndex + 2,
+                  width: tabWidth - 4,
+                  top: 0,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    decoration: AppFab.tabIndicatorOf(scheme, tokens: tokens),
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // `start`, not `left`: the tabs run right to left in Persian.
-                    AnimatedPositionedDirectional(
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                      start: tabWidth * selectedIndex + 2,
-                      width: tabWidth - 4,
-                      top: 0,
-                      bottom: 0,
-                      child: DecoratedBox(
-                        decoration: AppFab.tabIndicatorOf(
-                          scheme,
-                          tokens: tokens,
+                    for (final spec in tabs)
+                      SizedBox(
+                        width: tabWidth,
+                        child: _HomeTabButton(
+                          spec: spec,
+                          selected: spec.slot == selectedSlot,
+                          handle: handle,
+                          accountId: accountId,
+                          avatar: avatar,
+                          iconSize: iconSize,
+                          onTap: () => onSelect(spec.slot),
                         ),
                       ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final spec in tabs)
-                          SizedBox(
-                            width: tabWidth,
-                            child: _HomeTabButton(
-                              spec: spec,
-                              selected: spec.slot == selectedSlot,
-                              handle: handle,
-                              accountId: accountId,
-                              avatar: avatar,
-                              iconSize: iconSize,
-                              onTap: () => onSelect(spec.slot),
-                            ),
-                          ),
-                      ],
-                    ),
                   ],
                 ),
-              ),
+              ],
             ),
           ),
-        );
+        ),
+      ),
+    );
     return Padding(
       padding: EdgeInsets.only(
         bottom: floatGap + MediaQuery.viewPaddingOf(context).bottom,
@@ -1301,61 +1196,94 @@ class _HomeTabButton extends StatelessWidget {
   }
 }
 
-class _FeedHeader extends StatelessWidget {
-  const _FeedHeader({required this.count, this.post});
+/// The Following feed as its own page: posts, load-more, and Post.
+class _FollowingPage extends StatefulWidget {
+  const _FollowingPage({
+    required this.model,
+    required this.dependencies,
+    required this.onPost,
+    required this.onLike,
+  });
 
-  final int count;
+  final SearchFeedViewModel model;
+  final AppDependencies dependencies;
+  final Future<void> Function() onPost;
+  final void Function(FeedPost post) onLike;
 
-  /// New-post button shown in place of the count (phones).
-  final Widget? post;
+  @override
+  State<_FollowingPage> createState() => _FollowingPageState();
+}
+
+class _FollowingPageState extends State<_FollowingPage> {
+  final _scroll = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      if (_scroll.hasClients && _scroll.position.extentAfter < 300) {
+        unawaited(widget.model.loadMore());
+      }
+    });
+    // A fresh look at the feed, once the page is up.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(widget.model.load());
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final title = appL10n.data('Following');
-    final subtitle = appL10n.data('People, agents & your spaces');
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 22,
-                  letterSpacing: -.3,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 12),
-        if (post != null)
-          post!
-        else
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            context.l10n.postsCountLabel(count),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurfaceVariant,
+    final pad = math.max(16.0, (MediaQuery.sizeOf(context).width - 760) / 2);
+    return Scaffold(
+      appBar: PageAppBar(
+        title: Text(appL10n.data('Following')),
+        actions: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: IconButton(
+              tooltip: context.l10n.newPost,
+              onPressed: () => unawaited(widget.onPost()),
+              icon: const Icon(Icons.edit_rounded),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
+      body: ListenableBuilder(
+        listenable: widget.model,
+        builder: (context, _) {
+          final posts = widget.model.followingPosts;
+          if (posts.isEmpty) {
+            return _EmptyFeed(
+              message: context.l10n.nothingHereYetFollowPeopleOr,
+            );
+          }
+          return ListView.builder(
+            controller: _scroll,
+            padding: EdgeInsets.fromLTRB(pad, 8, pad, 32),
+            itemCount: posts.length + (widget.model.loadingMore ? 1 : 0),
+            itemBuilder: (context, index) {
+              if (index >= posts.length) return const SkeletonPost();
+              final post = posts[index];
+              final id = post.serverId ?? '';
+              return FeedPostCard(
+                key: ValueKey('feed-post-$id'),
+                post: post,
+                dependencies: widget.dependencies,
+                onToggleLike: () => widget.onLike(post),
+                onEdited: (body) => widget.model.edited(id, body),
+                onDeleted: () => widget.model.deleted(id),
+                onShared: widget.model.load,
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

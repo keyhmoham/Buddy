@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/deferred/deferred_loader.dart';
-import '../../core/theme/theme_pack.dart';
 import '../../data/models/bot.dart';
 import '../market/presentation/store_pages.dart' deferred as pages;
 import '../market/presentation/market_screen.dart' deferred as market;
@@ -19,29 +18,31 @@ final _loader = DeferredLoader(() async {
   ]);
 });
 
-/// Opens the person's own bots.
-Future<void> openMyBots(BuildContext context, AppDependencies dependencies) async {
-  await _loader.ensure();
-  if (!context.mounted) return;
-  await pages.showMyBotsPage(context, dependencies);
-}
-
 /// Opens the agents on the market.
-Future<void> openAgents(BuildContext context, AppDependencies dependencies) async {
+Future<void> openAgents(
+  BuildContext context,
+  AppDependencies dependencies,
+) async {
   await _loader.ensure();
   if (!context.mounted) return;
   await pages.showAgentsPage(context, dependencies);
 }
 
 /// Opens the apps on the market.
-Future<void> openApps(BuildContext context, AppDependencies dependencies) async {
+Future<void> openApps(
+  BuildContext context,
+  AppDependencies dependencies,
+) async {
   await _loader.ensure();
   if (!context.mounted) return;
   await pages.showAppsPage(context, dependencies);
 }
 
 /// Opens the themes page.
-Future<void> openThemes(BuildContext context, AppDependencies dependencies) async {
+Future<void> openThemes(
+  BuildContext context,
+  AppDependencies dependencies,
+) async {
   await _loader.ensure();
   if (!context.mounted) return;
   await pages.showThemesPage(context, dependencies);
@@ -67,15 +68,4 @@ Future<void> applyListingTheme(
   await _loader.ensure();
   if (!context.mounted) return;
   await themes.installThemeListingAndApply(context, dependencies, listing);
-}
-
-/// Switches to a theme that ships with the app.
-Future<void> applyBuiltinTheme(
-  BuildContext context,
-  AppDependencies dependencies,
-  ThemePack pack,
-) async {
-  await _loader.ensure();
-  if (!context.mounted) return;
-  await themes.applyBuiltinThemePack(context, dependencies, pack);
 }

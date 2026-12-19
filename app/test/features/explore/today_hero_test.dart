@@ -251,6 +251,34 @@ void main() {
     await tester.tap(find.text('Open'));
     expect(opened, 1);
   });
+
+  testWidgets('the brief on the resting page is folded until opened', (
+    tester,
+  ) async {
+    final (_, controller) = await pumpHero(tester);
+    final deps = AppDependencies.withService(_Node());
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: TodayCollapsible(controller: controller, dependencies: deps),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    // One strip, no card, no tasks.
+    expect(find.text('2 need you · 1 working'), findsOneWidget);
+    expect(find.text('Reply to Priya'), findsNothing);
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reply to Priya'), findsOneWidget);
+    expect(find.text('2 need you · 1 working'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('today-collapse')));
+    await tester.pumpAndSettle();
+    expect(find.text('Reply to Priya'), findsNothing);
+    expect(find.text('2 need you · 1 working'), findsOneWidget);
+  });
 }
 
 class _Empty extends FakeBuddyService {
