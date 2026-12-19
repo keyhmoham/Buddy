@@ -6,7 +6,6 @@ import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shape.dart';
-import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../assistant/assistant_common.dart';
 import '../assistant/tasks_panel.dart';
@@ -29,21 +28,20 @@ class TodayHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          if (!controller.loaded || !controller.available) {
-            return const SizedBox.shrink();
-          }
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _HeroBlock(controller: controller, dependencies: dependencies),
-              const SizedBox(height: 10),
-              _TaskCard(controller: controller, dependencies: dependencies),
-            ],
-          );
-        },
+    listenable: controller,
+    builder: (context, _) {
+      if (!controller.loaded || !controller.available) {
+        return const SizedBox.shrink();
+      }
+      // One card, as in the mockup: the gradient hero with the task
+      // sheet joined under it.
+      return _HeroBlock(
+        controller: controller,
+        dependencies: dependencies,
+        sheet: _TaskCard(controller: controller, dependencies: dependencies),
       );
+    },
+  );
 }
 
 /// The brand gradient behind the hero and the strip, derived from the
@@ -79,10 +77,15 @@ Color todayInk(BuildContext context) {
 }
 
 class _HeroBlock extends StatelessWidget {
-  const _HeroBlock({required this.controller, required this.dependencies});
+  const _HeroBlock({
+    required this.controller,
+    required this.dependencies,
+    required this.sheet,
+  });
 
   final TodayController controller;
   final AppDependencies dependencies;
+  final Widget sheet;
 
   static const _weekdaysEn = [
     'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', //
@@ -108,12 +111,14 @@ class _HeroBlock extends StatelessWidget {
     final (greetingEn, greetingFa, icon) = now.hour < 12
         ? ('GOOD MORNING', 'صبح بخیر', Icons.wb_sunny_outlined)
         : now.hour < 18
-            ? ('GOOD AFTERNOON', 'عصر بخیر', Icons.wb_sunny_outlined)
-            : ('GOOD EVENING', 'شب بخیر', Icons.nights_stay_outlined);
+        ? ('GOOD AFTERNOON', 'عصر بخیر', Icons.wb_sunny_outlined)
+        : ('GOOD EVENING', 'شب بخیر', Icons.nights_stay_outlined);
     final date = fa
         ? '${_weekdaysFa[now.weekday - 1]} ${now.day} ${_monthsFa[now.month - 1]}'
         : '${_weekdaysEn[now.weekday - 1]} ${now.day} ${_monthsEn[now.month - 1]}';
-    final name = handle.isEmpty ? '' : (fa ? '، $handle' : ', ${handle.toUpperCase()}');
+    final name = handle.isEmpty
+        ? ''
+        : (fa ? '، $handle' : ', ${handle.toUpperCase()}');
     final eyebrow = '${fa ? greetingFa : greetingEn}$name · $date';
     final highlights = _highlights(context, controller);
 
@@ -144,88 +149,94 @@ class _HeroBlock extends StatelessWidget {
               bottom: 40,
               child: _Disc(size: 150, color: ink.withValues(alpha: .06)),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-              child: DefaultTextStyle.merge(
-                style: TextStyle(color: ink),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: ink),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Icon(icon, size: 13, color: ink),
-                                  const SizedBox(width: 5),
-                                  Flexible(
-                                    child: Text(
-                                      eyebrow,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        letterSpacing: .3,
-                                        color: ink.withValues(alpha: .85),
+                                  Row(
+                                    children: [
+                                      Icon(icon, size: 13, color: ink),
+                                      const SizedBox(width: 5),
+                                      Flexible(
+                                        child: Text(
+                                          eyebrow,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 11.5,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: .3,
+                                            color: ink.withValues(alpha: .85),
+                                          ),
+                                        ),
                                       ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    exploreText(
+                                      context,
+                                      'Your day at a glance',
+                                      'یک نگاه به روز شما',
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -.4,
+                                      color: ink,
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 2),
-                              Text(
-                                exploreText(
-                                  context,
-                                  'Your day at a glance',
-                                  'یک نگاه به روز شما',
-                                ),
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -.4,
-                                  color: ink,
+                            ),
+                            const SizedBox(width: 10),
+                            TodayRing(
+                              done: controller.done,
+                              total: controller.total,
+                              size: 58,
+                              ink: ink,
+                              label: exploreText(context, 'done', 'انجام شد'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        for (final h in highlights) _Highlight(h: h, ink: ink),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            for (final f in TodayFilter.values) ...[
+                              if (f != TodayFilter.values.first)
+                                const SizedBox(width: 6),
+                              Expanded(
+                                child: _Pill(
+                                  count: controller.count(f),
+                                  label: _filterLabel(context, f),
+                                  selected: controller.filter == f,
+                                  ink: ink,
+                                  onTap: () => controller.pick(f),
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        TodayRing(
-                          done: controller.done,
-                          total: controller.total,
-                          size: 58,
-                          ink: ink,
-                          label: exploreText(context, 'done', 'انجام شد'),
+                          ],
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
-                    for (final h in highlights) _Highlight(h: h, ink: ink),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        for (final f in TodayFilter.values) ...[
-                          if (f != TodayFilter.values.first)
-                            const SizedBox(width: 6),
-                          Expanded(
-                            child: _Pill(
-                              count: controller.count(f),
-                              label: _filterLabel(context, f),
-                              selected: controller.filter == f,
-                              ink: ink,
-                              onTap: () => controller.pick(f),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                sheet,
+              ],
             ),
           ],
         ),
@@ -235,11 +246,11 @@ class _HeroBlock extends StatelessWidget {
 }
 
 String _filterLabel(BuildContext context, TodayFilter f) => switch (f) {
-      TodayFilter.needsYou => context.l10n.needsYou,
-      TodayFilter.working => exploreText(context, 'Working', 'در حال انجام'),
-      TodayFilter.suggested => exploreText(context, 'Suggested', 'پیشنهادی'),
-      TodayFilter.done => exploreText(context, 'Done', 'انجام‌شده'),
-    };
+  TodayFilter.needsYou => context.l10n.needsYou,
+  TodayFilter.working => exploreText(context, 'Working', 'در حال انجام'),
+  TodayFilter.suggested => exploreText(context, 'Suggested', 'پیشنهادی'),
+  TodayFilter.done => exploreText(context, 'Done', 'انجام‌شده'),
+};
 
 class _Disc extends StatelessWidget {
   const _Disc({required this.size, required this.color});
@@ -247,12 +258,12 @@ class _Disc extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-      );
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    ),
+  );
 }
 
 class _HighlightData {
@@ -269,43 +280,43 @@ class _Highlight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 9),
-        child: Row(
-          children: [
-            Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: ink.withValues(alpha: .2),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(h.icon, size: 15, color: ink),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: h.bold,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    if (h.rest.isNotEmpty) TextSpan(text: ' ${h.rest}'),
-                  ],
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  height: 1.3,
-                  fontWeight: FontWeight.w500,
-                  color: ink,
-                ),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.only(top: 9),
+    child: Row(
+      children: [
+        Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: ink.withValues(alpha: .2),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(h.icon, size: 15, color: ink),
         ),
-      );
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: h.bold,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                if (h.rest.isNotEmpty) TextSpan(text: ' ${h.rest}'),
+              ],
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.3,
+              fontWeight: FontWeight.w500,
+              color: ink,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Up to three highlights from the brief: the calendar, what needs the
@@ -317,21 +328,16 @@ List<_HighlightData> _highlights(BuildContext context, TodayController c) {
   final tasks = jsonList(content['tasks']);
   String time(dynamic iso) {
     final t = DateTime.tryParse('$iso')?.toLocal();
-    return t == null
-        ? ''
-        : '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
+    return t == null ? '' : '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
   }
 
   final out = <_HighlightData>[];
   if (calendar.isNotEmpty) {
     final now = DateTime.now();
-    final next = calendar.firstWhere(
-      (e) {
-        final start = DateTime.tryParse('${e['start']}')?.toLocal();
-        return start != null && start.isAfter(now);
-      },
-      orElse: () => const {},
-    );
+    final next = calendar.firstWhere((e) {
+      final start = DateTime.tryParse('${e['start']}')?.toLocal();
+      return start != null && start.isAfter(now);
+    }, orElse: () => const {});
     final n = calendar.length;
     final bold = exploreText(
       context,
@@ -355,9 +361,10 @@ List<_HighlightData> _highlights(BuildContext context, TodayController c) {
   }
   if (needs.isNotEmpty) {
     final first = needs.first;
-    final reason = [first['from'], first['reason']]
-        .where((x) => '${x ?? ''}'.isNotEmpty)
-        .join(' · ');
+    final reason = [
+      first['from'],
+      first['reason'],
+    ].where((x) => '${x ?? ''}'.isNotEmpty).join(' · ');
     out.add(
       _HighlightData(
         Icons.notifications_active_outlined,
@@ -534,7 +541,11 @@ class TodayRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.fraction, required this.ink, required this.width});
+  _RingPainter({
+    required this.fraction,
+    required this.ink,
+    required this.width,
+  });
   final double fraction;
   final Color ink;
   final double width;
@@ -596,17 +607,17 @@ class _TaskCard extends StatelessWidget {
   }
 
   Future<void> _openBrief(BuildContext context) => showFloatingPanel(
-        context,
-        SingleChildScrollView(
-          child: BriefCard(
-            brief: controller.brief,
-            embedded: true,
-            margin: const EdgeInsets.all(6),
-          ),
-        ),
-        maxWidth: 560,
-        barrierLabel: context.l10n.closeTasks,
-      );
+    context,
+    SingleChildScrollView(
+      child: BriefCard(
+        brief: controller.brief,
+        embedded: true,
+        margin: const EdgeInsets.all(6),
+      ),
+    ),
+    maxWidth: 560,
+    barrierLabel: context.l10n.closeTasks,
+  );
 
   Future<void> _task(
     BuildContext context,
@@ -638,10 +649,12 @@ class _TaskCard extends StatelessWidget {
     await _task(context, task, 'task_answer', {'text': text.trim()});
   }
 
-  String _detail(Map<String, dynamic> task) =>
-      [task['summary'], task['detail'], task['reason'], task['error']]
-          .map((x) => '${x ?? ''}')
-          .firstWhere((x) => x.isNotEmpty, orElse: () => '');
+  String _detail(Map<String, dynamic> task) => [
+    task['summary'],
+    task['detail'],
+    task['reason'],
+    task['error'],
+  ].map((x) => '${x ?? ''}').firstWhere((x) => x.isNotEmpty, orElse: () => '');
 
   List<_RowData> _rows(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -667,34 +680,34 @@ class _TaskCard extends StatelessWidget {
           for (final t in controller.needsYouTasks)
             switch ('${t['status']}') {
               'needs_input' => _RowData(
-                  tag: exploreText(context, 'NEEDS YOU', 'نیاز به شما'),
-                  color: warn,
-                  title: '${t['title'] ?? ''}',
-                  subtitle: _detail(t),
-                  action: context.l10n.answer3,
-                  filled: true,
-                  onAction: () => _answer(context, t),
-                ),
+                tag: exploreText(context, 'NEEDS YOU', 'نیاز به شما'),
+                color: warn,
+                title: '${t['title'] ?? ''}',
+                subtitle: _detail(t),
+                action: context.l10n.answer3,
+                filled: true,
+                onAction: () => _answer(context, t),
+              ),
               'failed' => _RowData(
-                  tag: exploreText(context, 'FAILED', 'ناموفق'),
-                  color: scheme.error,
-                  title: '${t['title'] ?? ''}',
-                  subtitle: _detail(t),
-                  action: t['retryable'] == true
-                      ? context.l10n.tryAgain
-                      : exploreText(context, 'Review', 'بررسی'),
-                  onAction: t['retryable'] == true
-                      ? () => _task(context, t, 'task_start')
-                      : () => _openTasks(context),
-                ),
+                tag: exploreText(context, 'FAILED', 'ناموفق'),
+                color: scheme.error,
+                title: '${t['title'] ?? ''}',
+                subtitle: _detail(t),
+                action: t['retryable'] == true
+                    ? context.l10n.tryAgain
+                    : exploreText(context, 'Review', 'بررسی'),
+                onAction: t['retryable'] == true
+                    ? () => _task(context, t, 'task_start')
+                    : () => _openTasks(context),
+              ),
               _ => _RowData(
-                  tag: exploreText(context, 'DRAFT', 'پیش‌نویس'),
-                  color: scheme.primary,
-                  title: '${t['title'] ?? ''}',
-                  subtitle: _detail(t),
-                  action: exploreText(context, 'Review', 'بررسی'),
-                  onAction: () => _openTasks(context),
-                ),
+                tag: exploreText(context, 'DRAFT', 'پیش‌نویس'),
+                color: scheme.primary,
+                title: '${t['title'] ?? ''}',
+                subtitle: _detail(t),
+                action: exploreText(context, 'Review', 'بررسی'),
+                onAction: () => _openTasks(context),
+              ),
             },
         ];
       case TodayFilter.working:
@@ -745,8 +758,11 @@ class _TaskCard extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: scheme.primary,
     );
-    return GlassSurface(
-      borderRadius: AppShape.borderRadius(context, 22),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
         child: Column(
@@ -768,8 +784,7 @@ class _TaskCard extends StatelessWidget {
                 ),
               ),
             for (var i = 0; i < shown.length; i++) ...[
-              if (i > 0)
-                Divider(height: 1, color: scheme.outlineVariant),
+              if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
               _TaskRow(data: shown[i]),
             ],
             Divider(height: 1, color: scheme.outlineVariant),
@@ -942,100 +957,98 @@ class TodayStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: controller,
-        builder: (context, _) {
-          if (!controller.loaded || !controller.available) {
-            return const SizedBox.shrink();
-          }
-          final ink = todayInk(context);
-          final line = exploreText(
-            context,
-            '${controller.needsYou} need you · ${controller.working} working',
-            '${controller.needsYou} مورد نیاز به شما · ${controller.working} در حال انجام',
-          );
-          return Semantics(
-            button: true,
-            child: GestureDetector(
-              onTap: onOpen,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: todayGradient(context),
-                  borderRadius: AppShape.borderRadius(context, 20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: todayGradient(context)
-                          .colors[1]
-                          .withValues(alpha: .3),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+    listenable: controller,
+    builder: (context, _) {
+      if (!controller.loaded || !controller.available) {
+        return const SizedBox.shrink();
+      }
+      final ink = todayInk(context);
+      final line = exploreText(
+        context,
+        '${controller.needsYou} need you · ${controller.working} working',
+        '${controller.needsYou} مورد نیاز به شما · ${controller.working} در حال انجام',
+      );
+      return Semantics(
+        button: true,
+        child: GestureDetector(
+          onTap: onOpen,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: todayGradient(context),
+              borderRadius: AppShape.borderRadius(context, 20),
+              boxShadow: [
+                BoxShadow(
+                  color: todayGradient(context).colors[1].withValues(alpha: .3),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                  child: Row(
-                    children: [
-                      TodayRing(
-                        done: controller.done,
-                        total: controller.total,
-                        size: 40,
-                        ink: ink,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              line,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: ink,
-                              ),
-                            ),
-                            Text(
-                              exploreText(
-                                context,
-                                'Brief ready · tap to expand',
-                                'خلاصه آماده است · برای باز کردن بزنید',
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: ink.withValues(alpha: .85),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: ink,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Text(
-                          exploreText(context, 'Open', 'باز کردن'),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Row(
+                children: [
+                  TodayRing(
+                    done: controller.done,
+                    total: controller.total,
+                    size: 40,
+                    ink: ink,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          line,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w700,
-                            color: todayGradient(context).colors[1],
+                            color: ink,
                           ),
                         ),
-                      ),
-                    ],
+                        Text(
+                          exploreText(
+                            context,
+                            'Brief ready · tap to expand',
+                            'خلاصه آماده است · برای باز کردن بزنید',
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: ink.withValues(alpha: .85),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: ink,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Text(
+                      exploreText(context, 'Open', 'باز کردن'),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: todayGradient(context).colors[1],
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       );
+    },
+  );
 }
