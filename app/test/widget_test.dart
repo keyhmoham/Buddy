@@ -10,6 +10,7 @@ import 'package:buddy/src/core/layout/app_layout.dart';
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/data/models/space.dart';
+import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:buddy/src/shared/widgets/glass_surface.dart';
 import 'package:buddy/src/shared/widgets/profile_menu.dart';
 import 'package:buddy/src/shared/widgets/workspace_header.dart';
@@ -579,6 +580,25 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Publish'), findsOneWidget);
+  });
+
+  testWidgets('the phone Chats tab has a button to connect messengers', (
+    tester,
+  ) async {
+    await seedSession();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpAndSettle();
+    final button = find.byKey(const ValueKey('connect-messengers'));
+    expect(button, findsOneWidget);
+    await tester.tap(button);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Explore starts as a minimal search page with shortcuts', (

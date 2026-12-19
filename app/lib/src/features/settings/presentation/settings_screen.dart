@@ -55,8 +55,15 @@ enum _SettingsPane {
 }
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, this.dependencies});
+  const SettingsScreen({
+    super.key,
+    this.dependencies,
+    this.openMessengers = false,
+  });
   final AppDependencies? dependencies;
+
+  /// Opens straight on the Messengers page (connect / manage accounts).
+  final bool openMessengers;
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -87,6 +94,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.openMessengers) {
+      _pane = _SettingsPane.messengers;
+      _mobilePane = _SettingsPane.messengers;
+    }
     _loadPrefs();
     _measureCache();
   }

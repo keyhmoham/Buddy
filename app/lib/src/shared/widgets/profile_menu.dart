@@ -30,6 +30,24 @@ import 'theme_slot_host.dart';
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
 final _adminConsole = DeferredLoader(() => admin.loadLibrary());
 final _settingsScreen = DeferredLoader(() => settings_ui.loadLibrary());
+
+/// Opens Settings on its Messengers page, where accounts are connected.
+Future<void> openMessengerSettings(
+  BuildContext context,
+  AppDependencies dependencies,
+) async {
+  await _settingsScreen.ensure();
+  if (!context.mounted) return;
+  await Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => settings_ui.SettingsScreen(
+        dependencies: dependencies,
+        openMessengers: true,
+      ),
+    ),
+  );
+}
+
 final _devicesPanel = DeferredLoader(() => devices_ui.loadLibrary());
 
 /// Loads the profile menu's screens (developer console, admin
@@ -46,14 +64,7 @@ Future<void> loadProfileScreens() async {
   ]);
 }
 
-enum ProfileAction {
-  wallet,
-  devices,
-  developer,
-  admin,
-  settings,
-  logout,
-}
+enum ProfileAction { wallet, devices, developer, admin, settings, logout }
 
 /// Opens the profile menu. On desktop it is a small menu of the shortcuts
 /// Settings does not cover (wallet, developer API, and admin API), pinned to
@@ -495,7 +506,9 @@ class _IdentityMasthead extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  accountId.isEmpty ? context.l10n.signedOut : shortAccountId(accountId),
+                  accountId.isEmpty
+                      ? context.l10n.signedOut
+                      : shortAccountId(accountId),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ThemeChrome.numeric(
@@ -527,7 +540,6 @@ class _IdentityMasthead extends StatelessWidget {
   }
 }
 
-
 /// Live credit balance for the Wallet card. Shows nothing until it loads,
 /// and nothing if the wallet cannot be read.
 class _WalletBalance extends StatefulWidget {
@@ -540,8 +552,7 @@ class _WalletBalance extends StatefulWidget {
 }
 
 class _WalletBalanceState extends State<_WalletBalance> {
-  late final Future<Wallet> _wallet = widget.dependencies.service
-      .fetchWallet();
+  late final Future<Wallet> _wallet = widget.dependencies.service.fetchWallet();
 
   static String _group(int n) {
     final s = n.abs().toString();
@@ -590,10 +601,9 @@ class _WalletBalanceState extends State<_WalletBalance> {
                 const Spacer(),
                 Text(
                   '${_group(w.locked)} held',
-                  style: ThemeChrome.numeric(context).copyWith(
-                    fontSize: 12,
-                    color: ink?.withValues(alpha: .8),
-                  ),
+                  style: ThemeChrome.numeric(
+                    context,
+                  ).copyWith(fontSize: 12, color: ink?.withValues(alpha: .8)),
                 ),
               ],
             ],
