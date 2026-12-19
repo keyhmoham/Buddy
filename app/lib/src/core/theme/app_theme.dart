@@ -1198,16 +1198,19 @@ class SkyFab extends StatelessWidget {
           accent: ink,
           ink: inkKind,
         ),
-        child: glass == null
-            ? body
-            : LiquidGlass(
-                shape: shape,
-                accent: glass,
-                fill: false,
-                child: body,
-              ),
+        child: body,
       ),
     );
+    // The glass sheen and rim wrap the whole Material, not just the label
+    // box: inside the InkWell they were sized to the content only.
+    if (glass != null) {
+      button = LiquidGlass(
+        shape: shape,
+        accent: glass,
+        fill: false,
+        child: button,
+      );
+    }
     if (shadows != null && shadows.isNotEmpty) {
       button = DecoratedBox(
         decoration: ShapeDecoration(shape: shape, shadows: shadows),
