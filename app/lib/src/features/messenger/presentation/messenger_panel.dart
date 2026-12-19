@@ -21,6 +21,7 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/liquid_glass.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/panel_empty.dart';
+import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
@@ -883,6 +884,11 @@ class _ChatListState extends State<_ChatList> {
       composeInTitle: pageScroll,
       onCompose: _composeMenu,
       onClose: widget.onClose,
+      onConnect: pageScroll
+          ? () => unawaited(
+              openMessengerSettings(context, widget.dependencies),
+            )
+          : null,
       requests: _requests,
       onRequests: _requests <= 0
           ? null
@@ -1685,7 +1691,11 @@ class _MessengerChrome extends StatelessWidget {
     this.onClose,
     this.requests = 0,
     this.onRequests,
+    this.onConnect,
   });
+
+  /// Opens the messenger connection settings (a button by the compose one).
+  final VoidCallback? onConnect;
 
   /// Plain filter names with [filterCounts] (phone tab). Empty keeps the
   /// [filterLabels] tab bar.
@@ -1830,6 +1840,16 @@ class _MessengerChrome extends StatelessWidget {
             ],
           ),
         ),
+        if (composeInTitle && onConnect != null) ...[
+          SkyFab(
+            key: const ValueKey('connect-messengers'),
+            mini: true,
+            tooltip: appL10n.data('Connect messengers'),
+            icon: Icons.hub_outlined,
+            onPressed: onConnect,
+          ),
+          const SizedBox(width: 8),
+        ],
         if (composeInTitle)
           Builder(
             builder: (fabContext) => SkyFab(

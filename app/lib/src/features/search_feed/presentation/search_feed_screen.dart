@@ -36,7 +36,6 @@ import '../../../shared/widgets/workspace_header.dart';
 import '../../../shared/widgets/workspace_panel_motion.dart';
 import '../../desk/presentation/widgets_library.dart';
 import '../../explore/explore_search.dart';
-import '../../explore/explore_text.dart';
 import '../../explore/explore_landing.dart';
 import '../../explore/explore_market.dart' as market;
 import '../../explore/today_controller.dart';
@@ -424,22 +423,20 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                               .clamp(0, phoneTabs.length - 1);
                     Widget tabBody(String slot) {
                       if (slot == FeatureSlots.homeChats) {
-                        return _withConnectButton(
-                          MessengerPanel(
-                            dependencies: widget.dependencies,
-                            embedded: true,
-                            // The app bar and tab pill below float over this
-                            // tab: what it opens must go to the app navigator,
-                            // above them, not into a navigator inside the tab.
-                            ownNavigator: false,
-                            topContentInset: appBarInset,
-                            onOpenSpaceRoom: widget.onOpenSpaceRoom == null
-                                ? null
-                                : _enterWorkspaceRoom,
-                            onOpenWorkspace: widget.onOpenWorkspace == null
-                                ? null
-                                : _enterWorkspace,
-                          ),
+                        return MessengerPanel(
+                          dependencies: widget.dependencies,
+                          embedded: true,
+                          // The app bar and tab pill below float over this
+                          // tab: what it opens must go to the app navigator,
+                          // above them, not into a navigator inside the tab.
+                          ownNavigator: false,
+                          topContentInset: appBarInset,
+                          onOpenSpaceRoom: widget.onOpenSpaceRoom == null
+                              ? null
+                              : _enterWorkspaceRoom,
+                          onOpenWorkspace: widget.onOpenWorkspace == null
+                              ? null
+                              : _enterWorkspace,
                         );
                       }
                       if (slot == FeatureSlots.homeExplore) {
@@ -691,29 +688,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       ),
     );
   }
-
-  /// The phone Chats tab, with a shortcut to connecting messengers above
-  /// the tab pill.
-  Widget _withConnectButton(Widget panel) => Stack(
-    fit: StackFit.expand,
-    children: [
-      panel,
-      PositionedDirectional(
-        start: 16,
-        bottom: HomeTabBar.occupied(context) + 12,
-        child: FloatingActionButton.extended(
-          key: const ValueKey('connect-messengers'),
-          heroTag: 'connect-messengers',
-          onPressed: () =>
-              unawaited(openMessengerSettings(context, widget.dependencies)),
-          icon: const Icon(Icons.hub_outlined),
-          label: Text(
-            exploreText(context, 'Connect messengers', 'اتصال پیام‌رسان‌ها'),
-          ),
-        ),
-      ),
-    ],
-  );
 
   List<ExploreSuggestion> _suggestions() {
     final deps = widget.dependencies;
