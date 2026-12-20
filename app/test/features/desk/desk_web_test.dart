@@ -74,7 +74,7 @@ void main() {
       if (action == 'desktop_get') return {'desktop': {'version': 1, 'windows': <dynamic>[], 'pins': <dynamic>[]}};
       sent.addAll((body['ops'] as List).cast<Map<String, dynamic>>());
       return {'desktop': {'version': 2, 'windows': <dynamic>[], 'pins': <dynamic>[]}, 'ids': ['w9']};
-    }), pollEvery: const Duration(hours: 1));
+    }), pollEvery: Duration.zero);
     controller.attach('space1', 'room1');
     final id = await controller.openPage(_page, tool: 'bot-wx', title: 'Weather console');
     expect(id, 'w9');

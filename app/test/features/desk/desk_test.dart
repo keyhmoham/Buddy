@@ -113,7 +113,7 @@ void main() {
         _window('b', 'wx', 'Weather', 360, 16, z: 2),
         _window('c', 'mk', 'Markets', 16, 300, z: 3),
       ]);
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       c.attach('s1', 'r1');
       await c.refresh(force: true);
       expect(c.state.windows, hasLength(3));
@@ -194,7 +194,7 @@ void main() {
 
     test('reports the size of the desk once it settles', () async {
       final node = _Node(const []);
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       c.attach('s1', 'home');
       c.reportViewport(const Size(1000, 700));
       c.reportViewport(const Size(1003, 702)); // still settling
@@ -216,7 +216,7 @@ void main() {
       tester.view.physicalSize = const Size(1200, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       c.attach('s1', 'r1');
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(
@@ -623,7 +623,7 @@ void main() {
       final node = _Node([
         _window('a', 'wx', 'Weather', 40, 40, title: 'Weather'),
       ]);
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       c.attach('s1', 'r1');
       await tester.runAsync(() => c.refresh(force: true));
       await tester.pumpWidget(

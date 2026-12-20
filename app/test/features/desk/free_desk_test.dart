@@ -197,7 +197,7 @@ void main() {
   group('desk controller whiteboard', () {
     test('adds, edits, removes and undoes them, and the node follows', () async {
       final node = _Node();
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       c.attach('s', 'r');
       await c.refresh(force: true);
 
@@ -254,7 +254,7 @@ void main() {
 
     test('a new edit ends the redo history', () async {
       final node = _Node();
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       c.attach('s', 'r');
       await c.refresh(force: true);
       c.addItem(const DeskItem(id: '', kind: 'note', rect: Rect.fromLTWH(0, 0, 200, 140)));
@@ -267,7 +267,7 @@ void main() {
 
     test('reports whether the screen shows the free desk', () async {
       final node = _Node();
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       c.attach('s', 'r');
       c.reportViewport(const Size(900, 700), free: true);
       await Future<void>.delayed(const Duration(milliseconds: 800));
@@ -289,7 +289,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final node = _Node(windows: windows)..items.addAll(items);
-      final c = DeskController(node.api, pollEvery: const Duration(hours: 1));
+      final c = DeskController(node.api, pollEvery: Duration.zero);
       addTearDown(c.dispose);
       c.attach('s', 'r');
       await tester.runAsync(() => c.refresh(force: true));

@@ -20,6 +20,12 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(PaneLayout.instance.reset);
 
+  /// Settles, then lets the panel's short pause before it reports its size pass, so no timer outlives the test.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+  }
+
   Future<DeskController> pumpPanel(
     WidgetTester tester, {
     required Size size,
@@ -44,7 +50,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
     return c;
   }
 
@@ -59,7 +65,7 @@ void main() {
     expect(find.byTooltip('Show as whiteboard'), findsOneWidget);
 
     await tester.tap(layoutSwitch());
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.byType(FreeDesk), findsOneWidget);
     expect(find.byType(CompactDesk), findsNothing);
     expect(DeskBoardMode.on, isTrue, reason: 'kept with the panes on the device');
@@ -69,7 +75,7 @@ void main() {
     expect(find.byKey(const ValueKey('board-fit')), findsOneWidget);
 
     await tester.tap(layoutSwitch());
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.byType(CompactDesk), findsOneWidget);
     expect(DeskBoardMode.on, isFalse);
   });
@@ -123,7 +129,7 @@ void main() {
           ),
         ),
       );
-      await tester.pumpAndSettle();
+      await settle(tester);
       expect(tester.takeException(), isNull, reason: 'nothing overflows');
 
       Rect at(String key) => tester.getRect(find.byKey(ValueKey(key)));
@@ -189,7 +195,7 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(tester.takeException(), isNull);
     final row = tester.getRect(find.byKey(const ValueKey('desk-controls-row')));
     final dock = tester.getRect(find.byType(DeskDock));

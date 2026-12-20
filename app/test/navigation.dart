@@ -8,6 +8,11 @@ Future<void> openSpaceRoom(
   String space = 'Atlas Collective',
   String room = 'general',
 }) async {
+  // On a wide screen the chats list is the rail's Chats destination (Home shows the assistant beside Explore).
+  if (find.text(space).evaluate().isEmpty && find.text('Chats').evaluate().isNotEmpty) {
+    await tester.tap(find.text('Chats').first);
+    await tester.pumpAndSettle();
+  }
   await tester.tap(find.text(space).last);
   await tester.pumpAndSettle();
   await tester.tap(find.text(room).first);

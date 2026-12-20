@@ -131,7 +131,8 @@ class DeskController extends ChangeNotifier {
     _notify();
     if (space.isEmpty) return;
     unawaited(refresh(force: true));
-    _poll = ActiveTimer.periodic(pollEvery, (_) => refresh());
+    // A zero interval means no polling at all (tests that drive refreshes themselves, so no timer outlives them).
+    if (pollEvery > Duration.zero) _poll = ActiveTimer.periodic(pollEvery, (_) => refresh());
   }
 
   /// Reads the desk again (what agents and other people changed). Skipped

@@ -67,7 +67,7 @@ Map<String, dynamic> window(String id, String tool, int order,
       return {'desktop': desktop(), 'ids': <String>[]};
     }
     return {'desktop': desktop()};
-  }), pollEvery: const Duration(hours: 1));
+  }), pollEvery: Duration.zero);
   controller.attach('s1', 'r1');
   return (controller, ops);
 }
