@@ -559,7 +559,7 @@ void main() {
     );
     await openMaya(tester);
     // The reply quotes what it answers; the edit says so.
-    expect(find.text('Desk review tomorrow?'), findsNWidgets(2));
+    expect(find.textContaining('Desk review tomorrow?'), findsNWidgets(2));
     expect(find.textContaining('edited ·'), findsOneWidget);
     expect(find.text('Maya Chen is typing…'), findsOneWidget);
     // Maya read up to the reply, not the later message.

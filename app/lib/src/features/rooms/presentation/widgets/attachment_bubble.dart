@@ -27,6 +27,7 @@ class AttachmentBubble extends StatelessWidget {
     this.mine = false,
     this.maxWidth = 240,
     this.compact = false,
+    this.radius = 14,
     this.overlay,
   });
 
@@ -44,6 +45,9 @@ class AttachmentBubble extends StatelessWidget {
   /// A chat message's photo, Telegram-style: in its own proportions (not a fixed crop), nothing under it, and [overlay] (the time
   /// and ticks) on the picture when it is the whole message.
   final bool compact;
+
+  /// The corner of a picture or video; 0 where it fills a bubble's edge.
+  final double radius;
   final Widget? overlay;
 
   String get _url => resolveUrl?.call(file) ?? file.contentUrl;
@@ -112,6 +116,7 @@ class AttachmentBubble extends StatelessWidget {
           download: fetchBytes,
           mine: mine,
           width: maxWidth,
+          radius: radius,
         );
       }
       return _fallbackMediaCard(
@@ -337,9 +342,9 @@ class AttachmentBubble extends StatelessWidget {
   /// The picture alone, in its own proportions (wide ones no wider than 4:3's height, tall ones no taller than 4:5), rounded to sit
   /// inside a message's thin frame.
   Widget _compactImage(BuildContext context, ColorScheme scheme) {
-    final radius = BorderRadius.circular(14);
+    final corners = BorderRadius.circular(radius);
     Widget picture(double aspect) => ClipRRect(
-          borderRadius: radius,
+          borderRadius: corners,
           child: SizedBox(
             width: maxWidth,
             child: AspectRatio(

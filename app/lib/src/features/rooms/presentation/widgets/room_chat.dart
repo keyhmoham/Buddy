@@ -2660,7 +2660,8 @@ class _RoomChatState extends State<RoomChat> {
         m.replyTo.isEmpty &&
         widget.bodyBuilder == null &&
         !m.edited;
-    final withPhoto = boxed && images.isNotEmpty;
+    final media = m.attachments.where((f) => (f.isImage || f.isVideo) && !f.isFolder).toList();
+    final withPhoto = boxed && media.isNotEmpty;
     // A short plain line carries its time on the same line (as Telegram does), not on a line of its own.
     final inlineStamp = boxed &&
         !withPhoto &&
@@ -2668,13 +2669,12 @@ class _RoomChatState extends State<RoomChat> {
         m.replyTo.isEmpty &&
         widget.bodyBuilder == null &&
         hasText &&
-        m.body.length <= 30 &&
-        !RegExp(r'[\n`*_#>\[|]').hasMatch(m.body) &&
+        !RegExp(r'[`*_#>\[|]').hasMatch(m.body) &&
         (deps == null || _proxyPathIn(m.body) == null) &&
         m.reactions.isEmpty;
     final width = MediaQuery.sizeOf(context).width;
     final bubbleMax = boxed ? TelegramChat.maxBubble(width) : 540.0;
-    final photoWidth = (bubbleMax - 6).clamp(200.0, 270.0);
+    final photoWidth = bubbleMax.clamp(200.0, 300.0);
 
     Widget stamp({required bool onPhoto}) {
       final ink = onPhoto ? Colors.white : faint;
@@ -2731,22 +2731,25 @@ class _RoomChatState extends State<RoomChat> {
               _actions?.mediaBytes(file) ?? Future.value(Uint8List(0)),
           mine: mine,
           compact: boxed && f.isImage,
-          maxWidth: boxed && f.isImage ? photoWidth : 240,
+          radius: photoOnly ? TelegramChat.mediaRadius : 0,
+          maxWidth: boxed && (f.isImage || f.isVideo) ? photoWidth : 240,
           overlay: overlay,
         );
 
     // The text of a bubble keeps its own side padding when a photo takes the frame's edge.
     Widget pad(Widget w) => withPhoto
-        ? Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: w)
+        ? Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 2), child: w)
         : w;
 
+    // A photo alone is just the picture, softly rounded; a photo with words fills the top of the bubble edge to edge.
     final bubble = Container(
+      clipBehavior: withPhoto ? Clip.antiAlias : Clip.none,
       padding: !boxed
           ? const EdgeInsets.symmetric(vertical: 2)
           : withPhoto
-          ? const EdgeInsets.all(3)
+          ? (photoOnly ? EdgeInsets.zero : const EdgeInsets.only(bottom: 4))
           : TelegramChat.padding,
-      decoration: boxed
+      decoration: boxed && !photoOnly
           ? ThemeChrome.messageBubble(
               context,
               mine: mine,
@@ -2792,21 +2795,24 @@ class _RoomChatState extends State<RoomChat> {
                   ),
                 ),
               if (hasText && inlineStamp)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                // The time rides at the end of the last line (or under it when the line is full): the bubble is only as wide as its text.
+                Stack(
                   children: [
-                    Flexible(
-                      child: AutoDirection(
-                        text: m.body,
-                        child: Text(m.body.trim()),
+                    AutoDirection(
+                      text: m.body,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: m.body.trim()),
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.bottom,
+                              child: SizedBox(width: (m.edited ? 64 : 34) + (mine && widget.receipts ? 20 : 0), height: 14),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 1),
-                      child: stamp(onPhoto: false),
-                    ),
+                    PositionedDirectional(end: 0, bottom: 1, child: stamp(onPhoto: false)),
                   ],
                 )
               else if (hasText)

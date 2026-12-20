@@ -2,11 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Chat message look of Telegram for Android: bubble outline, tail, colours and sizes.
+/// Chat message look of Telegram for Android: bubble outline, tail and sizes; colours come from the app theme.
 ///
 /// The numbers come from the Telegram Android sources (ChatMessageCell, MessageDrawable.generatePath,
-/// Theme, the stock "Blue" light theme and the "Dark Blue" theme). Telegram's service-pill colour is
-/// computed from the wallpaper there; here it is a fixed translucent dark, which is an approximation.
+/// Theme). The service-pill colour is computed from the wallpaper in Telegram; here it is a translucent scrim.
 class TelegramChat {
   const TelegramChat._({
     required this.dark,
@@ -45,56 +44,37 @@ class TelegramChat {
   final Color fileIn, fileOut;
   final Color service;
 
-  static const light = TelegramChat._(
-    dark: false,
-    bubbleIn: Color(0xFFFFFFFF),
-    bubbleOut: Color(0xFFEFFFDE),
-    textIn: Color(0xFF000000),
-    textOut: Color(0xFF000000),
-    timeIn: Color(0xFFA1AAB3),
-    timeOut: Color(0xFF70B15C),
-    linkIn: Color(0xFF2678B6),
-    linkOut: Color(0xFF2678B6),
-    checkOut: Color(0xFF5DB050),
-    nameIn: Color(0xFF298ACF),
-    nameOut: Color(0xFF55AB4F),
-    lineIn: Color(0xFF599FD8),
-    lineOut: Color(0xFF6EB969),
-    seekIn: Color(0xFFDEE5EB),
-    seekOut: Color(0xFFBBE3AC),
-    fillIn: Color(0xFF229AF0),
-    fillOut: Color(0xFF78C272),
-    fileIn: Color(0xFFEBF0F5),
-    fileOut: Color(0xFFDAF5C3),
-    service: Color(0x66000000),
-  );
+  /// Telegram's roles filled from the app's own colours, so a bubble follows the theme pack and light/dark:
+  /// yours in the primary container, theirs one step above the surface, ink and accents from the scheme.
+  factory TelegramChat.fromScheme(ColorScheme s) {
+    final outInk = s.onPrimaryContainer;
+    final inInk = s.onSurface;
+    return TelegramChat._(
+      dark: s.brightness == Brightness.dark,
+      bubbleIn: s.surfaceContainerHigh,
+      bubbleOut: s.primaryContainer,
+      textIn: inInk,
+      textOut: outInk,
+      timeIn: inInk.withValues(alpha: .5),
+      timeOut: outInk.withValues(alpha: .6),
+      linkIn: s.primary,
+      linkOut: outInk,
+      checkOut: s.primary,
+      nameIn: s.primary,
+      nameOut: outInk,
+      lineIn: s.primary,
+      lineOut: outInk,
+      seekIn: s.primary.withValues(alpha: .25),
+      seekOut: outInk.withValues(alpha: .25),
+      fillIn: s.primary,
+      fillOut: s.primary,
+      fileIn: s.surfaceContainerHighest,
+      fileOut: outInk.withValues(alpha: .1),
+      service: s.scrim.withValues(alpha: .45),
+    );
+  }
 
-  static const night = TelegramChat._(
-    dark: true,
-    bubbleIn: Color(0xFF232E3B),
-    bubbleOut: Color(0xFF3E618A),
-    textIn: Color(0xFFFAFAFA),
-    textOut: Color(0xFFFAFAFA),
-    timeIn: Color(0xD98091A0),
-    timeOut: Color(0xFF8FBCDF),
-    linkIn: Color(0xFF79C4FC),
-    linkOut: Color(0xFF9ACDFF),
-    checkOut: Color(0xFF87C7FF),
-    nameIn: Color(0xFF79C4FC),
-    nameOut: Color(0xFF9ACDFF),
-    lineIn: Color(0xFF79C4FC),
-    lineOut: Color(0xFF9ACDFF),
-    seekIn: Color(0xFF5D6F80),
-    seekOut: Color(0xE66591C3),
-    fillIn: Color(0xFF64B5EF),
-    fillOut: Color(0xFF86C4FB),
-    fileIn: Color(0xFF2F3C4A),
-    fileOut: Color(0xFF47709A),
-    service: Color(0x82354251),
-  );
-
-  static TelegramChat of(BuildContext context) =>
-      Theme.of(context).brightness == Brightness.dark ? night : light;
+  static TelegramChat of(BuildContext context) => TelegramChat.fromScheme(Theme.of(context).colorScheme);
 
   Color bubble(bool mine) => mine ? bubbleOut : bubbleIn;
   Color text(bool mine) => mine ? textOut : textIn;
@@ -138,7 +118,7 @@ class TelegramChat {
   // Sizes in dp / sp, as in ChatMessageCell.
   static const double radius = 17; // bubble corner
   static const double near = 6; // corner on the side a run of messages is joined on
-  static const double mediaRadius = 15; // a photo inside a bubble
+  static const double mediaRadius = 15; // a photo with no bubble round it
   static const double textSize = 16;
   static const double nameSize = 14;
   static const double timeSize = 12;
