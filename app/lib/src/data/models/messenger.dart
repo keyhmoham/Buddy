@@ -490,7 +490,7 @@ class BridgedSender {
 }
 
 class BridgedMedia {
-  const BridgedMedia({required this.url, this.mime = '', this.name = '', this.size = 0, this.width = 0, this.height = 0, this.durationMs = 0, this.voice = false});
+  const BridgedMedia({required this.url, this.mime = '', this.name = '', this.size = 0, this.width = 0, this.height = 0, this.durationMs = 0, this.voice = false, this.gif = false});
   final String url;
   final String mime;
   final String name;
@@ -499,6 +499,9 @@ class BridgedMedia {
   final int height;
   final int durationMs;
   final bool voice;
+
+  /// A looping clip that plays by itself and silently (a GIF sent as mp4/webm).
+  final bool gif;
   factory BridgedMedia.fromJson(Map<String, dynamic> j) => BridgedMedia(
         url: _str(j['url']),
         mime: _str(j['mime']),
@@ -508,6 +511,7 @@ class BridgedMedia {
         height: _int(j['height']),
         durationMs: _int(j['duration_ms']),
         voice: _bool(j['voice']),
+        gif: _bool(j['gif']),
       );
 }
 

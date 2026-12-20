@@ -12,6 +12,7 @@ import '../../../data/models/messenger.dart';
 import '../../rooms/presentation/widgets/audio_bubble.dart';
 import '../../rooms/presentation/widgets/video_bubble.dart';
 import '../plugins/plugin_contract.dart';
+import 'animated_media.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;
@@ -72,7 +73,9 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     final msg = widget.message;
     final m = msg.media!;
     final scheme = Theme.of(context).colorScheme;
+    if (m.mime == 'application/lottie+json') return _lottie(context, m);
     final isVideo = m.mime.startsWith('video/'); // an animated sticker or GIF sent as a video plays, it is not an image
+    if (isVideo && (m.gif || msg.kind == 'sticker')) return _clip(context, m, sticker: msg.kind == 'sticker');
     final isImage = !isVideo && ((m.mime.startsWith('image/') && m.mime != 'image/svg+xml') || msg.kind == 'sticker' || msg.kind == 'image');
     if (isImage) return _image(context, m, sticker: msg.kind == 'sticker');
     if (msg.kind == 'audio' || m.mime.startsWith('audio/')) return _audio(context, m);
@@ -119,6 +122,51 @@ class _MessageMediaViewState extends State<MessageMediaView> {
           borderRadius: BorderRadius.circular(sticker ? 0 : AppSpacing.sm),
           child: SizedBox(width: size.width, height: size.height, child: child),
         );
+      },
+    );
+  }
+
+  /// A GIF or video sticker: plays by itself in a loop, silently; a tap opens it as an ordinary video to watch with controls.
+  Widget _clip(BuildContext context, BridgedMedia m, {required bool sticker}) {
+    final scheme = Theme.of(context).colorScheme;
+    final size = sticker ? const Size(160, 160) : _size(m);
+    return FutureBuilder<String>(
+      future: _url,
+      builder: (context, snap) {
+        if (snap.hasError) return _placeholder(scheme, Icons.broken_image_outlined, context.l10n.couldNotLoad);
+        if (!snap.hasData) return SizedBox(width: size.width, height: size.height, child: _placeholder(scheme, null, ''));
+        return LoopingClip(
+          key: ValueKey('clip-${widget.message.id}'),
+          url: snap.data!,
+          width: size.width,
+          height: size.height,
+          fit: sticker ? BoxFit.contain : BoxFit.cover,
+          radius: sticker ? 0 : AppSpacing.sm,
+          fallback: _video(context, m),
+          onTap: sticker ? null : () => _watch(context, snap.data!, m),
+        );
+      },
+    );
+  }
+
+  void _watch(BuildContext context, String url, BridgedMedia m) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: EdgeInsets.zero,
+        child: VideoBubble(url: url, headers: const {}, mine: false, width: MediaQuery.sizeOf(context).width, radius: 0),
+      ),
+    );
+  }
+
+  Widget _lottie(BuildContext context, BridgedMedia m) {
+    final scheme = Theme.of(context).colorScheme;
+    return FutureBuilder<String>(
+      future: _url,
+      builder: (context, snap) {
+        if (!snap.hasData) return SizedBox(width: 160, height: 160, child: _placeholder(scheme, snap.hasError ? Icons.broken_image_outlined : null, snap.hasError ? context.l10n.couldNotLoad : ''));
+        return LottieSticker(key: ValueKey('lottie-${widget.message.id}'), url: snap.data!, size: 160, fallback: _placeholder(scheme, Icons.broken_image_outlined, context.l10n.couldNotLoad));
       },
     );
   }

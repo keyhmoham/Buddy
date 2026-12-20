@@ -19,6 +19,7 @@ dependencies:
   shared_preferences: ^2.3.2
   file_selector: ^1.1.0
   video_player: ^2.11.0
+  lottie: ^3.3.1
   just_audio: ^0.9.44
   path_provider: ^2.1.5
   url_launcher: ^6.3.2
