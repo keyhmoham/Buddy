@@ -1260,6 +1260,8 @@ class _FollowingPageState extends State<_FollowingPage> {
           if (posts.isEmpty) {
             return _EmptyFeed(
               message: context.l10n.nothingHereYetFollowPeopleOr,
+              hint: '',
+              icon: Icons.dynamic_feed_rounded,
             );
           }
           return ListView.builder(
@@ -1288,8 +1290,12 @@ class _FollowingPageState extends State<_FollowingPage> {
 }
 
 class _EmptyFeed extends StatelessWidget {
-  const _EmptyFeed({this.message});
+  const _EmptyFeed({this.message, this.hint, this.icon = Icons.search_off_rounded});
   final String? message;
+
+  /// The line under the message; null is the search results' "try a different search or tab", empty says nothing.
+  final String? hint;
+  final IconData icon;
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -1307,7 +1313,7 @@ class _EmptyFeed extends StatelessWidget {
               ),
             ),
             child: Icon(
-              Icons.search_off_rounded,
+              icon,
               size: 34,
               color: scheme.onSurfaceVariant,
             ),
@@ -1318,11 +1324,13 @@ class _EmptyFeed extends StatelessWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: 4),
-          Text(
-            context.l10n.tryADifferentSearchOrTab,
-            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-          ),
+          if (hint != '') ...[
+            const SizedBox(height: 4),
+            Text(
+              hint ?? context.l10n.tryADifferentSearchOrTab,
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            ),
+          ],
         ],
       ),
     );

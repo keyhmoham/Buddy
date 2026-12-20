@@ -212,6 +212,20 @@ class _MarketScreenState extends State<MarketScreen> {
     ),
   ];
 
+  /// The actions of a page that lists one kind: icons, so the search field keeps the row.
+  List<Widget> get _iconActions => [
+    IconButton.filledTonal(
+      tooltip: context.l10n.publish,
+      onPressed: _openPublish,
+      icon: const Icon(Icons.add_rounded),
+    ),
+    IconButton(
+      tooltip: context.l10n.refresh,
+      onPressed: _load,
+      icon: const Icon(Icons.refresh_rounded),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
@@ -225,8 +239,8 @@ class _MarketScreenState extends State<MarketScreen> {
           Row(
             children: [
               Expanded(child: _searchField()),
-              const SizedBox(width: 8),
-              ..._actions,
+              const SizedBox(width: 4),
+              ..._iconActions,
             ],
           ),
           const SizedBox(height: 8),
@@ -237,7 +251,18 @@ class _MarketScreenState extends State<MarketScreen> {
                     spacing: 10,
                   )
                 : _error != null
-                ? Center(child: Text(_error!))
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.cloud_off_rounded, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                        const SizedBox(height: 12),
+                        Text(_error!, textAlign: TextAlign.center),
+                        const SizedBox(height: 12),
+                        FilledButton.tonalIcon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(context.l10n.refresh)),
+                      ],
+                    ),
+                  )
                 : _ListingList(
                     items: feed.items,
                     editorial: _query.isEmpty,

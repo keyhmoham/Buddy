@@ -81,7 +81,6 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final activeId = ThemePackScope.maybeOf(context)?.pack.id;
     final body = RefreshIndicator(
       onRefresh: _load,
@@ -93,55 +92,30 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
           AppSpacing.xxl,
         ),
         children: withScrollHeader(context, [
-          _ThemeMasthead(
-            onCreate: _openStudio,
-            subtitle: context.l10n.colorsGlassShapesAndShellLayout,
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            context.l10n.includedWithDecillion,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -.2,
-                ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            context.l10n.swipeTheShelfApplyingOneRestyles,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            height: 248,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: DefaultThemePacks.all.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, i) {
-                final pack = DefaultThemePacks.all[i];
-                return SizedBox(
-                  width: 176,
-                  child: _ThemePoster(
-                    name: context.l10n.dataLoose(pack.meta.name),
-                    description: context.l10n.data(pack.meta.description),
-                    colors: pack.meta.previewColors,
-                    active: activeId == pack.id,
-                    onApply: () => _applyBuiltin(pack),
-                  ),
-                );
-              },
+          _SectionHeader(
+            title: context.l10n.includedWithDecillion,
+            action: FilledButton.tonalIcon(
+              onPressed: _openStudio,
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: Text(context.l10n.create),
+              style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            context.l10n.fromTheStore,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -.2,
+          const SizedBox(height: AppSpacing.sm),
+          _PosterGrid(
+            posters: [
+              for (final pack in DefaultThemePacks.all)
+                _ThemePoster(
+                  name: context.l10n.dataLoose(pack.meta.name),
+                  description: context.l10n.data(pack.meta.description),
+                  colors: pack.meta.previewColors,
+                  active: activeId == pack.id,
+                  onApply: () => _applyBuiltin(pack),
                 ),
+            ],
           ),
+          const SizedBox(height: AppSpacing.lg),
+          _SectionHeader(title: context.l10n.fromTheStore),
           const SizedBox(height: AppSpacing.sm),
           if (_loading)
             const SkeletonList(itemCount: 3)
@@ -159,34 +133,18 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
                   context.l10n.createOneInThemeStudioOr,
             )
           else
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth;
-                final columns = (width / 190).floor().clamp(1, 4);
-                final tileWidth =
-                    (width - (columns - 1) * 12) / columns;
-                return Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: [
-                    for (final listing in _listings)
-                      SizedBox(
-                        width: tileWidth,
-                        height: 248,
-                        child: _ThemePoster(
-                          name: listing.name,
-                          description: listing.description,
-                          colors: const [],
-                          price: listing.price <= 0 ? context.l10n.free : '${listing.price}',
-                          active: activeId != null &&
-                              ThemePackScope.maybeOf(context)?.listingId ==
-                                  listing.id,
-                          onApply: () => _installListing(listing),
-                        ),
-                      ),
-                  ],
-                );
-              },
+            _PosterGrid(
+              posters: [
+                for (final listing in _listings)
+                  _ThemePoster(
+                    name: listing.name,
+                    description: listing.description,
+                    colors: const [],
+                    price: listing.price <= 0 ? context.l10n.free : '${listing.price}',
+                    active: activeId != null && ThemePackScope.maybeOf(context)?.listingId == listing.id,
+                    onApply: () => _installListing(listing),
+                  ),
+              ],
             ),
         ]),
       ),
@@ -195,71 +153,46 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
   }
 }
 
-class _ThemeMasthead extends StatelessWidget {
-  const _ThemeMasthead({required this.onCreate, required this.subtitle});
+/// A section's title, with an action at its end.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.action});
 
-  final VoidCallback onCreate;
-  final String subtitle;
+  final String title;
+  final Widget? action;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
-    return SoftCard(
-      wash: true,
-      elevated: true,
-      padding: EdgeInsets.zero,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              scheme.tertiaryContainer.withValues(alpha: dark ? .7 : .95),
-              Color.alphaBlend(
-                scheme.primaryContainer.withValues(alpha: dark ? .4 : .5),
-                scheme.surface,
-              ),
-            ],
+  Widget build(BuildContext context) => Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.2),
+            ),
           ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              const SkyIconBadge(icon: Icons.palette_rounded, size: 44),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    EyebrowLabel(context.l10n.themes.toUpperCase()),
-                    Text(
-                      context.l10n.restyleTheWholeApp,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    Text(
-                      subtitle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              FilledButton.tonalIcon(
-                onPressed: onCreate,
-                icon: const Icon(Icons.add_rounded),
-                label: Text(context.l10n.create),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+          ?action,
+        ],
+      );
+}
+
+/// Theme posters in as many columns as fit: two on a phone, more on a wide page.
+class _PosterGrid extends StatelessWidget {
+  const _PosterGrid({required this.posters});
+
+  final List<Widget> posters;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.maxWidth;
+          final columns = (width / 170).floor().clamp(2, 5);
+          final tile = (width - (columns - 1) * 12) / columns;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [for (final p in posters) SizedBox(width: tile, height: 248, child: p)],
+          );
+        },
+      );
 }
 
 class _ThemePoster extends StatelessWidget {
