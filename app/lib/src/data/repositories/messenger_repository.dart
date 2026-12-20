@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/network/messenger_api.dart';
 import '../models/messenger.dart';
+import '../../core/utils/active_timer.dart';
 
 /// What the repository needs of the messenger plugins to sync chats when one is loaded. A plugin
 /// host implements it; the repository never imports the host.
@@ -397,7 +398,7 @@ class MessengerRepository extends ChangeNotifier {
     _watching = chatId;
     _messagePoll?.cancel();
     if (chatId != null && _liveSubscribed == false) {
-      _messagePoll = Timer.periodic(messagePollEvery, (_) => _syncMessages(chatId));
+      _messagePoll = ActiveTimer.periodic(messagePollEvery, (_) => _syncMessages(chatId));
     }
   }
 
@@ -441,7 +442,7 @@ class MessengerRepository extends ChangeNotifier {
     _liveSubscribed = false;
     _live = null;
     _chatPoll?.cancel();
-    _chatPoll = Timer.periodic(pollEvery, (_) => refreshChats());
+    _chatPoll = ActiveTimer.periodic(pollEvery, (_) => refreshChats());
     watch(_watching);
   }
 

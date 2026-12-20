@@ -6,6 +6,7 @@ import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../tools/connect/mcp_login_card.dart';
 import '../../../tools/domain/mcp_directory.dart';
+import '../../../../core/utils/active_timer.dart';
 
 /// Compact brain UX for the personal Decillion assistant chat: pending proposal cards + thinking.
 class BrainProposalsBar extends StatefulWidget {
@@ -34,7 +35,7 @@ class _BrainProposalsBarState extends State<BrainProposalsBar> {
   void initState() {
     super.initState();
     if (widget.enabled) {
-      _poll = Timer.periodic(const Duration(seconds: 4), (_) => _refresh());
+      _poll = ActiveTimer.periodic(const Duration(seconds: 4), (_) => _refresh());
       unawaited(_refresh());
     }
   }
@@ -44,7 +45,7 @@ class _BrainProposalsBarState extends State<BrainProposalsBar> {
     super.didUpdateWidget(oldWidget);
     if (widget.enabled && !oldWidget.enabled) {
       _poll ??=
-          Timer.periodic(const Duration(seconds: 4), (_) => _refresh());
+          ActiveTimer.periodic(const Duration(seconds: 4), (_) => _refresh());
       unawaited(_refresh());
     }
     if (!widget.enabled && oldWidget.enabled) {

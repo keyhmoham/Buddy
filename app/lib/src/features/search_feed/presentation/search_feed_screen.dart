@@ -46,6 +46,7 @@ import '../domain/feed_post.dart';
 import 'feed_post_card.dart';
 import 'post_editor.dart';
 import 'search_feed_view_model.dart';
+import '../../../core/utils/active_timer.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill
@@ -143,7 +144,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       ..addListener(_onSearchChanged);
     model.load();
     // Bell badge; chats refresh themselves inside MessengerPanel.
-    _chatsPoll = Timer.periodic(const Duration(seconds: 10), (_) {
+    _chatsPoll = ActiveTimer.periodic(const Duration(seconds: 10), (_) {
       _loadUnread();
     });
     _loadUnread();

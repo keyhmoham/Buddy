@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../data/desk_api.dart';
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
+import '../../../core/utils/active_timer.dart';
 
 /// The desk of the room on screen: what the node keeps (windows, pins) kept
 /// in step by polling, changed optimistically by the person using it, plus
@@ -130,7 +131,7 @@ class DeskController extends ChangeNotifier {
     _notify();
     if (space.isEmpty) return;
     unawaited(refresh(force: true));
-    _poll = Timer.periodic(pollEvery, (_) => refresh());
+    _poll = ActiveTimer.periodic(pollEvery, (_) => refresh());
   }
 
   /// Reads the desk again (what agents and other people changed). Skipped

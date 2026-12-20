@@ -561,6 +561,14 @@ class ChatSummary {
   final String imageUrl;
 
   bool get isBridged => network.isNotEmpty;
+
+  /// Changes whenever something a chat row shows changes: lets a poller keep the screen as it is when the answer is the same
+  /// as the last one (most polls), instead of rebuilding a list of hundreds of rows for nothing.
+  int get signature => Object.hashAll([
+        spaceId, roomId, direct, spaceName, spaceAvatar, roomName, peer?.id, peer?.name, peer?.avatar, peer?.handle, peer?.kind,
+        peer?.botId, lastBody, lastSenderId, lastSenderName, lastAttachments, updatedAt, unread, working, role, pinnedAt, saved,
+        home, blocked, canSend, typing, network, imageUrl,
+      ]);
   bool get pinned => pinnedAt != null;
   bool get canManage => role == 'owner' || role == 'admin';
 

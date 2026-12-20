@@ -36,6 +36,7 @@ import '../../search_feed/presentation/rich_post_parser.dart'
     show markupPreview;
 import 'chat_page.dart';
 import 'requests_panel.dart';
+import '../../../core/utils/active_timer.dart';
 
 /// Opens the messenger: a bottom sheet on phones, a full-height sheet stuck
 /// to the trailing edge on wider screens.
@@ -314,7 +315,7 @@ class _ChatListState extends State<_ChatList> {
   void initState() {
     super.initState();
     _load();
-    _poll = Timer.periodic(const Duration(seconds: 8), (_) => _load());
+    _poll = ActiveTimer.periodic(const Duration(seconds: 8), (_) => _load());
     final repo = widget.dependencies.messengers;
     if (repo != null) {
       repo.addListener(_messengersChanged);
@@ -327,6 +328,7 @@ class _ChatListState extends State<_ChatList> {
   }
 
   bool _liveRetained = false;
+  int _nativeSig = 0;
 
   void _messengersChanged() {
     if (mounted) setState(() {});
@@ -360,15 +362,21 @@ class _ChatListState extends State<_ChatList> {
         if (bot.id.isNotEmpty) agents[bot.id] = bot;
         if (bot.accountId.isNotEmpty) agents[bot.accountId] = bot;
       }
-      setState(() {
-        _native = [
-          ...(results[0] as List<ChatSummary>),
-          ...(results[1] as List<ChatSummary>),
-        ];
-        _agents = agents;
-        _loading = false;
-        _error = null;
-      });
+      final fresh = [
+        ...(results[0] as List<ChatSummary>),
+        ...(results[1] as List<ChatSummary>),
+      ];
+      final sig = Object.hash(Object.hashAll(fresh.map((c) => c.signature)), Object.hashAll(agents.keys));
+      // Same answer as the last poll: nothing to redraw.
+      if (sig != _nativeSig || _loading || _error != null) {
+        _nativeSig = sig;
+        setState(() {
+          _native = fresh;
+          _agents = agents;
+          _loading = false;
+          _error = null;
+        });
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() {

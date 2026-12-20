@@ -43,6 +43,7 @@ import '../../voice/live/live_voice_model.dart';
 import 'dm_desk_panel.dart' deferred as dm_desk;
 import 'report_dialog.dart';
 import 'widgets/brain_proposals.dart';
+import '../../../core/utils/active_timer.dart';
 
 /// The call screen and a direct chat's desk, each loaded on first use.
 final _callPage = DeferredLoader(() => call_page.loadLibrary());
@@ -216,7 +217,7 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void initState() {
     super.initState();
-    _poll = Timer.periodic(const Duration(seconds: 1), (_) {
+    _poll = ActiveTimer.periodic(const Duration(seconds: 1), (_) {
       _tick++;
       final fast = _page.working.isNotEmpty || DateTime.now().isBefore(_fastUntil);
       if (fast || _tick % 3 == 0) _load();

@@ -10,6 +10,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/tool_avatar.dart';
+import '../../../core/utils/active_timer.dart';
 
 /// Owns workspace session data and async loaders (spaces, rooms, bots,
 /// messages). UI (animations, dialogs, BuildContext) stays on the screen.
@@ -158,7 +159,7 @@ class WorkspaceController extends ChangeNotifier {
     unawaited(loadWorkspaces());
     unawaited(loadBots());
     unawaited(loadSpaceBots());
-    _roomTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+    _roomTimer = ActiveTimer.periodic(const Duration(seconds: 3), (_) {
       if (room != null) unawaited(loadRoomMessages(room!));
     });
   }

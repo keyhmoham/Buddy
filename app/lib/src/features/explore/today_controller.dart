@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../app_dependencies.dart';
 import '../assistant/assistant_common.dart';
+import '../../core/utils/active_timer.dart';
 
 /// The statuses the Today card filters its tasks by.
 enum TodayFilter { needsYou, working, suggested, done }
@@ -32,7 +33,7 @@ class TodayController extends ChangeNotifier {
   /// Loads now and, unless [poll] is false, again every [refresh].
   void start({bool poll = true}) {
     unawaited(load());
-    if (poll) _timer ??= Timer.periodic(refresh, (_) => unawaited(load()));
+    if (poll) _timer ??= ActiveTimer.periodic(refresh, (_) => unawaited(load()));
   }
 
   @override

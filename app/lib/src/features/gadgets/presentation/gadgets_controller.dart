@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../app_dependencies.dart';
 import '../data/gadgets_api.dart';
+import '../../../core/utils/active_timer.dart';
 
 /// How a gadget is shown on its surface.
 enum GadgetMode {
@@ -138,7 +139,7 @@ class GadgetsController extends ChangeNotifier {
     final changed = spaceId != _spaceId;
     _spaceId = spaceId;
     _poll?.cancel();
-    _poll = Timer.periodic(const Duration(seconds: 12), (_) => refresh());
+    _poll = ActiveTimer.periodic(const Duration(seconds: 12), (_) => refresh());
     if (changed || _gadgets.isEmpty) {
       unawaited(refresh(force: true));
     }
