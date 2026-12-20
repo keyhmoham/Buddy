@@ -28,9 +28,8 @@ import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import '../home_nav.dart';
 
-Finder profileAvatar() => find.descendant(
-  of: find.byType(WorkspaceHeader),
-  matching: find.byTooltip(WorkspaceHeader.profileTooltip),
+Finder profileAvatar() => find.byWidgetPredicate(
+  (w) => w is Tooltip && (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
 );
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {

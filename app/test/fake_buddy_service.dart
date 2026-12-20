@@ -700,6 +700,18 @@ class FakeBuddyService extends BuddyService {
     }
   }
 
+  // A chat with a person is edited, unsent and reported through the direct-message actions (`users.dm_*`); here they
+  // act on the same stored messages as the room versions.
+  @override
+  Future<void> editDirectMessage(String messageId, String body) => editRoomMessage(messageId, body);
+
+  @override
+  Future<void> deleteDirectMessage(String messageId) => deleteRoomMessage('', messageId);
+
+  @override
+  Future<void> reportDirect(String peer, {String messageId = '', required String reason, String note = ''}) =>
+      reportChat('', '', messageId: messageId, reason: reason, note: note);
+
   @override
   Future<MessageEditHistory> fetchMessageEdits(String messageId) async {
     chatCalls.add('edits:$messageId');

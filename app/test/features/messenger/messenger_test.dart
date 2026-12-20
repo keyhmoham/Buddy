@@ -18,9 +18,8 @@ import 'package:buddy/src/shared/widgets/workspace_header.dart';
 import '../../fake_buddy_service.dart';
 import '../../home_nav.dart';
 
-Finder profileAvatar() => find.descendant(
-  of: find.byType(WorkspaceHeader),
-  matching: find.byTooltip(WorkspaceHeader.profileTooltip),
+Finder profileAvatar() => find.byWidgetPredicate(
+  (w) => w is Tooltip && (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
 );
 
 Future<void> openAtlas(WidgetTester tester) async {
@@ -58,6 +57,27 @@ class _MessengerService extends FakeBuddyService {
         ]
       : await super.fetchSpaceBots(spaceId);
 
+  /// A chat with a person goes out as a direct message (`users.dm_send`), not through the room.
+  @override
+  Future<RoomMessage> sendDirectMessage(
+    String peer,
+    String body, {
+    List<String> attachments = const [],
+    String replyTo = '',
+    bool voice = false,
+  }) async {
+    sent.add((space: FakeBuddyService.directId, body: body, mentions: const [], replyTo: replyTo));
+    return RoomMessage(
+      id: 'dm-${sent.length}',
+      spaceId: FakeBuddyService.directId,
+      roomId: 'd1',
+      senderId: '00000000000000010000000000000001',
+      body: body,
+      createdAt: DateTime(2026, 3, 4, 10),
+      replyTo: replyTo,
+    );
+  }
+
   @override
   Future<RoomMessage> sendRoomMessage(
     String spaceId,
@@ -92,8 +112,11 @@ void main() {
 
   /// Matches inside the open chat only — the workspace under a floating
   /// direct-chat modal can host another [ChatPage] with the same chrome.
+  ///
+  /// On a wide screen the assistant is a chat page of its own beside everything else, so "the last chat page" is not
+  /// the one that was opened: it is the last that is not the assistant's.
   Finder inChat(Finder finder) => find.descendant(
-    of: find.byType(ChatPage).last,
+    of: find.byWidgetPredicate((w) => w is ChatPage && !w.chat.isBuddy).last,
     matching: finder,
   );
 
@@ -137,13 +160,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(profileAvatar());
       await tester.pumpAndSettle();
-      expect(
-        find.descendant(
-          of: find.byType(ProfileMenuBody),
-          matching: find.text('Store'),
-        ),
-        findsOneWidget,
-      );
+      // The wide account menu: Wallet and the developer shortcut (the Store lives in Explore now).
+      expect(find.text('Developer API'), findsOneWidget);
       expect(find.text('Wallet'), findsOneWidget);
       expect(find.text('Invitations'), findsNothing);
       await tester.tapAt(const Offset(8, 8));
@@ -610,7 +628,8 @@ void main() {
     expect(service.chatCalls, contains('edit:m2'));
     expect(find.textContaining('Yes, at ten'), findsOneWidget);
 
-    await tester.longPress(find.textContaining('Yes, at ten'));
+    // The middle of an edited short message is its "edited" label (it opens the edit history): press on the words.
+    await tester.longPressAt(tester.getTopLeft(find.textContaining('Yes, at ten')) + const Offset(12, 8));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete for everyone'));
     await tester.pumpAndSettle();
@@ -728,11 +747,10 @@ void main() {
   });
 
   testWidgets('the Decillion assistant opens the chat with oneself', (tester) async {
-    // Personal Buddy is a normal inbox row on the chats rail (not a header
-    // shortcut). The home Buddy tab may already host the same chat.
+    // On a wide screen the assistant is not a row of the chats list: Home keeps its chat open beside Explore.
     await openHomeChats(tester, const Size(1440, 900));
-    expect(inMessenger(find.text('Decillion assistant')), findsOneWidget);
-    await tester.tap(inMessenger(find.text('Decillion assistant')));
+    expect(inMessenger(find.text('Decillion assistant')), findsNothing);
+    await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Home')));
     await tester.pumpAndSettle();
     expect(find.text('Message Decillion assistant…'), findsWidgets);
     expect(find.text('Your personal assistant'), findsWidgets);

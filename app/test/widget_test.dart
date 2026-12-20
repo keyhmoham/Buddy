@@ -40,11 +40,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Profile avatar in the floating app bar (desktop only; phones use You).
-  Finder profileAvatar() => find.descendant(
-    of: find.byType(WorkspaceHeader),
-    matching: find.byTooltip(WorkspaceHeader.profileTooltip),
-  );
+  /// Profile avatar (desktop only; phones use You): the navigation rail's, or the workspace header's.
+  Finder profileAvatar() => find.byWidgetPredicate(
+  (w) => w is Tooltip && (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
+);
 
   /// Opens the phone You tab (replaces the app-bar avatar on compact widths).
   Future<void> openYouTab(WidgetTester tester) async {
@@ -534,36 +533,11 @@ void main() {
 
     await tester.tap(profileAvatar());
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.text('Store'),
-      ),
-      findsNothing,
-    );
+    // On a wide screen the avatar opens a short account menu: Wallet and the developer shortcut.
     expect(find.text('Wallet'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.text('Settings'),
-      ),
-      findsNothing,
-    );
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.byTooltip('Settings'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Developer API'), findsOneWidget);
+    expect(find.text('Store'), findsNothing);
     expect(find.text('Hire talent'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.text('Account'),
-      ),
-      findsNothing,
-    );
     // Messages is a workspace-desk entry, not the feed's.
     expect(find.text('Messages'), findsNothing);
 
@@ -751,32 +725,12 @@ void main() {
     await tester.pumpWidget(BuddyApp(dependencies: app()));
     await tester.pumpAndSettle();
 
-    // The app bar has the profile avatar; tapping opens the popup menu.
+    // The rail has the profile avatar; tapping opens the account menu.
     await tester.tap(profileAvatar());
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.text('Wallet'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.text('Settings'),
-      ),
-      findsNothing,
-    );
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.byTooltip('Settings'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byIcon(Icons.settings_outlined), findsWidgets);
-    expect(find.text('Log out'), findsOneWidget);
+    expect(find.text('Wallet'), findsOneWidget);
+    expect(find.text('Developer API'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget, reason: "only the rail's own Settings destination");
     expect(find.text('Messages'), findsNothing);
   });
 
@@ -788,17 +742,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
-    await tester.tap(profileAvatar());
+    await tester.tap(profileAvatar().first);
     await tester.pumpAndSettle();
     expect(find.text('Messages'), findsNothing);
-    expect(
-      find.descendant(
-        of: find.byType(ProfileMenuBody),
-        matching: find.text('Wallet'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Log out'), findsOneWidget);
+    expect(find.text('Wallet'), findsOneWidget);
   });
 
   testWidgets('room chat renders attachments and offers an attach button', (
