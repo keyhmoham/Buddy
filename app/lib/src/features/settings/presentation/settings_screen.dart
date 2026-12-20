@@ -261,10 +261,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Opened from a shortcut (the Connect messengers button) it is one page with a Back that leaves it, at any width:
     // the phone's page, not the whole Settings with its section list.
     if (widget.openMessengers) {
-      final column = math.max(windowClass.margin, (width - 840) / 2);
       return Scaffold(
         backgroundColor: context.surfaceColor(SurfaceRole.page),
-        body: _buildDetail(context, column, _SettingsPane.messengers, onBack: () => Navigator.of(context).maybePop()),
+        // Centered by the room it is given (a docked panel is narrower than the window), not by the window's width.
+        body: LayoutBuilder(
+          builder: (context, box) => _buildDetail(
+            context,
+            math.max(box.maxWidth < 600 ? 16.0 : windowClass.margin, (box.maxWidth - 840) / 2),
+            _SettingsPane.messengers,
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
+        ),
       );
     }
 

@@ -98,6 +98,10 @@ abstract class AgentApi {
   /// The conversation with where it lives. Where the node says nothing of that, just its lines.
   Future<AgentThread> readThread(String key) async => AgentThread(lines: await thread(key));
   Future<void> clear(String key);
+
+  /// The room of the person's agents for a chat of a messenger, made when it is not there yet (the node's `messenger.agent_open`):
+  /// its ids open the chat's desk and whiteboard before anything was ever asked. Null where the node cannot say.
+  Future<({String spaceId, String roomId})?> openRoom(String chatId) async => null;
 }
 
 /// The Decillion node's side, through the signed `spaces.service_*` actions.
@@ -167,6 +171,14 @@ class DecillionAgentApi implements AgentApi {
 
   @override
   Future<void> clear(String key) async => service.actionMap('spaces', 'service_thread_delete', body: {'thread_key': key});
+
+  @override
+  Future<({String spaceId, String roomId})?> openRoom(String chatId) async {
+    final j = await service.actionMap('messenger', 'agent_open', body: {'chat': chatId});
+    final space = '${j['space_id'] ?? ''}';
+    final room = '${j['room_id'] ?? ''}';
+    return space.isEmpty || room.isEmpty ? null : (spaceId: space, roomId: room);
+  }
 }
 
 /// What an agent is shown about a chat: who and where it is, and its latest
@@ -240,6 +252,18 @@ class AgentChatController extends ChangeNotifier {
       }
     } catch (_) {
       // No thread yet: nothing was asked.
+    }
+    // A chat that was never asked about has no thread, but its room (desk, whiteboard, routines) exists all the same.
+    if (!hasDesk) {
+      try {
+        final room = await api.openRoom(chatId);
+        if (room != null) {
+          spaceId = room.spaceId;
+          roomId = room.roomId;
+        }
+      } catch (_) {
+        // No room: the desk stays closed, the chat works.
+      }
     }
     loaded = true;
     _notify();

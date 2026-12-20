@@ -344,6 +344,12 @@ class FakeAgentApi implements AgentApi {
   @override
   Future<void> answer(String runId, String questionId, String answer) async => answers.add('$runId/$questionId/$answer');
 
+  /// The room the node makes for a chat nobody asked about yet ('' = the node cannot say).
+  String openedSpace = '';
+  String openedRoom = '';
+  @override
+  Future<({String spaceId, String roomId})?> openRoom(String chatId) async => openedSpace.isEmpty ? null : (spaceId: openedSpace, roomId: openedRoom);
+
   @override
   Future<List<({String role, String text, DateTime at})>> thread(String key) async => history;
 

@@ -3,6 +3,7 @@ import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/core/settings/app_settings.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:buddy/src/shared/widgets/profile_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -44,5 +45,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('on a wide screen the Messengers shortcut slides in as a panel, not into the narrow chats column', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final d = AppDependencies.withService(FakeBuddyService());
+    d.sessionController.setSession(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
+    await tester.pumpWidget(
+      AppSettingsScope(
+        controller: AppSettingsController(),
+        child: MaterialApp(
+          theme: AppTheme.lightWith(const Color(0xFF8B7BFF)),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(onPressed: () => openMessengerSettings(context, d), child: const Text('open')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final box = tester.getRect(find.byType(SettingsScreen));
+    expect(box.width, lessThanOrEqualTo(600));
+    expect(box.right, 1600, reason: 'docked on the trailing edge');
+    expect(tester.takeException(), isNull);
   });
 }

@@ -57,4 +57,7 @@ class LocalAwareAgentApi implements AgentApi {
   Future<AgentThread> readThread(String key) => inner.readThread(_key(key));
   @override
   Future<void> clear(String key) => inner.clear(_key(key));
+  // A chat on this device is never seen by the node: it has no room there.
+  @override
+  Future<({String spaceId, String roomId})?> openRoom(String chatId) async => chatId.startsWith('lc_') ? null : inner.openRoom(chatId);
 }

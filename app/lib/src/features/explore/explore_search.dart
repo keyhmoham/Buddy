@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/layout/breakpoints.dart';
+
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
@@ -524,7 +526,8 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
               },
               icon: const Icon(Icons.close_rounded, size: 18),
             )
-          else
+          else if (!AppWindowScope.supportingPane(context))
+            // Where the assistant is a pane of its own beside the page, "Ask" would only open it a second time.
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 10),
               child: _AskTag(onTap: () => widget.onAsk(c.query.trim())),

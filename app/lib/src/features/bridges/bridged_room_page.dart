@@ -117,12 +117,16 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     widget.repo.watch(widget.chatId);
     unawaited(widget.repo.openChat(widget.chatId));
     unawaited(widget.plugins?.ensureLoaded().then((_) => _loadEntries()));
+    _makeAgent();
+  }
+
+  /// The chat's agent thread and twin room, once the chat is known (it may not be in the list yet when the page opens).
+  void _makeAgent() {
     final chat = _chat;
     final agents = widget.agents;
-    if (agents != null && chat != null) {
-      _agent = AgentChatController(agents, platform: chat.platform, chatId: chat.id)..addListener(_agentChanged);
-      unawaited(_agent!.load());
-    }
+    if (_agent != null || agents == null || chat == null) return;
+    _agent = AgentChatController(agents, platform: chat.platform, chatId: chat.id)..addListener(_agentChanged);
+    unawaited(_agent!.load());
   }
 
   @override
@@ -179,6 +183,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   void _changed() {
     if (!mounted) return;
+    _makeAgent();
     setState(() {});
     final msgs = widget.repo.messagesOf(widget.chatId);
     if (msgs.isNotEmpty && msgs.last.id != _lastSeen) {

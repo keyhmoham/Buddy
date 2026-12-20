@@ -38,13 +38,15 @@ Future<void> openMessengerSettings(
 ) async {
   await _settingsScreen.ensure();
   if (!context.mounted) return;
-  await Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => settings_ui.SettingsScreen(
-        dependencies: dependencies,
-        openMessengers: true,
-      ),
+  // A phone pushes the page; a wide screen slides it in as a panel, like the app's other panels. Pushed on the chats pane's own
+  // navigator it was squeezed into that narrow column.
+  await showPageOrDock(
+    context,
+    (_) => settings_ui.SettingsScreen(
+      dependencies: dependencies,
+      openMessengers: true,
     ),
+    barrierLabel: 'Close messengers',
   );
 }
 
