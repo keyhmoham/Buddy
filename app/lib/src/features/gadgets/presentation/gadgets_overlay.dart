@@ -96,7 +96,9 @@ class _GadgetsOverlayState extends State<GadgetsOverlay> {
                   ),
                 ),
               ),
-            if (_signedIn)
+            // The edge tab is there only where there is a gadget to show or use: one of the account's own, or one of the
+            // space (room, chat) on screen. With none, nothing is offered.
+            if (_signedIn && _controller.manageable.isNotEmpty)
               GadgetsEdgeHandle(
                 dependencies: widget.dependencies,
                 controller: _controller,
