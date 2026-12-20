@@ -37,6 +37,25 @@ void main() {
     repo.dispose();
   });
 
+  testWidgets('a picture with no caption, and one with a caption, draw without errors', (tester) async {
+    final repo = await open(tester);
+    const photo = BridgedMedia(url: 'mxc://x/a', mime: 'image/jpeg', name: 'a.jpg', width: 800, height: 600);
+    api.messages['chat1'] = [
+      msg(r'$3', 'a.jpg', ts: 3, kind: 'image', media: photo),
+      msg(r'$4', 'look at this', ts: 4, me: true, kind: 'image', media: photo),
+      msg(r'$5', 'a.jpg', ts: 5, me: true, kind: 'image', media: photo),
+    ];
+    await repo.refreshChats();
+    await repo.openChat('chat1');
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text("This part couldn't be shown"), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
   testWidgets('what is typed goes to the network as written, and typing is told to the chat', (tester) async {
     final repo = await open(tester);
     await tester.enterText(find.byType(TextField).last, 'On it');

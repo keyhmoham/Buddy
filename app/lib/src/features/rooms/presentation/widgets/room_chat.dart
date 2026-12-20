@@ -2755,7 +2755,7 @@ class _RoomChatState extends State<RoomChat> {
 
     // A photo alone is just the picture, softly rounded; a photo with words fills the top of the bubble edge to edge.
     final bubble = Container(
-      clipBehavior: withPhoto ? Clip.antiAlias : Clip.none,
+      clipBehavior: withPhoto && !photoOnly ? Clip.antiAlias : Clip.none,
       padding: !boxed
           ? const EdgeInsets.symmetric(vertical: 2)
           : withPhoto

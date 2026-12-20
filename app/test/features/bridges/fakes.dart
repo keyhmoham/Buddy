@@ -7,7 +7,7 @@ import 'package:buddy/src/data/models/bale_pay.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 
-BridgedMessage msg(String id, String text, {int ts = 1, bool me = false, String chat = 'chat1', String name = 'Dana', String kind = 'text', bool redacted = false}) =>
+BridgedMessage msg(String id, String text, {int ts = 1, bool me = false, String chat = 'chat1', String name = 'Dana', String kind = 'text', bool redacted = false, BridgedMedia? media}) =>
     BridgedMessage(
       id: id,
       chatId: chat,
@@ -16,6 +16,7 @@ BridgedMessage msg(String id, String text, {int ts = 1, bool me = false, String 
       body: text,
       ts: ts,
       redacted: redacted,
+      media: media,
     );
 
 BridgedChat chatOf({String id = 'chat1', String platform = 'telegram', String title = 'Dana', bool access = false, BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true), int activity = 1, BridgedMessage? last}) =>
