@@ -37,11 +37,14 @@ String durationLabel(int ms) {
 /// A message's file, photo, video, voice note or sticker, as the bubble draws it. The file
 /// is fetched through the gateway with a short-lived token the gateway adds to the address.
 class MessageMediaView extends StatefulWidget {
-  const MessageMediaView({super.key, required this.message, required this.api, required this.foreground, this.hint});
+  const MessageMediaView({super.key, required this.message, required this.api, required this.foreground, this.hint, this.radius});
   final BridgedMessage message;
   final MessengerApi api;
   final Color foreground;
   final PluginMediaHint? hint;
+
+  /// The corner of a picture or video; null is the app's small corner, 0 where it fills a bubble's edge.
+  final double? radius;
 
   @override
   State<MessageMediaView> createState() => _MessageMediaViewState();
@@ -119,7 +122,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
           );
         }
         return ClipRRect(
-          borderRadius: BorderRadius.circular(sticker ? 0 : AppSpacing.sm),
+          borderRadius: BorderRadius.circular(sticker ? 0 : (widget.radius ?? AppSpacing.sm)),
           child: SizedBox(width: size.width, height: size.height, child: child),
         );
       },
@@ -206,7 +209,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
       future: _url,
       builder: (context, snap) {
         if (!snap.hasData) return SizedBox(width: size.width, height: size.height, child: const Center(child: CircularProgressIndicator(strokeWidth: 2)));
-        final player = VideoBubble(url: snap.data!, headers: const {}, mine: widget.message.sender.me, width: size.width, radius: round ? 999 : AppSpacing.sm);
+        final player = VideoBubble(url: snap.data!, headers: const {}, mine: widget.message.sender.me, width: size.width, radius: round ? 999 : (widget.radius ?? AppSpacing.sm));
         return round ? ClipOval(child: SizedBox(width: size.width, height: size.width, child: player)) : player;
       },
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../rooms/presentation/widgets/body_framing.dart';
+
 /// A message's formatted body (Matrix HTML) as text a chat can draw. The HTML comes from
 /// another network through a bridge, so it is never rendered as HTML: it is read into a short
 /// list of tags the chat knows (bold, italic, underline, strikethrough, code, quotes, lists,
@@ -326,6 +328,11 @@ class _RichMessageTextState extends State<RichMessageText> {
       if (tap != null) _recognizers.add(tap);
       spans.add(TextSpan(text: r.quote && (n == 0 || runs[n - 1].text.endsWith('\n')) ? '│ ${r.text}' : r.text, style: s, recognizer: tap));
     }
-    return Text.rich(TextSpan(children: spans, style: base), softWrap: true);
+    // In a bubble that asked for it, the time rides at the end of the last line.
+    final stamp = BubbleStamp.maybeOf(context);
+    if (stamp != null) spans.add(WidgetSpan(alignment: PlaceholderAlignment.bottom, child: SizedBox(width: stamp.reserve, height: 14)));
+    final text = Text.rich(TextSpan(children: spans, style: base), softWrap: true);
+    if (stamp == null) return text;
+    return Stack(children: [text, PositionedDirectional(end: 0, bottom: 1, child: stamp.stamp)]);
   }
 }

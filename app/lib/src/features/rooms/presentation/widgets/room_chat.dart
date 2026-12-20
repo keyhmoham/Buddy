@@ -40,6 +40,7 @@ import '../room_chat_actions.dart';
 import '../room_chat_scroll.dart';
 import '../room_work_controller.dart';
 import 'attachment_bubble.dart';
+import 'body_framing.dart';
 import 'forward_message_sheet.dart';
 import 'message_edit_history.dart';
 import 'room_threads.dart';
@@ -120,6 +121,7 @@ class RoomChat extends StatefulWidget {
     this.chrome,
     this.actions,
     this.bodyBuilder,
+    this.bodyFraming,
     this.linkPreviews = true,
     this.extraEntries = const [],
     this.attachExtras = const [],
@@ -246,6 +248,10 @@ class RoomChat extends StatefulWidget {
   /// Return null to let the screen draw the message as usual.
   final Widget? Function(BuildContext context, RoomMessage message, Color foreground)?
   bodyBuilder;
+
+  /// How [bodyBuilder]'s content sits in its bubble: text sharing its last line with the time, a lone picture without a
+  /// bubble, a picture with words filling the bubble's top edge. Null: padded inside the bubble, as given.
+  final BodyFraming Function(RoomMessage message)? bodyFraming;
 
   /// Things the host puts in the list between messages, in time order (a private agent answer).
   /// A card under a message that holds a web address. Off for a chat that lives on the device: its text is not sent to the node.
@@ -2653,7 +2659,10 @@ class _RoomChatState extends State<RoomChat> {
     final images = m.attachments.where((f) => f.isImage && !f.isFolder).toList();
     final hasText = m.body.trim().isNotEmpty;
     // A photo (or photos) alone is the whole bubble: a thin frame, the time on the picture.
-    final photoOnly = boxed &&
+    final framing = boxed ? (widget.bodyFraming?.call(m) ?? BodyFraming.none) : BodyFraming.none;
+    final custom = widget.bodyBuilder?.call(context, m, fg);
+    final photoOnly = boxed && custom != null && framing == BodyFraming.mediaOnly && m.replyTo.isEmpty && !m.edited ||
+        boxed &&
         images.isNotEmpty &&
         images.length == m.attachments.length &&
         !hasText &&
@@ -2661,7 +2670,8 @@ class _RoomChatState extends State<RoomChat> {
         widget.bodyBuilder == null &&
         !m.edited;
     final media = m.attachments.where((f) => (f.isImage || f.isVideo) && !f.isFolder).toList();
-    final withPhoto = boxed && media.isNotEmpty;
+    final withPhoto = boxed && (media.isNotEmpty || (custom != null && (framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop)));
+    final stampInBody = custom != null && framing == BodyFraming.plain;
     // A short plain line carries its time on the same line (as Telegram does), not on a line of its own.
     final inlineStamp = boxed &&
         !withPhoto &&
@@ -2672,6 +2682,8 @@ class _RoomChatState extends State<RoomChat> {
         !RegExp(r'[`*_#>\[|]').hasMatch(m.body) &&
         (deps == null || _proxyPathIn(m.body) == null) &&
         m.reactions.isEmpty;
+    final lineStamp = !photoOnly && !inlineStamp && !stampInBody;
+    final stampReserve = (m.edited ? 64.0 : 34.0) + (mine && widget.receipts ? 20 : 0);
     final width = MediaQuery.sizeOf(context).width;
     final bubbleMax = boxed ? TelegramChat.maxBubble(width) : 540.0;
     final photoWidth = bubbleMax.clamp(200.0, 300.0);
@@ -2738,7 +2750,7 @@ class _RoomChatState extends State<RoomChat> {
 
     // The text of a bubble keeps its own side padding when a photo takes the frame's edge.
     Widget pad(Widget w) => withPhoto
-        ? Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 2), child: w)
+        ? Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4), child: w)
         : w;
 
     // A photo alone is just the picture, softly rounded; a photo with words fills the top of the bubble edge to edge.
@@ -2759,7 +2771,9 @@ class _RoomChatState extends State<RoomChat> {
           : null,
       child: DefaultTextStyle.merge(
         style: TextStyle(color: fg, fontSize: TelegramChat.textSize, height: 1.25),
-        child: Column(
+        child: Stack(
+          children: [
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -2780,8 +2794,18 @@ class _RoomChatState extends State<RoomChat> {
                 ),
               ),
             if (m.replyTo.isNotEmpty) pad(_quote(m, fg)),
-            if (widget.bodyBuilder?.call(context, m, fg) case final custom?)
-              pad(custom)
+            if (custom != null)
+              withPhoto
+                  ? (photoOnly
+                        ? Stack(children: [custom, PositionedDirectional(end: 7, bottom: 6, child: stamp(onPhoto: true))])
+                        : custom)
+                  : stampInBody
+                  ? BubbleStamp(
+                      reserve: (m.edited ? 64 : 34) + (mine && widget.receipts ? 20 : 0),
+                      stamp: stamp(onPhoto: false),
+                      child: pad(custom),
+                    )
+                  : pad(custom)
             else ...[
               for (var i = 0; i < m.attachments.length; i++)
                 Padding(
@@ -2836,16 +2860,12 @@ class _RoomChatState extends State<RoomChat> {
             if (hasText && widget.linkPreviews)
               pad(LinkPreviewCard(service: widget.dependencies?.service, text: m.body, color: fg)),
             pad(_reactionChips(m, fg)),
-            if (!photoOnly && !inlineStamp)
-              pad(
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 1, bottom: 1),
-                    child: stamp(onPhoto: false),
-                  ),
-                ),
-              ),
+            // The time sits on a line of its own under the content, drawn over this space: the bubble is as wide as its
+            // content (at least wide enough for the time), never as wide as the room allows.
+            if (lineStamp) pad(SizedBox(height: 16, width: stampReserve)),
+          ],
+        ),
+            if (lineStamp) PositionedDirectional(end: withPhoto ? 11 : 0, bottom: withPhoto ? 5 : 1, child: stamp(onPhoto: false)),
           ],
         ),
       ),

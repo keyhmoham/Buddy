@@ -22,6 +22,7 @@ import '../explore/explore_text.dart';
 import '../local_messenger/room_sync.dart' show isLocalChat;
 import '../messenger/presentation/chat_page.dart' show ChatAvatar;
 import '../messenger/presentation/chat_shell.dart';
+import '../rooms/presentation/widgets/body_framing.dart';
 import '../rooms/presentation/widgets/room_chat.dart';
 import '../tools/connect/add_app.dart';
 import '../tools/connect/mcp_connect_dialog.dart';
@@ -626,7 +627,11 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         bodyBuilder: (context, m, fg) {
           final b = byId[m.id];
           if (b == null) return null;
-          return bridgedBody(context, b, fg, api: widget.api, slots: widget.plugins?.peek(b, chat), onOpenLink: (u) => unawaited(_openUrl(u)), onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)));
+          return bridgedBody(context, b, fg, api: widget.api, slots: widget.plugins?.peek(b, chat), onOpenLink: (u) => unawaited(_openUrl(u)), onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)), framing: framingOf(b, slots: widget.plugins?.peek(b, chat)));
+        },
+        bodyFraming: (m) {
+          final b = byId[m.id];
+          return b == null ? BodyFraming.none : framingOf(b, slots: widget.plugins?.peek(b, chat));
         },
       ),
     );

@@ -46,6 +46,27 @@ void main() {
       expect(repo.connectedIds, contains('slack'));
     });
 
+    test('a short or empty read during a sync does not make a connected network\'s chats vanish', () async {
+      api.platformList = [
+        const MessengerPlatform(id: 'slack', name: 'Slack', state: 'up', support: 'supported', logins: [MessengerLogin(id: 'l1', name: 'work', state: 'CONNECTED')]),
+      ];
+      api.chatList = [chatOf(id: 'a', platform: 'slack'), chatOf(id: 'b', platform: 'slack')];
+      await repo.init();
+      expect(repo.chats.map((c) => c.id).toSet(), {'a', 'b'});
+
+      // The node answers with nothing while it reconnects, then with one chat while it reads the rest.
+      api.chatList = [];
+      await repo.refreshChats();
+      expect(repo.chats.map((c) => c.id).toSet(), {'a', 'b'});
+      repo.applyEvent(const GatewayEvent('snapshot', snapshot: []));
+      expect(repo.chats.map((c) => c.id).toSet(), {'a', 'b'});
+
+      // A chat that was removed stays removed.
+      repo.applyEvent(const GatewayEvent('chat_remove', chatId: 'b'));
+      await repo.refreshChats();
+      expect(repo.chats.map((c) => c.id), ['a']);
+    });
+
     test('chats come newest first', () async {
       api.chatList = [chatOf(id: 'a', activity: 1), chatOf(id: 'b', activity: 9), chatOf(id: 'c', activity: 5)];
       await repo.init();

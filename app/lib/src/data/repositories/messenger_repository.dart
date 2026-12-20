@@ -151,16 +151,43 @@ class MessengerRepository extends ChangeNotifier {
     final connected = {for (final p in connectedPlatforms) p.id};
     _synced.removeWhere((id) => !connected.contains(id));
     syncState.removeWhere((id, _) => !connected.contains(id));
+    if (platforms.isNotEmpty && chats.any((c) => c.platform.isNotEmpty && !connectedIds.contains(c.platform))) {
+      chats = [for (final c in chats) if (c.platform.isEmpty || connectedIds.contains(c.platform)) c];
+      _notify();
+    }
     for (final id in connected) {
       if (!_synced.contains(id)) unawaited(syncPlatform(id));
     }
+  }
+
+  /// Chats the person left or the network removed: a later read that lacks them is believed.
+  final Set<String> _gone = {};
+
+  /// A list read while a network is syncing or reconnecting can be short or empty for a moment. A chat that is missing from
+  /// it stays on screen while its network has an account and is still syncing, or when the read has no chat of that network at
+  /// all (a whole network never vanishes in one read: that is a read in the middle of a sync). A chat that was removed
+  /// ([_gone]), or one missing from a network that otherwise answered, goes.
+  List<BridgedChat> _reconcile(List<BridgedChat> fresh) {
+    if (chats.isEmpty) return fresh;
+    final have = {for (final c in fresh) c.id};
+    final seen = {for (final c in fresh) c.platform};
+    final connected = connectedIds;
+    final kept = [
+      for (final old in chats)
+        if (!have.contains(old.id) &&
+            !_gone.contains(old.id) &&
+            connected.contains(old.platform) &&
+            (isSyncing(old.platform) || !seen.contains(old.platform)))
+          old,
+    ];
+    return kept.isEmpty ? fresh : [...fresh, ...kept];
   }
 
   Future<void> refreshChats() async {
     loadingChats = true;
     _notify();
     try {
-      chats = _sorted(await api.chats());
+      chats = _sorted(_reconcile(await api.chats()));
       error = null;
     } on GatewayException catch (e) {
       error = e.message;
@@ -293,6 +320,7 @@ class MessengerRepository extends ChangeNotifier {
     final out = await api.leaveGroup(chatId);
     if (out.ok) {
       chats = [for (final c in chats) if (c.id != chatId) c];
+      _gone.add(chatId);
       _messages.remove(chatId);
       _notify();
     }
@@ -434,12 +462,13 @@ class MessengerRepository extends ChangeNotifier {
   void _apply(GatewayEvent e) {
     switch (e.type) {
       case 'snapshot':
-        chats = _sorted(e.snapshot ?? const []);
+        chats = _sorted(_reconcile(e.snapshot ?? const []));
       case 'chat':
         final c = e.chat;
         if (c != null) chats = _sorted([for (final x in chats) if (x.id != c.id) x, c]);
       case 'chat_remove':
         chats = [for (final c in chats) if (c.id != e.chatId) c];
+        _gone.add(e.chatId);
         _messages.remove(e.chatId);
       case 'message' || 'message_update':
         final m = e.message;

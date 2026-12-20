@@ -9,6 +9,7 @@ import '../../../data/models/space.dart';
 import '../../../data/models/uploaded_file.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../rooms/presentation/room_chat_actions.dart';
+import '../../rooms/presentation/widgets/body_framing.dart';
 import '../plugins/chat_kit.dart';
 import '../plugins/plugin_contract.dart';
 import 'media_view.dart';
@@ -61,6 +62,7 @@ Widget bridgedBody(
   PluginSlots? slots,
   void Function(Uri url)? onOpenLink,
   PluginEventSink? onPluginEvent,
+  BodyFraming framing = BodyFraming.none,
 }) {
   final scheme = Theme.of(context).colorScheme;
   final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: 1.4);
@@ -88,17 +90,26 @@ Widget bridgedBody(
       for (final n in slots?.above ?? const <Map<String, dynamic>>[]) node(n),
       if (m.media != null)
         Padding(
-          padding: EdgeInsets.only(bottom: caption || slots?.body != null ? 4 : 0),
-          child: MessageMediaView(message: m, api: api, foreground: fg, hint: slots?.media),
+          padding: EdgeInsets.only(bottom: framing == BodyFraming.mediaTop ? 0 : caption || slots?.body != null ? 4 : 0),
+          child: MessageMediaView(
+            message: m,
+            api: api,
+            foreground: fg,
+            hint: slots?.media,
+            radius: framing == BodyFraming.mediaOnly ? 15 : framing == BodyFraming.mediaTop ? 0 : null,
+          ),
         ),
       if (slots?.body != null)
         node(slots!.body!)
       else if (caption)
-        AutoDirection(
+        Padding(
+          padding: framing == BodyFraming.mediaTop ? const EdgeInsets.fromLTRB(11, 6, 11, 0) : EdgeInsets.zero,
+          child: AutoDirection(
           text: m.body,
           child: m.kind == 'emote'
               ? Text('* ${m.sender.name} ${m.body}', style: style.copyWith(fontStyle: FontStyle.italic))
               : NetworkMessageText(body: m.body, html: m.html, style: style, linkColor: m.sender.me ? fg : scheme.primary, onOpenLink: onOpenLink),
+          ),
         ),
       if (m.location.isNotEmpty && slots?.body == null)
         Padding(
@@ -249,4 +260,18 @@ class BridgedChatActions extends RoomChatActions {
     final url = api.mediaUrlNow(b.sender.avatar);
     return url == null ? null : NetworkImage(url);
   }
+}
+
+/// How a network message sits in its bubble: text alone shares its last line with the time, a picture or video alone has
+/// no bubble, one with words fills the bubble's top edge.
+BodyFraming framingOf(BridgedMessage m, {PluginSlots? slots}) {
+  if (m.redacted || m.poll != null || m.location.isNotEmpty || m.kind == 'emote' || slots?.body != null) return BodyFraming.none;
+  final media = m.media;
+  final caption = (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(media != null && m.body == media.name);
+  if (media == null) return caption && !bodyHasMarkdownBlocks(m.body) ? BodyFraming.plain : BodyFraming.none;
+  final still = media.mime.startsWith('image/') && media.mime != 'image/svg+xml' && m.kind != 'sticker' && !media.gif;
+  final video = media.mime.startsWith('video/') && !media.gif && m.kind != 'sticker';
+  if (!still && !video) return BodyFraming.none;
+  if (slots?.media?.circle ?? false) return BodyFraming.none;
+  return caption ? BodyFraming.mediaTop : BodyFraming.mediaOnly;
 }

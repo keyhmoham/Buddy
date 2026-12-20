@@ -31,8 +31,8 @@ void main() {
   testWidgets('draws the chat with the Decillion chat screen', (tester) async {
     final repo = await open(tester);
     expect(find.byType(RoomChat), findsOneWidget);
-    expect(find.text('Send me the invoice today'), findsOneWidget);
-    expect(find.text('Sure'), findsOneWidget);
+    expect(find.textContaining('Send me the invoice today'), findsOneWidget);
+    expect(find.textContaining('Sure'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
   });
@@ -52,7 +52,7 @@ void main() {
 
   testWidgets('the message menu offers what the network can do, and a reaction reaches the network', (tester) async {
     final repo = await open(tester);
-    await tester.longPress(find.text('Send me the invoice today'));
+    await tester.longPress(find.textContaining('Send me the invoice today'));
     await tester.pumpAndSettle();
     expect(find.text('Reply'), findsOneWidget);
     expect(find.text('React'), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
 
   testWidgets('a network without reactions or replies gets neither in the menu', (tester) async {
     final repo = await open(tester, caps: const BridgedCaps());
-    await tester.longPress(find.text('Send me the invoice today'));
+    await tester.longPress(find.textContaining('Send me the invoice today'));
     await tester.pumpAndSettle();
     expect(find.text('React'), findsNothing);
     expect(find.text('Reply'), findsNothing);
