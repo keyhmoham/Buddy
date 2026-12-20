@@ -1,3 +1,4 @@
+import 'link_preview_card.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -117,6 +118,7 @@ class RoomChat extends StatefulWidget {
     this.chrome,
     this.actions,
     this.bodyBuilder,
+    this.linkPreviews = true,
     this.extraEntries = const [],
     this.attachExtras = const [],
     this.inputController,
@@ -244,6 +246,8 @@ class RoomChat extends StatefulWidget {
   bodyBuilder;
 
   /// Things the host puts in the list between messages, in time order (a private agent answer).
+  /// A card under a message that holds a web address. Off for a chat that lives on the device: its text is not sent to the node.
+  final bool linkPreviews;
   final List<RoomChatEntry> extraEntries;
 
   /// More choices in the attach sheet (a poll, what a network's plugins add).
@@ -2817,6 +2821,8 @@ class _RoomChatState extends State<RoomChat> {
                   ),
                 ),
               ),
+            if (hasText && widget.linkPreviews)
+              pad(LinkPreviewCard(service: widget.dependencies?.service, text: m.body, color: fg)),
             pad(_reactionChips(m, fg)),
             if (!photoOnly && !inlineStamp)
               pad(

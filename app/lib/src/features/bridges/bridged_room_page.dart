@@ -622,6 +622,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
           if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_outlined, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
           for (final e in _entries) RoomChatAttachOption(icon: Icons.extension_rounded, label: e.label, onTap: () => unawaited(_run(e.action, null))),
         ],
+        linkPreviews: !isLocalChat(chat.id),
         bodyBuilder: (context, m, fg) {
           final b = byId[m.id];
           if (b == null) return null;
