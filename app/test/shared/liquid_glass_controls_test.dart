@@ -27,6 +27,12 @@ Color _materialColor(WidgetTester tester, Finder of) => tester
     )
     .color!;
 
+ShapeBorder? _materialShape(WidgetTester tester, Finder of) => tester
+    .widget<Material>(
+      find.descendant(of: of, matching: find.byType(Material)).first,
+    )
+    .shape;
+
 void main() {
   test('accent glass is translucent and keeps its ink readable on the page '
       'in every Sky palette, light and dark', () {
@@ -59,12 +65,13 @@ void main() {
     const button = FilledButton(onPressed: _noop, child: Text('Top up'));
     final sky = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light);
     await _pump(tester, sky, button);
-    expect(find.byType(LiquidGlass), findsOneWidget);
+    // Buttons draw their glass through the shape (GlassButtonBorder), not a LiquidGlass wrapper.
+    expect(_materialShape(tester, find.byType(FilledButton)), isA<GlassButtonBorder>());
     expect(_materialColor(tester, find.byType(FilledButton)).a, lessThan(1));
 
     final paper = AppTheme.fromPack(DefaultThemePacks.paper, Brightness.light);
     await _pump(tester, paper, button);
-    expect(find.byType(LiquidGlass), findsNothing);
+    expect(_materialShape(tester, find.byType(FilledButton)), isNot(isA<GlassButtonBorder>()));
     expect(_materialColor(tester, find.byType(FilledButton)).a, 1);
   });
 

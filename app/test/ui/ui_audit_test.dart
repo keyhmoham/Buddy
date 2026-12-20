@@ -296,6 +296,12 @@ void main() {
 
       // Opens Atlas Collective from the home chats list.
       Future<void> openAtlas() async {
+        // On a wide screen the chats list is the rail's Chats destination.
+        if (find.text('Atlas Collective').evaluate().isEmpty &&
+            find.text('Chats').evaluate().isNotEmpty) {
+          await tester.tap(find.text('Chats').first);
+          await tester.pumpAndSettle();
+        }
         await tester.tap(find.text('Atlas Collective').first);
         await tester.pumpAndSettle();
         await tester.tap(find.text('general').first);
@@ -371,10 +377,10 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Spaces').last);
+          await tester.tap(find.textContaining('Rooms').last);
         } else {
           await openMessages();
-          await tester.tap(find.text('Rooms').last);
+          await tester.tap(find.textContaining('Rooms').last);
         }
       }, roomService());
       await app('messenger_chat', () async {
@@ -397,14 +403,14 @@ void main() {
           find.descendant(
             of: find.byType(MessengerPanel),
             matching: find.text('Atlas Collective'),
-          ),
+          ).last, // the panel of the messenger sheet (the chats list of Home is another one)
         );
         await tester.pumpAndSettle();
         await tester.tap(
           find.descendant(
             of: find.byType(MessengerPanel),
             matching: find.text('general'),
-          ),
+          ).last,
         );
       }, roomService());
       // On a phone the feed is the Explore tab (the app opens on Chats).
@@ -426,7 +432,9 @@ void main() {
       });
       // Spaces and Chats: the chats list's filter (a phone's Chats tab).
       await app('feed_spaces', () async {
-        await tester.tap(find.text('Spaces').first);
+        // The Rooms filter is a chip of the chats list; on desktop that list is the rail's Chats destination.
+        if (!phone) return;
+        await tester.tap(find.textContaining('Rooms').first);
       });
       await app('feed_chats', () async {
         await tester.tap(find.text('Chats').first);

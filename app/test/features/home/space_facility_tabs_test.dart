@@ -168,9 +168,9 @@ void main() {
       ),
     );
     expect(find.text('Wake up'), findsOneWidget);
-    // Someone else (or an agent) wakes it: the next watch says so.
+    // Someone else (or an agent) wakes it: the next status poll says so (every 45 s while it sleeps).
     service.state = 'awake';
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(seconds: 46));
     await tester.pumpAndSettle();
     expect(find.text('Sleep'), findsOneWidget);
     expect(service.operations, isEmpty);

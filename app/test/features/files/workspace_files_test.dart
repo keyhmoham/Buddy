@@ -675,6 +675,12 @@ void main() {
 
       tester.view.physicalSize = const Size(390, 844);
       await tester.pumpAndSettle();
+      // Resizing to a phone lands on the chats list again: open the Atlas room from it.
+      await tester.tap(find.text('Atlas Collective').first);
+      await tester.pumpAndSettle();
+      // The space spreads its rooms; the room row opens it.
+      await tester.tap(find.text('general').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Rooms and workspace'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Files'));

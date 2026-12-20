@@ -155,6 +155,17 @@ void main() {
     service.roomMessages['${FakeBuddyService.atlasId}/a2'] = [
       _message('ideas', 'a2', 'Ideas room content')
     ];
+    service.chats.add(ChatSummary(
+      spaceId: FakeBuddyService.atlasId,
+      roomId: 'a2',
+      spaceName: 'Atlas Collective',
+      roomName: 'Ideas',
+      role: 'owner',
+      lastBody: 'Ideas room content',
+      lastSenderId: '00000000000000010000000000000001',
+      lastSenderName: 'Sam',
+      updatedAt: DateTime(2026, 3, 5, 18, 5),
+    ));
     await open(tester, service);
     final composer = find.byWidgetPredicate((widget) =>
         widget is TextField && widget.decoration?.hintText == 'Message room…');
@@ -166,9 +177,10 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     expect(service.pendingCalls, 1,
         reason: 'Do not overlap polls for one room');
-    await tester.tap(find.text('Ideas'));
+    // Ideas is a row of the chats list (it has a message); open it from there.
+    await tester.tap(find.textContaining('Ideas room content').last);
     await tester.pumpAndSettle();
-    expect(find.text('Ideas room content'), findsOneWidget);
+    expect(find.textContaining('Ideas room content'), findsWidgets);
     expect(tester.widget<TextField>(composer).controller!.text, isEmpty);
     pending.complete((
       messages: [_message('late', 'a1', 'Late general response')],
@@ -177,8 +189,8 @@ void main() {
       hasMore: false,
     ));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('Ideas room content'), findsOneWidget);
-    expect(find.text('Late general response'), findsNothing);
+    expect(find.textContaining('Ideas room content'), findsWidgets);
+    expect(find.textContaining('Late general response'), findsNothing);
     expect(find.text('old-worker'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });

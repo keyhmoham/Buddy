@@ -373,7 +373,7 @@ void main() {
 
   testWidgets('a chat report is resolved from its evidence', (tester) async {
     final calls = await page(tester, 'Chat reports', {
-      'spaces.admin_chat_reports': {
+      'users.admin_chat_reports': {
         'open': 1,
         'reports': [
           {
@@ -407,7 +407,7 @@ void main() {
     expect(find.text('send me your password'), findsOneWidget);
     await tester.tap(find.text('Mark resolved'));
     await tester.pump();
-    expect(calls.single.$1, 'spaces.admin_chat_report_resolve');
+    expect(calls.single.$1, 'users.admin_chat_report_resolve');
     expect(calls.single.$2, {'id': 'rep-1', 'status': 'resolved'});
   });
 

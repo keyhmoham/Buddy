@@ -44,7 +44,7 @@ import '../features/admin/admin_fixtures.dart';
 /// plus words that only appear in fixture data.
 const _keep =
     r'Buddy|Decillion|Elpian|MCP|API|JSON|JS|OAuth|OpenID|Connect|Google|Apple|'
-    r'WhatsApp|Telegram|Signal|Slack|Teams|SMS|Docker|Godot|QR|URL|GIF|PDF|'
+    r'iOS|WhatsApp|Telegram|Signal|Slack|Teams|SMS|Docker|Godot|QR|URL|GIF|PDF|'
     r'AG-UI|Markdown|IANA|HTML|CSS|SCIM|LLM|AI|Bearer|vCPU|GB|MB|ms|Vazirmatn|'
     r'Flutter|Go|Postgres|Instagram|LinkedIn|Messenger|Discord|Zulip|Glama|'
     r'Composio|Arcade|DeepSeek|Harness|QuickJS|VM|HTTP|HTTPS|ID|IDs|UTC|USD|'

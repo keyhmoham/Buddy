@@ -121,7 +121,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(node.cancelled, unorderedEquals(['t1', 't2']));
     expect(find.text('searching'), findsNothing);
-    expect(find.byTooltip('Send'), findsOneWidget);
+    // An empty composer offers the microphone, not Send; the point is that Stop is gone.
+    expect(find.byTooltip('Stop the work in progress'), findsNothing);
     await _close(tester);
   });
 

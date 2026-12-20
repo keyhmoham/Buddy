@@ -21,6 +21,17 @@ class _Service extends FakeBuddyService {
     return super.sendRoomMessage(spaceId, roomId, body,
         mentions: mentions, attachments: attachments, replyTo: replyTo);
   }
+
+  // A chat with a person is written through the direct-message action.
+  @override
+  Future<RoomMessage> sendDirectMessage(String peer, String body,
+      {List<String> attachments = const [],
+      String replyTo = '',
+      bool voice = false}) {
+    sent.add((space: FakeBuddyService.directId, room: peer, body: body, files: attachments));
+    return super.sendRoomMessage(FakeBuddyService.directId, peer, body,
+        attachments: attachments, replyTo: replyTo);
+  }
 }
 
 RoomMessage _msg({

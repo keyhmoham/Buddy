@@ -99,7 +99,12 @@ void main() {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     for (final asset in ElpianWebRuntimeAssets.all) {
       expect(File(asset).existsSync(), isTrue, reason: asset);
-      expect(pubspec, contains('- $asset'), reason: 'bundled: $asset');
+      // Listed either bare ("- assets/x") or with options ("- path: assets/x").
+      expect(
+        pubspec.contains('- $asset') || pubspec.contains('- path: $asset'),
+        isTrue,
+        reason: 'bundled: $asset',
+      );
       expect(ElpianWebRuntimeAssets.url(asset), 'assets/$asset');
     }
   });

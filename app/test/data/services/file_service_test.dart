@@ -1,3 +1,5 @@
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -111,7 +113,14 @@ void main() {
       bytes: Uint8List.fromList([1, 2, 3]),
     );
 
-    final bytes = await service.downloadFile(f.id);
+    // downloadFile uses the top-level http.get; answer it here instead of a node at localhost:8080.
+    final bytes = await http.runWithClient(
+      () => service.downloadFile(f.id),
+      () => MockClient((request) async {
+        expect(request.url.path, '/v1/files/${f.id}/content');
+        return http.Response('hello world', 200);
+      }),
+    );
     expect(utf8.decode(bytes), 'hello world');
   });
 

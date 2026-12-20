@@ -92,6 +92,26 @@ class _PostsFake extends FakeBuddyService {
     return 'new';
   }
 
+  // A chat with a person is written through the direct-message action.
+  @override
+  Future<RoomMessage> sendDirectMessage(
+    String peer,
+    String body, {
+    List<String> attachments = const [],
+    String replyTo = '',
+    bool voice = false,
+  }) async {
+    calls.add('send dm:$peer $body');
+    return RoomMessage(
+      id: 'm',
+      spaceId: '',
+      roomId: peer,
+      senderId: _me,
+      body: body,
+      createdAt: DateTime.now(),
+    );
+  }
+
   @override
   Future<RoomMessage> sendRoomMessage(
     String spaceId,
@@ -319,7 +339,7 @@ void main() {
     final sent = service.calls.singleWhere((c) => c.startsWith('send '));
     expect(
       sent,
-      startsWith('send ${chat.spaceId}/${chat.roomId} look\n\n:::post '),
+      startsWith('send dm:${chat.peer?.id ?? chat.roomId} look\n\n:::post '),
     );
     expect(sent, contains('"author_id":"$_alice"'));
     expect(find.text('Share post'), findsNothing);

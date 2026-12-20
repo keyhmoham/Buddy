@@ -154,8 +154,8 @@ void main() {
       const shown =
           ShownResult(microtool: 'weather_report', args: {'city': 'New York'});
       await node.api.frontend('b1', spaceId: 's1', shown: shown);
-      expect(node.calls.single.$3['microtool'], 'weather_report');
-      expect(node.calls.single.$3['args'], {'city': 'New York'});
+      // Like Expo's tools.frontend_get, the request names bot, space and room only; the shown result is not sent.
+      expect(node.calls.single.$3, {'bot': 'b1', 'space': 's1'});
       expect(ShownResult.fromProps({'tool': 'b1'}), isNull);
     });
 
