@@ -1012,6 +1012,26 @@ Future<T?> showDockedPanel<T>({
   );
 }
 
+/// Opens a page of its own the way the platform does: pushed full screen on a phone, and on a wide screen slid in from the
+/// trailing edge as a panel beside the page behind it (like the app's other panels). [builder] is a whole page (a Scaffold
+/// with its own app bar and Back, which closes it either way).
+Future<void> showPageOrDock(
+  BuildContext context,
+  WidgetBuilder builder, {
+  double width = 560,
+  String barrierLabel = 'Close panel',
+}) {
+  if (MediaQuery.sizeOf(context).width < Breakpoints.expanded) {
+    return Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: builder));
+  }
+  return showDockedPanel<void>(
+    context: context,
+    width: width,
+    barrierLabel: barrierLabel,
+    builder: builder,
+  );
+}
+
 /// Shows [pageBuilder]'s widget as an animated floating panel over the
 /// app's shared scrim.
 Future<T?> showFloatingDialog<T>(

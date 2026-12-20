@@ -732,14 +732,13 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   }
 
   /// The posts of the people, agents and spaces the person follows.
-  Future<void> _openFollowing() => Navigator.of(context).push<void>(
-    MaterialPageRoute<void>(
-      builder: (_) => _FollowingPage(
-        model: model,
-        dependencies: widget.dependencies,
-        onPost: _openComposer,
-        onLike: _toggleLike,
-      ),
+  Future<void> _openFollowing() => showPageOrDock(
+    context,
+    (_) => _FollowingPage(
+      model: model,
+      dependencies: widget.dependencies,
+      onPost: _openComposer,
+      onLike: _toggleLike,
     ),
   );
 

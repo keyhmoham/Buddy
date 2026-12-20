@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../shared/widgets/overlay_panels.dart' show showPageOrDock;
 import '../../../shared/widgets/page_app_bar.dart';
 import '../../agents/presentation/agents_screen.dart';
 import '../../explore/explore_text.dart';
@@ -17,9 +18,9 @@ Future<void> _page(
   String title,
   Widget Function(BuildContext) body, {
   List<Widget> Function(BuildContext)? actions,
-}) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    builder: (context) => Scaffold(
+}) => showPageOrDock(
+  context,
+  (context) => Scaffold(
       appBar: PageAppBar(title: Text(title), actions: actions?.call(context)),
       body: SafeArea(
         top: false,
@@ -34,7 +35,6 @@ Future<void> _page(
         ),
       ),
     ),
-  ),
 );
 
 /// The way from the market pages to the person's own bots.
