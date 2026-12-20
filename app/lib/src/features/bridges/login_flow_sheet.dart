@@ -379,6 +379,8 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       'email' => TextInputType.emailAddress,
       '2fa_code' => TextInputType.number,
       'url' || 'domain' => TextInputType.url,
+      // A numeric code such as X Chat's four-digit PIN (the bridge's pattern says so).
+      _ when RegExp(r'^\^?\[0-9\]').hasMatch(f.pattern) => TextInputType.number,
       _ => TextInputType.text,
     };
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
