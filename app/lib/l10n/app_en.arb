@@ -5465,6 +5465,8 @@
   },
   "newMessengerGroup": "New messenger group",
   "newSpace": "New space",
+  "newRoomOrGroup": "New room or group",
+  "onYourMessengers": "On your messengers",
   "newChat": "New chat",
   "couldNotLoadChats": "Could not load chats",
   "noMatchingChats": "No matching chats",

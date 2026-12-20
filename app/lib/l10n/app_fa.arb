@@ -3142,6 +3142,8 @@
   "couldNotStartChat": "شروع گفتگو ممکن نشد: {e}",
   "newMessengerGroup": "گروه تازهٔ پیام‌رسان",
   "newSpace": "فضای تازه",
+  "newRoomOrGroup": "اتاق یا گروه جدید",
+  "onYourMessengers": "در پیام‌رسان‌های شما",
   "newChat": "گفتگوی تازه",
   "couldNotLoadChats": "گفتگوها بارگیری نشدند",
   "noMatchingChats": "گفتگوی مطابقی نیست",

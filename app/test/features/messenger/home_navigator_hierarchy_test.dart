@@ -69,19 +69,14 @@ void main() {
     );
   }
 
-  testWidgets('the New messenger chat sheet opens above the home chrome', (tester) async {
+  testWidgets('the New room or group page and its people sheet open above the home chrome', (tester) async {
     await openHome(tester);
-    await compose(tester, 'New messenger chat');
-    expect(find.byType(NewMessengerChatForm), findsOneWidget);
-    expectOnRoot(tester, find.byType(NewMessengerChatForm), 'the new-chat sheet');
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('the New messenger group page and its people sheet open above the home chrome', (tester) async {
-    await openHome(tester);
-    await compose(tester, 'New messenger group');
+    await compose(tester, 'New room or group');
     expect(find.byType(NewGroupPage), findsOneWidget);
-    expectOnRoot(tester, find.byType(NewGroupPage), 'the new-group page');
+    expectOnRoot(tester, find.byType(NewGroupPage), 'the new room or group page');
+    // The room is the first choice; a network's group form is the next.
+    await tester.tap(find.widgetWithText(ChoiceChip, 'WhatsApp'));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Add'));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));

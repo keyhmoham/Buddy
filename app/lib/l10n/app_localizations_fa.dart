@@ -10919,6 +10919,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get newSpace => 'فضای تازه';
 
   @override
+  String get newRoomOrGroup => 'اتاق یا گروه جدید';
+
+  @override
+  String get onYourMessengers => 'در پیام‌رسان‌های شما';
+
+  @override
   String get newChat => 'گفتگوی تازه';
 
   @override

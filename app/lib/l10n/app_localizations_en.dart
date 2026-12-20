@@ -10907,6 +10907,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newSpace => 'New space';
 
   @override
+  String get newRoomOrGroup => 'New room or group';
+
+  @override
+  String get onYourMessengers => 'On your messengers';
+
+  @override
   String get newChat => 'New chat';
 
   @override

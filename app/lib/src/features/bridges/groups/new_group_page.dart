@@ -33,7 +33,10 @@ Future<PickedAttachment?> pickGroupPicture() async {
 
 /// Makes a group on one of the person's connected messengers. Returns the new chat as a row of the
 /// Chats list, or null when none was made.
-Future<ChatSummary?> promptNewGroup(BuildContext context, AppDependencies deps, {AvatarPicker? pickPicture}) async {
+///
+/// With [onCreateSpace] the page is also where a Decillion room is made (the first choice of "where"): one form for a room
+/// and for a group on a network. The callback gets the name and does the creating; the page then closes with no chat.
+Future<ChatSummary?> promptNewGroup(BuildContext context, AppDependencies deps, {AvatarPicker? pickPicture, Future<bool> Function(String name)? onCreateSpace}) async {
   final repo = deps.messengers;
   final api = deps.messengerApi;
   if (repo == null || api == null) return null;
@@ -52,12 +55,12 @@ Future<ChatSummary?> promptNewGroup(BuildContext context, AppDependencies deps, 
   ]);
   offers.sort((a, b) => a.platform.name.compareTo(b.platform.name));
   if (!context.mounted) return null;
-  if (offers.isEmpty) {
+  if (offers.isEmpty && onCreateSpace == null) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.noneOfYourConnectedMessengersCan2)));
     return null;
   }
   final chat = await Navigator.of(context).push<BridgedChat>(MaterialPageRoute(
-    builder: (_) => NewGroupPage(repo: repo, api: api, offers: offers, pickPicture: pickPicture ?? pickGroupPicture),
+    builder: (_) => NewGroupPage(repo: repo, api: api, offers: offers, pickPicture: pickPicture ?? pickGroupPicture, onCreateSpace: onCreateSpace),
   ));
   if (chat == null) return null;
   return summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '');
@@ -80,20 +83,23 @@ String timerLabel(int ms) {
 }
 
 class NewGroupPage extends StatefulWidget {
-  const NewGroupPage({super.key, required this.repo, required this.api, required this.offers, required this.pickPicture});
+  const NewGroupPage({super.key, required this.repo, required this.api, required this.offers, required this.pickPicture, this.onCreateSpace});
   final MessengerRepository repo;
   final MessengerApi api;
   final List<GroupOffer> offers;
   final AvatarPicker pickPicture;
+  final Future<bool> Function(String name)? onCreateSpace;
 
   @override
   State<NewGroupPage> createState() => _NewGroupPageState();
 }
 
 class _NewGroupPageState extends State<NewGroupPage> {
-  late GroupOffer _offer = widget.offers.first;
-  late String _login = _offer.platform.logins.first.id;
-  late GroupType _type = _offer.types.types.first;
+  // Room first when this page can make one; the networks follow.
+  late bool _decillion = widget.onCreateSpace != null;
+  late GroupOffer _offer = widget.offers.isNotEmpty ? widget.offers.first : GroupOffer(const MessengerPlatform(id: '', name: '', state: '', support: ''), const GroupTypes());
+  late String _login = _offer.platform.logins.isEmpty ? '' : _offer.platform.logins.first.id;
+  late GroupType _type = _offer.types.types.isEmpty ? const GroupType(id: '') : _offer.types.types.first;
   final _name = TextEditingController();
   final _topic = TextEditingController();
   final _username = TextEditingController();
@@ -120,6 +126,8 @@ class _NewGroupPageState extends State<NewGroupPage> {
   }
 
   void _chooseNetwork(String id) => setState(() {
+        _decillion = id == _decillionId;
+        if (_decillion) return;
         _offer = widget.offers.firstWhere((o) => o.platform.id == id);
         _login = _offer.platform.logins.first.id;
         _type = _offer.types.types.first;
@@ -127,6 +135,22 @@ class _NewGroupPageState extends State<NewGroupPage> {
         _picture = null;
         _disappear = 0;
       });
+
+  static const _decillionId = 'decillion';
+
+  Future<void> _createSpace() async {
+    final name = _name.text.trim();
+    if (_busy || name.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    try {
+      if (await widget.onCreateSpace!(name) && mounted) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   /// Why the form cannot be sent yet, in words; empty when it can.
   String get _problem {
@@ -211,20 +235,41 @@ class _NewGroupPageState extends State<NewGroupPage> {
     final scheme = Theme.of(context).colorScheme;
     final type = _type;
     final problem = _problem;
-    final multiNet = widget.offers.length > 1;
+    final withRoom = widget.onCreateSpace != null;
+    final multiNet = widget.offers.length > 1 || withRoom;
+    Widget whereField() => AppChoiceField<String>(
+          label: context.l10n.messenger,
+          value: _decillion ? _decillionId : _offer.platform.id,
+          choices: [if (withRoom) AppChoice(_decillionId, 'Decillion'), for (final o in widget.offers) AppChoice(o.platform.id, o.platform.name)],
+          onChanged: _chooseNetwork,
+        );
+    if (_decillion) {
+      return Scaffold(
+        appBar: PageAppBar(title: Text(context.l10n.newRoomOrGroup)),
+        body: SafeArea(
+          child: ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+            whereField(),
+            const SizedBox(height: AppSpacing.md),
+            AppFieldLabel(context.l10n.workspaceName),
+            TextField(key: const ValueKey('room-name'), controller: _name, autofocus: true, textCapitalization: TextCapitalization.sentences, onSubmitted: (_) => _createSpace()),
+            const SizedBox(height: AppSpacing.lg),
+            FilledButton(
+              key: const ValueKey('create-room'),
+              onPressed: _busy || _name.text.trim().isEmpty ? null : _createSpace,
+              child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.create),
+            ),
+          ]),
+        ),
+      );
+    }
     return Scaffold(
-      appBar: PageAppBar(title: Text(context.l10n.newGroup)),
+      appBar: PageAppBar(title: Text(withRoom ? context.l10n.newRoomOrGroup : context.l10n.newGroup)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
             if (multiNet) ...[
-              AppChoiceField<String>(
-                label: context.l10n.messenger,
-                value: _offer.platform.id,
-                choices: [for (final o in widget.offers) AppChoice(o.platform.id, o.platform.name)],
-                onChanged: _chooseNetwork,
-              ),
+              whereField(),
               const SizedBox(height: AppSpacing.md),
             ],
             if (_offer.platform.logins.length > 1) ...[

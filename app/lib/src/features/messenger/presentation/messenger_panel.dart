@@ -14,6 +14,7 @@ import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
+import '../../../data/models/messenger.dart' show MessengerPlatform, PersonRef;
 import '../../../data/models/space.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -25,8 +26,7 @@ import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
-import '../../../shared/widgets/workspace_header.dart'
-    show promptCreateWorkspace;
+import '../../../shared/widgets/workspace_header.dart' show promptCreateWorkspace;
 import '../../bridges/bridged_summary.dart';
 import '../../bridges/groups/new_group_page.dart';
 import '../../bridges/network_badges.dart';
@@ -504,12 +504,19 @@ class _ChatListState extends State<_ChatList> {
   }
 
   Future<void> _newChat() async {
-    final peer = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
+    final picked = await Navigator.of(context).push<Object>(
+      MaterialPageRoute<Object>(
         builder: (_) => _NewChatPage(dependencies: widget.dependencies),
       ),
     );
-    if (peer == null || !mounted) return;
+    if (picked == null || !mounted) return;
+    // Someone on a connected messenger: the same list, a different way to start the chat.
+    if (picked is NewChatPick) {
+      final chat = await startNetworkChat(context, widget.dependencies, picked);
+      if (chat != null && mounted) await _open(chat);
+      return;
+    }
+    final peer = picked as String;
     try {
       final chat = await _service.openDirect(peer);
       if (!mounted) return;
@@ -522,10 +529,19 @@ class _ChatListState extends State<_ChatList> {
     }
   }
 
-  /// Same create flow as the workspace switcher's **New workspace** tile.
-  Future<void> _newSpace() async {
-    final created = await promptCreateWorkspace(context, widget.dependencies);
-    if (created == null || !mounted) return;
+  /// Makes the room the new-room-or-group page asked for, and opens it.
+  /// The page closes first, so the room opens over the list and not over the form.
+  Future<bool> _newSpaceNamed(String name, void Function(Workspace) made) async {
+    try {
+      made(await widget.dependencies.service.createSpace(name, ''));
+      return true;
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.createFailed(e))));
+      return false;
+    }
+  }
+
+  Future<void> _openCreatedSpace(Workspace created) async {
     // Prefer id so the desk loads this project, not a name collision / home.
     final openRoom = widget.onOpenSpaceRoom;
     if (openRoom != null && created.id.isNotEmpty) {
@@ -557,30 +573,12 @@ class _ChatListState extends State<_ChatList> {
         Offset.zero & overlay.size,
       ),
       items: [
-        if (_hasMessengers)
-          PopupMenuItem(
-            value: 'messenger',
-            child: ListTile(
-              dense: true,
-              leading: const Icon(Icons.chat_bubble_outline_rounded),
-              title: Text(context.l10n.newMessengerChat),
-            ),
-          ),
-        if (_hasMessengers)
-          PopupMenuItem(
-            value: 'group',
-            child: ListTile(
-              dense: true,
-              leading: const Icon(Icons.group_add_rounded),
-              title: Text(context.l10n.newMessengerGroup),
-            ),
-          ),
         PopupMenuItem(
           value: 'space',
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.workspaces_outline),
-            title: Text(context.l10n.newSpace),
+            leading: const Icon(Icons.group_add_rounded),
+            title: Text(context.l10n.newRoomOrGroup),
           ),
         ),
         PopupMenuItem(
@@ -594,14 +592,22 @@ class _ChatListState extends State<_ChatList> {
       ],
     );
     if (!mounted || picked == null) return;
-    if (picked == 'messenger') {
-      final chat = await promptNewMessengerChat(context, widget.dependencies);
-      if (chat != null && mounted) await _open(chat);
-    } else if (picked == 'group') {
-      final chat = await promptNewGroup(context, widget.dependencies);
-      if (chat != null && mounted) await _open(chat);
-    } else if (picked == 'space') {
-      await _newSpace();
+    if (picked == 'space') {
+      // One page for both: Decillion room first, then a group on each connected messenger that can make them.
+      Workspace? room;
+      // Without messengers there is nothing to choose: the room is made as before.
+      if (widget.dependencies.messengers == null || widget.dependencies.messengerApi == null) {
+        room = await promptCreateWorkspace(context, widget.dependencies);
+        if (room != null && mounted) await _openCreatedSpace(room);
+        return;
+      }
+      final chat = await promptNewGroup(context, widget.dependencies, onCreateSpace: (name) => _newSpaceNamed(name, (w) => room = w));
+      if (!mounted) return;
+      if (room != null) {
+        await _openCreatedSpace(room!);
+      } else if (chat != null) {
+        await _open(chat);
+      }
     } else if (picked == 'chat') {
       await _newChat();
     }
@@ -1991,6 +1997,8 @@ class _NewChatPageState extends State<_NewChatPage> {
   List<AccountSummary> _results = const [];
   List<Bot> _foundAgents = const [];
   List<Bot> _agents = const [];
+  // People of the connected messengers who match, with the network each is on.
+  List<({MessengerPlatform platform, PersonRef who})> _network = const [];
   Timer? _debounce;
   bool _searching = false;
 
@@ -2023,6 +2031,7 @@ class _NewChatPageState extends State<_NewChatPage> {
           setState(() {
             _results = const [];
             _foundAgents = const [];
+            _network = const [];
           });
         }
         return;
@@ -2038,8 +2047,10 @@ class _NewChatPageState extends State<_NewChatPage> {
             .catchError((_) => <Map<String, dynamic>>[]);
         final me = widget.dependencies.sessionController.session?.accountId;
         final mine = {for (final b in _agents) b.id};
+        final onNetworks = await _searchNetworks(q);
         if (mounted) {
           setState(() {
+            _network = onNetworks;
             _results = found.where((a) => a.id != me).toList();
             _foundAgents = bots
                 .map(Bot.fromJson)
@@ -2058,6 +2069,25 @@ class _NewChatPageState extends State<_NewChatPage> {
         if (mounted) setState(() => _searching = false);
       }
     });
+  }
+
+  /// The networks the person can start a chat on.
+  List<MessengerPlatform> get _networks => [
+        for (final p in widget.dependencies.messengers?.platforms ?? const <MessengerPlatform>[])
+          if (p.startChat.supported && p.logins.isNotEmpty) p,
+      ];
+
+  Future<List<({MessengerPlatform platform, PersonRef who})>> _searchNetworks(String q) async {
+    final api = widget.dependencies.messengerApi;
+    if (api == null || q.length < 2) return const [];
+    final all = await Future.wait([
+      for (final p in _networks)
+        api
+            .searchPeople(p.id, p.logins.first.id, q)
+            .then((r) => [for (final w in r.take(5)) (platform: p, who: w)])
+            .catchError((_) => <({MessengerPlatform platform, PersonRef who})>[]),
+    ]);
+    return [for (final l in all) ...l];
   }
 
   @override
@@ -2149,6 +2179,23 @@ class _NewChatPageState extends State<_NewChatPage> {
                         subtitle: context.l10n.person,
                         onTap: () => Navigator.of(context).pop(r.id),
                       ),
+                    for (final n in _network)
+                      _PickTile(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        title: n.who.label,
+                        avatar: widget.dependencies.messengerApi?.mediaUrlNow(n.who.avatar) ?? '',
+                        subtitle: n.platform.name,
+                        onTap: () => Navigator.of(context).pop(NewChatPick(n.platform, n.platform.logins.first.id, n.who.id)),
+                      ),
+                    // What was typed can be a number or a name the network knows, though it is in nobody's list.
+                    if (raw.length >= 3 && !pastedId)
+                      for (final p in _networks)
+                        _PickTile(
+                          icon: Icons.send_rounded,
+                          title: raw,
+                          subtitle: context.l10n.data(p.name),
+                          onTap: () => Navigator.of(context).pop(NewChatPick(p, p.logins.first.id, raw)),
+                        ),
                     for (final b in _foundAgents)
                       _PickTile(
                         icon: Icons.smart_toy_outlined,
@@ -2193,6 +2240,8 @@ class _NewChatPageState extends State<_NewChatPage> {
                         !_searching &&
                         _results.isEmpty &&
                         _foundAgents.isEmpty &&
+                        _network.isEmpty &&
+                        _networks.isEmpty &&
                         !pastedId)
                       Padding(
                         padding: const EdgeInsets.all(24),

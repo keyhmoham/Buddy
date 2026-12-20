@@ -24,6 +24,14 @@ Future<ChatSummary?> promptNewMessengerChat(BuildContext context, AppDependencie
   }
   final pick = await showNewMessengerChatForm(context, options);
   if (pick == null || !context.mounted) return null;
+  return startNetworkChat(context, deps, pick);
+}
+
+/// Starts (or finds) the chat with [pick] on its network and gives it as a row of the Chats list.
+Future<ChatSummary?> startNetworkChat(BuildContext context, AppDependencies deps, NewChatPick pick) async {
+  final repo = deps.messengers;
+  final api = deps.messengerApi;
+  if (repo == null || api == null) return null;
   try {
     final id = await api.startDm(pick.platform.id, pick.login, pick.who);
     await repo.refreshChats();

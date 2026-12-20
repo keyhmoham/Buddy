@@ -302,7 +302,7 @@ void main() {
 
     await tester.tap(inMessenger(find.byTooltip('New')));
     await tester.pumpAndSettle();
-    expect(find.text('New space'), findsOneWidget);
+    expect(find.text('New room or group'), findsOneWidget);
     expect(find.text('New chat'), findsOneWidget);
     await tester.tap(find.text('New chat'));
     await tester.pump();
@@ -329,16 +329,17 @@ void main() {
     );
   });
 
-  testWidgets('new space from the chats FAB opens the create workspace dialog', (
+  testWidgets('new room or group from the chats FAB opens the room form', (
     tester,
   ) async {
     await openHomeChats(tester, const Size(1440, 900));
 
     await tester.tap(inMessenger(find.byTooltip('New')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('New space'));
+    await tester.tap(find.text('New room or group'));
     await tester.pumpAndSettle();
 
+    // No messenger service here, so it is the room dialog alone.
     expect(find.text('New workspace'), findsOneWidget);
     expect(find.text('Workspace name'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Create'), findsOneWidget);
