@@ -15,6 +15,7 @@ import '../../shared/widgets/app_inputs.dart';
 import '../../shared/widgets/sky_ui.dart';
 import 'login/embedded_login.dart';
 import 'login/embedded_login_view.dart';
+import 'login/login_tutorials.dart';
 import 'login/phone_countries.dart';
 import 'login/phone_field.dart';
 import 'login/remote_window.dart';
@@ -208,7 +209,13 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                 if (_error != null) _errorCard(context),
                 if (_step == null && _error == null && widget.platform.flows.length > 1) _flowPicker(context),
                 if (_step == null && _busy) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
-                if (_step != null) ..._stepBody(context, _step!, traits),
+                if (_step != null) ...[
+                  // The paste screen of a cookies step has its own, longer guide (`CookiePaste`).
+                  if (!(_step!.type == 'cookies' && (_pasteInstead || widget.signIn == LoginSignIn.pasteOnly)))
+                    if (tutorialFor(widget.platform.id, widget.platform.name, _step!.stepId, _step!.type) case final t?)
+                    Padding(padding: const EdgeInsets.only(bottom: 16), child: _TutorialCard(key: ValueKey('tutorial-${_step!.stepId}'), tutorial: t, open: _step!.type != 'cookies')),
+                  ..._stepBody(context, _step!, traits),
+                ],
               ],
             ),
           ),
@@ -444,6 +451,61 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
         },
       ),
     ]);
+  }
+}
+
+/// How to do the step in front of the person, in numbered lines; folds away once it is known.
+class _TutorialCard extends StatefulWidget {
+  const _TutorialCard({super.key, required this.tutorial, this.open = true});
+  final LoginTutorial tutorial;
+
+  /// Whether it starts unfolded (a sign-in window explains itself, so there it starts folded).
+  final bool open;
+  @override
+  State<_TutorialCard> createState() => _TutorialCardState();
+}
+
+class _TutorialCardState extends State<_TutorialCard> {
+  late bool _open = widget.open;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final t = widget.tutorial;
+    return Container(
+      decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          key: const ValueKey('tutorial-toggle'),
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => setState(() => _open = !_open),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            child: Row(children: [
+              Icon(Icons.help_outline_rounded, size: 20, color: scheme.primary),
+              const SizedBox(width: 10),
+              Expanded(child: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
+              Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: scheme.onSurfaceVariant),
+            ]),
+          ),
+        ),
+        if (_open)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (var i = 0; i < t.steps.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(width: 22, child: Text('${i + 1}.', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600))),
+                    Expanded(child: Text(t.steps[i], style: const TextStyle(fontSize: 13.5, height: 1.4))),
+                  ]),
+                ),
+              if (t.note != null) Text(t.note!, style: TextStyle(fontSize: 12.5, height: 1.4, color: scheme.onSurfaceVariant)),
+            ]),
+          ),
+      ]),
+    );
   }
 }
 

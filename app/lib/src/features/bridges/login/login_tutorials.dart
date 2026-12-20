@@ -1,0 +1,116 @@
+// GENERATED from frontend/src/features/messenger/loginTutorials.ts (keep the two in step). {name} is the network's name.
+
+class LoginTutorial {
+  const LoginTutorial(this.title, this.steps, [this.note]);
+  final String title;
+  final List<String> steps;
+  final String? note;
+}
+
+const _tutorials = <String, LoginTutorial>{
+  'telegram:phone_number': LoginTutorial('Sign in to Telegram', [
+    'Pick your country in the menu and type your number without the country code.',
+    'Press Continue. Telegram sends a login code to the account\'s other devices (the “Telegram” chat), or by SMS if none is signed in.',
+  ], 'Use the number of the Telegram account you want to connect, not a new one.'),
+  'telegram:code': LoginTutorial('Enter the Telegram code', [
+    'Open Telegram on your phone or computer. The code arrives in the chat named “Telegram” (or as an SMS).',
+    'Type the code here and press Continue. Never share this code with anyone else.',
+  ]),
+  'telegram:password': LoginTutorial('Two-step password', [
+    'Your account has Two-Step Verification, so Telegram asks for the password you chose when you turned it on.',
+    'Type it here and press Continue. If you forgot it, reset it in Telegram: Settings → Privacy and Security → Two-Step Verification.',
+  ], 'This is not your phone\'s lock code or the login code.'),
+  'telegram:qr': LoginTutorial('Scan with Telegram', [
+    'Open Telegram on your phone.',
+    'Go to Settings → Devices → Link Desktop Device.',
+    'Point the camera at the QR code on this screen. The code refreshes by itself every few seconds.',
+  ]),
+  'whatsapp:qr': LoginTutorial('Scan with WhatsApp', [
+    'Open WhatsApp on the phone that has your account.',
+    'Android: tap ⋮ → Linked devices → Link a device. iPhone: Settings → Linked devices → Link a device.',
+    'Point the camera at the QR code on this screen. If you can\'t scan it, go back and choose “link with a phone number” instead.',
+  ]),
+  'whatsapp:phone': LoginTutorial('Link with a phone number', [
+    'Pick your country and type the number of the WhatsApp account (without the country code).',
+    'Press Continue. An 8-character code appears on the next screen.',
+  ], 'Use the number that is registered in WhatsApp on your phone.'),
+  'whatsapp:code': LoginTutorial('Type the code into WhatsApp', [
+    'Open WhatsApp on your phone → Linked devices → Link a device.',
+    'Tap “Link with phone number instead” at the bottom.',
+    'Type the 8-character code shown on this screen. This page continues by itself once WhatsApp accepts it.',
+  ]),
+  'signal:qr': LoginTutorial('Scan with Signal', [
+    'Open Signal on your phone.',
+    'Android: tap your profile picture → Linked devices → +. iPhone: Settings → Linked devices → Link New Device.',
+    'Scan the QR code on this screen. Signal asks you to confirm the link on the phone.',
+  ], 'Signal only shows messages from the moment of linking; older history is never copied to a linked device.'),
+  'gmessages:google_account': LoginTutorial('Sign in with Google', [
+    'Sign in to the same Google account that Google Messages on your phone uses.',
+    'Finish any 2-step check Google shows. Nothing you type here is stored by Decillion; only the session is kept.',
+  ]),
+  'gmessages:botguard': LoginTutorial('Security check', [
+    'Google runs a short security check in the background.',
+    'Wait a few seconds. If it fails, press Cancel and start again.',
+  ]),
+  'gmessages:qr': LoginTutorial('Pair with Google Messages', [
+    'Open Google Messages on your phone.',
+    'Tap your profile picture → Device pairing → QR code scanner.',
+    'Scan the QR code on this screen.',
+  ]),
+  'gmessages:emoji': LoginTutorial('Confirm the emoji', [
+    'Your phone shows a few emoji after the scan.',
+    'Tap the emoji that matches the one on this screen.',
+  ]),
+  'discord:token': LoginTutorial('Discord account token', [
+    'Normally the app signs in by itself in a window; sign in to Discord there and nothing else is needed.',
+    'If you must paste a token: open discord.com/app in a desktop browser and sign in, press F12 for the developer tools and open the Network tab.',
+    'Reload, click any request to discord.com/api, and copy the value of the “authorization” request header.',
+    'Paste it here and press Continue.',
+  ], 'A token is a full key to your account: never share it. Using it from third-party apps is against Discord\'s rules, so there is some risk of the account being limited.'),
+  'bluesky:password': LoginTutorial('Bluesky app password', [
+    'Your handle looks like you.bsky.social (or your own domain), without the @.',
+    'Do not use your main password. In Bluesky open Settings → Privacy and security → App passwords → Add app password.',
+    'Name it “Decillion”, leave direct-message access allowed, and copy the generated password (xxxx-xxxx-xxxx-xxxx).',
+    'Paste it here and press Continue.',
+  ], 'You can revoke this app password in Bluesky at any time without changing your main password.'),
+  'zulip:login': LoginTutorial('Connect Zulip', [
+    'Server is your organization\'s address, for example https://yourorg.zulipchat.com.',
+    'Email is the one you sign in with.',
+    'For the secret, use your password, or better your API key: in Zulip open Personal settings → Account & privacy → Show/change your API key.',
+  ]),
+  'irc:login': LoginTutorial('Connect IRC', [
+    'Server is the host and TLS port, for example irc.libera.chat:6697.',
+    'Nick is the name you use on that network.',
+    'Password is only needed if your nick is registered (NickServ). Leave it empty otherwise.',
+    'Channels is optional: a comma-separated list such as #one, #two that are joined right away.',
+  ]),
+  'twitter:juicebox_pin': LoginTutorial('X Chat PIN', [
+    'X encrypts chats with a 4-digit PIN that you chose when you first opened X Chat.',
+    'Type that same PIN here. It is used on this device to unlock your encrypted chats.',
+  ], 'If you never set a PIN, open X Chat once in the X app to create it, then come back.'),
+  '*:cookies': LoginTutorial('Sign in to {name}', [
+    'A sign-in window for {name} opens. Sign in exactly as you do on the website, including any 2-step check.',
+    'Wait until the window closes by itself. Decillion only keeps the session it needs; your password is not stored.',
+    'If your browser can\'t open the window, use “Paste instead” and follow the steps shown there.',
+  ], 'Tip: signing out of {name} in your normal browser can end this connection. A private window avoids that.'),
+  'gvoice:cookies': LoginTutorial('Sign in to Google Voice', [
+    'Sign in to the Google account that owns your Google Voice number.',
+    'Finish any 2-step check Google shows, then wait for the window to close.',
+  ]),
+  '*:qr': LoginTutorial('Scan the QR code', [
+    'Open the app of this network on the phone that has your account.',
+    'Find “Linked devices” (or “Scan QR”) in its settings.',
+    'Scan the code on this screen. It refreshes by itself.',
+  ]),
+};
+
+/// The tutorial for a step of a network, or null when there is nothing to teach.
+LoginTutorial? tutorialFor(String platformId, String platformName, String stepId, String stepType) {
+  if (stepType == 'complete') return null;
+  final last = stepId.split('.').last;
+  final kind = stepType == 'cookies' ? 'cookies' : last;
+  final t = _tutorials['$platformId:$last'] ?? _tutorials['$platformId:$kind'] ?? _tutorials['*:$kind'];
+  if (t == null) return null;
+  String fill(String s) => s.replaceAll('{name}', platformName);
+  return LoginTutorial(fill(t.title), [for (final s in t.steps) fill(s)], t.note == null ? null : fill(t.note!));
+}
