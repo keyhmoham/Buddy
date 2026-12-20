@@ -522,7 +522,6 @@ class _HoverRowState extends State<_HoverRow> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final menuButton = Builder(
       builder: (button) => SizedBox(
         width: 26,

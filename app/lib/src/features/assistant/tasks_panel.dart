@@ -834,7 +834,6 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
   @override
   Widget build(BuildContext context) {
     if (task.isEmpty) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
     return Material(
       color: ThemeRoles.selectedFill(context),
       borderRadius: BorderRadius.circular(14),

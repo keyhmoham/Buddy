@@ -323,7 +323,6 @@ class AppAmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final top = math.max(max, value);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       AppFieldLabel(

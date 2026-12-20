@@ -163,8 +163,10 @@ void main() {
     // none for F2.
     expect(find.byType(Image), findsNWidgets(2));
     final face = tester.widget<AvatarFace>(find.byType(AvatarFace));
+    // Decoded at the size it is drawn, so the network image sits inside a resize wrapper.
+    expect(face.foregroundImage, isA<ResizeImage>());
     expect(
-      (face.foregroundImage as NetworkImage).url,
+      ((face.foregroundImage as ResizeImage).imageProvider as NetworkImage).url,
       'https://node.example/v1/files/$fileId/content',
     );
   });

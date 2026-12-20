@@ -225,7 +225,6 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
   }
 
   Widget _tile(RoomThread t, {required IconData icon, String? subtitle}) {
-    final scheme = Theme.of(context).colorScheme;
     final selected = t.id == widget.currentId;
     final preview = t.lastBody.replaceAll(RegExp(r'\s+'), ' ').trim();
     return ListTile(

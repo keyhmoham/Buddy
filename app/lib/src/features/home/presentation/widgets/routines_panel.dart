@@ -723,7 +723,6 @@ class _RoutineFormDialogState extends State<_RoutineFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final editing = widget.existing != null;
     final known = agents.any((a) => a.id == target);
     return AppFormFrame(

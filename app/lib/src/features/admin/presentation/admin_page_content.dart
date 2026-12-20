@@ -270,20 +270,6 @@ class _AppPageContentState extends State<AdminPageContent> {
 
   Widget _projects() => _buildProjectsPage(this);
 
-  /// The project every platform administrator is kept a member of: the node
-  /// adds each admin to it when it is chosen and whenever someone becomes one.
-  Widget _adminsSpaceCard(
-    List<Map<String, dynamic>> spaces,
-    Map<String, dynamic> current,
-  ) =>
-      _buildAdminsSpaceCard(this, spaces, current);
-
-  Future<void> _pickAdminsSpace(
-    List<Map<String, dynamic>> spaces,
-    String currentId,
-  ) async =>
-      _buildPickAdminsSpace(this, spaces, currentId);
-
   Widget _agents() => _buildAgentsPage(this);
 
   List<Widget> _agentRow(

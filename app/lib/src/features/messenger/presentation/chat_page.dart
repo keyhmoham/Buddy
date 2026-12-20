@@ -448,19 +448,6 @@ class _ChatPageState extends State<ChatPage> {
     return ids;
   }
 
-  /// Bot record id of the Direct's participant agent (any agent, not only
-  /// Decillion) — what `spaces.ask` / turn seeds address.
-  String get _participantBotId {
-    final peer = chat.peer;
-    if (peer == null || !peer.isAgent) return '';
-    if (peer.botId.isNotEmpty) return peer.botId;
-    for (final b in _agents) {
-      if (b.isBuiltin) continue;
-      if (b.accountId == peer.id || b.id == peer.id) return b.id;
-    }
-    return '';
-  }
-
   bool _isParticipantAgent(Bot b) {
     final ids = _participantIds;
     return ids.contains(b.id) || ids.contains(b.accountId);

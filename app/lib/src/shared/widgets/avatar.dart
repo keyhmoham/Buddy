@@ -51,7 +51,7 @@ class AppAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final picture = image ?? Avatars.of(avatar);
+    final picture = decodedAt(context, image ?? Avatars.of(avatar), radius * 2);
     final ringId = agent
         ? HaloRingCache.agent(identity)
         : HaloRingCache.person(identity);
@@ -102,7 +102,7 @@ class AvatarPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Avatars.of(avatar);
+    final image = decodedAt(context, Avatars.of(avatar), size);
     final corners = borderRadius ??
         (radius != null
             ? BorderRadius.circular(radius!)
@@ -135,4 +135,13 @@ class AvatarPicture extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// [provider] decoded no larger than it is drawn ([logical] pixels at this screen's density, never under 64), instead of at
+/// the picture's own size: a chat list of 1000-px profile photos would otherwise keep every one decoded in the image cache.
+/// A provider that is already resized, or null, is returned as it is.
+ImageProvider? decodedAt(BuildContext context, ImageProvider? provider, double logical) {
+  if (provider == null || provider is ResizeImage) return provider;
+  final px = (logical * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(64, 1024);
+  return ResizeImage(provider, width: px, policy: ResizeImagePolicy.fit);
 }

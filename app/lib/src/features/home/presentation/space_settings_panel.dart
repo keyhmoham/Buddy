@@ -838,7 +838,6 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return GlassSurface(
       borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
       child: Padding(
