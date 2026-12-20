@@ -414,7 +414,7 @@ class _DesktopShell extends StatelessWidget {
                 indicatorShape: const StadiumBorder(),
                 leadingAtTop: true,
                 trailingAtBottom: true,
-                leading: _RailHeader(onSearch: onSearch),
+                leading: const SizedBox(height: 12),
                 trailing: _RailFooter(dependencies: dependencies),
                 destinations: [
                   for (final destination in _destinations)
@@ -435,56 +435,6 @@ class _DesktopShell extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _RailHeader extends StatelessWidget {
-  const _RailHeader({required this.onSearch});
-
-  final VoidCallback onSearch;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 12),
-      child: Column(
-        children: [
-          IconButton(
-            tooltip: context.l10n.search2,
-            onPressed: onSearch,
-            icon: const Icon(Icons.search_rounded),
-          ),
-          const SizedBox(height: 8),
-          Tooltip(
-            message: 'Buddy',
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: ThemeChrome.paintsAtmosphere(context)
-                    ? null
-                    : context.surfaceColor(SurfaceRole.inset),
-                border: ThemeChrome.paintsAtmosphere(context)
-                    ? null
-                    : Border.all(color: scheme.outlineVariant),
-                gradient: ThemeChrome.paintsAtmosphere(context)
-                    ? LinearGradient(colors: [scheme.tertiary, scheme.primary])
-                    : null,
-              ),
-              child: Icon(
-                Icons.bolt_rounded,
-                size: 22,
-                color: ThemeChrome.paintsAtmosphere(context)
-                    ? scheme.onPrimary
-                    : scheme.onSurface,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
