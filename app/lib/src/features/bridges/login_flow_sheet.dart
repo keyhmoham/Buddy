@@ -15,6 +15,8 @@ import '../../shared/widgets/app_inputs.dart';
 import '../../shared/widgets/sky_ui.dart';
 import 'login/embedded_login.dart';
 import 'login/embedded_login_view.dart';
+import 'login/phone_countries.dart';
+import 'login/phone_field.dart';
 import 'login/remote_window.dart';
 import 'platform_traits.dart';
 
@@ -56,6 +58,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
   final _form = GlobalKey<FormState>();
   final Map<String, TextEditingController> _text = {};
   final Map<String, String> _choice = {};
+  final Map<String, PhoneCountry> _country = {};
 
   @override
   void initState() {
@@ -115,12 +118,14 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     }
     _text.clear();
     _choice.clear();
+    _country.clear();
     _pasteInstead = false;
     for (final f in step.fields) {
       if (f.type == 'select') {
         _choice[f.id] = f.defaultValue.isNotEmpty ? f.defaultValue : (f.options.isEmpty ? '' : f.options.first.id);
       } else {
         _text[f.id] = TextEditingController(text: f.defaultValue);
+        if (f.type == 'phone_number') _country[f.id] = defaultPhoneCountry;
       }
     }
     setState(() {
@@ -139,10 +144,19 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     final step = _step;
     if (step == null || !(_form.currentState?.validate() ?? false)) return;
     final data = <String, dynamic>{
-      for (final e in _text.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim(),
+      for (final e in _text.entries)
+        // Phone numbers go out whole: the chosen country's code plus the national number.
+        if (_valueOf(e.key, e.value.text) case final v?) e.key: v,
       ..._choice,
     };
     await _run(() => widget.api.loginStep(step.processId, step.stepId, 'user_input', data));
+  }
+
+  String? _valueOf(String id, String typed) {
+    final country = _country[id];
+    if (country != null) return composePhone(country, typed);
+    final t = typed.trim();
+    return t.isEmpty ? null : t;
   }
 
   /// Tells the gateway to drop an unfinished login, once, however the sheet is left.
@@ -383,6 +397,30 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       _ when RegExp(r'^\^?\[0-9\]').hasMatch(f.pattern) => TextInputType.number,
       _ => TextInputType.text,
     };
+    if (_country.containsKey(f.id)) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AppFieldLabel(label, hint: hint),
+        PhoneNumberField(
+          controller: _text[f.id]!,
+          country: _country[f.id]!,
+          onCountry: (c) => setState(() => _country[f.id] = c),
+          placeholder: f.placeholder.startsWith('+') || f.placeholder.isEmpty ? null : f.placeholder,
+          validator: (v) {
+            final phone = composePhone(_country[f.id]!, v ?? '');
+            if (phone == null) {
+              if ((v ?? '').trim().isNotEmpty) return context.l10n.notInTheExpectedFormat;
+              return f.optional ? null : context.l10n.requiredLabel;
+            }
+            if (f.pattern.isNotEmpty) {
+              try {
+                if (!RegExp(f.pattern).hasMatch(phone)) return context.l10n.notInTheExpectedFormat;
+              } catch (_) {}
+            }
+            return null;
+          },
+        ),
+      ]);
+    }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       AppFieldLabel(label, hint: hint),
       TextFormField(

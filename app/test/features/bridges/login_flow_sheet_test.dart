@@ -77,6 +77,19 @@ void main() {
     expect(api.cancelled, isEmpty, reason: 'a finished login is not cancelled');
   });
 
+  testWidgets('a phone field has a country menu defaulting to Iran, and the code is added when sending', (tester) async {
+    api.steps.addAll([step('user_input', fields: const [phone]), step('user_input', id: 's2', fields: const [code])]);
+    await show(tester, platform('telegram'));
+    expect(find.text('🇮🇷'), findsOneWidget);
+    expect(find.text('+98'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), '0912 345 6789');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(api.loginCalls.last, 'step:s1:user_input:phone=+989123456789');
+    await tester.tap(find.byTooltip('Cancel'));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a field the bridge says is malformed is stopped before it is sent', (tester) async {
     api.steps.add(step('user_input', fields: const [phone]));
     await show(tester, platform('telegram'));
