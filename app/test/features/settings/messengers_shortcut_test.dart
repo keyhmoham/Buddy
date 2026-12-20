@@ -1,0 +1,48 @@
+import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/core/network/session_store.dart';
+import 'package:buddy/src/core/settings/app_settings.dart';
+import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../fake_buddy_service.dart';
+
+void main() {
+  testWidgets('the Messengers shortcut opens that page alone, with a Back that leaves it, on a wide screen too', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1600, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final d = AppDependencies.withService(FakeBuddyService());
+    d.sessionController.setSession(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
+    await tester.pumpWidget(
+      AppSettingsScope(
+        controller: AppSettingsController(),
+        child: MaterialApp(
+          theme: AppTheme.lightWith(const Color(0xFF8B7BFF)),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(dependencies: d, openMessengers: true))),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    // The section list of the whole Settings is not there; the page has a Back.
+    expect(find.text('Appearance'), findsNothing);
+    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsNothing);
+    expect(find.text('open'), findsOneWidget);
+  });
+}

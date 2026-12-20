@@ -258,6 +258,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         : math.max(windowClass.margin, (width - 840) / 2);
     final isAdmin = widget.dependencies?.sessionController.isAdmin ?? false;
 
+    // Opened from a shortcut (the Connect messengers button) it is one page with a Back that leaves it, at any width:
+    // the phone's page, not the whole Settings with its section list.
+    if (widget.openMessengers) {
+      final column = math.max(windowClass.margin, (width - 840) / 2);
+      return Scaffold(
+        backgroundColor: context.surfaceColor(SurfaceRole.page),
+        body: _buildDetail(context, column, _SettingsPane.messengers, onBack: () => Navigator.of(context).maybePop()),
+      );
+    }
+
     if (!split) return _buildMobile(context, side, isAdmin);
 
     final page = Scaffold(
@@ -561,7 +571,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildDetail(BuildContext context, double side, _SettingsPane pane) {
+  Widget _buildDetail(BuildContext context, double side, _SettingsPane pane, {VoidCallback? onBack}) {
     final title = _SettingsNav.labelOf(pane);
     // The bar is outside the scroll view so Back stays reachable.
     return Column(
@@ -581,7 +591,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 IconButton(
                   tooltip: context.l10n.back,
-                  onPressed: () => setState(() => _mobilePane = null),
+                  onPressed: onBack ?? () => setState(() => _mobilePane = null),
                   icon: const Icon(Icons.arrow_back_rounded),
                 ),
                 const SizedBox(width: AppSpacing.xxs),
