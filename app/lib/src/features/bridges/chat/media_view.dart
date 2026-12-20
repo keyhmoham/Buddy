@@ -72,7 +72,8 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     final msg = widget.message;
     final m = msg.media!;
     final scheme = Theme.of(context).colorScheme;
-    final isImage = (m.mime.startsWith('image/') && m.mime != 'image/svg+xml') || msg.kind == 'sticker' || msg.kind == 'image';
+    final isVideo = m.mime.startsWith('video/'); // an animated sticker or GIF sent as a video plays, it is not an image
+    final isImage = !isVideo && ((m.mime.startsWith('image/') && m.mime != 'image/svg+xml') || msg.kind == 'sticker' || msg.kind == 'image');
     if (isImage) return _image(context, m, sticker: msg.kind == 'sticker');
     if (msg.kind == 'audio' || m.mime.startsWith('audio/')) return _audio(context, m);
     if (msg.kind == 'video' || m.mime.startsWith('video/')) return _video(context, m);
