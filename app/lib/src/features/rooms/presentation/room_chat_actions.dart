@@ -99,7 +99,7 @@ class ServiceChatActions extends RoomChatActions {
   bool get canRecordVoice => _dmUpload || (!direct && spaceId.isNotEmpty);
 
   @override
-  bool get storesVoice => _dmUpload;
+  bool get storesVoice => true;
 
   @override
   Future<void> react(RoomMessage m, String emoji) => direct ? service.dmReact(m.id, emoji: emoji) : service.messageReact(spaceId, m.id, emoji: emoji);
@@ -120,7 +120,7 @@ class ServiceChatActions extends RoomChatActions {
     List<int> waveform = const [],
   }) => _dmUpload
       ? service.dmFileUpload(peerId, name: name, mime: mime, bytes: bytes, voice: voice, durationMs: durationMs, waveform: waveform)
-      : service.uploadFile(spaceId, roomId: roomId, name: name, mime: mime, bytes: bytes);
+      : service.uploadFile(spaceId, roomId: roomId, name: name, mime: mime, bytes: bytes, voice: voice, durationMs: durationMs, waveform: waveform);
 
   @override
   Future<void> discard(UploadedFile file) async {

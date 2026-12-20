@@ -1549,6 +1549,9 @@ class BuddyService implements BackendService {
     required String name,
     required String mime,
     required Uint8List bytes,
+    bool voice = false,
+    int durationMs = 0,
+    List<int> waveform = const [],
   }) async {
     final resp = await client.call('spaces', 'file_upload', body: {
       'space': spaceId,
@@ -1556,7 +1559,11 @@ class BuddyService implements BackendService {
       'name': name,
       'mime': mime,
       'data': base64Encode(bytes),
-    });
+      // A recorded voice message keeps its length and wave, as in a direct chat.
+      if (voice) 'voice': true,
+      if (voice && durationMs > 0) 'duration_ms': durationMs,
+      if (voice && waveform.isNotEmpty) 'waveform': waveform,
+    }, requestTimeout: const Duration(minutes: 3));
     final m = resp.body as Map<String, dynamic>;
     return _fileFrom(m);
   }

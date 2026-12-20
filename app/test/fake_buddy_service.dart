@@ -861,6 +861,9 @@ class FakeBuddyService extends BuddyService {
     required String name,
     required String mime,
     required Uint8List bytes,
+    bool voice = false,
+    int durationMs = 0,
+    List<int> waveform = const [],
   }) async {
     final id = 'file-${_fileSeq++}';
     final f = UploadedFile(
@@ -872,6 +875,9 @@ class FakeBuddyService extends BuddyService {
       roomId: roomId,
       contentUrl: '/v1/files/$id/content',
       bytes: bytes,
+      voice: voice,
+      durationMs: durationMs,
+      waveform: waveform,
       createdAt: DateTime.now(),
     );
     _files.putIfAbsent(spaceId, () => []).add(f);
