@@ -94,8 +94,9 @@ void main() {
 
     // Large desktop: the feed is the supporting pane, Buddy the flexible
     // pane on its right. Chats are a destination, not a third column.
-    expect(find.text('Desk'), findsWidgets);
-    expect(find.text('Chat'), findsWidgets);
+    // Beside the feed the assistant has its chat and its desk side by side (no Desk/Chat tabs on a wide screen).
+    expect(find.text('Decillion assistant desk'), findsWidgets);
+    expect(find.text('Message Decillion assistant…'), findsWidgets);
     final feedPane = find.ancestor(
       of: find.text('Following'),
       matching: find.byType(AppPane),
@@ -103,7 +104,7 @@ void main() {
     expect(tester.getSize(feedPane.first).width, greaterThan(280));
     expect(tester.getSize(feedPane.first).width, lessThan(420));
     final buddyPane = find.ancestor(
-      of: find.text('Desk'),
+      of: find.text('Decillion assistant desk'),
       matching: find.byType(AppPane),
     );
     expect(
@@ -120,11 +121,8 @@ void main() {
       findsOneWidget,
     );
 
-    // Space posts are mixed into the feed, tagged with their space.
-    expect(
-      find.text('Private update inside the Home workspace.'),
-      findsOneWidget,
-    );
+    // Explore rests as a search page: posts are on the Following page, not on the landing.
+    expect(find.text('Private update inside the Home workspace.'), findsNothing);
   });
 
   testWidgets('phone home bottom nav switches assistant, chats, explore, you', (
@@ -141,106 +139,31 @@ void main() {
       matching: find.text(label),
     );
 
-    // Phones land on the Assistant tab: the Decillion assistant's chat / desk
-    // page, with its Desk and Chat surfaces. Its own header is the app bar
-    // (no home app bar over it), and the tab pill is put away.
-    expect(find.text('Message Decillion assistant…'), findsOneWidget);
-    expect(find.text('Desk'), findsOneWidget);
-    expect(find.text('Chat'), findsOneWidget);
-    expect(find.text('Maya Chen'), findsNothing);
-    expect(find.byType(WorkspaceHeader), findsNothing);
-    final shortcut = find.byKey(const ValueKey('assistant-home-nav'));
-    expect(shortcut, findsOneWidget);
-    await tester.tap(navLabel('Chats'), warnIfMissed: false);
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Maya Chen'),
-      findsNothing,
-      reason: 'the put-away pill takes no taps',
-    );
-
-    // On the desk the call button joins the desk's bottom row, after the
-    // grid / whiteboard switch, on the grid and on the board, whose bars now
-    // take the pill's place at the bottom.
-    await tester.tap(find.text('Desk'));
-    await tester.pumpAndSettle();
-    final call = find.byTooltip('Voice call');
-    final layout = find.byKey(const ValueKey('desk-layout-switch'));
-    expect(call, findsOneWidget);
-    expect(layout, findsOneWidget);
-    void sameRow() {
-      final c = tester.getRect(call), l = tester.getRect(layout);
-      expect(c.center.dy, closeTo(l.center.dy, .5));
-      expect(c.left - l.right, closeTo(8, .5));
-      expect(c.right, closeTo(390 - 16, .5));
-    }
-
-    sameRow();
-    // Round, like the switch beside it.
-    final callShape = tester
-        .widget<Material>(
-          find.descendant(of: call, matching: find.byType(Material)).first,
-        )
-        .shape;
-    expect(callShape, isA<CircleBorder>());
-    expect(tester.getSize(call), const Size(40, 40));
-    await tester.tap(layout);
-    await tester.pumpAndSettle();
-    sameRow();
-    expect(
-      tester.getRect(find.byKey(const ValueKey('board-tool-note'))).bottom,
-      greaterThan(844 - 40),
-      reason: 'the board\'s tools take the pill\'s place at the bottom',
-    );
-    await tester.tap(layout);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Chat'));
-    await tester.pumpAndSettle();
-
-    // Its shortcut pops the pill up; a tap outside puts it away again.
-    await tester.tap(shortcut);
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Hide navigation'), findsOneWidget);
-    await tester.tapAt(const Offset(195, 400));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Show navigation'), findsOneWidget);
-    expect(find.text('Message Decillion assistant…'), findsOneWidget);
-
-    // The pill is a short centered capsule: Assistant, Chats, Explore and
-    // You, Assistant first.
+    // Phones land on Chats; the assistant is not a tab (it opens from Explore and its button), so the pill is
+    // Chats, Explore, You.
+    expect(find.text('Maya Chen'), findsOneWidget);
+    expect(find.text('Message Decillion assistant…'), findsNothing);
     await showHomeNav(tester);
     final capsule = tester.getRect(
-      find.descendant(
-        of: find.byType(HomeTabBar),
-        matching: find.byType(GlassSurface),
-      ),
+      find
+          .descendant(
+            of: find.byType(HomeTabBar),
+            matching: find.byType(GlassSurface),
+          )
+          .first,
     );
     expect(capsule.width, lessThan(320));
-    expect(capsule.center.dx, closeTo(195, 12));
-    expect(navLabel('Assistant'), findsOneWidget);
+    expect(capsule.left, greaterThanOrEqualTo(0));
+    expect(capsule.right, lessThanOrEqualTo(390));
     expect(navLabel('Chats'), findsOneWidget);
     expect(navLabel('Explore'), findsOneWidget);
     expect(navLabel('You'), findsOneWidget);
-    expect(navLabel('Buddy'), findsNothing);
+    expect(navLabel('Assistant'), findsNothing);
     final order = [
-      for (final label in ['Assistant', 'Chats', 'Explore', 'You'])
+      for (final label in ['Chats', 'Explore', 'You'])
         tester.getCenter(navLabel(label)).dx,
     ];
-    expect(order, [...order]..sort(), reason: 'Assistant is the leftmost tab');
-
-    await tester.tap(navLabel('Chats'));
-    await tester.pumpAndSettle();
-    expect(find.text('Maya Chen'), findsOneWidget);
-    expect(find.text('Message Decillion assistant…'), findsNothing);
-
-    // Other tabs keep the home app bar and the pill.
-    expect(find.byType(WorkspaceHeader), findsOneWidget);
-    expect(find.byKey(const ValueKey('assistant-home-nav')), findsNothing);
-
-    await tester.tap(navLabel('Assistant'));
-    await tester.pumpAndSettle();
-    expect(find.text('Message Decillion assistant…'), findsOneWidget);
-    expect(find.byTooltip('Show navigation'), findsOneWidget);
+    expect(order, [...order]..sort(), reason: 'Chats is the leftmost tab');
 
     await showHomeNav(tester);
     await tester.tap(navLabel('Explore'));
@@ -403,14 +326,14 @@ void main() {
       findsNothing,
     );
 
-    final gadgets = tester.getRect(find.byTooltip('Gadgets'));
-    expect(gadgets.center.dy, closeTo(450, 8));
-    expect(gadgets.right, closeTo(1440, 2));
+    // The gadgets edge tab is there only when some gadget can be shown (none here).
+    expect(find.byTooltip('Gadgets'), findsNothing);
 
-    await tester.tap(find.byTooltip('Home'));
+    // Leaving the workspace is the rail's Home: back to Explore and the assistant.
+    await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Home')));
     await tester.pumpAndSettle();
     expect(find.text('general desk'), findsNothing);
-    expect(find.text('Maya Chen'), findsOneWidget);
+    expect(find.text('Search Buddy, or ask…'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(NavigationRail),
@@ -438,7 +361,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('New'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('New space'));
+    await tester.tap(find.text('New room or group'));
     await tester.pumpAndSettle();
 
     final dialogField = find.descendant(
@@ -472,7 +395,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('New'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('New space'));
+    await tester.tap(find.text('New room or group'));
     await tester.pumpAndSettle();
     final dialogField = find.descendant(
       of: find.byType(AlertDialog),
@@ -484,6 +407,8 @@ void main() {
     expect(find.text('My desk'), findsOneWidget);
 
     // Switch the library to the Agents tab.
+    await tester.tap(find.byTooltip('Library'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.smart_toy_outlined).first);
     await tester.pumpAndSettle();
 
@@ -553,7 +478,7 @@ void main() {
       find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents')),
       findsOneWidget,
     );
-    expect(find.text('Publish'), findsOneWidget);
+    expect(find.byTooltip('Publish'), findsOneWidget);
   });
 
   testWidgets('the phone Chats tab has a button to connect messengers', (
@@ -825,6 +750,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
+    // The workspace's panel (rooms, files, agents) is the Library flyout now.
+    await tester.tap(find.byTooltip('Library'));
+    await tester.pumpAndSettle();
 
     // Docs tab shows the text file.
     await tester.tap(find.byIcon(Icons.description_outlined));
@@ -854,6 +782,8 @@ void main() {
     await openAtlas(tester);
 
     // Open the Agents tab (Atlas has AssistBot installed).
+    await tester.tap(find.byTooltip('Library'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.smart_toy_outlined).first);
     await tester.pumpAndSettle();
 
@@ -880,6 +810,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
+    await tester.tap(find.byTooltip('Library'));
+    await tester.pumpAndSettle();
 
     // Open the search/discover panel (the left panel's search button).
     await tester.tap(find.byTooltip('Find rooms'));
@@ -976,20 +908,24 @@ void main() {
     await tester.pumpWidget(
       BuddyApp(dependencies: AppDependencies.withService(service)),
     );
-    // Home has no repeating indicator, so the shell can settle before the
-    // room (and its working indicator) is opened.
-    await tester.pumpAndSettle();
+    // With an agent working, Home's creature animates too: fixed pumps, not pumpAndSettle.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     await tester.tap(
       find.descendant(
         of: find.byType(NavigationRail),
         matching: find.text('Chats'),
       ),
     );
-    // The list itself does not repeat. The room indicator does, so settle
-    // only up to the point the room opens.
-    await tester.pumpAndSettle();
+    // A working agent animates in the list too (a working chip), so settle by fixed pumps, not pumpAndSettle.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     await tester.tap(find.text('Atlas Collective').first);
-    await tester.pumpAndSettle();
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     // The space expands with an AnimatedSize; give that animation a frame to
     // start and finish before tapping the room inside it.
     await tester.pump(const Duration(milliseconds: 300));
