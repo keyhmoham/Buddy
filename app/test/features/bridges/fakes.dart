@@ -104,6 +104,10 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<List<BridgedChat>> chats() async => chatList;
 
+  LibraryPage libraryPage = const LibraryPage();
+  @override
+  Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) async => libraryPage;
+
   @override
   Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async =>
       (messages: messages[chatId] ?? const <BridgedMessage>[], next: '');

@@ -38,6 +38,8 @@ abstract class MessengerApi {
 
   Future<List<BridgedChat>> chats();
   Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40});
+  /// What the chat has shared (kind: all, media, gif, audio, voice, files, docs, links), newest first, a page at a time.
+  Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60});
   Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''});
   Future<void> deleteMessage(String chatId, String eventId);
   Future<void> react(String chatId, String eventId, String key, {required bool on});

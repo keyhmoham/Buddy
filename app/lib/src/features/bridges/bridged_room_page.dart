@@ -18,6 +18,7 @@ import '../../shared/widgets/app_form.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
 import '../home/presentation/workspace_screen.dart' show DirectChatLibrary;
+import '../explore/explore_text.dart';
 import '../local_messenger/room_sync.dart' show isLocalChat;
 import '../messenger/presentation/chat_page.dart' show ChatAvatar;
 import '../messenger/presentation/chat_shell.dart';
@@ -32,6 +33,7 @@ import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
+import 'shared_media_page.dart';
 
 /// One chat of a connected messenger, drawn by the same screen as a Decillion direct chat
 /// ([RoomChat]): the same bubbles, composer, attachments, voice notes, replies, reactions,
@@ -638,10 +640,12 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
           if (v == 'revoke') unawaited(_revoke());
           if (v == 'forget') unawaited(_agent!.clear());
           if (v == 'pin' || v == 'mute' || v == 'clear') unawaited(_chatPref(chat, v));
+          if (v == 'shared') unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SharedMediaPage(api: widget.api, chat: chat))));
         },
         itemBuilder: (context) {
           Widget row(IconData icon, String text) => ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
           return [
+            if (!isLocalChat(chat.id)) PopupMenuItem(value: 'shared', child: row(Icons.photo_library_outlined, exploreText(context, 'Shared media', 'رسانه‌های اشتراکی'))),
             PopupMenuItem(value: 'pin', child: row(chat.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
             PopupMenuItem(value: 'mute', child: row(chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
             PopupMenuItem(value: 'clear', child: row(Icons.delete_sweep_outlined, context.l10n.clearChatHere)),

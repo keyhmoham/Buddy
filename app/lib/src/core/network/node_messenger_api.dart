@@ -198,6 +198,16 @@ class NodeMessengerApi implements MessengerApi {
   }
 
   @override
+  Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) async {
+    final j = await _call('library', {'chat': chatId, 'kind': kind, 'limit': limit, if (before.isNotEmpty) 'before': before}, _slow);
+    return LibraryPage(
+      items: [for (final m in (j['items'] as List? ?? const [])) if (m is Map) LibraryItem.fromJson(m.cast())],
+      next: '${j['next'] ?? ''}',
+      counts: {for (final e in ((j['counts'] as Map?) ?? const {}).entries) '${e.key}': (e.value is num) ? (e.value as num).toInt() : 0},
+    );
+  }
+
+  @override
   Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''}) async {
     final j = await _call('send', {
       'chat': chatId,

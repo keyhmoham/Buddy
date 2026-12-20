@@ -452,6 +452,9 @@ class MessengerRepository extends ChangeNotifier {
           // A list that has settled is read once more, so nothing that arrived during the burst is missed.
           if (e.state == 'idle') unawaited(refreshChats());
         }
+      case 'avatar':
+        // A chat's picture landed after the list was sent.
+        unawaited(refreshChats());
       case 'bridge':
         // A login came up or went down: the accounts (and so the badges) have changed.
         unawaited(refreshPlatforms());

@@ -171,6 +171,10 @@ class CompositeMessengerApi implements MessengerApi {
       isLocalChat(chatId) ? _guard(() => _local.history(chatId, before: before, limit: limit)) : node.history(chatId, before: before, limit: limit);
 
   @override
+  Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) =>
+      isLocalChat(chatId) ? Future.value(const LibraryPage()) : node.library(chatId, kind: kind, before: before, limit: limit);
+
+  @override
   Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''}) =>
       isLocalChat(chatId) ? _guard(() => _local.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn)) : node.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn);
 

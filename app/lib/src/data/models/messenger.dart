@@ -515,6 +515,34 @@ class BridgedMedia {
       );
 }
 
+/// What a chat has shared, as the node sorts it: media, gif, audio, voice, files, docs, links.
+class LibraryItem {
+  const LibraryItem({required this.kind, required this.messageId, required this.ts, required this.sender, this.media, this.url = '', this.text = ''});
+  final String kind;
+  final String messageId;
+  final int ts;
+  final BridgedSender sender;
+  final BridgedMedia? media;
+  final String url;
+  final String text;
+  factory LibraryItem.fromJson(Map<String, dynamic> j) => LibraryItem(
+        kind: _str(j['kind']),
+        messageId: _str(j['message_id']),
+        ts: _int(j['ts']),
+        sender: BridgedSender.fromJson(j['sender']),
+        media: j['media'] is Map ? BridgedMedia.fromJson((j['media'] as Map).cast()) : null,
+        url: _str(j['url']),
+        text: _str(j['text']),
+      );
+}
+
+class LibraryPage {
+  const LibraryPage({this.items = const [], this.next = '', this.counts = const {}});
+  final List<LibraryItem> items;
+  final String next;
+  final Map<String, int> counts;
+}
+
 class BridgedReaction {
   const BridgedReaction({required this.key, required this.count, this.mine = false, this.by = const []});
   final String key;
