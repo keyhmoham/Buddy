@@ -707,6 +707,15 @@ Future<T?> showAppMenu<T>({
 }
 
 /// Drop-in frosted replacement for [PopupMenuButton].
+/// One row a menu takes over from a bar's icon button: its icon, its label and what it does.
+class MenuAction {
+  const MenuAction({required this.icon, required this.label, required this.onTap});
+
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
 class AppPopupMenuButton<T> extends StatelessWidget {
   const AppPopupMenuButton({
     super.key,
@@ -737,6 +746,52 @@ class AppPopupMenuButton<T> extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final double? splashRadius;
   final ButtonStyle? style;
+
+  /// The same menu with [actions] as its first rows, above a divider: what a bar shows as icon buttons, folded in.
+  AppPopupMenuButton<Object?> withActions(List<MenuAction> actions) {
+    if (actions.isEmpty) return AppPopupMenuButton<Object?>(
+      key: key,
+      itemBuilder: (c) => [for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>],
+      onSelected: onSelected == null ? null : (v) => onSelected!(v as T),
+      onCanceled: onCanceled,
+      tooltip: tooltip,
+      icon: icon,
+      iconSize: iconSize,
+      child: child,
+      enabled: enabled,
+      padding: padding,
+      splashRadius: splashRadius,
+      style: style,
+    );
+    return AppPopupMenuButton<Object?>(
+      key: key,
+      itemBuilder: (c) => [
+        for (final a in actions)
+          PopupMenuItem<Object?>(
+            value: a,
+            child: Row(children: [a.icon, const SizedBox(width: 12), Flexible(child: Text(a.label))]),
+          ),
+        const PopupMenuDivider(),
+        for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>,
+      ],
+      onSelected: (v) {
+        if (v is MenuAction) {
+          v.onTap();
+        } else {
+          onSelected?.call(v as T);
+        }
+      },
+      onCanceled: onCanceled,
+      tooltip: tooltip,
+      icon: icon,
+      iconSize: iconSize,
+      child: child,
+      enabled: enabled,
+      padding: padding,
+      splashRadius: splashRadius,
+      style: style,
+    );
+  }
 
   Future<void> _open(BuildContext context) async {
     final box = context.findRenderObject();

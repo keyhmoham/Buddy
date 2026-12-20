@@ -5,6 +5,7 @@ import 'package:buddy/src/features/bridges/agent_widgets.dart';
 import 'package:buddy/src/features/bridges/bridged_chat_page.dart';
 import 'package:buddy/src/features/bridges/chat/attachments.dart';
 import 'package:buddy/src/features/bridges/plugins/plugin_host.dart';
+import 'package:buddy/src/shared/widgets/overlay_panels.dart' show AppPopupMenuButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -321,7 +322,10 @@ void main() {
 
   testWidgets('search lists matches, steps between them, and closes with the back button', (tester) async {
     await open(tester, [m('1', 'invoice one', min: 0), m('2', 'lunch', min: 1), m('3', 'second invoice', min: 2)]);
-    await tester.tap(find.byKey(const ValueKey('search')));
+    // Search is a row of the bar's one menu.
+    await tester.tap(find.byType(AppPopupMenuButton<Object?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Search'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const ValueKey('search-field')), 'invoice');
     await tester.pumpAndSettle();

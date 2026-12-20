@@ -186,7 +186,14 @@ void main() {
       await tester.tap(inMessenger(find.text('Maya Chen')));
       await tester.pumpAndSettle();
       expect(find.text('Message Maya Chen…'), findsOneWidget);
-      expect(inChat(find.byTooltip('Work')), findsOneWidget);
+      // The bar's icon buttons (Work, Routines, calls) live in its one menu.
+      expect(inChat(find.byTooltip('Work')), findsNothing);
+      await tester.tap(inChat(find.byTooltip('Chat options')));
+      await tester.pumpAndSettle();
+      expect(find.text('Work'), findsOneWidget);
+      expect(find.text('Routines'), findsOneWidget);
+      await tester.tapAt(const Offset(2, 2));
+      await tester.pumpAndSettle();
       expect(inChat(find.byTooltip('Attach file')), findsOneWidget);
       // Direct chats float above the messenger: close the chat, not the list.
       final closeChat = find.descendant(

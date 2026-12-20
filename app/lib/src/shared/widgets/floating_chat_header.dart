@@ -5,6 +5,7 @@ import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_surfaces.dart';
 import 'glass_surface.dart';
+import 'overlay_panels.dart' show AppPopupMenuButton, MenuAction;
 
 /// The rounded glass pill that floats over the top of a chat: the frame the
 /// collapsing [FloatingChatHeader] sits in, and what a chat shows in its place
@@ -98,6 +99,27 @@ class FloatingChatHeader extends StatelessWidget {
   /// Keeps the subtitle on screen however far the bar has collapsed (something is happening).
   final bool pinSubtitle;
 
+  /// The menu on the bar's end, with the bar's icon buttons as its first rows.
+  Widget? _foldedMenu(BuildContext context) {
+    final folded = <MenuAction>[
+      for (final a in actions)
+        if (a is IconButton && a.onPressed != null)
+          MenuAction(icon: a.icon, label: a.tooltip ?? '', onTap: a.onPressed!),
+    ];
+    final m = menu;
+    if (m is AppPopupMenuButton) return m.withActions(folded);
+    if (m != null || folded.isEmpty) return m;
+    return AppPopupMenuButton<Object?>(
+      tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+      icon: const Icon(Icons.more_vert_rounded),
+      itemBuilder: (_) => [
+        for (final a in folded)
+          PopupMenuItem<Object?>(value: a, child: Row(children: [a.icon, const SizedBox(width: 12), Flexible(child: Text(a.label))])),
+      ],
+      onSelected: (v) => (v as MenuAction).onTap(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -182,17 +204,19 @@ class FloatingChatHeader extends StatelessWidget {
                         child: face,
                       ),
               ),
+              // The bar stays minimal: its icon buttons (work history, routines, calls, search) live in the one menu on its end.
               for (final action in actions)
-                IconButtonTheme(
-                  data: const IconButtonThemeData(
-                    style: ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                if (action is! IconButton)
+                  IconButtonTheme(
+                    data: const IconButtonThemeData(
+                      style: ButtonStyle(
+                        visualDensity: VisualDensity.compact,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
                     ),
+                    child: action,
                   ),
-                  child: action,
-                ),
-              if (menu != null) menu!,
+              ?_foldedMenu(context),
             ],
           ),
         );
