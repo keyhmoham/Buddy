@@ -37,7 +37,7 @@ String durationLabel(int ms) {
 /// A message's file, photo, video, voice note or sticker, as the bubble draws it. The file
 /// is fetched through the gateway with a short-lived token the gateway adds to the address.
 class MessageMediaView extends StatefulWidget {
-  const MessageMediaView({super.key, required this.message, required this.api, required this.foreground, this.hint, this.radius});
+  const MessageMediaView({super.key, required this.message, required this.api, required this.foreground, this.hint, this.radius, this.fillWidth});
   final BridgedMessage message;
   final MessengerApi api;
   final Color foreground;
@@ -45,6 +45,9 @@ class MessageMediaView extends StatefulWidget {
 
   /// The corner of a picture or video; null is the app's small corner, 0 where it fills a bubble's edge.
   final double? radius;
+
+  /// A picture or video in a bubble that frames it: shown this wide, whatever its own size, as Telegram does.
+  final double? fillWidth;
 
   @override
   State<MessageMediaView> createState() => _MessageMediaViewState();
@@ -63,6 +66,11 @@ class _MessageMediaViewState extends State<MessageMediaView> {
   static const _maxW = 260.0;
 
   Size _size(BridgedMedia m, {double max = _maxW}) {
+    final fill = widget.fillWidth;
+    if (fill != null) {
+      final h = m.width > 0 && m.height > 0 ? (fill * m.height / m.width).clamp(100.0, 440.0) : fill * .7;
+      return Size(fill, h);
+    }
     if (m.width > 0 && m.height > 0) {
       final w = m.width.toDouble().clamp(120.0, max);
       final h = (w * m.height / m.width).clamp(80.0, 340.0);

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/telegram_chat_style.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/space.dart';
@@ -97,6 +98,7 @@ Widget bridgedBody(
             foreground: fg,
             hint: slots?.media,
             radius: framing == BodyFraming.mediaOnly ? 15 : framing == BodyFraming.mediaTop ? 0 : null,
+            fillWidth: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop ? _framedMediaWidth(context, m, framing) : null,
           ),
         ),
       if (slots?.body != null)
@@ -274,4 +276,13 @@ BodyFraming framingOf(BridgedMessage m, {PluginSlots? slots}) {
   if (!still && !video) return BodyFraming.none;
   if (slots?.media?.circle ?? false) return BodyFraming.none;
   return caption ? BodyFraming.mediaTop : BodyFraming.mediaOnly;
+}
+
+/// How wide a framed picture or video is drawn: as wide as the bubble will be. A long caption makes the bubble as wide as it
+/// gets, so the picture fills it; a short one leaves the picture its usual width and the caption wraps under it.
+double _framedMediaWidth(BuildContext context, BridgedMessage m, BodyFraming framing) {
+  final widest = TelegramChat.maxBubble(MediaQuery.sizeOf(context).width);
+  const usual = 300.0;
+  final long = framing == BodyFraming.mediaTop && m.body.trim().length > 90;
+  return long ? widest : usual.clamp(0.0, widest);
 }
