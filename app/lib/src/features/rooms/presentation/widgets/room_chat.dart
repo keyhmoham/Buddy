@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../../agui/agui.dart';
 import '../../../../app_dependencies.dart';
@@ -12,6 +13,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/telegram_chat_style.dart';
 import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../core/theme/theme_surface.dart';
@@ -1069,14 +1071,14 @@ class _RoomChatState extends State<RoomChat> {
         children: [
           for (final e in counts.entries)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-              decoration: BoxDecoration(
-                color: fg.withValues(alpha: .08),
-                borderRadius: AppShape.borderRadius(context, 12),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: ShapeDecoration(
+                color: TelegramChat.of(context).fill(_isMine(m)).withValues(alpha: .18),
+                shape: const StadiumBorder(),
               ),
               child: Text(
                 e.value > 1 ? '${e.key} ${e.value}' : e.key,
-                style: const TextStyle(fontSize: 12),
+                style: const TextStyle(fontSize: 14),
               ),
             ),
         ],
@@ -1231,14 +1233,16 @@ class _RoomChatState extends State<RoomChat> {
   // The answered message, quoted at the top of a reply.
   Widget _quote(RoomMessage m, Color fg) {
     final original = _byId(m.replyTo);
-    final scheme = Theme.of(context).colorScheme;
+    final tg = TelegramChat.of(context);
+    final mine = _isMine(m);
+    final line = tg.line(mine);
     return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      margin: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 6, 3),
       decoration: BoxDecoration(
-        color: fg.withValues(alpha: .07),
-        borderRadius: BorderRadius.circular(8),
-        border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
+        color: line.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(4),
+        border: BorderDirectional(start: BorderSide(color: line, width: 2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1249,21 +1253,21 @@ class _RoomChatState extends State<RoomChat> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                color: scheme.primary,
+                fontSize: TelegramChat.nameSize,
+                fontWeight: FontWeight.w600,
+                color: tg.name(mine),
               ),
             ),
           AutoDirection(
             text: original == null ? '' : _quoteText(original),
             child: Text(
               original == null ? context.l10n.anEarlierMessage : _quoteText(original),
-              maxLines: 2,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: TelegramChat.nameSize,
                 fontStyle: original == null ? FontStyle.italic : FontStyle.normal,
-                color: fg.withValues(alpha: .75),
+                color: fg,
               ),
             ),
           ),
@@ -2641,8 +2645,10 @@ class _RoomChatState extends State<RoomChat> {
     // what an agent writes is long-form and stays plain text on the page, under
     // its name. A direct chat has no avatars or names: it is two people.
     final boxed = !sender.agent;
-    final fg = mine ? scheme.onPrimaryContainer : scheme.onSurface;
-    final faint = fg.withValues(alpha: .6);
+    final tg = TelegramChat.of(context);
+    // Telegram's own ink on its own bubbles; what an agent writes sits on the page, so it keeps the theme's.
+    final fg = boxed ? tg.text(mine) : scheme.onSurface;
+    final faint = boxed ? tg.time(mine) : fg.withValues(alpha: .6);
     final bool direct = widget.receipts;
     final images = m.attachments.where((f) => f.isImage && !f.isFolder).toList();
     final hasText = m.body.trim().isNotEmpty;
@@ -2667,7 +2673,7 @@ class _RoomChatState extends State<RoomChat> {
         (deps == null || _proxyPathIn(m.body) == null) &&
         m.reactions.isEmpty;
     final width = MediaQuery.sizeOf(context).width;
-    final bubbleMax = boxed ? (width * .76).clamp(240.0, 440.0) : 540.0;
+    final bubbleMax = boxed ? TelegramChat.maxBubble(width) : 540.0;
     final photoWidth = (bubbleMax - 6).clamp(200.0, 270.0);
 
     Widget stamp({required bool onPhoto}) {
@@ -2687,7 +2693,7 @@ class _RoomChatState extends State<RoomChat> {
                       }
                     },
             )
-          : Text(time, style: TextStyle(fontSize: 11, height: 1.1, color: ink));
+          : Text(time, style: TextStyle(fontSize: TelegramChat.timeSize, height: 1.1, color: ink));
       final row = Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -2697,9 +2703,9 @@ class _RoomChatState extends State<RoomChat> {
             const SizedBox(width: 3),
             Icon(
               seen ? Icons.done_all_rounded : Icons.done_rounded,
-              size: 14,
+              size: 15,
               semanticLabel: seen ? context.l10n.seen : context.l10n.sent,
-              color: onPhoto ? Colors.white : (seen ? scheme.primary : faint),
+              color: onPhoto ? Colors.white : (boxed ? tg.checkOut : faint),
             ),
           ],
         ],
@@ -2739,7 +2745,7 @@ class _RoomChatState extends State<RoomChat> {
           ? const EdgeInsets.symmetric(vertical: 2)
           : withPhoto
           ? const EdgeInsets.all(3)
-          : const EdgeInsets.fromLTRB(11, 6, 11, 5),
+          : TelegramChat.padding,
       decoration: boxed
           ? ThemeChrome.messageBubble(
               context,
@@ -2749,7 +2755,7 @@ class _RoomChatState extends State<RoomChat> {
             )
           : null,
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: fg, fontSize: 15, height: 1.3),
+        style: TextStyle(color: fg, fontSize: TelegramChat.textSize, height: 1.25),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -2763,9 +2769,9 @@ class _RoomChatState extends State<RoomChat> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: TelegramChat.nameSize,
                       fontWeight: FontWeight.w600,
-                      color: scheme.primary,
+                      color: TelegramChat.senderColor(m.senderId, dark: tg.dark),
                     ),
                   ),
                 ),
@@ -2889,7 +2895,7 @@ class _RoomChatState extends State<RoomChat> {
               ),
       );
     }
-    return Padding(
+    final row = Padding(
       padding: EdgeInsets.only(top: continued ? 2 : 8),
       child: Row(
         mainAxisAlignment: mine
@@ -2952,10 +2958,30 @@ class _RoomChatState extends State<RoomChat> {
               ),
             ),
           ),
-          SizedBox(width: mine ? 4 : 12),
+          SizedBox(width: mine ? 8 : 12),
         ],
       ),
     );
+    // A new day starts with its date on a round pill, as in Telegram.
+    if (previous != null && _sameDay(previous.createdAt, m.createdAt)) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [TelegramServicePill(_dayLabel(context, m.createdAt)), row],
+    );
+  }
+
+  static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+  static String _dayLabel(BuildContext context, DateTime t) {
+    final now = DateTime.now();
+    if (_sameDay(t, now)) return context.l10n.today;
+    if (_sameDay(t, now.subtract(const Duration(days: 1)))) return context.l10n.yesterday;
+    final locale = Localizations.localeOf(context).toString();
+    try {
+      return DateFormat(t.year == now.year ? 'MMMM d' : 'MMMM d, y', locale).format(t);
+    } catch (_) {
+      return '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
+    }
   }
 
   static String _msgTime(DateTime t) =>

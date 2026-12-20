@@ -21,7 +21,7 @@ class VideoBubble extends StatefulWidget {
     this.download,
     this.poster,
     this.mine = false,
-    this.radius = 12,
+    this.radius = 14,
     this.width = 240,
   });
 

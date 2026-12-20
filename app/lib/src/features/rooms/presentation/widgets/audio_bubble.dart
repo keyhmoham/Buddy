@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/theme_roles.dart';
+import '../../../../core/theme/telegram_chat_style.dart';
 import '../../../../shared/widgets/audio_waveform.dart';
 
 /// An inline playable audio/voice bubble using just_audio: a round play
@@ -144,11 +144,11 @@ class _AudioBubbleState extends State<AudioBubble> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tint = widget.mine ? ThemeRoles.selectedInk(context) : scheme.primary;
-    final muted = widget.mine
-        ? ThemeRoles.selectedInk(context).withValues(alpha: .7)
-        : scheme.onSurfaceVariant;
+    // Telegram's voice message: a 44dp round button, the track in its own two blues or greens, the length below.
+    final tg = TelegramChat.of(context);
+    final tint = tg.fill(widget.mine);
+    final muted = tg.time(widget.mine);
+    const onTint = Colors.white;
     final ready = !_failed && _player != null;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Material(
@@ -158,18 +158,14 @@ class _AudioBubbleState extends State<AudioBubble> {
           customBorder: const CircleBorder(),
           onTap: ready && !_loading ? _toggle : null,
           child: SizedBox(
-            width: 42,
-            height: 42,
+            width: TelegramChat.voiceButton,
+            height: TelegramChat.voiceButton,
             child: Center(
               child: _loading || (!ready && !_failed)
-                  ? SizedBox(
+                  ? const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: widget.mine
-                              ? scheme.onPrimary
-                              : scheme.onPrimary))
+                      child: CircularProgressIndicator(strokeWidth: 2, color: onTint))
                   : Icon(
                       _failed
                           ? Icons.music_off_rounded
@@ -177,14 +173,12 @@ class _AudioBubbleState extends State<AudioBubble> {
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
                       size: 26,
-                      color: widget.mine
-                          ? scheme.onPrimary
-                          : scheme.onPrimary),
+                      color: onTint),
             ),
           ),
         ),
       ),
-      const SizedBox(width: 10),
+      const SizedBox(width: 8),
       Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,6 +191,7 @@ class _AudioBubbleState extends State<AudioBubble> {
               progress: _progress,
               onSeek: ready ? _seek : null,
               activeColor: tint,
+              inactiveColor: tg.seek(widget.mine),
               height: 28,
             ),
           ),
@@ -204,7 +199,7 @@ class _AudioBubbleState extends State<AudioBubble> {
           Row(mainAxisSize: MainAxisSize.min, children: [
             Text(_failed ? context.l10n.cannotPlayHere : _time,
                 style: TextStyle(
-                    fontSize: 11,
+                    fontSize: TelegramChat.timeSize,
                     color: muted,
                     fontFeatures: const [FontFeature.tabularFigures()])),
             if (widget.voice) ...[

@@ -11,6 +11,7 @@ import 'default_theme_packs.dart';
 import 'design_language.dart';
 import 'liquid_glass_style.dart';
 import 'theme_surface.dart';
+import 'telegram_chat_style.dart';
 
 /// Single entry for chrome that must follow the active theme pack.
 ///
@@ -1167,26 +1168,21 @@ abstract final class ThemeChrome {
     );
   }
 
-  /// A chat message's bubble, kept plain: one flat fill, no border, no gradient, no shadow, whatever the theme pack. The corner on
-  /// the sender's side is tight at the bottom (the tail) and, where messages of one sender follow each other, at the top ([joinedAbove]),
-  /// so a run of messages reads as one stack with a tail, as in Telegram.
-  static BoxDecoration messageBubble(
+  /// A chat message's bubble, as in Telegram for Android: one flat fill (Telegram's own colours, light or dark by brightness),
+  /// no border or shadow, the corner on the sender's side tight where messages of one sender join, and a tail on the last of a run.
+  static ShapeDecoration messageBubble(
     BuildContext context, {
     required bool mine,
     bool joinedAbove = false,
-    bool joinedBelow = false, // reserved: the tail stays on every bubble
+    bool joinedBelow = false,
   }) {
-    final scheme = Theme.of(context).colorScheme;
-    const big = Radius.circular(17);
-    const tight = Radius.circular(5);
-    final top = joinedAbove ? tight : big;
-    return BoxDecoration(
-      color: mine ? scheme.primaryContainer : scheme.surfaceContainerHigh,
-      borderRadius: BorderRadiusDirectional.only(
-        topStart: mine ? big : top,
-        topEnd: mine ? top : big,
-        bottomStart: mine ? big : tight,
-        bottomEnd: mine ? tight : big,
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return ShapeDecoration(
+      color: TelegramChat.of(context).bubble(mine),
+      shape: TelegramBubbleBorder(
+        tailAtRight: mine != rtl,
+        joinedAbove: joinedAbove,
+        joinedBelow: joinedBelow,
       ),
     );
   }
