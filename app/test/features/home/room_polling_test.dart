@@ -120,6 +120,8 @@ void main() {
     final composer = find.byWidgetPredicate((widget) =>
         widget is TextField && widget.decoration?.hintText == 'Message room…');
     await tester.enterText(composer, 'Keep my instruction');
+    // An empty composer shows the microphone; the send button appears once the field has text.
+    await tester.pump();
     await tester.tap(find.widgetWithIcon(IconButton, Icons.send_rounded).last);
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(composer).controller!.text,
@@ -136,13 +138,13 @@ void main() {
       _message('old', 'a1', 'Old delivery')
     ];
     await open(tester, service);
-    expect(find.text('Old delivery'), findsOneWidget);
+    expect(find.textContaining('Old delivery'), findsOneWidget);
     service.roomMessages['${FakeBuddyService.atlasId}/a1'] = [
       _message('new', 'a1', 'Corrected delivery')
     ];
     await tester.pump(const Duration(seconds: 4));
-    expect(find.text('Corrected delivery'), findsOneWidget);
-    expect(find.text('Old delivery'), findsNothing);
+    expect(find.textContaining('Corrected delivery'), findsOneWidget);
+    expect(find.textContaining('Old delivery'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

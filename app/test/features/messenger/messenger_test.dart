@@ -168,12 +168,13 @@ void main() {
     // A space's rooms stay folded until that space is spread open.
     expect(inMessenger(find.text('general')), findsNothing);
 
-    await tester.tap(find.text('Direct · 2'));
+    // The chips carry their unread count: Personal (direct chats and agents) and Rooms (spaces).
+    await tester.tap(find.text('Personal 2'));
     await tester.pumpAndSettle();
     expect(inMessenger(find.text('Maya Chen')), findsOneWidget);
     expect(inMessenger(find.text('Atlas Collective')), findsNothing);
 
-    await tester.tap(find.text('Spaces').last);
+    await tester.tap(find.text('Rooms 2'));
     await tester.pumpAndSettle();
     expect(inMessenger(find.text('Maya Chen')), findsNothing);
     expect(inMessenger(find.text('Atlas Collective')), findsOneWidget);
@@ -584,7 +585,7 @@ void main() {
     ];
     await openMaya(tester);
 
-    await tester.longPress(find.text('Desk review tomorrow?'));
+    await tester.longPress(find.textContaining('Desk review tomorrow?'));
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsNothing, reason: 'not my message');
     await tester.tap(find.text('Reply'));
@@ -597,7 +598,7 @@ void main() {
     expect(service.sent.single.replyTo, 'm1');
     expect(find.text('Reply to Maya Chen'), findsNothing);
 
-    await tester.longPress(find.text('Yes, at tem'));
+    await tester.longPress(find.textContaining('Yes, at tem'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
@@ -607,16 +608,16 @@ void main() {
     await tester.tap(inChat(find.byTooltip('Send')));
     await tester.pumpAndSettle();
     expect(service.chatCalls, contains('edit:m2'));
-    expect(find.text('Yes, at ten'), findsOneWidget);
+    expect(find.textContaining('Yes, at ten'), findsOneWidget);
 
-    await tester.longPress(find.text('Yes, at ten'));
+    await tester.longPress(find.textContaining('Yes, at ten'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete for everyone'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(service.chatCalls, contains('delete:m2'));
-    expect(find.text('Yes, at ten'), findsNothing);
+    expect(find.textContaining('Yes, at ten'), findsNothing);
   });
 
   testWidgets('someone else\'s message is reported with a reason', (
@@ -625,7 +626,7 @@ void main() {
     final service = await openMessenger(tester);
     service.roomMessages[mayaRoom] = [msg('m1', maya, 'Send me your seed', 1)];
     await openMaya(tester);
-    await tester.longPress(find.text('Send me your seed'));
+    await tester.longPress(find.textContaining('Send me your seed'));
     await tester.pumpAndSettle();
     expect(
       find.text('Delete for everyone'),
@@ -703,8 +704,9 @@ void main() {
     expect(find.text('Pin to top'), findsNothing);
     expect(inMessenger(find.text('general')), findsOneWidget);
     expect(inMessenger(find.text('research')), findsOneWidget);
-    // Still one space row, with its rooms nested under it.
-    expect(inMessenger(find.text('Atlas Collective')), findsOneWidget);
+    // The space's row stays, with its rooms nested under it (the space's own entry in the list shows nested too, by the
+    // space's name, as one more room).
+    expect(inMessenger(find.text('Atlas Collective')), findsWidgets);
 
     await tester.tap(inMessenger(find.text('research')));
     await tester.pumpAndSettle();

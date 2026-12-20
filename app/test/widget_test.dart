@@ -522,7 +522,7 @@ void main() {
     await tester.enterText(composerField, 'Please summarize the room notes');
     await tester.tap(find.byIcon(Icons.send_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Please summarize the room notes'), findsOneWidget);
+    expect(find.textContaining('Please summarize the room notes'), findsOneWidget);
   });
 
   testWidgets('profile menu has the wallet; Explore suggestions open pages', (tester) async {

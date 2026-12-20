@@ -859,7 +859,10 @@ class _ChatListState extends State<_ChatList> {
     // Phone chats tab: header, search, filters, and rows share one scroll.
     // The desktop rail and the floating messenger keep that chrome fixed and
     // scroll only the list.
-    final pageScroll = widget.embedded && !dense;
+    // Beside a chat (the desktop split) the header and search stay put and only the list scrolls.
+    final size = MediaQuery.sizeOf(context);
+    final beside = size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
+    final pageScroll = widget.embedded && !dense && !beside;
     final top = (dense || compact || widget.embedded ? 6.0 : 18.0) +
         widget.topContentInset;
     // Phone chats tab: clear the floating tab pill.
