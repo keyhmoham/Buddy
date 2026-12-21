@@ -20,6 +20,8 @@ class RequestSigner {
   /// 64-byte Ed25519 private key as 128 hex chars (seed || public).
   final String _privateKeyHex;
 
+  String get privateKeyHex => _privateKeyHex;
+
   static const _nonceHeader = 'X-Decillion-Nonce';
   static const _timestampHeader = 'X-Decillion-Timestamp';
   static const _signatureHeader = 'X-Decillion-Signature';
@@ -29,6 +31,21 @@ class RequestSigner {
   static const headerSignature = _signatureHeader;
 
   final Random _random = Random.secure();
+
+  static final _ed25519 = crypto.Ed25519();
+
+  /// The key pair, derived from the seed once: deriving it is a scalar multiplication in Dart, and doing it for every
+  /// request (a chat makes dozens) roughly doubled the cost of signing on a phone.
+  Future<crypto.SimpleKeyPair>? _keyPair;
+
+  Future<crypto.SimpleKeyPair> _derive() async {
+    try {
+      return await _ed25519.newKeyPairFromSeed(_seedBytes());
+    } catch (_) {
+      _keyPair = null; // a bad key is reported again on the next request instead of being remembered
+      rethrow;
+    }
+  }
 
   /// True when a usable private key is held.
   bool get hasKey => _privateKeyHex.isNotEmpty;
@@ -53,8 +70,7 @@ class RequestSigner {
     required String body,
   }) async {
     if (!hasKey) return const {};
-    final seed = _seedBytes();
-    final keyPair = await crypto.Ed25519().newKeyPairFromSeed(seed);
+    final keyPair = await (_keyPair ??= _derive());
     final nonce = _randomNonce();
     final timestamp = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final payload = canonicalPayload(
@@ -64,7 +80,7 @@ class RequestSigner {
       timestamp: '$timestamp',
       body: body,
     );
-    final signature = await crypto.Ed25519().sign(
+    final signature = await _ed25519.sign(
       utf8.encode(payload),
       keyPair: keyPair,
     );

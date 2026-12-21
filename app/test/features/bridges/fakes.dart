@@ -102,8 +102,12 @@ class FakeMessengerApi implements MessengerApi {
     return script.length > 1 ? script.removeAt(0) : script.first;
   }
 
+  Future<void> Function()? onChats;
   @override
-  Future<List<BridgedChat>> chats() async => chatList;
+  Future<List<BridgedChat>> chats() async {
+    await onChats?.call();
+    return chatList;
+  }
 
   LibraryPage libraryPage = const LibraryPage();
   @override

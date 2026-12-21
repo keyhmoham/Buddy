@@ -49,6 +49,18 @@ void main() {
 
     Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 30));
 
+    test('a burst of refresh asks while a read is under way costs one more read, not one each', () async {
+      api.chatList = [chatOf(id: 'c', platform: 'whatsapp', title: 'c')];
+      final reads = <int>[];
+      var n = 0;
+      api.onChats = () async {
+        reads.add(++n);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      };
+      await Future.wait([for (var i = 0; i < 30; i++) repo.refreshChats()]);
+      expect(reads.length, 2);
+    });
+
     test('every connected network, WhatsApp included, has its chats read in when the app opens', () async {
       api.platformList = [for (final n in _networks) platformOf(n)];
       api.chatList = [for (final n in _networks) chatOf(id: 'c-$n', platform: n, title: n)];

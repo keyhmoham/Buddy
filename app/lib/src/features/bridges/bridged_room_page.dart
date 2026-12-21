@@ -114,6 +114,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     _input.addListener(_saveDraft);
     widget.repo.addListener(_changed);
     widget.plugins?.addListener(_redraw);
+    // The chat follows the live feed even when the Chats list that normally keeps it running is not on screen.
+    widget.repo.retainLive();
     widget.repo.watch(widget.chatId);
     unawaited(widget.repo.openChat(widget.chatId));
     unawaited(widget.plugins?.ensureLoaded().then((_) => _loadEntries()));
@@ -134,6 +136,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     widget.repo.removeListener(_changed);
     widget.plugins?.removeListener(_redraw);
     widget.repo.watch(null);
+    widget.repo.releaseLive();
     _agent?.dispose();
     _input.removeListener(_saveDraft);
     _input.dispose();

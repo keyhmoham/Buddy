@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/network/cached_image.dart';
 import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/messenger.dart';
@@ -282,10 +283,9 @@ class _Tile extends StatelessWidget {
             : FutureBuilder<String>(
                 future: api.mediaUrl(m.url, chat: chat),
                 builder: (c, s) => s.hasData
-                    ? Image.network(
-                        s.data!,
+                    ? Image(
+                        image: cachedNetworkImage(s.data!, cacheWidth: 240),
                         fit: BoxFit.cover,
-                        cacheWidth: 240,
                         errorBuilder: (_, __, ___) => Icon(
                           Icons.broken_image_outlined,
                           color: scheme.onSurfaceVariant,

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/messenger.dart';
@@ -256,7 +257,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     final actions = m.canRemove || m.canSetRole;
     return ListTile(
       key: ValueKey('member-${m.id}'),
-      leading: AppAvatar(m.name.isEmpty ? '?' : String.fromCharCode(m.name.runes.first).toUpperCase(), color: senderColor(scheme, m.id), radius: 20, image: url == null ? null : NetworkImage(url)),
+      leading: AppAvatar(m.name.isEmpty ? '?' : String.fromCharCode(m.name.runes.first).toUpperCase(), color: senderColor(scheme, m.id), radius: 20, image: url == null ? null : cachedNetworkImage(url, cacheWidth: 160)),
       title: Text(m.me ? '${m.name} (you)' : m.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: m.pending ? Text(context.l10n.invited) : null,
       trailing: m.admin

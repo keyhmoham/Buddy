@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -108,12 +109,12 @@ class _MessageMediaViewState extends State<MessageMediaView> {
           child = _placeholder(scheme, null, '');
         } else {
           final url = snap.data!;
-          Widget img = Image.network(
-            url,
+          Widget img = Image(
+            // Read from this device's disk after the first time: the node streams it from the network and keeps nothing.
+            // Decoded at the size it is shown (capped), not the picture's own.
+            image: cachedNetworkImage(url, cacheWidth: (size.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 1600)),
             width: size.width,
             height: size.height,
-            // Decode at the size it is shown (capped), not the picture's own.
-            cacheWidth: (size.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 1600),
             fit: sticker ? BoxFit.contain : BoxFit.cover,
             gaplessPlayback: true,
             loadingBuilder: (c, w, p) => p == null ? w : _placeholder(scheme, null, ''),
@@ -303,7 +304,7 @@ class ImageViewer extends StatelessWidget {
           child: Center(
             child: InteractiveViewer(
               maxScale: 6,
-              child: Image.network(url, fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48)),
+              child: Image(image: cachedNetworkImage(url), fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48)),
             ),
           ),
         ),

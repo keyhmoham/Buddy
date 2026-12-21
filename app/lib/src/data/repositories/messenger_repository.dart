@@ -80,6 +80,9 @@ class MessengerRepository extends ChangeNotifier {
     if (available != true) return;
     unawaited(_plugins?.ensureLoaded());
     unawaited(refreshPlatforms());
+    // The live feed starts with its own snapshot of the chats, so it is asked for now, beside the first read of the list,
+    // not after it (it used to wait for the whole list before the first event could arrive).
+    if (_liveUsers > 0) startLive();
     await refreshChats();
   }
 
@@ -184,18 +187,37 @@ class MessengerRepository extends ChangeNotifier {
     return kept.isEmpty ? fresh : [...fresh, ...kept];
   }
 
-  Future<void> refreshChats() async {
-    loadingChats = true;
-    _notify();
-    try {
-      chats = _sorted(_reconcile(await api.chats()));
-      error = null;
-    } on GatewayException catch (e) {
-      error = e.message;
-    } finally {
-      loadingChats = false;
-      _notify();
+  Future<void>? _chatsRead;
+  bool _chatsAgain = false;
+
+  /// Reads the chat list. Asked again while a read is under way (a sync's burst of avatar and idle events does this dozens of
+  /// times), it does not start another: it makes one more read after the current one, which covers every ask made meanwhile.
+  Future<void> refreshChats() {
+    final running = _chatsRead;
+    if (running != null) {
+      _chatsAgain = true;
+      return running;
     }
+    return _chatsRead = _readChats().whenComplete(() {
+      _chatsRead = null;
+    });
+  }
+
+  Future<void> _readChats() async {
+    do {
+      _chatsAgain = false;
+      loadingChats = true;
+      _notify();
+      try {
+        chats = _sorted(_reconcile(await api.chats()));
+        error = null;
+      } on GatewayException catch (e) {
+        error = e.message;
+      } finally {
+        loadingChats = false;
+        _notify();
+      }
+    } while (_chatsAgain && !_disposed);
     _refreshPlatformsIfStale();
   }
 

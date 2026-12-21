@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/network/cached_image.dart';
 import '../../../core/theme/telegram_chat_style.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../data/models/messenger.dart';
@@ -260,7 +261,7 @@ class BridgedChatActions extends RoomChatActions {
     final b = _msg(m.id);
     if (b == null || b.sender.avatar.isEmpty) return null;
     final url = api.mediaUrlNow(b.sender.avatar);
-    return url == null ? null : NetworkImage(url);
+    return url == null ? null : cachedNetworkImage(url, cacheWidth: 160);
   }
 }
 

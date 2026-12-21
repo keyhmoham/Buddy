@@ -321,13 +321,10 @@ class _ChatListState extends State<_ChatList> {
     if (repo != null) {
       _lastRepoSig = _repoSig();
       repo.addListener(_messengersChanged);
-      unawaited(
-        repo.init().then((_) {
-          if (!mounted) return;
-          _liveRetained = true;
-          repo.retainLive();
-        }),
-      );
+      // Counted before init so the repository starts the live feed as soon as it knows there is a gateway.
+      _liveRetained = true;
+      repo.retainLive();
+      unawaited(repo.init());
     }
   }
 

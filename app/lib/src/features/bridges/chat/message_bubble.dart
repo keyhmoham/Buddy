@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -287,7 +288,7 @@ class _SenderAvatar extends StatelessWidget {
       name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase(),
       color: senderColor(scheme, sender.id),
       radius: radius,
-      image: url == null ? null : NetworkImage(url),
+      image: url == null ? null : cachedNetworkImage(url, cacheWidth: 160),
     );
   }
 }

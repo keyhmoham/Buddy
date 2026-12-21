@@ -51,8 +51,16 @@ class BuddyApiClient {
   final Duration timeout;
   final http.Client _http;
 
-  RequestSigner? get signer =>
-      session == null ? null : RequestSigner(session!.privateKey);
+  RequestSigner? _signer;
+
+  /// One signer per key, so its derived key pair is kept between requests.
+  RequestSigner? get signer {
+    final key = session?.privateKey;
+    if (key == null) return null;
+    final held = _signer;
+    if (held != null && held.privateKeyHex == key) return held;
+    return _signer = RequestSigner(key);
+  }
 
   bool get isAuthenticated => session != null && session!.isLoggedIn;
 
