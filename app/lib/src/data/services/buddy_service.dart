@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../../core/cache/blob_cache.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/device_meta.dart';
@@ -183,15 +184,45 @@ class BuddyService implements BackendService {
   }
 
   /// Whether the signed-in account may use the admin console (`auth.me`).
+  static const _cacheOnlyKey = #buddyCacheOnly;
+
+  /// Runs [read] (any of the `fetch…` reads that go through `_read`) against the offline cache alone: it
+  /// completes with what the last visit kept, or throws an [ApiException] `CACHE_MISS` when nothing is kept,
+  /// and never touches the network. Screens call it first so a list or a conversation shows at once, then
+  /// make the live read that replaces it.
+  Future<T> fromCache<T>(Future<T> Function() read) =>
+      runZoned(read, zoneValues: {_cacheOnlyKey: true});
+
+  /// A read: from the node, or (inside [fromCache]) from the offline cache alone.
+  Future<ApiResponse> _read(String namespace, String action,
+      {Map<String, dynamic> body = const {}}) async {
+    if (Zone.current[_cacheOnlyKey] != true) {
+      return client.call(namespace, action, body: body);
+    }
+    final kept = await client.peek(namespace, action, body: body);
+    if (kept == null) {
+      throw const ApiException('CACHE_MISS', 'nothing cached', status: 404);
+    }
+    return kept;
+  }
+
   Future<bool> fetchIsAdmin() async {
     final me = await actionMap('auth', 'me');
     return me['is_admin'] == true;
   }
 
   Future<void> logout() async {
+    final account = client.session?.accountId;
     try {
       await client.call('auth', 'logout');
     } catch (_) {}
+    // Everything this device kept of the account (offline cache, opened files and pictures) goes with the
+    // sign-out; the next person to sign in starts from nothing of it.
+    if (account != null && account.isNotEmpty) {
+      try {
+        await client.cache?.wipe(account);
+      } catch (_) {}
+    }
     await SessionStore.clear();
     client.session = null;
   }
@@ -343,7 +374,7 @@ class BuddyService implements BackendService {
   /// Do not send `kind: workspace`: on Decillion that means multi-room only
   /// and drops single-room projects. Empty kind = every project (Expo default).
   Future<List<Workspace>> fetchSpaces({int limit = 100, int offset = 0}) async {
-    final resp = await client.call('spaces', 'space_list', body: {
+    final resp = await _read('spaces', 'space_list', body: {
       'limit': limit,
       if (offset > 0) 'offset': offset,
     });
@@ -501,8 +532,7 @@ class BuddyService implements BackendService {
   Future<List<ChatSummary>> fetchChats(
       {String kind = '', String query = '', bool includeSaved = false}) async {
     if (kind == 'room') return const [];
-    final resp =
-        await client.call('users', 'dm_threads', body: {'limit': 50});
+    final resp = await _read('users', 'dm_threads', body: {'limit': 50});
     final list = (resp.body as Map?)?['threads'] as List? ?? [];
     var chats = <ChatSummary>[];
     for (final row in list.whereType<Map>()) {
@@ -555,7 +585,7 @@ class BuddyService implements BackendService {
   /// Project pin order (`spaces.pins_get`).
   Future<List<String>> projectPinIds() async {
     try {
-      final resp = await client.call('spaces', 'pins_get');
+      final resp = await _read('spaces', 'pins_get');
       final ids = (resp.body as Map?)?['ids'];
       if (ids is! List) return const [];
       return [for (final id in ids) '$id'];
@@ -1124,7 +1154,7 @@ class BuddyService implements BackendService {
   /// Pass [before] to page further back through history.
   Future<RoomChatPage> fetchRoomChat(String spaceId, String roomId,
       {int limit = 50, DateTime? before}) async {
-    final resp = await client.call('spaces', 'message_list', body: {
+    final resp = await _read('spaces', 'message_list', body: {
       'space': spaceId,
       'room': roomId,
       'limit': limit,
@@ -1137,7 +1167,7 @@ class BuddyService implements BackendService {
   /// A direct conversation (`users.dm_list`). [peer] is the other account id.
   Future<RoomChatPage> fetchDirectChat(String peer,
       {int limit = 50, DateTime? before}) async {
-    final resp = await client.call('users', 'dm_list', body: {
+    final resp = await _read('users', 'dm_list', body: {
       'peer': peer,
       'limit': limit,
       if (before != null) 'before': before.toUtc().toIso8601String(),
@@ -1578,6 +1608,9 @@ class BuddyService implements BackendService {
 
   /// Download a file's full payload from `/v1/files/{id}/content`.
   Future<Uint8List> downloadFile(String fileId) async {
+    // A file of this account that was opened before is read from this device (see BlobCache).
+    final kept = await BlobCache.get(fileId);
+    if (kept != null) return kept;
     final resp = await http.get(
       Uri.parse(fileContentUrl(fileId)),
       headers: authHeaders(),
@@ -1586,6 +1619,7 @@ class BuddyService implements BackendService {
       throw ApiException(
           'DOWNLOAD_FAILED', appL10n.downloadFailed2(resp.statusCode));
     }
+    unawaited(BlobCache.put(fileId, resp.bodyBytes));
     return resp.bodyBytes;
   }
 
@@ -1675,7 +1709,7 @@ class BuddyService implements BackendService {
   // ── bots / agents / apps ──────────────────────────────────────────────
 
   Future<List<Bot>> fetchBots({int limit = 100, int offset = 0}) async {
-    final resp = await client.call('bots', 'bot_list', body: {
+    final resp = await _read('bots', 'bot_list', body: {
       'limit': limit,
       if (offset > 0) 'offset': offset,
     });

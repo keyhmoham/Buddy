@@ -9,9 +9,36 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../cache/account_scope.dart';
+
 /// Where cached pictures are kept; tests point it at a temporary folder.
 @visibleForTesting
-Future<Directory> Function() cachedImageDirectory = () async => Directory('${(await getTemporaryDirectory()).path}/messenger_images');
+Future<Directory> Function() cachedImageDirectory = () async {
+  final root = '${(await getTemporaryDirectory()).path}/messenger_images';
+  _hookWipe(root);
+  // One folder per account: what one account opened is never served to another, and sign-out deletes it.
+  return Directory('$root/${AccountScope.folder}');
+};
+
+bool _hooked = false;
+void _hookWipe(String root) {
+  if (_hooked) return;
+  _hooked = true;
+  AccountScope.onWipe((folder) async {
+    final d = Directory('$root/$folder');
+    if (await d.exists()) await d.delete(recursive: true);
+  });
+  // Before pictures were kept per account they lay loose in the root: nobody's, so nobody keeps them.
+  unawaited(() async {
+    try {
+      final r = Directory(root);
+      if (!await r.exists()) return;
+      await for (final e in r.list()) {
+        if (e is File) await e.delete();
+      }
+    } catch (_) {}
+  }());
+}
 
 /// The disk cache is trimmed to about this much when the app first uses it.
 const _budgetBytes = 400 * 1024 * 1024;
@@ -37,7 +64,7 @@ String cacheKeyOf(String url) {
 
 final Map<String, Future<File?>> _inflight = {};
 http.Client? _client;
-bool _trimmed = false;
+final Set<String> _trimmedDirs = {};
 
 /// The file holding [url]'s bytes: from disk when it is there, else downloaded (once, however many widgets ask).
 @visibleForTesting
@@ -77,8 +104,7 @@ Future<File?> _fetch(String url, String key, http.Client client) async {
     rethrow;
   }
   await part.rename(file.path);
-  if (!_trimmed) {
-    _trimmed = true;
+  if (_trimmedDirs.add(dir.path)) {
     unawaited(_trim(dir));
   }
   return file;

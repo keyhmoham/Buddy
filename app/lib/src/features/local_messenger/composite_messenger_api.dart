@@ -13,7 +13,7 @@ import 'room_sync.dart';
 /// A chat id that starts `lc_` (and a login process or id that starts `acct_`) belongs to the engine;
 /// everything else goes to the node exactly as before. Where a feature only exists on the node (groups,
 /// polls, agent access, plugins that draw messages), a chat on this device says so instead of failing oddly.
-class CompositeMessengerApi implements MessengerApi {
+class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
   CompositeMessengerApi(this.node, this.hub);
   final NodeMessengerApi node;
   final LocalMessengerHub hub;
@@ -155,6 +155,18 @@ class CompositeMessengerApi implements MessengerApi {
   Future<PlatformSync> syncPlatform(String platform) => node.syncPlatform(platform);
 
   // ── chats ──
+  @override
+  Future<List<BridgedChat>?> cachedChats() async {
+    final chats = await node.cachedChats();
+    return chats?.where((c) => !isLocalChat(c.id)).toList();
+  }
+
+  @override
+  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40}) async {
+    if (isLocalChat(chatId)) return null;
+    return node.cachedHistory(chatId, limit: limit);
+  }
+
   @override
   Future<List<BridgedChat>> chats() async {
     List<BridgedChat> cloud = const [];

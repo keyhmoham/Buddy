@@ -317,6 +317,7 @@ class _ChatListState extends State<_ChatList> {
   @override
   void initState() {
     super.initState();
+    unawaited(_showCached());
     _load();
     _poll = ActiveTimer.periodic(const Duration(seconds: 8), (_) => _load());
     final repo = widget.dependencies.messengers;
@@ -406,6 +407,33 @@ class _ChatListState extends State<_ChatList> {
     if (_liveRetained) repo?.releaseLive();
     _search.dispose();
     super.dispose();
+  }
+
+  /// The lists of the last visit (offline cache), shown before the node answers. Only while nothing live has
+  /// arrived: a cached list never replaces a fresh one.
+  Future<void> _showCached() async {
+    try {
+      final results = await Future.wait<Object>([
+        _service.fromCache(() => _service.fetchChats()),
+        _service.fromCache(() => _service.fetchProjectChats()).catchError((_) => const <ChatSummary>[]),
+        _service.fromCache(() => _service.fetchBots(limit: 200)).catchError((_) => const <Bot>[]),
+      ]);
+      if (!mounted || !_loading) return;
+      final agents = <String, Bot>{};
+      for (final bot in results[2] as List<Bot>) {
+        if (!bot.isAgent) continue;
+        if (bot.id.isNotEmpty) agents[bot.id] = bot;
+        if (bot.accountId.isNotEmpty) agents[bot.accountId] = bot;
+      }
+      setState(() {
+        _nativeGen++;
+        _native = [...(results[0] as List<ChatSummary>), ...(results[1] as List<ChatSummary>)];
+        _agents = agents;
+        _loading = false;
+      });
+    } catch (_) {
+      // Nothing cached yet: the list waits for the node as before.
+    }
   }
 
   Future<void> _load() async {

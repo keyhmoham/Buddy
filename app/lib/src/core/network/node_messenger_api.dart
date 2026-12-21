@@ -15,7 +15,7 @@ import 'messenger_api.dart';
 /// homeserver, bridge or secret that ever reaches the app. The node reads a person's other messengers into
 /// the same chat list as their Decillion chats, runs the plugins that draw what each network adds to a
 /// message, and keeps what the person opens as files of theirs.
-class NodeMessengerApi implements MessengerApi {
+class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   NodeMessengerApi(this._client);
 
   final BuddyApiClient _client;
@@ -189,6 +189,25 @@ class NodeMessengerApi implements MessengerApi {
   }
 
   @override
+  Future<List<BridgedChat>?> cachedChats() async {
+    final r = await _client.peek(_ns, 'chats');
+    final j = r?.body;
+    if (j is! Map) return null;
+    return [for (final c in (j['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())];
+  }
+
+  @override
+  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40}) async {
+    final r = await _client.peek(_ns, 'history', body: {'chat': chatId, 'limit': limit});
+    final j = r?.body;
+    if (j is! Map) return null;
+    return (
+      messages: [for (final m in (j['messages'] as List? ?? const [])) if (m is Map) BridgedMessage.fromJson(m.cast())],
+      next: '${j['next'] ?? ''}',
+    );
+  }
+
+  @override
   Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async {
     final j = await _call('history', {'chat': chatId, 'limit': limit, if (before.isNotEmpty) 'before': before}, _slow);
     return (
@@ -273,7 +292,10 @@ class NodeMessengerApi implements MessengerApi {
     Map<String, dynamic> j = const {};
     if (pinned != null) j = await _call(pinned ? 'chat_pin' : 'chat_unpin', {'chat': chatId});
     if (muted != null) j = await _call(muted ? 'chat_mute' : 'chat_unmute', {'chat': chatId});
-    if (clear) j = await _call('chat_clear', {'chat': chatId});
+    if (clear) {
+      j = await _call('chat_clear', {'chat': chatId});
+      _forget(chatId);
+    }
     final c = j['chat'];
     if (c is Map) return BridgedChat.fromJson(c.cast<String, dynamic>());
     return BridgedChat.fromJson((await _call('chat', {'chat': chatId}))['chat'] as Map<String, dynamic>);
@@ -379,7 +401,16 @@ class NodeMessengerApi implements MessengerApi {
       GroupOutcome.fromJson(await _call('member_role', {'chat': chatId, 'user': user, 'role': admin ? 'admin' : 'member'}, _slow));
 
   @override
-  Future<GroupOutcome> leaveGroup(String chatId) async => GroupOutcome.fromJson(await _call('group_leave', {'chat': chatId}, _slow));
+  Future<GroupOutcome> leaveGroup(String chatId) async {
+    final out = GroupOutcome.fromJson(await _call('group_leave', {'chat': chatId}, _slow));
+    _forget(chatId);
+    return out;
+  }
+
+  void _forget(String chatId) {
+    final account = _client.session?.accountId;
+    if (account != null) unawaited(_client.cache?.forgetMessengerChat(account, chatId));
+  }
 
   // ── media ──
 
@@ -430,7 +461,15 @@ class NodeMessengerApi implements MessengerApi {
         yield GatewayEvent('snapshot', snapshot: [for (final c in (j['chats'] as List? ?? const [])) if (c is Map) BridgedChat.fromJson(c.cast())]);
       }
       for (final e in (j['events'] as List? ?? const [])) {
-        if (e is Map) yield GatewayEvent.parse('', e.cast());
+        if (e is Map) {
+          // What arrives live is kept with the chat's cached history, so the history is current when offline.
+          final account = _client.session?.accountId;
+          final msg = e['message'];
+          if (account != null && msg is Map) {
+            unawaited(_client.cache?.noteLiveMessenger(account, '${e['chat_id'] ?? msg['chat_id'] ?? ''}', msg));
+          }
+          yield GatewayEvent.parse('', e.cast());
+        }
       }
     }
   }

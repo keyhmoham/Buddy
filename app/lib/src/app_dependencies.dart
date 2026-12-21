@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import 'core/cache/cache_backend.dart';
+import 'core/cache/platform_backend.dart';
+import 'core/cache/read_cache.dart';
 import 'core/network/api_client.dart';
 import 'core/network/bale_pay_gateway.dart';
 import 'core/network/messenger_api.dart';
@@ -73,7 +76,8 @@ class AppDependencies {
   }
 
   factory AppDependencies.create({String? baseUrl, String? paymentsBaseUrl}) {
-    final client = BuddyApiClient(baseUrl: baseUrl ?? resolveApiBaseUrl());
+    // Reads are kept per account in an encrypted offline cache (core/cache): chats, rooms, spaces, histories, files.
+    final client = BuddyApiClient(baseUrl: baseUrl ?? resolveApiBaseUrl(), cache: ReadCache(LazyCacheBackend(createPlatformBackend)));
     final service = BuddyService(client);
     final sessionController = SessionController(service);
     // Messengers are the Decillion node's `messenger` actions, called with the same signed client as
@@ -85,7 +89,18 @@ class AppDependencies {
     // Selling credits through Bale is Buddy's own small gateway, only when this build names one.
     final payUrl = paymentsBaseUrl ?? resolvePaymentsBaseUrl();
     final balePay = payUrl == null ? null : BalePayGateway(baseUrl: payUrl, session: () => client.session);
+    // A messenger's chats are read into the Chats tab once the node says which plugins draw it.
+    final plugins = MessengerPluginHost(messengerApi);
+    final messengers = MessengerRepository(messengerApi)..attachPlugins(plugins);
+    String? shownAccount = sessionController.session?.accountId;
     sessionController.addListener(() {
+      // What the repository holds in memory belongs to the account that was signed in: a sign-out or another
+      // account starts it empty.
+      final now = sessionController.isLoggedIn ? sessionController.session?.accountId : null;
+      if (now != shownAccount) {
+        shownAccount = now;
+        messengers.reset();
+      }
       if (!sessionController.isLoggedIn) {
         messengerApi.reset();
         balePay?.reset();
@@ -93,9 +108,6 @@ class AppDependencies {
       // The on-device messengers run for the signed-in person only; their sessions stay in this device's secure storage.
       unawaited(localMessengers.setAccount(sessionController.isLoggedIn ? sessionController.session?.accountId : null).catchError((Object _) {}));
     });
-    // A messenger's chats are read into the Chats tab once the node says which plugins draw it.
-    final plugins = MessengerPluginHost(messengerApi);
-    final messengers = MessengerRepository(messengerApi)..attachPlugins(plugins);
     return AppDependencies(
       sessionController: sessionController,
       service: service,

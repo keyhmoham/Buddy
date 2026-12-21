@@ -72,9 +72,31 @@ class MessengerRepository extends ChangeNotifier {
   bool _liveOn = false;
   bool _disposed = false;
 
+  /// Forgets everything held for the account that was signed in (sign-out, or another account): the chats, their
+  /// messages and the networks. Screens still open read the empty state and the next account's first read fills it.
+  void reset() {
+    chats = const [];
+    platforms = const [];
+    devicePlatforms = const [];
+    error = null;
+    available = null;
+    syncState.clear();
+    _messages.clear();
+    _older.clear();
+    _typing.clear();
+    _atStart.clear();
+    _synced.clear();
+    _watching = null;
+    _chatsFresh = false;
+    _platformsAt = null;
+    _notify();
+  }
+
   /// Asks whether there is a gateway and, if so, loads the chats, finds the connected networks
   /// (each is read into the chat list) and starts the plugins.
   Future<void> init() async {
+    // The chats of the last run show at once (offline cache) while the node is asked.
+    unawaited(_showCachedChats());
     available = await api.available();
     notifyListeners();
     if (available != true) return;
@@ -85,6 +107,20 @@ class MessengerRepository extends ChangeNotifier {
     if (_liveUsers > 0) startLive();
     await refreshChats();
   }
+
+  Future<void> _showCachedChats() async {
+    final reads = api;
+    if (reads is! CachedMessengerReads) return;
+    try {
+      final kept = await (reads as CachedMessengerReads).cachedChats();
+      // Only until the first real answer: a cached list never replaces a live one.
+      if (kept == null || kept.isEmpty || _disposed || _chatsFresh) return;
+      chats = _sorted(_reconcile(kept));
+      _notify();
+    } catch (_) {}
+  }
+
+  bool _chatsFresh = false;
 
   ChatSyncPlugins? _plugins;
   final Set<String> _syncRunning = {};
@@ -210,6 +246,7 @@ class MessengerRepository extends ChangeNotifier {
       _notify();
       try {
         chats = _sorted(_reconcile(await api.chats()));
+        _chatsFresh = true;
         error = null;
       } on GatewayException catch (e) {
         error = e.message;
@@ -256,6 +293,19 @@ class MessengerRepository extends ChangeNotifier {
 
   /// Loads the newest messages of a chat and marks it read.
   Future<void> openChat(String chatId) async {
+    // What the last visit kept is shown first; the node's page replaces it.
+    final reads = api;
+    if (reads is CachedMessengerReads && !(_messages[chatId]?.isNotEmpty ?? false)) {
+      try {
+        final kept = await (reads as CachedMessengerReads).cachedHistory(chatId, limit: 40);
+        if (kept != null && kept.messages.isNotEmpty && (_messages[chatId]?.isEmpty ?? true)) {
+          _messages[chatId] = _merge(const [], kept.messages);
+          _older[chatId] = kept.next;
+          if (kept.next.isEmpty) _atStart.add(chatId);
+          _notify();
+        }
+      } catch (_) {}
+    }
     try {
       final page = await api.history(chatId, limit: 40);
       _messages[chatId] = _merge(const [], page.messages);

@@ -227,6 +227,7 @@ class _ChatPageState extends State<ChatPage> {
 
   /// Bind Direct space (desk / mentionable agents), then load messages + agents.
   Future<void> _boot() async {
+    unawaited(_showCached());
     if (chat.direct) {
       try {
         final enriched = await _service.ensureDirectSpace(chat);
@@ -250,6 +251,24 @@ class _ChatPageState extends State<ChatPage> {
       unawaited(_voice?.loadConfig());
     }
     await Future.wait([_load(), _loadAgents()]);
+  }
+
+  /// The conversation as the last visit left it (offline cache), shown before the node answers. It only
+  /// fills an empty page: a live answer that arrived first, or messages already shown, are never replaced by it.
+  Future<void> _showCached() async {
+    try {
+      final thread = _roomId;
+      final kept = chat.direct
+          ? await _service.fromCache(() => _service.fetchDirectChat(_peerId))
+          : await _service.fromCache(() => _service.fetchRoomChat(chat.spaceId, thread));
+      if (!mounted || !_initialLoading || thread != _roomId) return;
+      setState(() {
+        _page = kept;
+        _initialLoading = false;
+      });
+    } catch (_) {
+      // Nothing cached (or the cache is off): the chat waits for the node as before.
+    }
   }
 
   void _onVoice() {

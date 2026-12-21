@@ -119,3 +119,10 @@ abstract class MessengerApi {
   /// where following is not possible (the repository then polls).
   Stream<GatewayEvent> events();
 }
+
+/// What an API can show of the chats before the node answers: the offline cache's copy (null: it holds none).
+/// Separate from [MessengerApi] so a fake of the API need not know of it.
+abstract interface class CachedMessengerReads {
+  Future<List<BridgedChat>?> cachedChats();
+  Future<({List<BridgedMessage> messages, String next})?> cachedHistory(String chatId, {int limit = 40});
+}
