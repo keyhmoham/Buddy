@@ -119,6 +119,13 @@ class _ChatShellState extends State<ChatShell> {
   }
 
   @override
+  void dispose() {
+    // Its poll must stop with the screen: left running it reads the desk every few seconds for as long as the app lives.
+    _desk.dispose();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(ChatShell old) {
     super.didUpdateWidget(old);
     _bind();

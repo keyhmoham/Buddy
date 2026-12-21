@@ -31,4 +31,18 @@ void main() {
     }).toList();
     expect(missing, isEmpty, reason: 'not in BackendCapabilities.actions');
   });
+
+  test('every action the app sends through BuddyService.actionMap or invokeAction is in the contract', () {
+    // A literal pair the contract does not list is refused on the device before it reaches the node, and most callers
+    // swallow that: the feature just looks broken (a messenger chat without a room had no whiteboard to draw on).
+    final call = RegExp(r"""(?:actionMap|invokeAction)\(\s*'(\w+)',\s*'(\w+)'""");
+    final missing = <String>{};
+    for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {
+      if (!file.path.endsWith('.dart')) continue;
+      for (final m in call.allMatches(file.readAsStringSync())) {
+        if (!BackendCapabilities.contains(m[1]!, m[2]!)) missing.add('${m[1]}.${m[2]} (${file.path})');
+      }
+    }
+    expect(missing, isEmpty, reason: 'not in BackendCapabilities.actions');
+  });
 }

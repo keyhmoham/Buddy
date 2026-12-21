@@ -279,6 +279,7 @@ abstract final class BackendCapabilities {
       'brief_now',
       'brief_start',
       'brief_today',
+      'first_day',
       'research_now',
       'settings_get',
       'settings_set',
@@ -315,6 +316,8 @@ abstract final class BackendCapabilities {
       'resume',
       'update'
     ],
+    // A messenger chat's twin room: the ids its desk, whiteboard, routines and agents are asked by.
+    'messenger': ['agent_open'],
     'settings': ['email_preview', 'email_templates', 'get', 'update'],
     'spaces': [
       'admin_files',
@@ -508,6 +511,7 @@ abstract final class BackendCapabilities {
       'followers_list',
       'following_list',
       'hireable_list',
+      'link_preview',
       'metadata_patch',
       'metadata_public',
       'metadata_replace',
