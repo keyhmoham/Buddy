@@ -14,7 +14,8 @@ import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
-import '../../../data/models/messenger.dart' show MessengerPlatform, PersonRef;
+import '../../../data/models/messenger.dart'
+    show BridgedChat, MessengerPlatform, PersonRef;
 import '../../../data/models/space.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -26,7 +27,8 @@ import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
-import '../../../shared/widgets/workspace_header.dart' show promptCreateWorkspace;
+import '../../../shared/widgets/workspace_header.dart'
+    show promptCreateWorkspace;
 import '../../bridges/bridged_summary.dart';
 import '../../bridges/groups/new_group_page.dart';
 import '../../bridges/network_badges.dart';
@@ -103,7 +105,8 @@ class MessengerPanel extends StatefulWidget {
     String spaceName,
     String roomName,
     String roomId,
-  )? onOpenSpaceRoom;
+  )?
+  onOpenSpaceRoom;
 
   /// Opens a newly created space on the workspace page (same as picking it
   /// in the workspace switcher). Set on the home chats list.
@@ -239,7 +242,8 @@ class _ChatList extends StatefulWidget {
     String spaceName,
     String roomName,
     String roomId,
-  )? onOpenSpaceRoom;
+  )?
+  onOpenSpaceRoom;
 
   /// See [MessengerPanel.onOpenWorkspace].
   final ValueChanged<String>? onOpenWorkspace;
@@ -253,32 +257,29 @@ class _ChatList extends StatefulWidget {
 
 class _ChatListState extends State<_ChatList> {
   final _search = TextEditingController();
+
   /// Decillion's own chats and projects.
   List<ChatSummary> _native = const [];
 
-  /// Every chat of the list: Decillion's and the ones from connected messengers,
-  /// ordered and filtered together.
-  List<ChatSummary> get _chats => [..._native, ..._bridged];
+  /// A bridged chat's summary, kept as long as the chat object itself is the same one.
+  final Expando<ChatSummary> _summaries = Expando<ChatSummary>(
+    'bridged summary',
+  );
 
-  List<ChatSummary> get _bridged {
-    final repo = widget.dependencies.messengers;
-    if (repo == null || repo.available != true) return const [];
-    final api = widget.dependencies.messengerApi;
-    return [
-      for (final c in repo.chats)
-        summaryOfBridged(c, imageUrl: api?.mediaUrlNow(c.avatar) ?? ''),
-    ];
-  }
+  ChatSummary _summaryOf(BridgedChat c) => _summaries[c] ??= summaryOfBridged(
+    c,
+    imageUrl: widget.dependencies.messengerApi?.mediaUrlNow(c.avatar) ?? '',
+  );
 
-  bool get _hasMessengers => _bridged.isNotEmpty || (widget.dependencies.messengers?.hasAccounts ?? false);
+  bool get _hasMessengers => _d.hasMessengers;
 
   /// The filters on offer: Messengers only once a messenger is connected.
   List<_Filter> get _filters => [
-        _Filter.all,
-        _Filter.personal,
-        _Filter.rooms,
-        if (_hasMessengers) _Filter.messengers,
-      ];
+    _Filter.all,
+    _Filter.personal,
+    _Filter.rooms,
+    if (_hasMessengers) _Filter.messengers,
+  ];
 
   /// Owned agents keyed by bot id and account id, so a chat row uses the same
   /// face as the open conversation instead of a look seeded from the account.
@@ -318,25 +319,89 @@ class _ChatListState extends State<_ChatList> {
     _poll = ActiveTimer.periodic(const Duration(seconds: 8), (_) => _load());
     final repo = widget.dependencies.messengers;
     if (repo != null) {
+      _lastRepoSig = _repoSig();
       repo.addListener(_messengersChanged);
-      unawaited(repo.init().then((_) {
-        if (!mounted) return;
-        _liveRetained = true;
-        repo.retainLive();
-      }));
+      unawaited(
+        repo.init().then((_) {
+          if (!mounted) return;
+          _liveRetained = true;
+          repo.retainLive();
+        }),
+      );
     }
   }
 
   bool _liveRetained = false;
   int _nativeSig = 0;
 
+  /// Bumped whenever [_native] or [_agents] is replaced.
+  int _nativeGen = 0;
+
+  /// What the list reads from the messenger repository. A typing dot or a message of an open chat
+  /// changes nothing here, so such events no longer rebuild the list.
+  int _repoSig() {
+    final repo = widget.dependencies.messengers;
+    if (repo == null) return 0;
+    return Object.hash(
+      identityHashCode(repo.chats),
+      repo.available,
+      repo.hasAccounts,
+      repo.anySyncing,
+      Object.hashAllUnordered(repo.connectedIds),
+      Object.hashAll([
+        for (final e in repo.syncState.entries)
+          Object.hash(e.key, e.value.chats, e.value.syncing),
+      ]),
+    );
+  }
+
+  int _lastRepoSig = 0;
+  Timer? _repoTimer;
+  bool _repoDirty = false;
+
+  /// Repository events arrive in bursts (a sync lands hundreds of chat events): the first redraws
+  /// at once, the rest are folded into one redraw per [_repoWindow].
+  static const _repoWindow = Duration(milliseconds: 150);
+
   void _messengersChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    if (_repoTimer != null) {
+      _repoDirty = true;
+      return;
+    }
+    final sig = _repoSig();
+    if (sig == _lastRepoSig) return;
+    _lastRepoSig = sig;
+    setState(() {});
+    _repoTimer = Timer(_repoWindow, () {
+      _repoTimer = null;
+      if (_repoDirty && mounted) {
+        _repoDirty = false;
+        _messengersChanged();
+      }
+    });
+  }
+
+  /// The search text the list is filtered by: [_search] a moment after typing stops.
+  String _query = '';
+  Timer? _queryTimer;
+
+  void _searchChanged() {
+    _queryTimer?.cancel();
+    _queryTimer = Timer(const Duration(milliseconds: 120), () {
+      if (!mounted) return;
+      final next = _search.text.trim().toLowerCase();
+      if (next != _query) setState(() => _query = next);
+    });
+    // The clear button follows every keystroke; the list itself waits.
+    setState(() {});
   }
 
   @override
   void dispose() {
     _poll?.cancel();
+    _repoTimer?.cancel();
+    _queryTimer?.cancel();
     final repo = widget.dependencies.messengers;
     repo?.removeListener(_messengersChanged);
     if (_liveRetained) repo?.releaseLive();
@@ -366,11 +431,15 @@ class _ChatListState extends State<_ChatList> {
         ...(results[0] as List<ChatSummary>),
         ...(results[1] as List<ChatSummary>),
       ];
-      final sig = Object.hash(Object.hashAll(fresh.map((c) => c.signature)), Object.hashAll(agents.keys));
+      final sig = Object.hash(
+        Object.hashAll(fresh.map((c) => c.signature)),
+        Object.hashAll(agents.keys),
+      );
       // Same answer as the last poll: nothing to redraw.
       if (sig != _nativeSig || _loading || _error != null) {
         _nativeSig = sig;
         setState(() {
+          _nativeGen++;
           _native = fresh;
           _agents = agents;
           _loading = false;
@@ -475,7 +544,9 @@ class _ChatListState extends State<_ChatList> {
               leading: Icon(
                 chat.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
               ),
-              title: Text(chat.pinned ? context.l10n.unpin : context.l10n.pinToTop),
+              title: Text(
+                chat.pinned ? context.l10n.unpin : context.l10n.pinToTop,
+              ),
               onTap: () => Navigator.pop(context, 'pin'),
             ),
             if (chat.direct)
@@ -531,20 +602,26 @@ class _ChatListState extends State<_ChatList> {
       await _open(chat);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotStartChat(e))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.couldNotStartChat(e))),
+      );
     }
   }
 
   /// Makes the room the new-room-or-group page asked for, and opens it.
   /// The page closes first, so the room opens over the list and not over the form.
-  Future<bool> _newSpaceNamed(String name, void Function(Workspace) made) async {
+  Future<bool> _newSpaceNamed(
+    String name,
+    void Function(Workspace) made,
+  ) async {
     try {
       made(await widget.dependencies.service.createSpace(name, ''));
       return true;
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.createFailed(e))));
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.createFailed(e))));
       return false;
     }
   }
@@ -604,12 +681,17 @@ class _ChatListState extends State<_ChatList> {
       // One page for both: Decillion room first, then a group on each connected messenger that can make them.
       Workspace? room;
       // Without messengers there is nothing to choose: the room is made as before.
-      if (widget.dependencies.messengers == null || widget.dependencies.messengerApi == null) {
+      if (widget.dependencies.messengers == null ||
+          widget.dependencies.messengerApi == null) {
         room = await promptCreateWorkspace(context, widget.dependencies);
         if (room != null && mounted) await _openCreatedSpace(room);
         return;
       }
-      final chat = await promptNewGroup(context, widget.dependencies, onCreateSpace: (name) => _newSpaceNamed(name, (w) => room = w));
+      final chat = await promptNewGroup(
+        context,
+        widget.dependencies,
+        onCreateSpace: (name) => _newSpaceNamed(name, (w) => room = w),
+      );
       if (!mounted) return;
       if (room != null) {
         await _openCreatedSpace(room!);
@@ -621,14 +703,86 @@ class _ChatListState extends State<_ChatList> {
     }
   }
 
-  /// Expo Home: Personal DMs one row each; Rooms = one row per project
-  /// (from space_list). Saved/Buddy is not in this list.
-  List<_ChatEntry> get _shown {
-    final q = _search.text.trim().toLowerCase();
+  /// Everything the list derives from its inputs (chats, filter, badge, search), computed once per
+  /// change of those inputs instead of several times per build.
+  _Derived? _derived;
+  int _dNative = -1;
+  List<BridgedChat>? _dBridged;
+  bool _dAccounts = false;
+  int _dConnected = 0;
+  _Filter? _dFilter;
+  String? _dNetwork;
+  String _dQuery = '';
+
+  _Derived get _d {
+    final repo = widget.dependencies.messengers;
+    final bridged = (repo == null || repo.available != true)
+        ? null
+        : repo.chats;
+    final accounts = repo?.hasAccounts ?? false;
+    final connected = _connectedIds;
+    final connectedHash = connected == null
+        ? -1
+        : Object.hashAllUnordered(connected);
+    final cached = _derived;
+    if (cached != null &&
+        _dNative == _nativeGen &&
+        identical(_dBridged, bridged) &&
+        _dAccounts == accounts &&
+        _dConnected == connectedHash &&
+        _dFilter == _filter &&
+        _dNetwork == _network &&
+        _dQuery == _query) {
+      return cached;
+    }
+    final fresh = _derive(bridged, accounts, connected);
+    _derived = fresh;
+    _dNative = _nativeGen;
+    _dBridged = bridged;
+    _dAccounts = accounts;
+    _dConnected = connectedHash;
+    _dFilter = _filter;
+    _dNetwork = _network;
+    _dQuery = _query;
+    // Rows of chats that left the list are not kept.
+    final live = {for (final e in fresh.shown) e.cacheKey};
+    _rows.removeWhere((key, _) => !live.contains(key));
+    return fresh;
+  }
+
+  _Derived _derive(
+    List<BridgedChat>? bridged,
+    bool accounts,
+    Set<String>? connected,
+  ) {
+    final chats = <ChatSummary>[
+      ..._native,
+      if (bridged != null)
+        for (final c in bridged) _summaryOf(c),
+    ];
+    final hasMessengers = (bridged != null && bridged.isNotEmpty) || accounts;
+    final q = _query;
+
+    var unreadAll = 0, unreadPersonal = 0, unreadRooms = 0;
+    final counts = {for (final f in _Filter.values) f: 0};
+    final countedSpaces = {for (final f in _Filter.values) f: <String>{}};
     final directs = <_DirectEntry>[];
     final rooms = <_SpaceEntry>[];
-    for (final chat in _chats) {
+    final roomsBySpace = <String, _SpaceEntry>{};
+    final statuses = <_AgentStatus>[];
+    for (final chat in chats) {
+      unreadAll += chat.unread;
+      if (_inFilter(_Filter.personal, chat)) unreadPersonal += chat.unread;
+      if (_inFilter(_Filter.rooms, chat)) unreadRooms += chat.unread;
+      if (chat.direct && !chat.isBuddy && (chat.peer?.isAgent ?? false)) {
+        statuses.add(_AgentStatus(chat: chat, agent: _agentFor(chat)));
+      }
       if (chat.isBuddy || chat.home) continue;
+      for (final f in _Filter.values) {
+        if (!_inFilter(f, chat)) continue;
+        if (chat.direct || countedSpaces[f]!.add(chat.spaceId))
+          counts[f] = counts[f]! + 1;
+      }
       if (!_inFilter(_filter, chat)) continue;
       if (!_inNetwork(chat)) continue;
       if (chat.direct) {
@@ -636,25 +790,46 @@ class _ChatListState extends State<_ChatList> {
         continue;
       }
       if (!_chatMatches(chat, q) &&
-          !(q.isEmpty || chat.spaceName.toLowerCase().contains(q))) {
+          !(q.isEmpty || chat.spaceName.toLowerCase().contains(q)))
         continue;
-      }
-      final existing = rooms.where((space) => space.spaceId == chat.spaceId);
-      if (existing.isEmpty) {
-        rooms.add(_SpaceEntry(chat.spaceId)..rooms.add(chat));
+      final existing = roomsBySpace[chat.spaceId];
+      if (existing == null) {
+        final entry = _SpaceEntry(chat.spaceId)..rooms.add(chat);
+        roomsBySpace[chat.spaceId] = entry;
+        rooms.add(entry);
       } else {
-        existing.first.rooms.add(chat);
+        existing.rooms.add(chat);
       }
     }
-    final entries = <_ChatEntry>[...directs, ...rooms];
-    entries.sort(_newerFirst);
-    return entries;
+    final entries = <_ChatEntry>[...directs, ...rooms]..sort(_newerFirst);
+    statuses.sort((a, b) => a.rank.compareTo(b.rank));
+    return _Derived(
+      chats: chats,
+      shown: entries,
+      pinned: [
+        for (final e in entries)
+          if (e.pinnedAt != null) e,
+      ],
+      recent: [
+        for (final e in entries)
+          if (e.pinnedAt == null) e,
+      ],
+      unreadAll: unreadAll,
+      unreadPersonal: unreadPersonal,
+      unreadRooms: unreadRooms,
+      counts: counts,
+      agents: statuses,
+      badges: networkBadgesOf(chats, connected: connected),
+      hasMessengers: hasMessengers,
+    );
   }
 
   bool _inNetwork(ChatSummary chat) {
     final n = _network;
     if (n == null) return true;
-    return n == decillionNetwork ? !chat.isBridged : chat.isBridged && canonicalNetwork(chat.network) == n;
+    return n == decillionNetwork
+        ? !chat.isBridged
+        : chat.isBridged && canonicalNetwork(chat.network) == n;
   }
 
   /// Ids of the networks with a login, or null while that is not known.
@@ -666,7 +841,7 @@ class _ChatListState extends State<_ChatList> {
 
   /// The badge row above the chat list; empty when no messenger has a chat.
   Widget _badgeBar() {
-    final badges = networkBadgesOf(_chats, connected: _connectedIds);
+    final badges = _d.badges;
     // A badge that has gone (disconnected, or its chats left) cannot stay picked.
     if (_network != null && !badges.any((b) => b.id == _network)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -674,8 +849,13 @@ class _ChatListState extends State<_ChatList> {
       });
     }
     // Only worth showing once there is a messenger to tell Decillion apart from.
-    if (!badges.any((b) => b.id != decillionNetwork)) return const SizedBox.shrink();
-    return NetworkBadgeBar(badges: badges, selected: _network, onSelect: (id) => setState(() => _network = id));
+    if (!badges.any((b) => b.id != decillionNetwork))
+      return const SizedBox.shrink();
+    return NetworkBadgeBar(
+      badges: badges,
+      selected: _network,
+      onSelect: (id) => setState(() => _network = id),
+    );
   }
 
   /// Whether a chat belongs under a filter. Messengers is the one filter that
@@ -693,12 +873,16 @@ class _ChatListState extends State<_ChatList> {
     }
   }
 
+  /// The lower-cased text a search looks in, built once per chat object.
+  final Expando<String> _haystacks = Expando<String>('chat search text');
+
   bool _chatMatches(ChatSummary chat, String q) {
     if (q.isEmpty) return true;
-    return '${chat.title} ${chat.spaceName} ${chat.roomName} '
-            '${chat.peer?.handle ?? ''} ${chat.lastBody}'
-        .toLowerCase()
-        .contains(q);
+    final hay = _haystacks[chat] ??=
+        '${chat.title} ${chat.spaceName} ${chat.roomName} '
+                '${chat.peer?.handle ?? ''} ${chat.lastBody}'
+            .toLowerCase();
+    return hay.contains(q);
   }
 
   int _newerFirst(_ChatEntry a, _ChatEntry b) {
@@ -715,61 +899,66 @@ class _ChatListState extends State<_ChatList> {
     return bu.compareTo(au);
   }
 
-  int _unreadIn(_Filter f) => _chats.where((c) => _inFilter(f, c)).fold(0, (sum, c) => sum + c.unread);
-
-  int _unread(bool? direct) => _chats
-      .where((c) => direct == null || c.direct == direct)
-      .fold(0, (sum, c) => sum + c.unread);
+  int _unreadIn(_Filter f) => switch (f) {
+    _Filter.personal => _d.unreadPersonal,
+    _Filter.rooms => _d.unreadRooms,
+    _ => _d.unreadAll,
+  };
 
   String _label(String name, int unread) =>
       unread > 0 ? '$name · $unread' : name;
 
   /// How many list rows each filter shows (a project counts once).
-  int _count(_Filter f) {
-    final spaces = <String>{};
-    var n = 0;
-    for (final chat in _chats) {
-      if (chat.isBuddy || chat.home) continue;
-      if (!_inFilter(f, chat)) continue;
-      if (chat.direct) {
-        n++;
-      } else if (spaces.add(chat.spaceId)) {
-        n++;
-      }
+  int _count(_Filter f) => _d.counts[f] ?? 0;
+
+  /// Built rows, kept while what they show is unchanged: a rebuild of the list hands the same
+  /// widget instance back, and Flutter then skips that row entirely.
+  final _rows = <String, ({Object sig, Widget widget})>{};
+
+  Widget _rowFor(_ChatEntry entry, bool dense, {bool grouped = false}) {
+    final Object sig;
+    if (entry is _DirectEntry) {
+      final agent = _agentFor(entry.chat);
+      sig = (
+        entry.chat.signature,
+        _me,
+        dense,
+        grouped,
+        agent == null
+            ? 0
+            : Object.hash(
+                agent.id,
+                agent.name,
+                agent.avatar,
+                agent.accountId,
+                agent.status,
+                agent.vmType,
+                agent.ownerId,
+              ),
+      );
+    } else {
+      final space = entry as _SpaceEntry;
+      sig = (
+        Object.hashAll([for (final r in space.rooms) r.signature]),
+        _me,
+        dense,
+        grouped,
+        _openSpaces.contains(space.spaceId),
+        _nativeGen,
+        Theme.of(context).colorScheme.primary,
+        AppShape.innerOf(context),
+      );
     }
-    return n;
-  }
-
-  /// Agents you talk to directly, with what each is doing right now.
-  List<_AgentStatus> get _agentStatuses => [
-    for (final chat in _chats)
-      if (chat.direct && !chat.isBuddy && (chat.peer?.isAgent ?? false))
-        _AgentStatus(chat: chat, agent: _agentFor(chat)),
-  ]..sort((a, b) => a.rank.compareTo(b.rank));
-
-  /// Phone chats tab: pinned rows, then the rest, each set in one card with
-  /// inset dividers.
-  List<Widget> _groupedTiles(List<_ChatEntry> shown, bool dense) {
-    final pinned = [for (final e in shown) if (e.pinnedAt != null) e];
-    final recent = [for (final e in shown) if (e.pinnedAt == null) e];
-    Widget group(String label, List<_ChatEntry> entries) => _ChatGroup(
-      label: label,
-      children: [
-        for (final e in entries) ..._entryTiles(e, dense, grouped: true),
-      ],
+    final key = entry.cacheKey;
+    final hit = _rows[key];
+    if (hit != null && hit.sig == sig) return hit.widget;
+    final built = KeyedSubtree(
+      key: ValueKey(key),
+      child: _entryTile(entry, dense, grouped: grouped),
     );
-    return [
-      if (pinned.isNotEmpty) group(context.l10n.data('PINNED'), pinned),
-      if (recent.isNotEmpty) group(context.l10n.data('RECENT'), recent),
-    ];
+    _rows[key] = (sig: sig, widget: built);
+    return built;
   }
-
-  List<Widget> _chatTiles(List<_ChatEntry> shown, bool dense) => [
-    for (var i = 0; i < shown.length; i++) ...[
-      if (i > 0) const SizedBox(height: 2),
-      ..._entryTiles(shown[i], dense),
-    ],
-  ];
 
   /// Placeholder for a list that is loading, failed, or empty. [expand] fills
   /// the rail under a fixed header; otherwise the block sits in the page scroll.
@@ -795,7 +984,7 @@ class _ChatListState extends State<_ChatList> {
     }
     return _Empty(
       icon: Icons.forum_outlined,
-      title: _search.text.isNotEmpty
+      title: _query.isNotEmpty
           ? context.l10n.noMatchingChats
           : _filter == _Filter.rooms
           ? context.l10n.noRoomsYet2
@@ -823,8 +1012,8 @@ class _ChatListState extends State<_ChatList> {
     final label = chats <= 0
         ? context.l10n.syncingNamesNoCount(names.join(', '))
         : chats == 1
-            ? context.l10n.syncingNamesOneChat(names.join(', '))
-            : context.l10n.syncingNamesChats(names.join(', '), '$chats');
+        ? context.l10n.syncingNamesOneChat(names.join(', '))
+        : context.l10n.syncingNamesChats(names.join(', '), '$chats');
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       key: const ValueKey('messenger-sync-notice'),
@@ -834,7 +1023,10 @@ class _ChatListState extends State<_ChatList> {
           SizedBox(
             width: 14,
             height: 14,
-            child: CircularProgressIndicator(strokeWidth: 2, color: scheme.primary),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: scheme.primary,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -842,7 +1034,9 @@ class _ChatListState extends State<_ChatList> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
         ],
@@ -855,22 +1049,25 @@ class _ChatListState extends State<_ChatList> {
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final dense = widget.dense;
     final gutter = dense ? 12.0 : (compact || widget.embedded ? 16.0 : 26.0);
-    final shown = _shown;
+    final d = _d;
+    final shown = d.shown;
     // Phone chats tab: header, search, filters, and rows share one scroll.
     // The desktop rail and the floating messenger keep that chrome fixed and
     // scroll only the list.
     // Beside a chat (the desktop split) the header and search stay put and only the list scrolls.
     final size = MediaQuery.sizeOf(context);
-    final beside = size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
+    final beside =
+        size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
     final pageScroll = widget.embedded && !dense && !beside;
-    final top = (dense || compact || widget.embedded ? 6.0 : 18.0) +
+    final top =
+        (dense || compact || widget.embedded ? 6.0 : 18.0) +
         widget.topContentInset;
     // Phone chats tab: clear the floating tab pill.
     final listBottom = pageScroll
         ? 90 + MediaQuery.viewPaddingOf(context).bottom
         : 24.0;
     final waiting = _loading || _error != null || shown.isEmpty;
-    final unreadAll = _unread(null);
+    final unreadAll = d.unreadAll;
     final chrome = _MessengerChrome(
       title: widget.embedded ? context.l10n.chats : context.l10n.messages,
       subtitle: unreadAll > 0
@@ -879,10 +1076,14 @@ class _ChatListState extends State<_ChatList> {
       dense: dense,
       compact: compact,
       search: _search,
-      onSearchChanged: () => setState(() {}),
-      onClearSearch: () => setState(_search.clear),
+      onSearchChanged: _searchChanged,
+      onClearSearch: () => setState(() {
+        _search.clear();
+        _query = '';
+      }),
       filterIndex: _filters.contains(_filter) ? _filters.indexOf(_filter) : 0,
-      onFilter: (i) => setState(() => _filter = _filters[i.clamp(0, _filters.length - 1)]),
+      onFilter: (i) =>
+          setState(() => _filter = _filters[i.clamp(0, _filters.length - 1)]),
       filterLabels: [
         _label('All', unreadAll),
         _label('Personal', _unreadIn(_Filter.personal)),
@@ -895,16 +1096,14 @@ class _ChatListState extends State<_ChatList> {
         if (_hasMessengers) context.l10n.messengers,
       ],
       filterCounts: [for (final f in _filters) _count(f)],
-      agents: pageScroll ? _agentStatuses : const [],
+      agents: pageScroll ? d.agents : const [],
       onOpenAgent: _open,
       me: _me,
       composeInTitle: pageScroll,
       onCompose: _composeMenu,
       onClose: widget.onClose,
       onConnect: pageScroll
-          ? () => unawaited(
-              openMessengerSettings(context, widget.dependencies),
-            )
+          ? () => unawaited(openMessengerSettings(context, widget.dependencies))
           : null,
       requests: _requests,
       onRequests: _requests <= 0
@@ -914,37 +1113,109 @@ class _ChatListState extends State<_ChatList> {
               if (mounted) unawaited(_load());
             },
     );
-    final tiles = pageScroll
-        ? _groupedTiles(shown, dense)
-        : _chatTiles(shown, dense);
     final badgeBar = _badgeBar();
     final syncNotice = _syncNotice();
 
     if (pageScroll) {
+      final glass = LiquidGlassStyle.enabled(context);
+      final scheme = Theme.of(context).colorScheme;
+      // A glass pack paints each card with a shader, which cannot be cut into lazily built rows,
+      // so there the card holds a window of rows that grows as the end is reached.
+      Widget group(String label, List<_ChatEntry> entries, int budget) {
+        if (glass) {
+          return SliverToBoxAdapter(
+            child: _ChatGroup(
+              label: label,
+              children: [
+                for (final e in entries.take(budget))
+                  _rowFor(e, dense, grouped: true),
+              ],
+            ),
+          );
+        }
+        return SliverMainAxisGroup(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: _GroupLabel(label),
+              ),
+            ),
+            DecoratedSliver(
+              decoration: _groupCardDecoration(context),
+              sliver: SliverList.separated(
+                itemCount: entries.length,
+                itemBuilder: (context, i) =>
+                    _rowFor(entries[i], dense, grouped: true),
+                separatorBuilder: (context, i) => Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 68,
+                  color: scheme.outlineVariant.withValues(alpha: .7),
+                ),
+              ),
+            ),
+          ],
+        );
+      }
+
+      final windowed = glass && shown.length > _glassWindow;
       return Scaffold(
         // Host glass ([GlassSurface] / sheet / floating panel) paints the fill;
         // an opaque scaffold would hide the frost.
         backgroundColor: Colors.transparent,
         body: RefreshIndicator(
           onRefresh: _load,
-          child: Builder(builder: (context) {
-            final rows = <Widget>[
-              chrome,
-              if (syncNotice != null) syncNotice,
-              badgeBar,
-              if (waiting)
-                _listPlaceholder(shown, expand: false)
-              else
-                ...tiles,
-            ];
-            // Rows are built as they scroll into view, not all at once.
-            return ListView.builder(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (windowed &&
+                  n.metrics.axis == Axis.vertical &&
+                  n.metrics.extentAfter < 900 &&
+                  _glassWindow < shown.length) {
+                // After this frame: a notification fires during layout.
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) setState(() => _glassWindow += 40);
+                });
+              }
+              return false;
+            },
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(gutter, top, gutter, listBottom),
-              itemCount: rows.length,
-              itemBuilder: (context, i) => rows[i],
-            );
-          }),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(gutter, top, gutter, listBottom),
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverToBoxAdapter(child: chrome),
+                      if (syncNotice != null)
+                        SliverToBoxAdapter(child: syncNotice),
+                      SliverToBoxAdapter(child: badgeBar),
+                      if (waiting)
+                        SliverToBoxAdapter(
+                          child: _listPlaceholder(shown, expand: false),
+                        )
+                      else ...[
+                        if (d.pinned.isNotEmpty)
+                          group(
+                            context.l10n.data('PINNED'),
+                            d.pinned,
+                            _glassWindow,
+                          ),
+                        if (d.recent.isNotEmpty)
+                          group(
+                            context.l10n.data('RECENT'),
+                            d.recent,
+                            (_glassWindow - d.pinned.length)
+                                .clamp(0, d.recent.length)
+                                .toInt(),
+                          ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -968,8 +1239,11 @@ class _ChatListState extends State<_ChatList> {
                       onRefresh: _load,
                       child: ListView.builder(
                         padding: EdgeInsets.only(bottom: listBottom),
-                        itemCount: tiles.length,
-                        itemBuilder: (context, i) => tiles[i],
+                        itemCount: shown.length,
+                        itemBuilder: (context, i) => Padding(
+                          padding: EdgeInsets.only(top: i > 0 ? 2 : 0),
+                          child: _rowFor(shown[i], dense),
+                        ),
                       ),
                     ),
             ),
@@ -979,70 +1253,65 @@ class _ChatListState extends State<_ChatList> {
     );
   }
 
-  List<Widget> _entryTiles(
-    _ChatEntry entry,
-    bool dense, {
-    bool grouped = false,
-  }) {
+  /// How many rows a glass-pack card holds so far.
+  int _glassWindow = 60;
+
+  Widget _entryTile(_ChatEntry entry, bool dense, {bool grouped = false}) {
     if (entry is _DirectEntry) {
       final chat = entry.chat;
-      return [
-        _ChatTile(
-          chat: chat,
-          me: _me,
-          agent: _agentFor(chat),
-          dense: dense,
-          grouped: grouped,
-          onTap: () => _open(chat),
-          onMenu: (at, anchor) => _chatMenu(chat, at: at, anchor: anchor),
-        ),
-      ];
+      return _ChatTile(
+        chat: chat,
+        me: _me,
+        agent: _agentFor(chat),
+        dense: dense,
+        grouped: grouped,
+        onTap: () => _open(chat),
+        onMenu: (at, anchor) => _chatMenu(chat, at: at, anchor: anchor),
+      );
     }
     final space = entry as _SpaceEntry;
     final open = _openSpaces.contains(space.spaceId);
     final scheme = Theme.of(context).colorScheme;
-    return [
-      AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: open
-              ? scheme.primary.withValues(alpha: .07)
-              : Colors.transparent,
-          borderRadius: grouped
-              ? BorderRadius.zero
-              : BorderRadius.circular(AppShape.innerOf(context)),
-        ),
-        child: Column(
-          children: [
-            _SpaceChatTile(
-              space: space,
-              me: _me,
-              dense: dense,
-              expanded: open,
-              onToggle: () => _toggleSpace(space.spaceId),
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: open
-                  ? _SpaceRooms(
-                      rooms: space.orderedRooms,
-                      me: _me,
-                      dense: dense,
-                      onOpen: _open,
-                      onMenu: (chat, at, anchor) =>
-                          _chatMenu(chat, at: at, anchor: anchor),
-                      agentOf: _agentFor,
-                    )
-                  : const SizedBox(width: double.infinity),
-            ),
-          ],
-        ),
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: open
+            ? scheme.primary.withValues(alpha: .07)
+            : Colors.transparent,
+        borderRadius: grouped
+            ? BorderRadius.zero
+            : BorderRadius.circular(AppShape.innerOf(context)),
       ),
-    ];
+      child: Column(
+        children: [
+          _SpaceChatTile(
+            space: space,
+            me: _me,
+            dense: dense,
+            expanded: open,
+            onToggle: () => _toggleSpace(space.spaceId),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: open
+                ? _SpaceRooms(
+                    rooms: space.orderedRooms,
+                    me: _me,
+                    dense: dense,
+                    onOpen: _open,
+                    onMenu: (chat, at, anchor) =>
+                        _chatMenu(chat, at: at, anchor: anchor),
+                    agentOf: _agentFor,
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -1050,12 +1319,46 @@ class _ChatListState extends State<_ChatList> {
 abstract class _ChatEntry {
   DateTime? get pinnedAt;
   DateTime? get updatedAt;
+
+  /// Names this row across rebuilds (its widget key, and its place in the row cache).
+  String get cacheKey;
+}
+
+/// What the list shows, worked out once per change of its inputs.
+class _Derived {
+  const _Derived({
+    required this.chats,
+    required this.shown,
+    required this.pinned,
+    required this.recent,
+    required this.unreadAll,
+    required this.unreadPersonal,
+    required this.unreadRooms,
+    required this.counts,
+    required this.agents,
+    required this.badges,
+    required this.hasMessengers,
+  });
+
+  final List<ChatSummary> chats;
+  final List<_ChatEntry> shown;
+  final List<_ChatEntry> pinned;
+  final List<_ChatEntry> recent;
+  final int unreadAll;
+  final int unreadPersonal;
+  final int unreadRooms;
+  final Map<_Filter, int> counts;
+  final List<_AgentStatus> agents;
+  final List<NetworkBadge> badges;
+  final bool hasMessengers;
 }
 
 class _DirectEntry extends _ChatEntry {
   _DirectEntry(this.chat);
   final ChatSummary chat;
 
+  @override
+  String get cacheKey => chat.key;
   @override
   DateTime? get pinnedAt => chat.pinnedAt;
   @override
@@ -1073,6 +1376,9 @@ class _SpaceEntry extends _ChatEntry {
     }
     return appL10n.space;
   }
+
+  @override
+  String get cacheKey => 'space:$spaceId';
 
   int get unread => rooms.fold(0, (sum, room) => sum + room.unread);
   bool get working => rooms.any((room) => room.working);
@@ -1181,10 +1487,7 @@ class _SpaceChatTile extends StatelessWidget {
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    ChatAvatar(
-                      chat: latest,
-                      radius: dense ? 18 : 24,
-                    ),
+                    ChatAvatar(chat: latest, radius: dense ? 18 : 24),
                     if (space.working)
                       Positioned(
                         right: -1,
@@ -1377,6 +1680,11 @@ class _SpaceRooms extends StatelessWidget {
   }
 }
 
+/// How many chat rows have been built (debug builds only), so a test can tell that one chat's
+/// update rebuilt one row and not the list.
+@visibleForTesting
+int debugChatTileBuilds = 0;
+
 class _ChatTile extends StatelessWidget {
   const _ChatTile({
     required this.chat,
@@ -1407,6 +1715,10 @@ class _ChatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(() {
+      debugChatTileBuilds++;
+      return true;
+    }());
     final scheme = Theme.of(context).colorScheme;
     final unread = chat.unread > 0;
     // An agent's creature fills its avatar; park the working
@@ -1447,7 +1759,10 @@ class _ChatTile extends StatelessWidget {
                       Positioned(
                         right: -3,
                         bottom: -3,
-                        child: NetworkMark(network: chat.network, size: topic ? 11 : (dense ? 12 : 14)),
+                        child: NetworkMark(
+                          network: chat.network,
+                          size: topic ? 11 : (dense ? 12 : 14),
+                        ),
                       ),
                     if (chat.working)
                       Positioned(
@@ -1811,14 +2126,15 @@ class _MessengerChrome extends StatelessWidget {
   Widget _titleRow(BuildContext context, ColorScheme scheme) {
     // Kashi drops the accent rule under the title.
     final rule = !ThemeChrome.isKashi(context);
-    final titleStyle = (dense
-            ? Theme.of(context).textTheme.titleLarge
-            : Theme.of(context).textTheme.headlineSmall)
-        ?.copyWith(
-          fontWeight: FontWeight.w900,
-          letterSpacing: -0.7,
-          height: 1.05,
-        );
+    final titleStyle =
+        (dense
+                ? Theme.of(context).textTheme.titleLarge
+                : Theme.of(context).textTheme.headlineSmall)
+            ?.copyWith(
+              fontWeight: FontWeight.w900,
+              letterSpacing: -0.7,
+              height: 1.05,
+            );
     return Row(
       crossAxisAlignment: composeInTitle
           ? CrossAxisAlignment.center
@@ -1828,27 +2144,32 @@ class _MessengerChrome extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
-              if (rule) ...[
-              const SizedBox(height: 8),
-              Container(
-                width: dense ? 28 : 36,
-                height: 3,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  // Flat packs: one solid accent rule, no gradient.
-                  color: ThemeChrome.isFlat(context) ? scheme.primary : null,
-                  gradient: ThemeChrome.isFlat(context)
-                      ? null
-                      : LinearGradient(
-                          colors: [
-                            scheme.primary,
-                            AppColors.cyanOf(context).withValues(alpha: .85),
-                            scheme.primary.withValues(alpha: .15),
-                          ],
-                        ),
-                ),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle,
               ),
+              if (rule) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: dense ? 28 : 36,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    // Flat packs: one solid accent rule, no gradient.
+                    color: ThemeChrome.isFlat(context) ? scheme.primary : null,
+                    gradient: ThemeChrome.isFlat(context)
+                        ? null
+                        : LinearGradient(
+                            colors: [
+                              scheme.primary,
+                              AppColors.cyanOf(context).withValues(alpha: .85),
+                              scheme.primary.withValues(alpha: .15),
+                            ],
+                          ),
+                  ),
+                ),
               ],
               if (composeInTitle) ...[
                 SizedBox(height: rule ? 8 : 4),
@@ -1964,8 +2285,11 @@ class _RequestsBanner extends StatelessWidget {
           color: AppColors.warningOf(context).withValues(alpha: .16),
           borderRadius: BorderRadius.circular(11),
         ),
-        child: Icon(Icons.help_outline_rounded,
-            size: 18, color: AppColors.warningOf(context)),
+        child: Icon(
+          Icons.help_outline_rounded,
+          size: 18,
+          color: AppColors.warningOf(context),
+        ),
       ),
     );
   }
@@ -2020,8 +2344,11 @@ class _NewChatPageState extends State<_NewChatPage> {
         .fetchBots()
         .then((bots) {
           if (mounted)
-            setState(() => _agents =
-                bots.where((b) => b.isAgent && !b.isBuiltin).toList());
+            setState(
+              () => _agents = bots
+                  .where((b) => b.isAgent && !b.isBuiltin)
+                  .toList(),
+            );
         })
         .catchError((_) {});
   }
@@ -2084,11 +2411,15 @@ class _NewChatPageState extends State<_NewChatPage> {
 
   /// The networks the person can start a chat on.
   List<MessengerPlatform> get _networks => [
-        for (final p in widget.dependencies.messengers?.platforms ?? const <MessengerPlatform>[])
-          if (p.startChat.supported && p.logins.isNotEmpty) p,
-      ];
+    for (final p
+        in widget.dependencies.messengers?.platforms ??
+            const <MessengerPlatform>[])
+      if (p.startChat.supported && p.logins.isNotEmpty) p,
+  ];
 
-  Future<List<({MessengerPlatform platform, PersonRef who})>> _searchNetworks(String q) async {
+  Future<List<({MessengerPlatform platform, PersonRef who})>> _searchNetworks(
+    String q,
+  ) async {
     final api = widget.dependencies.messengerApi;
     if (api == null || q.length < 2) return const [];
     final all = await Future.wait([
@@ -2096,7 +2427,9 @@ class _NewChatPageState extends State<_NewChatPage> {
         api
             .searchPeople(p.id, p.logins.first.id, q)
             .then((r) => [for (final w in r.take(5)) (platform: p, who: w)])
-            .catchError((_) => <({MessengerPlatform platform, PersonRef who})>[]),
+            .catchError(
+              (_) => <({MessengerPlatform platform, PersonRef who})>[],
+            ),
     ]);
     return [for (final l in all) ...l];
   }
@@ -2141,8 +2474,10 @@ class _NewChatPageState extends State<_NewChatPage> {
                   Expanded(
                     child: Text(
                       context.l10n.newChat,
-                      style:
-                          const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -2194,9 +2529,19 @@ class _NewChatPageState extends State<_NewChatPage> {
                       _PickTile(
                         icon: Icons.chat_bubble_outline_rounded,
                         title: n.who.label,
-                        avatar: widget.dependencies.messengerApi?.mediaUrlNow(n.who.avatar) ?? '',
+                        avatar:
+                            widget.dependencies.messengerApi?.mediaUrlNow(
+                              n.who.avatar,
+                            ) ??
+                            '',
                         subtitle: n.platform.name,
-                        onTap: () => Navigator.of(context).pop(NewChatPick(n.platform, n.platform.logins.first.id, n.who.id)),
+                        onTap: () => Navigator.of(context).pop(
+                          NewChatPick(
+                            n.platform,
+                            n.platform.logins.first.id,
+                            n.who.id,
+                          ),
+                        ),
                       ),
                     // What was typed can be a number or a name the network knows, though it is in nobody's list.
                     if (raw.length >= 3 && !pastedId)
@@ -2205,15 +2550,21 @@ class _NewChatPageState extends State<_NewChatPage> {
                           icon: Icons.send_rounded,
                           title: raw,
                           subtitle: context.l10n.data(p.name),
-                          onTap: () => Navigator.of(context).pop(NewChatPick(p, p.logins.first.id, raw)),
+                          onTap: () => Navigator.of(
+                            context,
+                          ).pop(NewChatPick(p, p.logins.first.id, raw)),
                         ),
                     for (final b in _foundAgents)
                       _PickTile(
                         icon: Icons.smart_toy_outlined,
                         title: b.name,
                         bot: b,
-                        userId: widget.dependencies.sessionController
-                                .session?.accountId ??
+                        userId:
+                            widget
+                                .dependencies
+                                .sessionController
+                                .session
+                                ?.accountId ??
                             '',
                         subtitle: context.l10n.agent,
                         onTap: () => Navigator.of(
@@ -2238,8 +2589,12 @@ class _NewChatPageState extends State<_NewChatPage> {
                           icon: Icons.smart_toy_outlined,
                           title: b.name,
                           bot: b,
-                          userId: widget.dependencies.sessionController
-                                  .session?.accountId ??
+                          userId:
+                              widget
+                                  .dependencies
+                                  .sessionController
+                                  .session
+                                  ?.accountId ??
                               '',
                           subtitle: context.l10n.agent,
                           onTap: () => Navigator.of(
@@ -2302,23 +2657,25 @@ class _PickTile extends StatelessWidget {
     ),
     leading: bot != null
         ? BotAvatar(bot: bot!, radius: 20)
-        : Builder(builder: (context) {
-            const radius = 20.0;
-            final size = radius * 2;
-            final corners = context.avatarBorderRadius(size);
-            final picture = Avatars.of(avatar);
-            return HaloRing(
-              borderRadius: corners,
-              child: AvatarFace(
-                size: size,
+        : Builder(
+            builder: (context) {
+              const radius = 20.0;
+              final size = radius * 2;
+              final corners = context.avatarBorderRadius(size);
+              final picture = Avatars.of(avatar);
+              return HaloRing(
                 borderRadius: corners,
-                backgroundColor: ThemeRoles.wellFill(context),
-                foregroundImage: picture,
-                onImageError: picture == null ? null : (_, __) {},
-                child: Icon(icon, color: ThemeRoles.wellInk(context)),
-              ),
-            );
-          }),
+                child: AvatarFace(
+                  size: size,
+                  borderRadius: corners,
+                  backgroundColor: ThemeRoles.wellFill(context),
+                  foregroundImage: picture,
+                  onImageError: picture == null ? null : (_, __) {},
+                  child: Icon(icon, color: ThemeRoles.wellInk(context)),
+                ),
+              );
+            },
+          ),
     title: Text(
       title,
       maxLines: 1,
@@ -2329,7 +2686,6 @@ class _PickTile extends StatelessWidget {
     onTap: onTap,
   );
 }
-
 
 /// One agent in the chats strip and what it is doing.
 class _AgentStatus {
@@ -2394,11 +2750,7 @@ class _AgentStrip extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ChatAvatar(
-                        chat: a.chat,
-                        radius: 15,
-                        agent: a.agent,
-                      ),
+                      ChatAvatar(chat: a.chat, radius: 15, agent: a.agent),
                       const SizedBox(width: 8),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -2543,15 +2895,42 @@ class _FilterSegments extends StatelessWidget {
 }
 
 /// A labelled card of chat rows separated by inset hairlines.
+BoxDecoration _groupCardDecoration(BuildContext context) =>
+    context.surfaceDecoration(
+      SurfaceRole.card,
+      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
+    );
+
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
+      child: Text(
+        label,
+        style: ThemeChrome.numeric(context).copyWith(
+          fontSize: 11,
+          letterSpacing: 1.3,
+          fontWeight: FontWeight.w500,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// One card holding a labelled group of rows (the liquid-glass packs; every other pack uses a
+/// lazily built [DecoratedSliver] instead).
 class _ChatGroup extends StatelessWidget {
   const _ChatGroup({required this.label, required this.children});
 
   final String label;
   final List<Widget> children;
 
-  /// The card behind the rows: liquid glass in packs that ask for it,
-  /// otherwise the pack's card fill (Paper: a tone off the page, not the page
-  /// surface) with its hairline.
   Widget _groupCard(BuildContext context, {required Widget child}) {
     final radius = BorderRadius.circular(AppShape.innerOf(context));
     if (LiquidGlassStyle.enabled(context)) {
@@ -2562,10 +2941,7 @@ class _ChatGroup extends StatelessWidget {
     }
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: context.surfaceDecoration(
-        SurfaceRole.card,
-        borderRadius: radius,
-      ),
+      decoration: _groupCardDecoration(context),
       child: child,
     );
   }
@@ -2578,18 +2954,7 @@ class _ChatGroup extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
-            child: Text(
-              label,
-              style: ThemeChrome.numeric(context).copyWith(
-                fontSize: 11,
-                letterSpacing: 1.3,
-                fontWeight: FontWeight.w500,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
+          _GroupLabel(label),
           _groupCard(
             context,
             child: Column(
