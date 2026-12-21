@@ -6,6 +6,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/auth/federated_sign_in.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/session_controller.dart';
+import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
 import '../../../core/settings/app_settings.dart';
 import '../../../core/theme/app_shape.dart';
@@ -255,13 +256,13 @@ class _AuthScreenState extends State<AuthScreen>
       }
       ok = await controller.register(
         handleController.text.trim(),
-        emailController.text.trim(),
+        emailController.text.trim().toLowerCase(),
         passwordController.text,
         inviteCode: _inviteCode,
         verifyFirst: _config.emailVerify,
       );
       if (ok && _config.emailVerify && mounted) {
-        await _verifyEmail(email: emailController.text.trim());
+        await _verifyEmail(email: emailController.text.trim().toLowerCase());
         return;
       }
     }
@@ -425,40 +426,49 @@ class _AuthScreenState extends State<AuthScreen>
   }
 
   /// Sends a verification code to [email] (asked for when not given) and
-  /// takes it; with the password typed, a verified account is signed in.
+  /// takes it in a dialog that stays open on a wrong code and can ask for a
+  /// new one; with the password typed, a verified account is signed in.
   Future<void> _verifyEmail({String? email}) async {
     email ??= emailController.text.trim().isNotEmpty
         ? emailController.text.trim()
         : await _textDialog(title: context.l10n.verifyEmail, label: context.l10n.email);
+    email = email?.trim();
     if (email == null || email.isEmpty || !mounted) return;
+    final address = email;
+    final service = widget.dependencies.service;
+    String delivery;
     try {
-      final delivery = await widget.dependencies.service.sendVerification(
-        email,
-      );
-      if (!mounted) return;
-      final code = await _textDialog(
-        title: context.l10n.verifyEmail,
-        label: delivery == 'log'
-            ? context.l10n.n6DigitCodeAskTheNode
-            : context.l10n.n6DigitCodeSentTo(email),
-      );
-      if (code == null || code.isEmpty || !mounted) return;
-      final verified = await widget.dependencies.service.verifyEmail(
-        email: email,
-        code: code,
-        password: passwordController.text,
-      );
-      if (verified != null) await session.adopt(verified);
-      if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.emailVerified)));
+      delivery = await service.sendVerification(address);
     } catch (error) {
-      if (mounted)
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.verificationFailed(error))));
+      _snack(context.l10n.verificationFailed(error));
+      return;
     }
+    if (!mounted) return;
+    Session? signedIn;
+    final done = await showAppDialog<bool>(
+      context: context,
+      builder: (context) => _VerifyCodeDialog(
+        email: address,
+        initialDelivery: delivery,
+        resend: () => service.sendVerification(address),
+        verify: (code) async {
+          signedIn = await service.verifyEmail(
+            email: address,
+            code: code,
+            password: passwordController.text,
+          );
+        },
+      ),
+    );
+    if (done != true || !mounted) return;
+    if (signedIn != null) {
+      await session.adopt(signedIn!);
+    } else {
+      // Verified, but no password to sign in with: continue on the sign-in tab.
+      accountController.text = address;
+      tabs.index = 0;
+    }
+    if (mounted) _snack(context.l10n.emailVerified);
   }
 
   @override
@@ -680,6 +690,137 @@ class _AuthScreenState extends State<AuthScreen>
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Takes the emailed code: stays open on a wrong code (the reason shown under
+/// the field) and can ask for a new one after a short wait.
+class _VerifyCodeDialog extends StatefulWidget {
+  const _VerifyCodeDialog({
+    required this.email,
+    required this.initialDelivery,
+    required this.resend,
+    required this.verify,
+  });
+
+  final String email;
+  final String initialDelivery;
+  final Future<String> Function() resend;
+  final Future<void> Function(String code) verify;
+
+  @override
+  State<_VerifyCodeDialog> createState() => _VerifyCodeDialogState();
+}
+
+class _VerifyCodeDialogState extends State<_VerifyCodeDialog> {
+  static const _cooldown = 60;
+  final _code = TextEditingController();
+  late String _delivery = widget.initialDelivery;
+  Timer? _timer;
+  int _wait = _cooldown;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _startWait();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _code.dispose();
+    super.dispose();
+  }
+
+  void _startWait() {
+    _timer?.cancel();
+    _wait = _cooldown;
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return t.cancel();
+      setState(() => _wait--);
+      if (_wait <= 0) t.cancel();
+    });
+  }
+
+  /// The code as typed or pasted: no spaces ("123 456").
+  static String clean(String raw) => raw.replaceAll(RegExp(r'\s+'), '');
+
+  Future<void> _submit() async {
+    final code = clean(_code.text);
+    if (code.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.verify(code);
+      if (mounted) Navigator.pop(context, true);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = context.l10n.verificationFailed(error);
+        });
+      }
+    }
+  }
+
+  Future<void> _resend() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final delivery = await widget.resend();
+      if (!mounted) return;
+      setState(() => _delivery = delivery);
+      _startWait();
+    } catch (error) {
+      if (mounted) _error = context.l10n.verificationFailed(error);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fa = Localizations.localeOf(context).languageCode == 'fa';
+    return AlertDialog(
+      title: Text(context.l10n.verifyEmail),
+      content: TextField(
+        controller: _code,
+        autofocus: true,
+        keyboardType: TextInputType.number,
+        autofillHints: const [AutofillHints.oneTimeCode],
+        onSubmitted: (_) => _submit(),
+        decoration: InputDecoration(
+          labelText: _delivery == 'log'
+              ? context.l10n.n6DigitCodeAskTheNode
+              : context.l10n.n6DigitCodeSentTo(widget.email),
+          errorText: _error,
+          errorMaxLines: 4,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy || _wait > 0 ? null : _resend,
+          child: Text(
+            _wait > 0
+                ? (fa ? 'ارسال دوباره (${_wait}s)' : 'Resend (${_wait}s)')
+                : (fa ? 'ارسال دوباره' : 'Resend'),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(context.l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(context.l10n.continueLabel2),
+        ),
+      ],
     );
   }
 }
