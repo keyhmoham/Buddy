@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 import '../cache/account_scope.dart';
+import 'fetch_retry.dart';
 
 /// Where cached pictures are kept; tests point it at a temporary folder.
 @visibleForTesting
@@ -199,12 +200,22 @@ class _CachedImage extends ImageProvider<_CachedImage> {
       MultiFrameImageStreamCompleter(codec: _load(decode), scale: 1.0, debugLabel: 'messenger image');
 
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
-    final file = await cachedFileFor(url);
+    File? file;
+    // The node fails a request at random now and then (a busy network, a hiccup): ask again before giving up.
+    for (var i = 0;; i++) {
+      try {
+        file = await cachedFileFor(url);
+        break;
+      } catch (_) {
+        if (i >= 2) rethrow;
+        await Future<void>.delayed(Duration(milliseconds: 400 * (i + 1)));
+      }
+    }
     final Uint8List bytes;
     if (file != null) {
       bytes = await file.readAsBytes();
     } else {
-      final resp = await http.get(Uri.parse(url));
+      final resp = await getWithRetry(url);
       if (resp.statusCode != 200) throw HttpException('HTTP ${resp.statusCode}', uri: Uri.parse(url));
       bytes = resp.bodyBytes;
     }
