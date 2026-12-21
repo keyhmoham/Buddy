@@ -53,4 +53,32 @@ void main() {
     empty = false;
     expect(await (await cachedFileFor(url, client: client))!.readAsBytes(), [7, 8]);
   });
+
+  group('chat media on this device', () {
+    final big = List<int>.filled(5000, 1);
+    test('a chat video or clip is kept by its cap and served from disk the second time', () async {
+      var hits = 0;
+      final client = MockClient.streaming((req, _) async {
+        hits++;
+        return http.StreamedResponse(Stream.value(big), 200);
+      });
+      const url = 'https://n/v1/messenger/media/clip1?token=t';
+      expect(await cachedFileFor(url, client: client, maxBytes: 10000), isNotNull);
+      expect(hits, 1);
+      final f = await localMedia(url, maxBytes: 10000);
+      expect(await f!.length(), 5000);
+      expect(hits, 1, reason: 'kept: no second download');
+    });
+
+    test('a file over the cap is not kept and the caller streams it', () async {
+      final client = MockClient.streaming((req, _) async => http.StreamedResponse(Stream.value(big), 200));
+      expect(await cachedFileFor('https://n/v1/messenger/media/huge', client: client, maxBytes: 1000), isNull);
+      expect(dir.listSync(), isEmpty);
+    });
+
+    test('only a chat\'s media is kept: files of rooms are left to their own paths', () async {
+      expect(await localMedia('https://n/v1/files/abc/content?token=t', maxBytes: 100), isNull);
+      expect(await localMedia('https://n/other.mp4', maxBytes: 100), isNull);
+    });
+  });
 }

@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/network/cached_image.dart';
 import '../../../core/theme/app_spacing.dart';
 
 /// A GIF, or an animated sticker, that a network sends as a short mp4/webm: it plays by itself, silently and in a loop, with no
@@ -32,7 +35,10 @@ class _LoopingClipState extends State<LoopingClip> {
 
   Future<void> _open() async {
     try {
-      final c = VideoPlayerController.networkUrl(Uri.parse(widget.url), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      // A clip is small: it is kept on this device after the first time and played from there.
+      final file = await localMedia(widget.url, maxBytes: 32 << 20);
+      final options = VideoPlayerOptions(mixWithOthers: true);
+      final c = file != null ? VideoPlayerController.file(file, videoPlayerOptions: options) : VideoPlayerController.networkUrl(Uri.parse(widget.url), videoPlayerOptions: options);
       await c.initialize();
       await c.setLooping(true);
       await c.setVolume(0);
@@ -74,24 +80,45 @@ class _LoopingClipState extends State<LoopingClip> {
 }
 
 /// A Lottie sticker (Telegram's animated stickers, which the node sends as plain Lottie JSON), looping.
-class LottieSticker extends StatelessWidget {
+/// Kept on this device after the first time, so it draws at once and offline.
+class LottieSticker extends StatefulWidget {
   const LottieSticker({super.key, required this.url, required this.size, required this.fallback});
   final String url;
   final double size;
   final Widget fallback;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-        width: size,
-        height: size,
-        child: Lottie.network(
-          url,
-          width: size,
-          height: size,
-          fit: BoxFit.contain,
-          repeat: true,
-          animate: !MediaQuery.disableAnimationsOf(context),
-          errorBuilder: (_, __, ___) => fallback,
-        ),
-      );
+  State<LottieSticker> createState() => _LottieStickerState();
+}
+
+class _LottieStickerState extends State<LottieSticker> {
+  late Future<Uint8List?> _bytes = _read();
+
+  Future<Uint8List?> _read() async => (await localMedia(widget.url, maxBytes: 8 << 20))?.readAsBytes();
+
+  @override
+  void didUpdateWidget(LottieSticker old) {
+    super.didUpdateWidget(old);
+    if (old.url != widget.url) _bytes = _read();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final animate = !MediaQuery.disableAnimationsOf(context);
+    Widget err(BuildContext _, Object __, StackTrace? ___) => widget.fallback;
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: FutureBuilder<Uint8List?>(
+        future: _bytes,
+        builder: (context, snap) {
+          if (snap.connectionState != ConnectionState.done) return const SizedBox.shrink();
+          final bytes = snap.data;
+          return bytes != null
+              ? Lottie.memory(bytes, width: widget.size, height: widget.size, fit: BoxFit.contain, repeat: true, animate: animate, errorBuilder: err)
+              : Lottie.network(widget.url, width: widget.size, height: widget.size, fit: BoxFit.contain, repeat: true, animate: animate, errorBuilder: err);
+        },
+      ),
+    );
+  }
 }

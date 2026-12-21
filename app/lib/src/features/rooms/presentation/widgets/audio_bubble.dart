@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/telegram_chat_style.dart';
 import '../../../../shared/widgets/audio_waveform.dart';
 
@@ -64,11 +65,15 @@ class _AudioBubbleState extends State<AudioBubble> {
   Future<void> _init() async {
     try {
       final player = AudioPlayer();
+      // A chat's voice message is kept on this device after the first time (other audio is streamed as before).
+      final file = await localMedia(widget.url, maxBytes: 64 << 20);
       await player.setAudioSource(
-        AudioSource.uri(
-          Uri.parse(widget.url),
-          headers: widget.headers,
-        ),
+        file != null
+            ? AudioSource.file(file.path)
+            : AudioSource.uri(
+                Uri.parse(widget.url),
+                headers: widget.headers,
+              ),
       );
       if (!mounted) {
         await player.dispose();

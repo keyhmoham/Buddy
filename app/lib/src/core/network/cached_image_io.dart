@@ -68,14 +68,14 @@ final Set<String> _trimmedDirs = {};
 
 /// The file holding [url]'s bytes: from disk when it is there, else downloaded (once, however many widgets ask).
 @visibleForTesting
-Future<File?> cachedFileFor(String url, {http.Client? client}) {
+Future<File?> cachedFileFor(String url, {http.Client? client, int? maxBytes}) {
   final key = cacheKeyOf(url);
-  return _inflight[key] ??= _fetch(url, key, client ?? (_client ??= http.Client())).whenComplete(() {
+  return _inflight[key] ??= _fetch(url, key, client ?? (_client ??= http.Client()), maxBytes).whenComplete(() {
     _inflight.remove(key); // (a block: returning the removed future would make this wait for itself)
   });
 }
 
-Future<File?> _fetch(String url, String key, http.Client client) async {
+Future<File?> _fetch(String url, String key, http.Client client, int? maxBytes) async {
   Directory dir;
   try {
     dir = await cachedImageDirectory();
@@ -93,10 +93,24 @@ Future<File?> _fetch(String url, String key, http.Client client) async {
     await resp.stream.drain<void>();
     throw HttpException('HTTP ${resp.statusCode}', uri: Uri.parse(url));
   }
+  if (maxBytes != null && (resp.contentLength ?? 0) > maxBytes) {
+    unawaited(resp.stream.listen(null).cancel()); // too big to keep: the caller streams it from the node instead
+    return null;
+  }
   final part = File('${dir.path}/$key.part');
   final sink = part.openWrite();
+  var seen = 0;
   try {
-    await resp.stream.pipe(sink);
+    await resp.stream.map((chunk) {
+      seen += chunk.length;
+      if (maxBytes != null && seen > maxBytes) throw const _TooBig();
+      return chunk;
+    }).pipe(sink);
+  } on _TooBig {
+    try {
+      await part.delete();
+    } catch (_) {}
+    return null;
   } catch (_) {
     try {
       await part.delete();
@@ -117,6 +131,38 @@ Future<File?> _fetch(String url, String key, http.Client client) async {
     unawaited(_trim(dir));
   }
   return file;
+}
+
+class _TooBig implements Exception {
+  const _TooBig();
+}
+
+/// Whether [url] is a chat's media streamed by the node: the only addresses whose bytes are kept on this device.
+bool _isMessengerMedia(String url) => Uri.tryParse(url)?.path.contains('/v1/messenger/media/') ?? false;
+
+/// A chat's video, sticker clip, voice message or animated sticker as a file on this device, for a player that can read one.
+///
+/// Kept like the pictures (per account, evictable, trimmed to a budget). With [wait] the file is downloaded first when it is not
+/// there yet (for small things: stickers, GIFs, voice messages); without it, a file that is not there yet is fetched in the
+/// background for next time and null is returned so the caller streams it now (for videos, which must start at once).
+/// null also means: not a chat's media, larger than [maxBytes], or no usable folder.
+Future<File?> localMedia(String url, {required int maxBytes, bool wait = true}) async {
+  if (!_isMessengerMedia(url)) return null;
+  try {
+    final dir = await cachedImageDirectory();
+    final f = File('${dir.path}/${cacheKeyOf(url)}');
+    if (await f.exists() && await f.length() > 0) {
+      unawaited(f.setLastModified(DateTime.now()).catchError((Object _) => f));
+      return f;
+    }
+    if (!wait) {
+      unawaited(cachedFileFor(url, maxBytes: maxBytes).then<void>((_) {}, onError: (Object _) {}));
+      return null;
+    }
+    return await cachedFileFor(url, maxBytes: maxBytes);
+  } catch (_) {
+    return null;
+  }
 }
 
 Future<void> _trim(Directory dir) async {

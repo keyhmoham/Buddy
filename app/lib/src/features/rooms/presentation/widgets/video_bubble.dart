@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../files/presentation/play_badge.dart';
 import 'shared_file_viewer.dart';
@@ -52,10 +53,14 @@ class _VideoBubbleState extends State<VideoBubble> {
   /// Loads the video far enough to show its first frame and length.
   Future<void> _init() async {
     try {
-      final c = VideoPlayerController.networkUrl(
-        Uri.parse(widget.url),
-        httpHeaders: widget.headers,
-      );
+      // A chat's video plays from this device once it is kept; the first time it streams at once and is kept meanwhile.
+      final file = await localMedia(widget.url, maxBytes: 48 << 20, wait: false);
+      final c = file != null
+          ? VideoPlayerController.file(file)
+          : VideoPlayerController.networkUrl(
+              Uri.parse(widget.url),
+              httpHeaders: widget.headers,
+            );
       await c.initialize();
       if (!mounted) {
         await c.dispose();
