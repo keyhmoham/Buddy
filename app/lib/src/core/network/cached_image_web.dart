@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
 import 'fetch_retry.dart';
+import 'image_load_error.dart';
 
 /// A chat's picture in a browser. The node streams it from the person's messenger network and says `no-store`, so the browser
 /// keeps nothing, and Flutter's own network image fails for good on the first hiccup. This one asks a few at a time and
@@ -32,10 +33,33 @@ class _WebImage extends ImageProvider<_WebImage> {
       MultiFrameImageStreamCompleter(codec: _load(decode), scale: 1.0, debugLabel: 'messenger image');
 
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
-    final http.Response resp = await getWithRetry(url, limit: true);
-    if (resp.statusCode != 200) throw Exception('HTTP ${resp.statusCode}: $url');
-    if (resp.bodyBytes.isEmpty) throw StateError('empty picture: $url');
-    return decode(await ui.ImmutableBuffer.fromUint8List(resp.bodyBytes));
+    // A picture the node cut short arrives as a clean but truncated answer: it fails to decode, so that is tried again too.
+    Object? last;
+    for (var i = 0; i < 3; i++) {
+      if (i > 0) await Future<void>.delayed(Duration(milliseconds: 500 * i));
+      final http.Response resp;
+      try {
+        resp = await getWithRetry(url, limit: true);
+      } catch (e) {
+        last = ImageLoadError(url, 0, '$e');
+        continue;
+      }
+      if (resp.statusCode != 200) {
+        last = ImageLoadError(url, resp.statusCode, 'HTTP ${resp.statusCode}');
+        if (resp.statusCode == 404 || resp.statusCode == 401 || resp.statusCode == 403) break;
+        continue;
+      }
+      if (resp.bodyBytes.isEmpty) {
+        last = ImageLoadError(url, 200, 'empty answer');
+        continue;
+      }
+      try {
+        return await decode(await ui.ImmutableBuffer.fromUint8List(resp.bodyBytes));
+      } catch (e) {
+        last = ImageLoadError(url, 200, 'cannot decode ${resp.bodyBytes.length} bytes: $e');
+      }
+    }
+    throw last!;
   }
 
   @override

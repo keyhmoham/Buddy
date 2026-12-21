@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/cached_image.dart';
+import '../../../core/network/image_load_error.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -57,6 +58,7 @@ class MessageMediaView extends StatefulWidget {
 class _MessageMediaViewState extends State<MessageMediaView> {
   late Future<String> _url = widget.api.mediaUrl(widget.message.media!.url, chat: widget.message.chatId);
   bool _revealed = false;
+  int _retry = 0;
 
   @override
   void didUpdateWidget(MessageMediaView old) {
@@ -110,6 +112,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
         } else {
           final url = snap.data!;
           Widget img = Image(
+            key: ValueKey('img-${widget.message.id}-$_retry'),
             // Read from this device's disk after the first time: the node streams it from the network and keeps nothing.
             // Decoded at the size it is shown (capped), not the picture's own.
             image: cachedNetworkImage(url, cacheWidth: (size.width * MediaQuery.devicePixelRatioOf(context)).ceil().clamp(1, 1600)),
@@ -118,7 +121,12 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             fit: sticker ? BoxFit.contain : BoxFit.cover,
             gaplessPlayback: true,
             loadingBuilder: (c, w, p) => p == null ? w : _placeholder(scheme, null, ''),
-            errorBuilder: (c, e, s) => _placeholder(scheme, Icons.broken_image_outlined, context.l10n.couldNotLoad),
+            // Why it failed is shown (the node's answer), and a tap asks again.
+            errorBuilder: (c, e, s) => GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _retry++),
+              child: _placeholder(scheme, Icons.broken_image_outlined, '${context.l10n.couldNotLoad} · ${imageFailure(e)}'),
+            ),
           );
           if (spoiler) img = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: img);
           child = GestureDetector(
