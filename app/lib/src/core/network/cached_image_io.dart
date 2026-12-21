@@ -103,6 +103,15 @@ Future<File?> _fetch(String url, String key, http.Client client) async {
     } catch (_) {}
     rethrow;
   }
+  // An answer the node cut short (or an empty one) is not a picture: keeping it would show a broken image on every later open.
+  final got = await part.length();
+  final promised = resp.contentLength;
+  if (got == 0 || (promised != null && got != promised)) {
+    try {
+      await part.delete();
+    } catch (_) {}
+    throw HttpException('incomplete picture ($got bytes)', uri: Uri.parse(url));
+  }
   await part.rename(file.path);
   if (_trimmedDirs.add(dir.path)) {
     unawaited(_trim(dir));

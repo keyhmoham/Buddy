@@ -43,4 +43,14 @@ void main() {
     ok = true;
     expect(await (await cachedFileFor(url, client: client))!.readAsBytes(), [9]);
   });
+
+  test('an empty answer is not kept on disk', () async {
+    var empty = true;
+    final client = MockClient.streaming((req, _) async => http.StreamedResponse(empty ? const Stream.empty() : Stream.value([7, 8]), 200));
+    const url = 'https://n/v1/messenger/media/e1';
+    await expectLater(cachedFileFor(url, client: client), throwsA(isA<HttpException>()));
+    expect(dir.listSync(), isEmpty);
+    empty = false;
+    expect(await (await cachedFileFor(url, client: client))!.readAsBytes(), [7, 8]);
+  });
 }
