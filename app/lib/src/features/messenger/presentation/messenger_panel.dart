@@ -9,6 +9,8 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/buddy_tokens.dart';
+import '../../../core/theme/default_theme_packs.dart';
 import '../../../core/theme/liquid_glass_style.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -2922,6 +2924,13 @@ class _GroupLabel extends StatelessWidget {
 
 /// One card holding a labelled group of rows (the liquid-glass packs; every other pack uses a
 /// lazily built [DecoratedSliver] instead).
+/// The Sky pack in dark mode draws the chat cards without the specular
+/// outline; every other pack / mode keeps its rim.
+@visibleForTesting
+bool chatGroupHidesRim(BuildContext context) =>
+    BuddyTokens.maybeOf(context)?.packId == DefaultThemePacks.skyId &&
+    Theme.of(context).brightness == Brightness.dark;
+
 class _ChatGroup extends StatelessWidget {
   const _ChatGroup({required this.label, required this.children});
 
@@ -2933,6 +2942,7 @@ class _ChatGroup extends StatelessWidget {
     if (LiquidGlassStyle.enabled(context)) {
       return LiquidGlass(
         shape: RoundedRectangleBorder(borderRadius: radius),
+        rim: !chatGroupHidesRim(context),
         child: ClipRRect(borderRadius: radius, child: child),
       );
     }

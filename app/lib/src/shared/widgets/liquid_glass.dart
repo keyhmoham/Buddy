@@ -29,6 +29,7 @@ class LiquidGlass extends StatelessWidget {
     this.tint,
     this.accent,
     this.fill = true,
+    this.rim = true,
   });
 
   final ShapeBorder shape;
@@ -52,19 +53,25 @@ class LiquidGlass extends StatelessWidget {
   /// rim should go on top.
   final bool fill;
 
+  /// Paint the specular rim. Off for a surface that should read as a plain
+  /// fill with no outline.
+  final bool rim;
+
   @override
   Widget build(BuildContext context) {
     final style = LiquidGlassStyle.of(context, thick: thick);
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     Widget glass = CustomPaint(
       painter: fill ? _GlassPainter(shape, direction, style, tint, accent) : null,
-      foregroundPainter: _RimPainter(
-        shape,
-        direction,
-        style,
-        accent,
-        sheenHere: !fill,
-      ),
+      foregroundPainter: rim
+          ? _RimPainter(
+              shape,
+              direction,
+              style,
+              accent,
+              sheenHere: !fill,
+            )
+          : null,
       child: child,
     );
     if (blur && style.sigma > 0) {
