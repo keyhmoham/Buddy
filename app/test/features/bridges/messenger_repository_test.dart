@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
@@ -139,6 +140,57 @@ void main() {
       expect(api.sent, hasLength(1));
       expect(api.sent.single.text, 'on my way');
       expect(api.sent.single.replyTo, r'$1');
+    });
+
+    test('a sent message is on screen at once, before the network answers, and is replaced (not doubled) by the real one', () async {
+      api.chatList = [chatOf()];
+      await repo.init();
+      await repo.openChat('chat1');
+      final gate = Completer<void>();
+      api.sendGate = gate.future;
+      final sending = repo.send('chat1', 'hello there');
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.messagesOf('chat1').map((m) => m.body), ['hello there']);
+      expect(repo.messagesOf('chat1').single.sender.me, isTrue);
+      expect(repo.isUnconfirmed(repo.messagesOf('chat1').single.id), isTrue);
+      gate.complete();
+      await sending;
+      await Future<void>.delayed(Duration.zero);
+      final shown = repo.messagesOf('chat1');
+      expect(shown.map((m) => m.body), ['hello there']);
+      expect(repo.isUnconfirmed(shown.single.id), isFalse);
+    });
+
+    test('a send answered by the live feed before the call returns is not shown twice', () async {
+      api.chatList = [chatOf()];
+      await repo.init();
+      await repo.openChat('chat1');
+      final gate = Completer<void>();
+      api.sendGate = gate.future;
+      final sending = repo.send('chat1', 'once');
+      await Future<void>.delayed(Duration.zero);
+      repo.applyEvent(GatewayEvent('message', message: msg(r'$sent1', 'once', ts: 1001, me: true, chat: 'chat1')));
+      gate.complete();
+      await sending;
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.messagesOf('chat1').map((m) => m.body), ['once']);
+    });
+
+    test('a refused send takes its echo back and an edit has none', () async {
+      api.chatList = [chatOf()];
+      await repo.init();
+      await repo.openChat('chat1');
+      api.failSend = true;
+      await expectLater(repo.send('chat1', 'nope'), throwsA(isA<GatewayException>()));
+      expect(repo.messagesOf('chat1'), isEmpty);
+      api.failSend = false;
+      final gate = Completer<void>();
+      api.sendGate = gate.future;
+      final editing = repo.send('chat1', 'fixed', editOf: r'$1');
+      await Future<void>.delayed(Duration.zero);
+      expect(repo.messagesOf('chat1'), isEmpty);
+      gate.complete();
+      await editing;
     });
 
     test('a refused send reaches the caller as a message the person can read', () async {

@@ -82,6 +82,7 @@ class MessengerRepository extends ChangeNotifier {
     available = null;
     syncState.clear();
     _messages.clear();
+    _echoes.clear();
     _older.clear();
     _typing.clear();
     _atStart.clear();
@@ -287,7 +288,33 @@ class MessengerRepository extends ChangeNotifier {
     return null;
   }
 
-  List<BridgedMessage> messagesOf(String chatId) => _messages[chatId] ?? const [];
+  /// A message the person just sent that the network has not confirmed yet: it is drawn at once (the way a direct chat
+  /// does) and replaced by the real one. [confirmedId] is the id the node answered with.
+  final Map<String, List<_Echo>> _echoes = {};
+  int _echoN = 0;
+
+  /// What a chat shows: the node's messages, then the person's sends it has not brought back yet.
+  List<BridgedMessage> messagesOf(String chatId) {
+    final real = _messages[chatId] ?? const <BridgedMessage>[];
+    final echoes = _echoes[chatId];
+    if (echoes == null || echoes.isEmpty) return real;
+    final have = {for (final m in real) m.id};
+    final shown = [for (final e in echoes) if (e.confirmedId == null || !have.contains(e.confirmedId)) e.message];
+    if (shown.isEmpty) return real;
+    return [...real, ...shown]..sort((a, b) => a.ts != b.ts ? a.ts.compareTo(b.ts) : a.id.compareTo(b.id));
+  }
+
+  /// Whether [id] is a send the network has not confirmed yet.
+  bool isUnconfirmed(String id) => _echoes.values.any((l) => l.any((e) => e.message.id == id));
+
+  /// Drops the echoes the node's own messages have replaced.
+  void _settleEchoes(String chatId) {
+    final echoes = _echoes[chatId];
+    if (echoes == null) return;
+    final have = {for (final m in _messages[chatId] ?? const <BridgedMessage>[]) m.id};
+    echoes.removeWhere((e) => e.confirmedId != null && have.contains(e.confirmedId));
+    if (echoes.isEmpty) _echoes.remove(chatId);
+  }
   List<String> typingIn(String chatId) => _typing[chatId] ?? const [];
   bool hasOlder(String chatId) => !(_atStart.contains(chatId)) && (_older[chatId] ?? '').isNotEmpty;
 
@@ -324,7 +351,7 @@ class MessengerRepository extends ChangeNotifier {
     if (token.isEmpty || _atStart.contains(chatId)) return;
     try {
       final page = await api.history(chatId, before: token, limit: 40);
-      _messages[chatId] = _merge(messagesOf(chatId), page.messages);
+      _messages[chatId] = _merge(_messages[chatId] ?? const [], page.messages);
       _older[chatId] = page.next;
       if (page.next.isEmpty || page.messages.isEmpty) _atStart.add(chatId);
     } on GatewayException catch (e) {
@@ -351,9 +378,39 @@ class MessengerRepository extends ChangeNotifier {
 
   /// Sends a message to the network. Returns the new message's id.
   Future<String> send(String chatId, String text, {String replyTo = '', String editOf = ''}) async {
-    final id = await api.send(chatId, text, replyTo: replyTo, editOf: editOf);
-    // The stream will bring the message; the poll does when there is no stream.
-    if (_liveSubscribed == false) unawaited(_syncMessages(chatId));
+    // The message is on screen before the network answers (a send used to wait for the next answer of the live feed, which
+    // could be seconds late). An edit changes a message already there, so it has no echo.
+    _Echo? echo;
+    if (editOf.isEmpty && text.trim().isNotEmpty) {
+      final n = ++_echoN;
+      echo = _Echo(BridgedMessage(
+        id: 'pending-$n',
+        chatId: chatId,
+        sender: const BridgedSender(id: '', name: '', me: true),
+        kind: 'text',
+        body: text,
+        ts: DateTime.now().millisecondsSinceEpoch,
+        replyTo: replyTo,
+      ));
+      (_echoes[chatId] ??= []).add(echo);
+      _notify();
+    }
+    final String id;
+    try {
+      id = await api.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: echo == null ? '' : 'app-${echo.message.id}-${DateTime.now().microsecondsSinceEpoch}');
+    } catch (_) {
+      if (echo != null) {
+        _echoes[chatId]?.remove(echo);
+        _notify();
+      }
+      rethrow;
+    }
+    if (echo != null) {
+      echo.confirmedId = id;
+      _settleEchoes(chatId);
+    }
+    // Read the chat back at once whether or not a live feed runs: the feed's answer is the slower way to the screen.
+    unawaited(_syncMessages(chatId));
     return id;
   }
 
@@ -395,6 +452,7 @@ class MessengerRepository extends ChangeNotifier {
       chats = [for (final c in chats) if (c.id != chatId) c];
       _gone.add(chatId);
       _messages.remove(chatId);
+      _echoes.remove(chatId);
       _notify();
     }
     return out;
@@ -423,6 +481,7 @@ class MessengerRepository extends ChangeNotifier {
     chats = _sorted([for (final c in chats) c.id == chatId ? updated : c]);
     if (clear) {
       _messages.remove(chatId);
+      _echoes.remove(chatId);
       _older.remove(chatId);
     }
     _notify();
@@ -521,7 +580,8 @@ class MessengerRepository extends ChangeNotifier {
   Future<void> _syncMessages(String chatId) async {
     try {
       final page = await api.history(chatId, limit: 30);
-      _messages[chatId] = _merge(messagesOf(chatId), page.messages);
+      _messages[chatId] = _merge(_messages[chatId] ?? const [], page.messages);
+      _settleEchoes(chatId);
       _notify();
     } on GatewayException {
       // The next poll tries again.
@@ -543,10 +603,12 @@ class MessengerRepository extends ChangeNotifier {
         chats = [for (final c in chats) if (c.id != e.chatId) c];
         _gone.add(e.chatId);
         _messages.remove(e.chatId);
+        _echoes.remove(e.chatId);
       case 'message' || 'message_update':
         final m = e.message;
         if (m != null && _messages.containsKey(m.chatId)) {
           _messages[m.chatId] = _merge(_messages[m.chatId]!, [m]);
+          _settleEchoes(m.chatId);
         }
       case 'sync':
         if (e.platform.isNotEmpty) {
@@ -594,4 +656,10 @@ class MessengerRepository extends ChangeNotifier {
     stopLive();
     super.dispose();
   }
+}
+
+class _Echo {
+  _Echo(this.message);
+  final BridgedMessage message;
+  String? confirmedId;
 }

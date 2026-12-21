@@ -40,6 +40,9 @@ class FakeMessengerApi implements MessengerApi {
   bool streaming = true;
   bool failSend = false;
 
+  /// When set, `send` waits for it before answering (a slow network).
+  Future<void>? sendGate;
+
   /// Steps handed out by startLogin / loginStep, in order.
   final List<Object> steps = [];
 
@@ -119,6 +122,7 @@ class FakeMessengerApi implements MessengerApi {
 
   @override
   Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''}) async {
+    await sendGate;
     if (failSend) throw const GatewayException('too_large', 'That message is longer than this network allows.', status: 413);
     sent.add((chat: chatId, text: text, replyTo: replyTo, editOf: editOf));
     final id = '\$sent${sent.length}';

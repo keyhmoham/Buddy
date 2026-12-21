@@ -141,6 +141,8 @@ class BridgedChatActions extends RoomChatActions {
   BridgedChat? get _chat => repo.chat(chatId);
   BridgedCaps get _caps => _chat?.caps ?? const BridgedCaps();
   BridgedMessage? _msg(String id) {
+    // A send the network has not confirmed has no id it knows yet: nothing can be done to it.
+    if (repo.isUnconfirmed(id)) return null;
     for (final m in repo.messagesOf(chatId)) {
       if (m.id == id) return m;
     }
@@ -179,7 +181,7 @@ class BridgedChatActions extends RoomChatActions {
   bool get storesVoice => true;
 
   @override
-  bool canReplyTo(RoomMessage m) => _caps.reply && !(_msg(m.id)?.redacted ?? false);
+  bool canReplyTo(RoomMessage m) => _caps.reply && !repo.isUnconfirmed(m.id) && !(_msg(m.id)?.redacted ?? false);
 
   @override
   bool canEdit(RoomMessage m) {
