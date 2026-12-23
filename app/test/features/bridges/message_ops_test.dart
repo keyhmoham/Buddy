@@ -1,0 +1,190 @@
+import 'package:buddy/src/data/models/messenger.dart';
+import 'package:buddy/src/data/repositories/messenger_repository.dart';
+import 'package:buddy/src/features/bridges/bridged_room_page.dart';
+import 'package:buddy/src/features/bridges/chat/message_ops.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+import 'themed.dart';
+
+const rich = BridgedCaps(
+  reply: true,
+  reaction: true,
+  files: true,
+  caption: true,
+  image: true,
+  location: true,
+  contact: true,
+  forward: true,
+  pinMessage: true,
+  star: true,
+  silent: true,
+  schedule: true,
+  viewOnce: true,
+  setDisappear: true,
+  disappearingMs: [86400000, 604800000],
+);
+
+void main() {
+  test('a place is read from coordinates or a map link, and nothing else', () {
+    expect(parsePlace('35.7, 51.4'), (lat: 35.7, lng: 51.4));
+    expect(parsePlace('geo:35.7,51.4'), (lat: 35.7, lng: 51.4));
+    expect(parsePlace('https://www.google.com/maps/@35.7,51.4,15z'), (lat: 35.7, lng: 51.4));
+    expect(parsePlace('https://www.openstreetmap.org/?mlat=35.7&mlon=51.4'), (lat: 35.7, lng: 51.4));
+    expect(parsePlace('-33.86 151.2'), (lat: -33.86, lng: 151.2));
+    expect(parsePlace('95, 10'), isNull, reason: 'latitude beyond the pole');
+    expect(parsePlace('hello'), isNull);
+    expect(mapLink('geo:35.700000,51.400000')!.host, 'www.openstreetmap.org');
+    expect(mapLink('somewhere'), isNull);
+  });
+
+  test('the node\'s message flags and the chat\'s new capabilities are read', () {
+    final m = BridgedMessage.fromJson({'id': '1', 'sender': {}, 'forwarded': true, 'view_once': true, 'pinned': true, 'starred': true, 'expires_at': 99});
+    expect((m.forwarded, m.viewOnce, m.pinned, m.starred, m.expiresAt), (true, true, true, true, 99));
+    final c = BridgedCaps.fromJson({'forward': true, 'pin_message': true, 'silent': true, 'schedule': true, 'view_once': true, 'set_disappear': true, 'star': true, 'contact': true, 'video_note': true});
+    expect([c.forward, c.pinMessage, c.silent, c.schedule, c.viewOnce, c.setDisappear, c.star, c.contact, c.videoNote].every((b) => b), isTrue);
+    expect(BridgedCaps.fromJson({}).forward, isFalse);
+  });
+
+  group('in the chat screen', () {
+    late FakeMessengerApi api;
+
+    Future<MessengerRepository> open(WidgetTester tester, {BridgedCaps caps = rich}) async {
+      tester.view.physicalSize = const Size(900, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      api = FakeMessengerApi()
+        ..chatList = [
+          chatOf(caps: caps),
+          BridgedChat(id: 'chat2', platform: 'telegram', title: 'Project team', kind: 'group', caps: caps, activityAt: 5),
+        ]
+        ..messages['chat1'] = [
+          msg(r'$1', 'Send me the invoice today', ts: 1),
+          BridgedMessage(id: r'$2', chatId: 'chat1', sender: const BridgedSender(id: '@dana', name: 'Dana'), kind: 'text', body: 'See the report', ts: 2, forwarded: true, pinned: true),
+          BridgedMessage(id: r'$3', chatId: 'chat1', sender: const BridgedSender(id: '@dana', name: 'Dana'), kind: 'location', body: '', ts: 3, location: 'geo:35.700000,51.400000'),
+        ];
+      final deps = fakeDeps(messenger: api);
+      final repo = deps.messengers!;
+      await repo.init();
+      await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: deps, repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+      return repo;
+    }
+
+    testWidgets('flags show on a message, and a location is a link to a map', (tester) async {
+      final repo = await open(tester);
+      expect(find.text('Forwarded'), findsOneWidget);
+      expect(find.text('Pinned'), findsOneWidget);
+      expect(find.byKey(const ValueKey('location-tile')), findsOneWidget);
+      expect(find.text('Open in maps'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      repo.dispose();
+    });
+
+    testWidgets('the message menu forwards to another chat of the account, pins and stars', (tester) async {
+      final repo = await open(tester);
+      await tester.longPress(find.textContaining('Send me the invoice today'));
+      await tester.pumpAndSettle();
+      expect(find.text('Forward to another chat'), findsOneWidget);
+      expect(find.text('Pin message'), findsOneWidget);
+      expect(find.text('Star message'), findsOneWidget);
+      await tester.tap(find.text('Pin message'));
+      await tester.pumpAndSettle();
+      expect(api.ops, [r'pin $1']);
+      await tester.longPress(find.textContaining('Send me the invoice today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Star message'));
+      await tester.pumpAndSettle();
+      await tester.longPress(find.textContaining('Send me the invoice today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Forward to another chat'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('forward-to-chat1')), findsNothing, reason: 'not to the chat it is in');
+      await tester.tap(find.byKey(const ValueKey('forward-to-chat2')));
+      await tester.pumpAndSettle();
+      expect(api.ops.last, r'forward chat1 $1 > chat2');
+      expect(find.text('Forwarded to Project team'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      repo.dispose();
+    });
+
+    testWidgets('a network without these features offers none of them', (tester) async {
+      final repo = await open(tester, caps: const BridgedCaps(reply: true, reaction: true));
+      await tester.longPress(find.textContaining('Send me the invoice today'));
+      await tester.pumpAndSettle();
+      expect(find.text('Forward to another chat'), findsNothing);
+      expect(find.text('Pin message'), findsNothing);
+      expect(find.text('Star message'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      repo.dispose();
+    });
+
+    testWidgets('a long press of Send offers a silent send, which reaches the network once', (tester) async {
+      final repo = await open(tester);
+      await tester.enterText(find.byType(TextField).last, 'quiet one');
+      await tester.pump();
+      await tester.longPress(find.byKey(const ValueKey('send-options')));
+      await tester.pumpAndSettle();
+      expect(find.text('Send without sound'), findsOneWidget);
+      expect(find.text('Schedule message'), findsOneWidget);
+      await tester.tap(find.text('Send without sound'));
+      await tester.pumpAndSettle();
+      expect(api.sent.map((s) => s.text), ['quiet one']);
+      expect(api.sendOptions, ['silent']);
+      await tester.enterText(find.byType(TextField).last, 'normal');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      await tester.pump();
+      expect(api.sendOptions, ['silent'], reason: 'the option was for one message only');
+      await tester.pumpWidget(const SizedBox());
+      repo.dispose();
+    });
+
+    testWidgets('a location and a contact are sent from the attach menu', (tester) async {
+      final repo = await open(tester);
+      await tester.tap(find.byTooltip('Attach file'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Location'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('place-point')), 'nonsense');
+      await tester.tap(find.byKey(const ValueKey('place-send')));
+      await tester.pump();
+      expect(find.text('Could not read a place from that.'), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('place-point')), '35.7, 51.4');
+      await tester.tap(find.byKey(const ValueKey('place-send')));
+      await tester.pumpAndSettle();
+      expect(api.ops, ['location 35.7,51.4  ']);
+      await tester.tap(find.byTooltip('Attach file'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Contact'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('contact-name')), 'Ann Lee');
+      await tester.enterText(find.byKey(const ValueKey('contact-phone')), '+98 912 345 6789');
+      await tester.tap(find.byKey(const ValueKey('contact-send')));
+      await tester.pumpAndSettle();
+      expect(api.ops.last, 'contact 0.0,0.0 Ann Lee +98 912 345 6789');
+      await tester.pumpWidget(const SizedBox());
+      repo.dispose();
+    });
+
+    testWidgets("the chat menu sets the disappearing timer from the network's choices", (tester) async {
+      final repo = await open(tester);
+      await tester.tap(find.byTooltip('Chat options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Disappearing messages'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('ttl-0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ttl-86400')), findsOneWidget);
+      expect(find.byKey(const ValueKey('ttl-604800')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('ttl-604800')));
+      await tester.pumpAndSettle();
+      expect(api.ops, ['ttl 604800']);
+      await tester.pumpWidget(const SizedBox());
+      repo.dispose();
+    });
+  });
+}

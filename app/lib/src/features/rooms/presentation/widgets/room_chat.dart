@@ -128,6 +128,8 @@ class RoomChat extends StatefulWidget {
     this.attachExtras = const [],
     this.inputController,
     this.composerTop,
+    this.sendMenu = const [],
+    this.onSendOption,
     this.botCommands = const [],
   });
   final String room;
@@ -273,6 +275,11 @@ class RoomChat extends StatefulWidget {
 
   /// Shown inside the composer card above the text field: a bot's keyboard (a messenger chat).
   final Widget? composerTop;
+
+  /// More ways to send, offered on a long press of the Send button (silent, scheduled): icon, label, key. [onSendOption]
+  /// answers whether to go on and send (it may ask something first, like a time); null or false keeps the text.
+  final List<(IconData, String, String)> sendMenu;
+  final Future<bool> Function(String key)? onSendOption;
 
   /// The commands of the bot this chat is with: typing "/" lists them (and, while there are any, the prompt commands are not
   /// offered, since a "/ask" would go to the bot). Tapping one sends it.
@@ -778,6 +785,21 @@ class _RoomChatState extends State<RoomChat> {
     });
   }
 
+  Future<void> _sendOptions() async {
+    final key = await showAppPicker<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          for (final (icon, label, value) in widget.sendMenu) ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, value)),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+    if (key == null || !mounted) return;
+    final go = await widget.onSendOption?.call(key) ?? false;
+    if (go && mounted) await _submit(input.text);
+  }
+
   Future<void> _submit(String value) async {
     final editing = _editing;
     if (editing != null) {
@@ -887,6 +909,7 @@ class _RoomChatState extends State<RoomChat> {
         (Icons.delete_outline_rounded, appL10n.data('Delete for everyone'), 'delete'),
       if (!mine && widget.onReport != null)
         (Icons.flag_outlined, appL10n.data('Report'), 'report'),
+      if (actionsApi != null) for (final e in actionsApi.extraMessageActions(m)) (e.$1, e.$2, 'x:${e.$3}'),
     ];
     if (actions.isEmpty) return;
     final picked = await showAppPicker<String>(
@@ -914,6 +937,10 @@ class _RoomChatState extends State<RoomChat> {
       ),
     );
     if (!mounted || picked == null) return;
+    if (picked.startsWith('x:')) {
+      await _actions?.runMessageAction(context, m, picked.substring(2));
+      return;
+    }
     switch (picked) {
       case 'reply':
         setState(() {
@@ -2526,7 +2553,7 @@ class _RoomChatState extends State<RoomChat> {
         input.text.trim().isEmpty &&
         _drafts.isEmpty;
     final recordVoice = !stop && _canRecordVoice;
-    final Widget send;
+    Widget send;
     if (stop) {
       send = IconButton.filled(
         tooltip: context.l10n.stopTheWorkInProgress,
@@ -2547,7 +2574,7 @@ class _RoomChatState extends State<RoomChat> {
       );
     } else {
       send = IconButton.filled(
-        tooltip: context.l10n.send,
+        tooltip: widget.sendMenu.isNotEmpty && _editing == null ? null : context.l10n.send,
         style: _composerSendStyle(),
         onPressed: _sending ? null : () => _submit(input.text),
         icon: _sending
@@ -2558,6 +2585,15 @@ class _RoomChatState extends State<RoomChat> {
               )
             : const Icon(Icons.send_rounded, size: 20),
       );
+      if (widget.sendMenu.isNotEmpty && _editing == null) {
+        // The button's own tooltip would take the long press: the tooltip is kept, but only shown by hovering.
+        send = GestureDetector(
+          key: const ValueKey('send-options'),
+          onLongPress: _sending || (input.text.trim().isEmpty && _drafts.isEmpty) ? null : _sendOptions,
+          onSecondaryTap: _sending || (input.text.trim().isEmpty && _drafts.isEmpty) ? null : _sendOptions,
+          child: Tooltip(message: context.l10n.send, triggerMode: TooltipTriggerMode.manual, child: ExcludeSemantics(child: send)),
+        );
+      }
     }
     final deps = widget.dependencies;
     // Hide STT while the empty-composer mic means "voice note", so tapping

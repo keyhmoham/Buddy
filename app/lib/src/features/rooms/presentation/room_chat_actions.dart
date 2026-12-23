@@ -69,6 +69,11 @@ abstract class RoomChatActions {
   /// A sender's picture; null falls back to the screen's own (a Decillion file id).
   ImageProvider<Object>? avatarOf(RoomMessage m) => null;
 
+  /// Entries a conversation adds to a message's menu (a network's forward, pin or star): icon, label and a key that
+  /// [runMessageAction] gets back.
+  List<(IconData, String, String)> extraMessageActions(RoomMessage m) => const [];
+  Future<void> runMessageAction(BuildContext context, RoomMessage m, String key) async {}
+
   /// Opens a message's edit history; null when [canViewEditHistory] is false.
   Future<void> showEditHistory(BuildContext context, RoomMessage m) async {}
 }

@@ -437,11 +437,12 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   /// Sends a message to the network. Returns the new message's id.
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = ''}) async {
+  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', bool silent = false, int scheduleAt = 0}) async {
     // The message is on screen before the network answers (a send used to wait for the next answer of the live feed, which
     // could be seconds late). An edit changes a message already there, so it has no echo.
     _Echo? echo;
-    if (editOf.isEmpty && text.trim().isNotEmpty) {
+    // A scheduled message is not in the chat yet, so nothing is shown for it.
+    if (editOf.isEmpty && text.trim().isNotEmpty && scheduleAt == 0) {
       final n = ++_echoN;
       echo = _Echo(BridgedMessage(
         id: 'pending-$n',
@@ -457,7 +458,7 @@ class MessengerRepository extends ChangeNotifier {
     }
     final String id;
     try {
-      id = await api.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: echo == null ? '' : 'app-${echo.message.id}-${DateTime.now().microsecondsSinceEpoch}');
+      id = await api.send(chatId, text, replyTo: replyTo, editOf: editOf, silent: silent, scheduleAt: scheduleAt, txn: echo == null ? '' : 'app-${echo.message.id}-${DateTime.now().microsecondsSinceEpoch}');
     } catch (_) {
       if (echo != null) {
         _echoes[chatId]?.remove(echo);
@@ -487,9 +488,37 @@ class MessengerRepository extends ChangeNotifier {
   /// Sends a file, a photo or a voice note. The message is read back at once, so it is on the
   /// screen without waiting for the stream.
   Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0}) async {
+      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) async {
     final id = await api.sendMedia(chatId, bytes,
-        name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs);
+        name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs, silent: silent, scheduleAt: scheduleAt, viewOnce: viewOnce, videoNote: videoNote);
+    unawaited(_syncMessages(chatId));
+    return id;
+  }
+
+  /// Forwards messages to another chat of the same account.
+  Future<void> forward(String chatId, List<String> messageIds, String toChatId) async {
+    await api.forward(chatId, messageIds, toChatId);
+    unawaited(_syncMessages(toChatId));
+  }
+
+  Future<void> pinMessage(String chatId, String messageId, {required bool on}) async {
+    await api.pinMessage(chatId, messageId, on: on);
+    unawaited(_syncMessages(chatId));
+  }
+
+  Future<void> star(String chatId, String messageId, {required bool on}) async {
+    await api.star(chatId, messageId, on: on);
+    unawaited(_syncMessages(chatId));
+  }
+
+  Future<void> setDisappear(String chatId, int seconds) async {
+    await api.setDisappear(chatId, seconds);
+    unawaited(refreshChats());
+  }
+
+  /// Sends a location or a contact card.
+  Future<String> sendRich(String chatId, String kind, {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) async {
+    final id = await api.sendRich(chatId, kind, lat: lat, lng: lng, name: name, address: address, phone: phone, replyTo: replyTo, silent: silent);
     unawaited(_syncMessages(chatId));
     return id;
   }

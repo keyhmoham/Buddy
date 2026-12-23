@@ -12982,4 +12982,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get botMenu => 'Menu';
+
+  @override
+  String get sendSilently => 'Send without sound';
+
+  @override
+  String get scheduleMessage => 'Schedule message';
+
+  @override
+  String get sendViewOnce => 'Send to view once';
+
+  @override
+  String get sendRoundVideo => 'Send video as a round message';
+
+  @override
+  String get forwardToChat => 'Forward to another chat';
+
+  @override
+  String get pinMessage => 'Pin message';
+
+  @override
+  String get unpinMessage => 'Unpin message';
+
+  @override
+  String get starMessage => 'Star message';
+
+  @override
+  String get unstarMessage => 'Remove star';
+
+  @override
+  String get forwardedLabel => 'Forwarded';
+
+  @override
+  String get viewOnceLabel => 'View once';
+
+  @override
+  String get pinnedLabel => 'Pinned';
+
+  @override
+  String get sendLocation => 'Location';
+
+  @override
+  String get sendContact => 'Contact';
+
+  @override
+  String get locationHint => 'Latitude, longitude, or a map link';
+
+  @override
+  String get locationInvalid => 'Could not read a place from that.';
+
+  @override
+  String get placeName => 'Name (optional)';
+
+  @override
+  String get contactName => 'Name';
+
+  @override
+  String get contactPhone => 'Phone number';
+
+  @override
+  String get disappearOff => 'Off';
+
+  @override
+  String get disappearDay => 'After 24 hours';
+
+  @override
+  String get disappearWeek => 'After 7 days';
+
+  @override
+  String get disappearMonth => 'After 30 days';
+
+  @override
+  String get disappearQuarter => 'After 90 days';
+
+  @override
+  String get openInMaps => 'Open in maps';
+
+  @override
+  String scheduledFor(Object when) {
+    return 'Scheduled for $when';
+  }
+
+  @override
+  String forwardedTo(Object chat) {
+    return 'Forwarded to $chat';
+  }
 }

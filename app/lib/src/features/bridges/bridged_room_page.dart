@@ -31,6 +31,7 @@ import 'bridged_chat_view.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
 import 'chat/bot_widgets.dart';
+import 'chat/message_ops.dart';
 import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
@@ -90,7 +91,10 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   final _input = TextEditingController();
   final _chrome = RoomChatChrome();
-  late final BridgedChatActions _actions = BridgedChatActions(repo: widget.repo, api: widget.api, chatId: widget.chatId);
+  late final BridgedChatActions _actions = BridgedChatActions(repo: widget.repo, api: widget.api, chatId: widget.chatId, onError: (e) => _snack(_errorText(e)), onForwarded: (t) => _snack(context.l10n.forwardedTo(t)));
+  // How the next send goes (set from the Send button's long-press menu, used once).
+  bool _silentNext = false, _viewOnceNext = false, _videoNoteNext = false;
+  int _scheduleNext = 0;
   AgentChatController? _agent;
   List<Bot> _mentionable = const [];
   String _botsFor = '';
@@ -258,6 +262,66 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
   }
 
+  /// The Send button's long-press choices that this chat's network has.
+  List<(IconData, String, String)> _sendMenu(BridgedChat chat) => [
+        if (chat.caps.silent) (Icons.notifications_off_outlined, context.l10n.sendSilently, 'silent'),
+        if (chat.caps.schedule) (Icons.schedule_send_outlined, context.l10n.scheduleMessage, 'schedule'),
+        if (chat.caps.viewOnce && _actions.pending.values.any((f) => f.mime.startsWith('image/') || f.mime.startsWith('video/'))) (Icons.filter_1_rounded, context.l10n.sendViewOnce, 'viewonce'),
+        if (chat.caps.videoNote && _actions.pending.values.any((f) => f.mime.startsWith('video/'))) (Icons.radio_button_checked_rounded, context.l10n.sendRoundVideo, 'videonote'),
+      ];
+
+  Future<bool> _sendOption(String key) async {
+    switch (key) {
+      case 'silent':
+        _silentNext = true;
+      case 'viewonce':
+        _viewOnceNext = true;
+      case 'videonote':
+        _videoNoteNext = true;
+      case 'schedule':
+        final at = await askScheduleTime(context);
+        if (at == null) return false;
+        _scheduleNext = at.millisecondsSinceEpoch;
+      default:
+        return false;
+    }
+    return true;
+  }
+
+  Future<void> _sendLocation() async {
+    final chat = _chat;
+    if (chat == null) return;
+    final p = await askLocation(context);
+    if (p == null) return;
+    try {
+      await widget.repo.sendRich(chat.id, 'location', lat: p.lat, lng: p.lng, name: p.name);
+    } catch (e) {
+      _snack(_errorText(e));
+    }
+  }
+
+  Future<void> _sendContact() async {
+    final chat = _chat;
+    if (chat == null) return;
+    final c = await askContact(context);
+    if (c == null) return;
+    try {
+      await widget.repo.sendRich(chat.id, 'contact', name: c.name, phone: c.phone);
+    } catch (e) {
+      _snack(_errorText(e));
+    }
+  }
+
+  Future<void> _setDisappear(BridgedChat chat) async {
+    final s = await pickDisappear(context, chat.caps, chat.disappearAfter);
+    if (s == null) return;
+    try {
+      await widget.repo.setDisappear(chat.id, s);
+    } catch (e) {
+      _snack(_errorText(e));
+    }
+  }
+
   /// Opens the bot's menu app.
   Future<void> _openBotMenu(BridgedChat chat) async {
     try {
@@ -285,6 +349,9 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     final chat = _chat;
     if (chat == null) return;
     final files = [for (final id in attachments) if (_actions.pending[id] != null) _actions.pending[id]!];
+    final silent = _silentNext, viewOnce = _viewOnceNext, videoNote = _videoNoteNext, at = _scheduleNext;
+    _silentNext = _viewOnceNext = _videoNoteNext = false;
+    _scheduleNext = 0;
     try {
       var reply = replyTo;
       var captioned = false;
@@ -292,12 +359,14 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         var w = 0, h = 0;
         if (f.mime.startsWith('image/')) (w, h) = await _imageSize(f.bytes!);
         final caption = files.length == 1 && chat.caps.caption && body.isNotEmpty;
-        await widget.repo.sendMedia(chat.id, f.bytes!, name: f.name, mime: f.mime, caption: caption ? body : '', replyTo: reply, voice: f.voice, width: w, height: h, durationMs: f.durationMs);
+        await widget.repo.sendMedia(chat.id, f.bytes!,
+            name: f.name, mime: f.mime, caption: caption ? body : '', replyTo: reply, voice: f.voice, width: w, height: h, durationMs: f.durationMs, silent: silent, scheduleAt: at, viewOnce: viewOnce && f.mime.startsWith('image/') || viewOnce && f.mime.startsWith('video/'), videoNote: videoNote && f.mime.startsWith('video/'));
         captioned = captioned || caption;
         reply = '';
         _actions.pending.remove(f.id);
       }
-      if (body.isNotEmpty && !captioned) await widget.repo.send(chat.id, body, replyTo: reply);
+      if (body.isNotEmpty && !captioned) await widget.repo.send(chat.id, body, replyTo: reply, silent: silent, scheduleAt: at);
+      if (at > 0) _snack(context.l10n.scheduledFor(MaterialLocalizations.of(context).formatShortDate(DateTime.fromMillisecondsSinceEpoch(at)) + ' ' + TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(at)).format(context)));
       _drafts.remove(widget.chatId);
     } catch (e) {
       _snack(_errorText(e));
@@ -703,12 +772,16 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         attachExtras: [
           if (chat.caps.botCommands && (widget.repo.botOf(chat.id)?.menuUrl.isNotEmpty ?? false))
             RoomChatAttachOption(icon: Icons.apps_rounded, label: widget.repo.botOf(chat.id)!.menuText.isEmpty ? context.l10n.botMenu : widget.repo.botOf(chat.id)!.menuText, onTap: () => unawaited(_openBotMenu(chat))),
+          if (chat.caps.location) RoomChatAttachOption(icon: Icons.place_outlined, label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
+          if (chat.caps.contact) RoomChatAttachOption(icon: Icons.contact_phone_outlined, label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
           if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_outlined, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
           for (final e in _entries) RoomChatAttachOption(icon: Icons.extension_rounded, label: e.label, onTap: () => unawaited(_run(e.action, null))),
         ],
         linkPreviews: !isLocalChat(chat.id),
         botCommands: chat.caps.botCommands ? botPromptCommands(widget.repo.botOf(chat.id)) : const [],
         composerTop: _keyboardBar(chat),
+        sendMenu: _sendMenu(chat),
+        onSendOption: _sendOption,
         bodyBuilder: (context, m, fg) {
           final b = byId[m.id];
           if (b == null) return null;
@@ -753,6 +826,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
           if (v == 'ask') unawaited(_ask());
           if (v == 'forget') unawaited(_agent!.clear());
           if (v == 'pin' || v == 'mute' || v == 'clear') unawaited(_chatPref(chat, v));
+          if (v == 'ttl') unawaited(_setDisappear(chat));
         },
         itemBuilder: (context) {
           Widget row(IconData icon, String text) => ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
@@ -760,6 +834,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
             PopupMenuItem(value: 'pin', child: row(chat.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
             PopupMenuItem(value: 'mute', child: row(chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
             PopupMenuItem(value: 'clear', child: row(Icons.delete_sweep_outlined, context.l10n.clearChatHere)),
+            if (chat.caps.setDisappear) PopupMenuItem(value: 'ttl', child: row(Icons.timer_outlined, context.l10n.disappearingMessages)),
             if (_agent != null) PopupMenuItem(value: 'ask', child: row(Icons.auto_awesome_rounded, context.l10n.askAnAgent)),
             if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'forget', child: row(Icons.cleaning_services_outlined, context.l10n.clearWhatIAskedAgentsHere)),
           ];

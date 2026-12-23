@@ -136,7 +136,8 @@ class FakeMessengerApi implements MessengerApi {
       (messages: messages[chatId] ?? const <BridgedMessage>[], next: '');
 
   @override
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''}) async {
+  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) async {
+    if (silent || scheduleAt > 0) sendOptions.add('${silent ? 'silent' : ''}${scheduleAt > 0 ? 'at$scheduleAt' : ''}');
     await sendGate;
     if (failSend) throw const GatewayException('too_large', 'That message is longer than this network allows.', status: 413);
     sent.add((chat: chatId, text: text, replyTo: replyTo, editOf: editOf));
@@ -178,7 +179,8 @@ class FakeMessengerApi implements MessengerApi {
 
   @override
   Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0}) async {
+      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) async {
+    if (viewOnce || videoNote) sendOptions.add('${viewOnce ? 'viewonce' : ''}${videoNote ? 'videonote' : ''}');
     mediaSent.add((chat: chatId, name: name, mime: mime, size: bytes.length, caption: caption, voice: voice));
     return '\$media${mediaSent.length}';
   }
@@ -195,6 +197,27 @@ class FakeMessengerApi implements MessengerApi {
   /// Chats read on their own (with a bot's info), by id; a chat not here is answered from [chatList].
   final Map<String, BridgedChat> chatInfo = {};
   final pressed = <String>[];
+  final sendOptions = <String>[];
+  final ops = <String>[];
+
+  @override
+  Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) async => ops.add('forward $chatId ${messageIds.join(',')} > $toChatId');
+
+  @override
+  Future<void> pinMessage(String chatId, String messageId, {required bool on}) async => ops.add('${on ? 'pin' : 'unpin'} $messageId');
+
+  @override
+  Future<void> star(String chatId, String messageId, {required bool on}) async => ops.add('${on ? 'star' : 'unstar'} $messageId');
+
+  @override
+  Future<void> setDisappear(String chatId, int seconds) async => ops.add('ttl $seconds');
+
+  @override
+  Future<String> sendRich(String chatId, String kind,
+      {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) async {
+    ops.add('$kind $lat,$lng $name $phone');
+    return '\$rich${ops.length}';
+  }
   ButtonResult pressResult = const ButtonResult(text: 'ok');
 
   @override

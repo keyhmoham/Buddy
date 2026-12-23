@@ -187,8 +187,8 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
       isLocalChat(chatId) ? Future.value(const LibraryPage()) : node.library(chatId, kind: kind, before: before, limit: limit);
 
   @override
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''}) =>
-      isLocalChat(chatId) ? _guard(() => _local.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn)) : node.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn);
+  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) =>
+      isLocalChat(chatId) ? _guard(() => _local.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn)) : node.send(chatId, text, replyTo: replyTo, editOf: editOf, txn: txn, silent: silent, scheduleAt: scheduleAt);
 
   @override
   Future<void> deleteMessage(String chatId, String eventId) => isLocalChat(chatId) ? _guard(() => _local.deleteMessage(chatId, eventId)) : node.deleteMessage(chatId, eventId);
@@ -208,9 +208,10 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
 
   @override
   Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0}) {
+      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) {
     if (!isLocalChat(chatId)) {
-      return node.sendMedia(chatId, bytes, name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs);
+      return node.sendMedia(chatId, bytes,
+          name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs, silent: silent, scheduleAt: scheduleAt, viewOnce: viewOnce, videoNote: videoNote);
     }
     return _guard(() => _local.sendMedia(chatId, bytes, name: name, mime: mime, caption: caption, replyTo: replyTo));
   }
@@ -234,6 +235,26 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
   @override
   Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false}) =>
       isLocalChat(chatId) ? Future.error(_nodeOnly) : node.startPoll(chatId, question: question, answers: answers, maxSelections: maxSelections, hidden: hidden);
+
+  @override
+  Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) =>
+      isLocalChat(chatId) ? Future.error(_nodeOnly) : node.forward(chatId, messageIds, toChatId, hideAuthor: hideAuthor);
+
+  @override
+  Future<void> pinMessage(String chatId, String messageId, {required bool on}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pinMessage(chatId, messageId, on: on);
+
+  @override
+  Future<void> star(String chatId, String messageId, {required bool on}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.star(chatId, messageId, on: on);
+
+  @override
+  Future<void> setDisappear(String chatId, int seconds) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.setDisappear(chatId, seconds);
+
+  @override
+  Future<String> sendRich(String chatId, String kind,
+          {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) =>
+      isLocalChat(chatId)
+          ? Future.error(_nodeOnly)
+          : node.sendRich(chatId, kind, lat: lat, lng: lng, name: name, address: address, phone: phone, replyTo: replyTo, silent: silent);
 
   @override
   Future<BridgedChat?> chat(String chatId) => isLocalChat(chatId) ? Future.value(null) : node.chat(chatId);

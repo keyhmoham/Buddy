@@ -15,6 +15,7 @@ import '../../rooms/presentation/widgets/body_framing.dart';
 import '../plugins/chat_kit.dart';
 import '../plugins/plugin_contract.dart';
 import 'bot_widgets.dart';
+import 'message_ops.dart';
 import 'media_view.dart';
 import 'message_text.dart';
 import 'timeline.dart';
@@ -92,6 +93,15 @@ Widget bridgedBody(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
     children: [
+      if (m.forwarded || m.viewOnce || m.pinned)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 3),
+          child: Wrap(spacing: 8, children: [
+            if (m.forwarded) _flag(Icons.shortcut_rounded, context.l10n.forwardedLabel, fg),
+            if (m.viewOnce) _flag(Icons.filter_1_rounded, context.l10n.viewOnceLabel, fg),
+            if (m.pinned) _flag(Icons.push_pin_rounded, context.l10n.pinnedLabel, fg),
+          ]),
+        ),
       for (final n in slots?.above ?? const <Map<String, dynamic>>[]) node(n),
       if (m.media != null)
         Padding(
@@ -118,13 +128,17 @@ Widget bridgedBody(
           ),
         ),
       if (m.location.isNotEmpty && slots?.body == null)
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.place_rounded, size: 16, color: fg),
-            const SizedBox(width: 4),
-            Flexible(child: Text(m.location, style: style)),
-          ]),
+        InkWell(
+          key: const ValueKey('location-tile'),
+          onTap: mapLink(m.location) == null || onOpenLink == null ? null : () => onOpenLink(mapLink(m.location)!),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.place_rounded, size: 16, color: fg),
+              const SizedBox(width: 4),
+              Flexible(child: Text(mapLink(m.location) == null ? m.location : context.l10n.openInMaps, style: style.copyWith(decoration: TextDecoration.underline))),
+            ]),
+          ),
         ),
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) node(n),
       if (m.buttons.isNotEmpty && onButton != null) MessageButtons(rows: m.buttons, onPress: onButton, busy: pressing),
@@ -132,10 +146,19 @@ Widget bridgedBody(
   );
 }
 
+Widget _flag(IconData icon, String text, Color fg) => Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: 12, color: fg.withValues(alpha: .7)),
+      const SizedBox(width: 3),
+      Text(text, style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: fg.withValues(alpha: .7))),
+    ]);
+
 /// The Decillion chat screen's actions, answered by a connected network: what the network cannot
 /// do is switched off from the chat's own capabilities, so the screen does not offer it.
 class BridgedChatActions extends RoomChatActions {
-  BridgedChatActions({required this.repo, required this.api, required this.chatId, this.onError});
+  BridgedChatActions({required this.repo, required this.api, required this.chatId, this.onError, this.onForwarded});
+
+  /// Told when a message was forwarded (the page says so).
+  final void Function(String chatTitle)? onForwarded;
 
   final MessengerRepository repo;
   final MessengerApi api;
@@ -203,6 +226,40 @@ class BridgedChatActions extends RoomChatActions {
   bool canForwardMessage(RoomMessage m) {
     final b = _msg(m.id);
     return b != null && b.media == null && b.poll == null && !b.redacted && b.body.trim().isNotEmpty;
+  }
+
+  @override
+  List<(IconData, String, String)> extraMessageActions(RoomMessage m) {
+    final b = _msg(m.id);
+    if (b == null || b.redacted) return const [];
+    final c = _caps;
+    return [
+      if (c.forward) (Icons.shortcut_rounded, appL10n.forwardToChat, 'forward'),
+      if (c.pinMessage) b.pinned ? (Icons.push_pin_outlined, appL10n.unpinMessage, 'unpin') : (Icons.push_pin_rounded, appL10n.pinMessage, 'pin'),
+      if (c.star) b.starred ? (Icons.star_outline_rounded, appL10n.unstarMessage, 'unstar') : (Icons.star_rounded, appL10n.starMessage, 'star'),
+    ];
+  }
+
+  @override
+  Future<void> runMessageAction(BuildContext context, RoomMessage m, String key) async {
+    final b = _msg(m.id);
+    final chat = _chat;
+    if (b == null || chat == null) return;
+    try {
+      switch (key) {
+        case 'forward':
+          final to = await pickForwardTarget(context, repo, chat);
+          if (to == null) return;
+          await repo.forward(chatId, [b.id], to.id);
+          onForwarded?.call(to.title);
+        case 'pin' || 'unpin':
+          await repo.pinMessage(chatId, b.id, on: key == 'pin');
+        case 'star' || 'unstar':
+          await repo.star(chatId, b.id, on: key == 'star');
+      }
+    } catch (e) {
+      onError?.call(e);
+    }
   }
 
   @override

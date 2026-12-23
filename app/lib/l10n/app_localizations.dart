@@ -22494,6 +22494,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Menu'**
   String get botMenu;
+
+  /// No description provided for @sendSilently.
+  ///
+  /// In en, this message translates to:
+  /// **'Send without sound'**
+  String get sendSilently;
+
+  /// No description provided for @scheduleMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule message'**
+  String get scheduleMessage;
+
+  /// No description provided for @sendViewOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to view once'**
+  String get sendViewOnce;
+
+  /// No description provided for @sendRoundVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send video as a round message'**
+  String get sendRoundVideo;
+
+  /// No description provided for @forwardToChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward to another chat'**
+  String get forwardToChat;
+
+  /// No description provided for @pinMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin message'**
+  String get pinMessage;
+
+  /// No description provided for @unpinMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin message'**
+  String get unpinMessage;
+
+  /// No description provided for @starMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Star message'**
+  String get starMessage;
+
+  /// No description provided for @unstarMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove star'**
+  String get unstarMessage;
+
+  /// No description provided for @forwardedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded'**
+  String get forwardedLabel;
+
+  /// No description provided for @viewOnceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View once'**
+  String get viewOnceLabel;
+
+  /// No description provided for @pinnedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get pinnedLabel;
+
+  /// No description provided for @sendLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get sendLocation;
+
+  /// No description provided for @sendContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get sendContact;
+
+  /// No description provided for @locationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude, longitude, or a map link'**
+  String get locationHint;
+
+  /// No description provided for @locationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read a place from that.'**
+  String get locationInvalid;
+
+  /// No description provided for @placeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (optional)'**
+  String get placeName;
+
+  /// No description provided for @contactName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get contactName;
+
+  /// No description provided for @contactPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get contactPhone;
+
+  /// No description provided for @disappearOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get disappearOff;
+
+  /// No description provided for @disappearDay.
+  ///
+  /// In en, this message translates to:
+  /// **'After 24 hours'**
+  String get disappearDay;
+
+  /// No description provided for @disappearWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'After 7 days'**
+  String get disappearWeek;
+
+  /// No description provided for @disappearMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'After 30 days'**
+  String get disappearMonth;
+
+  /// No description provided for @disappearQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'After 90 days'**
+  String get disappearQuarter;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in maps'**
+  String get openInMaps;
+
+  /// No description provided for @scheduledFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled for {when}'**
+  String scheduledFor(Object when);
+
+  /// No description provided for @forwardedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Forwarded to {chat}'**
+  String forwardedTo(Object chat);
 }
 
 class _AppLocalizationsDelegate

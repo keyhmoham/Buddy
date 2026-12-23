@@ -40,7 +40,7 @@ abstract class MessengerApi {
   Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40});
   /// What the chat has shared (kind: all, media, gif, audio, voice, files, docs, links), newest first, a page at a time.
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60});
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''});
+  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0});
   Future<void> deleteMessage(String chatId, String eventId);
   Future<void> react(String chatId, String eventId, String key, {required bool on});
   Future<void> markRead(String chatId);
@@ -56,7 +56,7 @@ abstract class MessengerApi {
 
   /// Sends a file (a photo, a clip, a voice note) as a message. Returns the event id.
   Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0});
+      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false});
 
   /// Starts a poll where the room's bridge takes them. Returns the event id.
   Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false});
@@ -66,6 +66,17 @@ abstract class MessengerApi {
 
   /// One chat read on its own, with what only a single read has (a bot's commands). Null when the network cannot say.
   Future<BridgedChat?> chat(String chatId);
+
+  /// Forwards messages to another chat of the same account.
+  Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false});
+  Future<void> pinMessage(String chatId, String messageId, {required bool on});
+  Future<void> star(String chatId, String messageId, {required bool on});
+
+  /// Sets the chat's disappearing-message timer (0: off).
+  Future<void> setDisappear(String chatId, int seconds);
+
+  /// Sends a location ([kind] `location`: lat, lng, name) or a contact card (`contact`: name, phone).
+  Future<String> sendRich(String chatId, String kind, {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false});
 
   /// Presses a button of a message, or a bot's menu button (message empty, [button] `menu`).
   Future<ButtonResult> pressButton(String chatId, String messageId, String button);

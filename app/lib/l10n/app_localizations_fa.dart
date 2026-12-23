@@ -12993,4 +12993,89 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get botMenu => 'منو';
+
+  @override
+  String get sendSilently => 'ارسال بی‌صدا';
+
+  @override
+  String get scheduleMessage => 'زمان‌بندی پیام';
+
+  @override
+  String get sendViewOnce => 'ارسال برای یک‌بار دیدن';
+
+  @override
+  String get sendRoundVideo => 'ارسال ویدیو به‌صورت گرد';
+
+  @override
+  String get forwardToChat => 'ارسال به گفتگوی دیگر';
+
+  @override
+  String get pinMessage => 'سنجاق کردن پیام';
+
+  @override
+  String get unpinMessage => 'برداشتن سنجاق';
+
+  @override
+  String get starMessage => 'ستاره‌دار کردن';
+
+  @override
+  String get unstarMessage => 'برداشتن ستاره';
+
+  @override
+  String get forwardedLabel => 'هدایت‌شده';
+
+  @override
+  String get viewOnceLabel => 'یک‌بار دیدن';
+
+  @override
+  String get pinnedLabel => 'سنجاق‌شده';
+
+  @override
+  String get sendLocation => 'مکان';
+
+  @override
+  String get sendContact => 'مخاطب';
+
+  @override
+  String get locationHint => 'عرض و طول جغرافیایی، یا پیوند نقشه';
+
+  @override
+  String get locationInvalid => 'مکانی از این متن خوانده نشد.';
+
+  @override
+  String get placeName => 'نام (اختیاری)';
+
+  @override
+  String get contactName => 'نام';
+
+  @override
+  String get contactPhone => 'شماره تلفن';
+
+  @override
+  String get disappearOff => 'خاموش';
+
+  @override
+  String get disappearDay => 'بعد از ۲۴ ساعت';
+
+  @override
+  String get disappearWeek => 'بعد از ۷ روز';
+
+  @override
+  String get disappearMonth => 'بعد از ۳۰ روز';
+
+  @override
+  String get disappearQuarter => 'بعد از ۹۰ روز';
+
+  @override
+  String get openInMaps => 'باز کردن در نقشه';
+
+  @override
+  String scheduledFor(Object when) {
+    return 'زمان‌بندی‌شده برای $when';
+  }
+
+  @override
+  String forwardedTo(Object chat) {
+    return 'به $chat ارسال شد';
+  }
 }

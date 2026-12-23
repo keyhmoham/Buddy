@@ -227,13 +227,15 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   }
 
   @override
-  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = ''}) async {
+  Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) async {
     final j = await _call('send', {
       'chat': chatId,
       'text': text,
       if (replyTo.isNotEmpty) 'reply_to': replyTo,
       if (editOf.isNotEmpty) 'edit_of': editOf,
       if (txn.isNotEmpty) 'txn': txn,
+      if (silent) 'silent': true,
+      if (scheduleAt > 0) 'schedule_at': scheduleAt,
     }, _slow);
     return '${j['event_id']}';
   }
@@ -250,7 +252,7 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
 
   @override
   Future<String> sendMedia(String chatId, Uint8List bytes,
-      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0}) async {
+      {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) async {
     final j = await _call('send_media', {
       'chat': chatId,
       'name': name,
@@ -262,6 +264,10 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
       if (width > 0) 'width': width,
       if (height > 0) 'height': height,
       if (durationMs > 0) 'duration_ms': durationMs,
+      if (silent) 'silent': true,
+      if (scheduleAt > 0) 'schedule_at': scheduleAt,
+      if (viewOnce) 'view_once': true,
+      if (videoNote) 'video_note': true,
     }, const Duration(minutes: 3));
     return '${j['event_id'] ?? ''}';
   }
@@ -275,6 +281,43 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   @override
   Future<void> vote(String chatId, String pollId, List<String> answers) async {
     await _call('poll_vote', {'chat': chatId, 'poll': pollId, 'answers': answers}, _slow);
+  }
+
+  @override
+  Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) async {
+    await _call('forward', {'chat': chatId, 'messages': messageIds, 'to': toChatId, if (hideAuthor) 'hide_author': true}, _slow);
+  }
+
+  @override
+  Future<void> pinMessage(String chatId, String messageId, {required bool on}) async {
+    await _call('pin_message', {'chat': chatId, 'message': messageId, 'on': on}, _slow);
+  }
+
+  @override
+  Future<void> star(String chatId, String messageId, {required bool on}) async {
+    await _call('star', {'chat': chatId, 'message': messageId, 'on': on}, _slow);
+  }
+
+  @override
+  Future<void> setDisappear(String chatId, int seconds) async {
+    await _call('disappear', {'chat': chatId, 'seconds': seconds}, _slow);
+  }
+
+  @override
+  Future<String> sendRich(String chatId, String kind,
+      {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) async {
+    final j = await _call('send_rich', {
+      'chat': chatId,
+      'kind': kind,
+      'lat': lat,
+      'lng': lng,
+      'name': name,
+      'address': address,
+      'phone': phone,
+      if (replyTo.isNotEmpty) 'reply_to': replyTo,
+      if (silent) 'silent': true,
+    }, _slow);
+    return '${j['event_id'] ?? ''}';
   }
 
   @override

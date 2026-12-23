@@ -421,6 +421,15 @@ class BridgedCaps {
     this.replyKeyboard = false,
     this.botCommands = false,
     this.webApp = false,
+    this.forward = false,
+    this.pinMessage = false,
+    this.silent = false,
+    this.schedule = false,
+    this.viewOnce = false,
+    this.setDisappear = false,
+    this.star = false,
+    this.contact = false,
+    this.videoNote = false,
   });
   final bool reply, edit, delete, reaction, thread, files, readReceipts, typing;
   final int maxText;
@@ -440,6 +449,7 @@ class BridgedCaps {
 
   /// Messenger-specific features: only drawn where the network really has them.
   final bool buttons, replyKeyboard, botCommands, webApp;
+  final bool forward, pinMessage, silent, schedule, viewOnce, setDisappear, star, contact, videoNote;
 
   bool formats(String feature) => formatting.contains(feature);
 
@@ -484,6 +494,15 @@ class BridgedCaps {
       replyKeyboard: _bool(j['reply_keyboard']),
       botCommands: _bool(j['bot_commands']),
       webApp: _bool(j['web_app']),
+      forward: _bool(j['forward']),
+      pinMessage: _bool(j['pin_message']),
+      silent: _bool(j['silent']),
+      schedule: _bool(j['schedule']),
+      viewOnce: _bool(j['view_once']),
+      setDisappear: _bool(j['set_disappear']),
+      star: _bool(j['star']),
+      contact: _bool(j['contact']),
+      videoNote: _bool(j['video_note']),
     );
   }
 }
@@ -712,6 +731,11 @@ class BridgedMessage {
     this.poll,
     this.buttons = const [],
     this.keyboard,
+    this.forwarded = false,
+    this.viewOnce = false,
+    this.pinned = false,
+    this.starred = false,
+    this.expiresAt = 0,
     this.native = const {},
     this.plugin,
   });
@@ -738,6 +762,10 @@ class BridgedMessage {
   /// Rows of buttons under the message (an inline keyboard) and the bot keyboard it sets.
   final List<List<BridgedButton>> buttons;
   final BridgedKeyboard? keyboard;
+
+  /// Flags the network set: forwarded from elsewhere, opens once, pinned or starred, and when it disappears (ms; 0 stays).
+  final bool forwarded, viewOnce, pinned, starred;
+  final int expiresAt;
 
   /// What the network's bridge added (fi.mau.*, com.beeper.*, org.matrix.msc*): the data a plugin draws from.
   final Map<String, dynamic> native;
@@ -766,6 +794,11 @@ class BridgedMessage {
         poll: j['poll'] is Map ? BridgedPoll.fromJson((j['poll'] as Map).cast()) : null,
         buttons: _buttonRows(j['buttons']),
         keyboard: j['keyboard'] is Map ? BridgedKeyboard.fromJson((j['keyboard'] as Map).cast()) : null,
+        forwarded: _bool(j['forwarded']),
+        viewOnce: _bool(j['view_once']),
+        pinned: _bool(j['pinned']),
+        starred: _bool(j['starred']),
+        expiresAt: _int(j['expires_at']),
         native: j['native'] is Map ? (j['native'] as Map).cast<String, dynamic>() : const {},
         plugin: j['plugin'] is Map && (j['plugin'] as Map).isNotEmpty ? (j['plugin'] as Map).cast<String, dynamic>() : null,
       );
@@ -791,6 +824,7 @@ class BridgedChat {
     this.pinned = false,
     this.muted = false,
     this.bot,
+    this.disappearAfter = 0,
   });
   final String id;
   final String platform;
@@ -819,6 +853,9 @@ class BridgedChat {
   /// Set for a chat with a bot: its commands and menu app.
   final BotInfo? bot;
 
+  /// The chat's disappearing-message timer in seconds (0: off).
+  final int disappearAfter;
+
   /// The prefix of an [avatar] that is a Decillion file (the node stores a chat's picture as one): `file/<id>`.
   static const avatarFilePrefix = 'file/';
 
@@ -842,6 +879,7 @@ class BridgedChat {
         pinned: _bool(j['pinned']),
         muted: _bool(j['muted']),
         bot: j['bot'] is Map ? BotInfo.fromJson((j['bot'] as Map).cast()) : null,
+        disappearAfter: _int(j['disappear_after_s']),
       );
 }
 
