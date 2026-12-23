@@ -14,6 +14,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 class _FakeSocket extends StreamChannelMixin<dynamic> implements WebSocketChannel {
   final incoming = StreamController<dynamic>();
   final sent = <String>[];
+  Object? readyError;
   late final _sink = _Sink(sent);
 
   @override
@@ -27,7 +28,9 @@ class _FakeSocket extends StreamChannelMixin<dynamic> implements WebSocketChanne
   @override
   String? get protocol => null;
   @override
-  Future<void> get ready async {}
+  Future<void> get ready async {
+    if (readyError != null) throw readyError!;
+  }
 }
 
 class _Sink implements WebSocketSink {
@@ -144,5 +147,46 @@ void main() {
     expect(find.byKey(const ValueKey('remote-force')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('remote-paste')));
     expect(pasted, isTrue);
+  });
+
+  Future<void> pumpWindow(WidgetTester tester, _FakeSocket socket) async {
+    tester.view.physicalSize = const Size(400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: RemoteWindow(
+            networkName: 'Facebook',
+            open: (w, h) async => const BrowserSession(session: 's1', url: 'wss://node.test/b?ticket=t', status: BrowserStatus(state: 'starting', width: 400, height: 600)),
+            connect: (_) => socket,
+            onDone: (_) {},
+            onCancel: () {},
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets('a socket the proxy or node refuses says so instead of a spinner', (tester) async {
+    final socket = _FakeSocket()..readyError = Exception('WebSocket connection failed');
+    await pumpWindow(tester, socket);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('remote-detail')), findsOneWidget);
+    expect(find.textContaining('could not be opened'), findsOneWidget);
+    expect(find.textContaining('WebSocket upgrades'), findsOneWidget);
+    await socket.incoming.close();
+  });
+
+  testWidgets('a window that connects but never gets a picture says so after 20 seconds', (tester) async {
+    final socket = _FakeSocket();
+    await pumpWindow(tester, socket);
+    expect(find.byKey(const ValueKey('remote-detail')), findsNothing);
+    await tester.pump(const Duration(seconds: 21));
+    expect(find.textContaining('no picture for 20 s'), findsOneWidget);
+    await socket.incoming.close();
+    await tester.pump();
   });
 }

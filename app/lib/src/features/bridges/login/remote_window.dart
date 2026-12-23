@@ -54,6 +54,10 @@ class _RemoteWindowState extends State<RemoteWindow> {
   BrowserStatus? _status;
   Uint8List? _frame;
   String? _error;
+
+  /// What went wrong at the wire, for the person who runs the server (shown under the status; not translated).
+  String? _detail;
+  Timer? _noPicture;
   bool _finished = false;
   bool _closed = false;
   int _w = 1000;
@@ -70,6 +74,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
   @override
   void dispose() {
     _closed = true;
+    _noPicture?.cancel();
     unawaited(_sub?.cancel());
     unawaited(_channel?.sink.close());
     _typing.dispose();
@@ -93,9 +98,18 @@ class _RemoteWindowState extends State<RemoteWindow> {
       _channel = ch;
       _sub = ch.stream.listen(
         _onData,
-        onError: (Object _) => _lost(),
+        onError: (Object e) => _lost(why: '$e'),
         onDone: _lost,
       );
+      // A socket the proxy or the node refuses (a wrong Origin, no WebSocket upgrade through a proxy) fails here, not on the stream.
+      unawaited(ch.ready.then<void>((_) {}, onError: (Object e) {
+        _lost(why: 'The window could not be opened: $e. A proxy in front of the node must pass WebSocket upgrades, and the page\'s Origin must be the node\'s own host.');
+      }));
+      // The browser started but nothing is drawn: say so instead of a spinner for ever.
+      _noPicture = Timer(const Duration(seconds: 20), () {
+        if (_closed || _frame != null || _finished) return;
+        setState(() => _detail = 'Connected, but the node has sent no picture for 20 s. Its browser may be slow to start or have stopped: see the node\'s log.');
+      });
     } on GatewayException catch (e) {
       if (!_closed) setState(() => _error = e.message);
     } catch (_) {
@@ -103,17 +117,25 @@ class _RemoteWindowState extends State<RemoteWindow> {
     }
   }
 
-  void _lost() {
+  void _lost({String? why}) {
     if (_closed || _finished) return;
     final s = _status;
     if (s != null && (s.state == 'failed' || s.state == 'done')) return;
+    final code = _channel?.closeCode;
+    final reason = _channel?.closeReason;
+    final detail = why ?? (code != null ? 'Closed by the other side ($code${reason != null && reason.isNotEmpty ? ': $reason' : ''}).' : null);
+    setState(() => _detail = _frame == null ? (detail ?? 'The connection closed before any picture arrived.') : detail);
     setState(() => _status = BrowserStatus(state: 'failed', reason: appL10n.remoteConnectionLost, width: _w, height: _h));
   }
 
   void _onData(Object? data) {
     if (_closed) return;
     if (data is List<int>) {
-      setState(() => _frame = data is Uint8List ? data : Uint8List.fromList(data));
+      _noPicture?.cancel();
+      setState(() {
+        _frame = data is Uint8List ? data : Uint8List.fromList(data);
+        _detail = null;
+      });
       return;
     }
     if (data is! String) return;
@@ -262,6 +284,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
           ),
           const SizedBox(height: 8),
           Text(_error ?? statusLine(_status, widget.networkName), style: text.bodySmall?.copyWith(color: _error != null ? scheme.error : scheme.onSurfaceVariant)),
+          if (_detail != null) Padding(padding: const EdgeInsets.only(top: 4), child: SelectableText(_detail!, key: const ValueKey('remote-detail'), style: text.bodySmall?.copyWith(color: scheme.error))),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             if (!over && _error == null) OutlinedButton(key: const ValueKey('remote-force'), onPressed: () => _send(forceMessage), child: Text(context.l10n.imSignedIn)),
