@@ -39,8 +39,8 @@ Widget themedHost(ThemePack pack, bool dark, Widget child) {
 List<ThemePack> get themePacks => DefaultThemePacks.all;
 
 /// The app's dependencies with a fake Decillion service and a fake messenger gateway.
-AppDependencies fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents}) {
-  final service = FakeBuddyService();
+AppDependencies fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeBuddyService? svc}) {
+  final service = svc ?? FakeBuddyService();
   final api = messenger ?? FakeMessengerApi();
   final d = AppDependencies(
     sessionController: SessionController(service),
