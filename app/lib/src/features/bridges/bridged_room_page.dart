@@ -538,7 +538,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   /// Which of the node's kinds each drawer tab (3 Docs, 4 Links, 5 GIFs, 6 Media, 7 Audio) lists.
   static const _mediaKinds = <int, List<String>>{
-    3: ['docs', 'files'],
+    3: ['files'],
     4: ['links'],
     5: ['gif'],
     6: ['media'],

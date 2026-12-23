@@ -1,4 +1,5 @@
 import 'package:buddy/src/data/models/messenger.dart';
+import 'package:buddy/src/features/bridges/chat/media_view.dart';
 import 'package:buddy/src/features/bridges/chat_media_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,12 +41,45 @@ void main() {
     await t.pumpWidget(MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['docs', 'files']))));
     await t.pumpAndSettle();
     expect(find.text('https://one.test'), findsOneWidget);
-    expect(find.text('https://two.test'), findsNothing);
-    await t.tap(find.text('Load more'));
-    await t.pumpAndSettle();
+    // The next chunk is asked for by itself: no button to press.
     expect(find.text('https://two.test'), findsOneWidget);
     expect(find.text('Load more'), findsNothing);
     expect(api.libraryAsked, ['docs', 'files']);
+  });
+
+  testWidgets('a chunk that fails is asked again quietly, and small chunks are asked for', (t) async {
+    final api = FakeMessengerApi();
+    api.libraryFailures = 2;
+    api.libraryPage = const LibraryPage(items: [LibraryItem(kind: 'links', messageId: 'm1', ts: 1, sender: BridgedSender(id: '@a', name: 'A'), url: 'https://ok.test')]);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links']))));
+    await t.pumpAndSettle(const Duration(seconds: 2));
+    expect(find.text('https://ok.test'), findsOneWidget);
+    expect(find.textContaining('Try again'), findsNothing);
+    expect(api.libraryLimits.every((l) => l <= 30), isTrue);
+  });
+
+  testWidgets('a chunk that keeps failing shows why, with a way to try again', (t) async {
+    final api = FakeMessengerApi();
+    api.libraryFailures = 99;
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['links']))));
+    await t.pumpAndSettle(const Duration(seconds: 5));
+    expect(find.text('The network is busy'), findsOneWidget);
+    expect(find.textContaining('Try again'), findsOneWidget);
+  });
+
+  testWidgets('tapping a grid picture opens the full-screen viewer directly, with no panel between', (t) async {
+    final api = FakeMessengerApi();
+    api.libraryPage = const LibraryPage(items: [
+      LibraryItem(kind: 'media', messageId: 'm1', ts: 1, sender: BridgedSender(id: '@a', name: 'A'), media: BridgedMedia(url: 'mxc://x/1', mime: 'image/png', name: 'cat.png')),
+    ]);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['media']))));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(InkWell).first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(ImageViewer), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(MessageMediaView), findsNothing);
   });
 
   testWidgets('a kind with nothing shows the empty note', (t) async {

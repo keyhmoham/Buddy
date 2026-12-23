@@ -169,16 +169,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     );
   }
 
-  void _watch(BuildContext context, String url, BridgedMedia m) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => Dialog(
-        backgroundColor: Colors.black,
-        insetPadding: EdgeInsets.zero,
-        child: VideoBubble(url: url, headers: const {}, mine: false, width: MediaQuery.sizeOf(context).width, radius: 0),
-      ),
-    );
-  }
+  void _watch(BuildContext context, String url, BridgedMedia m) => showVideoViewer(context, url);
 
   Widget _lottie(BuildContext context, BridgedMedia m) {
     final scheme = Theme.of(context).colorScheme;
@@ -269,14 +260,29 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     );
   }
 
-  void _open(BuildContext context, String url, BridgedMedia m) {
-    Navigator.of(context).push(PageRouteBuilder<void>(
-      opaque: false,
-      barrierColor: Colors.black87,
-      pageBuilder: (_, __, ___) => ImageViewer(url: url, title: m.name),
-      transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
-    ));
-  }
+  void _open(BuildContext context, String url, BridgedMedia m) => showImageViewer(context, url, title: m.name);
+}
+
+/// A picture full screen, over whatever is showing: the one viewer, whether it was opened from a chat or from the drawer's grid.
+void showImageViewer(BuildContext context, String url, {String title = ''}) {
+  Navigator.of(context).push(PageRouteBuilder<void>(
+    opaque: false,
+    barrierColor: Colors.black87,
+    pageBuilder: (_, __, ___) => ImageViewer(url: url, title: title),
+    transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
+  ));
+}
+
+/// A video or GIF full width with controls.
+void showVideoViewer(BuildContext context, String url) {
+  showDialog<void>(
+    context: context,
+    builder: (_) => Dialog(
+      backgroundColor: Colors.black,
+      insetPadding: EdgeInsets.zero,
+      child: VideoBubble(url: url, headers: const {}, mine: false, width: MediaQuery.sizeOf(context).width, radius: 0),
+    ),
+  );
 }
 
 class _Pill extends StatelessWidget {

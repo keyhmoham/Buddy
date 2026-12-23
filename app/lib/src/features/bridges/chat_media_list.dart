@@ -32,6 +32,16 @@ class _ChatMediaListState extends State<ChatMediaList> {
   bool _loading = false;
   bool _loaded = false;
   String? _error;
+  final ScrollController _scroll = ScrollController();
+
+  /// Bumped when the chat or the tab changes, so an answer to the old question is dropped.
+  int _gen = 0;
+
+  /// A small chunk per request, so each one comes back fast; the next is asked for by itself as the list nears its end.
+  static const _chunk = 30;
+
+  /// A failed chunk is asked again quietly this many times (a busy network answers on the second try) before it is shown.
+  static const _quietRetries = 2;
 
   /// The kind being read now: the first one whose history is not used up.
   String? get _current {
@@ -50,9 +60,17 @@ class _ChatMediaListState extends State<ChatMediaList> {
   }
 
   @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
   void didUpdateWidget(ChatMediaList old) {
     super.didUpdateWidget(old);
     if (old.chat.id != widget.chat.id || !listEquals(old.kinds, widget.kinds)) {
+      _gen++;
+      _loading = false;
       _items.clear();
       _next.clear();
       _done.clear();
@@ -64,30 +82,60 @@ class _ChatMediaListState extends State<ChatMediaList> {
 
   Future<void> _load() async {
     if (_loading) return;
+    final gen = _gen;
     setState(() {
       _loading = true;
       _error = null;
     });
     final chat = widget.chat.id;
+    Object? failure;
+    // A kind with nothing (more) in it hands over to the next, so one tap or scroll always shows something new.
+    var added = 0;
     try {
-      // A kind with nothing (more) in it hands over to the next, so one tap or scroll always shows something new.
-      var added = 0;
       while (added == 0) {
         final kind = _current;
         if (kind == null) break;
-        final p = await widget.api.library(chat, kind: kind, before: _next[kind] ?? '');
-        if (!mounted || chat != widget.chat.id) return;
+        LibraryPage? p;
+        for (var attempt = 0;; attempt++) {
+          try {
+            p = await widget.api.library(chat, kind: kind, before: _next[kind] ?? '', limit: _chunk);
+            break;
+          } catch (e) {
+            if (gen != _gen || !mounted) return;
+            if (attempt >= _quietRetries) rethrow;
+            await Future<void>.delayed(Duration(milliseconds: 500 * (attempt + 1)));
+            if (gen != _gen || !mounted) return;
+          }
+        }
+        if (!mounted || gen != _gen) return;
         _items.addAll(p.items);
         added += p.items.length;
         _next[kind] = p.next;
         if (p.next.isEmpty) _done.add(kind);
       }
-      if (mounted) setState(() => _loaded = true);
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
-    } finally {
-      if (mounted) setState(() => _loading = false);
+      failure = e;
     }
+    if (!mounted || gen != _gen) return;
+    setState(() {
+      _loading = false;
+      if (failure != null) {
+        _error = failure is GatewayException ? failure.message : '$failure';
+      } else {
+        _loaded = true;
+      }
+    });
+    if (failure == null) _fillMore();
+  }
+
+  /// Asks for the next chunk by itself while the list is shorter than the screen or the person is near its end.
+  void _fillMore() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _loading || _error != null || _current == null || !_loaded) return;
+      if (!_scroll.hasClients) return;
+      final pos = _scroll.position;
+      if (pos.maxScrollExtent <= 0 || pos.extentAfter < 600) unawaited(_load());
+    });
   }
 
   BridgedMessage _asMessage(LibraryItem it) => BridgedMessage(
@@ -108,94 +156,104 @@ class _ChatMediaListState extends State<ChatMediaList> {
     return 'file';
   }
 
-  void _open(LibraryItem it) {
-    showDialog<void>(
-      context: context,
-      builder: (c) => Dialog(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              MessageMediaView(message: _asMessage(it), api: widget.api, foreground: Theme.of(c).colorScheme.onSurface),
-              TextButton(onPressed: () => Navigator.pop(c), child: Text(exploreText(c, 'Close', 'بستن'))),
-            ],
-          ),
-        ),
-      ),
-    );
+  /// Straight to the full-screen viewer: the grid is the only step before it.
+  Future<void> _open(LibraryItem it) async {
+    final m = it.media;
+    if (m == null) return;
+    final String url;
+    try {
+      url = await widget.api.mediaUrl(m.url, chat: widget.chat.id);
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    if (_messageKind(it) == 'video') {
+      showVideoViewer(context, url);
+    } else {
+      showImageViewer(context, url, title: m.name);
+    }
   }
+
+  Widget _errorView(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if ((_error ?? '').isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Text(_error!, maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+            ),
+          TextButton(onPressed: () => unawaited(_load()), child: Text(exploreText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره'))),
+        ],
+      );
 
   @override
   Widget build(BuildContext context) {
     if (!_loaded) {
-      return Center(
-        child: _error == null
-            ? const CircularProgressIndicator(strokeWidth: 2)
-            : TextButton(
-                onPressed: () => unawaited(_load()),
-                child: Text(exploreText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره')),
-              ),
-      );
+      return Center(child: _error == null ? const CircularProgressIndicator(strokeWidth: 2) : _errorView(context));
     }
     if (_items.isEmpty) {
       return Center(child: Text(exploreText(context, 'Nothing here yet', 'هنوز چیزی نیست')));
     }
     final more = _current != null;
+    // The next chunk is asked for by itself; the button is only for a chunk that failed.
     final footer = more
         ? Padding(
             padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Center(
-              child: _loading
-                  ? const CircularProgressIndicator(strokeWidth: 2)
-                  : TextButton(
-                      onPressed: () => unawaited(_load()),
-                      child: Text(_error == null ? exploreText(context, 'Load more', 'بیشتر') : exploreText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره')),
-                    ),
-            ),
+            child: Center(child: _error == null ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : _errorView(context)),
           )
         : const SizedBox.shrink();
+    final Widget list;
     if (_grid) {
-      return CustomScrollView(
+      list = CustomScrollView(
+        controller: _scroll,
         slivers: [
           SliverPadding(
             padding: EdgeInsets.zero,
             sliver: SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 96, mainAxisSpacing: 3, crossAxisSpacing: 3),
               itemCount: _items.length,
-              itemBuilder: (c, i) => _Tile(item: _items[i], api: widget.api, chat: widget.chat.id, onTap: () => _open(_items[i])),
+              itemBuilder: (c, i) => _Tile(item: _items[i], api: widget.api, chat: widget.chat.id, onTap: () => unawaited(_open(_items[i]))),
             ),
           ),
           SliverToBoxAdapter(child: footer),
         ],
       );
-    }
-    return ListView.builder(
-      padding: EdgeInsets.zero,
-      itemCount: _items.length + 1,
-      itemBuilder: (c, i) {
-        if (i == _items.length) return footer;
-        final it = _items[i];
-        if (it.kind == 'links' || it.url.isNotEmpty && it.media == null) {
-          return ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.link_rounded),
-            title: Text(it.url, maxLines: 1, overflow: TextOverflow.ellipsis),
-            subtitle: it.text.isEmpty ? null : Text(it.text, maxLines: 2, overflow: TextOverflow.ellipsis),
-            onTap: () async {
-              final u = Uri.tryParse(it.url);
-              if (u != null) await launchUrl(u, mode: LaunchMode.externalApplication);
-            },
+    } else {
+      list = ListView.builder(
+        controller: _scroll,
+        padding: EdgeInsets.zero,
+        itemCount: _items.length + 1,
+        itemBuilder: (c, i) {
+          if (i == _items.length) return footer;
+          final it = _items[i];
+          if (it.kind == 'links' || it.url.isNotEmpty && it.media == null) {
+            return ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.link_rounded),
+              title: Text(it.url, maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: it.text.isEmpty ? null : Text(it.text, maxLines: 2, overflow: TextOverflow.ellipsis),
+              onTap: () async {
+                final u = Uri.tryParse(it.url);
+                if (u != null) await launchUrl(u, mode: LaunchMode.externalApplication);
+              },
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: MessageMediaView(message: _asMessage(it), api: widget.api, foreground: Theme.of(c).colorScheme.onSurface),
+            ),
           );
-        }
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: MessageMediaView(message: _asMessage(it), api: widget.api, foreground: Theme.of(c).colorScheme.onSurface),
-          ),
-        );
+        },
+      );
+    }
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.extentAfter < 600 && more && !_loading && _error == null) unawaited(_load());
+        return false;
       },
+      child: list,
     );
   }
 }

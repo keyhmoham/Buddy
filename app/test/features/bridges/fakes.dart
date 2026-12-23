@@ -117,8 +117,17 @@ class FakeMessengerApi implements MessengerApi {
   /// Pages by kind, for a test that wants kinds to differ; a kind not in it gets [libraryPage].
   final Map<String, LibraryPage> libraryByKind = {};
   final List<String> libraryAsked = [];
+  final List<int> libraryLimits = [];
+
+  /// How many of the next library calls fail first (a busy network).
+  int libraryFailures = 0;
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) async {
     libraryAsked.add(kind);
+    libraryLimits.add(limit);
+    if (libraryFailures > 0) {
+      libraryFailures--;
+      throw GatewayException('timeout', 'The network is busy');
+    }
     return libraryByKind[kind] ?? libraryPage;
   }
 
