@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:http/http.dart' as http;
 
 import '../cache/read_cache.dart';
@@ -67,6 +68,10 @@ class BuddyApiClient {
   }
 
   final Duration timeout;
+
+  /// How many times a cached read is asked in all when the edge fails it, and the pause that grows between them.
+  static const readAttempts = 3;
+  static const readRetryPause = Duration(milliseconds: 350);
   final http.Client _http;
 
   RequestSigner? _signer;
@@ -100,43 +105,64 @@ class BuddyApiClient {
     // Always send a JSON object. The node rejects an empty body in Decode, and
     // the signature covers the exact bytes on the wire (same as the Expo client).
     final rawBody = jsonEncode(body);
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      if (!anonymous &&
-          session?.token != null &&
-          session!.token.isNotEmpty)
-        'Authorization': 'Bearer ${session!.token}',
-    };
-    final signer = this.signer;
-    if (!anonymous && signer != null && signer.hasKey) {
-      headers.addAll(
-        await signer.signRequest(method: 'POST', path: path, body: rawBody),
-      );
-    }
     final uri = Uri.parse('$baseUrl$path');
+    // A read the node can answer again is tried again when the connection fails or the proxy in front of the node
+    // answers for it (a restart, a busy moment): the node itself always answers in JSON, so an HTML or empty error page
+    // is the edge talking and the same call a moment later usually succeeds.
+    final attempts = cached ? readAttempts : 1;
+    // Every try is signed afresh: the node rejects a nonce it has seen (replay protection).
+    Future<Map<String, String>> signedHeaders() async {
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        if (!anonymous &&
+            session?.token != null &&
+            session!.token.isNotEmpty)
+          'Authorization': 'Bearer ${session!.token}',
+      };
+      final signer = this.signer;
+      if (!anonymous && signer != null && signer.hasKey) {
+        headers.addAll(
+          await signer.signRequest(method: 'POST', path: path, body: rawBody),
+        );
+      }
+      return headers;
+    }
+
     late http.Response resp;
-    try {
-      resp = await _http
-          .post(uri, headers: headers, body: rawBody)
-          .timeout(requestTimeout ?? timeout);
-    } on TimeoutException {
-      final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
-      if (kept != null) return ApiResponse(200, kept, stale: true);
-      throw ApiException(
-        'TIMEOUT',
-        appL10n.theServerDidNotAnswerIn,
-        status: 504,
-      );
-    } on http.ClientException catch (e) {
-      final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
-      if (kept != null) return ApiResponse(200, kept, stale: true);
-      throw ApiException('NETWORK', appL10n.networkError(e.message), status: 0);
+    for (var attempt = 1;; attempt++) {
+      try {
+        resp = await _http
+            .post(uri, headers: await signedHeaders(), body: rawBody)
+            .timeout(requestTimeout ?? timeout);
+      } on TimeoutException {
+        final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
+        if (kept != null) return ApiResponse(200, kept, stale: true);
+        throw ApiException(
+          'TIMEOUT',
+          appL10n.theServerDidNotAnswerIn,
+          status: 504,
+        );
+      } on http.ClientException catch (e) {
+        // One more try for a dropped connection (a restart resets it); a device that is really offline is not made to wait.
+        if (attempt < attempts && attempt < 2) {
+          await Future<void>.delayed(readRetryPause);
+          continue;
+        }
+        final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
+        if (kept != null) return ApiResponse(200, kept, stale: true);
+        throw ApiException('NETWORK', appL10n.networkError(e.message), status: 0);
+      }
+      if (attempt < attempts && isEdgeFailure(resp.statusCode, resp.body)) {
+        await Future<void>.delayed(readRetryPause * attempt);
+        continue;
+      }
+      break;
     }
     final decodedBody = resp.body.isEmpty ? null : _tryDecode(resp.body);
     final apiResp = ApiResponse(resp.statusCode, decodedBody);
     // The node (or the proxy before it) is down: the cache answers a read it can.
-    if (cached && const {502, 503, 504}.contains(apiResp.status)) {
+    if (cached && isEdgeFailure(apiResp.status, resp.body)) {
       final kept = await cache!.recall(account, namespace, action, body, network: true);
       if (kept != null) return ApiResponse(200, kept, stale: true);
     }
@@ -149,9 +175,10 @@ class BuddyApiClient {
     }
     if (apiResp.status >= 400) {
       final errBody = decodedBody is Map ? decodedBody : null;
+      // Only the node's own words are shown. Anything else (a proxy's HTML page, an empty body) is not for a person.
       throw ApiException(
         (errBody?['code'] as String?) ?? 'ERROR',
-        (errBody?['error'] as String?) ?? resp.body,
+        (errBody?['error'] as String?) ?? (errBody == null && _looksLikeDocument(resp.body) ? appL10n.checkYourConnectionAndTryAgain : resp.body),
         status: apiResp.status,
       );
     }
@@ -177,6 +204,19 @@ class BuddyApiClient {
     } catch (_) {
       return false;
     }
+  }
+
+  static bool _looksLikeDocument(String raw) {
+    final t = raw.trimLeft();
+    return t.startsWith('<') || t.isEmpty;
+  }
+
+  /// A failure made in front of the node (its proxy): 502/503/504, or a 5xx that is not the node's JSON error.
+  @visibleForTesting
+  static bool isEdgeFailure(int status, String body) {
+    if (const {502, 503, 504}.contains(status)) return true;
+    if (status < 500) return false;
+    return _tryDecode(body) is! Map;
   }
 
   static dynamic _tryDecode(String raw) {

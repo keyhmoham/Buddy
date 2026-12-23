@@ -282,6 +282,24 @@ void main() {
       await close(tester);
     });
 
+    testWidgets('a channel whose member list the network keeps from a subscriber still opens, with nothing the person cannot do', (tester) async {
+      phone(tester);
+      await setUpRepo();
+      // the group call is refused (the network lists a channel's members to its admins only); the profile answers
+      api.groupFailure = const GatewayException('permission_denied', 'CHAT_ADMIN_REQUIRED', status: 403);
+      api.profiles['g1|'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', kind: 'channel', name: 'News', about: 'daily news', members: 4200, rich: true);
+      await tester.pumpWidget(MaterialApp(home: GroupInfoPage(repo: repo, api: api, chatId: 'g1', platform: wa)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
+      expect(find.text('News'), findsWidgets);
+      expect(find.text('CHAT_ADMIN_REQUIRED'), findsNothing, reason: 'a refusal is not shown as the page');
+      expect(find.byKey(const ValueKey('edit-group')), findsNothing);
+      expect(find.byKey(const ValueKey('add-members')), findsNothing);
+      expect(find.byKey(const ValueKey('leave-group')), findsNothing);
+      expect(find.text('Members'), findsNothing, reason: 'no member list, so no empty heading');
+      await close(tester);
+    });
+
     testWidgets('a person who can do nothing sees no controls but Leave', (tester) async {
       await openInfo(tester, details(can: const GroupCan(leave: true), members: [mem('@me', 'Me', me: true), mem('@ann', 'Ann')]));
       expect(find.byKey(const ValueKey('edit-group')), findsNothing);

@@ -62,4 +62,35 @@ void main() {
       await server.close(force: true);
     }
   });
+
+  group('a proxy failure in front of the node', () {
+    const page = '<!DOCTYPE html><html><head><title>Upstream Error - Internal Server Error</title></head></html>';
+
+    test('is not shown as the error text', () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      final sub = server.listen((r) async {
+        r.response.statusCode = 500;
+        r.response.headers.contentType = ContentType.html;
+        r.response.write(page);
+        await r.response.close();
+      });
+      final client = BuddyApiClient(baseUrl: 'http://127.0.0.1:${server.port}');
+      try {
+        await expectLater(client.call('messenger', 'send'), throwsA(isA<ApiException>().having((e) => e.message, 'message', isNot(contains('<')))));
+      } finally {
+        client.dispose();
+        await sub.cancel();
+        await server.close(force: true);
+      }
+    });
+
+    test('tells the proxy from the node: the node always answers in JSON', () {
+      expect(BuddyApiClient.isEdgeFailure(500, page), true);
+      expect(BuddyApiClient.isEdgeFailure(502, '{}'), true);
+      expect(BuddyApiClient.isEdgeFailure(500, ''), true);
+      expect(BuddyApiClient.isEdgeFailure(500, '{"error":"INTERNAL: boom","code":"INTERNAL"}'), false, reason: 'the node\'s own error is final');
+      expect(BuddyApiClient.isEdgeFailure(403, page), false);
+      expect(BuddyApiClient.isEdgeFailure(200, page), false);
+    });
+  });
 }

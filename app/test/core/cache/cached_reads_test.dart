@@ -50,4 +50,25 @@ void main() {
     online = false;
     expect((await service.fetchChats()).length, live.length, reason: 'offline, the normal read is answered from the cache');
   });
+
+  test('a read the proxy failed is asked again, signed afresh, and a write never is', () async {
+    final nonces = <String?>[];
+    var calls = 0;
+    final http0 = MockClient((req) async {
+      calls++;
+      nonces.add(req.headers['X-Decillion-Nonce']);
+      if (calls <= 2) return http.Response('<html>Upstream Error - Internal Server Error</html>', 500, headers: {'content-type': 'text/html'});
+      return http.Response(jsonEncode({'groups': []}), 200);
+    });
+    final cache = ReadCache(SembastBackend(factory: newDatabaseFactoryMemory(), location: (n) => n));
+    final client = BuddyApiClient(baseUrl: 'http://node', httpClient: http0, cache: cache)
+      ..session = const Session(accountId: 'alice', handle: 'alice', token: 't', privateKey: '', publicKey: '');
+    final r = await client.call('messenger', 'profile', body: {'chat': 'c'});
+    expect(r.status, 200);
+    expect(calls, 3, reason: 'two proxy failures, then the answer');
+
+    calls = 0;
+    await expectLater(client.call('messenger', 'send', body: {'chat': 'c'}), throwsA(isA<ApiException>().having((e) => e.message, 'message', isNot(contains('<')))));
+    expect(calls, 1, reason: 'a send is never repeated: it could be delivered twice');
+  });
 }

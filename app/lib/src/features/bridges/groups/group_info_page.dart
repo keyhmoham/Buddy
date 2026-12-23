@@ -76,12 +76,22 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       final p = await widget.api.profile(widget.chatId);
       if (mounted) setState(() => _profile = p);
     } on GatewayException {
-      // The page shows what the group call knows.
+      // The page shows what the group call knows; if neither answers, _load says why.
     }
   }
 
+  /// The page is drawn from the member call, or, when the network keeps that from this person (a channel lists its
+  /// members to its admins only), from the profile alone: what the person may not do is simply not on the page.
+  GroupDetails? get _shown {
+    final g = _group;
+    if (g != null) return g;
+    final p = _profile;
+    if (p == null) return null;
+    return GroupDetails(chatId: widget.chatId, name: p.name.isEmpty ? (_chat?.title ?? '') : p.name, topic: p.about, avatar: p.avatar);
+  }
+
   Future<void> _load() async {
-    unawaited(_loadProfile());
+    final profile = _loadProfile();
     try {
       final g = await widget.api.group(widget.chatId);
       if (mounted) {
@@ -91,7 +101,8 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
         });
       }
     } on GatewayException catch (e) {
-      if (mounted && _group == null) setState(() => _error = e.message);
+      await profile;
+      if (mounted && _group == null) setState(() => _error = _profile == null ? e.message : '');
     }
   }
 
@@ -210,7 +221,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
 
   @override
   Widget build(BuildContext context) {
-    final g = _group;
+    final g = _shown;
     final chat = _chat;
     return Scaffold(
       appBar: PageAppBar(title: Text(context.l10n.groupInfo)),
@@ -286,6 +297,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
           child: Text(exploreText(context, '$_network shares only the name, picture and topic of a group here.', '$_network فقط نام، تصویر و موضوع گروه را می‌دهد.'),
               key: const ValueKey('profile-thin'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5)),
         ),
+      if (g.members.isNotEmpty)
       Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
         child: Align(alignment: AlignmentDirectional.centerStart, child: Text(exploreText(context, 'Members', 'اعضا'), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: 13.5))),
