@@ -12,6 +12,7 @@ import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../data/models/messenger.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
+import '../../data/models/reaction_choices.dart';
 import '../../data/repositories/messenger_repository.dart';
 import '../../shared/widgets/app_form.dart';
 import '../../shared/widgets/floating_chat_header.dart';
@@ -417,9 +418,10 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final chat = _chat;
     if (chat == null || !chat.caps.reaction) return;
     final mine = [for (final r in m.reactions) if (r.mine) r.key];
+    final same = mine.where((k) => ReactionChoices.bare(k) == ReactionChoices.bare(key)).firstOrNull;
     try {
-      if (mine.contains(key)) {
-        await widget.repo.react(chat.id, m.id, key, on: false);
+      if (same != null) {
+        await widget.repo.react(chat.id, m.id, same, on: false);
         return;
       }
       // A network that allows one reaction per message (WhatsApp) replaces it.
@@ -488,7 +490,8 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final chat = _chat;
     if (chat == null) return;
     unawaited(HapticFeedback.selectionClick());
-    final choice = await showMessageActions(context, message: m, chat: chat, canAskAgent: _agent != null);
+    final choice = await showMessageActions(context, message: m, chat: chat, canAskAgent: _agent != null,
+        reactionChoices: chat.caps.reaction && !m.redacted ? widget.repo.reactionChoices(chat.id, chat.caps) : null);
     if (choice == null || !mounted) return;
     switch (choice.kind) {
       case MessageActionKind.react:

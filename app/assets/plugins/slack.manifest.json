@@ -14,5 +14,5 @@
   ],
   "license": "Independent client (Slack's public Web API methods; no code bundled; login scheme learned from mautrix-slack, AGPL-3.0, no code copied)",
   "upstream": "https://api.slack.com/methods",
-  "caps": { "reply": true, "edit": true, "delete": true, "reaction": true, "thread": false, "files": false, "read_receipts": true, "typing": false }
+  "caps": { "reply": true, "edit": true, "delete": true, "reaction": true, "allowed_reactions": ["👍", "👎", "❤️", "😂", "😮", "😢", "🎉", "🙏", "😀", "🔥", "👀", "✅"], "thread": false, "files": false, "read_receipts": true, "typing": false }
 }

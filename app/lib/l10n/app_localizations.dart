@@ -22692,6 +22692,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forwarded to {chat}'**
   String forwardedTo(Object chat);
+
+  /// No description provided for @moreEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'More emoji'**
+  String get moreEmoji;
+
+  /// No description provided for @searchEmojiInEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'Search emoji (English)'**
+  String get searchEmojiInEnglish;
+
+  /// No description provided for @reactionsAreOffHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions are turned off in this chat.'**
+  String get reactionsAreOffHere;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
+import '../../../data/models/reaction_choices.dart';
 
 /// What a chat's list is made of, oldest first: messages grouped by who sent them, day
 /// separators, and the person's own agent exchanges, which sit in the same time order
@@ -191,11 +192,5 @@ bool canDeleteNow(BridgedMessage m, BridgedCaps caps, {DateTime? now}) {
   return true;
 }
 
-/// The quick reactions a bridge allows: its own list when it has one, else the usual six.
-List<String> quickReactions(BridgedCaps caps) {
-  const usual = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
-  if (caps.allowedReactions.isEmpty) return usual;
-  final allowed = caps.allowedReactions.toSet();
-  final fromUsual = [for (final e in usual) if (allowed.contains(e)) e];
-  return fromUsual.length >= 3 ? fromUsual : caps.allowedReactions.take(6).toList();
-}
+/// The quick reactions a bridge allows: see [ReactionChoices.quick].
+List<String> quickReactions(BridgedCaps caps) => ReactionChoices.fromCaps(caps).quick;

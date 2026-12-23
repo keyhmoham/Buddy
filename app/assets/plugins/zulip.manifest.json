@@ -24,7 +24,7 @@
     "reply": false,
     "edit": true,
     "delete": true,
-    "reaction": true,
+    "reaction": true, "allowed_reactions": ["👍", "❤️", "😂", "😮", "😢", "🙏", "🎉", "🔥"],
     "thread": false,
     "files": true,
     "read_receipts": false,

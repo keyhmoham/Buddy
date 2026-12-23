@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../data/models/messenger.dart';
+import '../../data/models/reaction_choices.dart';
 
 /// What the app asks of the person's messengers (WhatsApp, Telegram, Signal, Discord, Slack, …).
 ///
@@ -43,6 +44,8 @@ abstract class MessengerApi {
   Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0});
   Future<void> deleteMessage(String chatId, String eventId);
   Future<void> react(String chatId, String eventId, String key, {required bool on});
+  /// Which emoji the chat takes as reactions right now.
+  Future<ReactionChoices> reactionChoices(String chatId);
   Future<void> markRead(String chatId);
 
   /// Tells the chat the person is typing (or has stopped). Best effort: a network that shows no typing ignores it.

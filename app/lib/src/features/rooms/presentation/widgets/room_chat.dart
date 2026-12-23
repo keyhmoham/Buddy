@@ -46,6 +46,8 @@ import 'message_edit_history.dart';
 import 'room_threads.dart';
 import 'room_work_view.dart';
 import 'workspace_links.dart';
+import '../../../../data/models/reaction_choices.dart';
+import '../../../../shared/widgets/reaction_picker.dart';
 
 /// Lets a host header open the same work and routines panels as the room
 /// header. [RoomChat] fills the callbacks while it builds.
@@ -860,7 +862,6 @@ class _RoomChatState extends State<RoomChat> {
     return null;
   }
 
-  static const _reactEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
 
   Future<void> _messageMenu(
     RoomMessage m, {
@@ -1013,24 +1014,22 @@ class _RoomChatState extends State<RoomChat> {
   }
 
   Future<void> _pickReaction(RoomMessage m) async {
+    final choices = _actions?.reactionChoices() ?? Future.value(const ReactionChoices());
+    final mine = {
+      for (final r in m.reactions)
+        if (r.userId == widget.me) r.emoji,
+    };
     final emoji = await showAppPicker<String>(
       context: context,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              for (final e in (_actions?.reactionEmojis.isNotEmpty ?? false) ? _actions!.reactionEmojis : _reactEmojis)
-                InkWell(
-                  borderRadius: AppShape.borderRadius(context, 24),
-                  onTap: () => Navigator.pop(context, e),
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Text(e, style: const TextStyle(fontSize: 28)),
-                  ),
-                ),
-            ],
+          // Above the keyboard while searching.
+          padding: EdgeInsets.fromLTRB(12, 12, 12, 20 + MediaQuery.viewInsetsOf(context).bottom),
+          child: ReactionPicker(
+            choices: choices,
+            mine: mine,
+            onPick: (e) => Navigator.pop(context, e),
           ),
         ),
       ),

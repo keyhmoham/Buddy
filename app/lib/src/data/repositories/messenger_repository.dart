@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/network/messenger_api.dart';
 import '../models/messenger.dart';
 import '../../core/utils/active_timer.dart';
+import '../models/reaction_choices.dart';
 
 /// What the repository needs of the messenger plugins to sync chats when one is loaded. A plugin
 /// host implements it; the repository never imports the host.
@@ -482,6 +483,22 @@ class MessengerRepository extends ChangeNotifier {
   Future<void> deleteMessage(String chatId, String eventId) async {
     await api.deleteMessage(chatId, eventId);
     if (_liveSubscribed == false) unawaited(_syncMessages(chatId));
+  }
+
+  final Map<String, (DateTime, ReactionChoices)> _reactionChoices = {};
+
+  /// Which emoji [chatId] takes. Asked of the node and kept a few minutes (an admin can change it); where it cannot
+  /// say (an older node, a device chat, no network) the chat's [caps] do.
+  Future<ReactionChoices> reactionChoices(String chatId, BridgedCaps caps) async {
+    final kept = _reactionChoices[chatId];
+    if (kept != null && DateTime.now().difference(kept.$1) < const Duration(minutes: 5)) return kept.$2;
+    try {
+      final choices = await api.reactionChoices(chatId);
+      _reactionChoices[chatId] = (DateTime.now(), choices);
+      return choices;
+    } catch (_) {
+      return ReactionChoices.fromCaps(caps);
+    }
   }
 
   Future<void> react(String chatId, String eventId, String key, {required bool on}) async {

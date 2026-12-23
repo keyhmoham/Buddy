@@ -13097,4 +13097,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String forwardedTo(Object chat) {
     return 'Forwarded to $chat';
   }
+
+  @override
+  String get moreEmoji => 'More emoji';
+
+  @override
+  String get searchEmojiInEnglish => 'Search emoji (English)';
+
+  @override
+  String get reactionsAreOffHere => 'Reactions are turned off in this chat.';
 }

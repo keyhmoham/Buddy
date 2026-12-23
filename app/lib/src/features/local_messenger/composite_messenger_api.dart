@@ -8,6 +8,7 @@ import '../../data/models/messenger.dart';
 import 'engine.dart';
 import 'local_messenger_hub.dart';
 import 'room_sync.dart';
+import '../../data/models/reaction_choices.dart';
 
 /// What the app talks to: the node's messenger features, plus the networks that run on this device.
 /// A chat id that starts `lc_` (and a login process or id that starts `acct_`) belongs to the engine;
@@ -196,6 +197,11 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
   @override
   Future<void> react(String chatId, String eventId, String key, {required bool on}) =>
       isLocalChat(chatId) ? _guard(() => _local.react(chatId, eventId, key, on: on)) : node.react(chatId, eventId, key, on: on);
+
+  /// A device chat has no such question: its caps say what it takes (the caller falls back to them).
+  @override
+  Future<ReactionChoices> reactionChoices(String chatId) =>
+      isLocalChat(chatId) ? Future.error(const GatewayException('unsupported', 'A device chat answers from its caps.')) : node.reactionChoices(chatId);
 
   @override
   Future<void> markRead(String chatId) => isLocalChat(chatId) ? _guard(() => _local.markRead(chatId)) : node.markRead(chatId);

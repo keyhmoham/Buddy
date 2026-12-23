@@ -317,7 +317,7 @@ abstract final class BackendCapabilities {
       'update'
     ],
     // A messenger chat's twin room: the ids its desk, whiteboard, routines and agents are asked by.
-    'messenger': ['agent_open'],
+    'messenger': ['agent_open', 'reactions'],
     'settings': ['email_preview', 'email_templates', 'get', 'update'],
     'spaces': [
       'admin_files',

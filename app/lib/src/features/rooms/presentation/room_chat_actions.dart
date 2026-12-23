@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
+import '../../../data/models/reaction_choices.dart';
 import '../../../data/models/space.dart';
 import '../../../data/models/uploaded_file.dart';
 import '../../../data/services/buddy_service.dart';
@@ -14,8 +15,8 @@ import '../../../data/services/buddy_service.dart';
 abstract class RoomChatActions {
   const RoomChatActions();
 
-  /// Reactions the quick picker offers; empty uses the screen's own six.
-  List<String> get reactionEmojis => const [];
+  /// Which reactions the picker offers. A Decillion room takes any single emoji.
+  Future<ReactionChoices> reactionChoices() => Future.value(const ReactionChoices());
 
   bool get canReact => true;
   bool get canHide => true;

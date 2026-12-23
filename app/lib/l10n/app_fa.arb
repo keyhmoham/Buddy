@@ -3760,5 +3760,8 @@
   "disappearWeek": "بعد از ۷ روز",
   "disappearMonth": "بعد از ۳۰ روز",
   "disappearQuarter": "بعد از ۹۰ روز",
-  "openInMaps": "باز کردن در نقشه"
+  "openInMaps": "باز کردن در نقشه",
+  "moreEmoji": "ایموجی‌های بیشتر",
+  "searchEmojiInEnglish": "جست‌وجوی ایموجی (به انگلیسی)",
+  "reactionsAreOffHere": "واکنش در این گفتگو خاموش است."
 }

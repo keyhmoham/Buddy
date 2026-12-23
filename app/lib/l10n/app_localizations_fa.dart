@@ -13108,4 +13108,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String forwardedTo(Object chat) {
     return 'به $chat ارسال شد';
   }
+
+  @override
+  String get moreEmoji => 'ایموجی‌های بیشتر';
+
+  @override
+  String get searchEmojiInEnglish => 'جست‌وجوی ایموجی (به انگلیسی)';
+
+  @override
+  String get reactionsAreOffHere => 'واکنش در این گفتگو خاموش است.';
 }

@@ -7,6 +7,7 @@ import '../../features/bridges/login/remote_browser.dart' show windowUrl;
 import '../l10n/l10n.dart';
 import 'api_client.dart';
 import 'messenger_api.dart';
+import '../../data/models/reaction_choices.dart';
 
 /// The messenger features of the Decillion node, as the app uses them.
 ///
@@ -249,6 +250,9 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   Future<void> react(String chatId, String eventId, String key, {required bool on}) async {
     await _call('react', {'chat': chatId, 'event': eventId, 'key': key, 'on': on}, _slow);
   }
+
+  @override
+  Future<ReactionChoices> reactionChoices(String chatId) async => ReactionChoices.fromJson(await _call('reactions', {'chat': chatId}, _slow));
 
   @override
   Future<String> sendMedia(String chatId, Uint8List bytes,

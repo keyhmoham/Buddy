@@ -7,6 +7,7 @@ import '../../../core/network/cached_image.dart';
 import '../../../core/theme/telegram_chat_style.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../data/models/messenger.dart';
+import '../../../data/models/reaction_choices.dart';
 import '../../../data/models/space.dart';
 import '../../../data/models/uploaded_file.dart';
 import '../../../data/repositories/messenger_repository.dart';
@@ -181,7 +182,7 @@ class BridgedChatActions extends RoomChatActions {
   int _n = 0;
 
   @override
-  List<String> get reactionEmojis => quickReactions(_caps);
+  Future<ReactionChoices> reactionChoices() => repo.reactionChoices(chatId, _caps);
 
   @override
   bool get canReact => _caps.reaction;
@@ -267,8 +268,9 @@ class BridgedChatActions extends RoomChatActions {
     final b = _msg(m.id);
     if (b == null || !_caps.reaction) return;
     final mine = [for (final r in b.reactions) if (r.mine) r.key];
-    if (mine.contains(emoji)) {
-      await repo.react(chatId, b.id, emoji, on: false);
+    final same = mine.where((k) => ReactionChoices.bare(k) == ReactionChoices.bare(emoji)).firstOrNull;
+    if (same != null) {
+      await repo.react(chatId, b.id, same, on: false);
       return;
     }
     // A network that allows one reaction per message (WhatsApp) replaces it.

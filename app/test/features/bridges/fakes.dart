@@ -6,6 +6,7 @@ import 'package:buddy/src/core/network/messenger_api.dart';
 import 'package:buddy/src/data/models/bale_pay.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
+import 'package:buddy/src/data/models/reaction_choices.dart';
 
 BridgedMessage msg(String id, String text, {int ts = 1, bool me = false, String chat = 'chat1', String name = 'Dana', String kind = 'text', bool redacted = false, BridgedMedia? media}) =>
     BridgedMessage(
@@ -161,6 +162,12 @@ class FakeMessengerApi implements MessengerApi {
 
   @override
   Future<void> react(String chatId, String eventId, String key, {required bool on}) async => reactions.add('${on ? '+' : '-'}$key@$eventId');
+
+  /// What the node answers about a chat's reactions; null stands for a node that cannot say.
+  ReactionChoices? choices;
+
+  @override
+  Future<ReactionChoices> reactionChoices(String chatId) async => choices ?? (throw const GatewayException('unsupported', 'no'));
 
   @override
   Future<void> markRead(String chatId) async {}

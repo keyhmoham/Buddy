@@ -6693,5 +6693,8 @@
   "scheduledFor": "Scheduled for {when}",
   "@scheduledFor": {"placeholders": {"when": {}}},
   "forwardedTo": "Forwarded to {chat}",
-  "@forwardedTo": {"placeholders": {"chat": {}}}
+  "@forwardedTo": {"placeholders": {"chat": {}}},
+  "moreEmoji": "More emoji",
+  "searchEmojiInEnglish": "Search emoji (English)",
+  "reactionsAreOffHere": "Reactions are turned off in this chat."
 }

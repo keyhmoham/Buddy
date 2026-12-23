@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
+import '../../../data/models/reaction_choices.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/reaction_picker.dart';
 import 'media_view.dart';
 import 'people_names.dart';
 import 'timeline.dart';
@@ -25,6 +26,7 @@ Future<MessageChoice?> showMessageActions(
   required BridgedMessage message,
   required BridgedChat chat,
   required bool canAskAgent,
+  Future<ReactionChoices>? reactionChoices,
   DateTime? now,
 }) {
   final caps = chat.caps;
@@ -35,7 +37,7 @@ Future<MessageChoice?> showMessageActions(
     context,
     _ActionsSheet(
       message: message,
-      reactions: caps.reaction && !message.redacted ? quickReactions(caps) : const [],
+      reactions: caps.reaction && !message.redacted ? reactionChoices ?? Future.value(ReactionChoices.fromCaps(caps)) : null,
       mine: mine,
       reply: caps.reply && !message.redacted,
       copy: !message.redacted && (message.body.isNotEmpty || message.poll != null),
@@ -43,13 +45,14 @@ Future<MessageChoice?> showMessageActions(
       delete: canDelete,
       askAgent: canAskAgent && !message.redacted,
     ),
+    isScrollControlled: true,
   );
 }
 
 class _ActionsSheet extends StatelessWidget {
   const _ActionsSheet({required this.message, required this.reactions, required this.mine, required this.reply, required this.copy, required this.edit, required this.delete, required this.askAgent});
   final BridgedMessage message;
-  final List<String> reactions;
+  final Future<ReactionChoices>? reactions;
   final Set<String> mine;
   final bool reply, copy, edit, delete, askAgent;
 
@@ -65,7 +68,8 @@ class _ActionsSheet extends StatelessWidget {
         );
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        // Above the keyboard while an emoji is searched for.
+        padding: EdgeInsets.only(bottom: AppSpacing.sm + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
@@ -74,28 +78,10 @@ class _ActionsSheet extends StatelessWidget {
               child: Text(previewOf(message), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
             ),
           ),
-          if (reactions.isNotEmpty)
+          if (reactions case final choices?)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                for (final e in reactions)
-                  Semantics(
-                    button: true,
-                    label: mine.contains(e) ? context.l10n.removeReaction(e) : context.l10n.react(e),
-                    child: InkResponse(
-                      key: ValueKey('react-$e'),
-                      radius: 26,
-                      onTap: () => Navigator.pop(context, MessageChoice(MessageActionKind.react, emoji: e)),
-                      child: Container(
-                        width: 46,
-                        height: 46,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: mine.contains(e) ? scheme.primary.withValues(alpha: .2) : context.surfaceColor(SurfaceRole.inset)),
-                        child: Text(e, style: const TextStyle(fontSize: 24)),
-                      ),
-                    ),
-                  ),
-              ]),
+              child: ReactionPicker(choices: choices, mine: mine, onPick: (e) => Navigator.pop(context, MessageChoice(MessageActionKind.react, emoji: e))),
             ),
           const Divider(height: 1),
           if (reply) tile(Icons.reply_rounded, context.l10n.reply, MessageActionKind.reply, key: const ValueKey('act-reply')),
