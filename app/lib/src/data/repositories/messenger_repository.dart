@@ -64,6 +64,10 @@ class MessengerRepository extends ChangeNotifier {
   final Map<String, List<String>> _typing = {};
   final Map<String, Timer> _typingEnds = {};
 
+  /// What a chat with a bot offers (commands, menu app), read once per chat. A null value says the chat is no bot's.
+  final Map<String, BotInfo?> _bots = {};
+  final Set<String> _botAsked = {};
+
   /// How long "typing" stands without a fresh sign from the node. The node says it again every few seconds while
   /// the person types and says "stopped" when they stop; this only ends a line whose "stopped" never arrived
   /// (a dropped event, a node that predates it), so a chat never says someone types for good.
@@ -92,6 +96,8 @@ class MessengerRepository extends ChangeNotifier {
     _echoes.clear();
     _older.clear();
     _typing.clear();
+    _bots.clear();
+    _botAsked.clear();
     _clearTypingTimers();
     _atStart.clear();
     _synced.clear();
@@ -302,6 +308,51 @@ class MessengerRepository extends ChangeNotifier {
   int _echoN = 0;
 
   /// What a chat shows: the node's messages, then the person's sends it has not brought back yet.
+  /// The commands and menu app of the bot this chat is with; null for a chat that is no bot's (or not read yet).
+  BotInfo? botOf(String chatId) => _bots[chatId];
+
+  /// Reads what only a single read of the chat has (a bot's commands), once per chat and only where the network has bots.
+  Future<void> loadChatInfo(String chatId) async {
+    final c = chat(chatId);
+    if (c == null || !c.caps.buttons || c.kind != 'dm' || !_botAsked.add(chatId)) return;
+    try {
+      final full = await api.chat(chatId);
+      final bot = full?.bot;
+      if (bot != null && !bot.isEmpty) {
+        _bots[chatId] = bot;
+        _notify();
+      }
+    } catch (_) {
+      _botAsked.remove(chatId); // asked again next time the chat is opened
+    }
+  }
+
+  /// The bot keyboard in force: the newest message that sets or hides one rules, unless it was one-time and the person has
+  /// answered since.
+  BridgedKeyboard? keyboardOf(String chatId) {
+    final ms = messagesOf(chatId);
+    for (var i = ms.length - 1; i >= 0; i--) {
+      final k = ms[i].keyboard;
+      if (k == null) continue;
+      if (k.hide || k.rows.isEmpty) return null;
+      if (k.oneTime) {
+        for (var j = i + 1; j < ms.length; j++) {
+          if (ms[j].sender.me) return null;
+        }
+      }
+      return k;
+    }
+    return null;
+  }
+
+  /// Presses a button under a message (or the bot's menu button). The chat is read again afterwards: a bot usually edits the
+  /// message or answers with a new one.
+  Future<ButtonResult> pressButton(String chatId, String messageId, String button) async {
+    final r = await api.pressButton(chatId, messageId, button);
+    if (_liveSubscribed == false) unawaited(_syncMessages(chatId));
+    return r;
+  }
+
   List<BridgedMessage> messagesOf(String chatId) {
     final real = _messages[chatId] ?? const <BridgedMessage>[];
     final echoes = _echoes[chatId];
@@ -352,6 +403,7 @@ class MessengerRepository extends ChangeNotifier {
     }
     _notify();
     unawaited(markRead(chatId));
+    unawaited(loadChatInfo(chatId));
   }
 
   Future<void> loadOlder(String chatId) async {

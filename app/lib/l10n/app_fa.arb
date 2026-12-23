@@ -3723,5 +3723,9 @@
   "petAccParty": "کلاه جشن",
   "petPatternNone": "ساده",
   "petPatternSpots": "خال‌خالی",
-  "petPatternBelly": "شکم روشن"
+  "petPatternBelly": "شکم روشن",
+  "botKeyboardHide": "پنهان کردن صفحه‌کلید",
+  "botKeyboardShow": "نمایش صفحه‌کلید",
+  "buttonNotAvailable": "این دکمه چیزی می‌خواهد که برنامه هنوز نمی‌تواند.",
+  "botMenu": "منو"
 }

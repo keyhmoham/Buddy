@@ -12969,4 +12969,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get petPatternBelly => 'Belly';
+
+  @override
+  String get botKeyboardHide => 'Hide keyboard';
+
+  @override
+  String get botKeyboardShow => 'Show keyboard';
+
+  @override
+  String get buttonNotAvailable =>
+      'This button needs something the app cannot do yet.';
+
+  @override
+  String get botMenu => 'Menu';
 }

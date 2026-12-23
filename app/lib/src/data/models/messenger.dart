@@ -417,6 +417,10 @@ class BridgedCaps {
     this.gif = false,
     this.sticker = false,
     this.caption = false,
+    this.buttons = false,
+    this.replyKeyboard = false,
+    this.botCommands = false,
+    this.webApp = false,
   });
   final bool reply, edit, delete, reaction, thread, files, readReceipts, typing;
   final int maxText;
@@ -433,6 +437,9 @@ class BridgedCaps {
   final List<int> disappearingMs;
   final List<String> formatting;
   final bool image, video, audio, voice, gif, sticker, caption;
+
+  /// Messenger-specific features: only drawn where the network really has them.
+  final bool buttons, replyKeyboard, botCommands, webApp;
 
   bool formats(String feature) => formatting.contains(feature);
 
@@ -473,6 +480,10 @@ class BridgedCaps {
       gif: _bool(j['gif']),
       sticker: _bool(j['sticker']),
       caption: _bool(j['caption']),
+      buttons: _bool(j['buttons']),
+      replyKeyboard: _bool(j['reply_keyboard']),
+      botCommands: _bool(j['bot_commands']),
+      webApp: _bool(j['web_app']),
     );
   }
 }
@@ -590,6 +601,98 @@ class BridgedPoll {
       };
 }
 
+/// One tappable thing under a message, or one key of a bot's keyboard.
+class BridgedButton {
+  const BridgedButton({required this.id, required this.text, required this.kind, this.url = '', this.style = ''});
+  final String id;
+  final String text;
+
+  /// callback, url, copy, webapp, switch_inline, profile, text, request_phone, request_geo, request_poll, buy, game or disabled.
+  final String kind;
+
+  /// url: the link; copy: the text to copy; switch_inline: the query; webapp: the address the network gave (a press asks for a signed one).
+  final String url;
+
+  /// primary, danger, success or empty.
+  final String style;
+
+  /// What the app can do with this kind today; the rest is drawn dimmed.
+  bool get actionable => const {'callback', 'url', 'copy', 'webapp', 'text'}.contains(kind);
+
+  factory BridgedButton.fromJson(Map<String, dynamic> j) =>
+      BridgedButton(id: _str(j['id']), text: _str(j['text']), kind: _str(j['kind']).isEmpty ? 'disabled' : _str(j['kind']), url: _str(j['url']), style: _str(j['style']));
+}
+
+List<List<BridgedButton>> _buttonRows(Object? v) {
+  if (v is! List) return const [];
+  final rows = <List<BridgedButton>>[];
+  for (final r in v) {
+    if (r is! List) continue;
+    final row = [for (final b in r) if (b is Map) BridgedButton.fromJson(b.cast<String, dynamic>())];
+    if (row.isNotEmpty) rows.add(row);
+  }
+  return rows;
+}
+
+/// The keys a bot shows under the composer.
+class BridgedKeyboard {
+  const BridgedKeyboard({this.rows = const [], this.oneTime = false, this.resize = false, this.persistent = false, this.placeholder = '', this.hide = false});
+  final List<List<BridgedButton>> rows;
+  final bool oneTime, resize, persistent, hide;
+  final String placeholder;
+
+  factory BridgedKeyboard.fromJson(Map<String, dynamic> j) => BridgedKeyboard(
+        rows: _buttonRows(j['rows']),
+        oneTime: _bool(j['one_time']),
+        resize: _bool(j['resize']),
+        persistent: _bool(j['persistent']),
+        placeholder: _str(j['placeholder']),
+        hide: _bool(j['hide']),
+      );
+}
+
+class BotCommand {
+  const BotCommand({required this.command, this.description = ''});
+  final String command;
+  final String description;
+}
+
+/// What a chat with a bot offers.
+class BotInfo {
+  const BotInfo({this.description = '', this.commands = const [], this.menuText = '', this.menuUrl = '', this.inline = false});
+  final String description;
+  final List<BotCommand> commands;
+
+  /// The bot's menu button: a mini app the chat opens (empty when it only lists commands).
+  final String menuText, menuUrl;
+  final bool inline;
+
+  bool get isEmpty => commands.isEmpty && menuUrl.isEmpty;
+
+  factory BotInfo.fromJson(Map<String, dynamic> j) => BotInfo(
+        description: _str(j['description']),
+        commands: _list(j['commands'], (c) => BotCommand(command: _str(c['command']), description: _str(c['description']))),
+        menuText: _str(j['menu_text']),
+        menuUrl: _str(j['menu_url']),
+        inline: _bool(j['inline']),
+      );
+}
+
+/// What the network answered to a button press.
+class ButtonResult {
+  const ButtonResult({this.text = '', this.alert = false, this.url = '', this.webApp = false, this.full = false});
+  final String text;
+  final bool alert;
+  final String url;
+  final bool webApp;
+  final bool full;
+
+  factory ButtonResult.fromJson(Object? v) {
+    final j = v is Map ? v.cast<String, dynamic>() : const <String, dynamic>{};
+    return ButtonResult(text: _str(j['text']), alert: _bool(j['alert']), url: _str(j['url']), webApp: _bool(j['web_app']), full: _bool(j['full']));
+  }
+}
+
 class BridgedMessage {
   const BridgedMessage({
     required this.id,
@@ -607,6 +710,8 @@ class BridgedMessage {
     this.location = '',
     this.html = '',
     this.poll,
+    this.buttons = const [],
+    this.keyboard,
     this.native = const {},
     this.plugin,
   });
@@ -629,6 +734,10 @@ class BridgedMessage {
   /// The formatted body (HTML). Parse it against a short allow-list; never render it as HTML.
   final String html;
   final BridgedPoll? poll;
+
+  /// Rows of buttons under the message (an inline keyboard) and the bot keyboard it sets.
+  final List<List<BridgedButton>> buttons;
+  final BridgedKeyboard? keyboard;
 
   /// What the network's bridge added (fi.mau.*, com.beeper.*, org.matrix.msc*): the data a plugin draws from.
   final Map<String, dynamic> native;
@@ -655,6 +764,8 @@ class BridgedMessage {
         location: _str(j['location']),
         html: _str(j['html']),
         poll: j['poll'] is Map ? BridgedPoll.fromJson((j['poll'] as Map).cast()) : null,
+        buttons: _buttonRows(j['buttons']),
+        keyboard: j['keyboard'] is Map ? BridgedKeyboard.fromJson((j['keyboard'] as Map).cast()) : null,
         native: j['native'] is Map ? (j['native'] as Map).cast<String, dynamic>() : const {},
         plugin: j['plugin'] is Map && (j['plugin'] as Map).isNotEmpty ? (j['plugin'] as Map).cast<String, dynamic>() : null,
       );
@@ -679,6 +790,7 @@ class BridgedChat {
     this.agentAccess = false,
     this.pinned = false,
     this.muted = false,
+    this.bot,
   });
   final String id;
   final String platform;
@@ -704,6 +816,9 @@ class BridgedChat {
   final bool pinned;
   final bool muted;
 
+  /// Set for a chat with a bot: its commands and menu app.
+  final BotInfo? bot;
+
   /// The prefix of an [avatar] that is a Decillion file (the node stores a chat's picture as one): `file/<id>`.
   static const avatarFilePrefix = 'file/';
 
@@ -726,6 +841,7 @@ class BridgedChat {
         agentAccess: _bool(j['agent_access']),
         pinned: _bool(j['pinned']),
         muted: _bool(j['muted']),
+        bot: j['bot'] is Map ? BotInfo.fromJson((j['bot'] as Map).cast()) : null,
       );
 }
 

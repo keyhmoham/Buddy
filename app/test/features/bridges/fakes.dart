@@ -192,6 +192,20 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<void> vote(String chatId, String pollId, List<String> answers) async => votes.add('$chatId|$pollId|${answers.join(',')}');
 
+  /// Chats read on their own (with a bot's info), by id; a chat not here is answered from [chatList].
+  final Map<String, BridgedChat> chatInfo = {};
+  final pressed = <String>[];
+  ButtonResult pressResult = const ButtonResult(text: 'ok');
+
+  @override
+  Future<BridgedChat?> chat(String chatId) async => chatInfo[chatId] ?? [for (final c in chatList) if (c.id == chatId) c].firstOrNull;
+
+  @override
+  Future<ButtonResult> pressButton(String chatId, String messageId, String button) async {
+    pressed.add('$chatId|$messageId|$button');
+    return pressResult;
+  }
+
   @override
   Future<List<PluginInfo>> plugins() async => pluginList;
 

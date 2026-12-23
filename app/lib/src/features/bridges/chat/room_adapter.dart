@@ -14,6 +14,7 @@ import '../../rooms/presentation/room_chat_actions.dart';
 import '../../rooms/presentation/widgets/body_framing.dart';
 import '../plugins/chat_kit.dart';
 import '../plugins/plugin_contract.dart';
+import 'bot_widgets.dart';
 import 'media_view.dart';
 import 'message_text.dart';
 import 'timeline.dart';
@@ -64,6 +65,8 @@ Widget bridgedBody(
   PluginSlots? slots,
   void Function(Uri url)? onOpenLink,
   PluginEventSink? onPluginEvent,
+  void Function(BridgedButton button)? onButton,
+  String pressing = '',
   BodyFraming framing = BodyFraming.none,
 }) {
   final scheme = Theme.of(context).colorScheme;
@@ -124,6 +127,7 @@ Widget bridgedBody(
           ]),
         ),
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) node(n),
+      if (m.buttons.isNotEmpty && onButton != null) MessageButtons(rows: m.buttons, onPress: onButton, busy: pressing),
     ],
   );
 }
@@ -270,7 +274,7 @@ class BridgedChatActions extends RoomChatActions {
 /// How a network message sits in its bubble: text alone shares its last line with the time, a picture or video alone has
 /// no bubble, one with words fills the bubble's top edge.
 BodyFraming framingOf(BridgedMessage m, {PluginSlots? slots}) {
-  if (m.redacted || m.poll != null || m.location.isNotEmpty || m.kind == 'emote' || slots?.body != null) return BodyFraming.none;
+  if (m.redacted || m.poll != null || m.buttons.isNotEmpty || m.location.isNotEmpty || m.kind == 'emote' || slots?.body != null) return BodyFraming.none;
   final media = m.media;
   final caption = (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(media != null && m.body == media.name);
   if (media == null) return caption && !bodyHasMarkdownBlocks(m.body) ? BodyFraming.plain : BodyFraming.none;

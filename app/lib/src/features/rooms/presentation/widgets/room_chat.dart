@@ -127,6 +127,8 @@ class RoomChat extends StatefulWidget {
     this.extraEntries = const [],
     this.attachExtras = const [],
     this.inputController,
+    this.composerTop,
+    this.botCommands = const [],
   });
   final String room;
   final List<RoomMessage> messages;
@@ -268,6 +270,13 @@ class RoomChat extends StatefulWidget {
   /// The composer's text field controller, when the host wants to read or fill it (a draft kept
   /// per chat, an answer put in as a draft). Null: the screen keeps its own.
   final TextEditingController? inputController;
+
+  /// Shown inside the composer card above the text field: a bot's keyboard (a messenger chat).
+  final Widget? composerTop;
+
+  /// The commands of the bot this chat is with: typing "/" lists them (and, while there are any, the prompt commands are not
+  /// offered, since a "/ask" would go to the bot). Tapping one sends it.
+  final List<PromptCommand> botCommands;
 
   @override
   State<RoomChat> createState() => _RoomChatState();
@@ -605,6 +614,11 @@ class _RoomChatState extends State<RoomChat> {
   }
 
   void _pickCommand(PromptCommand c) {
+    if (widget.botCommands.contains(c)) {
+      // A bot's command goes at once, like a tap on a suggestion in a messenger.
+      unawaited(_submit(c.command));
+      return;
+    }
     final text = '${c.command} ';
     input.value = TextEditingValue(
       text: text,
@@ -2347,6 +2361,7 @@ class _RoomChatState extends State<RoomChat> {
         _mentions.isNotEmpty ||
         _editing != null ||
         _replyTo != null ||
+        widget.composerTop != null ||
         (_editing == null &&
             _voicePhase == null &&
             PromptCommandSuggestions.matches(input.text)) ||
@@ -2406,10 +2421,16 @@ class _RoomChatState extends State<RoomChat> {
                 ),
               ),
             if (_editing != null || _replyTo != null) _composerBanner(),
+            if (widget.composerTop != null && _voicePhase == null) widget.composerTop!,
             if (_editing == null &&
                 _voicePhase == null &&
                 PromptCommandSuggestions.matches(input.text))
-              PromptCommandSuggestions(typed: input.text, onPick: _pickCommand),
+              PromptCommandSuggestions(
+                typed: input.text,
+                onPick: _pickCommand,
+                extra: widget.botCommands,
+                showDefaults: widget.botCommands.isEmpty,
+              ),
             if (_voicePhase != null)
               VoiceRecorderBar(
                 phase: _voicePhase!,

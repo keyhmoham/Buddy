@@ -181,6 +181,20 @@ void main() {
     });
   });
 
+  group('bots', () {
+    test('a button press and a single chat read are the node\'s button_press and chat actions', () async {
+      final t = node((a, b) async => a == 'chat'
+          ? json(200, {'chat': {'id': 'chat1', 'platform': 'telegram', 'kind': 'dm', 'bot': {'commands': [{'command': 'start', 'description': 'Begin'}]}}})
+          : json(200, {'text': 'Saved', 'alert': true, 'url': 'https://app.example', 'web_app': true}));
+      final r = await t.api.pressButton('chat1', r'$m', 'i0.1');
+      expect((r.text, r.alert, r.url, r.webApp), ('Saved', true, 'https://app.example', true));
+      expect(t.calls.first.action, 'button_press');
+      expect(t.calls.first.body, {'chat': 'chat1', 'message': r'$m', 'button': 'i0.1'});
+      final c = await t.api.chat('chat1');
+      expect(c!.bot!.commands.single.command, 'start');
+    });
+  });
+
   group('plugins run on the node', () {
     test('a tap is asked of the node and answered with its actions as they are', () async {
       final t = node((a, b) async => json(200, {'actions': [{'type': 'vote', 'poll': r'$p', 'answers': ['a']}], 'entries': [{'id': 'poll', 'label': 'Poll', 'icon': 'poll', 'action': {'type': 'dialog', 'kind': 'poll'}}]}));

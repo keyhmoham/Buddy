@@ -6648,5 +6648,9 @@
   "petAccParty": "Party hat",
   "petPatternNone": "Plain",
   "petPatternSpots": "Spots",
-  "petPatternBelly": "Belly"
+  "petPatternBelly": "Belly",
+  "botKeyboardHide": "Hide keyboard",
+  "botKeyboardShow": "Show keyboard",
+  "buttonNotAvailable": "This button needs something the app cannot do yet.",
+  "botMenu": "Menu"
 }

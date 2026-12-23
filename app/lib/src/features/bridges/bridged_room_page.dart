@@ -30,6 +30,7 @@ import 'agent_widgets.dart';
 import 'bridged_chat_view.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
+import 'chat/bot_widgets.dart';
 import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
@@ -96,6 +97,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   late final int _unreadAtOpen;
   String _lastSeen = '';
   bool _prefetching = false;
+  final Set<String> _keyboardFolded = {};
+  String _pressing = '';
 
   BridgedChat? get _chat => widget.repo.chat(widget.chatId);
 
@@ -206,6 +209,63 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   }
 
   String _errorText(Object e) => e is GatewayException ? e.message : '$e';
+
+  /// What the person does with a button under a message or a key of a bot's keyboard.
+  Future<void> _pressButton(BridgedMessage m, BridgedButton b) async {
+    final chat = _chat;
+    if (chat == null || _pressing.isNotEmpty) return;
+    switch (b.kind) {
+      case 'url':
+        final u = Uri.tryParse(b.url);
+        if (u != null && (u.scheme == 'https' || u.scheme == 'http')) {
+          await _openUrl(u);
+        } else {
+          _snack(context.l10n.couldNotOpenThatLink);
+        }
+      case 'copy':
+        await Clipboard.setData(ClipboardData(text: b.url));
+        _snack(context.l10n.copied);
+      case 'text':
+        try {
+          await widget.repo.send(chat.id, b.text);
+        } catch (e) {
+          _snack(_errorText(e));
+        }
+      case 'callback' || 'webapp':
+        setState(() => _pressing = b.id);
+        try {
+          final r = await widget.repo.pressButton(chat.id, m.id, b.id);
+          await _showPressResult(r);
+        } catch (e) {
+          _snack(_errorText(e));
+        } finally {
+          if (mounted) setState(() => _pressing = '');
+        }
+      default:
+        _snack(context.l10n.buttonNotAvailable);
+    }
+  }
+
+  Future<void> _showPressResult(ButtonResult r) async {
+    if (!mounted) return;
+    final u = r.url.isEmpty ? null : Uri.tryParse(r.url);
+    if (u != null && (u.scheme == 'https' || u.scheme == 'http')) await _openUrl(u);
+    if (r.text.isEmpty || !mounted) return;
+    if (r.alert) {
+      await showDialog<void>(context: context, builder: (c) => AlertDialog(content: Text(r.text), actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.l10n.close))]));
+    } else {
+      _snack(r.text);
+    }
+  }
+
+  /// Opens the bot's menu app.
+  Future<void> _openBotMenu(BridgedChat chat) async {
+    try {
+      await _showPressResult(await widget.repo.pressButton(chat.id, '', 'menu'));
+    } catch (e) {
+      _snack(_errorText(e));
+    }
+  }
 
   Future<void> _openUrl(Uri u) async {
     try {
@@ -641,20 +701,47 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         memberNames: bridgedMemberNames(msgs, chat, context.l10n.someone),
         extraEntries: _extras(chat, msgs),
         attachExtras: [
+          if (chat.caps.botCommands && (widget.repo.botOf(chat.id)?.menuUrl.isNotEmpty ?? false))
+            RoomChatAttachOption(icon: Icons.apps_rounded, label: widget.repo.botOf(chat.id)!.menuText.isEmpty ? context.l10n.botMenu : widget.repo.botOf(chat.id)!.menuText, onTap: () => unawaited(_openBotMenu(chat))),
           if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_outlined, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
           for (final e in _entries) RoomChatAttachOption(icon: Icons.extension_rounded, label: e.label, onTap: () => unawaited(_run(e.action, null))),
         ],
         linkPreviews: !isLocalChat(chat.id),
+        botCommands: chat.caps.botCommands ? botPromptCommands(widget.repo.botOf(chat.id)) : const [],
+        composerTop: _keyboardBar(chat),
         bodyBuilder: (context, m, fg) {
           final b = byId[m.id];
           if (b == null) return null;
-          return bridgedBody(context, b, fg, api: widget.api, slots: widget.plugins?.peek(b, chat), onOpenLink: (u) => unawaited(_openUrl(u)), onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)), framing: framingOf(b, slots: widget.plugins?.peek(b, chat)));
+          return bridgedBody(context, b, fg, api: widget.api, slots: widget.plugins?.peek(b, chat), onOpenLink: (u) => unawaited(_openUrl(u)), onPluginEvent: (h, d) => unawaited(_onPlugin(b, h, d)), onButton: chat.caps.buttons ? (btn) => unawaited(_pressButton(b, btn)) : null, pressing: _pressing, framing: framingOf(b, slots: widget.plugins?.peek(b, chat)));
         },
         bodyFraming: (m) {
           final b = byId[m.id];
           return b == null ? BodyFraming.none : framingOf(b, slots: widget.plugins?.peek(b, chat));
         },
       ),
+    );
+  }
+
+  Widget? _keyboardBar(BridgedChat chat) {
+    if (!chat.caps.replyKeyboard) return null;
+    final k = widget.repo.keyboardOf(chat.id);
+    if (k == null) return null;
+    // A key of the keyboard answers the message that set it.
+    BridgedMessage? owner;
+    for (final m in widget.repo.messagesOf(chat.id).reversed) {
+      if (m.keyboard != null) {
+        owner = m;
+        break;
+      }
+    }
+    final from = owner;
+    if (from == null) return null;
+    final folded = _keyboardFolded.contains(chat.id);
+    return BotKeyboardBar(
+      keyboard: k,
+      folded: folded,
+      onFold: () => setState(() => folded ? _keyboardFolded.remove(chat.id) : _keyboardFolded.add(chat.id)),
+      onKey: (b) => unawaited(_pressButton(from, b)),
     );
   }
 

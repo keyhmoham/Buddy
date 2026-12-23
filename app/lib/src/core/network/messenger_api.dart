@@ -64,6 +64,12 @@ abstract class MessengerApi {
   /// Sets the person's vote on a poll (no answers takes it back).
   Future<void> vote(String chatId, String pollId, List<String> answers);
 
+  /// One chat read on its own, with what only a single read has (a bot's commands). Null when the network cannot say.
+  Future<BridgedChat?> chat(String chatId);
+
+  /// Presses a button of a message, or a bot's menu button (message empty, [button] `menu`).
+  Future<ButtonResult> pressButton(String chatId, String messageId, String button);
+
   // ── plugins (they run on the node; a message arrives with what they drew) ──
 
   /// The messenger plugins the node runs and which networks they draw.

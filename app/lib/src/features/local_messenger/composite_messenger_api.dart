@@ -236,6 +236,12 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
       isLocalChat(chatId) ? Future.error(_nodeOnly) : node.startPoll(chatId, question: question, answers: answers, maxSelections: maxSelections, hidden: hidden);
 
   @override
+  Future<BridgedChat?> chat(String chatId) => isLocalChat(chatId) ? Future.value(null) : node.chat(chatId);
+
+  @override
+  Future<ButtonResult> pressButton(String chatId, String messageId, String button) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pressButton(chatId, messageId, button);
+
+  @override
   Future<void> vote(String chatId, String pollId, List<String> answers) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.vote(chatId, pollId, answers);
 
   // ── plugins and groups: the node's ──

@@ -304,21 +304,27 @@ String formatWorkDuration(Duration d) {
 /// message (`/`, `/b`, …), to pick one with a tap.
 class PromptCommandSuggestions extends StatelessWidget {
   const PromptCommandSuggestions(
-      {super.key, required this.typed, required this.onPick});
+      {super.key, required this.typed, required this.onPick, this.extra = const [], this.showDefaults = true});
   final String typed;
   final ValueChanged<PromptCommand> onPick;
 
-  static bool matches(String text) => RegExp(r'^/[a-z]*$').hasMatch(text);
+  /// More commands, listed first (a bot's), and whether the prompt commands are listed too.
+  final List<PromptCommand> extra;
+  final bool showDefaults;
+
+  static bool matches(String text) => RegExp(r'^/[a-zA-Z0-9_]*$').hasMatch(text);
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final shown = [
-      for (final c in promptCommands)
-        if (c.command.startsWith(typed)) c
+      for (final c in [...extra, if (showDefaults) ...promptCommands])
+        if (c.command.toLowerCase().startsWith(typed.toLowerCase())) c
     ];
     if (shown.isEmpty) return const SizedBox.shrink();
-    return Column(mainAxisSize: MainAxisSize.min, children: [
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: 232),
+      child: ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
       for (final c in shown)
         ListTile(
           dense: true,
@@ -328,11 +334,11 @@ class PromptCommandSuggestions extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                   color: scheme.primary,
                   fontFamily: 'monospace')),
-          title: Text(c.title,
+          title: Text(c.title.isEmpty ? c.description : c.title,
               style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text(c.description, style: const TextStyle(fontSize: 11)),
+          subtitle: c.title.isEmpty ? null : Text(c.description, style: const TextStyle(fontSize: 11)),
           onTap: () => onPick(c),
         ),
-    ]);
+    ]));
   }
 }

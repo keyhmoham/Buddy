@@ -22470,6 +22470,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Belly'**
   String get petPatternBelly;
+
+  /// No description provided for @botKeyboardHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide keyboard'**
+  String get botKeyboardHide;
+
+  /// No description provided for @botKeyboardShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show keyboard'**
+  String get botKeyboardShow;
+
+  /// No description provided for @buttonNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This button needs something the app cannot do yet.'**
+  String get buttonNotAvailable;
+
+  /// No description provided for @botMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get botMenu;
 }
 
 class _AppLocalizationsDelegate

@@ -278,6 +278,19 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   }
 
   @override
+  Future<BridgedChat?> chat(String chatId) async {
+    final j = await _call('chat', {'chat': chatId});
+    final c = j['chat'];
+    return c is Map ? BridgedChat.fromJson(c.cast<String, dynamic>()) : null;
+  }
+
+  @override
+  Future<ButtonResult> pressButton(String chatId, String messageId, String button) async {
+    final j = await _call('button_press', {'chat': chatId, 'message': messageId, 'button': button}, _slow);
+    return ButtonResult.fromJson(j);
+  }
+
+  @override
   Future<void> markRead(String chatId) async {
     await _call('read', {'chat': chatId});
   }

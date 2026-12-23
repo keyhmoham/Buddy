@@ -12980,4 +12980,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get petPatternBelly => 'شکم روشن';
+
+  @override
+  String get botKeyboardHide => 'پنهان کردن صفحه‌کلید';
+
+  @override
+  String get botKeyboardShow => 'نمایش صفحه‌کلید';
+
+  @override
+  String get buttonNotAvailable =>
+      'این دکمه چیزی می‌خواهد که برنامه هنوز نمی‌تواند.';
+
+  @override
+  String get botMenu => 'منو';
 }
