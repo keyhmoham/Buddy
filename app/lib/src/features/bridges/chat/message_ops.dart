@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import '../../../shared/widgets/overlay_panels.dart';
 import '../network_mark.dart';
 
 /// Reads a place the person typed: "35.7, 51.4", "geo:35.7,51.4" or a map link that carries the point ("@35.7,51.4", "?q=35.7,51.4",
@@ -111,13 +112,10 @@ Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository
     for (final c in repo.chats)
       if (c.id != from.id && c.platform == from.platform && c.loginId == from.loginId && !c.blocked) c
   ]..sort((a, b) => b.activityAt.compareTo(a.activityAt));
-  return showModalBottomSheet<BridgedChat>(
-    context: context,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (context) {
-      var q = '';
-      return StatefulBuilder(builder: (context, set) {
+  var q = '';
+  return showAppSheet<BridgedChat>(
+    context,
+    StatefulBuilder(builder: (context, set) {
         final shown = [for (final c in targets) if (q.isEmpty || c.title.toLowerCase().contains(q.toLowerCase())) c];
         return SafeArea(
           child: SizedBox(
@@ -136,8 +134,8 @@ Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository
             ]),
           ),
         );
-      });
-    },
+    }),
+    fullScreen: false,
   );
 }
 
@@ -153,15 +151,15 @@ Future<int?> pickDisappear(BuildContext context, BridgedCaps caps, int current) 
   }
 
   final options = [0, for (final ms in caps.disappearingMs) ms ~/ 1000];
-  return showModalBottomSheet<int>(
-    context: context,
-    showDragHandle: true,
-    builder: (context) => SafeArea(
+  return showAppSheet<int>(
+    context,
+    Builder(builder: (context) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.l10n.disappearingMessages, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
         for (final s in options)
           ListTile(key: ValueKey('ttl-$s'), title: Text(label(s)), trailing: s == current ? const Icon(Icons.check_rounded) : null, onTap: () => Navigator.pop(context, s)),
       ]),
-    ),
+    )),
+    fullScreen: false,
   );
 }
