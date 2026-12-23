@@ -58,11 +58,11 @@ void main() {
     );
 
     expect(find.text('Workspace settings'), findsOneWidget);
-    expect(find.text('Overview'), findsOneWidget);
-    expect(find.text('At a glance'), findsOneWidget);
-    expect(find.text('Rooms'), findsWidgets);
+    expect(find.text('OVERVIEW'), findsOneWidget);
     expect(find.text('Members'), findsWidgets);
-    expect(find.text('LLM usage'), findsOneWidget);
+    expect(find.text('ROOMS'), findsOneWidget);
+    expect(find.text('MEMBERS'), findsOneWidget);
+    expect(find.text('LLM USAGE'), findsOneWidget);
     expect(find.text('Danger zone'), findsOneWidget);
     // The one settings panel: the budget is set here, and nothing opens a
     // second panel for the space's facilities.
@@ -76,12 +76,12 @@ void main() {
     expect(find.text('buddy'), findsOneWidget);
 
     final dangerTop = tester.getTopLeft(find.text('Danger zone')).dy;
-    final overviewTop = tester.getTopLeft(find.text('Overview')).dy;
-    final glanceTop = tester.getTopLeft(find.text('At a glance')).dy;
+    final overviewTop = tester.getTopLeft(find.text('OVERVIEW')).dy;
+    final glanceTop = tester.getTopLeft(find.text('MEMBERS')).dy;
     expect(dangerTop, greaterThan(overviewTop));
     expect(dangerTop, greaterThan(glanceTop));
     expect(
-        dangerTop, greaterThan(tester.getTopLeft(find.text('LLM usage')).dy));
+        dangerTop, greaterThan(tester.getTopLeft(find.text('LLM USAGE')).dy));
 
     expect(find.text('general'), findsWidgets);
     expect(find.text('Build Lab'), findsWidgets);
@@ -161,5 +161,49 @@ void main() {
     await tester.tap(find.text('Leave workspace').last);
     await tester.pumpAndSettle();
     expect(exitCalled, isTrue);
+  });
+
+  testWidgets('phone width lays out without overflow and shows add rows',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 800);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SpaceSettingsPanel(
+          dependencies: app(),
+          space: const Workspace(
+              id: FakeBuddyService.homeId,
+              ownerId: 'me',
+              name: 'Home',
+              home: true),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.text('Invite member').first, 300,
+        scrollable: find.byType(Scrollable).first);
+    expect(find.text('New room'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('save bar appears only after an edit and discard restores',
+      (tester) async {
+    await pumpPanel(
+      tester,
+      space: const Workspace(
+          id: FakeBuddyService.homeId,
+          ownerId: 'me',
+          name: 'Home',
+          home: true),
+    );
+    expect(find.text('Save changes'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, 'Renamed');
+    await tester.pump();
+    expect(find.text('Save changes'), findsOneWidget);
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save changes'), findsNothing);
+    expect(find.text('Renamed'), findsNothing);
   });
 }

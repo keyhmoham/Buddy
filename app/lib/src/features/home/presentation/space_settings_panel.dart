@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -407,27 +406,16 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     return SafeArea(
         child: Column(children: [
       Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 4),
           child: Row(children: [
-            AppAvatar(_space.initials,
-                color: colors.primary,
-                image: widget.dependencies.service.avatarImage(_space.avatar)),
-            const SizedBox(width: 12),
             Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text(context.l10n.workspaceSettings,
-                      style: const TextStyle(
-                          fontSize: 24,
-                          letterSpacing: -.4,
-                          fontWeight: FontWeight.w800)),
-                  Text(_space.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 11, color: colors.onSurfaceVariant)),
-                ])),
+                child: Text(context.l10n.workspaceSettings,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 22,
+                        letterSpacing: -.3,
+                        fontWeight: FontWeight.w800))),
             if (_busy)
               const Padding(
                   padding: EdgeInsetsDirectional.only(end: 8),
@@ -443,25 +431,64 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       Expanded(
           child: _loading
               ? const SkeletonPage(
-                  padding: EdgeInsets.fromLTRB(24, 20, 24, 28), stats: false)
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _overviewCard(context),
-                        const SizedBox(height: 16),
-                        _statsCard(context),
-                        const SizedBox(height: 16),
-                        _roomsCard(context),
-                        const SizedBox(height: 16),
-                        _membersCard(context),
-                        const SizedBox(height: 16),
-                        _usageCard(context),
-                        const SizedBox(height: 16),
-                        _dangerZoneCard(context),
-                      ]))),
+                  padding: EdgeInsets.fromLTRB(20, 16, 20, 24), stats: false)
+              : LayoutBuilder(builder: (context, box) {
+                  final wide = box.maxWidth >= 720;
+                  final general = [
+                    _generalGroup(context),
+                    _agentsGroup(context),
+                  ];
+                  final lists = [
+                    _roomsGroup(context),
+                    _membersGroup(context),
+                  ];
+                  return SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _hero(context),
+                            const SizedBox(height: 8),
+                            if (wide)
+                              Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: Column(children: general)),
+                                    const SizedBox(width: 20),
+                                    Expanded(child: Column(children: lists)),
+                                  ])
+                            else ...[...general, ...lists],
+                            _usageGroup(context),
+                            const SizedBox(height: 22),
+                            _dangerZone(context),
+                          ]));
+                })),
+      if (_dirty && !_loading)
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+          decoration: BoxDecoration(
+              color: colors.surface,
+              border: Border(top: BorderSide(color: colors.outlineVariant))),
+          child: Row(children: [
+            Expanded(
+                child: OutlinedButton(
+                    onPressed: _busy ? null : _discard,
+                    child: Text(context.l10n.discard))),
+            const SizedBox(width: 12),
+            Expanded(
+                child: FilledButton(
+                    onPressed: _busy ? null : _save,
+                    child: Text(context.l10n.saveChanges))),
+          ]),
+        ),
     ]));
+  }
+
+  /// Puts the edited fields back to what was last saved.
+  void _discard() {
+    _name.text = _space.name;
+    _desc.text = _space.description;
+    _setPublic(_space.public);
   }
 
   /// Sets or clears the workspace's picture (its owner and admins may).
@@ -472,56 +499,97 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     widget.onUpdated?.call(_space);
   }
 
-  // ── overview ─────────────────────────────────────────────────────────────
+  // ── hero: picture, name, description, status, counts ─────────────────────
 
-  Widget _overviewCard(BuildContext context) {
+  Widget _hero(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return _Section(
-      title: context.l10n.overview,
-      icon: Icons.info_outline_rounded,
-      trailing: _dirty
-          ? FilledButton(
-              onPressed: _busy ? null : _save,
-              child: Text(context.l10n.saveChanges))
-          : null,
-      child: Column(children: [
-        Row(children: [
-          AvatarEditor(
-            service: widget.dependencies.service,
-            avatar: _space.avatar,
-            initials: _space.initials,
-            subject: context.l10n.workspacePicture,
-            enabled: _canManage,
-            onChanged: _setAvatar,
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-              child: TextField(
-            controller: _name,
-            decoration: InputDecoration(
-              labelText: context.l10n.workspaceName,
-              prefixIcon: const Icon(Icons.badge_outlined),
+    final p = _profile;
+    return Column(children: [
+      const SizedBox(height: 8),
+      AvatarEditor(
+        service: widget.dependencies.service,
+        avatar: _space.avatar,
+        initials: _space.initials,
+        subject: context.l10n.workspacePicture,
+        enabled: _canManage,
+        onChanged: _setAvatar,
+      ),
+      const SizedBox(height: 14),
+      ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(children: [
+            TextField(
+              controller: _name,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              decoration: InputDecoration(labelText: context.l10n.workspaceName),
             ),
-          )),
-        ]),
-        const SizedBox(height: 14),
-        TextField(
-          controller: _desc,
-          minLines: 2,
-          maxLines: 4,
-          decoration: InputDecoration(
-            labelText: context.l10n.description,
-            prefixIcon: const Icon(Icons.notes_rounded),
-            alignLabelWithHint: true,
-          ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _desc,
+              textAlign: TextAlign.center,
+              minLines: 1,
+              maxLines: 4,
+              decoration: InputDecoration(labelText: context.l10n.description),
+            ),
+          ])),
+      const SizedBox(height: 12),
+      Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            MiniTag(
+                _public ? 'PUBLIC' : 'PRIVATE',
+                _public
+                    ? AppColors.successOf(context)
+                    : colors.onSurfaceVariant),
+            if (_space.home) MiniTag('HOME', AppColors.primaryOf(context)),
+            MiniTag(context.l10n.owner2(_profile?.ownerHandle ?? ''),
+                _isOwner ? AppColors.cyanOf(context) : colors.onSurfaceVariant),
+            if (_myRole.isNotEmpty)
+              MiniTag(
+                  context.l10n.yourRole(context.l10n.dataLoose(_myRole)),
+                  AppColors.warningOf(context)),
+          ]),
+      const SizedBox(height: 16),
+      p == null
+          ? const SkeletonBox(height: 64)
+          : _StatsStrip(items: [
+              (context.l10n.members, p.memberCount),
+              (context.l10n.rooms, p.roomCount),
+              (context.l10n.agents, p.agentCount),
+              (context.l10n.posts, p.postCount),
+              (context.l10n.files, p.fileCount),
+            ]),
+    ]);
+  }
+
+  // ── general ──────────────────────────────────────────────────────────────
+
+  Widget _generalGroup(BuildContext context) {
+    return _Group(
+      label: context.l10n.overview,
+      footer: _isOwner ? null : context.l10n.onlyTheWorkspaceOwnerCanChange,
+      children: [
+        _Row(
+          icon: Icons.public_rounded,
+          title: context.l10n.publicWorkspace,
+          subtitle: context.l10n.anyoneCanDiscoverAndJoinPrivate,
+          trailing: Switch(value: _public, onChanged: _isOwner ? _setPublic : null),
         ),
-        const SizedBox(height: 14),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.smart_toy_outlined),
-          title: Text(context.l10n.agents),
-          subtitle: Text(
-              context.l10n.responsibilitiesDemonstrationsTheComputerIts),
+      ],
+    );
+  }
+
+  Widget _agentsGroup(BuildContext context) {
+    return _Group(
+      label: context.l10n.agents,
+      children: [
+        _Row(
+          icon: Icons.smart_toy_outlined,
+          title: context.l10n.agents,
+          subtitle: context.l10n.responsibilitiesDemonstrationsTheComputerIts,
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => openPanel(
               context,
@@ -530,193 +598,106 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                   space: _space.id,
                   title: _space.name)),
         ),
-        const SizedBox(height: 6),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.l10n.publicWorkspace),
-          subtitle: Text(
-              context.l10n.anyoneCanDiscoverAndJoinPrivate),
-          value: _public,
-          onChanged: _isOwner ? _setPublic : null,
-        ),
-        if (!_isOwner)
-          Text(
-            context.l10n.onlyTheWorkspaceOwnerCanChange,
-            style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant),
-          ),
-        const SizedBox(height: 6),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          MiniTag(
-              _public ? 'PUBLIC' : 'PRIVATE',
-              _public
-                  ? AppColors.successOf(context)
-                  : Theme.of(context).colorScheme.onSurfaceVariant),
-          if (_space.home) MiniTag('HOME', AppColors.primaryOf(context)),
-          MiniTag(
-              context.l10n.owner2(_profile?.ownerHandle ?? ''),
-              _isOwner
-                  ? AppColors.cyanOf(context)
-                  : Theme.of(context).colorScheme.onSurfaceVariant),
-          if (_myRole.isNotEmpty)
-            MiniTag(context.l10n.yourRole(context.l10n.dataLoose(_myRole)), AppColors.warningOf(context)),
-        ]),
-      ]),
-    );
-  }
-
-  // ── stats ────────────────────────────────────────────────────────────────
-
-  Widget _statsCard(BuildContext context) {
-    final p = _profile;
-    return _Section(
-      title: context.l10n.atAGlance,
-      icon: Icons.insights_rounded,
-      child: p == null
-          ? const Row(children: [
-              Expanded(child: SkeletonBox(height: 64)),
-              SizedBox(width: 10),
-              Expanded(child: SkeletonBox(height: 64)),
-              SizedBox(width: 10),
-              Expanded(child: SkeletonBox(height: 64)),
-            ])
-          : Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _StatTile(
-                    icon: Icons.group_outlined,
-                    label: context.l10n.members,
-                    value: p.memberCount),
-                _StatTile(
-                    icon: Icons.forum_outlined,
-                    label: context.l10n.rooms,
-                    value: p.roomCount),
-                _StatTile(
-                    icon: Icons.smart_toy_outlined,
-                    label: context.l10n.agents,
-                    value: p.agentCount),
-                _StatTile(
-                    icon: Icons.dynamic_feed_outlined,
-                    label: context.l10n.posts,
-                    value: p.postCount),
-                _StatTile(
-                    icon: Icons.folder_outlined,
-                    label: context.l10n.files,
-                    value: p.fileCount),
-              ],
-            ),
+      ],
     );
   }
 
   // ── rooms ────────────────────────────────────────────────────────────────
 
-  Widget _roomsCard(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return _Section(
-      title: context.l10n.rooms,
-      icon: Icons.forum_outlined,
-      trailing: _canManage
-          ? IconButton.filledTonal(
-              visualDensity: VisualDensity.compact,
-              tooltip: context.l10n.newRoom,
-              onPressed: _busy ? null : _createRoom,
-              icon: const Icon(Icons.add_rounded, size: 19))
-          : null,
-      child: _rooms.isEmpty
-          ? Text(context.l10n.noRoomsYet,
-              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant))
-          : Column(children: [
-              for (final room in _rooms)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(Icons.circle_outlined,
-                      size: 20, color: colors.onSurfaceVariant),
-                  title: Text(room.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
-                  subtitle: room.topic.isEmpty ? null : Text(room.topic),
-                  trailing: _canManage
-                      ? IconButton(
-                          tooltip: context.l10n.deleteRoom,
-                          visualDensity: VisualDensity.compact,
-                          onPressed: _busy ? null : () => _deleteRoom(room),
-                          icon: const Icon(Icons.delete_outline_rounded,
-                              size: 18),
-                          color: AppColors.dangerOf(context))
-                      : null,
-                ),
-            ]),
+  Widget _roomsGroup(BuildContext context) {
+    return _Group(
+      label: context.l10n.rooms,
+      empty: _rooms.isEmpty ? context.l10n.noRoomsYet : null,
+      children: [
+        for (final room in _rooms)
+          _Row(
+            icon: Icons.tag_rounded,
+            title: room.name,
+            subtitle: room.topic.isEmpty ? null : room.topic,
+            trailing: _canManage
+                ? IconButton(
+                    tooltip: context.l10n.deleteRoom,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _busy ? null : () => _deleteRoom(room),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    color: AppColors.dangerOf(context))
+                : null,
+          ),
+        if (_canManage)
+          _Row(
+            icon: Icons.add_rounded,
+            title: context.l10n.newRoom,
+            accent: true,
+            onTap: _busy ? null : _createRoom,
+          ),
+      ],
     );
   }
 
   // ── members ──────────────────────────────────────────────────────────────
 
-  Widget _membersCard(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+  Widget _membersGroup(BuildContext context) {
     final humanMembers = _members.where((m) => m['kind'] != 'bot').toList();
-    return _Section(
-      title: context.l10n.members,
-      icon: Icons.people_outline_rounded,
-      trailing: IconButton.filledTonal(
-        visualDensity: VisualDensity.compact,
-        tooltip: context.l10n.inviteMember,
-        onPressed: _busy ? null : _invite,
-        icon: const Icon(Icons.person_add_alt_1_rounded, size: 19),
-      ),
-      child: humanMembers.isEmpty
-          ? Text(context.l10n.noMembersYetInviteSomeoneTo,
-              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant))
-          : Column(children: [
-              for (final m in humanMembers)
-                _MemberTile(
-                  member: m,
-                  isMe: m['member_id'] == _me,
-                  isOwner: (m['role'] as String? ?? '') == 'owner',
-                  canManage: _canManage,
-                  onRole: (role) => _setRole(m, role),
-                  onRemove: () => _removeMember(m),
-                ),
-            ]),
+    return _Group(
+      label: context.l10n.members,
+      empty: humanMembers.isEmpty ? context.l10n.noMembersYetInviteSomeoneTo : null,
+      children: [
+        for (final m in humanMembers)
+          _MemberTile(
+            member: m,
+            isMe: m['member_id'] == _me,
+            isOwner: (m['role'] as String? ?? '') == 'owner',
+            canManage: _canManage,
+            onRole: (role) => _setRole(m, role),
+            onRemove: () => _removeMember(m),
+          ),
+        _Row(
+          icon: Icons.person_add_alt_1_rounded,
+          title: context.l10n.inviteMember,
+          accent: true,
+          onTap: _busy ? null : _invite,
+        ),
+      ],
     );
   }
 
   // ── LLM token usage (per room / per agent) ───────────────────────────────
 
-  Widget _usageCard(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+  Widget _usageGroup(BuildContext context) {
     final rooms = _usage['rooms'] as List? ?? const [];
     final agents = _usage['agents'] as List? ?? const [];
     final totalIn = (_usage['total_in'] as num?)?.toInt() ?? 0;
     final totalOut = (_usage['total_out'] as num?)?.toInt() ?? 0;
     final totalCost = (_usage['total_cost'] as num?)?.toInt() ?? 0;
-    return _Section(
-      title: context.l10n.llmUsage,
-      icon: Icons.bolt_rounded,
-      trailing: _canManage
-          ? TextButton.icon(
-              onPressed: _busy ? null : _setBudget,
-              icon: const Icon(Icons.tune_rounded, size: 17),
-              label: Text(context.l10n.setBudget))
-          : null,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (totalIn > 0 || totalOut > 0)
+    return _Group(
+      label: context.l10n.llmUsage,
+      children: [
+        _Row(
+          icon: Icons.bolt_rounded,
+          title: totalIn > 0 || totalOut > 0
+              ? (totalCost > 0
+                  ? context.l10n.tokensInOutCost('$totalIn', '$totalOut',
+                      formatLedgerCredits(totalCost, exact: true))
+                  : context.l10n.tokensInOut('$totalIn', '$totalOut'))
+              : context.l10n.noTokenUsageYet,
+          trailing: _canManage
+              ? TextButton.icon(
+                  onPressed: _busy ? null : _setBudget,
+                  icon: const Icon(Icons.tune_rounded, size: 17),
+                  label: Text(context.l10n.setBudget))
+              : null,
+        ),
+        if (rooms.isNotEmpty)
           Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Text(
-                totalCost > 0
-                    ? context.l10n.tokensInOutCost('$totalIn', '$totalOut', formatLedgerCredits(totalCost, exact: true))
-                    : context.l10n.tokensInOut('$totalIn', '$totalOut'),
-                style:
-                    const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
-              )),
-        if (rooms.isEmpty)
-          Text(context.l10n.noTokenUsageYet,
-              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant))
-        else ...[
-          _usageBreakdown(context.l10n.perRoomChat, rooms),
-          const SizedBox(height: 14),
-          _usageBreakdown(context.l10n.perAgent, agents),
-        ],
-      ]),
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _usageBreakdown(context.l10n.perRoomChat, rooms),
+                    const SizedBox(height: 14),
+                    _usageBreakdown(context.l10n.perAgent, agents),
+                  ])),
+      ],
     );
   }
 
@@ -763,7 +744,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
 
   // ── danger zone (must stay the last section) ─────────────────────────────
 
-  Widget _dangerZoneCard(BuildContext context) {
+  Widget _dangerZone(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -823,81 +804,162 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
 
 // ── shared building blocks ──────────────────────────────────────────────────
 
-class _Section extends StatelessWidget {
-  const _Section({
-    required this.title,
-    required this.icon,
-    required this.child,
-    this.trailing,
+class _Group extends StatelessWidget {
+  const _Group({
+    required this.label,
+    required this.children,
+    this.footer,
+    this.empty,
   });
 
-  final String title;
-  final IconData icon;
-  final Widget child;
-  final Widget? trailing;
+  final String label;
+  final List<Widget> children;
+  final String? footer;
+
+  /// Shown above the rows when the list has no entries yet.
+  final String? empty;
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: ShapeDecoration(
-                  color: ThemeRoles.wellFill(context),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14))),
-              child: Icon(icon, size: 21, color: ThemeRoles.wellInk(context)),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-                child: Text(title,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.w800))),
-            if (trailing != null) trailing!,
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Padding(
+            padding: const EdgeInsetsDirectional.only(start: 6, bottom: 6),
+            child: Text(label.toUpperCase(),
+                style: TextStyle(
+                    fontSize: 11,
+                    letterSpacing: .8,
+                    fontWeight: FontWeight.w800,
+                    color: colors.onSurfaceVariant))),
+        GlassSurface(
+          borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+          child: Column(children: [
+            if (empty != null)
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                  child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(empty!,
+                          style: TextStyle(
+                              fontSize: 12, color: colors.onSurfaceVariant)))),
+            for (var i = 0; i < children.length; i++) ...[
+              if (i > 0)
+                Divider(
+                    height: 1,
+                    indent: 56,
+                    color: colors.outlineVariant.withValues(alpha: .6)),
+              children[i],
+            ],
           ]),
-          const SizedBox(height: 16),
-          child,
+        ),
+        if (footer != null)
+          Padding(
+              padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
+              child: Text(footer!,
+                  style:
+                      TextStyle(fontSize: 11, color: colors.onSurfaceVariant))),
+      ]),
+    );
+  }
+}
+
+/// One line of a [_Group]: a small icon well, title, optional subtitle and a
+/// trailing widget; tappable when [onTap] is given.
+class _Row extends StatelessWidget {
+  const _Row({
+    required this.title,
+    this.icon,
+    this.leading,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.accent = false,
+  });
+
+  final String title;
+  final IconData? icon;
+  final Widget? leading;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final lead = leading ??
+        Container(
+          width: 32,
+          height: 32,
+          decoration: ShapeDecoration(
+              color: ThemeRoles.wellFill(context),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(11))),
+          child: Icon(icon, size: 18, color: ThemeRoles.wellInk(context)),
+        );
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(children: [
+          lead,
+          const SizedBox(width: 12),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(title,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: accent ? FontWeight.w800 : FontWeight.w700,
+                        color: accent ? colors.primary : null)),
+                if (subtitle != null)
+                  Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text(subtitle!,
+                          style: TextStyle(
+                              fontSize: 11.5,
+                              height: 1.3,
+                              color: colors.onSurfaceVariant))),
+              ])),
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ]),
       ),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+/// The workspace's counts in one compact strip.
+class _StatsStrip extends StatelessWidget {
+  const _StatsStrip({required this.items});
 
-  final IconData icon;
-  final String label;
-  final int value;
+  final List<(String, int)> items;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      width: math.max(92, (MediaQuery.sizeOf(context).width - 120) / 5),
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-      decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.inner),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: 18, color: colors.primary),
-        const SizedBox(height: 8),
-        Text('$value',
-            style: const TextStyle(
-                fontSize: 24, letterSpacing: -.5, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 2),
-        Text(label,
-            style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: colors.onSurfaceVariant)),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration:
+          context.surfaceDecoration(SurfaceRole.card, radius: AppShape.inner),
+      child: Row(children: [
+        for (final (label, value) in items)
+          Expanded(
+              child: Column(children: [
+            Text('$value',
+                style: const TextStyle(
+                    fontSize: 20, letterSpacing: -.4, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 2),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: colors.onSurfaceVariant)),
+          ])),
       ]),
     );
   }
@@ -931,53 +993,46 @@ class _MemberTile extends StatelessWidget {
       'admin' => AppColors.warningOf(context),
       _ => Theme.of(context).colorScheme.onSurfaceVariant,
     };
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
+    return _Row(
       leading: AppAvatar(_handle.isEmpty ? '?' : _handle[0].toUpperCase(),
           color: colors.primary,
+          radius: 16,
           avatar: '${member['avatar'] ?? ''}',
           identity: '${member['id'] ?? member['account_id'] ?? ''}'),
-      title: Row(children: [
-        Flexible(
-            child: Text('@$_handle',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontWeight: FontWeight.w700))),
+      title: '@$_handle',
+      subtitle: null,
+      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (isMe) ...[
-          const SizedBox(width: 6),
           MiniTag('YOU', AppColors.primaryOf(context)),
+          const SizedBox(width: 6),
         ],
+        MiniTag(_role.toUpperCase(), roleColor),
+        if (canManage && !isOwner && !isMe)
+          AppPopupMenuButton<String>(
+            tooltip: context.l10n.manageMember,
+            onSelected: (value) {
+              if (value == 'remove') {
+                onRemove();
+              } else {
+                onRole(value);
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                  value: 'member', child: Text(context.l10n.setAsMember)),
+              PopupMenuItem(
+                  value: 'admin', child: Text(context.l10n.setAsAdmin)),
+              PopupMenuItem(
+                  value: 'guest', child: Text(context.l10n.setAsGuest)),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                value: 'remove',
+                child: Text(context.l10n.removeFromWorkspace,
+                    style: TextStyle(color: AppColors.dangerOf(context))),
+              ),
+            ],
+          ),
       ]),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 3),
-        child: MiniTag(_role.toUpperCase(), roleColor),
-      ),
-      trailing: canManage && !isOwner && !isMe
-          ? AppPopupMenuButton<String>(
-              tooltip: context.l10n.manageMember,
-              onSelected: (value) {
-                if (value == 'remove') {
-                  onRemove();
-                } else {
-                  onRole(value);
-                }
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                    value: 'member', child: Text(context.l10n.setAsMember)),
-                PopupMenuItem(
-                    value: 'admin', child: Text(context.l10n.setAsAdmin)),
-                PopupMenuItem(
-                    value: 'guest', child: Text(context.l10n.setAsGuest)),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'remove',
-                  child: Text(context.l10n.removeFromWorkspace,
-                      style: TextStyle(color: AppColors.dangerOf(context))),
-                ),
-              ],
-            )
-          : null,
     );
   }
 }
@@ -1182,6 +1237,6 @@ Future<void> showSpaceSettings(
         onExit: onExit,
         onUpdated: onUpdated,
       ),
-      maxWidth: 720,
+      maxWidth: 880,
       barrierLabel: context.l10n.workspaceSettings,
     );

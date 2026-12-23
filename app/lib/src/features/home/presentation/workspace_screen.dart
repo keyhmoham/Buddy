@@ -884,7 +884,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
           session.loadWorkspaces();
         },
       ),
-      maxWidth: 720,
+      maxWidth: 880,
     );
   }
 }
