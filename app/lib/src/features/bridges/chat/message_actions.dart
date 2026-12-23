@@ -6,6 +6,7 @@ import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import 'media_view.dart';
+import 'people_names.dart';
 import 'timeline.dart';
 
 enum MessageActionKind { react, reply, copy, edit, delete, select, askAgent, details }
@@ -119,7 +120,7 @@ Future<void> showMessageDetails(BuildContext context, BridgedMessage m, String p
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(context.l10n.messageDetails, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: AppSpacing.sm),
-            _row(context, appL10n.data('From'), m.sender.me ? appL10n.data('You') : (m.sender.name.isEmpty ? m.sender.id : m.sender.name)),
+            _row(context, appL10n.data('From'), m.sender.me ? appL10n.data('You') : senderLabel(m, null, appL10n.data('Unknown'))),
             _row(context, appL10n.data('Sent'), '${dayLabel(m.at)} · ${clock(m.at)}'),
             _row(context, appL10n.data('Network'), platformName),
             if (m.edited) _row(context, appL10n.data('Edited'), appL10n.data('Yes')),

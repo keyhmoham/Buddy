@@ -27,7 +27,8 @@ class MessengerRepository extends ChangeNotifier {
       {this.pollEvery = const Duration(seconds: 4),
       this.messagePollEvery = const Duration(milliseconds: 2500),
       this.syncEvery = const Duration(seconds: 3),
-      this.syncTries = 60});
+      this.syncTries = 60,
+      this.typingTimeout = const Duration(seconds: 12)});
 
   final MessengerApi api;
   final Duration pollEvery;
@@ -61,6 +62,12 @@ class MessengerRepository extends ChangeNotifier {
   final Map<String, List<BridgedMessage>> _messages = {};
   final Map<String, String> _older = {};
   final Map<String, List<String>> _typing = {};
+  final Map<String, Timer> _typingEnds = {};
+
+  /// How long "typing" stands without a fresh sign from the node. The node says it again every few seconds while
+  /// the person types and says "stopped" when they stop; this only ends a line whose "stopped" never arrived
+  /// (a dropped event, a node that predates it), so a chat never says someone types for good.
+  final Duration typingTimeout;
   final Set<String> _atStart = {};
   String? _watching;
 
@@ -85,6 +92,7 @@ class MessengerRepository extends ChangeNotifier {
     _echoes.clear();
     _older.clear();
     _typing.clear();
+    _clearTypingTimers();
     _atStart.clear();
     _synced.clear();
     _watching = null;
@@ -623,11 +631,7 @@ class MessengerRepository extends ChangeNotifier {
         // A login came up or went down: the accounts (and so the badges) have changed.
         unawaited(refreshPlatforms());
       case 'typing':
-        if (e.typing.isEmpty) {
-          _typing.remove(e.chatId);
-        } else {
-          _typing[e.chatId] = e.typing;
-        }
+        _setTyping(e.chatId, e.typing);
     }
     _notify();
   }
@@ -645,6 +649,26 @@ class MessengerRepository extends ChangeNotifier {
     return byId.values.toList()..sort((a, b) => a.ts != b.ts ? a.ts.compareTo(b.ts) : a.id.compareTo(b.id));
   }
 
+  void _setTyping(String chatId, List<String> who) {
+    _typingEnds.remove(chatId)?.cancel();
+    if (who.isEmpty) {
+      _typing.remove(chatId);
+      return;
+    }
+    _typing[chatId] = who;
+    _typingEnds[chatId] = Timer(typingTimeout, () {
+      _typingEnds.remove(chatId);
+      if (_typing.remove(chatId) != null) _notify();
+    });
+  }
+
+  void _clearTypingTimers() {
+    for (final t in _typingEnds.values) {
+      t.cancel();
+    }
+    _typingEnds.clear();
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }
@@ -652,6 +676,7 @@ class MessengerRepository extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _clearTypingTimers();
     _plugins?.changes.removeListener(_pluginsChanged);
     stopLive();
     super.dispose();
