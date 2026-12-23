@@ -505,10 +505,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     return DirectChatLibrary(
       title: chat.title,
       tab: _libraryTab,
-      onTab: (t) {
-        setState(() => _libraryTab = t);
-        _shell.closeLibrary();
-      },
+      // Switching tab only changes what the drawer lists; it must stay open.
+      onTab: (t) => setState(() => _libraryTab = t),
       dependencies: widget.dependencies,
       spaceId: a?.spaceId ?? '',
       roomId: a?.roomId ?? '',

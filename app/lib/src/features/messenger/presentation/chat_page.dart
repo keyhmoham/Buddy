@@ -925,10 +925,8 @@ class _ChatPageState extends State<ChatPage> {
   Widget _library({bool card = false}) => DirectChatLibrary(
     title: chat.title,
     tab: _libraryTab,
-    onTab: (tab) {
-      setState(() => _libraryTab = tab);
-      if (_showDualTabs) _scaffoldKey.currentState?.closeDrawer();
-    },
+    // Switching tab only changes what the drawer lists; it must stay open.
+    onTab: (tab) => setState(() => _libraryTab = tab),
     dependencies: widget.dependencies,
     spaceId: chat.spaceId,
     roomId: chat.roomId,

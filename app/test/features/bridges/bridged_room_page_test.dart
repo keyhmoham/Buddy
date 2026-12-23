@@ -37,6 +37,24 @@ void main() {
     repo.dispose();
   });
 
+  testWidgets('changing the drawer tab keeps the drawer open', (tester) async {
+    final repo = await open(tester);
+    tester.view.physicalSize = const Size(420, 900);
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.menu_rounded).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(Drawer), findsOneWidget);
+    final tabs = find.descendant(of: find.byType(Drawer), matching: find.byType(Tooltip));
+    expect(tabs, findsWidgets);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(tabs.at(i));
+      await tester.pumpAndSettle();
+      expect(find.byType(Drawer), findsOneWidget, reason: 'tab $i closed the drawer');
+    }
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
   testWidgets('a picture with no caption, and one with a caption, draw without errors', (tester) async {
     final repo = await open(tester);
     const photo = BridgedMedia(url: 'mxc://x/a', mime: 'image/jpeg', name: 'a.jpg', width: 800, height: 600);

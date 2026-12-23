@@ -1,6 +1,7 @@
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/features/bridges/chat/media_view.dart';
 import 'package:buddy/src/features/bridges/chat_media_list.dart';
+import 'package:buddy/src/features/rooms/presentation/widgets/video_bubble.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,6 +81,21 @@ void main() {
     expect(find.byType(ImageViewer), findsOneWidget);
     expect(find.byType(Dialog), findsNothing);
     expect(find.byType(MessageMediaView), findsNothing);
+  });
+
+  testWidgets('tapping a grid video opens the full-screen player directly, with no card to tap first', (t) async {
+    final api = FakeMessengerApi();
+    api.libraryPage = const LibraryPage(items: [
+      LibraryItem(kind: 'media', messageId: 'm1', ts: 1, sender: BridgedSender(id: '@a', name: 'A'), media: BridgedMedia(url: 'mxc://x/1', mime: 'video/mp4', name: 'clip.mp4')),
+    ]);
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ChatMediaList(api: api, chat: chatOf(), kinds: const ['media']))));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(InkWell).first);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(VideoViewer), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    expect(find.byType(VideoBubble), findsNothing);
   });
 
   testWidgets('a kind with nothing shows the empty note', (t) async {

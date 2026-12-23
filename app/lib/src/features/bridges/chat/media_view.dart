@@ -12,6 +12,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../rooms/presentation/widgets/audio_bubble.dart';
+import '../../files/presentation/media_players.dart';
 import '../../rooms/presentation/widgets/video_bubble.dart';
 import '../plugins/plugin_contract.dart';
 import 'animated_media.dart';
@@ -273,16 +274,33 @@ void showImageViewer(BuildContext context, String url, {String title = ''}) {
   ));
 }
 
-/// A video or GIF full width with controls.
+/// A video or GIF full screen, over whatever is showing, playing at once with its own controls: the same one step a photo has, with no card to tap first.
 void showVideoViewer(BuildContext context, String url) {
-  showDialog<void>(
-    context: context,
-    builder: (_) => Dialog(
-      backgroundColor: Colors.black,
-      insetPadding: EdgeInsets.zero,
-      child: VideoBubble(url: url, headers: const {}, mine: false, width: MediaQuery.sizeOf(context).width, radius: 0),
-    ),
-  );
+  Navigator.of(context).push(PageRouteBuilder<void>(
+    opaque: true,
+    barrierColor: Colors.black,
+    pageBuilder: (_, __, ___) => VideoViewer(url: url),
+    transitionsBuilder: (_, a, __, c) => FadeTransition(opacity: a, child: c),
+  ));
+}
+
+/// The full-screen video page: the player and a close button.
+class VideoViewer extends StatelessWidget {
+  const VideoViewer({super.key, required this.url});
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(children: [
+          Positioned.fill(child: SafeArea(child: NetworkVideoPlayer(url: url))),
+          PositionedDirectional(
+            top: MediaQuery.paddingOf(context).top + 4,
+            start: 4,
+            child: IconButton(tooltip: context.l10n.close, color: Colors.white, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop()),
+          ),
+        ]),
+      );
 }
 
 class _Pill extends StatelessWidget {
