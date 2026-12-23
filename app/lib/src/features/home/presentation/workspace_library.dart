@@ -49,6 +49,7 @@ class _LibraryPanel extends StatelessWidget {
     this.onOpenSettings,
     required this.openRoom,
     this.direct = false,
+    this.mediaBuilder,
   });
   final String? room;
   final String workspace;
@@ -94,6 +95,10 @@ class _LibraryPanel extends StatelessWidget {
   /// A direct chat: the same rail, without Rooms, Files, Computer, Memory
   /// or Previews. Those belong to a workspace.
   final bool direct;
+
+  /// Fills the Docs / Links / GIFs / Media / Audio tabs (3 to 7) from somewhere other than the space's file library, for a
+  /// chat that lives on a messenger network.
+  final Widget Function(BuildContext context, int tab)? mediaBuilder;
 
   /// The first of the space's facility tabs (Files, Computer, Memory,
   /// Previews), which follow the library tabs.
@@ -366,6 +371,7 @@ class _LibraryPanel extends StatelessWidget {
       }
       return SpacePreviewsTab(dependencies: deps, spaceId: spaceId);
     }
+    if (tab >= 3 && mediaBuilder != null) return mediaBuilder!(context, tab);
     if (tab >= 3) {
       // Docs / Links / GIFs / Media / Audio are backed by the space's file
       // library (spaces.file_list), filtered by mime type.
@@ -506,8 +512,11 @@ class DirectChatLibrary extends StatelessWidget {
     this.onConnectApp,
     this.fileRevision = 0,
     this.card = false,
+    this.mediaBuilder,
   });
 
+  /// See [_LibraryPanel.mediaBuilder].
+  final Widget Function(BuildContext context, int tab)? mediaBuilder;
   final String title;
   final int tab;
   final ValueChanged<int> onTab;
@@ -537,6 +546,7 @@ class DirectChatLibrary extends StatelessWidget {
         slot: ThemeChromeSlots.workspaceRail,
         child: _LibraryPanel(
           direct: true,
+          mediaBuilder: mediaBuilder,
           room: title,
           workspace: title,
           rooms: const [],
