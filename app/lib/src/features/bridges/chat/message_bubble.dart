@@ -129,7 +129,7 @@ class BridgedBubble extends StatelessWidget {
     if (!mine && group && entry.first) {
       children.add(Padding(
         padding: const EdgeInsets.only(bottom: 2),
-        child: Text(m.sender.name.isEmpty ? m.sender.id : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: senderColor(scheme, m.sender.id), fontWeight: FontWeight.w700, fontSize: 12.5)),
+        child: Text(m.sender.name.isEmpty ? context.l10n.someone : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: senderColor(scheme, m.sender.id), fontWeight: FontWeight.w700, fontSize: 12.5)),
       ));
     }
     if (m.replyTo.isNotEmpty && !m.redacted) children.add(_quote(context, fg));
@@ -283,7 +283,7 @@ class _SenderAvatar extends StatelessWidget {
     if (!visible) return const SizedBox(width: radius * 2, height: radius * 2);
     final scheme = Theme.of(context).colorScheme;
     final url = sender.avatar.isEmpty ? null : api.mediaUrlNow(sender.avatar);
-    final name = sender.name.trim().isEmpty ? sender.id : sender.name.trim();
+    final name = sender.name.trim(); // an id is no name: nobody is shown as "U" for u123
     return AppAvatar(
       name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase(),
       color: senderColor(scheme, sender.id),

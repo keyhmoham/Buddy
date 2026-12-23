@@ -83,6 +83,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 300));
       expect(debugChatTileBuilds, 0, reason: 'nothing the list shows changed');
+      repo.applyEvent(const GatewayEvent('typing', chatId: 'c1')); // ends the line (and its timer)
 
       debugChatTileBuilds = 0;
       repo.applyEvent(

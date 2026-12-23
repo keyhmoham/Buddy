@@ -31,6 +31,7 @@ import 'agent_widgets.dart';
 import 'bridged_chat_view.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
+import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
 import 'profile/profile_page.dart';
@@ -609,7 +610,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
                 if (who != null && !who.me && who.id.isNotEmpty) unawaited(_openProfile(chat, userId: chat.kind == 'dm' ? '' : who.id));
               },
         onTyping: () => unawaited(repo.typing(chat.id, on: true)),
-        typing: repo.typingIn(chat.id),
+        typing: typingNames(repo.typingIn(chat.id), chat, context.l10n.someone),
         composerNotice: chat.blocked ? context.l10n.youBlockedThisChat : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null),
         chrome: _chrome,
         inputController: _input,
@@ -622,7 +623,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         hasMore: repo.hasOlder(chat.id),
         loading: msgs.isEmpty && repo.error == null,
         onLoadOlder: () => unawaited(repo.loadOlder(chat.id)),
-        memberNames: {for (final m in msgs) if (!m.sender.me && m.sender.id.isNotEmpty) m.sender.id: m.sender.name.isEmpty ? m.sender.id : m.sender.name},
+        memberNames: bridgedMemberNames(msgs, chat, context.l10n.someone),
         extraEntries: _extras(chat, msgs),
         attachExtras: [
           if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_outlined, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),

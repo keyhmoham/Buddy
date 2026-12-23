@@ -32,6 +32,7 @@ import '../../../shared/widgets/sky_ui.dart';
 import '../../../shared/widgets/workspace_header.dart'
     show promptCreateWorkspace;
 import '../../bridges/bridged_summary.dart';
+import '../../bridges/connected_messengers_page.dart' show MessengersPanel;
 import '../../bridges/groups/new_group_page.dart';
 import '../../bridges/network_badges.dart';
 import '../../bridges/network_mark.dart';
@@ -415,8 +416,12 @@ class _ChatListState extends State<_ChatList> {
     try {
       final results = await Future.wait<Object>([
         _service.fromCache(() => _service.fetchChats()),
-        _service.fromCache(() => _service.fetchProjectChats()).catchError((_) => const <ChatSummary>[]),
-        _service.fromCache(() => _service.fetchBots(limit: 200)).catchError((_) => const <Bot>[]),
+        _service
+            .fromCache(() => _service.fetchProjectChats())
+            .catchError((_) => const <ChatSummary>[]),
+        _service
+            .fromCache(() => _service.fetchBots(limit: 200))
+            .catchError((_) => const <Bot>[]),
       ]);
       if (!mounted || !_loading) return;
       final agents = <String, Bot>{};
@@ -427,7 +432,10 @@ class _ChatListState extends State<_ChatList> {
       }
       setState(() {
         _nativeGen++;
-        _native = [...(results[0] as List<ChatSummary>), ...(results[1] as List<ChatSummary>)];
+        _native = [
+          ...(results[0] as List<ChatSummary>),
+          ...(results[1] as List<ChatSummary>),
+        ];
         _agents = agents;
         _loading = false;
       });
@@ -848,6 +856,7 @@ class _ChatListState extends State<_ChatList> {
       agents: statuses,
       badges: networkBadgesOf(chats, connected: connected),
       hasMessengers: hasMessengers,
+      noChatItems: !chats.any((c) => !c.isBuddy && !c.home),
     );
   }
 
@@ -1093,6 +1102,29 @@ class _ChatListState extends State<_ChatList> {
     final listBottom = pageScroll
         ? 90 + MediaQuery.viewPaddingOf(context).bottom
         : 24.0;
+    // A brand new account: nothing to list, so the messengers to connect take the place of the list,
+    // and the search, badges and filter tabs (which have nothing to work on) go.
+    final repo = widget.dependencies.messengers;
+    final connectHome =
+        !dense &&
+        !_loading &&
+        _error == null &&
+        d.noChatItems &&
+        !d.hasMessengers &&
+        _query.isEmpty &&
+        repo != null &&
+        repo.available == true &&
+        widget.dependencies.messengerApi != null;
+    final connectPanel = connectHome
+        ? KeyedSubtree(
+            key: const ValueKey('connect-home'),
+            child: MessengersPanel(
+              repo: repo,
+              api: widget.dependencies.messengerApi!,
+              agents: widget.dependencies.agentApi,
+            ),
+          )
+        : null;
     final waiting = _loading || _error != null || shown.isEmpty;
     final unreadAll = d.unreadAll;
     final chrome = _MessengerChrome(
@@ -1129,7 +1161,8 @@ class _ChatListState extends State<_ChatList> {
       composeInTitle: pageScroll,
       onCompose: _composeMenu,
       onClose: widget.onClose,
-      onConnect: pageScroll
+      bare: connectHome,
+      onConnect: pageScroll && !connectHome
           ? () => unawaited(openMessengerSettings(context, widget.dependencies))
           : null,
       requests: _requests,
@@ -1140,7 +1173,7 @@ class _ChatListState extends State<_ChatList> {
               if (mounted) unawaited(_load());
             },
     );
-    final badgeBar = _badgeBar();
+    final badgeBar = connectHome ? const SizedBox.shrink() : _badgeBar();
     final syncNotice = _syncNotice();
 
     if (pageScroll) {
@@ -1217,7 +1250,9 @@ class _ChatListState extends State<_ChatList> {
                       if (syncNotice != null)
                         SliverToBoxAdapter(child: syncNotice),
                       SliverToBoxAdapter(child: badgeBar),
-                      if (waiting)
+                      if (connectPanel != null)
+                        SliverToBoxAdapter(child: connectPanel)
+                      else if (waiting)
                         SliverToBoxAdapter(
                           child: _listPlaceholder(shown, expand: false),
                         )
@@ -1260,7 +1295,12 @@ class _ChatListState extends State<_ChatList> {
             if (syncNotice != null) syncNotice,
             badgeBar,
             Expanded(
-              child: waiting
+              child: connectPanel != null
+                  ? SingleChildScrollView(
+                      padding: EdgeInsets.only(bottom: listBottom),
+                      child: connectPanel,
+                    )
+                  : waiting
                   ? _listPlaceholder(shown, expand: true)
                   : RefreshIndicator(
                       onRefresh: _load,
@@ -1365,6 +1405,7 @@ class _Derived {
     required this.agents,
     required this.badges,
     required this.hasMessengers,
+    required this.noChatItems,
   });
 
   final List<ChatSummary> chats;
@@ -1378,6 +1419,9 @@ class _Derived {
   final List<_AgentStatus> agents;
   final List<NetworkBadge> badges;
   final bool hasMessengers;
+
+  /// No chat of any kind (the Buddy home chat aside): no direct chat, no space, no messenger room.
+  final bool noChatItems;
 }
 
 class _DirectEntry extends _ChatEntry {
@@ -2051,7 +2095,11 @@ class _MessengerChrome extends StatelessWidget {
     this.requests = 0,
     this.onRequests,
     this.onConnect,
+    this.bare = false,
   });
+
+  /// Only the title: no search, filters, agents or requests (the list below is not a list yet).
+  final bool bare;
 
   /// Opens the messenger connection settings (a button by the compose one).
   final VoidCallback? onConnect;
@@ -2096,45 +2144,50 @@ class _MessengerChrome extends StatelessWidget {
           SizedBox(height: dense ? 4 : 6),
           _subtitle(context, scheme),
         ],
-        SizedBox(height: gap),
-        _SearchComposeBar(
-          dense: dense,
-          search: search,
-          onSearchChanged: onSearchChanged,
-          onClearSearch: onClearSearch,
-          onCompose: composeInTitle ? null : onCompose,
-        ),
-        SizedBox(height: dense ? 10 : 12),
-        if (filterNames.isNotEmpty && filterCounts.length == filterNames.length)
-          _FilterSegments(
-            key: const ValueKey('chat-filters'),
-            names: filterNames,
-            counts: filterCounts,
-            selected: filterIndex,
-            onTap: onFilter,
-          )
-        else
-          SegmentedTabBar(
-            alignment: Alignment.center,
-            compact: compact,
-            selectedIndex: filterIndex,
-            onTap: onFilter,
-            labels: filterLabels,
-            icons: const [
-              Icons.all_inbox_rounded,
-              Icons.person_outline_rounded,
-              Icons.workspaces_outline,
-            ],
+        if (bare)
+          SizedBox(height: gap)
+        else ...[
+          SizedBox(height: gap),
+          _SearchComposeBar(
+            dense: dense,
+            search: search,
+            onSearchChanged: onSearchChanged,
+            onClearSearch: onClearSearch,
+            onCompose: composeInTitle ? null : onCompose,
           ),
-        if (agents.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          _AgentStrip(agents: agents, me: me, onOpen: onOpenAgent),
+          SizedBox(height: dense ? 10 : 12),
+          if (filterNames.isNotEmpty &&
+              filterCounts.length == filterNames.length)
+            _FilterSegments(
+              key: const ValueKey('chat-filters'),
+              names: filterNames,
+              counts: filterCounts,
+              selected: filterIndex,
+              onTap: onFilter,
+            )
+          else
+            SegmentedTabBar(
+              alignment: Alignment.center,
+              compact: compact,
+              selectedIndex: filterIndex,
+              onTap: onFilter,
+              labels: filterLabels,
+              icons: const [
+                Icons.all_inbox_rounded,
+                Icons.person_outline_rounded,
+                Icons.workspaces_outline,
+              ],
+            ),
+          if (agents.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _AgentStrip(agents: agents, me: me, onOpen: onOpenAgent),
+          ],
+          if (requests > 0 && onRequests != null) ...[
+            SizedBox(height: dense ? 8 : 10),
+            _RequestsBanner(count: requests, onTap: onRequests!),
+          ],
+          SizedBox(height: dense ? 6 : 10),
         ],
-        if (requests > 0 && onRequests != null) ...[
-          SizedBox(height: dense ? 8 : 10),
-          _RequestsBanner(count: requests, onTap: onRequests!),
-        ],
-        SizedBox(height: dense ? 6 : 10),
       ],
     );
   }

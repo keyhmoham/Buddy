@@ -22,6 +22,7 @@ import 'agent_reply.dart';
 import 'agent_widgets.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
+import 'chat/people_names.dart';
 import 'chat/composer.dart';
 import 'chat/message_actions.dart';
 import 'chat/message_bubble.dart';
@@ -789,7 +790,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
         ]),
       );
     }
-    final typing = widget.repo.typingIn(chat.id);
+    final typing = typingNames(widget.repo.typingIn(chat.id), chat, context.l10n.someone);
     final subtitle = typing.isNotEmpty
         ? context.l10n.typing(typing.join(', '), typing.length == 1 ? 'is' : 'are')
         : (chat.kind != 'dm' && chat.members > 0 ? '${chat.members} members · $_platformName' : _platformName);
