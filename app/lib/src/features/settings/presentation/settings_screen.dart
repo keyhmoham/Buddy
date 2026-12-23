@@ -59,8 +59,48 @@ class SettingsScreen extends StatefulWidget {
     super.key,
     this.dependencies,
     this.openMessengers = false,
-  });
+    this.embedded = false,
+    this.topInset = 0,
+    this.bottomInset = 0,
+    this.onOpenDeveloper,
+    this.onLogOut,
+    this.profileItems = const [],
+  }) : _only = null;
+
+  /// One settings page on its own (Back leaves it): what a row of the
+  /// embedded hub opens.
+  const SettingsScreen._page(
+    this._only, {
+    this.dependencies,
+  }) : openMessengers = false,
+       embedded = false,
+       topInset = 0,
+       bottomInset = 0,
+       onOpenDeveloper = null,
+       onLogOut = null,
+       profileItems = const [];
+
   final AppDependencies? dependencies;
+
+  /// The phone You tab: the settings hub (account card + sectioned rows,
+  /// plus Developer API and Log out) with no app bar of its own. Rows open
+  /// their page on the app navigator. [topInset]/[bottomInset] clear the
+  /// floating bars of the home shell.
+  final bool embedded;
+  final double topInset;
+  final double bottomInset;
+
+  /// Developer API row of the embedded hub (the console is a deferred screen
+  /// owned by the profile menu).
+  final VoidCallback? onOpenDeveloper;
+
+  /// Log out row of the embedded hub.
+  final VoidCallback? onLogOut;
+
+  /// Extra rows for the embedded hub (theme-declared profile pages).
+  final List<Widget> profileItems;
+
+  final _SettingsPane? _only;
 
   /// Opens straight on the Messengers page (connect / manage accounts).
   final bool openMessengers;
@@ -260,6 +300,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     // Opened from a shortcut (the Connect messengers button) it is one page with a Back that leaves it, at any width:
     // the phone's page, not the whole Settings with its section list.
+    final only = widget._only;
+    if (only != null) {
+      return Scaffold(
+        backgroundColor: context.surfaceColor(SurfaceRole.page),
+        body: LayoutBuilder(
+          builder: (context, box) => _buildDetail(
+            context,
+            math.max(box.maxWidth < 600 ? 16.0 : windowClass.margin, (box.maxWidth - 840) / 2),
+            only,
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+      );
+    }
+    if (widget.embedded) {
+      return LayoutBuilder(
+        builder: (context, box) => _buildHub(
+          context,
+          math.max(box.maxWidth < 600 ? 16.0 : windowClass.margin, (box.maxWidth - 840) / 2),
+          isAdmin,
+        ),
+      );
+    }
     if (widget.openMessengers) {
       return Scaffold(
         backgroundColor: context.surfaceColor(SurfaceRole.page),
@@ -379,9 +442,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildHub(BuildContext context, double side, bool isAdmin) {
     final signedIn = widget.dependencies != null;
     final packs = ThemePackScope.maybeOf(context);
-    final settings = AppSettingsScope.of(context);
+    final settings = AppSettingsScope.maybeOf(context);
     final packName = context.l10n.data((packs?.pack ?? DefaultThemePacks.defaultPack).meta.name);
-    final mode = switch (settings.themeMode) {
+    final mode = switch (settings?.themeMode ?? ThemeMode.system) {
       ThemeMode.system => context.l10n.system,
       ThemeMode.light => context.l10n.light,
       ThemeMode.dark => context.l10n.dark,
@@ -396,10 +459,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       icon: icon,
       label: label,
       subtitle: subtitle,
-      onTap: () => setState(() => _mobilePane = pane),
+      onTap: () => widget.embedded
+          ? unawaited(_openPage(pane))
+          : setState(() => _mobilePane = pane),
     );
 
-    final header = SafeArea(
+    final embedded = widget.embedded;
+    final header = embedded
+        ? const SizedBox.shrink()
+        : SafeArea(
             bottom: false,
             child: Padding(
               padding: EdgeInsets.fromLTRB(
@@ -439,7 +507,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       key: const ValueKey('settings-hub'),
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.xxl),
+          padding: EdgeInsets.fromLTRB(
+            side,
+            embedded ? widget.topInset : 0,
+            side,
+            embedded ? widget.bottomInset : AppSpacing.xxl,
+          ),
           sliver: SliverList.list(
             children: [
               _AccountCard(dependencies: widget.dependencies),
@@ -465,6 +538,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       context.l10n.wallet,
                       Icons.account_balance_wallet_outlined,
                       subtitle: context.l10n.balanceAndPayments,
+                    ),
+                  if (embedded && signedIn && widget.onOpenDeveloper != null)
+                    QuietTile(
+                      icon: Icons.api_rounded,
+                      label: context.l10n.developerApi,
+                      onTap: widget.onOpenDeveloper,
                     ),
                 ],
               ),
@@ -565,17 +644,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Icons.space_dashboard_outlined,
                       subtitle: context.l10n.peopleRoomsMoneyAndTheNode,
                     ),
+                  ...widget.profileItems,
                 ],
               ),
+              if (embedded && widget.onLogOut != null)
+                SettingsGroup(
+                  children: [
+                    QuietTile(
+                      icon: Icons.logout_rounded,
+                      label: context.l10n.logOut,
+                      danger: true,
+                      onTap: widget.onLogOut,
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
       ],
     );
+    if (embedded) return list;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [header, Expanded(child: list)],
     );
+  }
+
+  /// A page of the embedded hub opens on the app navigator (above the home
+  /// tab bar), then the hub re-reads the preferences it summarises.
+  Future<void> _openPage(_SettingsPane pane) async {
+    final deps = widget.dependencies;
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        // The admin row goes straight to the console, not to a page that
+        // only holds its button.
+        builder: (_) => pane == _SettingsPane.admin && deps != null
+            ? AdminScreen(dependencies: deps)
+            : SettingsScreen._page(pane, dependencies: deps),
+      ),
+    );
+    if (mounted) unawaited(_loadPrefs());
   }
 
   Widget _buildDetail(BuildContext context, double side, _SettingsPane pane, {VoidCallback? onBack}) {

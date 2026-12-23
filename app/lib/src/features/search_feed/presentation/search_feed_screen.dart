@@ -665,27 +665,20 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         ),
       );
 
-  /// Phone "You" tab — same body as the former top-right profile sheet.
-  /// [topInset] clears the floating app bar on first paint; scrolling passes
-  /// under it (same as Explore).
+  /// Phone "You" tab — the settings hub (account, every settings section,
+  /// Wallet, Developer API, Log out) as the one page, like Telegram's
+  /// Settings tab. [topInset] clears the floating app bar on first paint;
+  /// scrolling passes under it (same as Explore).
   Widget _youTab({required double topInset}) {
-    final bottom = 16 + HomeTabBar.occupied(context);
     return ListenableBuilder(
       listenable: widget.dependencies.sessionController,
-      builder: (context, _) => ListView(
-        padding: EdgeInsets.only(top: topInset, bottom: bottom),
-        children: [
-          ThemeSlotHost(
-            slot: FeatureSlots.homeYou,
-            child: ProfileMenuBody(
-              dependencies: widget.dependencies,
-              showAdmin: widget.dependencies.sessionController.isAdmin,
-              onSelect: (action) => unawaited(
-                dispatchProfileAction(context, widget.dependencies, action),
-              ),
-            ),
-          ),
-        ],
+      builder: (context, _) => ThemeSlotHost(
+        slot: FeatureSlots.homeYou,
+        child: YouSettingsTab(
+          dependencies: widget.dependencies,
+          topInset: topInset,
+          bottomInset: 16 + HomeTabBar.occupied(context),
+        ),
       ),
     );
   }

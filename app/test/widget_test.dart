@@ -183,8 +183,9 @@ void main() {
     expect(find.text('Store'), findsNothing);
     expect(find.text('Wallet'), findsOneWidget);
     expect(find.text('Invitations'), findsNothing);
-    expect(find.text('Settings'), findsNothing);
-    expect(find.byTooltip('Settings'), findsOneWidget);
+    // Settings is merged into the You tab: its sections are the page.
+    expect(find.byTooltip('Settings'), findsNothing);
+    expect(find.text('Appearance'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byTooltip('Notifications'));
@@ -581,10 +582,12 @@ void main() {
     await tester.pumpWidget(BuddyApp(dependencies: app()));
     await tester.pumpAndSettle();
 
-    // Mobile: the You tab shows the profile body inline.
+    // Mobile: the You tab is the settings hub, with Wallet and Developer API.
     await openYouTab(tester);
     expect(find.text('Store'), findsNothing);
     expect(find.text('Wallet'), findsOneWidget);
+    expect(find.text('Developer API'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -598,9 +601,16 @@ void main() {
     await tester.pumpAndSettle();
 
     await openYouTab(tester);
+    await tester.scrollUntilVisible(
+      find.text('Admin console'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    // Lift the row clear of the floating tab bar before tapping it.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
+    await tester.pumpAndSettle();
     expect(find.text('Admin console'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Admin console'));
     await tester.tap(find.text('Admin console'));
     await tester.pumpAndSettle();
     // On phones the app bar names the current admin page.

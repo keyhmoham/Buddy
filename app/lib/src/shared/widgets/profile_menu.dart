@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app.dart' show BuddyApp;
@@ -64,6 +66,84 @@ Future<void> loadProfileScreens() async {
     ])
       loader.ensure() ?? Future<void>.value(),
   ]);
+}
+
+/// The phone You tab: Settings' hub (account card, every settings section,
+/// Wallet, Developer API, admin, theme pages, Log out) as one page. Settings
+/// loads on first show, so the tab keeps the previous body meanwhile.
+class YouSettingsTab extends StatefulWidget {
+  const YouSettingsTab({
+    super.key,
+    required this.dependencies,
+    required this.topInset,
+    required this.bottomInset,
+  });
+
+  final AppDependencies dependencies;
+  final double topInset;
+  final double bottomInset;
+
+  @override
+  State<YouSettingsTab> createState() => _YouSettingsTabState();
+}
+
+class _YouSettingsTabState extends State<YouSettingsTab> {
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final loading = _settingsScreen.ensure();
+    if (loading != null) {
+      loading.then<void>(
+        (_) {
+          if (mounted) setState(() {});
+        },
+        onError: (Object e) {
+          if (mounted) setState(() => _error = e);
+        },
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_settingsScreen.isLoaded) {
+      return Padding(
+        padding: EdgeInsets.only(top: widget.topInset),
+        child: Center(
+          child: _error == null
+              ? const CircularProgressIndicator()
+              : Text(context.l10n.couldnTOpen(_error!)),
+        ),
+      );
+    }
+    final deps = widget.dependencies;
+    return settings_ui.SettingsScreen(
+      dependencies: deps,
+      embedded: true,
+      topInset: widget.topInset,
+      bottomInset: widget.bottomInset,
+      onOpenDeveloper: () => unawaited(
+        dispatchProfileAction(context, deps, ProfileAction.developer),
+      ),
+      onLogOut: () =>
+          unawaited(dispatchProfileAction(context, deps, ProfileAction.logout)),
+      profileItems: [
+        for (final island in themeUiOf(
+          context,
+        ).islandsFor(ThemeIslandPlacement.profile))
+          ThemeSlotHost(
+            slot: island.id,
+            child: QuietTile(
+              icon: island.iconData,
+              label: island.title,
+              onTap: () => openThemeIslandPage(context, island),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 enum ProfileAction { wallet, devices, developer, admin, settings, logout }
