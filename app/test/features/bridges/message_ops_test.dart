@@ -47,6 +47,19 @@ void main() {
     expect(BridgedCaps.fromJson({}).forward, isFalse);
   });
 
+  test('a disappeared message is not shown from an earlier copy', () async {
+    final api = FakeMessengerApi()..chatList = [chatOf(caps: rich)];
+    final now = DateTime.now().millisecondsSinceEpoch;
+    api.messages['chat1'] = [
+      BridgedMessage(id: '1', chatId: 'chat1', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'text', body: 'gone', ts: 1, expiresAt: now - 1000),
+      BridgedMessage(id: '2', chatId: 'chat1', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'text', body: 'still here', ts: 2, expiresAt: now + 600000),
+    ];
+    final repo = MessengerRepository(api);
+    addTearDown(repo.dispose);
+    await repo.openChat('chat1');
+    expect([for (final m in repo.messagesOf('chat1')) m.body], ['still here']);
+  });
+
   group('in the chat screen', () {
     late FakeMessengerApi api;
 

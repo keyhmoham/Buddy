@@ -354,7 +354,11 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   List<BridgedMessage> messagesOf(String chatId) {
-    final real = _messages[chatId] ?? const <BridgedMessage>[];
+    var real = _messages[chatId] ?? const <BridgedMessage>[];
+    // A disappearing message is not shown past its time, even from a copy read earlier.
+    final now = DateTime.now().millisecondsSinceEpoch;
+    bool gone(BridgedMessage m) => m.expiresAt > 0 && m.expiresAt <= now;
+    if (real.any(gone)) real = [for (final m in real) if (!gone(m)) m];
     final echoes = _echoes[chatId];
     if (echoes == null || echoes.isEmpty) return real;
     final have = {for (final m in real) m.id};
