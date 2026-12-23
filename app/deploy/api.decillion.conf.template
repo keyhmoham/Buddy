@@ -4,7 +4,7 @@
 # Rendered at start by deploy/render-api-conf.sh (default
 # https://preview.decillionai.com, or DECILLION_API_URL) on Render, `docker
 # run`, or `./buddy.sh up`.
-# Placeholders: DECILLION_API_URL, DECILLION_API_HOST, DECILLION_API_RESOLVER.
+# Placeholders: DECILLION_API_URL, DECILLION_API_HOST (name only, for TLS), DECILLION_API_HOST_HEADER (name:port), DECILLION_API_RESOLVER.
 location ~ ^/(v1|fed|healthz) {
     # Resolved when a request arrives, so a node behind a CDN is followed and
     # nginx starts without it. Public resolvers work on Render; Docker's
@@ -15,7 +15,7 @@ location ~ ^/(v1|fed|healthz) {
     proxy_http_version 1.1;
     proxy_ssl_server_name on;
     proxy_ssl_name ${DECILLION_API_HOST};
-    proxy_set_header Host ${DECILLION_API_HOST};
+    proxy_set_header Host ${DECILLION_API_HOST_HEADER};
     # The node is addressed as itself: a desktop or tunnel socket's Origin is
     # checked against the node's host (the browser's is this page's), and the
     # address a person reaches the node at is the node's own.
