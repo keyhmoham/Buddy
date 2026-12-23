@@ -9,8 +9,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/buddy_tokens.dart';
-import '../../../core/theme/default_theme_packs.dart';
 import '../../../core/theme/liquid_glass_style.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -935,15 +933,6 @@ class _ChatListState extends State<_ChatList> {
     return bu.compareTo(au);
   }
 
-  int _unreadIn(_Filter f) => switch (f) {
-    _Filter.personal => _d.unreadPersonal,
-    _Filter.rooms => _d.unreadRooms,
-    _ => _d.unreadAll,
-  };
-
-  String _label(String name, int unread) =>
-      unread > 0 ? '$name · $unread' : name;
-
   /// How many list rows each filter shows (a project counts once).
   int _count(_Filter f) => _d.counts[f] ?? 0;
 
@@ -1143,11 +1132,6 @@ class _ChatListState extends State<_ChatList> {
       filterIndex: _filters.contains(_filter) ? _filters.indexOf(_filter) : 0,
       onFilter: (i) =>
           setState(() => _filter = _filters[i.clamp(0, _filters.length - 1)]),
-      filterLabels: [
-        _label('All', unreadAll),
-        _label('Personal', _unreadIn(_Filter.personal)),
-        _label('Rooms', _unreadIn(_Filter.rooms)),
-      ],
       filterNames: [
         context.l10n.all,
         context.l10n.personal,
@@ -2083,10 +2067,9 @@ class _MessengerChrome extends StatelessWidget {
     required this.onClearSearch,
     required this.filterIndex,
     required this.onFilter,
-    required this.filterLabels,
     required this.onCompose,
-    this.filterNames = const [],
-    this.filterCounts = const [],
+    required this.filterNames,
+    required this.filterCounts,
     this.agents = const [],
     this.onOpenAgent,
     this.me = '',
@@ -2104,8 +2087,7 @@ class _MessengerChrome extends StatelessWidget {
   /// Opens the messenger connection settings (a button by the compose one).
   final VoidCallback? onConnect;
 
-  /// Plain filter names with [filterCounts] (phone tab). Empty keeps the
-  /// [filterLabels] tab bar.
+  /// Filter names, with the number of rows each one shows.
   final List<String> filterNames;
   final List<int> filterCounts;
 
@@ -2126,7 +2108,6 @@ class _MessengerChrome extends StatelessWidget {
   final VoidCallback onClearSearch;
   final int filterIndex;
   final ValueChanged<int> onFilter;
-  final List<String> filterLabels;
   final Future<void> Function(BuildContext fabContext) onCompose;
   final VoidCallback? onClose;
   final int requests;
@@ -2156,28 +2137,13 @@ class _MessengerChrome extends StatelessWidget {
             onCompose: composeInTitle ? null : onCompose,
           ),
           SizedBox(height: dense ? 10 : 12),
-          if (filterNames.isNotEmpty &&
-              filterCounts.length == filterNames.length)
-            _FilterSegments(
-              key: const ValueKey('chat-filters'),
-              names: filterNames,
-              counts: filterCounts,
-              selected: filterIndex,
-              onTap: onFilter,
-            )
-          else
-            SegmentedTabBar(
-              alignment: Alignment.center,
-              compact: compact,
-              selectedIndex: filterIndex,
-              onTap: onFilter,
-              labels: filterLabels,
-              icons: const [
-                Icons.all_inbox_rounded,
-                Icons.person_outline_rounded,
-                Icons.workspaces_outline,
-              ],
-            ),
+          SegmentedTabBar(
+            key: const ValueKey('chat-filters'),
+            labels: filterNames,
+            counts: filterCounts,
+            selectedIndex: filterIndex,
+            onTap: onFilter,
+          ),
           if (agents.isNotEmpty) ...[
             const SizedBox(height: 12),
             _AgentStrip(agents: agents, me: me, onOpen: onOpenAgent),
@@ -2883,97 +2849,6 @@ class _AgentStrip extends StatelessWidget {
   }
 }
 
-/// Full-width filter: a sunken track with the selected segment raised on a
-/// hairline, each name followed by its count.
-class _FilterSegments extends StatelessWidget {
-  const _FilterSegments({
-    super.key,
-    required this.names,
-    required this.counts,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final List<String> names;
-  final List<int> counts;
-  final int selected;
-  final ValueChanged<int> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final r = AppShape.controlOf(context);
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: context.surfaceColor(SurfaceRole.card),
-        borderRadius: BorderRadius.circular(r),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < names.length; i++)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: i == selected,
-                label: '${names[i]}, ${counts[i]}',
-                excludeSemantics: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onTap(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i == selected
-                          ? context.surfaceColor(SurfaceRole.raised)
-                          : null,
-                      borderRadius: BorderRadius.circular(
-                        (r - 3).clamp(4.0, 99.0),
-                      ),
-                      border: i == selected
-                          ? Border.fromBorderSide(
-                              context.surfaceEdge(SurfaceRole.raised),
-                            )
-                          : null,
-                    ),
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: names[i]),
-                          TextSpan(
-                            text: ' ${counts[i]}',
-                            style: ThemeChrome.numeric(context).copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              color: i == selected
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: i == selected
-                            ? scheme.primary
-                            : scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 /// A labelled card of chat rows separated by inset hairlines.
 BoxDecoration _groupCardDecoration(BuildContext context) =>
     context.surfaceDecoration(
@@ -3003,15 +2878,13 @@ class _GroupLabel extends StatelessWidget {
   }
 }
 
+/// A chats card is many screens tall: its glass light is laid out over this
+/// height, as on the app's other glass surfaces, instead of being stretched
+/// over the whole card where it can't be seen.
+const double _cardSheenExtent = 240;
+
 /// One card holding a labelled group of rows (the liquid-glass packs; every other pack uses a
 /// lazily built [DecoratedSliver] instead).
-/// The Sky pack in dark mode draws the chat cards without the specular
-/// outline; every other pack / mode keeps its rim.
-@visibleForTesting
-bool chatGroupHidesRim(BuildContext context) =>
-    BuddyTokens.maybeOf(context)?.packId == DefaultThemePacks.skyId &&
-    Theme.of(context).brightness == Brightness.dark;
-
 class _ChatGroup extends StatelessWidget {
   const _ChatGroup({required this.label, required this.children});
 
@@ -3023,7 +2896,7 @@ class _ChatGroup extends StatelessWidget {
     if (LiquidGlassStyle.enabled(context)) {
       return LiquidGlass(
         shape: RoundedRectangleBorder(borderRadius: radius),
-        rim: !chatGroupHidesRim(context),
+        sheenExtent: _cardSheenExtent,
         child: ClipRRect(borderRadius: radius, child: child),
       );
     }

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/liquid_glass_style.dart';
@@ -29,7 +31,7 @@ class LiquidGlass extends StatelessWidget {
     this.tint,
     this.accent,
     this.fill = true,
-    this.rim = true,
+    this.sheenExtent,
   });
 
   final ShapeBorder shape;
@@ -53,25 +55,26 @@ class LiquidGlass extends StatelessWidget {
   /// rim should go on top.
   final bool fill;
 
-  /// Paint the specular rim. Off for a surface that should read as a plain
-  /// fill with no outline.
-  final bool rim;
+  /// Lay the fill and rim gradients over at most this height from the top,
+  /// for surfaces much taller than the screen. Null: over the whole surface.
+  final double? sheenExtent;
 
   @override
   Widget build(BuildContext context) {
     final style = LiquidGlassStyle.of(context, thick: thick);
     final direction = Directionality.maybeOf(context) ?? TextDirection.ltr;
     Widget glass = CustomPaint(
-      painter: fill ? _GlassPainter(shape, direction, style, tint, accent) : null,
-      foregroundPainter: rim
-          ? _RimPainter(
-              shape,
-              direction,
-              style,
-              accent,
-              sheenHere: !fill,
-            )
+      painter: fill
+          ? _GlassPainter(shape, direction, style, tint, accent, sheenExtent)
           : null,
+      foregroundPainter: _RimPainter(
+        shape,
+        direction,
+        style,
+        accent,
+        sheenHere: !fill,
+        sheenExtent: sheenExtent,
+      ),
       child: child,
     );
     if (blur && style.sigma > 0) {
@@ -94,7 +97,9 @@ class _GlassPainter extends CustomPainter {
     this.style,
     this.tint,
     this.accent,
+    this.sheenExtent,
   );
+  final double? sheenExtent;
   final ShapeBorder shape;
   final TextDirection direction;
   final LiquidGlassStyle style;
@@ -112,7 +117,7 @@ class _GlassPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [accent?.top ?? style.top, accent?.bottom ?? style.bottom],
-        ).createShader(rect),
+        ).createShader(_lit(size, sheenExtent)),
     );
     if (tint != null) canvas.drawPath(path, Paint()..color = tint!);
     if (accent != null) _sheen(canvas, path, rect, accent!.sheen);
@@ -124,9 +129,16 @@ class _GlassPainter extends CustomPainter {
       old.direction != direction ||
       old.tint != tint ||
       old.accent != accent ||
+      old.sheenExtent != sheenExtent ||
       old.style.top != style.top ||
       old.style.bottom != style.bottom;
 }
+
+/// The area a surface's gradients are laid over; past it they hold their last
+/// colour.
+Rect _lit(Size size, double? extent) => Offset.zero &
+    Size(size.width,
+        extent == null ? size.height : math.min(extent, size.height));
 
 /// Light pooling along the top of an accent-glass surface: strongest at the
 /// top edge, gone by the middle.
@@ -150,7 +162,9 @@ class _RimPainter extends CustomPainter {
     this.style,
     this.accent, {
     required this.sheenHere,
+    this.sheenExtent,
   });
+  final double? sheenExtent;
   final ShapeBorder shape;
   final TextDirection direction;
   final LiquidGlassStyle style;
@@ -162,7 +176,7 @@ class _RimPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     paintGlassRim(canvas, size, shape, direction, style, accent,
-        sheen: sheenHere);
+        sheen: sheenHere, sheenExtent: sheenExtent);
   }
 
   @override
@@ -170,6 +184,7 @@ class _RimPainter extends CustomPainter {
       old.shape != shape ||
       old.accent != accent ||
       old.sheenHere != sheenHere ||
+      old.sheenExtent != sheenExtent ||
       old.direction != direction ||
       old.style.rim != style.rim ||
       old.style.glint != style.glint;
@@ -185,6 +200,7 @@ void paintGlassRim(
   LiquidGlassStyle style,
   AccentGlass? accent, {
   required bool sheen,
+  double? sheenExtent,
 }) {
   if (size.shortestSide < 4) return;
   final rect = Offset.zero & size;
@@ -211,7 +227,7 @@ void paintGlassRim(
           style.glint,
         ],
         stops: const [0, .5, 1],
-      ).createShader(rect),
+      ).createShader(_lit(size, sheenExtent)),
   );
 }
 

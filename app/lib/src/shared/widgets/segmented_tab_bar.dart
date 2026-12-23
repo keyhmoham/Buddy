@@ -27,6 +27,7 @@ class SegmentedTabBar extends StatefulWidget {
     super.key,
     required this.labels,
     this.icons,
+    this.counts,
     this.controller,
     this.compact = false,
     this.alignment = Alignment.center,
@@ -37,6 +38,9 @@ class SegmentedTabBar extends StatefulWidget {
 
   final List<String> labels;
   final List<IconData>? icons;
+
+  /// A number after each caption, smaller and fainter than the caption.
+  final List<int>? counts;
   final TabController? controller;
   final bool compact;
   final AlignmentGeometry alignment;
@@ -118,6 +122,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
     final unselectedStyle =
         base.copyWith(fontSize: 12.5, fontWeight: FontWeight.w500);
     final showIcons = icons != null && !compact;
+    final counts = widget.counts;
     // The width the tabs need side by side: each label (measured bold, its
     // widest state), its icon and the tab's 16 px padding on both sides,
     // plus the pill's own padding and border.
@@ -131,6 +136,14 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
         maxLines: 1,
       )..layout();
       natural += painter.width.ceilToDouble() + 32 + 1;
+      if (counts != null && counts.length > i) {
+        painter
+          ..text = TextSpan(
+              text: ' ${counts[i]}',
+              style: selectedStyle.copyWith(fontSize: _countSize))
+          ..layout();
+        natural += painter.width.ceilToDouble();
+      }
       if (showIcons && icons.length > i) natural += 17 + 7;
       painter.dispose();
     }
@@ -191,7 +204,10 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
                       Icon(icons[i], size: iconSz),
                       const SizedBox(width: 7),
                     ],
-                    Text(labels[i]),
+                    if (counts != null && counts.length > i)
+                      _CountedLabel(labels[i], counts[i])
+                    else
+                      Text(labels[i]),
                   ]),
                 ),
             ],
@@ -213,6 +229,34 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
       shape: RoundedRectangleBorder(borderRadius: context.navPillBorderRadius),
       blur: false,
       child: child,
+    );
+  }
+}
+
+const double _countSize = 10.5;
+
+/// "Caption 12": the number takes the caption's colour, which follows the
+/// tab's selection, at a lower opacity.
+class _CountedLabel extends StatelessWidget {
+  const _CountedLabel(this.label, this.count);
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = DefaultTextStyle.of(context).style.color;
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: label),
+        TextSpan(
+          text: ' $count',
+          style: TextStyle(
+            fontSize: _countSize,
+            color: ink?.withValues(alpha: .6),
+          ),
+        ),
+      ]),
     );
   }
 }
