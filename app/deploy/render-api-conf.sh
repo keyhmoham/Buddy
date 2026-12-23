@@ -37,6 +37,16 @@ if [ -z "${DECILLION_API_HOST:-}" ]; then
   DECILLION_API_HOST="${DECILLION_API_HOST%%:*}"
 fi
 
+# What the node sees as its own Host: the name AND the port the node is reached at. The node lets a window's WebSocket
+# (the sign-in browser, a desktop) open only when the page's Origin (set below to DECILLION_API_URL) names the same host as
+# the request's Host, port included; with the port dropped here, a node at https://x:8443 refused every window.
+DECILLION_API_AUTHORITY="${DECILLION_API_URL#*://}"
+DECILLION_API_AUTHORITY="${DECILLION_API_AUTHORITY%%/*}"
+case "$DECILLION_API_AUTHORITY" in
+  *:[0-9]*) DECILLION_API_HOST_HEADER="$DECILLION_API_HOST:${DECILLION_API_AUTHORITY##*:}" ;;
+  *) DECILLION_API_HOST_HEADER="$DECILLION_API_HOST" ;;
+esac
+
 case "$DECILLION_API_HOST" in
   localhost|127.0.0.1)
     cp /etc/nginx/buddy-api.local.conf /etc/nginx/buddy-api.conf
@@ -45,8 +55,8 @@ case "$DECILLION_API_HOST" in
     # Public resolvers: Render has no Docker DNS at 127.0.0.11. Override with
     # DECILLION_API_RESOLVER (space-separated addresses) if needed.
     DECILLION_API_RESOLVER="${DECILLION_API_RESOLVER:-1.1.1.1 8.8.8.8}"
-    export DECILLION_API_URL DECILLION_API_HOST DECILLION_API_RESOLVER
-    envsubst '${DECILLION_API_URL} ${DECILLION_API_HOST} ${DECILLION_API_RESOLVER}' \
+    export DECILLION_API_URL DECILLION_API_HOST DECILLION_API_HOST_HEADER DECILLION_API_RESOLVER
+    envsubst '${DECILLION_API_URL} ${DECILLION_API_HOST} ${DECILLION_API_HOST_HEADER} ${DECILLION_API_RESOLVER}' \
       < /etc/nginx/buddy-api.decillion.template \
       > /etc/nginx/buddy-api.conf
     ;;
