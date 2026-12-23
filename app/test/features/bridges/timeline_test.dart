@@ -102,4 +102,10 @@ void unreadTests() {
       expect(buildTimeline([m('1', 1, from: 'b')]).whereType<UnreadEntry>(), isEmpty);
     });
   });
+
+  test('a long chat with many messages of one second keeps their order (Dart sorts a long list unstably)', () {
+    final ms = [for (var i = 0; i < 120; i++) m('id${(i * 7919) % 1000}', 1000 + i ~/ 6, body: 'm$i')];
+    final entries = buildTimeline(ms).whereType<MessageEntry>().map((e) => e.message.body).toList();
+    expect(entries, [for (var i = 0; i < 120; i++) 'm$i']);
+  });
 }

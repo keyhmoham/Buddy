@@ -2,6 +2,7 @@ import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
 import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
+import 'package:buddy/src/shared/widgets/app_inputs.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -110,6 +111,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('React'), findsNothing);
     expect(find.text('Reply'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('clearing a chat says what the network will do, asks, and says what happened', (tester) async {
+    final repo = await open(tester);
+    api.chatList = [
+      BridgedChat(id: 'chat1', platform: 'telegram', title: 'Dana', kind: 'dm', clearMode: 'empties', activityAt: 1, caps: const BridgedCaps(reply: true)),
+    ];
+    await repo.refreshChats();
+    api.clearAnswer = ChatClearResult(chat: chatOf(activity: 0), scope: 'network');
+    await tester.pump();
+    await tester.tap(find.byTooltip('Chat options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear this chat'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Empties this chat on Telegram for you only'), findsOneWidget);
+    await tester.tap(find.byType(AppConfirmCheck));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(api.cleared, ['chat1']);
+    expect(find.text('Chat emptied on Telegram'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('a network that cannot clear this chat is not promised more than hiding it here', (tester) async {
+    final repo = await open(tester);
+    await tester.tap(find.byTooltip('Chat options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear this chat'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('cannot clear this kind of chat'), findsOneWidget);
+    await tester.tap(find.byType(AppConfirmCheck));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('Hidden here only'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
   });

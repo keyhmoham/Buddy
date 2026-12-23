@@ -52,6 +52,10 @@ abstract class MessengerApi {
   /// The person's own view of a chat: pin it, mute it, or clear what it shows so far. Like agent access it
   /// never reaches the network. Null leaves a setting as it is.
   Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false});
+
+  /// Clears a chat for the person only: the network empties it (or deletes the conversation from the person's side) where it
+  /// can, otherwise the node hides what it held. The answer says which happened.
+  Future<ChatClearResult> clearChat(String chatId);
   Future<String> startDm(String platform, String login, String identifier);
 
   /// Sends a file (a photo, a clip, a voice note) as a message. Returns the event id.

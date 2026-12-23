@@ -54,12 +54,20 @@ bool sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month &
 
 /// Builds the list. [messages] may be in any order; the result is oldest first.
 List<TimelineEntry> buildTimeline(List<BridgedMessage> messages, {List<AgentExchange> exchanges = const [], int unread = 0}) {
-  final sorted = [...messages]..sort((a, b) => a.ts.compareTo(b.ts));
+  final sorted = orderMessages(messages);
   final byId = {for (final m in sorted) m.id: m};
-  final raw = <TimelineEntry>[
+  final unordered = <TimelineEntry>[
     for (var i = 0; i < sorted.length; i++) MessageEntry(sorted[i], first: true, last: true, replied: byId[sorted[i].replyTo]),
     for (final e in exchanges) AgentEntry(e),
-  ]..sort((a, b) => a.time.compareTo(b.time));
+  ];
+  // Stable: messages of one second stay in the order [orderMessages] gave them (the sort of a long list is not stable by itself).
+  final raw = [
+    for (final i in [for (var i = 0; i < unordered.length; i++) i]..sort((i, j) {
+        final c = unordered[i].time.compareTo(unordered[j].time);
+        return c != 0 ? c : i.compareTo(j);
+      }))
+      unordered[i],
+  ];
 
   // The first unread message is the nth message from the newest that someone else sent.
   String? firstUnread;
