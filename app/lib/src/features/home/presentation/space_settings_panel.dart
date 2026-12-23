@@ -21,7 +21,6 @@ import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/mini_tag.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/skeleton.dart';
-import '../../assistant/assistant.dart';
 import '../../rooms/presentation/widgets/new_room_dialog.dart';
 
 /// The one settings panel of a workspace (space): profile & visibility,
@@ -436,7 +435,6 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                   final wide = box.maxWidth >= 720;
                   final general = [
                     _generalGroup(context),
-                    _agentsGroup(context),
                   ];
                   final lists = [
                     _roomsGroup(context),
@@ -577,26 +575,6 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
           title: context.l10n.publicWorkspace,
           subtitle: context.l10n.anyoneCanDiscoverAndJoinPrivate,
           trailing: Switch(value: _public, onChanged: _isOwner ? _setPublic : null),
-        ),
-      ],
-    );
-  }
-
-  Widget _agentsGroup(BuildContext context) {
-    return _Group(
-      label: context.l10n.agents,
-      children: [
-        _Row(
-          icon: Icons.smart_toy_outlined,
-          title: context.l10n.agents,
-          subtitle: context.l10n.responsibilitiesDemonstrationsTheComputerIts,
-          trailing: const Icon(Icons.chevron_right_rounded),
-          onTap: () => openPanel(
-              context,
-              ProjectAgentsPanel(
-                  dependencies: widget.dependencies,
-                  space: _space.id,
-                  title: _space.name)),
         ),
       ],
     );
