@@ -83,6 +83,16 @@ class FakeMessengerApi implements MessengerApi {
   @override
   Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async => throw UnimplementedError();
 
+  /// What the next clear answers; null makes it a clear only the app's view carries.
+  ChatClearResult? clearAnswer;
+  final List<String> cleared = [];
+
+  @override
+  Future<ChatClearResult> clearChat(String chatId) async {
+    cleared.add(chatId);
+    return clearAnswer ?? ChatClearResult(chat: chatList.firstWhere((c) => c.id == chatId));
+  }
+
   @override
   Future<void> cancelLogin(String process) async => cancelled.add(process);
 

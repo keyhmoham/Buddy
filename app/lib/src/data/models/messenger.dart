@@ -825,11 +825,16 @@ class BridgedChat {
     this.muted = false,
     this.bot,
     this.disappearAfter = 0,
+    this.clearMode = '',
   });
   final String id;
   final String platform;
   final String loginId;
   final String title;
+
+  /// What clearing this chat does on its network, as the node says: `empties` (the chat stays, empty), `removes` (the network
+  /// deletes the conversation for the person: it leaves the list) or empty (only the app's own view is emptied).
+  final String clearMode;
 
   /// dm, group or channel.
   final String kind;
@@ -880,7 +885,34 @@ class BridgedChat {
         muted: _bool(j['muted']),
         bot: j['bot'] is Map ? BotInfo.fromJson((j['bot'] as Map).cast()) : null,
         disappearAfter: _int(j['disappear_after_s']),
+        clearMode: _str(j['clear_mode']),
       );
+}
+
+/// What a clear did: the chat as it is now, whether the network did it (`network`) or only the app's view hides the messages
+/// (`device`), and whether the chat left the list.
+class ChatClearResult {
+  const ChatClearResult({required this.chat, this.scope = 'device', this.removed = false});
+  final BridgedChat chat;
+  final String scope;
+  final bool removed;
+  bool get onNetwork => scope == 'network';
+}
+
+/// Messages oldest first. Networks time to the second, so several messages often share a time: those keep the order they were
+/// given in (the node's own order, which is how they were written), except that when both ids are plain numbers (Telegram's
+/// are, and grow) the numbers say. Never by comparing ids as text: a network's ids are random, and "9" sorts after "10".
+List<BridgedMessage> orderMessages(Iterable<BridgedMessage> messages) {
+  final list = [for (final m in messages) m];
+  final order = [for (var i = 0; i < list.length; i++) i]
+    ..sort((i, j) {
+      final a = list[i], b = list[j];
+      if (a.ts != b.ts) return a.ts.compareTo(b.ts);
+      final x = int.tryParse(a.id), y = int.tryParse(b.id);
+      if (x != null && y != null && x != y) return x.compareTo(y);
+      return i.compareTo(j);
+    });
+  return [for (final i in order) list[i]];
 }
 
 /// One change the node reports.

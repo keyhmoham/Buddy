@@ -12839,6 +12839,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearAction => 'Clear';
 
   @override
+  String clearChatEmpties(Object platform) {
+    return 'Empties this chat on $platform for you only. The other people keep their copy. The chat stays in your list, empty.';
+  }
+
+  @override
+  String clearChatRemoves(Object platform) {
+    return '$platform has no clear, only delete: this deletes the conversation from your $platform account, for you only. The other people keep their copy. It leaves your list and comes back if someone writes again.';
+  }
+
+  @override
+  String clearChatHides(Object platform) {
+    return '$platform cannot clear this kind of chat, so Decillion only hides what is shown so far, here. The messages stay on $platform and in its other apps.';
+  }
+
+  @override
+  String clearDoneEmptied(Object platform) {
+    return 'Chat emptied on $platform';
+  }
+
+  @override
+  String clearDoneRemoved(Object platform) {
+    return 'Conversation deleted from $platform';
+  }
+
+  @override
+  String clearDoneHidden(Object platform) {
+    return 'Hidden here only: $platform still has these messages';
+  }
+
+  @override
   String get agentsOnDeviceNote =>
       'Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.';
 

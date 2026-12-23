@@ -14,7 +14,6 @@ import '../../data/models/messenger.dart';
 import '../../data/models/space.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
 import '../../data/repositories/messenger_repository.dart';
-import '../../shared/widgets/app_form.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
 import '../home/presentation/workspace_screen.dart' show DirectChatLibrary;
@@ -38,6 +37,7 @@ import 'groups/group_info_page.dart';
 import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
+import 'chat_clear.dart';
 import 'chat_media_list.dart';
 
 /// One chat of a connected messenger, drawn by the same screen as a Decillion direct chat
@@ -538,16 +538,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       } else if (what == 'mute') {
         await widget.repo.setChatPrefs(chat.id, muted: !chat.muted);
       } else if (what == 'clear') {
-        final ok = await confirmAppAction(
-          context,
-          icon: Icons.cleaning_services_outlined,
-          title: context.l10n.clearChatHere,
-          message: context.l10n.clearChatHereMessage(_platformName),
-          action: context.l10n.clearAction,
-          destructive: true,
-        );
-        if (!ok || !mounted) return;
-        await widget.repo.setChatPrefs(chat.id, clear: true);
+        final said = await clearBridgedChat(context, widget.repo, chat, _platformName);
+        if (said != null) _snack(said);
       }
     } catch (e) {
       _snack(_errorText(e));

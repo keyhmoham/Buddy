@@ -22213,6 +22213,42 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get clearAction;
 
+  /// No description provided for @clearChatEmpties.
+  ///
+  /// In en, this message translates to:
+  /// **'Empties this chat on {platform} for you only. The other people keep their copy. The chat stays in your list, empty.'**
+  String clearChatEmpties(Object platform);
+
+  /// No description provided for @clearChatRemoves.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform} has no clear, only delete: this deletes the conversation from your {platform} account, for you only. The other people keep their copy. It leaves your list and comes back if someone writes again.'**
+  String clearChatRemoves(Object platform);
+
+  /// No description provided for @clearChatHides.
+  ///
+  /// In en, this message translates to:
+  /// **'{platform} cannot clear this kind of chat, so Decillion only hides what is shown so far, here. The messages stay on {platform} and in its other apps.'**
+  String clearChatHides(Object platform);
+
+  /// No description provided for @clearDoneEmptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat emptied on {platform}'**
+  String clearDoneEmptied(Object platform);
+
+  /// No description provided for @clearDoneRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation deleted from {platform}'**
+  String clearDoneRemoved(Object platform);
+
+  /// No description provided for @clearDoneHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden here only: {platform} still has these messages'**
+  String clearDoneHidden(Object platform);
+
   /// No description provided for @agentsOnDeviceNote.
   ///
   /// In en, this message translates to:

@@ -28,6 +28,7 @@ import 'chat/message_actions.dart';
 import 'chat/message_bubble.dart';
 import 'chat/timeline.dart';
 import 'groups/group_info_page.dart';
+import 'chat_clear.dart';
 import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
@@ -441,16 +442,8 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       } else if (what == 'mute') {
         await widget.repo.setChatPrefs(chat.id, muted: !chat.muted);
       } else if (what == 'clear') {
-        final ok = await confirmAppAction(
-          context,
-          icon: Icons.cleaning_services_outlined,
-          title: context.l10n.clearChatHere,
-          message: context.l10n.clearChatHereMessage(_platformName),
-          action: context.l10n.clearAction,
-          destructive: true,
-        );
-        if (!ok || !mounted) return;
-        await widget.repo.setChatPrefs(chat.id, clear: true);
+        final said = await clearBridgedChat(context, widget.repo, chat, _platformName);
+        if (said != null) _snack(said);
       }
     } catch (e) {
       _snack(_errorText(e));

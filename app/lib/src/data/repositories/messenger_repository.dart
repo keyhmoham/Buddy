@@ -364,7 +364,7 @@ class MessengerRepository extends ChangeNotifier {
     final have = {for (final m in real) m.id};
     final shown = [for (final e in echoes) if (e.confirmedId == null || !have.contains(e.confirmedId)) e.message];
     if (shown.isEmpty) return real;
-    return [...real, ...shown]..sort((a, b) => a.ts != b.ts ? a.ts.compareTo(b.ts) : a.id.compareTo(b.id));
+    return orderMessages([...real, ...shown]);
   }
 
   /// Whether [id] is a send the network has not confirmed yet.
@@ -568,6 +568,24 @@ class MessengerRepository extends ChangeNotifier {
     _notify();
   }
 
+  /// Clears a chat for the person only. The node asks the network first (it empties the chat, or deletes the conversation from the
+  /// person's side, where the network can); otherwise it hides what the chat held. Either way the chat shows nothing it held,
+  /// falls to the end of the list, and, where the network dropped it, leaves the list until someone writes again.
+  Future<ChatClearResult> clearChat(String chatId) async {
+    final r = await api.clearChat(chatId);
+    _messages.remove(chatId);
+    _echoes.remove(chatId);
+    _older.remove(chatId);
+    if (r.removed) {
+      chats = [for (final c in chats) if (c.id != chatId) c];
+      _gone.add(chatId);
+    } else {
+      chats = _sorted([for (final c in chats) c.id == chatId ? r.chat : c]);
+    }
+    _notify();
+    return r;
+  }
+
   /// Pin, mute or clear a chat (the person's own view of it).
   Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
     final updated = await api.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
@@ -731,7 +749,7 @@ class MessengerRepository extends ChangeNotifier {
     for (final m in incoming) {
       byId[m.id] = m;
     }
-    return byId.values.toList()..sort((a, b) => a.ts != b.ts ? a.ts.compareTo(b.ts) : a.id.compareTo(b.id));
+    return orderMessages(byId.values);
   }
 
   void _setTyping(String chatId, List<String> who) {
