@@ -28,10 +28,12 @@ import '../tools/connect/add_app.dart';
 import '../tools/connect/mcp_connect_dialog.dart';
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
+import 'bridged_chat_view.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
 import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
+import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
 import 'shared_media_page.dart';
@@ -357,16 +359,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     final chat = _chat;
     final agent = _agent;
     if (chat == null || agent == null) return;
-    if (!chat.agentAccess) {
-      final ok = await showAgentConsent(context, platformName: _platformName, chatTitle: chat.title);
-      if (!ok || !mounted) return;
-      try {
-        await widget.repo.setAgentAccess(chat.id, true);
-      } on GatewayException catch (e) {
-        _snack(e.message);
-        return;
-      }
-    }
     if (!mounted) return;
     final choice = await showAskAgentSheet(context, platformName: _platformName, agents: agent.choices);
     if (choice == null) return;
@@ -381,10 +373,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     final chat = _chat;
     final agent = _agent;
     if (chat == null || agent == null || text.trim().isEmpty) return;
-    if (!chat.agentAccess) {
-      _snack(context.l10n.yourAgentsCanNoLongerRead);
-      return;
-    }
     final shown = agentContextFor(chat, _platformName, widget.repo.messagesOf(chat.id));
     await agent.ask(text.trim(), shown, agent: from.agentId, computer: from.computer, about: context.l10n.yourAnswer2);
     if (agent.error != null && mounted) _snack(agent.error!);
@@ -398,17 +386,20 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
   }
 
-  Future<void> _revoke() async {
-    await widget.repo.setAgentAccess(widget.chatId, false);
-    if (mounted) _snack(context.l10n.yourAgentsCanNoLongerRead);
+  /// The profile of the chat, or of one person seen in it ([userId]); a group's page also manages the group.
+  Future<void> _openProfile(BridgedChat chat, {String userId = ''}) async {
+    final r = await openChatProfile(context, repo: widget.repo, api: widget.api, chatId: chat.id, userId: userId, onMessage: _openDirect);
+    if (r == leftGroup && mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _openGroup(BridgedChat chat) async {
-    final platform = widget.repo.platforms.where((p) => p.id == chat.platform).firstOrNull;
-    final r = await Navigator.of(context).push<String>(MaterialPageRoute(
-      builder: (_) => GroupInfoPage(repo: widget.repo, api: widget.api, chatId: chat.id, platform: platform),
+  /// Opens the direct chat made from a participant's profile.
+  Future<void> _openDirect(String chatId) async {
+    final chat = widget.repo.chat(chatId);
+    final deps = widget.dependencies;
+    if (chat == null || !mounted) return;
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => BridgedChatView(dependencies: deps, chat: summaryOfBridged(chat, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? '')),
     ));
-    if (r == leftGroup && mounted) Navigator.of(context).pop();
   }
 
   Future<void> _chatPref(BridgedChat chat, String what) async {
@@ -589,7 +580,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       embedded: widget.embedded,
       title: chat.title,
       subtitle: chat.kind != 'dm' && chat.members > 0 ? '${chat.members} members · $_platformName' : _platformName,
-      onTitleTap: chat.kind == 'dm' ? null : () => unawaited(_openGroup(chat)),
+      onTitleTap: isLocalChat(chat.id) ? null : () => unawaited(_openProfile(chat)),
       avatarBuilder: (size) => ChatAvatar(chat: summary, radius: size / 2),
       spaceId: agent?.spaceId ?? '',
       roomId: agent?.roomId ?? '',
@@ -611,6 +602,12 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         onSend: _send,
         onEdit: _edit,
         onDelete: _delete,
+        onAvatarTap: isLocalChat(chat.id)
+            ? null
+            : (m) {
+                final who = byId[m.id]?.sender;
+                if (who != null && !who.me && who.id.isNotEmpty) unawaited(_openProfile(chat, userId: chat.kind == 'dm' ? '' : who.id));
+              },
         onTyping: () => unawaited(repo.typing(chat.id, on: true)),
         typing: repo.typingIn(chat.id),
         composerNotice: chat.blocked ? context.l10n.youBlockedThisChat : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null),
@@ -651,7 +648,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         icon: const Icon(Icons.more_vert_rounded),
         onSelected: (v) {
           if (v == 'ask') unawaited(_ask());
-          if (v == 'revoke') unawaited(_revoke());
           if (v == 'forget') unawaited(_agent!.clear());
           if (v == 'pin' || v == 'mute' || v == 'clear') unawaited(_chatPref(chat, v));
           if (v == 'shared') unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SharedMediaPage(api: widget.api, chat: chat))));
@@ -664,7 +660,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
             PopupMenuItem(value: 'mute', child: row(chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
             PopupMenuItem(value: 'clear', child: row(Icons.delete_sweep_outlined, context.l10n.clearChatHere)),
             if (_agent != null) PopupMenuItem(value: 'ask', child: row(Icons.auto_awesome_rounded, context.l10n.askAnAgent)),
-            if (_agent != null && chat.agentAccess) PopupMenuItem(value: 'revoke', child: row(Icons.visibility_off_outlined, context.l10n.stopAgentsReadingThisChat)),
             if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'forget', child: row(Icons.cleaning_services_outlined, context.l10n.clearWhatIAskedAgentsHere)),
           ];
         },

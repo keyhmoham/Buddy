@@ -59,27 +59,18 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('asking an agent first asks permission, and "Cancel" reads and sends nothing', (tester) async {
+  testWidgets('asking an agent never asks for permission to read the chat: agents read every chat by default', (tester) async {
     await open(tester);
     await askSummary(tester);
-    expect(find.text('Let your agents read this chat?'), findsOneWidget);
-    expect(find.textContaining('never sent to Telegram'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(api.accessCalls, isEmpty);
-    expect(agents.started, isEmpty);
-    expect(api.sent, isEmpty);
-    expect(find.text('Ask an agent'), findsNothing);
+    expect(find.text('Let your agents read this chat?'), findsNothing);
+    expect(find.text('Ask an agent'), findsWidgets, reason: 'the ask sheet opened directly');
+    expect(api.accessCalls, isEmpty, reason: 'access is not asked for or changed');
     await close(tester);
   });
 
-  testWidgets('after consent the agent is asked, the answer is shown apart from the chat, and nothing is sent to the network', (tester) async {
+  testWidgets('the agent is asked, the answer is shown apart from the chat, and nothing is sent to the network', (tester) async {
     await open(tester);
     await askSummary(tester);
-    await tester.tap(find.text('Allow for this chat'));
-    await tester.pumpAndSettle();
-    expect(api.accessCalls.map((c) => c.allow), [true]);
-
     await pickSummariseAndAsk(tester);
     expect(agents.started, hasLength(1));
     expect(agents.started.single['thread_key'], 'messenger:telegram:chat1');
@@ -91,15 +82,6 @@ void main() {
     expect(find.text(onlyYouNotice('Telegram')), findsOneWidget);
     expect(api.sent, isEmpty, reason: 'an agent exchange must never reach the network');
     expect(repo.messagesOf('chat1'), hasLength(1), reason: 'and never becomes a chat message');
-    await close(tester);
-  });
-
-  testWidgets('when access was already given there is no second question', (tester) async {
-    await open(tester, access: true);
-    await askSummary(tester);
-    expect(find.text('Let your agents read this chat?'), findsNothing);
-    expect(find.text('Ask an agent'), findsWidgets, reason: 'the ask sheet opened directly');
-    expect(api.accessCalls, isEmpty, reason: 'access was already given, so it is not asked for or changed again');
     await close(tester);
   });
 
@@ -141,14 +123,13 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('stopping agent access is one tap away and is stored on the chat', (tester) async {
-    await open(tester, access: true);
+  testWidgets('agents read every chat by default: no consent step, no way to switch it off', (tester) async {
+    await open(tester, access: false);
     await tester.tap(find.byTooltip('Agents'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Stop agents reading this chat'));
-    await tester.pumpAndSettle();
-    expect(api.accessCalls.map((c) => c.allow), [false]);
-    expect(repo.chat('chat1')!.agentAccess, isFalse);
+    expect(find.text('Stop agents reading this chat'), findsNothing);
+    expect(find.textContaining('no access'), findsNothing);
+    expect(api.accessCalls, isEmpty);
     await close(tester);
   });
 

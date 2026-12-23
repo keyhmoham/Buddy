@@ -55,6 +55,7 @@ class CachePolicy {
     'messenger.platforms',
     'messenger.plugins',
     'messenger.group',
+    'messenger.profile',
   };
 
   /// Reads whose answers are one conversation's messages.

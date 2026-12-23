@@ -387,6 +387,10 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   Future<GroupDetails> group(String chatId) async => GroupDetails.fromJson(await _call('group', {'chat': chatId}, _slow));
 
   @override
+  Future<BridgedProfile> profile(String chatId, {String userId = ''}) async =>
+      BridgedProfile.fromJson(await _call('profile', {'chat': chatId, if (userId.isNotEmpty) 'user': userId}, _slow));
+
+  @override
   Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) async => GroupOutcome.fromJson(
       await _call('group_edit', {'chat': chatId, if (name != null) 'name': name, if (topic != null) 'topic': topic, if (avatarMxc.isNotEmpty) 'avatar_mxc': avatarMxc}, _slow));
 

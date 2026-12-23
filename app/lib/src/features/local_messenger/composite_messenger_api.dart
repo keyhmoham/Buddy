@@ -284,6 +284,9 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
   Future<GroupDetails> group(String chatId) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.group(chatId);
 
   @override
+  Future<BridgedProfile> profile(String chatId, {String userId = ''}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.profile(chatId, userId: userId);
+
+  @override
   Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) =>
       isLocalChat(chatId) ? Future.error(_nodeOnly) : node.editGroup(chatId, name: name, topic: topic, avatarMxc: avatarMxc);
 

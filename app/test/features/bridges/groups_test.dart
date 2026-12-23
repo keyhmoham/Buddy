@@ -286,9 +286,7 @@ void main() {
       await openInfo(tester, details(can: const GroupCan(leave: true), members: [mem('@me', 'Me', me: true), mem('@ann', 'Ann')]));
       expect(find.byKey(const ValueKey('edit-group')), findsNothing);
       expect(find.byKey(const ValueKey('add-members')), findsNothing);
-      await tester.tap(find.text('Ann'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('member-role')), findsNothing, reason: 'nothing to do to Ann');
+      expect(find.byKey(const ValueKey('member-menu-@ann')), findsNothing, reason: 'nothing to do to Ann');
       expect(find.byKey(const ValueKey('leave-group')), findsOneWidget);
       await close(tester);
     });
@@ -332,13 +330,13 @@ void main() {
 
     testWidgets('making someone an admin, and removing someone (asking first)', (tester) async {
       await openInfo(tester, details());
-      await tester.tap(find.text('Ann'));
+      await tester.longPress(find.text('Ann'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('member-role')));
       await tester.pumpAndSettle();
       expect(api.groupCalls, contains('role:g1:@ann:admin'));
 
-      await tester.tap(find.text('Ann'));
+      await tester.longPress(find.text('Ann'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('member-remove')));
       await tester.pumpAndSettle();
@@ -352,7 +350,7 @@ void main() {
 
     testWidgets('an admin the person may not touch has no menu', (tester) async {
       await openInfo(tester, details());
-      await tester.tap(find.text('Bob'));
+      await tester.longPress(find.text('Bob'));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('member-remove')), findsNothing);
       await close(tester);
@@ -374,7 +372,7 @@ void main() {
     testWidgets('a change the network has not confirmed is said to be unconfirmed, not done', (tester) async {
       await openInfo(tester, details());
       api.groupOutcome = const GroupOutcome(pending: true);
-      await tester.tap(find.text('Ann'));
+      await tester.longPress(find.text('Ann'));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('member-role')));
       await tester.pumpAndSettle();

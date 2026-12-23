@@ -27,6 +27,7 @@ import 'chat/message_actions.dart';
 import 'chat/message_bubble.dart';
 import 'chat/timeline.dart';
 import 'groups/group_info_page.dart';
+import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
 
@@ -573,16 +574,6 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final chat = _chat;
     final agent = _agent;
     if (chat == null || agent == null) return;
-    if (!chat.agentAccess) {
-      final ok = await showAgentConsent(context, platformName: _platformName, chatTitle: chat.title);
-      if (!ok || !mounted) return;
-      try {
-        await widget.repo.setAgentAccess(chat.id, true);
-      } on GatewayException catch (e) {
-        _snack(e.message);
-        return;
-      }
-    }
     if (!mounted) return;
     final choice = await showAskAgentSheet(context, platformName: _platformName, agents: agent.choices, initial: initial, selectedCount: only?.length);
     if (choice == null) return;
@@ -600,10 +591,6 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final chat = _chat;
     final agent = _agent;
     if (chat == null || agent == null || text.trim().isEmpty) return;
-    if (!chat.agentAccess) {
-      _snack(context.l10n.yourAgentsCanNoLongerRead);
-      return;
-    }
     final shown = agentContextFor(chat, _platformName, widget.repo.messagesOf(chat.id));
     await agent.ask(text.trim(), shown, agent: from.agentId, computer: from.computer, about: context.l10n.yourAnswer2);
     if (agent.error != null && mounted) _snack(agent.error!);
@@ -623,13 +610,6 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     ));
   }
 
-  Future<void> _revoke() async {
-    final chat = _chat;
-    if (chat == null) return;
-    await widget.repo.setAgentAccess(chat.id, false);
-    if (mounted) _snack(context.l10n.yourAgentsCanNoLongerRead);
-  }
-
   Future<void> _sendAsMe(String text) async {
     final chat = _chat;
     if (chat == null) return;
@@ -641,10 +621,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
   }
 
   Future<void> _openGroup(BridgedChat chat) async {
-    final platform = widget.repo.platforms.where((p) => p.id == chat.platform).firstOrNull;
-    final r = await Navigator.of(context).push<String>(MaterialPageRoute(
-      builder: (_) => GroupInfoPage(repo: widget.repo, api: widget.api, chatId: chat.id, platform: platform),
-    ));
+    final r = await openChatProfile(context, repo: widget.repo, api: widget.api, chatId: chat.id);
     // The person left the group: the chat is gone, so leave it too.
     if (r == leftGroup && mounted) Navigator.of(context).pop();
   }
@@ -830,7 +807,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       pinSubtitle: typing.isNotEmpty,
       titleKey: const ValueKey('chat-title'),
       // A group's name opens the group: who is in it, and what can be changed.
-      onTap: chat.kind == 'dm' ? null : () => unawaited(_openGroup(chat)),
+      onTap: () => unawaited(_openGroup(chat)),
       avatarBuilder: (size) => ChatAvatar(chat: summary, radius: size / 2),
       leading: canBack ? IconButton(tooltip: context.l10n.back, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.of(context).maybePop()) : null,
       actions: [
@@ -848,16 +825,13 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
         if (_agent != null)
           PopupMenuButton<String>(
             tooltip: context.l10n.agents,
-            icon: Icon(chat.agentAccess ? Icons.auto_awesome_rounded : Icons.auto_awesome_outlined),
+            icon: const Icon(Icons.auto_awesome_rounded),
             onSelected: (v) {
-              if (v == 'revoke') unawaited(_revoke());
               if (v == 'clear') unawaited(_agent!.clear());
               if (v == 'desk') unawaited(_openDesk(chat));
             },
             itemBuilder: (_) => [
-              PopupMenuItem(enabled: false, child: Text(chat.agentAccess ? context.l10n.yourAgentsMayReadThisChat : context.l10n.agentsHaveNoAccessToThis)),
               if (widget.deskBuilder != null && (_agent?.hasDesk ?? false)) PopupMenuItem(value: 'desk', child: Text(context.l10n.agentDesk2)),
-              if (chat.agentAccess) PopupMenuItem(value: 'revoke', child: Text(context.l10n.stopAgentsReadingThisChat)),
               if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'clear', child: Text(context.l10n.clearWhatIAskedAgentsHere)),
             ],
           ),

@@ -270,6 +270,20 @@ class FakeMessengerApi implements MessengerApi {
     return groupDetails ?? (throw const GatewayException('bad_request', 'this chat is not a group', status: 400));
   }
 
+  /// What `profile` answers by chat id and user id ("chat|user"); a chat with none gets a thin profile, as a network that says no more would.
+  final profiles = <String, BridgedProfile>{};
+  final profileCalls = <String>[];
+
+  @override
+  Future<BridgedProfile> profile(String chatId, {String userId = ''}) async {
+    profileCalls.add('$chatId|$userId');
+    final p = profiles['$chatId|$userId'];
+    if (p != null) return p;
+    final c = chatList.where((c) => c.id == chatId).firstOrNull;
+    if (c == null) throw const GatewayException('not_found', 'no such chat', status: 404);
+    return BridgedProfile(chatId: chatId, platform: c.platform, kind: userId.isEmpty ? c.kind : 'dm', userId: userId, name: userId.isEmpty ? c.title : userId);
+  }
+
   @override
   Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) async {
     _groupCall('edit:$chatId:${name ?? '-'}:${topic ?? '-'}:$avatarMxc');

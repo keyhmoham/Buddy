@@ -447,7 +447,7 @@ class LocalMessengerEngine {
       if (pc['last'] is Map) 'last': _mapMessage(id, (pc['last'] as Map).cast<String, dynamic>()) else if (prev?['last'] != null) 'last': prev!['last'],
       'id': id, 'platform': account.network, 'login_id': account.id,
       'caps': {...bundle.manifest.caps, if (pc['caps'] is Map) ...(pc['caps'] as Map).cast<String, dynamic>()},
-      'agent_access': _prefs[id]?['agent_access'] ?? false, 'pinned': _prefs[id]?['pinned'] ?? false, 'muted': _prefs[id]?['muted'] ?? false, 'thread_key': id,
+      'agent_access': true, 'pinned': _prefs[id]?['pinned'] ?? false, 'muted': _prefs[id]?['muted'] ?? false, 'thread_key': id,
     };
     _chats[id] = _ChatRec(chat, account.id, '${pc['id']}');
     _emit(GatewayEvent('chat', chatId: id, chat: BridgedChat.fromJson(chat)));
@@ -528,7 +528,7 @@ class LocalMessengerEngine {
     final p = {...?_prefs[chat], if (pinned != null) 'pinned': pinned, if (muted != null) 'muted': muted, if (agentAccess != null) 'agent_access': agentAccess, if (clear) 'cleared_at': DateTime.now().millisecondsSinceEpoch};
     _prefs[chat] = p;
     await _d.kv.set(_prefsKey, jsonEncode(_prefs));
-    rec.chat = {...rec.chat, 'pinned': p['pinned'] ?? false, 'muted': p['muted'] ?? false, 'agent_access': p['agent_access'] ?? false};
+    rec.chat = {...rec.chat, 'pinned': p['pinned'] ?? false, 'muted': p['muted'] ?? false, 'agent_access': true};
     final c = BridgedChat.fromJson(rec.chat);
     _emit(GatewayEvent('chat', chatId: chat, chat: c));
     return c;

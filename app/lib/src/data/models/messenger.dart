@@ -978,6 +978,157 @@ class GroupCan {
   }
 }
 
+/// Whether someone is around, as the network says it. Nothing is guessed: all empty means the network did not say.
+class BridgedPresence {
+  const BridgedPresence({this.online = false, this.lastSeen, this.approx = ''});
+  final bool online;
+  final DateTime? lastSeen;
+
+  /// A coarse answer when the exact time is hidden: recently, last_week or last_month.
+  final String approx;
+  bool get known => online || lastSeen != null || approx.isNotEmpty;
+  factory BridgedPresence.fromJson(Map<String, dynamic> j) {
+    final ms = _int(j['last_seen']);
+    return BridgedPresence(online: _bool(j['online']), lastSeen: ms > 0 ? DateTime.fromMillisecondsSinceEpoch(ms) : null, approx: _str(j['approx']));
+  }
+}
+
+class ProfileLink {
+  const ProfileLink({required this.label, required this.url});
+  final String label;
+  final String url;
+}
+
+/// One more labelled line a network gives (a title, pronouns, a role). [key] is stable ("title", "pronouns", ...).
+class ProfileField {
+  const ProfileField({required this.key, required this.label, required this.value});
+  final String key;
+  final String label;
+  final String value;
+}
+
+/// The profile of a person, a group or a channel, in one shape for every network (the node's `messenger.profile`).
+/// A field the network has no word for is empty; [rich] false means only what the chat list knew.
+class BridgedProfile {
+  const BridgedProfile({
+    required this.chatId,
+    this.platform = '',
+    this.kind = 'dm',
+    this.userId = '',
+    this.name = '',
+    this.username = '',
+    this.about = '',
+    this.avatar = '',
+    this.phone = '',
+    this.email = '',
+    this.birthday = '',
+    this.verified = false,
+    this.bot = false,
+    this.warning = '',
+    this.contact = false,
+    this.blocked = false,
+    this.canMessage = false,
+    this.presence,
+    this.members = 0,
+    this.online = 0,
+    this.admins = 0,
+    this.banned = 0,
+    this.commonChats = 0,
+    this.created,
+    this.isPublic = false,
+    this.inviteLink = '',
+    this.slowmodeSeconds = 0,
+    this.disappearingSeconds = 0,
+    this.linkedChat = '',
+    this.links = const [],
+    this.fields = const [],
+    this.rich = false,
+  });
+  final String chatId;
+  final String platform;
+
+  /// dm (a person), group or channel.
+  final String kind;
+
+  /// Set when this is a participant seen in a chat, not the chat itself.
+  final String userId;
+  final String name;
+  final String username;
+  final String about;
+  final String avatar;
+  final String phone;
+  final String email;
+  final String birthday;
+  final bool verified;
+  final bool bot;
+
+  /// The network's own flag on the account: scam, fake, restricted, deleted, deactivated, archived.
+  final String warning;
+  final bool contact;
+  final bool blocked;
+
+  /// The network opens a direct chat with this person from here.
+  final bool canMessage;
+  final BridgedPresence? presence;
+  final int members;
+  final int online;
+  final int admins;
+  final int banned;
+  final int commonChats;
+  final DateTime? created;
+  final bool isPublic;
+  final String inviteLink;
+  final int slowmodeSeconds;
+  final int disappearingSeconds;
+  final String linkedChat;
+  final List<ProfileLink> links;
+  final List<ProfileField> fields;
+  final bool rich;
+
+  bool get isPerson => kind == 'dm';
+  bool get isChannel => kind == 'channel';
+  bool get isGroup => kind == 'group';
+
+  factory BridgedProfile.fromJson(Map<String, dynamic> j) {
+    final p = j['profile'] is Map ? (j['profile'] as Map).cast<String, dynamic>() : j;
+    final created = _int(p['created']);
+    return BridgedProfile(
+      chatId: _str(p['chat_id']),
+      platform: _str(p['platform']),
+      kind: _str(p['kind']).isEmpty ? 'dm' : _str(p['kind']),
+      userId: _str(p['user_id']),
+      name: _str(p['name']),
+      username: _str(p['username']),
+      about: _str(p['about']),
+      avatar: _str(p['avatar']),
+      phone: _str(p['phone']),
+      email: _str(p['email']),
+      birthday: _str(p['birthday']),
+      verified: _bool(p['verified']),
+      bot: _bool(p['bot']),
+      warning: _str(p['warning']),
+      contact: _bool(p['contact']),
+      blocked: _bool(p['blocked']),
+      canMessage: _bool(p['can_message']),
+      presence: p['presence'] is Map ? BridgedPresence.fromJson((p['presence'] as Map).cast<String, dynamic>()) : null,
+      members: _int(p['members']),
+      online: _int(p['online']),
+      admins: _int(p['admins']),
+      banned: _int(p['banned']),
+      commonChats: _int(p['common_chats']),
+      created: created > 0 ? DateTime.fromMillisecondsSinceEpoch(created) : null,
+      isPublic: _bool(p['public']),
+      inviteLink: _str(p['invite_link']),
+      slowmodeSeconds: _int(p['slowmode_s']),
+      disappearingSeconds: _int(p['disappearing_s']),
+      linkedChat: _str(p['linked_chat']),
+      links: _list(p['links'], (m) => ProfileLink(label: _str(m['label']), url: _str(m['url']))),
+      fields: _list(p['fields'], (m) => ProfileField(key: _str(m['key']), label: _str(m['label']), value: _str(m['value']))),
+      rich: _bool(p['rich']),
+    );
+  }
+}
+
 /// A group's page: details, members and what the person may do.
 class GroupDetails {
   const GroupDetails({required this.chatId, required this.name, this.topic = '', this.avatar = '', this.members = const [], this.can = const GroupCan()});

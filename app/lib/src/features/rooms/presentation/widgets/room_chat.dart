@@ -95,6 +95,7 @@ class RoomChat extends StatefulWidget {
     this.bare = false,
     this.leading,
     this.avatar,
+    this.onAvatarTap,
     this.subtitle,
     this.hint = 'Message room…',
     this.memberNames = const {},
@@ -170,6 +171,9 @@ class RoomChat extends StatefulWidget {
 
   /// Replaces the room's initial in the header.
   final Widget? avatar;
+
+  /// Called with the message when the picture beside someone's messages is tapped (a profile opens from it).
+  final void Function(RoomMessage message)? onAvatarTap;
 
   /// Replaces the message count under the title.
   final String? subtitle;
@@ -2905,7 +2909,7 @@ class _RoomChatState extends State<RoomChat> {
                   final corners = context.avatarBorderRadius(faceSize);
                   final picture =
                       _actions?.avatarOf(m) ?? Avatars.of(_avatarOf(m));
-                  return AvatarFace(
+                  final face = AvatarFace(
                     size: faceSize,
                     borderRadius: corners,
                     foregroundImage: picture,
@@ -2916,6 +2920,14 @@ class _RoomChatState extends State<RoomChat> {
                       size: 17,
                       color: ThemeRoles.wellInk(context),
                     ),
+                  );
+                  final tap = widget.onAvatarTap;
+                  if (tap == null) return face;
+                  return GestureDetector(
+                    key: ValueKey('avatar-${m.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => tap(m),
+                    child: face,
                   );
                 },
               ),

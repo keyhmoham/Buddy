@@ -98,6 +98,9 @@ abstract class MessengerApi {
     int disappearMs = 0,
   });
   Future<GroupDetails> group(String chatId);
+
+  /// The profile of a chat (a person, group or channel), or of one [userId] seen in it (the id a message's sender carries).
+  Future<BridgedProfile> profile(String chatId, {String userId = ''});
   Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''});
   Future<GroupOutcome> addMember(String chatId, String user);
   Future<GroupOutcome> removeMember(String chatId, String user);

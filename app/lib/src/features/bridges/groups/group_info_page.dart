@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../explore/explore_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../shared/widgets/app_form.dart';
@@ -13,12 +14,12 @@ import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/page_app_bar.dart';
-import '../../messenger/presentation/chat_page.dart' show ChatAvatar;
-import '../bridged_summary.dart';
 import '../chat/attachments.dart';
 import '../chat/message_bubble.dart' show senderColor;
 import 'new_group_page.dart' show AvatarPicker, pickGroupPicture;
 import 'people_picker.dart';
+import '../profile/profile_page.dart';
+import '../profile/profile_widgets.dart';
 
 /// What the group page returns when the person left the group, so the chat under it closes too.
 const leftGroup = 'left';
@@ -30,12 +31,15 @@ const leftGroup = 'left';
 /// network's bridge takes from this app. The gateway works that out; this page only draws it.
 /// A change goes to the network and the page says what the network answered.
 class GroupInfoPage extends StatefulWidget {
-  const GroupInfoPage({super.key, required this.repo, required this.api, required this.chatId, required this.platform, this.pickPicture});
+  const GroupInfoPage({super.key, required this.repo, required this.api, required this.chatId, required this.platform, this.pickPicture, this.onMessage});
   final MessengerRepository repo;
   final MessengerApi api;
   final String chatId;
   final MessengerPlatform? platform;
   final AvatarPicker? pickPicture;
+
+  /// Opens the direct chat a member's profile made ("Message").
+  final Future<void> Function(String chatId)? onMessage;
 
   @override
   State<GroupInfoPage> createState() => _GroupInfoPageState();
@@ -43,6 +47,7 @@ class GroupInfoPage extends StatefulWidget {
 
 class _GroupInfoPageState extends State<GroupInfoPage> {
   GroupDetails? _group;
+  BridgedProfile? _profile;
   String _error = '';
   bool _busy = false;
 
@@ -66,7 +71,17 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _loadProfile() async {
+    try {
+      final p = await widget.api.profile(widget.chatId);
+      if (mounted) setState(() => _profile = p);
+    } on GatewayException {
+      // The page shows what the group call knows.
+    }
+  }
+
   Future<void> _load() async {
+    unawaited(_loadProfile());
     try {
       final g = await widget.api.group(widget.chatId);
       if (mounted) {
@@ -213,7 +228,6 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.only(bottom: AppSpacing.xl), children: [
                   _header(context, g, chat),
-                  if (g.can.invite) ListTile(key: const ValueKey('add-members'), leading: const CircleAvatar(child: Icon(Icons.person_add_alt_1_rounded)), title: Text(context.l10n.addPeople), onTap: _busy ? null : () => _add(g)),
                   for (final m in g.members) _memberTile(context, g, m),
                   if (g.can.leave) ...[
                     const Divider(),
@@ -232,23 +246,51 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
 
   Widget _header(BuildContext context, GroupDetails g, BridgedChat? chat) {
     final scheme = Theme.of(context).colorScheme;
+    final p = _profile;
     final joined = g.members.where((m) => !m.pending).length;
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(children: [
-        if (chat != null) ChatAvatar(chat: summaryOfBridged(chat, imageUrl: widget.api.mediaUrlNow(g.avatar) ?? widget.api.mediaUrlNow(chat.avatar) ?? ''), radius: 44),
-        const SizedBox(height: AppSpacing.sm),
-        Text(g.name, key: const ValueKey('group-title'), textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 2),
-        Text('$joined ${joined == 1 ? 'member' : 'members'} · $_network', style: TextStyle(color: scheme.onSurfaceVariant)),
-        if (g.topic.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.sm), child: Text(g.topic, key: const ValueKey('group-topic-text'), textAlign: TextAlign.center)),
-        if (g.can.edit)
-          Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.sm),
-            child: OutlinedButton.icon(key: const ValueKey('edit-group'), onPressed: _busy ? null : () => _edit(g), icon: const Icon(Icons.edit_rounded, size: 18), label: Text(context.l10n.edit)),
-          ),
-      ]),
-    );
+    final count = p != null && p.members > 0 ? p.members : joined;
+    final channel = (p?.rich ?? false) && p!.isChannel;
+    final noun = channel ? exploreText(context, count == 1 ? 'subscriber' : 'subscribers', 'مشترک') : exploreText(context, count == 1 ? 'member' : 'members', 'عضو');
+    final online = p != null && p.online > 0 ? exploreText(context, ', ${p.online} online', '، ${p.online} آنلاین') : '';
+    final url = widget.api.mediaUrlNow(p?.avatar.isNotEmpty == true ? p!.avatar : g.avatar) ?? widget.api.mediaUrlNow(chat?.avatar ?? '');
+    final rich = p?.rich ?? false;
+    return Column(children: [
+      ProfileHero(
+        avatar: ProfileAvatar(name: g.name, id: widget.chatId, url: url, radius: 58),
+        name: g.name,
+        nameKey: const ValueKey('group-title'),
+        status: '$count $noun$online · $_network',
+        verified: p?.verified ?? false,
+        warning: p?.warning ?? '',
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md - 4),
+        child: Row(children: [
+          if (chat != null)
+            ProfileAction(
+              key: const ValueKey('profile-mute'),
+              icon: chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
+              label: chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
+              onTap: () => unawaited(widget.repo.setChatPrefs(chat.id, muted: !chat.muted)),
+            ),
+          if (g.can.edit) ProfileAction(key: const ValueKey('edit-group'), icon: Icons.edit_rounded, label: context.l10n.edit, onTap: _busy ? null : () => _edit(g)),
+          if (g.can.invite) ProfileAction(key: const ValueKey('add-members'), icon: Icons.person_add_alt_1_rounded, label: context.l10n.addPeople, onTap: _busy ? null : () => _add(g)),
+        ]),
+      ),
+      if (g.topic.isNotEmpty && !rich)
+        Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0), child: Text(g.topic, key: const ValueKey('group-topic-text'), textAlign: TextAlign.center)),
+      if (rich) ProfileSection(children: profileInfoRows(context, p!, openUrl: (u) => unawaited(openProfileUrl(context, u)))),
+      if (!rich && p != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+          child: Text(exploreText(context, '$_network shares only the name, picture and topic of a group here.', '$_network فقط نام، تصویر و موضوع گروه را می‌دهد.'),
+              key: const ValueKey('profile-thin'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5)),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: Text(exploreText(context, 'Members', 'اعضا'), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: 13.5))),
+      ),
+    ]);
   }
 
   Widget _memberTile(BuildContext context, GroupDetails g, GroupMember m) {
@@ -260,14 +302,18 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       leading: AppAvatar(m.name.isEmpty ? '?' : String.fromCharCode(m.name.runes.first).toUpperCase(), color: senderColor(scheme, m.id), radius: 20, image: url == null ? null : cachedNetworkImage(url, cacheWidth: 160)),
       title: Text(m.me ? '${m.name} (you)' : m.name, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: m.pending ? Text(context.l10n.invited) : null,
-      trailing: m.admin
-          ? Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(999)),
-              child: Text(context.l10n.admin, style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 11.5, fontWeight: FontWeight.w700)),
-            )
+      trailing: (m.admin || actions)
+          ? Row(mainAxisSize: MainAxisSize.min, children: [
+              if (m.admin)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(999)),
+                  child: Text(context.l10n.admin, style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                ),
+              if (actions) IconButton(key: ValueKey('member-menu-${m.id}'), tooltip: context.l10n.more, icon: const Icon(Icons.more_vert_rounded), onPressed: _busy ? null : () => _memberMenu(g, m)),
+            ])
           : null,
-      onTap: actions && !_busy ? () => _memberMenu(g, m) : null,
+      onTap: m.me ? null : () => unawaited(openChatProfile(context, repo: widget.repo, api: widget.api, chatId: widget.chatId, userId: m.id, onMessage: widget.onMessage)),
       onLongPress: actions && !_busy ? () => _memberMenu(g, m) : null,
     );
   }
