@@ -302,6 +302,15 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   }
 
   @override
+  Future<ChatClearResult> clearChat(String chatId) async {
+    final j = await _call('chat_clear', {'chat': chatId});
+    _forget(chatId);
+    final c = j['chat'];
+    final chat = c is Map ? BridgedChat.fromJson(c.cast<String, dynamic>()) : BridgedChat.fromJson((await _call('chat', {'chat': chatId}))['chat'] as Map<String, dynamic>);
+    return ChatClearResult(chat: chat, scope: j['scope'] == 'network' ? 'network' : 'device', removed: j['removed'] == true);
+  }
+
+  @override
   Future<BridgedChat> setAgentAccess(String chatId, bool allow) async {
     final j = await _call('agent_access', {'chat': chatId, 'allow': allow});
     return BridgedChat.fromJson((j['chat'] as Map).cast());

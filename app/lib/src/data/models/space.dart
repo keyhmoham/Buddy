@@ -833,14 +833,22 @@ class RoomChatPage {
   }
 }
 
-/// Sorts room messages oldest→newest (id as tiebreaker), matching the chat UI.
+/// Sorts room messages oldest→newest. For one time, a Decillion room's messages go by id (its ids grow with time); a bridged
+/// chat's (no space) keep the order they were given in, or, when both ids are plain numbers (Telegram's, which grow), go by
+/// number: a network's ids are random (WhatsApp's), and as text "9" sorts after "10". The sort is stable on purpose: Dart's is
+/// not, for a long list.
 List<RoomMessage> sortRoomMessages(List<RoomMessage> messages) {
-  final out = [...messages];
-  out.sort((a, b) {
-    final c = a.createdAt.compareTo(b.createdAt);
-    return c != 0 ? c : a.id.compareTo(b.id);
-  });
-  return out;
+  final order = [for (var i = 0; i < messages.length; i++) i]
+    ..sort((i, j) {
+      final a = messages[i], b = messages[j];
+      final c = a.createdAt.compareTo(b.createdAt);
+      if (c != 0) return c;
+      if (a.spaceId.isNotEmpty || b.spaceId.isNotEmpty) return a.id.compareTo(b.id);
+      final x = int.tryParse(a.id), y = int.tryParse(b.id);
+      if (x != null && y != null && x != y) return x.compareTo(y);
+      return i.compareTo(j);
+    });
+  return [for (final i in order) messages[i]];
 }
 
 /// Merges a newest [page] from `message_list` into [existing], keeping any
@@ -873,8 +881,8 @@ List<RoomMessage> mergeOlderRoomMessages(
   if (page.isEmpty) return existing;
   final ids = {for (final m in existing) m.id};
   return sortRoomMessages([
-    ...existing,
     for (final m in page)
       if (!ids.contains(m.id)) m,
+    ...existing,
   ]);
 }

@@ -82,6 +82,45 @@ void main() {
       expect(repo.messagesOf('chat1').map((m) => m.body), ['hi', 'there']);
     });
 
+    test('messages of one second keep the order they were written in, whatever their (random) ids are', () async {
+      api.chatList = [chatOf()];
+      // WhatsApp times to the second and its ids are random: by id these would read "a", "m", "z".
+      api.messages['chat1'] = [msg('3EB0Z', 'one', ts: 5000), msg('3EB0A', 'two', ts: 5001), msg('3EB0M', 'three', ts: 5002), msg('3EB0B', 'same second, later', ts: 5002)];
+      await repo.init();
+      await repo.openChat('chat1');
+      expect(repo.messagesOf('chat1').map((m) => m.body), ['one', 'two', 'three', 'same second, later']);
+      // A live one of the same instant lands after what is there, and numeric ids (Telegram's) go by number.
+      repo.applyEvent(GatewayEvent('message', chatId: 'chat1', message: msg('3EB0A1', 'live', ts: 5002)));
+      expect(repo.messagesOf('chat1').last.body, 'live');
+      expect(orderMessages([msg('100', 'b', ts: 9), msg('99', 'a', ts: 9)]).map((m) => m.body), ['a', 'b']);
+    });
+
+    test('clearing a chat the network emptied keeps it, empty, at the end of the list', () async {
+      api.chatList = [chatOf(id: 'a', activity: 9), chatOf(id: 'b', activity: 5)];
+      api.messages['a'] = [msg(r'$1', 'hi', chat: 'a')];
+      await repo.init();
+      await repo.openChat('a');
+      api.clearAnswer = ChatClearResult(chat: chatOf(id: 'a', activity: 0), scope: 'network');
+      final r = await repo.clearChat('a');
+      expect(r.onNetwork, isTrue);
+      expect(repo.messagesOf('a'), isEmpty);
+      expect(repo.chats.map((c) => c.id), ['b', 'a']);
+    });
+
+    test('clearing a chat the network deleted takes it out of the list, and it comes back when someone writes', () async {
+      api.chatList = [chatOf(id: 'a'), chatOf(id: 'b', activity: 5)];
+      await repo.init();
+      api.clearAnswer = ChatClearResult(chat: chatOf(id: 'a'), scope: 'network', removed: true);
+      await repo.clearChat('a');
+      expect(repo.chats.map((c) => c.id), ['b']);
+      await repo.refreshChats();
+      api.chatList = [chatOf(id: 'b', activity: 5)];
+      await repo.refreshChats();
+      expect(repo.chats.map((c) => c.id), ['b']);
+      repo.applyEvent(GatewayEvent('chat', chatId: 'a', chat: chatOf(id: 'a', activity: 50)));
+      expect(repo.chats.map((c) => c.id), ['a', 'b']);
+    });
+
     test('stream events update chats, messages and typing; a message for an unopened chat is ignored', () async {
       api.chatList = [chatOf(id: 'a', activity: 1)];
       api.messages['a'] = [msg(r'$1', 'hi', chat: 'a')];

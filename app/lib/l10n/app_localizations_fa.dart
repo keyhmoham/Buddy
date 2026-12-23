@@ -12850,6 +12850,36 @@ class AppLocalizationsFa extends AppLocalizations {
   String get clearAction => 'پاک کردن';
 
   @override
+  String clearChatEmpties(Object platform) {
+    return 'این گفتگو را فقط برای شما در $platform خالی می‌کند. بقیه نسخهٔ خودشان را نگه می‌دارند. گفتگو خالی در فهرست شما می‌ماند.';
+  }
+
+  @override
+  String clearChatRemoves(Object platform) {
+    return '$platform پاک‌کردن محتوا ندارد، فقط حذف دارد: این کار گفتگو را فقط برای شما از حساب $platform حذف می‌کند. بقیه نسخهٔ خودشان را نگه می‌دارند. از فهرست شما بیرون می‌رود و اگر کسی دوباره پیام بدهد برمی‌گردد.';
+  }
+
+  @override
+  String clearChatHides(Object platform) {
+    return '$platform نمی‌تواند این نوع گفتگو را پاک کند، پس دسیلیون فقط پیام‌های نمایش‌داده‌شده تا اینجا را همین‌جا پنهان می‌کند. آن‌ها در $platform و برنامه‌های دیگرش می‌مانند.';
+  }
+
+  @override
+  String clearDoneEmptied(Object platform) {
+    return 'گفتگو در $platform خالی شد';
+  }
+
+  @override
+  String clearDoneRemoved(Object platform) {
+    return 'گفتگو از $platform حذف شد';
+  }
+
+  @override
+  String clearDoneHidden(Object platform) {
+    return 'فقط همین‌جا پنهان شد: پیام‌ها هنوز در $platform هستند';
+  }
+
+  @override
   String get agentsOnDeviceNote =>
       'عامل‌ها هرگز خودشان گفتگوی روی این دستگاه را نمی‌خوانند: با هر پرسش فقط پیام‌های نشان‌داده‌شده برایشان فرستاده می‌شود.';
 

@@ -225,6 +225,11 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
 
   /// Pin, mute and clear of a chat on this device stay on it.
   @override
+  Future<ChatClearResult> clearChat(String chatId) async => isLocalChat(chatId)
+      ? ChatClearResult(chat: await setChatPrefs(chatId, clear: true))
+      : node.clearChat(chatId);
+
+  @override
   Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) =>
       isLocalChat(chatId) ? _guard(() => _local.setPrefs(chatId, pinned: pinned, muted: muted, clear: clear)) : node.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
 
