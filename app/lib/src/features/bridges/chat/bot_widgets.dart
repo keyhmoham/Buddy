@@ -107,44 +107,12 @@ class _ButtonTile extends StatelessWidget {
   }
 }
 
-/// A bot's keyboard under the composer: its keys in rows, with a small bar to fold it away.
-class BotKeyboardBar extends StatelessWidget {
-  const BotKeyboardBar({super.key, required this.keyboard, required this.onKey, required this.folded, required this.onFold});
+/// A bot's keyboard: its keys in rows. The composer shows it below the text field (see RoomChat.keyboardPanel).
+class BotKeyboardPanel extends StatelessWidget {
+  const BotKeyboardPanel({super.key, required this.keyboard, required this.onKey});
   final BridgedKeyboard keyboard;
   final void Function(BridgedButton key) onKey;
-  final bool folded;
-  final VoidCallback onFold;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final fold = Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: InkWell(
-        key: const ValueKey('bot-keyboard-fold'),
-        borderRadius: BorderRadius.circular(12),
-        onTap: onFold,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(folded ? Icons.keyboard_alt_outlined : Icons.keyboard_hide_outlined, size: 16, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 4),
-            Text(folded ? context.l10n.botKeyboardShow : context.l10n.botKeyboardHide, style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
-          ]),
-        ),
-      ),
-    );
-    if (folded) return fold;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      fold,
-      ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: 188),
-        child: SingleChildScrollView(
-          key: const ValueKey('bot-keyboard'),
-          padding: const EdgeInsets.fromLTRB(2, 2, 2, 6),
-          child: MessageButtons(rows: keyboard.rows, onPress: onKey),
-        ),
-      ),
-    ]);
-  }
+  Widget build(BuildContext context) => MessageButtons(rows: keyboard.rows, onPress: onKey);
 }
