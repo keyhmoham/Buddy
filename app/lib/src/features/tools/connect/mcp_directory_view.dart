@@ -331,12 +331,10 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
             runSpacing: 8,
             children: [
               for (final f in filters)
-                ChoiceChip(
-                  label: Text(f.label, style: const TextStyle(height: 1.5)),
+                _FilterPill(
+                  label: f.label,
                   selected: f.id == _filter,
-                  showCheckmark: false,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (_) {
+                  onTap: () {
                     setState(() => _filter = f.id);
                     unawaited(_run());
                   },
@@ -437,7 +435,12 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
               ),
             ],
           )
-        : FilledButton.tonal(
+        : FilledButton(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 38),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
             onPressed: _busy != null ? null : () => _add(c),
             child: Text(context.l10n.add2),
           );
@@ -617,6 +620,54 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One filter of the directory: a plain pill in the card fill, the chosen one
+/// tinted with the accent. Drawn here (not a ChoiceChip) so Persian labels
+/// get their full line height under every theme pack.
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected
+          ? scheme.primary.withValues(alpha: .16)
+          : ThemeChrome.cardFillColor(context),
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected
+              ? scheme.primary.withValues(alpha: .5)
+              : scheme.outlineVariant,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              color: selected ? scheme.primary : scheme.onSurface,
+            ),
+          ),
         ),
       ),
     );
