@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../domain/mcp_directory.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_sign_in.dart';
@@ -44,13 +43,7 @@ class ExternalLink extends StatelessWidget {
           unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
         }
       },
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          color: scheme.primary,
-        ),
-      ),
+      child: Text(label, style: TextStyle(fontSize: 12, color: scheme.primary)),
     );
   }
 }
@@ -325,20 +318,15 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
         ),
         if (filters.length > 1) ...[
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final f in filters)
-                _FilterPill(
-                  label: f.label,
-                  selected: f.id == _filter,
-                  onTap: () {
-                    setState(() => _filter = f.id);
-                    unawaited(_run());
-                  },
-                ),
-            ],
+          SegmentedTabBar(
+            labels: [for (final f in filters) f.label],
+            selectedIndex: filters.indexWhere((f) => f.id == _filter),
+            compact: true,
+            width: double.infinity,
+            onTap: (i) {
+              setState(() => _filter = filters[i].id);
+              unawaited(_run());
+            },
           ),
         ],
         const SizedBox(height: 10),
@@ -619,54 +607,6 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// One filter of the directory: a plain pill in the card fill, the chosen one
-/// tinted with the accent. Drawn here (not a ChoiceChip) so Persian labels
-/// get their full line height under every theme pack.
-class _FilterPill extends StatelessWidget {
-  const _FilterPill({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected
-          ? scheme.primary.withValues(alpha: .16)
-          : ThemeChrome.cardFillColor(context),
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: selected
-              ? scheme.primary.withValues(alpha: .5)
-              : scheme.outlineVariant,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              height: 1.5,
-              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-              color: selected ? scheme.primary : scheme.onSurface,
-            ),
-          ),
         ),
       ),
     );

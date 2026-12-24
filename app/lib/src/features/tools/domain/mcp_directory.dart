@@ -165,7 +165,7 @@ List<({String id, String label, List<String> attributes})> authFilters(
   String short(GlamaFilter a) {
     final key = a.key.substring('auth:'.length);
     return switch (key) {
-      'none' => appL10n.noSignIn,
+      'none' => appL10n.directoryFilterOpen,
       'oauth2' => appL10n.signIn,
       'api_key' => appL10n.apiKey,
       'basic' => appL10n.login,

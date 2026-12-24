@@ -28,7 +28,7 @@ void main() {
     test('what a server asks of the person is said in a word', () {
       expect(authLabel('oauth2'), 'Sign in');
       expect(authLabel('api_key'), 'API key');
-      expect(authLabel('basic'), 'Username & password');
+      expect(authLabel('basic'), 'Login');
       expect(authLabel('none'), 'Open');
       expect(authLabel('weird'), '');
     });
@@ -58,7 +58,7 @@ void main() {
         GlamaFilter(key: 'auth:new_kind', name: 'New kind'),
       ]);
       expect(filters.map((f) => f.label),
-          ['All', 'Sign in', 'No sign-in', 'New kind']);
+          ['All', 'Sign in', 'Open', 'New kind']);
       expect(filters[1].attributes, ['auth:oauth2']);
       expect(authFilters(const []).single.id, 'all');
     });

@@ -10092,7 +10092,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get login => 'Username & password';
+  String get login => 'Login';
 
   @override
   String get youSignInWithYourOwn =>
@@ -13117,4 +13117,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get directoryFilterOpen => 'Open';
 }
