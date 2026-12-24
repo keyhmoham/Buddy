@@ -5064,7 +5064,7 @@
       "qualityLabel": {}
     }
   },
-  "login": "Login",
+  "login": "Username & password",
   "youSignInWithYourOwn": "You sign in with your own account at the app’s own website.",
   "itNeedsAnApiKeyFrom": "It needs an API key from the app. You paste it once.",
   "itNeedsAUsernameAndPassword": "It needs a username and password from the app. You enter them once.",
@@ -6696,5 +6696,7 @@
   "@forwardedTo": {"placeholders": {"chat": {}}},
   "moreEmoji": "More emoji",
   "searchEmojiInEnglish": "Search emoji (English)",
-  "reactionsAreOffHere": "Reactions are turned off in this chat."
+  "reactionsAreOffHere": "Reactions are turned off in this chat.",
+  "toolsCount": "{count, plural, =1{1 tool} other{{count} tools}}",
+  "@toolsCount": {"placeholders": {"count": {"type": "int"}}}
 }

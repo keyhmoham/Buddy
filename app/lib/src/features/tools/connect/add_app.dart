@@ -264,8 +264,9 @@ class _AddAppDialogState extends State<AddAppDialog> {
                     fontSize: 14, height: 1.4, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 22),
             Text(context.l10n.findAnApp,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
             McpDirectoryView(
               service: widget.service,
               spaceId: widget.spaceId,
@@ -354,8 +355,9 @@ class _AddAppDialogState extends State<AddAppDialog> {
           ]),
         ),
       ),
+      const Divider(height: 1),
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+        padding: const EdgeInsets.fromLTRB(24, 10, 24, 14),
         child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           TextButton(
               onPressed: busy ? null : () => Navigator.of(context).pop(_added),

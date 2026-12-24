@@ -2904,7 +2904,7 @@
   "whatItCanDo": "چه کارهایی می‌تواند بکند",
   "andMore": "و {more} مورد دیگر",
   "toolQuality": "کیفیت ابزار {qualityLabel}",
-  "login": "ورود",
+  "login": "نام کاربری و رمز",
   "youSignInWithYourOwn": "با حساب خودتان در وب‌سایت خود برنامه وارد می‌شوید.",
   "itNeedsAnApiKeyFrom": "به کلید API از برنامه نیاز دارد. یک بار جایگذاری می‌کنید.",
   "itNeedsAUsernameAndPassword": "به نام کاربری و رمز عبور از برنامه نیاز دارد. یک بار وارد می‌کنید.",
@@ -3763,5 +3763,6 @@
   "openInMaps": "باز کردن در نقشه",
   "moreEmoji": "ایموجی‌های بیشتر",
   "searchEmojiInEnglish": "جست‌وجوی ایموجی (به انگلیسی)",
-  "reactionsAreOffHere": "واکنش در این گفتگو خاموش است."
+  "reactionsAreOffHere": "واکنش در این گفتگو خاموش است.",
+  "toolsCount": "{count} ابزار"
 }

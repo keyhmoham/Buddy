@@ -131,7 +131,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
 
   List<String> get _filterAttributes => authFilters(_attributes)
       .firstWhere((f) => f.id == _filter,
-          orElse: () => (id: 'all', label: 'All', attributes: const <String>[]))
+          orElse: () => (id: 'all', label: appL10n.all, attributes: const <String>[]))
       .attributes;
 
   Future<void> _run() async {
@@ -286,25 +286,42 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
         decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search_rounded),
           hintText: context.l10n.searchAppsGithubTicketsPayments,
-          border: const OutlineInputBorder(),
+          filled: true,
+          fillColor: context.surfaceColor(SurfaceRole.inset),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(28),
+              borderSide: BorderSide.none),
           isDense: true,
         ),
       ),
       if (filters.length > 1) ...[
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 4, children: [
-          for (final f in filters)
-            ChoiceChip(
-              label: Text(f.label),
-              selected: f.id == _filter,
-              onSelected: (_) {
-                setState(() => _filter = f.id);
-                unawaited(_run());
-              },
-            ),
-        ]),
+        const SizedBox(height: 12),
+        // One scrolling line, so the chips never wrap into a second row.
+        SizedBox(
+          height: 38,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: filters.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, i) {
+              final f = filters[i];
+              return ChoiceChip(
+                label: Text(f.label),
+                selected: f.id == _filter,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                onSelected: (_) {
+                  setState(() => _filter = f.id);
+                  unawaited(_run());
+                },
+              );
+            },
+          ),
+        ),
       ],
-      const SizedBox(height: 6),
+      const SizedBox(height: 10),
       if (_loading)
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),
@@ -351,90 +368,162 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
     ]);
   }
 
+  Widget _tag(BuildContext context, String text, {bool warn = false}) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = warn ? scheme.error : scheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: (warn ? scheme.error : scheme.onSurface).withValues(alpha: .08),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(text, style: TextStyle(fontSize: 11, color: ink)),
+    );
+  }
+
   Widget _row(BuildContext context, GlamaConnector c) {
     final scheme = Theme.of(context).colorScheme;
     final has = widget.installed.contains(c.key) || _added.contains(c.key);
     final open = _open == c.key;
     final detail = _details[c.key] ?? c;
     final tools = toolPreview(detail.tools);
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        onTap: () => _toggle(c),
-        leading: CircleAvatar(
-          radius: 18,
-          backgroundColor: scheme.primary.withValues(alpha: .14),
-          foregroundImage:
-              c.thumbnail.isEmpty ? null : NetworkImage(c.thumbnail),
-          child: Text(c.name.isEmpty ? '?' : c.name[0].toUpperCase()),
+    final action = _busy == c.key
+        ? const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(strokeWidth: 2))
+        : has
+            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.check_rounded, size: 16, color: scheme.primary),
+                const SizedBox(width: 4),
+                Text(context.l10n.added2,
+                    style: TextStyle(
+                        color: scheme.primary, fontWeight: FontWeight.w700)),
+              ])
+            : FilledButton.tonal(
+                onPressed: _busy != null ? null : () => _add(c),
+                child: Text(context.l10n.add2));
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+          color: context.surfaceColor(SurfaceRole.inset),
+          borderRadius: BorderRadius.circular(18)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        InkWell(
+          onTap: () => _toggle(c),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                    CircleAvatar(
+                      radius: 20,
+                      backgroundColor: scheme.primary.withValues(alpha: .14),
+                      foregroundImage: c.thumbnail.isEmpty
+                          ? null
+                          : NetworkImage(c.thumbnail),
+                      child: Text(c.name.isEmpty ? '?' : c.name[0].toUpperCase()),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Row(children: [
+                        Flexible(
+                            child: Text(c.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800))),
+                        if (c.boosted) ...[
+                          const SizedBox(width: 8),
+                          Text(context.l10n.promoted,
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  color: scheme.onSurfaceVariant)),
+                        ],
+                      ]),
+                    ),
+                    const SizedBox(width: 8),
+                    action,
+                  ]),
+                  if (c.description.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(c.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 13,
+                            height: 1.35,
+                            color: scheme.onSurfaceVariant)),
+                  ],
+                  const SizedBox(height: 10),
+                  Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (c.toolCount > 0)
+                          _tag(context, context.l10n.toolsCount(c.toolCount)),
+                        if (authLabel(c.auth).isNotEmpty)
+                          _tag(context, authLabel(c.auth)),
+                        if (c.healthy == false)
+                          _tag(context, appL10n.notAnsweringLately,
+                              warn: true),
+                        ExternalLink(
+                            url: c.glamaUrl, label: context.l10n.viewOnGlama),
+                      ]),
+                ]),
+          ),
         ),
-        title: Row(children: [
-          Flexible(child: Text(c.name, overflow: TextOverflow.ellipsis)),
-          if (c.boosted) ...[
-            const SizedBox(width: 6),
-            Text(context.l10n.promoted,
-                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
-          ],
-        ]),
-        subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (c.description.isNotEmpty)
-            Text(c.description, maxLines: 2, overflow: TextOverflow.ellipsis),
-          Wrap(spacing: 10, children: [
-            Text(c.summary,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
-            ExternalLink(url: c.glamaUrl, label: context.l10n.viewOnGlama),
-          ]),
-        ]),
-        trailing: _busy == c.key
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2))
-            : has
-                ? Text(context.l10n.added2,
-                    style: TextStyle(color: scheme.onSurfaceVariant))
-                : FilledButton.tonal(
-                    onPressed: _busy != null ? null : () => _add(c),
-                    child: Text(context.l10n.add2)),
-      ),
-      if (open)
-        Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-              color: context.surfaceColor(SurfaceRole.inset),
-              borderRadius: BorderRadius.circular(12)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(authSentence(c.auth)),
-            if (tools.shown.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(context.l10n.whatItCanDo,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-              for (final t in tools.shown)
-                Text('${t.label}${t.description.isEmpty ? '' : ' — ${t.description}'}',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant)),
-              if (tools.more > 0)
-                Text(context.l10n.andMore(tools.more),
-                    style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant)),
-            ],
-            const SizedBox(height: 8),
-            Wrap(spacing: 12, children: [
-              if (c.qualityLabel.isNotEmpty)
-                Text(context.l10n.toolQuality(c.qualityLabel),
-                    style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant)),
-              if (detail.repository.isNotEmpty)
-                ExternalLink(url: detail.repository, label: context.l10n.source),
-              if (detail.docs.isNotEmpty)
-                ExternalLink(url: detail.docs, label: context.l10n.docs),
+        if (open)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            decoration: BoxDecoration(
+                border: Border(
+                    top: BorderSide(
+                        color: scheme.outlineVariant.withValues(alpha: .5)))),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(authSentence(c.auth),
+                  style: const TextStyle(fontSize: 13, height: 1.4)),
+              if (tools.shown.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Text(context.l10n.whatItCanDo,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                for (final t in tools.shown)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(
+                        '${t.label}${t.description.isEmpty ? '' : ' — ${t.description}'}',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: 12, color: scheme.onSurfaceVariant)),
+                  ),
+                if (tools.more > 0)
+                  Text(context.l10n.andMore(tools.more),
+                      style: TextStyle(
+                          fontSize: 12, color: scheme.onSurfaceVariant)),
+              ],
+              const SizedBox(height: 10),
+              Wrap(spacing: 14, runSpacing: 4, children: [
+                if (c.qualityLabel.isNotEmpty)
+                  Text(context.l10n.toolQuality(c.qualityLabel),
+                      style: TextStyle(
+                          fontSize: 12, color: scheme.onSurfaceVariant)),
+                if (detail.repository.isNotEmpty)
+                  ExternalLink(
+                      url: detail.repository, label: context.l10n.source),
+                if (detail.docs.isNotEmpty)
+                  ExternalLink(url: detail.docs, label: context.l10n.docs),
+              ]),
             ]),
-          ]),
-        ),
-    ]);
+          ),
+      ]),
+    );
   }
 }
