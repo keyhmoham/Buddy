@@ -227,4 +227,11 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 30));
     expect(repo.chats.map((c) => c.id), contains('z'));
   });
+
+  test('reading a chat on another device clears its badge here', () async {
+    api.chatList = [chatOf().copyWith(unread: 4)];
+    await repo.init();
+    repo.applyEvent(const GatewayEvent('read_self', chatId: 'chat1'));
+    expect(repo.chat('chat1')!.unread, 0);
+  });
 }

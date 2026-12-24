@@ -698,7 +698,16 @@ class MessengerRepository extends ChangeNotifier {
 
   /// Sends a location or a contact card.
   Future<String> sendRich(String chatId, String kind, {double lat = 0, double lng = 0, String name = '', String address = '', String phone = '', String replyTo = '', bool silent = false}) async {
-    final id = await api.sendRich(chatId, kind, lat: lat, lng: lng, name: name, address: address, phone: phone, replyTo: replyTo, silent: silent);
+    final echo = _addEcho(chatId, body: name.isNotEmpty ? name : (kind == 'contact' ? phone : '$lat, $lng'), replyTo: replyTo);
+    final String id;
+    try {
+      id = await api.sendRich(chatId, kind, lat: lat, lng: lng, name: name, address: address, phone: phone, replyTo: replyTo, silent: silent);
+    } catch (_) {
+      _dropEcho(chatId, echo);
+      rethrow;
+    }
+    echo.confirmedId = id;
+    _settleEchoes(chatId);
     unawaited(_syncMessages(chatId));
     return id;
   }
@@ -920,6 +929,10 @@ class MessengerRepository extends ChangeNotifier {
           // A list that has settled is read once more, so nothing that arrived during the burst is missed.
           if (e.state == 'idle') unawaited(refreshChats());
         }
+      case 'read_self':
+        // The chat was read on another device of the person.
+        final c = chat(e.chatId);
+        if (c != null && c.unread > 0) chats = [for (final x in chats) x.id == c.id ? x.copyWith(unread: 0) : x];
       case 'avatar':
         // A chat's picture landed after the list was sent.
         unawaited(refreshChats());
