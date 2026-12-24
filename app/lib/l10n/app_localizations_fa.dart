@@ -10103,7 +10103,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get login => 'ورود';
+  String get login => 'نام کاربری و رمز';
 
   @override
   String get youSignInWithYourOwn =>
@@ -13117,4 +13117,9 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reactionsAreOffHere => 'واکنش در این گفتگو خاموش است.';
+
+  @override
+  String toolsCount(int count) {
+    return '$count ابزار';
+  }
 }

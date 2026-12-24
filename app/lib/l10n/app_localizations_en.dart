@@ -10092,7 +10092,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get login => 'Login';
+  String get login => 'Username & password';
 
   @override
   String get youSignInWithYourOwn =>
@@ -13106,4 +13106,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reactionsAreOffHere => 'Reactions are turned off in this chat.';
+
+  @override
+  String toolsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tools',
+      one: '1 tool',
+    );
+    return '$_temp0';
+  }
 }
