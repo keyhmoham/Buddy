@@ -112,7 +112,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
       }));
       // The browser started but nothing is drawn: say so instead of a spinner for ever.
       _noPicture = Timer(const Duration(seconds: 20), () {
-        if (_closed || _frame != null || _finished) return;
+        if (_closed || _frame != null || _finished || _status?.state == 'failed') return; // a closed window has said why already
         setState(() => _detail = 'Connected, but the node has sent no picture for 20 s. Its browser may be slow to start or have stopped: see the node\'s log.');
       });
     } on GatewayException catch (e) {
@@ -150,8 +150,11 @@ class _RemoteWindowState extends State<RemoteWindow> {
 
   static Future<String> _get(Uri uri) async {
     final r = await http.get(uri);
-    final body = r.body.length > 120 ? r.body.substring(0, 120) : r.body;
-    return '${r.statusCode} ${body.replaceAll(RegExp(r'\s+'), ' ')}';
+    // A page in front of the node (a CDN's or firewall's) is told apart by its title and the headers it adds.
+    final title = RegExp(r'<title[^>]*>([^<]{0,80})', caseSensitive: false).firstMatch(r.body)?.group(1)?.trim();
+    final body = title != null ? 'page "$title"' : (r.body.length > 120 ? r.body.substring(0, 120) : r.body).replaceAll(RegExp(r'\s+'), ' ');
+    final seen = [for (final h in const ['server', 'cf-ray', 'via', 'x-served-by']) if (r.headers[h] != null) '$h: ${r.headers[h]}'];
+    return '${r.statusCode} $body${seen.isEmpty ? '' : ' [${seen.join(', ')}]'}';
   }
 
   void _lost({String? why}) {
