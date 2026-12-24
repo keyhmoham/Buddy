@@ -776,6 +776,34 @@ class BridgedMessage {
 
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(ts);
 
+  /// A copy with a few fields changed: what the app shows at once for an action the network has not confirmed yet.
+  BridgedMessage copyWith({String? body, String? html, bool? edited, bool? redacted, List<BridgedReaction>? reactions, BridgedPoll? poll, bool? pinned, bool? starred}) => BridgedMessage(
+        id: id,
+        chatId: chatId,
+        sender: sender,
+        kind: kind,
+        body: body ?? this.body,
+        ts: ts,
+        media: media,
+        replyTo: replyTo,
+        thread: thread,
+        edited: edited ?? this.edited,
+        redacted: redacted ?? this.redacted,
+        reactions: reactions ?? this.reactions,
+        location: location,
+        html: html ?? this.html,
+        poll: poll ?? this.poll,
+        buttons: buttons,
+        keyboard: keyboard,
+        forwarded: forwarded,
+        viewOnce: viewOnce,
+        pinned: pinned ?? this.pinned,
+        starred: starred ?? this.starred,
+        expiresAt: expiresAt,
+        native: native,
+        plugin: plugin,
+      );
+
   factory BridgedMessage.fromJson(Map<String, dynamic> j) => BridgedMessage(
         id: _str(j['id']),
         chatId: _str(j['chat_id']),
@@ -860,6 +888,30 @@ class BridgedChat {
 
   /// The chat's disappearing-message timer in seconds (0: off).
   final int disappearAfter;
+
+  /// A copy with a few fields changed (the chat list shows an action at once, before the node answers).
+  BridgedChat copyWith({int? unread, BridgedMessage? last, int? activityAt, bool? pinned, bool? muted, int? disappearAfter}) => BridgedChat(
+        id: id,
+        platform: platform,
+        loginId: loginId,
+        title: title,
+        kind: kind,
+        avatar: avatar,
+        workspace: workspace,
+        members: members,
+        unread: unread ?? this.unread,
+        last: last ?? this.last,
+        activityAt: activityAt ?? this.activityAt,
+        request: request,
+        blocked: blocked,
+        caps: caps,
+        agentAccess: agentAccess,
+        pinned: pinned ?? this.pinned,
+        muted: muted ?? this.muted,
+        bot: bot,
+        disappearAfter: disappearAfter ?? this.disappearAfter,
+        clearMode: clearMode,
+      );
 
   /// The prefix of an [avatar] that is a Decillion file (the node stores a chat's picture as one): `file/<id>`.
   static const avatarFilePrefix = 'file/';

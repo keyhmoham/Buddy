@@ -95,6 +95,7 @@ class MessengerRepository extends ChangeNotifier {
     syncState.clear();
     _messages.clear();
     _echoes.clear();
+    _overlays.clear();
     _older.clear();
     _typing.clear();
     _bots.clear();
@@ -350,7 +351,7 @@ class MessengerRepository extends ChangeNotifier {
   /// message or answers with a new one.
   Future<ButtonResult> pressButton(String chatId, String messageId, String button) async {
     final r = await api.pressButton(chatId, messageId, button);
-    if (_liveSubscribed == false) unawaited(_syncMessages(chatId));
+    unawaited(_syncMessages(chatId));
     return r;
   }
 
@@ -360,12 +361,148 @@ class MessengerRepository extends ChangeNotifier {
     final now = DateTime.now().millisecondsSinceEpoch;
     bool gone(BridgedMessage m) => m.expiresAt > 0 && m.expiresAt <= now;
     if (real.any(gone)) real = [for (final m in real) if (!gone(m)) m];
+    real = _withOverlays(chatId, real);
     final echoes = _echoes[chatId];
     if (echoes == null || echoes.isEmpty) return real;
     final have = {for (final m in real) m.id};
     final shown = [for (final e in echoes) if (e.confirmedId == null || !have.contains(e.confirmedId)) e.message];
     if (shown.isEmpty) return real;
     return orderMessages([...real, ...shown]);
+  }
+
+  // ── what the person did, shown before the network answers ───────────────────
+
+  /// Changes to messages the person asked for and the network has not confirmed: a reaction, a delete, a pin, a vote, an edit.
+  /// They are drawn over the node's copy at once. One is dropped (the message goes back to how it was) when the network
+  /// refuses, and kept a few seconds after it agrees, so a read that was made before the network applied the change does not
+  /// flicker the message back.
+  final Map<String, List<_Overlay>> _overlays = {};
+  static const _overlayHold = Duration(seconds: 10);
+
+  List<BridgedMessage> _withOverlays(String chatId, List<BridgedMessage> real) {
+    final list = _overlays[chatId];
+    if (list == null || list.isEmpty) return real;
+    final now = DateTime.now();
+    var out = real;
+    for (final o in list) {
+      if (o.until != null && o.until!.isBefore(now)) continue;
+      var changed = false;
+      final next = <BridgedMessage>[];
+      for (final m in out) {
+        if (m.id == o.id) {
+          next.add(o.edit(m));
+          changed = true;
+        } else {
+          next.add(m);
+        }
+      }
+      if (changed) out = next;
+    }
+    return out;
+  }
+
+  /// Shows [edits] (message id and what changes) at once, then runs [call]. Whatever [call] throws, the changes are taken back.
+  Future<T> _optimistic<T>(String chatId, List<(String, BridgedMessage Function(BridgedMessage))> edits, Future<T> Function() call) async {
+    final os = [for (final e in edits) _Overlay(e.$1, e.$2)];
+    final now = DateTime.now();
+    (_overlays[chatId] ??= []).removeWhere((o) => o.until != null && o.until!.isBefore(now));
+    _overlays[chatId]!.addAll(os);
+    _notify();
+    final T r;
+    try {
+      r = await call();
+    } catch (_) {
+      _overlays[chatId]?.removeWhere(os.contains);
+      _notify();
+      rethrow;
+    }
+    final until = DateTime.now().add(_overlayHold);
+    for (final o in os) {
+      o.until = until;
+    }
+    return r;
+  }
+
+  /// Changes a chat of the list at once; [undo] puts it back when [call] fails.
+  Future<T> _optimisticChat<T>(String chatId, BridgedChat Function(BridgedChat) apply, BridgedChat Function(BridgedChat) undo, Future<T> Function() call) async {
+    final c = chat(chatId);
+    if (c != null) {
+      chats = _sorted([for (final x in chats) x.id == chatId ? apply(x) : x]);
+      _notify();
+    }
+    try {
+      return await call();
+    } catch (_) {
+      if (c != null && chat(chatId) != null) {
+        chats = _sorted([for (final x in chats) x.id == chatId ? undo(x) : x]);
+        _notify();
+      }
+      rethrow;
+    }
+  }
+
+  static BridgedMessage _reacted(BridgedMessage m, String key, bool on) {
+    final list = [...m.reactions];
+    final i = list.indexWhere((r) => r.key == key);
+    if (on) {
+      if (i < 0) {
+        list.add(BridgedReaction(key: key, count: 1, mine: true));
+      } else if (!list[i].mine) {
+        list[i] = BridgedReaction(key: key, count: list[i].count + 1, mine: true, by: list[i].by);
+      }
+    } else if (i >= 0 && list[i].mine) {
+      final n = list[i].count - 1;
+      if (n <= 0) {
+        list.removeAt(i);
+      } else {
+        list[i] = BridgedReaction(key: key, count: n, mine: false, by: list[i].by);
+      }
+    }
+    return m.copyWith(reactions: list);
+  }
+
+  static BridgedMessage _voted(BridgedMessage m, List<String> answers) {
+    final p = m.poll;
+    if (p == null) return m;
+    final was = p.answers.any((a) => a.mine);
+    final now = answers.isNotEmpty;
+    return m.copyWith(
+      poll: BridgedPoll(
+        question: p.question,
+        maxSelections: p.maxSelections,
+        disclosed: p.disclosed,
+        ended: p.ended,
+        voters: p.voters + (now && !was ? 1 : 0) - (!now && was ? 1 : 0),
+        answers: [
+          for (final a in p.answers)
+            PollAnswer(id: a.id, text: a.text, votes: a.votes + (answers.contains(a.id) ? 1 : 0) - (a.mine ? 1 : 0), mine: answers.contains(a.id)),
+        ],
+      ),
+    );
+  }
+
+  /// Draws a message the person is sending, at once.
+  _Echo _addEcho(String chatId, {String body = '', String replyTo = '', BridgedPoll? poll}) {
+    final echo = _Echo(BridgedMessage(
+      id: 'pending-${++_echoN}',
+      chatId: chatId,
+      sender: const BridgedSender(id: '', name: '', me: true),
+      kind: 'text',
+      body: body,
+      ts: DateTime.now().millisecondsSinceEpoch,
+      replyTo: replyTo,
+      poll: poll,
+    ));
+    (_echoes[chatId] ??= []).add(echo);
+    _notify();
+    return echo;
+  }
+
+  /// Takes back a message the network refused.
+  void _dropEcho(String chatId, _Echo? echo) {
+    if (echo == null) return;
+    _echoes[chatId]?.remove(echo);
+    _notify();
   }
 
   /// Whether [id] is a send the network has not confirmed yet.
@@ -434,8 +571,10 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   Future<void> markRead(String chatId) async {
+    final before = chat(chatId)?.unread ?? 0;
     try {
-      await api.markRead(chatId);
+      // The badge goes at once; it comes back if the network could not be told.
+      await _optimisticChat(chatId, (c) => c.copyWith(unread: 0), (c) => c.copyWith(unread: before), () => api.markRead(chatId));
     } on GatewayException {
       // Not being able to mark it read is not worth interrupting anyone for.
     }
@@ -448,27 +587,15 @@ class MessengerRepository extends ChangeNotifier {
     _Echo? echo;
     // A scheduled message is not in the chat yet, so nothing is shown for it.
     if (editOf.isEmpty && text.trim().isNotEmpty && scheduleAt == 0) {
-      final n = ++_echoN;
-      echo = _Echo(BridgedMessage(
-        id: 'pending-$n',
-        chatId: chatId,
-        sender: const BridgedSender(id: '', name: '', me: true),
-        kind: 'text',
-        body: text,
-        ts: DateTime.now().millisecondsSinceEpoch,
-        replyTo: replyTo,
-      ));
-      (_echoes[chatId] ??= []).add(echo);
-      _notify();
+      echo = _addEcho(chatId, body: text, replyTo: replyTo);
     }
     final String id;
     try {
-      id = await api.send(chatId, text, replyTo: replyTo, editOf: editOf, silent: silent, scheduleAt: scheduleAt, txn: echo == null ? '' : 'app-${echo.message.id}-${DateTime.now().microsecondsSinceEpoch}');
+      Future<String> call() => api.send(chatId, text, replyTo: replyTo, editOf: editOf, silent: silent, scheduleAt: scheduleAt, txn: echo == null ? '' : 'app-${echo.message.id}-${DateTime.now().microsecondsSinceEpoch}');
+      // An edit shows the new text at once; the old one comes back if the network refuses it.
+      id = editOf.isEmpty ? await call() : await _optimistic(chatId, [(editOf, (m) => m.copyWith(body: text, html: '', edited: true))], call);
     } catch (_) {
-      if (echo != null) {
-        _echoes[chatId]?.remove(echo);
-        _notify();
-      }
+      _dropEcho(chatId, echo);
       rethrow;
     }
     if (echo != null) {
@@ -481,8 +608,8 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   Future<void> deleteMessage(String chatId, String eventId) async {
-    await api.deleteMessage(chatId, eventId);
-    if (_liveSubscribed == false) unawaited(_syncMessages(chatId));
+    await _optimistic(chatId, [(eventId, (m) => m.copyWith(redacted: true))], () => api.deleteMessage(chatId, eventId));
+    unawaited(_syncMessages(chatId));
   }
 
   final Map<String, (DateTime, ReactionChoices)> _reactionChoices = {};
@@ -501,17 +628,48 @@ class MessengerRepository extends ChangeNotifier {
     }
   }
 
-  Future<void> react(String chatId, String eventId, String key, {required bool on}) async {
-    await api.react(chatId, eventId, key, on: on);
-    if (_liveSubscribed == false) unawaited(_syncMessages(chatId));
+  Future<void> react(String chatId, String eventId, String key, {required bool on}) => setReaction(chatId, eventId, on ? key : '', remove: on ? const [] : [key]);
+
+  /// Puts [key] on a message (when it is not empty) after taking [remove] off it (a network that takes one reaction per
+  /// message replaces it). The message shows the end result at once; the calls go in order, and if one is refused the message
+  /// goes back to how it was.
+  Future<void> setReaction(String chatId, String eventId, String key, {List<String> remove = const []}) async {
+    await _optimistic(chatId, [
+      (eventId, (m) {
+        var out = m;
+        for (final k in remove) {
+          out = _reacted(out, k, false);
+        }
+        return key.isEmpty ? out : _reacted(out, key, true);
+      }),
+    ], () async {
+      for (final k in remove) {
+        await api.react(chatId, eventId, k, on: false);
+      }
+      if (key.isNotEmpty) await api.react(chatId, eventId, key, on: true);
+    });
+    unawaited(_syncMessages(chatId));
   }
 
   /// Sends a file, a photo or a voice note. The message is read back at once, so it is on the
   /// screen without waiting for the stream.
   Future<String> sendMedia(String chatId, Uint8List bytes,
       {required String name, required String mime, String caption = '', String replyTo = '', bool voice = false, int width = 0, int height = 0, int durationMs = 0, bool silent = false, int scheduleAt = 0, bool viewOnce = false, bool videoNote = false}) async {
-    final id = await api.sendMedia(chatId, bytes,
-        name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs, silent: silent, scheduleAt: scheduleAt, viewOnce: viewOnce, videoNote: videoNote);
+    // The bubble is on the screen while the file goes up (it can take a while): the caption, or the file's name, until the real
+    // message comes back. A scheduled message is not in the chat yet.
+    final echo = scheduleAt == 0 ? _addEcho(chatId, body: caption.isNotEmpty ? caption : name, replyTo: replyTo) : null;
+    final String id;
+    try {
+      id = await api.sendMedia(chatId, bytes,
+          name: name, mime: mime, caption: caption, replyTo: replyTo, voice: voice, width: width, height: height, durationMs: durationMs, silent: silent, scheduleAt: scheduleAt, viewOnce: viewOnce, videoNote: videoNote);
+    } catch (_) {
+      _dropEcho(chatId, echo);
+      rethrow;
+    }
+    if (echo != null) {
+      echo.confirmedId = id;
+      _settleEchoes(chatId);
+    }
     unawaited(_syncMessages(chatId));
     return id;
   }
@@ -523,17 +681,18 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   Future<void> pinMessage(String chatId, String messageId, {required bool on}) async {
-    await api.pinMessage(chatId, messageId, on: on);
+    await _optimistic(chatId, [(messageId, (m) => m.copyWith(pinned: on))], () => api.pinMessage(chatId, messageId, on: on));
     unawaited(_syncMessages(chatId));
   }
 
   Future<void> star(String chatId, String messageId, {required bool on}) async {
-    await api.star(chatId, messageId, on: on);
+    await _optimistic(chatId, [(messageId, (m) => m.copyWith(starred: on))], () => api.star(chatId, messageId, on: on));
     unawaited(_syncMessages(chatId));
   }
 
   Future<void> setDisappear(String chatId, int seconds) async {
-    await api.setDisappear(chatId, seconds);
+    final before = chat(chatId)?.disappearAfter ?? 0;
+    await _optimisticChat(chatId, (c) => c.copyWith(disappearAfter: seconds), (c) => c.copyWith(disappearAfter: before), () => api.setDisappear(chatId, seconds));
     unawaited(refreshChats());
   }
 
@@ -545,13 +704,28 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   Future<String> startPoll(String chatId, {required String question, required List<String> answers, int maxSelections = 1, bool hidden = false}) async {
-    final id = await api.startPoll(chatId, question: question, answers: answers, maxSelections: maxSelections, hidden: hidden);
+    final echo = _addEcho(chatId,
+        poll: BridgedPoll(
+          question: question,
+          answers: [for (var i = 0; i < answers.length; i++) PollAnswer(id: 'pending-$i', text: answers[i])],
+          maxSelections: maxSelections,
+          disclosed: !hidden,
+        ));
+    final String id;
+    try {
+      id = await api.startPoll(chatId, question: question, answers: answers, maxSelections: maxSelections, hidden: hidden);
+    } catch (_) {
+      _dropEcho(chatId, echo);
+      rethrow;
+    }
+    echo.confirmedId = id;
+    _settleEchoes(chatId);
     unawaited(_syncMessages(chatId));
     return id;
   }
 
   Future<void> vote(String chatId, String pollId, List<String> answers) async {
-    await api.vote(chatId, pollId, answers);
+    await _optimistic(chatId, [(pollId, (m) => _voted(m, answers))], () => api.vote(chatId, pollId, answers));
     unawaited(_syncMessages(chatId));
   }
 
@@ -738,6 +912,8 @@ class MessengerRepository extends ChangeNotifier {
           _messages[m.chatId] = _merge(_messages[m.chatId]!, [m]);
           _settleEchoes(m.chatId);
         }
+        // The node's message events carry no chat, so the list is told here: its preview, its place and its badge.
+        if (m != null) _noteInList(m, isNew: e.type == 'message');
       case 'sync':
         if (e.platform.isNotEmpty) {
           syncState[e.platform] = PlatformSync(platform: e.platform, chats: e.count, syncing: e.state == 'syncing');
@@ -754,6 +930,26 @@ class MessengerRepository extends ChangeNotifier {
         _setTyping(e.chatId, e.typing);
     }
     _notify();
+  }
+
+  /// Brings the chat list up to date with a message that just arrived (or changed). A chat the list does not have yet is read.
+  void _noteInList(BridgedMessage m, {required bool isNew}) {
+    final i = chats.indexWhere((c) => c.id == m.chatId);
+    if (i < 0) {
+      if (isNew && !_gone.contains(m.chatId)) unawaited(refreshChats());
+      return;
+    }
+    final c = chats[i];
+    final last = c.last;
+    if (last != null && last.id == m.id) {
+      // The newest message was edited, deleted or reacted to.
+      chats = [for (final x in chats) x.id == c.id ? x.copyWith(last: m) : x];
+      return;
+    }
+    // An older message (history arriving) changes nothing in the list.
+    if (!isNew || (last != null && m.ts < last.ts)) return;
+    final unread = !m.sender.me && _watching != c.id ? c.unread + 1 : c.unread;
+    chats = _sorted([for (final x in chats) x.id == c.id ? x.copyWith(last: m, activityAt: m.ts > c.activityAt ? m.ts : c.activityAt, unread: unread) : x]);
   }
 
   static List<BridgedChat> _sorted(List<BridgedChat> list) =>
@@ -801,6 +997,15 @@ class MessengerRepository extends ChangeNotifier {
     stopLive();
     super.dispose();
   }
+}
+
+class _Overlay {
+  _Overlay(this.id, this.edit);
+  final String id;
+  final BridgedMessage Function(BridgedMessage) edit;
+
+  /// Null while the network has not answered; then the time after which the node's own copy is trusted again.
+  DateTime? until;
 }
 
 class _Echo {

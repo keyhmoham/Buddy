@@ -275,12 +275,7 @@ class BridgedChatActions extends RoomChatActions {
     }
     // A network that allows one reaction per message (WhatsApp) replaces it.
     final limit = _caps.reactionLimit;
-    if (limit > 0) {
-      for (var i = 0; i <= mine.length - limit; i++) {
-        await repo.react(chatId, b.id, mine[i], on: false);
-      }
-    }
-    await repo.react(chatId, b.id, emoji, on: true);
+    await repo.setReaction(chatId, b.id, emoji, remove: [if (limit > 0) for (var i = 0; i <= mine.length - limit; i++) mine[i]]);
   }
 
   @override

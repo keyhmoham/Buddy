@@ -148,7 +148,8 @@ void main() {
     expect(api.reactions.last, '+👍@1');
     await tester.longPress(find.byKey(const ValueKey('reaction-1-👍')));
     await tester.pumpAndSettle();
-    expect(find.text('Dana, Eli'), findsOneWidget, reason: 'who reacted');
+    // The person's own 👍 is already counted (3), though the node has named only two so far.
+    expect(find.text('Dana, Eli and 1 more'), findsOneWidget, reason: 'who reacted');
     await close(tester);
   });
 

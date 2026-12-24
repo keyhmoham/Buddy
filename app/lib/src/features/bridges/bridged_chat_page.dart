@@ -426,12 +426,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       }
       // A network that allows one reaction per message (WhatsApp) replaces it.
       final limit = chat.caps.reactionLimit;
-      if (limit > 0) {
-        for (var i = 0; i <= mine.length - limit; i++) {
-          await widget.repo.react(chat.id, m.id, mine[i], on: false);
-        }
-      }
-      await widget.repo.react(chat.id, m.id, key, on: true);
+      await widget.repo.setReaction(chat.id, m.id, key, remove: [if (limit > 0) for (var i = 0; i <= mine.length - limit; i++) mine[i]]);
     } catch (e) {
       _snack(_errorText(e));
     }

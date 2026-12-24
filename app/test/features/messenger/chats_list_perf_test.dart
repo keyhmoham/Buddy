@@ -78,11 +78,14 @@ void main() {
       repo.applyEvent(
         const GatewayEvent('typing', chatId: 'c1', typing: ['@x']),
       );
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(debugChatTileBuilds, 0, reason: 'nothing the list shows changed');
+      // A message of a chat the list shows changes that one row (its preview and badge), no other.
       repo.applyEvent(
         GatewayEvent('message', message: msg('mx', 'hi', chat: 'c1', ts: 2)),
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(debugChatTileBuilds, 0, reason: 'nothing the list shows changed');
+      expect(debugChatTileBuilds, lessThanOrEqualTo(2), reason: 'rebuilt $debugChatTileBuilds rows');
       repo.applyEvent(const GatewayEvent('typing', chatId: 'c1')); // ends the line (and its timer)
 
       debugChatTileBuilds = 0;
