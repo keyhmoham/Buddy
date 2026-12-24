@@ -164,6 +164,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
     }
     return Scaffold(
       appBar: PageAppBar(
+        leading: BackButton(key: const ValueKey('contact-back'), onPressed: () => Navigator.maybePop(context)),
         title: Text(l10n.contactPickTitle),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
