@@ -432,6 +432,8 @@ class BridgedCaps {
     this.videoNote = false,
     this.locationAs = '',
     this.contactAs = '',
+    this.noSend = false,
+    this.noSendWhy = '',
   });
   final bool reply, edit, delete, reaction, thread, files, readReceipts, typing;
   final int maxText;
@@ -455,6 +457,12 @@ class BridgedCaps {
 
   /// How a place and a contact card go where the network has no message for them: `link`, `vcard` or `text`; empty is the network's own.
   final String locationAs, contactAs;
+
+  /// True only where the network said this person may not write here (a channel they only read, an announcement-only
+  /// group, a muted member, ...). Unknown rights leave it false, so nobody who can send loses the composer.
+  /// [noSendWhy] is the reason code: readonly, announce, banned, left, deleted, system, admins, moderators.
+  final bool noSend;
+  final String noSendWhy;
 
   bool formats(String feature) => formatting.contains(feature);
 
@@ -510,6 +518,8 @@ class BridgedCaps {
       videoNote: _bool(j['video_note']),
       locationAs: _str(j['location_as']),
       contactAs: _str(j['contact_as']),
+      noSend: _bool(j['no_send']),
+      noSendWhy: _str(j['no_send_why']),
     );
   }
 }

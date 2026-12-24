@@ -5877,6 +5877,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youBlockedThisChat => 'You blocked this chat.';
 
   @override
+  String get onlyAdminsCanPostHere => 'Only admins can send messages here.';
+
+  @override
+  String get onlyModeratorsCanPostHere =>
+      'Only moderators and admins can send messages here.';
+
+  @override
+  String get youCanTSendMessagesHere =>
+      'You can\'t send messages in this chat.';
+
+  @override
+  String get joinToSendMessages => 'Join this chat to send messages.';
+
+  @override
+  String get thisAccountWasDeleted => 'This account was deleted.';
+
+  @override
   String get clearSelection => 'Clear selection';
 
   @override

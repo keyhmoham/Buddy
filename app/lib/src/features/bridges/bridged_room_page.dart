@@ -749,7 +749,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
               },
         onTyping: () => unawaited(repo.typing(chat.id, on: true)),
         typing: typingNames(repo.typingIn(chat.id), chat, context.l10n.someone),
-        composerNotice: chat.blocked ? context.l10n.youBlockedThisChat : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null),
+        composerNotice: chat.blocked ? context.l10n.youBlockedThisChat : (chat.caps.noSend ? noSendNotice(context, chat.caps.noSendWhy) : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null)),
         chrome: _chrome,
         inputController: _input,
         bare: true,
@@ -851,5 +851,26 @@ class _UnreadDivider extends StatelessWidget {
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
       ]),
     );
+  }
+}
+
+/// Why the person may not write in a chat, in words, from the reason code the network gave (see BridgedCaps.noSendWhy).
+String noSendNotice(BuildContext context, String why) {
+  final l = context.l10n;
+  switch (why) {
+    case 'readonly':
+    case 'announce':
+    case 'admins':
+      return l.onlyAdminsCanPostHere;
+    case 'moderators':
+      return l.onlyModeratorsCanPostHere;
+    case 'left':
+      return l.joinToSendMessages;
+    case 'deleted':
+      return l.thisAccountWasDeleted;
+    case 'system':
+      return l.youCanTReplyToThis;
+    default:
+      return l.youCanTSendMessagesHere;
   }
 }

@@ -5886,6 +5886,25 @@ class AppLocalizationsFa extends AppLocalizations {
   String get youBlockedThisChat => 'شما این گفتگو را مسدود کرده‌اید.';
 
   @override
+  String get onlyAdminsCanPostHere =>
+      'فقط مدیران می‌توانند اینجا پیام بفرستند.';
+
+  @override
+  String get onlyModeratorsCanPostHere =>
+      'فقط ناظران و مدیران می‌توانند اینجا پیام بفرستند.';
+
+  @override
+  String get youCanTSendMessagesHere =>
+      'شما نمی‌توانید در این گفتگو پیام بفرستید.';
+
+  @override
+  String get joinToSendMessages =>
+      'برای ارسال پیام ابتدا به این گفتگو بپیوندید.';
+
+  @override
+  String get thisAccountWasDeleted => 'این حساب حذف شده است.';
+
+  @override
   String get clearSelection => 'پاک کردن انتخاب';
 
   @override

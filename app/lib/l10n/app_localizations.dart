@@ -10383,6 +10383,36 @@ abstract class AppLocalizations {
   /// **'You blocked this chat.'**
   String get youBlockedThisChat;
 
+  /// No description provided for @onlyAdminsCanPostHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Only admins can send messages here.'**
+  String get onlyAdminsCanPostHere;
+
+  /// No description provided for @onlyModeratorsCanPostHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Only moderators and admins can send messages here.'**
+  String get onlyModeratorsCanPostHere;
+
+  /// No description provided for @youCanTSendMessagesHere.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'\'t send messages in this chat.'**
+  String get youCanTSendMessagesHere;
+
+  /// No description provided for @joinToSendMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Join this chat to send messages.'**
+  String get joinToSendMessages;
+
+  /// No description provided for @thisAccountWasDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This account was deleted.'**
+  String get thisAccountWasDeleted;
+
   /// No description provided for @clearSelection.
   ///
   /// In en, this message translates to:

@@ -29,6 +29,33 @@ void main() {
     return repo;
   }
 
+  testWidgets('no composer where the network says this person may not write; it stays when rights are unknown', (tester) async {
+    var repo = await open(tester, caps: BridgedCaps.fromJson({'reply': true, 'files': true, 'no_send': true, 'no_send_why': 'readonly'}));
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Only admins can send messages here.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+
+    repo = await open(tester, caps: BridgedCaps.fromJson({'reply': true, 'files': true, 'no_send': true, 'no_send_why': 'left'}));
+    expect(find.text('Join this chat to send messages.'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+
+    repo = await open(tester, caps: BridgedCaps.fromJson({'reply': true, 'files': true}));
+    expect(find.byType(TextField), findsWidgets);
+    expect(find.text('Only admins can send messages here.'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  test('caps keep no-send false unless the node said so', () {
+    expect(const BridgedCaps().noSend, isFalse);
+    expect(BridgedCaps.fromJson(const {}).noSend, isFalse);
+    final c = BridgedCaps.fromJson({'no_send': true, 'no_send_why': 'announce'});
+    expect(c.noSend, isTrue);
+    expect(c.noSendWhy, 'announce');
+  });
+
   testWidgets('draws the chat with the Decillion chat screen', (tester) async {
     final repo = await open(tester);
     expect(find.byType(RoomChat), findsOneWidget);
