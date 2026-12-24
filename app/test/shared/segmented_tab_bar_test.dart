@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
@@ -73,4 +75,44 @@ void main() {
     expect(pillWidth(tester), 390 - 32);
     expect(overflow(tester), greaterThan(0));
   });
+
+  // Caption widths differ between the selected (bold) and resting weights, so
+  // a width worked out ahead of layout leaves a gap after the last tab.
+  for (final direction in TextDirection.values) {
+    testWidgets('the pill ends where its tabs end, ${direction.name}',
+        (tester) async {
+      tester.view.physicalSize = const Size(1200, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+        home: Scaffold(
+          body: Directionality(
+            textDirection: direction,
+            child: const Center(
+              child: SegmentedTabBar(
+                width: 900,
+                labels: ['All', 'Personal', 'Rooms', 'Messengers'],
+                counts: [470, 0, 1, 469],
+                selectedIndex: 3,
+              ),
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      final pill = tester.getRect(find
+          .descendant(
+              of: find.byType(SegmentedTabBar),
+              matching: find.byType(Container))
+          .first);
+      final tabs = [
+        for (var i = 0; i < 4; i++) tester.getRect(find.byType(Tab).at(i)),
+      ];
+      final left = tabs.map((r) => r.left).reduce(math.min) - pill.left;
+      final right = pill.right - tabs.map((r) => r.right).reduce(math.max);
+      expect(left, closeTo(right, .5));
+      expect(overflow(tester), 0);
+    });
+  }
 }
