@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -29,6 +30,7 @@ class RemoteWindow extends StatefulWidget {
     required this.onCancel,
     this.onPaste,
     this.connect,
+    this.probe,
   });
 
   /// Asks the node for a browser of this size (`MessengerApi.browserStart`, or a local handoff).
@@ -42,6 +44,9 @@ class RemoteWindow extends StatefulWidget {
 
   /// Replaces the socket (tests).
   final WebSocketChannel Function(Uri uri)? connect;
+
+  /// Replaces the plain HTTP request that tells a blocked WebSocket from an unreachable node (tests): the answer's status and start of body.
+  final Future<String> Function(Uri uri)? probe;
 
   @override
   State<RemoteWindow> createState() => _RemoteWindowState();
@@ -117,6 +122,38 @@ class _RemoteWindowState extends State<RemoteWindow> {
     }
   }
 
+  bool _probed = false;
+
+  /// A WebSocket that fails says nothing about why. The same address asked over plain HTTP (with a ticket that cannot be good, so
+  /// nothing is used up) shows whether the node is reached at all: its own refusal in JSON means the route works and only the
+  /// WebSocket upgrade is stopped (a proxy, a CDN, a VPN or the Origin check); anything else means the request never reached the node.
+  Future<void> _explain() async {
+    if (_probed || _frame != null) return;
+    _probed = true;
+    final session = _session;
+    if (session == null) return;
+    final ws = Uri.parse(session.url);
+    final uri = ws.replace(scheme: ws.scheme == 'wss' ? 'https' : 'http', queryParameters: {'ticket': 'probe'});
+    String answer;
+    try {
+      answer = await (widget.probe ?? _get)(uri).timeout(const Duration(seconds: 10));
+    } catch (e) {
+      answer = 'no answer ($e)';
+    }
+    if (_closed) return;
+    final reached = answer.contains('sign-in window') || answer.contains('"code"');
+    final verdict = reached
+        ? 'The node answers plain HTTP at this address, so only the WebSocket is stopped: a proxy, CDN or VPN that does not pass WebSocket upgrades, or the node refusing the page\'s Origin (its log says which).'
+        : 'The node did not answer as the node at this address, so the request does not reach it as /v1 traffic (check the proxy\'s routing).';
+    setState(() => _detail = '${_detail ?? ''}\n$verdict\nPlain HTTP answered: $answer');
+  }
+
+  static Future<String> _get(Uri uri) async {
+    final r = await http.get(uri);
+    final body = r.body.length > 120 ? r.body.substring(0, 120) : r.body;
+    return '${r.statusCode} ${body.replaceAll(RegExp(r'\s+'), ' ')}';
+  }
+
   void _lost({String? why}) {
     if (_closed || _finished) return;
     final s = _status;
@@ -125,6 +162,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
     final reason = _channel?.closeReason;
     final detail = why ?? (code != null ? 'Closed by the other side ($code${reason != null && reason.isNotEmpty ? ': $reason' : ''}).' : null);
     setState(() => _detail = _frame == null ? (detail ?? 'The connection closed before any picture arrived.') : detail);
+    if (_frame == null) unawaited(_explain());
     setState(() => _status = BrowserStatus(state: 'failed', reason: appL10n.remoteConnectionLost, width: _w, height: _h));
   }
 

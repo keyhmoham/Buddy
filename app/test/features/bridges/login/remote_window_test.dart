@@ -149,7 +149,7 @@ void main() {
     expect(pasted, isTrue);
   });
 
-  Future<void> pumpWindow(WidgetTester tester, _FakeSocket socket) async {
+  Future<void> pumpWindow(WidgetTester tester, _FakeSocket socket, {Future<String> Function(Uri)? probe}) async {
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -160,6 +160,7 @@ void main() {
             networkName: 'Facebook',
             open: (w, h) async => const BrowserSession(session: 's1', url: 'wss://node.test/b?ticket=t', status: BrowserStatus(state: 'starting', width: 400, height: 600)),
             connect: (_) => socket,
+            probe: probe,
             onDone: (_) {},
             onCancel: () {},
           ),
@@ -172,8 +173,15 @@ void main() {
 
   testWidgets('a socket the proxy or node refuses says so instead of a spinner', (tester) async {
     final socket = _FakeSocket()..readyError = Exception('WebSocket connection failed');
-    await pumpWindow(tester, socket);
+    Uri? probed;
+    await pumpWindow(tester, socket, probe: (u) async {
+      probed = u;
+      return '403 {"error":"this sign-in window is not open for you","code":"permission"}';
+    });
     await tester.pump();
+    await tester.pump();
+    expect(probed.toString(), 'https://node.test/b?ticket=probe');
+    expect(find.textContaining('only the WebSocket is stopped'), findsOneWidget);
     expect(find.byKey(const ValueKey('remote-detail')), findsOneWidget);
     expect(find.textContaining('could not be opened'), findsOneWidget);
     expect(find.textContaining('WebSocket upgrades'), findsOneWidget);
