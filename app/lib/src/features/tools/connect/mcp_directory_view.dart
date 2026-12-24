@@ -49,7 +49,6 @@ class ExternalLink extends StatelessWidget {
         style: TextStyle(
           fontSize: 12,
           color: scheme.primary,
-          decoration: TextDecoration.underline,
         ),
       ),
     );
