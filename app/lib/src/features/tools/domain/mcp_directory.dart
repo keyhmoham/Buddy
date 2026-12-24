@@ -104,7 +104,7 @@ class GlamaConnector {
   /// A row's small print: how many tools, and what it asks.
   String get summary {
     final parts = <String>[
-      if (toolCount > 0) '$toolCount tool${toolCount == 1 ? '' : 's'}',
+      if (toolCount > 0) appL10n.toolsCount(toolCount),
       if (authLabel(auth).isNotEmpty) authLabel(auth),
       if (healthy == false) appL10n.notAnsweringLately,
     ];
@@ -174,7 +174,7 @@ List<({String id, String label, List<String> attributes})> authFilters(
   }
 
   return [
-    (id: 'all', label: 'All', attributes: const <String>[]),
+    (id: 'all', label: appL10n.all, attributes: const <String>[]),
     for (final a in attributes)
       if (a.key.startsWith('auth:'))
         (id: a.key, label: short(a), attributes: [a.key]),

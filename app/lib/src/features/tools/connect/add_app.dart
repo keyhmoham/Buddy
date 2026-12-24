@@ -239,33 +239,33 @@ class _AddAppDialogState extends State<AddAppDialog> {
           padding: EdgeInsets.fromLTRB(24, compact ? 4 : 24, 24, 8),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: ShapeDecoration(
-                color: ThemeRoles.wellFill(context),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18)),
+            Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: ShapeDecoration(
+                  color: ThemeRoles.wellFill(context),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
+                ),
+                child: Icon(Icons.extension_outlined,
+                    color: ThemeRoles.wellInk(context), size: 22),
               ),
-              child: Icon(Icons.extension_outlined,
-                  color: ThemeRoles.wellInk(context), size: 26),
-            ),
-            const SizedBox(height: 16),
-            Text(context.l10n.addAnApp,
-                style: const TextStyle(
-                    fontSize: 24,
-                    height: 1.15,
-                    letterSpacing: -.4,
-                    fontWeight: FontWeight.w800)),
-            const SizedBox(height: 6),
-            Text(
-                context.l10n.appsGiveThisSpaceSAgents,
-                style: TextStyle(
-                    fontSize: 14, height: 1.4, color: scheme.onSurfaceVariant)),
-            const SizedBox(height: 22),
-            Text(context.l10n.findAnApp,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(context.l10n.addAnApp,
+                    style: const TextStyle(
+                        fontSize: 22,
+                        height: 1.15,
+                        letterSpacing: -.3,
+                        fontWeight: FontWeight.w800)),
+              ),
+            ]),
             const SizedBox(height: 8),
+            Text(context.l10n.appsGiveThisSpaceSAgents,
+                style: TextStyle(
+                    fontSize: 13, height: 1.4, color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 14),
             McpDirectoryView(
               service: widget.service,
               spaceId: widget.spaceId,
@@ -354,8 +354,9 @@ class _AddAppDialogState extends State<AddAppDialog> {
           ]),
         ),
       ),
+      const Divider(height: 1),
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+        padding: const EdgeInsets.fromLTRB(24, 10, 24, 14),
         child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           TextButton(
               onPressed: busy ? null : () => Navigator.of(context).pop(_added),

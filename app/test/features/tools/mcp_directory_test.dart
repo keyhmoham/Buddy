@@ -28,7 +28,7 @@ void main() {
     test('what a server asks of the person is said in a word', () {
       expect(authLabel('oauth2'), 'Sign in');
       expect(authLabel('api_key'), 'API key');
-      expect(authLabel('basic'), 'Login');
+      expect(authLabel('basic'), 'Username & password');
       expect(authLabel('none'), 'Open');
       expect(authLabel('weird'), '');
     });

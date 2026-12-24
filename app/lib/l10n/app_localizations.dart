@@ -17555,7 +17555,7 @@ abstract class AppLocalizations {
   /// No description provided for @login.
   ///
   /// In en, this message translates to:
-  /// **'Login'**
+  /// **'Username & password'**
   String get login;
 
   /// No description provided for @youSignInWithYourOwn.
@@ -22710,6 +22710,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reactions are turned off in this chat.'**
   String get reactionsAreOffHere;
+
+  /// No description provided for @toolsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 tool} other{{count} tools}}'**
+  String toolsCount(int count);
 }
 
 class _AppLocalizationsDelegate
