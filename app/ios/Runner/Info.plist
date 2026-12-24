@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Your position is used only when you choose to send your location in a chat.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Buddy uses the microphone for voice messages, dictation, and calls.</string>
 	<key>NSCameraUsageDescription</key>
