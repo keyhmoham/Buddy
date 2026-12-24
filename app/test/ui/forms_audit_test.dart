@@ -37,71 +37,97 @@ const _provider = LlmProvider(
   ],
 );
 
+class _NoRoutinesService extends FakeBuddyService {
+  @override
+  Future<List<Map<String, dynamic>>> fetchRoutines(
+    String spaceId, {
+    String roomId = '',
+  }) async => [];
+}
+
 void main() {
   setUpAll(() async {
     if (shots != null) await loadFonts();
   });
 
-  AppDependencies deps() {
-    final d = AppDependencies.withService(FakeBuddyService());
-    d.sessionController.setSession(const Session(
-      accountId: 'me',
-      handle: 'test',
-      token: 'x',
-      privateKey: '',
-      publicKey: '',
-      homeSpaceId: FakeBuddyService.homeId,
-    ));
+  AppDependencies deps([FakeBuddyService? service]) {
+    final d = AppDependencies.withService(service ?? FakeBuddyService());
+    d.sessionController.setSession(
+      const Session(
+        accountId: 'me',
+        handle: 'test',
+        token: 'x',
+        privateKey: '',
+        publicKey: '',
+        homeSpaceId: FakeBuddyService.homeId,
+      ),
+    );
     return d;
   }
 
-  final forms = <String,
-      (Widget Function(AppDependencies), Future<void> Function(WidgetTester))>{
-    'agent_create': (
-      (d) => Builder(
-          builder: (context) => FilledButton(
-              onPressed: () => showCreateBotForm(context,
-                  loadLlmCatalog: () async => const [_provider]),
-              child: const Text('open'))),
-      (t) => t.tap(find.text('open')),
-    ),
-    'routine_new': (
-      (d) => RoutinesPanel(
-          dependencies: d,
-          spaceId: FakeBuddyService.atlasId,
-          roomId: 'room-1',
-          roomName: 'General'),
-      (t) => t.tap(find.text('New routine')),
-    ),
-    'market_publish': (
-      (d) => MarketScreen(dependencies: d),
-      (t) => t.tap(find.text('Publish')),
-    ),
-    'wallet_add_credits': (
-      (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),
-      (t) => t.tap(find.text('Add credits')),
-    ),
-    'payout_request': (
-      (d) => Builder(
-          builder: (context) => FilledButton(
-              onPressed: () => showAccountActionForm(context,
-                  namespace: 'finance',
-                  action: 'payout_request',
-                  initialBody: const {'_available': 25000000}),
-              child: const Text('open'))),
-      (t) => t.tap(find.text('open')),
-    ),
-    'generic_routine': (
-      (d) => Builder(
-          builder: (context) => FilledButton(
-              onPressed: () => showBackendActionForm(context,
-                  namespace: 'routines',
-                  action: 'create',
-                  initialBody: const {'space': 'space-1'}),
-              child: const Text('open'))),
-      (t) => t.tap(find.text('open')),
-    ),
-  };
+  final forms =
+      <
+        String,
+        (Widget Function(AppDependencies), Future<void> Function(WidgetTester))
+      >{
+        'agent_create': (
+          (d) => Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => showCreateBotForm(
+                context,
+                loadLlmCatalog: () async => const [_provider],
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          (t) => t.tap(find.text('open')),
+        ),
+        'routine_new': (
+          (d) => RoutinesPanel(
+            dependencies: d,
+            spaceId: FakeBuddyService.atlasId,
+            roomId: 'room-1',
+            roomName: 'General',
+          ),
+          (t) => t.tap(find.text('Create first routine')),
+        ),
+        'market_publish': (
+          (d) => MarketScreen(dependencies: d),
+          (t) => t.tap(find.text('Publish')),
+        ),
+        'wallet_add_credits': (
+          (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),
+          (t) => t.tap(find.text('Add credits')),
+        ),
+        'payout_request': (
+          (d) => Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => showAccountActionForm(
+                context,
+                namespace: 'finance',
+                action: 'payout_request',
+                initialBody: const {'_available': 25000000},
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          (t) => t.tap(find.text('open')),
+        ),
+        'generic_routine': (
+          (d) => Builder(
+            builder: (context) => FilledButton(
+              onPressed: () => showBackendActionForm(
+                context,
+                namespace: 'routines',
+                action: 'create',
+                initialBody: const {'space': 'space-1'},
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          (t) => t.tap(find.text('open')),
+        ),
+      };
 
   for (final size in sizes.entries) {
     for (final form in forms.entries) {
@@ -114,28 +140,41 @@ void main() {
               .map((m) => m.group(0)!.split('/lib/').last)
               .take(2)
               .join(' < ');
-          errors
-              .add('${details.exceptionAsString().split('\n').first} @ $where');
+          errors.add(
+            '${details.exceptionAsString().split('\n').first} @ $where',
+          );
         };
         tester.view.physicalSize = size.value;
         tester.view.devicePixelRatio = 1;
         try {
-          await tester.pumpWidget(AppSettingsScope(
-            controller: AppSettingsController(),
-            child: MaterialApp(
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
-              home: Scaffold(body: Center(child: form.value.$1(deps()))),
+          await tester.pumpWidget(
+            AppSettingsScope(
+              controller: AppSettingsController(),
+              child: MaterialApp(
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+                home: Scaffold(
+                  body: Center(
+                    child: form.value.$1(
+                      deps(
+                        form.key == 'routine_new' ? _NoRoutinesService() : null,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ));
+          );
           await tester.pumpAndSettle();
           await form.value.$2(tester);
           await tester.pumpAndSettle();
           if (shots != null) {
             await expectLater(
-                find.byType(MaterialApp),
-                matchesGoldenFile(
-                    Uri.file('$shots/form_${size.key}_${form.key}.png')));
+              find.byType(MaterialApp),
+              matchesGoldenFile(
+                Uri.file('$shots/form_${size.key}_${form.key}.png'),
+              ),
+            );
           }
         } finally {
           await tester.pumpWidget(const SizedBox());

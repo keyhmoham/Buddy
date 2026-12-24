@@ -239,6 +239,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
     final next = _dueSoon;
     final shown = _shown;
     final count = _routines.length;
+    final hasRoutines = !_loading && _routines.isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(gutter, compact ? 16 : 22, gutter, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -248,19 +249,21 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
           subtitle:
               context.l10n.scheduledTask(widget.roomName, count, count == 1 ? '' : 's'),
           onClose: () => Navigator.pop(context),
+          inlineActions: true,
           actions: [
             IconButton(
                 tooltip: context.l10n.refresh,
                 onPressed: _load,
                 icon: const Icon(Icons.refresh_rounded)),
-            FilledButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(context.l10n.newRoutine)),
+            if (hasRoutines)
+              IconButton.filled(
+                  tooltip: context.l10n.newRoutine,
+                  onPressed: _create,
+                  icon: const Icon(Icons.add_rounded)),
           ],
         ),
         const SizedBox(height: 14),
-        SegmentedTabBar(
+        if (hasRoutines) SegmentedTabBar(
           alignment: AlignmentDirectional.centerStart,
           compact: compact,
           width: 620,
@@ -275,10 +278,6 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
             Icons.error_outline_rounded,
           ],
         ),
-        if (next != null) ...[
-          const SizedBox(height: 10),
-          _NextRunBanner(routine: next, now: _now, onTap: () => _edit(next)),
-        ],
         const SizedBox(height: 8),
         Expanded(
           child: _loading
@@ -288,14 +287,21 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                   ? _Empty(
                       icon: Icons.cloud_off_rounded,
                       title: context.l10n.couldNotLoadRoutines,
-                      body: _error!)
+                      body: _error!,
+                      action: FilledButton.icon(
+                          onPressed: () {
+                            setState(() => _loading = true);
+                            _load();
+                          },
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(context.l10n.retry)))
                   : _routines.isEmpty
                       ? _Empty(
                           icon: Icons.schedule_rounded,
                           title: context.l10n.noRoutinesYet,
                           body:
                               context.l10n.scheduleADelayedOrPeriodicTask,
-                          action: FilledButton.tonalIcon(
+                          action: FilledButton.icon(
                               onPressed: _create,
                               icon: const Icon(Icons.add_rounded, size: 18),
                               label: Text(context.l10n.createFirstRoutine)))
@@ -324,6 +330,15 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                               ),
                             ),
         ),
+        if (next != null && !_loading)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 12),
+              child: _NextRunBanner(
+                  routine: next, now: _now, onTap: () => _edit(next)),
+            ),
+          ),
       ]),
     );
   }
@@ -481,11 +496,14 @@ class _RoutineCard extends StatelessWidget {
               size: 15,
               color: emphasize ? scheme.primary : scheme.onSurfaceVariant),
           const SizedBox(width: 5),
-          Text(text,
-              style: emphasize
-                  ? meta.copyWith(
-                      color: scheme.primary, fontWeight: FontWeight.w700)
-                  : meta),
+          Flexible(
+            child: Text(text,
+                overflow: TextOverflow.ellipsis,
+                style: emphasize
+                    ? meta.copyWith(
+                        color: scheme.primary, fontWeight: FontWeight.w700)
+                    : meta),
+          ),
         ]);
 
     return Material(
