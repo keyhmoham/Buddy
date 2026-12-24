@@ -321,16 +321,6 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
           decoration: InputDecoration(
             prefixIcon: const Icon(Icons.search_rounded),
             hintText: context.l10n.searchApps,
-            filled: true,
-            fillColor: context.surfaceColor(SurfaceRole.inset),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: AppShape.borderRadius(context, AppShape.control),
-              borderSide: BorderSide.none,
-            ),
             isDense: true,
           ),
         ),
@@ -342,7 +332,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
             children: [
               for (final f in filters)
                 ChoiceChip(
-                  label: Text(f.label),
+                  label: Text(f.label, style: const TextStyle(height: 1.5)),
                   selected: f.id == _filter,
                   showCheckmark: false,
                   visualDensity: VisualDensity.compact,
@@ -454,8 +444,10 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: context.surfaceColor(SurfaceRole.inset),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        color: ThemeChrome.cardFillColor(context),
+        shape: RoundedRectangleBorder(
+          borderRadius: ThemeChrome.softCardCorners(context),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
