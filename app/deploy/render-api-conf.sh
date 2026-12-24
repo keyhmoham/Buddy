@@ -8,7 +8,7 @@
 # buddy-api.local.conf instead of the template below: nginx's own `resolver`
 # only speaks real DNS and cannot resolve "localhost".
 #
-# Also writes /etc/nginx/buddy-payments.conf: /_buddy/ proxied to the Bale payments
+# Also writes /etc/nginx/buddy-ws.conf (see DECILLION_WS_URL below) and /etc/nginx/buddy-payments.conf: /_buddy/ proxied to the Bale payments
 # gateway (docs/bale-payments.md), on the page's own origin (the gateway sends no
 # CORS headers). BUDDY_PAYMENTS_URL says where it is (docker compose and the
 # Render blueprint set it); unset, /_buddy/ answers 404 so the app knows at once
@@ -61,6 +61,44 @@ case "$DECILLION_API_HOST" in
       > /etc/nginx/buddy-api.conf
     ;;
 esac
+
+# The sign-in browser's window is a WebSocket, and a CDN or firewall in front of the node's public address often drops
+# those while ordinary calls still work. DECILLION_WS_URL (e.g. http://host.docker.internal:8080, the node's own published
+# port on this server) sends just that one path straight to the node, past the CDN. Host and Origin name that same
+# address, which is what the node's origin check wants. Unset: the path goes the usual way with the rest of /v1.
+ws="${DECILLION_WS_URL:-}"
+ws="${ws%/}"
+if [ -z "$ws" ]; then
+  echo '# DECILLION_WS_URL is not set: the sign-in window goes through DECILLION_API_URL.' > /etc/nginx/buddy-ws.conf
+else
+  case "$ws" in
+    http://*|https://*) ;;
+    *)
+      echo "DECILLION_WS_URL must be an http(s) URL: $ws" >&2
+      exit 1
+      ;;
+  esac
+  ws_authority="${ws#*://}"
+  ws_authority="${ws_authority%%/*}"
+  cat > /etc/nginx/buddy-ws.conf <<CONF
+# A prefix match with ^~ wins over the regex location that proxies the rest of /v1.
+location ^~ /v1/messenger/browser/ {
+    proxy_pass ${ws};
+    proxy_http_version 1.1;
+    proxy_ssl_server_name on;
+    proxy_set_header Host ${ws_authority};
+    proxy_set_header Origin ${ws};
+    proxy_set_header X-Forwarded-Host "";
+    proxy_set_header X-Forwarded-Proto "";
+    proxy_set_header X-Real-IP \$remote_addr;
+    proxy_set_header Upgrade \$http_upgrade;
+    proxy_set_header Connection \$connection_upgrade;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+    proxy_buffering off;
+}
+CONF
+fi
 
 # The payments gateway, on the same origin under /_buddy/.
 payments="${BUDDY_PAYMENTS_URL:-}"

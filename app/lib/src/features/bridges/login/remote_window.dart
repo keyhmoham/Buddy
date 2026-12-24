@@ -144,7 +144,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
     final reached = answer.contains('sign-in window') || answer.contains('"code"');
     final verdict = reached
         ? 'The node answers plain HTTP at this address, so only the WebSocket is stopped: a proxy, CDN or VPN that does not pass WebSocket upgrades, or the node refusing the page\'s Origin (its log says which).'
-        : 'The node did not answer as the node at this address, so the request does not reach it as /v1 traffic (check the proxy\'s routing).';
+        : 'Not the node\'s own JSON answer: a CDN or firewall in front of the node often swaps a 403 for its own page, and often drops WebSockets too. If the server runs Buddy\'s docker compose, set DECILLION_WS_URL to the node\'s own address so this window skips it; otherwise turn WebSockets on in the CDN.';
     setState(() => _detail = '${_detail ?? ''}\n$verdict\nPlain HTTP answered: $answer');
   }
 
