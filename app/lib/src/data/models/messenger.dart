@@ -599,6 +599,12 @@ class PollAnswer {
 }
 
 /// A poll message, its votes counted by the gateway.
+/// A person's card inside a message.
+class BridgedContact {
+  const BridgedContact({required this.name, this.phone = ''});
+  final String name, phone;
+}
+
 class BridgedPoll {
   const BridgedPoll({required this.question, required this.answers, this.maxSelections = 1, this.disclosed = true, this.ended = false, this.voters = 0});
   final String question;
@@ -734,6 +740,7 @@ class BridgedMessage {
     this.redacted = false,
     this.reactions = const [],
     this.location = '',
+    this.contact,
     this.html = '',
     this.poll,
     this.buttons = const [],
@@ -761,6 +768,9 @@ class BridgedMessage {
   final bool redacted;
   final List<BridgedReaction> reactions;
   final String location;
+
+  /// The card of a shared contact (kind `contact`); null for any other message.
+  final BridgedContact? contact;
 
   /// The formatted body (HTML). Parse it against a short allow-list; never render it as HTML.
   final String html;
@@ -798,6 +808,7 @@ class BridgedMessage {
         redacted: redacted ?? this.redacted,
         reactions: reactions ?? this.reactions,
         location: location,
+        contact: contact,
         html: html ?? this.html,
         poll: poll ?? this.poll,
         buttons: buttons,
@@ -825,6 +836,7 @@ class BridgedMessage {
         redacted: _bool(j['redacted']),
         reactions: _list(j['reactions'], (r) => BridgedReaction(key: _str(r['key']), count: _int(r['count']), mine: _bool(r['mine']), by: [for (final n in (r['by'] as List? ?? const [])) '$n'])),
         location: _str(j['location']),
+        contact: j['contact'] is Map ? BridgedContact(name: _str((j['contact'] as Map)['name']), phone: _str((j['contact'] as Map)['phone'])) : null,
         html: _str(j['html']),
         poll: j['poll'] is Map ? BridgedPoll.fromJson((j['poll'] as Map).cast()) : null,
         buttons: _buttonRows(j['buttons']),

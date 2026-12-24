@@ -93,12 +93,14 @@ void main() {
       return repo;
     }
 
-    testWidgets('flags show on a message, and a location is a link to a map', (tester) async {
+    testWidgets('flags show on a message, and a location is a map with a pin', (tester) async {
+      debugTiles = _NoTiles();
+      addTearDown(() => debugTiles = null);
       final repo = await open(tester);
       expect(find.text('Forwarded'), findsOneWidget);
       expect(find.text('Pinned'), findsOneWidget);
       expect(find.byKey(const ValueKey('location-tile')), findsOneWidget);
-      expect(find.text('Open in maps'), findsOneWidget);
+      expect(find.byKey(const ValueKey('place-map')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       repo.dispose();
     });

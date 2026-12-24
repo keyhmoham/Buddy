@@ -1,3 +1,4 @@
+import 'place_bubble.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -89,7 +90,7 @@ Widget bridgedBody(
           imageUrl: (r) => api.mediaUrlNow(r),
         ),
       );
-  final caption = (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(m.media != null && m.body == m.media!.name);
+  final caption = m.contact == null && (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(m.media != null && m.body == m.media!.name);
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
@@ -129,18 +130,11 @@ Widget bridgedBody(
           ),
         ),
       if (m.location.isNotEmpty && slots?.body == null)
-        InkWell(
-          key: const ValueKey('location-tile'),
-          onTap: mapLink(m.location) == null || onOpenLink == null ? null : () => onOpenLink(mapLink(m.location)!),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.place_rounded, size: 16, color: fg),
-              const SizedBox(width: 4),
-              Flexible(child: Text(mapLink(m.location) == null ? m.location : context.l10n.openInMaps, style: style.copyWith(decoration: TextDecoration.underline))),
-            ]),
-          ),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: PlaceBubble(geo: m.location, onOpen: mapLink(m.location) == null || onOpenLink == null ? null : () => onOpenLink(mapLink(m.location)!)),
         ),
+      if (m.contact != null && slots?.body == null) ContactBubble(contact: m.contact!, fg: fg, mine: m.sender.me),
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) node(n),
       if (m.buttons.isNotEmpty && onButton != null) MessageButtons(rows: m.buttons, onPress: onButton, busy: pressing),
     ],
@@ -328,7 +322,7 @@ class BridgedChatActions extends RoomChatActions {
 /// How a network message sits in its bubble: text alone shares its last line with the time, a picture or video alone has
 /// no bubble, one with words fills the bubble's top edge.
 BodyFraming framingOf(BridgedMessage m, {PluginSlots? slots}) {
-  if (m.redacted || m.poll != null || m.buttons.isNotEmpty || m.location.isNotEmpty || m.kind == 'emote' || slots?.body != null) return BodyFraming.none;
+  if (m.redacted || m.poll != null || m.buttons.isNotEmpty || m.location.isNotEmpty || m.contact != null || m.kind == 'emote' || slots?.body != null) return BodyFraming.none;
   final media = m.media;
   final caption = (m.body.trim().isNotEmpty || m.html.trim().isNotEmpty) && !(media != null && m.body == media.name);
   if (media == null) return caption && !bodyHasMarkdownBlocks(m.body) ? BodyFraming.plain : BodyFraming.none;

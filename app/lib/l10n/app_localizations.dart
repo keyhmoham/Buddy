@@ -22872,6 +22872,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contacts couldn\'\'t be loaded.'**
   String get contactLoadFailed;
+
+  /// No description provided for @contactCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy number'**
+  String get contactCopy;
+
+  /// No description provided for @contactCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Number copied'**
+  String get contactCopied;
 }
 
 class _AppLocalizationsDelegate

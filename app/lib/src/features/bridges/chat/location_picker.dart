@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -63,12 +62,9 @@ Future<MapPlace?> pickLocation(
   ),
 );
 
-/// A test's own sources, used when the caller gives none (so a widget test never reaches the network or the device's position).
-@visibleForTesting
+/// A test's own sources (set only by tests), used when the caller gives none (so a widget test never reaches the network or the device's position).
 Geocoder? debugGeocoder;
-@visibleForTesting
 Future<Fix> Function()? debugLocate;
-@visibleForTesting
 TileProvider? debugTiles;
 
 class LocationPickerPage extends StatefulWidget {

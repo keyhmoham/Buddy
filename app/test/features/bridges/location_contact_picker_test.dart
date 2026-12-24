@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:buddy/src/core/map/geocoder.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/features/bridges/chat/contact_picker.dart';
+import 'package:buddy/src/features/bridges/chat/room_adapter.dart';
+import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/features/bridges/chat/location_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -14,6 +16,7 @@ import 'message_ops_test.dart' show rich;
 import 'themed.dart';
 
 void main() {
+  bubbleTests();
   group('the contact picker', () {
     const ann = PersonRef(id: '1', name: 'Ann Lee', identifiers: ['@ann', '+98 912 345 6789']);
     const bob = PersonRef(id: '2', name: 'Bob', identifiers: ['+1 555 123 4567']);
@@ -196,3 +199,28 @@ class NoTiles extends TileProvider {
 }
 
 final _png = Uint8List.fromList(base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='));
+
+void bubbleTests() {
+  group('shared places and contacts in the chat', () {
+    testWidgets('a place is a map with a pin and the credit; a contact is a card with name and number', (tester) async {
+      debugTiles = NoTiles();
+      addTearDown(() => debugTiles = null);
+      final place = BridgedMessage(id: '1', chatId: 'c', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'location', body: '', ts: 1, location: 'geo:35.700000,51.400000');
+      final card = BridgedMessage(id: '2', chatId: 'c', sender: const BridgedSender(id: 'a', name: 'Ann'), kind: 'contact', body: 'Dee +1555', ts: 2, contact: const BridgedContact(name: 'Dee Lee', phone: '+1 555 123'));
+      await tester.pumpWidget(themedHost(themePacks.first, false, Builder(builder: (context) {
+        return Scaffold(body: Column(children: [
+          bridgedBody(context, place, Colors.black, api: FakeMessengerApi(), onOpenLink: (_) {}),
+          bridgedBody(context, card, Colors.black, api: FakeMessengerApi()),
+        ]));
+      })));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('place-map')), findsOneWidget);
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+      expect(find.byKey(const ValueKey('contact-card')), findsOneWidget);
+      expect(find.text('Dee Lee'), findsOneWidget);
+      expect(find.text('+1 555 123'), findsOneWidget);
+      expect(find.text('Dee +1555'), findsNothing, reason: 'the card replaces the text body');
+      expect(find.text('Copy number'), findsOneWidget);
+    });
+  });
+}

@@ -157,6 +157,8 @@ String previewOf(BridgedMessage m) {
       return appL10n.sticker;
     case 'location':
       return appL10n.location2;
+    case 'contact':
+      return m.contact == null ? body : '👤 ${m.contact!.name}';
   }
   return body;
 }

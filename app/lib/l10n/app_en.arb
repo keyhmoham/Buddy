@@ -6726,5 +6726,7 @@
   "contactNone": "None of your contacts on {network} has a phone number to share.",
   "@contactNone": {"placeholders": {"network": {"type": "String"}}},
   "contactNoMatch": "No contact matches.",
-  "contactLoadFailed": "Contacts couldn''t be loaded."
+  "contactLoadFailed": "Contacts couldn''t be loaded.",
+  "contactCopy": "Copy number",
+  "contactCopied": "Number copied"
 }

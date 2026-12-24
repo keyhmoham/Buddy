@@ -13210,4 +13210,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get contactLoadFailed => 'مخاطبان بارگذاری نشدند.';
+
+  @override
+  String get contactCopy => 'کپی شماره';
+
+  @override
+  String get contactCopied => 'شماره کپی شد';
 }

@@ -3790,5 +3790,7 @@
   "contactAsText": "این شبکه کارت مخاطب ندارد، پس به‌صورت متن فرستاده می‌شود.",
   "contactNone": "هیچ‌یک از مخاطبان شما در {network} شماره‌ای برای اشتراک ندارد.",
   "contactNoMatch": "مخاطبی پیدا نشد.",
-  "contactLoadFailed": "مخاطبان بارگذاری نشدند."
+  "contactLoadFailed": "مخاطبان بارگذاری نشدند.",
+  "contactCopy": "کپی شماره",
+  "contactCopied": "شماره کپی شد"
 }

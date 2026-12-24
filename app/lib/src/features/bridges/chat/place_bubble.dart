@@ -1,0 +1,129 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/map/map_config.dart';
+import '../../../data/models/messenger.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'location_picker.dart' show debugTiles;
+import 'message_bubble.dart' show senderColor;
+import 'message_ops.dart' show parsePlace;
+
+/// A shared place in a chat, the way Telegram shows it: a small map with a pin on it. Tap opens the full map.
+class PlaceBubble extends StatelessWidget {
+  const PlaceBubble({super.key, required this.geo, this.onOpen, this.label = '', this.width = 250, this.height = 160});
+  final String geo;
+  final VoidCallback? onOpen;
+
+  /// The place's name, when the network gave one.
+  final String label;
+  final double width, height;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final p = parsePlace(geo.replaceFirst('geo:', ''));
+    if (p == null) return Text(geo);
+    final at = LatLng(p.lat, p.lng);
+    return InkWell(
+      key: const ValueKey('location-tile'),
+      onTap: onOpen,
+      borderRadius: BorderRadius.circular(12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Stack(children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: FlutterMap(
+                  key: const ValueKey('place-map'),
+                  options: MapOptions(initialCenter: at, initialZoom: 15, interactionOptions: const InteractionOptions(flags: InteractiveFlag.none)),
+                  children: [
+                    TileLayer(urlTemplate: kMapTileUrl, userAgentPackageName: kMapUserAgent, tileProvider: debugTiles, keepBuffer: 0, panBuffer: 0, maxNativeZoom: 19),
+                  ],
+                ),
+              ),
+            ),
+            // The pin's tip is the place.
+            Center(child: Padding(padding: const EdgeInsets.only(bottom: 34), child: Icon(Icons.location_on_rounded, size: 40, color: scheme.primary, shadows: const [Shadow(blurRadius: 5, color: Colors.black45)]))),
+            PositionedDirectional(
+              start: 4,
+              bottom: 3,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(5)),
+                child: Text(kMapAttribution, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 9, color: scheme.onSurfaceVariant)),
+              ),
+            ),
+            if (label.isNotEmpty)
+              PositionedDirectional(
+                start: 6,
+                end: 6,
+                top: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.88), borderRadius: BorderRadius.circular(8)),
+                  child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: scheme.onSurface)),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A shared contact in a chat, the way Telegram shows it: the person's round picture (their initial), their name, their number,
+/// and what can be done with it.
+class ContactBubble extends StatelessWidget {
+  const ContactBubble({super.key, required this.contact, required this.fg, this.mine = false});
+  final BridgedContact contact;
+  final Color fg;
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final name = contact.name.trim().isEmpty ? contact.phone : contact.name.trim();
+    final initial = name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase();
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 220, maxWidth: 280),
+      child: IntrinsicWidth(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          Row(key: const ValueKey('contact-card'), children: [
+            AppAvatar(initial, color: senderColor(scheme, name), radius: 24),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: fg)),
+                if (contact.phone.isNotEmpty)
+                  Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(contact.phone, style: TextStyle(fontSize: 13.5, color: fg.withValues(alpha: 0.75))))),
+              ]),
+            ),
+          ]),
+          if (contact.phone.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Divider(height: 1, color: fg.withValues(alpha: 0.18)),
+            InkWell(
+              key: const ValueKey('contact-copy'),
+              onTap: () {
+                unawaited(Clipboard.setData(ClipboardData(text: contact.phone)));
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.contactCopied), duration: const Duration(seconds: 2)));
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(context.l10n.contactCopy, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: mine ? fg : scheme.primary)),
+              ),
+            ),
+          ],
+        ]),
+      ),
+    );
+  }
+}

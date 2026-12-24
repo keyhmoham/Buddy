@@ -13204,4 +13204,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactLoadFailed => 'Contacts couldn\'t be loaded.';
+
+  @override
+  String get contactCopy => 'Copy number';
+
+  @override
+  String get contactCopied => 'Number copied';
 }
