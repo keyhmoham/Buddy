@@ -103,7 +103,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   late final int _unreadAtOpen;
   String _lastSeen = '';
   bool _prefetching = false;
-  final Set<String> _keyboardFolded = {};
   String _pressing = '';
 
   BridgedChat? get _chat => widget.repo.chat(widget.chatId);
@@ -773,7 +772,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         ],
         linkPreviews: !isLocalChat(chat.id),
         botCommands: chat.caps.botCommands ? botPromptCommands(widget.repo.botOf(chat.id)) : const [],
-        composerTop: _keyboardBar(chat),
+        keyboardPanel: _keyboardBar(chat),
         sendMenu: _sendMenu(chat),
         onSendOption: _sendOption,
         bodyBuilder: (context, m, fg) {
@@ -803,11 +802,10 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
     final from = owner;
     if (from == null) return null;
-    final folded = _keyboardFolded.contains(chat.id);
-    return BotKeyboardBar(
+    return BotKeyboardPanel(
+      // A keyboard set by another message opens again by itself.
+      key: ValueKey('kb-${chat.id}-${from.id}'),
       keyboard: k,
-      folded: folded,
-      onFold: () => setState(() => folded ? _keyboardFolded.remove(chat.id) : _keyboardFolded.add(chat.id)),
       onKey: (b) => unawaited(_pressButton(from, b)),
     );
   }

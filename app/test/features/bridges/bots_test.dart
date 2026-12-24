@@ -170,19 +170,37 @@ void main() {
       repo.dispose();
     });
 
-    testWidgets("a bot's keyboard shows under the composer and a key sends its text; it can be folded", (tester) async {
+    testWidgets("a bot's keyboard shows below the text field, swaps with the phone's keyboard and never covers the last message", (tester) async {
       final repo = await open(tester, messages: [
         withButtons('1', 'Main menu', ts: 1, keyboard: const BridgedKeyboard(rows: [
-          [BridgedButton(id: 'k0.0', text: 'Orders', kind: 'text'), BridgedButton(id: 'k0.1', text: 'Support', kind: 'text')]
+          [BridgedButton(id: 'k0.0', text: 'Orders', kind: 'text'), BridgedButton(id: 'k0.1', text: 'Support', kind: 'text')],
+          [BridgedButton(id: 'k1.0', text: 'Settings', kind: 'text')],
+          [BridgedButton(id: 'k2.0', text: 'About', kind: 'text'), BridgedButton(id: 'k2.1', text: 'Help', kind: 'text')],
+          [BridgedButton(id: 'k3.0', text: 'Back', kind: 'text')],
         ])),
       ]);
+      await tester.pump(const Duration(milliseconds: 200));
       expect(find.byKey(const ValueKey('bot-keyboard')), findsOneWidget);
+      final field = tester.getRect(find.byType(TextField).last);
+      final keys = tester.getRect(find.byKey(const ValueKey('bot-keyboard')));
+      expect(keys.top, greaterThanOrEqualTo(field.bottom), reason: 'the keyboard is below the text field, as in Telegram');
+      final last = tester.getRect(find.textContaining('Main menu'));
+      expect(last.bottom, lessThanOrEqualTo(keys.top), reason: 'the list shrinks so the last message stays visible');
+      // Tapping the text field brings the phone keyboard: the bot keyboard steps aside.
+      await tester.tap(find.byType(TextField).last);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('bot-keyboard')), findsNothing);
+      // The toggle button brings it back (and the phone keyboard goes).
+      await tester.tap(find.byKey(const ValueKey('bot-keyboard-toggle')));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.byKey(const ValueKey('bot-keyboard')), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField).last).focusNode!.hasFocus, isFalse);
       await tester.tap(find.text('Support'));
       await tester.pump();
       await tester.pump();
       expect(api.sent.map((s) => s.text), ['Support']);
-      await tester.tap(find.byKey(const ValueKey('bot-keyboard-fold')));
-      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('bot-keyboard-toggle')));
+      await tester.pump(const Duration(milliseconds: 200));
       expect(find.byKey(const ValueKey('bot-keyboard')), findsNothing);
       await tester.pumpWidget(const SizedBox());
       repo.dispose();

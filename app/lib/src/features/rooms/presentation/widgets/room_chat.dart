@@ -137,7 +137,7 @@ class RoomChat extends StatefulWidget {
     this.extraEntries = const [],
     this.attachExtras = const [],
     this.inputController,
-    this.composerTop,
+    this.keyboardPanel,
     this.sendMenu = const [],
     this.onSendOption,
     this.botCommands = const [],
@@ -283,8 +283,9 @@ class RoomChat extends StatefulWidget {
   /// per chat, an answer put in as a draft). Null: the screen keeps its own.
   final TextEditingController? inputController;
 
-  /// Shown inside the composer card above the text field: a bot's keyboard (a messenger chat).
-  final Widget? composerTop;
+  /// A bot's keyboard (a messenger chat), shown like Telegram does: below the text field, in place of the phone's own
+  /// keyboard, with a toggle button in the field's row. Its key decides when a new keyboard opens again.
+  final Widget? keyboardPanel;
 
   /// More ways to send, offered on a long press of the Send button (silent, scheduled): icon, label, key. [onSendOption]
   /// answers whether to go on and send (it may ask something first, like a time); null or false keeps the text.
@@ -451,9 +452,36 @@ class _RoomChatState extends State<RoomChat> {
     widget.onTyping!();
   }
 
+  final FocusNode _inputFocus = FocusNode();
+  final GlobalKey _composerKey = GlobalKey();
+  bool _kbOpen = false;
+  double _composerH = 0;
+
+  void _inputFocused() {
+    // Tapping the text field brings up the phone's keyboard: the bot's one steps aside.
+    if (_inputFocus.hasFocus && _kbOpen) setState(() => _kbOpen = false);
+  }
+
+  void _toggleBotKeyboard() {
+    if (_kbOpen) {
+      setState(() => _kbOpen = false);
+      _inputFocus.requestFocus();
+    } else {
+      _inputFocus.unfocus();
+      setState(() => _kbOpen = true);
+    }
+  }
+
+  void _measureComposer() {
+    final h = _composerKey.currentContext?.size?.height;
+    if (h != null && (h - _composerH).abs() > 0.5 && mounted) setState(() => _composerH = h);
+  }
+
   @override
   void initState() {
     super.initState();
+    _kbOpen = widget.keyboardPanel != null;
+    _inputFocus.addListener(_inputFocused);
     _restore = RoomChatScrollStore.read(widget.spaceId, widget.roomId);
     if (_restore != null) _pinToBottom = _restore!.nearBottom;
     _chatScroll.addListener(_onScroll);
@@ -647,6 +675,13 @@ class _RoomChatState extends State<RoomChat> {
   @override
   void didUpdateWidget(covariant RoomChat oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.keyboardPanel == null) {
+      _kbOpen = false;
+    } else if (oldWidget.keyboardPanel?.key != widget.keyboardPanel?.key || oldWidget.roomId != widget.roomId) {
+      // A new keyboard (or another chat's) opens by itself, as in Telegram.
+      _kbOpen = true;
+      _inputFocus.unfocus();
+    }
     if (oldWidget.spaceId != widget.spaceId ||
         oldWidget.roomId != widget.roomId) {
       _persistScroll(oldWidget.spaceId, oldWidget.roomId);
@@ -689,6 +724,7 @@ class _RoomChatState extends State<RoomChat> {
     _work?.dispose();
     unawaited(_voiceRecorder?.dispose() ?? Future<void>.value());
     if (widget.inputController == null) input.dispose();
+    _inputFocus.dispose();
     _chatScroll.dispose();
     super.dispose();
   }
@@ -1970,7 +2006,9 @@ class _RoomChatState extends State<RoomChat> {
     }
     final working = _workingIndicator();
     if (widget.flat) {
-      final bottomPad = 72 + widget.bottomContentInset;
+      // The list ends above the composer however tall it is (a bot's keyboard makes it taller).
+      final bottomPad = (_composerH > 0 ? _composerH + 20 : 72) + widget.bottomContentInset;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _measureComposer());
       return _Panel(
         flat: true,
         child: Stack(
@@ -2001,7 +2039,13 @@ class _RoomChatState extends State<RoomChat> {
               left: 10,
               right: 10,
               bottom: 10 + widget.bottomContentInset,
-              child: _composer(),
+              child: NotificationListener<SizeChangedLayoutNotification>(
+                onNotification: (_) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) => _measureComposer());
+                  return false;
+                },
+                child: SizeChangedLayoutNotifier(key: _composerKey, child: _composer()),
+              ),
             ),
           ],
         ),
@@ -2377,7 +2421,7 @@ class _RoomChatState extends State<RoomChat> {
         _mentions.isNotEmpty ||
         _editing != null ||
         _replyTo != null ||
-        widget.composerTop != null ||
+        (widget.keyboardPanel != null && _kbOpen) ||
         (_editing == null &&
             _voicePhase == null &&
             PromptCommandSuggestions.matches(input.text)) ||
@@ -2437,7 +2481,6 @@ class _RoomChatState extends State<RoomChat> {
                 ),
               ),
             if (_editing != null || _replyTo != null) _composerBanner(),
-            if (widget.composerTop != null && _voicePhase == null) widget.composerTop!,
             if (_editing == null &&
                 _voicePhase == null &&
                 PromptCommandSuggestions.matches(input.text))
@@ -2462,6 +2505,15 @@ class _RoomChatState extends State<RoomChat> {
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: _composerHeight),
                 child: inputRow,
+              ),
+            if (widget.keyboardPanel != null && _kbOpen && _voicePhase == null)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: math.min(300, MediaQuery.sizeOf(context).height * .38)),
+                child: SingleChildScrollView(
+                  key: const ValueKey('bot-keyboard'),
+                  padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
+                  child: widget.keyboardPanel!,
+                ),
               ),
           ],
         ),
@@ -2514,6 +2566,7 @@ class _RoomChatState extends State<RoomChat> {
     final field = TextField(
       controller: input,
       enabled: !_sending,
+      focusNode: _inputFocus,
       onSubmitted: _submit,
       onChanged: _typed,
       minLines: 1,
@@ -2600,6 +2653,14 @@ class _RoomChatState extends State<RoomChat> {
       children: [
         ...actions,
         Expanded(child: field),
+        if (widget.keyboardPanel != null && _voicePhase == null)
+          IconButton(
+            key: const ValueKey('bot-keyboard-toggle'),
+            tooltip: _kbOpen ? context.l10n.botKeyboardHide : context.l10n.botKeyboardShow,
+            style: _composerIconStyle(),
+            onPressed: _toggleBotKeyboard,
+            icon: Icon(_kbOpen ? Icons.keyboard_alt_outlined : Icons.grid_view_rounded, size: 20),
+          ),
         if (dictate != null) dictate,
         send,
       ],
