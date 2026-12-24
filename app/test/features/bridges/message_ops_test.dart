@@ -1,7 +1,13 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
+import 'package:buddy/src/core/map/geocoder.dart';
+import 'package:buddy/src/features/bridges/chat/location_picker.dart';
 import 'package:buddy/src/features/bridges/chat/message_ops.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -158,26 +164,32 @@ void main() {
     });
 
     testWidgets('a location and a contact are sent from the attach menu', (tester) async {
+      debugTiles = _NoTiles();
+      debugLocate = () async => (lat: 35.7, lng: 51.4, accuracy: 12.0);
+      debugGeocoder = _Geo();
+      addTearDown(() {
+        debugTiles = null;
+        debugLocate = null;
+        debugGeocoder = null;
+      });
       final repo = await open(tester);
+      api.contactList = const [PersonRef(id: '1', name: 'Ann Lee', identifiers: ['+98 912 345 6789']), PersonRef(id: '2', name: 'No Number', identifiers: ['@nonumber'])];
       await tester.tap(find.byTooltip('Attach file'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Location'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('place-point')), 'nonsense');
-      await tester.tap(find.byKey(const ValueKey('place-send')));
-      await tester.pump();
-      expect(find.text('Could not read a place from that.'), findsOneWidget);
-      await tester.enterText(find.byKey(const ValueKey('place-point')), '35.7, 51.4');
-      await tester.tap(find.byKey(const ValueKey('place-send')));
+      await tester.tap(find.byKey(const ValueKey('place-send-here')));
       await tester.pumpAndSettle();
       expect(api.ops, ['location 35.7,51.4  ']);
       await tester.tap(find.byTooltip('Attach file'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Contact'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const ValueKey('contact-name')), 'Ann Lee');
-      await tester.enterText(find.byKey(const ValueKey('contact-phone')), '+98 912 345 6789');
-      await tester.tap(find.byKey(const ValueKey('contact-send')));
+      expect(find.text('Ann Lee'), findsOneWidget);
+      expect(find.text('No Number'), findsNothing, reason: 'a person with no phone number cannot be a contact card');
+      await tester.tap(find.byKey(const ValueKey('contact-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('contact-confirm')));
       await tester.pumpAndSettle();
       expect(api.ops.last, 'contact 0.0,0.0 Ann Lee +98 912 345 6789');
       await tester.pumpWidget(const SizedBox());
@@ -200,4 +212,18 @@ void main() {
       repo.dispose();
     });
   });
+}
+
+class _NoTiles extends TileProvider {
+  @override
+  ImageProvider getImage(TileCoordinates coordinates, TileLayer options) => MemoryImage(Uint8List.fromList(_blank));
+}
+
+final _blank = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+
+class _Geo implements Geocoder {
+  @override
+  Future<MapPlace?> reverse(double lat, double lng, {String language = 'en'}) async => const MapPlace(lat: 35.7, lng: 51.4, name: 'Azadi Tower', address: 'Tehran');
+  @override
+  Future<List<MapPlace>> search(String query, {String language = 'en'}) async => const [MapPlace(lat: 48.85, lng: 2.35, name: 'Paris', address: 'France')];
 }

@@ -430,6 +430,8 @@ class BridgedCaps {
     this.star = false,
     this.contact = false,
     this.videoNote = false,
+    this.locationAs = '',
+    this.contactAs = '',
   });
   final bool reply, edit, delete, reaction, thread, files, readReceipts, typing;
   final int maxText;
@@ -450,6 +452,9 @@ class BridgedCaps {
   /// Messenger-specific features: only drawn where the network really has them.
   final bool buttons, replyKeyboard, botCommands, webApp;
   final bool forward, pinMessage, silent, schedule, viewOnce, setDisappear, star, contact, videoNote;
+
+  /// How a place and a contact card go where the network has no message for them: `link`, `vcard` or `text`; empty is the network's own.
+  final String locationAs, contactAs;
 
   bool formats(String feature) => formatting.contains(feature);
 
@@ -503,6 +508,8 @@ class BridgedCaps {
       star: _bool(j['star']),
       contact: _bool(j['contact']),
       videoNote: _bool(j['video_note']),
+      locationAs: _str(j['location_as']),
+      contactAs: _str(j['contact_as']),
     );
   }
 }

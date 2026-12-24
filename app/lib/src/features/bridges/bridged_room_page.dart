@@ -30,6 +30,8 @@ import 'bridged_chat_view.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
 import 'chat/bot_widgets.dart';
+import 'chat/contact_picker.dart';
+import 'chat/location_picker.dart';
 import 'chat/message_ops.dart';
 import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
@@ -291,10 +293,10 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   Future<void> _sendLocation() async {
     final chat = _chat;
     if (chat == null) return;
-    final p = await askLocation(context);
+    final p = await pickLocation(context, asLink: chat.caps.locationAs.isNotEmpty);
     if (p == null) return;
     try {
-      await widget.repo.sendRich(chat.id, 'location', lat: p.lat, lng: p.lng, name: p.name);
+      await widget.repo.sendRich(chat.id, 'location', lat: p.lat, lng: p.lng, name: p.name, address: p.address);
     } catch (e) {
       _snack(_errorText(e));
     }
@@ -303,7 +305,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   Future<void> _sendContact() async {
     final chat = _chat;
     if (chat == null) return;
-    final c = await askContact(context);
+    final c = await pickContact(context, api: widget.api, platformId: chat.platform, platformName: _platformName, login: chat.loginId, how: chat.caps.contactAs);
     if (c == null) return;
     try {
       await widget.repo.sendRich(chat.id, 'contact', name: c.name, phone: c.phone);
@@ -764,9 +766,9 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         attachExtras: [
           if (chat.caps.botCommands && (widget.repo.botOf(chat.id)?.menuUrl.isNotEmpty ?? false))
             RoomChatAttachOption(icon: Icons.apps_rounded, label: widget.repo.botOf(chat.id)!.menuText.isEmpty ? context.l10n.botMenu : widget.repo.botOf(chat.id)!.menuText, onTap: () => unawaited(_openBotMenu(chat))),
-          if (chat.caps.location) RoomChatAttachOption(icon: Icons.place_outlined, label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
-          if (chat.caps.contact) RoomChatAttachOption(icon: Icons.contact_phone_outlined, label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
-          if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_outlined, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
+          if (chat.caps.location) RoomChatAttachOption(icon: Icons.place_rounded, color: const Color(0xFF2E9E6B), label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
+          if (chat.caps.contact) RoomChatAttachOption(icon: Icons.person_rounded, color: const Color(0xFF3FA9F5), label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
+          if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_rounded, color: const Color(0xFFE0A100), label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
           for (final e in _entries) RoomChatAttachOption(icon: Icons.extension_rounded, label: e.label, onTap: () => unawaited(_run(e.action, null))),
         ],
         linkPreviews: !isLocalChat(chat.id),

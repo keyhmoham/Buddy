@@ -56,6 +56,10 @@ dependencies:
   sembast: ^3.8.5
   sembast_web: ^2.4.2
   web: ^1.1.1
+  # The place picker: a real map from open tiles (OpenStreetMap by default, see core/map/map_config.dart).
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.1
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

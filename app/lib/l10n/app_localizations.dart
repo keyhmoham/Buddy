@@ -22722,6 +22722,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get directoryFilterOpen;
+
+  /// No description provided for @locTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send location'**
+  String get locTitle;
+
+  /// No description provided for @locSendSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Send selected location'**
+  String get locSendSelected;
+
+  /// No description provided for @locSendCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Send my current location'**
+  String get locSendCurrent;
+
+  /// No description provided for @locAccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Accurate to {meters} m'**
+  String locAccurate(int meters);
+
+  /// No description provided for @locFinding.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding your position…'**
+  String get locFinding;
+
+  /// No description provided for @locDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is blocked. Allow it for this site or app in the settings.'**
+  String get locDenied;
+
+  /// No description provided for @locOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position isn\'\'t available right now.'**
+  String get locOff;
+
+  /// No description provided for @locSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a place'**
+  String get locSearchHint;
+
+  /// No description provided for @locSearchTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a place, street or city and press search.'**
+  String get locSearchTip;
+
+  /// No description provided for @locNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No place found.'**
+  String get locNoResults;
+
+  /// No description provided for @locSearchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The place search isn\'\'t reachable. Try again in a moment.'**
+  String get locSearchFailed;
+
+  /// No description provided for @locMyLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'My location'**
+  String get locMyLocation;
+
+  /// No description provided for @locMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the map to place the pin'**
+  String get locMoving;
+
+  /// No description provided for @locLookingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up the address…'**
+  String get locLookingUp;
+
+  /// No description provided for @locAsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This network has no map pin, so the place is sent as a link.'**
+  String get locAsLink;
+
+  /// No description provided for @contactPickTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send contact'**
+  String get contactPickTitle;
+
+  /// No description provided for @contactSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search contacts'**
+  String get contactSearchHint;
+
+  /// No description provided for @contactByNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a number'**
+  String get contactByNumber;
+
+  /// No description provided for @contactByNumberSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a name and a phone number'**
+  String get contactByNumberSub;
+
+  /// No description provided for @contactConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this contact?'**
+  String get contactConfirm;
+
+  /// No description provided for @contactAsVcard.
+  ///
+  /// In en, this message translates to:
+  /// **'This network has no contact card, so it is sent as a .vcf file.'**
+  String get contactAsVcard;
+
+  /// No description provided for @contactAsText.
+  ///
+  /// In en, this message translates to:
+  /// **'This network has no contact card, so it is sent as text.'**
+  String get contactAsText;
+
+  /// No description provided for @contactNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None of your contacts on {network} has a phone number to share.'**
+  String contactNone(String network);
+
+  /// No description provided for @contactNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No contact matches.'**
+  String get contactNoMatch;
+
+  /// No description provided for @contactLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Contacts couldn\'\'t be loaded.'**
+  String get contactLoadFailed;
 }
 
 class _AppLocalizationsDelegate

@@ -13120,4 +13120,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get directoryFilterOpen => 'Open';
+
+  @override
+  String get locTitle => 'Send location';
+
+  @override
+  String get locSendSelected => 'Send selected location';
+
+  @override
+  String get locSendCurrent => 'Send my current location';
+
+  @override
+  String locAccurate(int meters) {
+    return 'Accurate to $meters m';
+  }
+
+  @override
+  String get locFinding => 'Finding your position…';
+
+  @override
+  String get locDenied =>
+      'Location access is blocked. Allow it for this site or app in the settings.';
+
+  @override
+  String get locOff => 'Your position isn\'t available right now.';
+
+  @override
+  String get locSearchHint => 'Search for a place';
+
+  @override
+  String get locSearchTip => 'Type a place, street or city and press search.';
+
+  @override
+  String get locNoResults => 'No place found.';
+
+  @override
+  String get locSearchFailed =>
+      'The place search isn\'t reachable. Try again in a moment.';
+
+  @override
+  String get locMyLocation => 'My location';
+
+  @override
+  String get locMoving => 'Move the map to place the pin';
+
+  @override
+  String get locLookingUp => 'Looking up the address…';
+
+  @override
+  String get locAsLink =>
+      'This network has no map pin, so the place is sent as a link.';
+
+  @override
+  String get contactPickTitle => 'Send contact';
+
+  @override
+  String get contactSearchHint => 'Search contacts';
+
+  @override
+  String get contactByNumber => 'Send a number';
+
+  @override
+  String get contactByNumberSub => 'Type a name and a phone number';
+
+  @override
+  String get contactConfirm => 'Send this contact?';
+
+  @override
+  String get contactAsVcard =>
+      'This network has no contact card, so it is sent as a .vcf file.';
+
+  @override
+  String get contactAsText =>
+      'This network has no contact card, so it is sent as text.';
+
+  @override
+  String contactNone(String network) {
+    return 'None of your contacts on $network has a phone number to share.';
+  }
+
+  @override
+  String get contactNoMatch => 'No contact matches.';
+
+  @override
+  String get contactLoadFailed => 'Contacts couldn\'t be loaded.';
 }

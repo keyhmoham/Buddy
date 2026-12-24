@@ -61,10 +61,13 @@ class RoomChatEntry {
 
 /// One more entry of the attach sheet.
 class RoomChatAttachOption {
-  const RoomChatAttachOption({required this.icon, required this.label, required this.onTap});
+  const RoomChatAttachOption({required this.icon, required this.label, required this.onTap, this.color});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+
+  /// The colour of the round icon; the app's own colour for the kind when null.
+  final Color? color;
 }
 
 class RoomChatChrome {
@@ -1339,102 +1342,66 @@ class _RoomChatState extends State<RoomChat> {
       context: context,
       anchor: anchor,
       showDragHandle: false,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l10n.addToMessage,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  if (_actions?.canAttach ?? true) ...[
-                  _attachOption(Icons.photo_rounded, context.l10n.photoGif, () {
-                    Navigator.pop(context);
-                    _pickFile(_imageTypes);
-                  }),
-                  _attachOption(Icons.videocam_rounded, context.l10n.video, () {
-                    Navigator.pop(context);
-                    _pickFile(_videoTypes);
-                  }),
-                  _attachOption(Icons.audiotrack_rounded, context.l10n.audioFile, () {
-                    Navigator.pop(context);
-                    _pickFile(_audioTypes);
-                  }),
-                  _attachOption(
-                    Icons.insert_drive_file_rounded,
-                    context.l10n.document,
-                    () {
-                      Navigator.pop(context);
-                      _pickFile(_documentTypes);
-                    },
-                  ),
-                  ],
-                  for (final o in widget.attachExtras)
-                    _attachOption(o.icon, o.label, () {
-                      Navigator.pop(context);
-                      o.onTap();
-                    }),
-                  // A folder of a project computer, in the prompt's
-                  // context; the agent works in it there.
-                  if (_actions?.canPickFolder ?? true)
-                  _attachOption(
-                    Icons.folder_shared_rounded,
-                    context.l10n.projectFolder,
-                    () {
-                      Navigator.pop(context);
-                      _attachFolder();
-                    },
-                  ),
-                  if (_actions?.canDesign ?? true)
-                  _attachOption(
-                    Icons.auto_awesome_rounded,
-                    context.l10n.designAMessage,
-                    () {
-                      Navigator.pop(context);
-                      _openDesigner();
-                    },
-                  ),
-                ],
-              ),
-            ],
+      builder: (context) {
+        void close(VoidCallback go) {
+          Navigator.pop(context);
+          go();
+        }
+
+        final tiles = <Widget>[
+          if (_actions?.canAttach ?? true) ...[
+            _attachOption(context, Icons.photo_rounded, context.l10n.photoGif, const Color(0xFF3D8BFD), () => close(() => _pickFile(_imageTypes))),
+            _attachOption(context, Icons.videocam_rounded, context.l10n.video, const Color(0xFFE5484D), () => close(() => _pickFile(_videoTypes))),
+            _attachOption(context, Icons.audiotrack_rounded, context.l10n.audioFile, const Color(0xFFF08A24), () => close(() => _pickFile(_audioTypes))),
+            _attachOption(context, Icons.insert_drive_file_rounded, context.l10n.document, const Color(0xFF2FA3C7), () => close(() => _pickFile(_documentTypes))),
+          ],
+          for (final o in widget.attachExtras) _attachOption(context, o.icon, o.label, o.color ?? scheme.primary, () => close(o.onTap)),
+          // A folder of a project computer, in the prompt's context; the agent works in it there.
+          if (_actions?.canPickFolder ?? true) _attachOption(context, Icons.folder_shared_rounded, context.l10n.projectFolder, const Color(0xFF7A6FF0), () => close(_attachFolder)),
+          if (_actions?.canDesign ?? true) _attachOption(context, Icons.auto_awesome_rounded, context.l10n.designAMessage, const Color(0xFFD65DB1), () => close(_openDesigner)),
+        ];
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.l10n.addToMessage, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: scheme.onSurface)),
+                const SizedBox(height: 16),
+                // The same size cells in rows of four (three on a narrow screen), so nothing sits alone or shifts.
+                LayoutBuilder(builder: (context, box) {
+                  final cols = box.maxWidth >= 300 ? 4 : 3;
+                  const gap = 8.0;
+                  final w = (box.maxWidth - gap * (cols - 1)) / cols;
+                  return Wrap(spacing: gap, runSpacing: 14, children: [for (final t in tiles) SizedBox(width: w, child: t)]);
+                }),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  Widget _attachOption(IconData icon, String label, VoidCallback onTap) {
+  /// One cell of the attach sheet: a round coloured icon with its name under it.
+  Widget _attachOption(BuildContext context, IconData icon, String label, Color color, VoidCallback onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: AppShape.borderRadius(context, 16),
-      child: Container(
-        width: 96,
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: BoxDecoration(
-          color: context.surfaceColor(SurfaceRole.inset),
-          borderRadius: AppShape.borderRadius(context, 16),
-        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColors.primaryOf(context), size: 26),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+            Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle, boxShadow: [BoxShadow(color: color.withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 3))]),
+              child: Icon(icon, color: Colors.white, size: 26),
             ),
+            const SizedBox(height: 7),
+            Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.2)),
           ],
         ),
       ),

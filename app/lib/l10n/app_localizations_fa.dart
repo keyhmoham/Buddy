@@ -13125,4 +13125,89 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get directoryFilterOpen => 'بدون ورود';
+
+  @override
+  String get locTitle => 'ارسال مکان';
+
+  @override
+  String get locSendSelected => 'ارسال مکان انتخاب‌شده';
+
+  @override
+  String get locSendCurrent => 'ارسال مکان فعلی من';
+
+  @override
+  String locAccurate(int meters) {
+    return 'با دقت $meters متر';
+  }
+
+  @override
+  String get locFinding => 'در حال پیدا کردن موقعیت شما…';
+
+  @override
+  String get locDenied =>
+      'دسترسی به موقعیت مسدود است. آن را برای این سایت یا برنامه در تنظیمات مجاز کنید.';
+
+  @override
+  String get locOff => 'موقعیت شما در حال حاضر در دسترس نیست.';
+
+  @override
+  String get locSearchHint => 'جستجوی مکان';
+
+  @override
+  String get locSearchTip =>
+      'نام مکان، خیابان یا شهر را بنویسید و جستجو را بزنید.';
+
+  @override
+  String get locNoResults => 'مکانی پیدا نشد.';
+
+  @override
+  String get locSearchFailed =>
+      'جستجوی مکان در دسترس نیست. کمی بعد دوباره تلاش کنید.';
+
+  @override
+  String get locMyLocation => 'موقعیت من';
+
+  @override
+  String get locMoving => 'نقشه را جابه‌جا کنید تا سنجاق روی مکان بنشیند';
+
+  @override
+  String get locLookingUp => 'در حال یافتن نشانی…';
+
+  @override
+  String get locAsLink =>
+      'این شبکه سنجاق نقشه ندارد، پس مکان به‌صورت پیوند فرستاده می‌شود.';
+
+  @override
+  String get contactPickTitle => 'ارسال مخاطب';
+
+  @override
+  String get contactSearchHint => 'جستجوی مخاطبان';
+
+  @override
+  String get contactByNumber => 'ارسال یک شماره';
+
+  @override
+  String get contactByNumberSub => 'نام و شماره تلفن را وارد کنید';
+
+  @override
+  String get contactConfirm => 'این مخاطب ارسال شود؟';
+
+  @override
+  String get contactAsVcard =>
+      'این شبکه کارت مخاطب ندارد، پس به‌صورت فایل vcf. فرستاده می‌شود.';
+
+  @override
+  String get contactAsText =>
+      'این شبکه کارت مخاطب ندارد، پس به‌صورت متن فرستاده می‌شود.';
+
+  @override
+  String contactNone(String network) {
+    return 'هیچ‌یک از مخاطبان شما در $network شماره‌ای برای اشتراک ندارد.';
+  }
+
+  @override
+  String get contactNoMatch => 'مخاطبی پیدا نشد.';
+
+  @override
+  String get contactLoadFailed => 'مخاطبان بارگذاری نشدند.';
 }

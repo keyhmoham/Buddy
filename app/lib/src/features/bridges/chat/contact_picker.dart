@@ -1,0 +1,252 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../core/l10n/l10n.dart';
+import '../../../core/network/cached_image.dart';
+import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../data/models/messenger.dart';
+import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/page_app_bar.dart';
+import '../chat/message_bubble.dart' show senderColor;
+
+/// A person to send as a contact card.
+class ContactShare {
+  const ContactShare({required this.name, required this.phone});
+  final String name, phone;
+}
+
+/// The number among what a network calls a person ("+98 912…", "@name", an email): null when it has none.
+String? phoneOf(PersonRef p) {
+  for (final i in p.identifiers) {
+    final t = i.trim();
+    if (RegExp(r'^\+?[\d\s().-]{6,}$').hasMatch(t) && t.replaceAll(RegExp(r'\D'), '').length >= 5) return t;
+  }
+  return null;
+}
+
+/// The "send a contact" page, the way Telegram's is: the person's own contacts on the network in a searchable A–Z list; tap one and
+/// confirm. A person with no number on the network cannot be sent as a card, so is left out. A number can be typed in as well.
+///
+/// [how] is how the network takes it: '' as its own contact card, 'vcard' as a .vcf file, 'text' as the name and number.
+Future<ContactShare?> pickContact(BuildContext context, {required MessengerApi api, required String platformId, required String platformName, required String login, String how = ''}) =>
+    Navigator.of(context).push<ContactShare>(MaterialPageRoute(builder: (_) => ContactPickerPage(api: api, platformId: platformId, platformName: platformName, login: login, how: how)));
+
+class ContactPickerPage extends StatefulWidget {
+  const ContactPickerPage({super.key, required this.api, required this.platformId, required this.platformName, required this.login, this.how = ''});
+  final MessengerApi api;
+  final String platformId, platformName;
+  final String login;
+  final String how;
+
+  @override
+  State<ContactPickerPage> createState() => _ContactPickerPageState();
+}
+
+class _ContactPickerPageState extends State<ContactPickerPage> {
+  final _query = TextEditingController();
+  List<({PersonRef person, String phone})> _all = const [];
+  bool _loading = true;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _query.addListener(() => setState(() {}));
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+    try {
+      final list = await widget.api.contacts(widget.platformId, widget.login);
+      final withPhone = [
+        for (final p in list)
+          if (phoneOf(p) != null) (person: p, phone: phoneOf(p)!),
+      ]..sort((a, b) => _sortKey(a.person.label).compareTo(_sortKey(b.person.label)));
+      if (mounted) setState(() => _all = withPhone);
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  static String _sortKey(String s) => s.trim().toLowerCase();
+
+  static String _letter(String s) {
+    final t = s.trim();
+    if (t.isEmpty) return '#';
+    final c = String.fromCharCode(t.runes.first).toUpperCase();
+    return RegExp(r'[\p{L}]', unicode: true).hasMatch(c) ? c : '#';
+  }
+
+  Future<void> _choose(String name, String phone) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        final l10n = context.l10n;
+        final scheme = Theme.of(context).colorScheme;
+        final how = switch (widget.how) { 'vcard' => l10n.contactAsVcard, 'text' => l10n.contactAsText, _ => '' };
+        return AlertDialog(
+          title: Text(l10n.contactConfirm),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              AppAvatar(_letter(name), color: senderColor(scheme, phone), radius: 22),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(phone, textDirection: TextDirection.ltr, style: TextStyle(color: scheme.onSurfaceVariant)),
+              ])),
+            ]),
+            if (how.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.sm), child: Text(how, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant))),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            FilledButton(key: const ValueKey('contact-confirm'), onPressed: () => Navigator.pop(context, true), child: Text(l10n.send)),
+          ],
+        );
+      },
+    );
+    if (ok == true && mounted) Navigator.pop(context, ContactShare(name: name, phone: phone));
+  }
+
+  Future<void> _byNumber() async {
+    final r = await showDialog<ContactShare>(context: context, builder: (context) => const _NumberDialog());
+    if (r != null && mounted) await _choose(r.name, r.phone);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    final q = _query.text.trim().toLowerCase();
+    final digits = q.replaceAll(RegExp(r'\D'), '');
+    final shown = [
+      for (final c in _all)
+        if (q.isEmpty || c.person.label.toLowerCase().contains(q) || (digits.isNotEmpty && c.phone.replaceAll(RegExp(r'\D'), '').contains(digits))) c,
+    ];
+    final items = <Widget>[];
+    String? letter;
+    for (final c in shown) {
+      final l = _letter(c.person.label);
+      if (l != letter) {
+        letter = l;
+        items.add(Padding(padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800, fontSize: 13))));
+      }
+      items.add(InkWell(
+        key: ValueKey('contact-${c.person.id}'),
+        onTap: () => _choose(c.person.label, c.phone),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8),
+          child: Row(children: [
+            AppAvatar(_letter(c.person.label), color: senderColor(scheme, c.person.id), radius: 22, image: c.person.avatar.isEmpty ? null : _image(c.person.avatar)),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(c.person.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(c.phone, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: scheme.onSurfaceVariant)))),
+              ]),
+            ),
+          ]),
+        ),
+      ));
+    }
+    return Scaffold(
+      appBar: PageAppBar(
+        title: Text(l10n.contactPickTitle),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(60),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+            child: TextField(
+              key: const ValueKey('contact-search'),
+              controller: _query,
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(hintText: l10n.contactSearchHint, prefixIcon: const Icon(Icons.search_rounded), suffixIcon: q.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded), onPressed: _query.clear)),
+            ),
+          ),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            children: [
+              ListTile(
+                key: const ValueKey('contact-by-number'),
+                leading: CircleAvatar(radius: 21, backgroundColor: scheme.primary, child: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 22)),
+                title: Text(l10n.contactByNumber, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
+                subtitle: Text(l10n.contactByNumberSub),
+                onTap: _byNumber,
+              ),
+              Divider(height: 1, color: scheme.outlineVariant),
+              if (_loading) const Padding(padding: EdgeInsets.all(AppSpacing.xl), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+              if (!_loading && _failed)
+                Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Column(children: [
+                  Text(l10n.contactLoadFailed, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
+                  TextButton(onPressed: _load, child: Text(l10n.retry)),
+                ])),
+              if (!_loading && !_failed && _all.isEmpty)
+                Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(l10n.contactNone(widget.platformName), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
+              if (!_loading && _all.isNotEmpty && shown.isEmpty)
+                Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(l10n.contactNoMatch, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
+              ...items,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  ImageProvider? _image(String rel) {
+    final url = widget.api.mediaUrlNow(rel);
+    return url == null ? null : cachedNetworkImage(url, cacheWidth: 160);
+  }
+}
+
+/// A name and a number typed in.
+class _NumberDialog extends StatefulWidget {
+  const _NumberDialog();
+  @override
+  State<_NumberDialog> createState() => _NumberDialogState();
+}
+
+class _NumberDialogState extends State<_NumberDialog> {
+  final _name = TextEditingController(), _phone = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final valid = _name.text.trim().isNotEmpty && _phone.text.replaceAll(RegExp(r'\D'), '').length >= 5;
+    return AlertDialog(
+      title: Text(context.l10n.contactByNumber),
+      content: Column(mainAxisSize: MainAxisSize.min, children: [
+        TextField(key: const ValueKey('contact-name'), controller: _name, autofocus: true, onChanged: (_) => setState(() {}), textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: context.l10n.contactName)),
+        const SizedBox(height: 8),
+        TextField(key: const ValueKey('contact-phone'), controller: _phone, onChanged: (_) => setState(() {}), keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.l10n.contactPhone)),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
+        FilledButton(key: const ValueKey('contact-send'), onPressed: valid ? () => Navigator.pop(context, ContactShare(name: _name.text.trim(), phone: _phone.text.trim())) : null, child: Text(context.l10n.send)),
+      ],
+    );
+  }
+}
