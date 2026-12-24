@@ -136,6 +136,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
         final barH = navH + 12;
         final iconSz = (tokens?.language.iconSize ?? 22) - 5;
         final liquid = LiquidGlassStyle.enabled(context);
+        final indicator = AppFab.tabIndicatorOf(scheme, tokens: tokens);
         return Container(
           constraints: BoxConstraints(maxWidth: room),
           height: barH,
@@ -170,7 +171,10 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
             // the room it is offered instead of wrapping its tabs.
             dividerHeight: 0,
             indicatorSize: TabBarIndicatorSize.tab,
-            indicator: AppFab.tabIndicatorOf(scheme, tokens: tokens),
+            indicator: indicator,
+            // The press and focus highlight takes the indicator's shape; a
+            // bare TabBar draws it as a square-cornered block.
+            splashBorderRadius: indicator.borderRadius as BorderRadius?,
             labelColor: AppFab.tabIndicatorInkOf(scheme),
             unselectedLabelColor: scheme.onSurfaceVariant,
             labelStyle: selectedStyle,
