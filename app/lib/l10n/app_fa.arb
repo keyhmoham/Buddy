@@ -3792,5 +3792,9 @@
   "contactNoMatch": "مخاطبی پیدا نشد.",
   "contactLoadFailed": "مخاطبان بارگذاری نشدند.",
   "contactCopy": "کپی شماره",
-  "contactCopied": "شماره کپی شد"
+  "contactCopied": "شماره کپی شد",
+  "workspaceFolder": "فضای کار",
+  "attachTheWholeWorkspace": "پیوست کل فضای کار",
+  "attachFolderNamed": "پیوست {name}",
+  "noFoldersInside": "پوشه‌ای اینجا نیست. می‌توانید همین را پیوست کنید."
 }

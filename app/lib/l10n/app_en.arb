@@ -6728,5 +6728,10 @@
   "contactNoMatch": "No contact matches.",
   "contactLoadFailed": "Contacts couldn''t be loaded.",
   "contactCopy": "Copy number",
-  "contactCopied": "Number copied"
+  "contactCopied": "Number copied",
+  "workspaceFolder": "Workspace",
+  "attachTheWholeWorkspace": "Attach the whole workspace",
+  "attachFolderNamed": "Attach {name}",
+  "@attachFolderNamed": {"placeholders": {"name": {"type": "String"}}},
+  "noFoldersInside": "No folders here. You can attach this one."
 }

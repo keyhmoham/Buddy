@@ -22884,6 +22884,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Number copied'**
   String get contactCopied;
+
+  /// No description provided for @workspaceFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get workspaceFolder;
+
+  /// No description provided for @attachTheWholeWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the whole workspace'**
+  String get attachTheWholeWorkspace;
+
+  /// No description provided for @attachFolderNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach {name}'**
+  String attachFolderNamed(String name);
+
+  /// No description provided for @noFoldersInside.
+  ///
+  /// In en, this message translates to:
+  /// **'No folders here. You can attach this one.'**
+  String get noFoldersInside;
 }
 
 class _AppLocalizationsDelegate
