@@ -92,9 +92,9 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
           AppSpacing.xxl,
         ),
         children: withScrollHeader(context, [
-          _SectionHeader(
-            title: context.l10n.includedWithDecillion,
-            action: FilledButton.tonalIcon(
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: FilledButton.tonalIcon(
               onPressed: _openStudio,
               icon: const Icon(Icons.add_rounded, size: 18),
               label: Text(context.l10n.create),
@@ -112,29 +112,7 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
                   active: activeId == pack.id,
                   onApply: () => _applyBuiltin(pack),
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          _SectionHeader(title: context.l10n.fromTheStore),
-          const SizedBox(height: AppSpacing.sm),
-          if (_loading)
-            const SkeletonList(itemCount: 3)
-          else if (_error != null)
-            PanelEmpty(
-              icon: Icons.error_outline_rounded,
-              title: context.l10n.couldNotLoadThemes,
-              message: context.l10n.pullToRetry('$_error'),
-            )
-          else if (_listings.isEmpty)
-            PanelEmpty(
-              icon: Icons.storefront_outlined,
-              title: context.l10n.noPublishedThemesYet,
-              message:
-                  context.l10n.createOneInThemeStudioOr,
-            )
-          else
-            _PosterGrid(
-              posters: [
+              if (!_loading && _error == null)
                 for (final listing in _listings)
                   _ThemePoster(
                     name: listing.name,
@@ -144,34 +122,24 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
                     active: activeId != null && ThemePackScope.maybeOf(context)?.listingId == listing.id,
                     onApply: () => _installListing(listing),
                   ),
-              ],
+            ],
+          ),
+          if (_loading) ...[
+            const SizedBox(height: AppSpacing.md),
+            const SkeletonList(itemCount: 1),
+          ] else if (_error != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            PanelEmpty(
+              icon: Icons.error_outline_rounded,
+              title: context.l10n.couldNotLoadThemes,
+              message: context.l10n.pullToRetry('$_error'),
             ),
+          ],
         ]),
       ),
     );
     return body;
   }
-}
-
-/// A section's title, with an action at its end.
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.action});
-
-  final String title;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) => Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.2),
-            ),
-          ),
-          ?action,
-        ],
-      );
 }
 
 /// Theme posters in as many columns as fit: two on a phone, more on a wide page.
