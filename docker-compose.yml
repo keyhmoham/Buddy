@@ -37,6 +37,9 @@ services:
       DECILLION_API_URL: ${DECILLION_API_URL:-https://preview.decillionai.com}
       DECILLION_API_HOST: ${DECILLION_API_HOST:-}
       DECILLION_API_RESOLVER: ${DECILLION_API_RESOLVER:-1.1.1.1 8.8.8.8}
+      # Optional: the node's own address on this server for the messenger sign-in window's WebSocket, past a CDN that drops
+      # WebSockets (e.g. http://host.docker.internal:8080). Empty: it goes through DECILLION_API_URL.
+      DECILLION_WS_URL: ${DECILLION_WS_URL:-}
       # Where /_buddy/ is proxied to (Docker's own DNS knows the service name).
       BUDDY_PAYMENTS_URL: ${BUDDY_PAYMENTS_URL:-http://payments:8480}
     # So a literal "localhost" API (`./buddy.sh up --local`) can still be
