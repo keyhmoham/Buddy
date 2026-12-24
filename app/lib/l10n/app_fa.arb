@@ -3790,5 +3790,9 @@
   "contactAsText": "این شبکه کارت مخاطب ندارد، پس به‌صورت متن فرستاده می‌شود.",
   "contactNone": "هیچ‌یک از مخاطبان شما در {network} شماره‌ای برای اشتراک ندارد.",
   "contactNoMatch": "مخاطبی پیدا نشد.",
-  "contactLoadFailed": "مخاطبان بارگذاری نشدند."
+  "contactLoadFailed": "مخاطبان بارگذاری نشدند.",
+  "workspaceFolder": "فضای کار",
+  "attachTheWholeWorkspace": "پیوست کل فضای کار",
+  "attachFolderNamed": "پیوست {name}",
+  "noFoldersInside": "پوشه‌ای اینجا نیست. می‌توانید همین را پیوست کنید."
 }

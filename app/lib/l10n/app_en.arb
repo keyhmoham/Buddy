@@ -6726,5 +6726,10 @@
   "contactNone": "None of your contacts on {network} has a phone number to share.",
   "@contactNone": {"placeholders": {"network": {"type": "String"}}},
   "contactNoMatch": "No contact matches.",
-  "contactLoadFailed": "Contacts couldn''t be loaded."
+  "contactLoadFailed": "Contacts couldn''t be loaded.",
+  "workspaceFolder": "Workspace",
+  "attachTheWholeWorkspace": "Attach the whole workspace",
+  "attachFolderNamed": "Attach {name}",
+  "@attachFolderNamed": {"placeholders": {"name": {"type": "String"}}},
+  "noFoldersInside": "No folders here. You can attach this one."
 }

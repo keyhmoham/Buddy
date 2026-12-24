@@ -13210,4 +13210,19 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get contactLoadFailed => 'مخاطبان بارگذاری نشدند.';
+
+  @override
+  String get workspaceFolder => 'فضای کار';
+
+  @override
+  String get attachTheWholeWorkspace => 'پیوست کل فضای کار';
+
+  @override
+  String attachFolderNamed(String name) {
+    return 'پیوست $name';
+  }
+
+  @override
+  String get noFoldersInside =>
+      'پوشه‌ای اینجا نیست. می‌توانید همین را پیوست کنید.';
 }

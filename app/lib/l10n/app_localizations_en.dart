@@ -13204,4 +13204,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactLoadFailed => 'Contacts couldn\'t be loaded.';
+
+  @override
+  String get workspaceFolder => 'Workspace';
+
+  @override
+  String get attachTheWholeWorkspace => 'Attach the whole workspace';
+
+  @override
+  String attachFolderNamed(String name) {
+    return 'Attach $name';
+  }
+
+  @override
+  String get noFoldersInside => 'No folders here. You can attach this one.';
 }
