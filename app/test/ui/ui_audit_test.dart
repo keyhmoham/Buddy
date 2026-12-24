@@ -352,7 +352,7 @@ void main() {
         await tester.pumpAndSettle();
         if (phone) {
           // The profile menu has no Messages shortcut; phones open chats from Home.
-          await tester.tap(find.widgetWithText(FilledButton, 'Home'));
+          await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();
           await tester.tap(
             find.descendant(
@@ -368,7 +368,7 @@ void main() {
         await openAtlas();
         await tester.pumpAndSettle();
         if (phone) {
-          await tester.tap(find.widgetWithText(FilledButton, 'Home'));
+          await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();
           await tester.tap(
             find.descendant(
@@ -387,7 +387,7 @@ void main() {
         await openAtlas();
         await tester.pumpAndSettle();
         if (phone) {
-          await tester.tap(find.widgetWithText(FilledButton, 'Home'));
+          await tester.tap(find.byTooltip('Back'));
           await tester.pumpAndSettle();
           await tester.tap(
             find.descendant(

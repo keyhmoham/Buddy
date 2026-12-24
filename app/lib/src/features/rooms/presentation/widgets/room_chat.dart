@@ -70,6 +70,11 @@ class RoomChatAttachOption {
 class RoomChatChrome {
   VoidCallback? openWork;
   VoidCallback? openRoutines;
+
+  /// Opens the room's thread list (null when the room has none) and the
+  /// label of that menu row.
+  VoidCallback? openThreads;
+  String threadsLabel = '';
 }
 
 /// A room's conversation: the message list (chat bubbles, agent logs, files,
@@ -1962,6 +1967,24 @@ class _RoomChatState extends State<RoomChat> {
               widget.roomId,
               widget.room,
             );
+      final hasThreads = widget.threadRoomId.isNotEmpty &&
+          widget.onThread != null &&
+          deps != null;
+      chrome.threadsLabel = widget.threadTitle.isEmpty
+          ? context.l10n.threads
+          : context.l10n.threadsIn(widget.threadTitle);
+      chrome.openThreads = !hasThreads
+          ? null
+          : () async {
+              final picked = await showRoomThreads(
+                context,
+                service: deps.service,
+                spaceId: widget.spaceId,
+                roomId: widget.threadRoomId,
+                currentId: widget.roomId,
+              );
+              if (picked != null && mounted) widget.onThread?.call(picked);
+            };
     }
     // Show the conversation chronologically (oldest→newest). message_list
     // returns newest-first, so sort by createdAt with the id as a tiebreaker.

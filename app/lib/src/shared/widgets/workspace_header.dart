@@ -112,6 +112,7 @@ class WorkspaceHeader extends StatelessWidget {
     this.onOpenWidgetsLibrary,
     this.onOpenLibrary,
     this.onOpenSpaceFeed,
+    this.menuActions = const [],
     this.handle = '',
     this.accountId = '',
     this.avatar,
@@ -152,6 +153,10 @@ class WorkspaceHeader extends StatelessWidget {
   /// Opens the space feed when the desktop layout cannot dock it as a pane.
   final VoidCallback? onOpenSpaceFeed;
 
+  /// Rows of the 3-dot menu at the bar's end (a room's threads, work and
+  /// routines). Empty: no menu.
+  final List<MenuAction> menuActions;
+
   /// Full-width Material bar. Desktop pages use this instead of the floating pill.
   final bool anchored;
 
@@ -170,6 +175,7 @@ class WorkspaceHeader extends StatelessWidget {
         onOpenWidgetsLibrary: onOpenWidgetsLibrary,
         onOpenLibrary: onOpenLibrary,
         onOpenSpaceFeed: onOpenSpaceFeed,
+        menuActions: menuActions,
         handle: handle,
         accountId: accountId,
         avatar: avatar,
@@ -304,6 +310,29 @@ class WorkspaceHeader extends StatelessWidget {
                           onPressed: onOpenWidgetsLibrary,
                           icon: const Icon(Icons.widgets_outlined),
                         ),
+                      if (menuActions.isNotEmpty)
+                        AppPopupMenuButton<MenuAction>(
+                          tooltip: MaterialLocalizations.of(
+                            context,
+                          ).showMenuTooltip,
+                          icon: const Icon(Icons.more_vert_rounded),
+                          iconSize: 20,
+                          padding: EdgeInsets.zero,
+                          onSelected: (a) => a.onTap(),
+                          itemBuilder: (_) => [
+                            for (final a in menuActions)
+                              PopupMenuItem<MenuAction>(
+                                value: a,
+                                child: Row(
+                                  children: [
+                                    a.icon,
+                                    const SizedBox(width: 12),
+                                    Flexible(child: Text(a.label)),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
                       if (!compact && onOpenProfile != null) ...[
                         if (onOpenWidgetsLibrary != null)
                           const SizedBox(width: 4),
@@ -392,9 +421,11 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
     this.onOpenWidgetsLibrary,
     this.onOpenLibrary,
     this.onOpenSpaceFeed,
+    this.menuActions = const [],
     this.avatar,
   });
 
+  final List<MenuAction> menuActions;
   final String title;
   final String? room;
   final int unreadNotifications;
@@ -488,6 +519,25 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                     tooltip: context.l10n.widgetsWindows,
                     onPressed: onOpenWidgetsLibrary,
                     icon: const Icon(Icons.widgets_outlined),
+                  ),
+                if (menuActions.isNotEmpty)
+                  AppPopupMenuButton<MenuAction>(
+                    tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+                    icon: const Icon(Icons.more_vert_rounded),
+                    onSelected: (a) => a.onTap(),
+                    itemBuilder: (_) => [
+                      for (final a in menuActions)
+                        PopupMenuItem<MenuAction>(
+                          value: a,
+                          child: Row(
+                            children: [
+                              a.icon,
+                              const SizedBox(width: 12),
+                              Flexible(child: Text(a.label)),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 if (onOpenProfile != null)
                   Builder(

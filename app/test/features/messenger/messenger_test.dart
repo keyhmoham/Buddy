@@ -413,7 +413,7 @@ void main() {
     await openAtlasRoomFromChats(tester);
     expect(find.byType(WorkspaceScreen), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Home'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
 
     expect(find.byType(WorkspaceScreen), findsNothing);

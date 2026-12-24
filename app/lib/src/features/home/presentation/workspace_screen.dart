@@ -28,6 +28,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
+import '../../../shared/widgets/floating_chat_header.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/glow_painter.dart';
 import '../../../shared/widgets/mini_tag.dart';
@@ -52,7 +53,6 @@ import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/presentation/floating_desk.dart';
 import '../../desk/presentation/free_desk.dart';
 import '../../desk/presentation/frontend_presentation.dart';
-import '../../desk/presentation/widgets_library.dart';
 import '../../files/domain/file_types.dart';
 import '../../files/presentation/file_tree.dart';
 import '../../files/presentation/file_viewer.dart';
@@ -130,6 +130,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   static const hallRoom = WorkspaceController.hallRoom;
   final scaffoldKey = GlobalKey<ScaffoldState>();
   final mobilePages = PageController();
+
+  /// Work, Routines and Threads of the open room, filled by its [RoomChat];
+  /// the header's menu opens them.
+  final _chrome = RoomChatChrome();
   bool _libraryOpen = false;
   late final WorkspaceController session;
   Offset pointer = Offset.zero;
@@ -527,6 +531,8 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                                     ?.title ??
                                 '',
                             onThread: session.switchThread,
+                            chrome: _chrome,
+                            showListHeader: false,
                             mentionable: spaceBots
                                 .where((b) => b.isAgent)
                                 .toList(),
@@ -684,11 +690,97 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     );
   }
 
+  /// The room's own menu: its threads, the agents' work and its routines.
+  /// They read the room chat's handlers when tapped, since it fills them in
+  /// as it builds.
+  List<MenuAction> _roomMenu(BuildContext context) => [
+    MenuAction(
+      icon: const Icon(Icons.forum_outlined),
+      label: _chrome.threadsLabel.isEmpty
+          ? context.l10n.threads
+          : _chrome.threadsLabel,
+      onTap: () => _chrome.openThreads?.call(),
+    ),
+    MenuAction(
+      icon: const Icon(Icons.history_rounded),
+      label: context.l10n.work,
+      onTap: () => _chrome.openWork?.call(),
+    ),
+    MenuAction(
+      icon: const Icon(Icons.schedule_rounded),
+      label: context.l10n.routines,
+      onTap: () => _chrome.openRoutines?.call(),
+    ),
+  ];
+
+  /// The phone header of an open room: the same floating pill a direct chat
+  /// has, with the space's avatar and name (the room and thread beneath), a
+  /// back arrow and the menu.
+  Widget _roomPhoneHeader(BuildContext context, bool compact) {
+    final space = session.spaceFor(workspace);
+    final thread = session.roomThreads[session.currentRoomId]?.title ?? '';
+    final roomName = room ?? '';
+    final subtitle = thread.isEmpty
+        ? roomName
+        : (roomName.isEmpty ? thread : '$roomName · $thread');
+    final name = space?.name ?? workspace;
+    final image = widget.dependencies.service.avatarImage(space?.avatar ?? '');
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: EdgeInsets.only(top: FloatingAppBarLayout.topMargin(compact) - 4),
+      child: FloatingChatHeader(
+        height: 48,
+        collapse: 1,
+        title: name,
+        subtitle: subtitle,
+        subtitleWhenTight: true,
+        pinSubtitle: true,
+        leading: IconButton(
+          tooltip: context.l10n.back,
+          visualDensity: VisualDensity.compact,
+          onPressed: widget.onBackToFeed == null ? goHome : _leaveToFeed,
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+        avatarBuilder: (size) => AvatarFace(
+          size: size,
+          borderRadius: BorderRadius.circular(size / 2),
+          backgroundColor: scheme.primary.withValues(alpha: .18),
+          foregroundImage: image,
+          onImageError: image == null ? null : (_, __) {},
+          child: Text(
+            name.isEmpty ? 'S' : name[0].toUpperCase(),
+            style: TextStyle(
+              fontSize: size * .42,
+              fontWeight: FontWeight.w800,
+              color: scheme.primary,
+            ),
+          ),
+        ),
+        actions: [
+          for (final a in _roomMenu(context))
+            IconButton(
+              tooltip: a.label,
+              icon: a.icon,
+              onPressed: a.onTap,
+            ),
+        ],
+      ),
+    );
+  }
+
   Widget _workspaceHeader(
     BuildContext context,
     bool compact, {
     bool anchored = false,
   }) {
+    if (room != null &&
+        !anchored &&
+        (compact || MediaQuery.sizeOf(context).width < 720)) {
+      return ListenableBuilder(
+        listenable: widget.dependencies.sessionController,
+        builder: (context, _) => _roomPhoneHeader(context, compact),
+      );
+    }
     return ThemeSlotHost(
       slot: ThemeChromeSlots.floatingAppBar,
       child: ThemeSlotHost(
@@ -707,11 +799,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
             ),
             onBackToFeed: widget.onBackToFeed == null ? null : _leaveToFeed,
             onGoHome: goHome,
-            onOpenWidgetsLibrary: () => showWidgetsLibrary(
-              context,
-              widget.dependencies,
-              onOpenSpace: (name) => unawaited(switchWorkspace(name)),
-            ),
+            menuActions: room == null ? const [] : _roomMenu(context),
             onOpenLibrary: compact
                 ? null
                 : () => setState(() => _libraryOpen = !_libraryOpen),
@@ -799,6 +887,8 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                             session.roomThreads[session.currentRoomId]?.title ??
                             '',
                         onThread: session.switchThread,
+                        chrome: _chrome,
+                        showListHeader: false,
                         mentionable: spaceBots.where((b) => b.isAgent).toList(),
                         onSend: _sendRoomMessage,
                         onEdit: _editRoomMessage,

@@ -430,7 +430,6 @@ void main() {
     // Opening Atlas lands on its general room (its desk, then its chat).
     await openAtlas(tester);
     expect(find.text('general desk'), findsOneWidget);
-    expect(find.text('Live room'), findsOneWidget);
 
     // Open the mention picker and mention AssistBot.
     await tester.tap(find.byIcon(Icons.alternate_email_rounded));

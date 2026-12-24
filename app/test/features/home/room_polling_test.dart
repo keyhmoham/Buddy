@@ -106,7 +106,10 @@ void main() {
             botName: 'OtherRoomBot'),
       ];
     await open(tester, service);
-    await tester.tap(find.byTooltip('Work'));
+    // Work lives in the header's 3-dot menu.
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
     expect(find.text('AssistBot'), findsOneWidget);
     expect(find.textContaining('Summarise the market'), findsOneWidget);
