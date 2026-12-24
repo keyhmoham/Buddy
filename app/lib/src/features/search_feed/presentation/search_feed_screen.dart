@@ -693,12 +693,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         () => exploreSearch.setScope(ExploreScope.chats),
       ),
       ExploreSuggestion(
-        Icons.receipt_long_outlined,
-        'My unpaid invoices',
-        'فاکتورهای پرداخت‌نشده من',
-        () => exploreSearch.setQuery('my unpaid invoices'),
-      ),
-      ExploreSuggestion(
         Icons.smart_toy_outlined,
         'Browse agents',
         'مرور عامل‌ها',
