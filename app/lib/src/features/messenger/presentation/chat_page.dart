@@ -720,6 +720,8 @@ class _ChatPageState extends State<ChatPage> {
           }
         },
         itemBuilder: (context) => [
+          // The assistant (an AI chat) cannot be pinned; one pinned before keeps the row so it can be unpinned.
+          if (!_isAiChat || chat.pinned)
           PopupMenuItem(
               value: 'pin',
               child: ListTile(
