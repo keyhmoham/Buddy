@@ -58,9 +58,9 @@ Future<void> showAppsPage(BuildContext context, AppDependencies deps) => _page(
   (_) => MarketScreen(dependencies: deps, embedded: true, kind: 'tool'),
 );
 
-/// Published themes: the ones that ship with Decillion and the Store's, in one list.
+/// Themes: the ones that ship with Decillion and the Store's, in one "Published" list.
 Future<void> showThemesPage(BuildContext context, AppDependencies deps) => _page(
   context,
-  exploreText(context, 'Published', 'منتشر شده‌ها'),
+  context.l10n.themes,
   (_) => ThemesStoreScreen(dependencies: deps, embedded: true),
 );

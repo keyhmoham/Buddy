@@ -8,6 +8,7 @@ import '../../../core/theme/default_theme_packs.dart';
 import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_pack_controller.dart';
 import '../../../data/models/bot.dart';
+import '../../explore/explore_text.dart';
 import '../../../shared/widgets/scroll_header.dart';
 import '../../../shared/widgets/panel_empty.dart';
 import '../../../shared/widgets/skeleton.dart';
@@ -92,14 +93,21 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
           AppSpacing.xxl,
         ),
         children: withScrollHeader(context, [
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: FilledButton.tonalIcon(
-              onPressed: _openStudio,
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(context.l10n.create),
-              style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  exploreText(context, 'Published', 'منتشر شده‌ها'),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -.2),
+                ),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _openStudio,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(context.l10n.create),
+                style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
+              ),
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
           _PosterGrid(

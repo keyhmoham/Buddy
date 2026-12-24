@@ -64,6 +64,7 @@ void main() {
       // One unified list: no "Included with Decillion" / "From the Store" split.
       expect(find.text('Included with Decillion'), findsNothing);
       expect(find.text('From the Store'), findsNothing);
+      expect(find.text('Published'), findsOneWidget);
       expect(find.text('Kashi'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
