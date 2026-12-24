@@ -255,6 +255,11 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                 tooltip: context.l10n.refresh,
                 onPressed: _load,
                 icon: const Icon(Icons.refresh_rounded)),
+            if (hasRoutines)
+              IconButton.filled(
+                  tooltip: context.l10n.newRoutine,
+                  onPressed: _create,
+                  icon: const Icon(Icons.add_rounded)),
           ],
         ),
         const SizedBox(height: 14),
@@ -273,20 +278,6 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
             Icons.error_outline_rounded,
           ],
         ),
-        if (hasRoutines) ...[
-          const SizedBox(height: 10),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FilledButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(context.l10n.newRoutine)),
-          ),
-        ],
-        if (next != null) ...[
-          const SizedBox(height: 10),
-          _NextRunBanner(routine: next, now: _now, onTap: () => _edit(next)),
-        ],
         const SizedBox(height: 8),
         Expanded(
           child: _loading
@@ -339,6 +330,15 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                               ),
                             ),
         ),
+        if (next != null && !_loading)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 12),
+              child: _NextRunBanner(
+                  routine: next, now: _now, onTap: () => _edit(next)),
+            ),
+          ),
       ]),
     );
   }

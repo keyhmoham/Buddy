@@ -137,10 +137,11 @@ void main() {
   testWidgets('routines: filters above the add button', (t) async {
     await pumpPanel(t, 'some');
     expect(find.text('Create first routine'), findsNothing);
-    expect(find.text('New routine'), findsOneWidget);
+    expect(find.byTooltip('New routine'), findsOneWidget);
     final tabsY = t.getTopLeft(find.textContaining('All')).dy;
-    final addY = t.getTopLeft(find.text('New routine')).dy;
-    expect(tabsY, lessThan(addY));
+    final addY = t.getTopLeft(find.byTooltip('New routine')).dy;
+    expect(addY, lessThan(tabsY));
+    expect(t.getTopLeft(find.byIcon(Icons.notifications_active_outlined)).dy, greaterThan(t.getTopLeft(find.text('Weekly cleanup')).dy));
     expect(find.byIcon(Icons.refresh_rounded), findsOneWidget);
     await pumpPanel(t, 'some', fa: true);
     await shot(t, 'routines_fa_list');
