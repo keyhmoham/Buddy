@@ -44,6 +44,8 @@ class SegmentedTabBar extends StatefulWidget {
   final TabController? controller;
   final bool compact;
   final AlignmentGeometry alignment;
+
+  /// The widest the pill may grow before its tabs scroll.
   final double? width;
 
   /// The selected tab when neither [controller] nor an enclosing
@@ -123,43 +125,19 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
         base.copyWith(fontSize: 12.5, fontWeight: FontWeight.w500);
     final showIcons = icons != null && !compact;
     final counts = widget.counts;
-    // The width the tabs need side by side: each label (measured bold, its
-    // widest state), its icon and the tab's 16 px padding on both sides,
-    // plus the pill's own padding and border.
-    final scaler = MediaQuery.textScalerOf(context);
-    var natural = 4.0 * 2 + 1 * 2 + 2;
-    for (var i = 0; i < labels.length; i++) {
-      final painter = TextPainter(
-        text: TextSpan(text: labels[i], style: selectedStyle),
-        textDirection: Directionality.of(context),
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      natural += painter.width.ceilToDouble() + 32 + 1;
-      if (counts != null && counts.length > i) {
-        painter
-          ..text = TextSpan(
-              text: ' ${counts[i]}',
-              style: selectedStyle.copyWith(fontSize: _countSize))
-          ..layout();
-        natural += painter.width.ceilToDouble();
-      }
-      if (showIcons && icons.length > i) natural += 17 + 7;
-      painter.dispose();
-    }
     return Align(
       alignment: widget.alignment,
       child: LayoutBuilder(builder: (context, constraints) {
         final room =
             constraints.hasBoundedWidth ? math.min(w, constraints.maxWidth) : w;
-        // Shrink to the tabs when they fit; otherwise fill the room and
-        // let the tabs scroll.
+        // The pill takes the size its tabs lay out to, so no width is ever
+        // guessed; past the room it stops growing and the tabs scroll.
         final navH = tokens?.language.denseControlHeight ?? 40;
         final barH = navH + 12;
         final iconSz = (tokens?.language.iconSize ?? 22) - 5;
         final liquid = LiquidGlassStyle.enabled(context);
         return Container(
-          width: math.min(natural, room),
+          constraints: BoxConstraints(maxWidth: room),
           height: barH,
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.all(4),
@@ -188,7 +166,9 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
             onTap: widget.onTap,
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            dividerColor: Colors.transparent,
+            // Without a divider height Material 3 stretches the bar to all
+            // the room it is offered instead of wrapping its tabs.
+            dividerHeight: 0,
             indicatorSize: TabBarIndicatorSize.tab,
             indicator: AppFab.tabIndicatorOf(scheme, tokens: tokens),
             labelColor: AppFab.tabIndicatorInkOf(scheme),
