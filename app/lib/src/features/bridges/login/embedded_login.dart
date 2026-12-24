@@ -38,6 +38,7 @@ class EmbedPlan {
     this.submit = LoginSubmit.cookies,
     this.headers = const [],
     this.hint = '',
+    this.hidden = false,
   });
 
   final String url;
@@ -56,6 +57,10 @@ class EmbedPlan {
 
   /// Request headers a field wants (LinkedIn's X-LI-Track, Discord's Authorization): a script in the page notes them.
   final List<HeaderRule> headers;
+
+  /// A page the bridge wants run unseen (Google Messages' BotGuard check): nothing to sign in to, so a web view in the app cannot
+  /// do it (it needs the cookies of the step before); the node's browser runs it, on any device.
+  final bool hidden;
 
   /// Something to tell the person before they start.
   final String hint;
@@ -101,7 +106,6 @@ bool _obtainable(CookieField f, bool hasScript) {
 Embeddable embedPlan(LoginCookies? cookies) {
   if (cookies == null || cookies.url.isEmpty) return const Embeddable.no('The step names no page.');
   if (!cookies.url.startsWith('https://')) return const Embeddable.no('The page is not https.');
-  if (cookies.hidden) return const Embeddable.no('The bridge wants a hidden page, which this app does not run.');
   final host = _hostOf(cookies.url);
   final script = cookies.extractJs.trim().isNotEmpty;
   final required = cookies.fields.where((f) => f.required).toList();
@@ -141,7 +145,8 @@ Embeddable embedPlan(LoginCookies? cookies) {
     hosts: domains.toList(),
     cookieUrls: cookieUrls.toList(),
     headers: headers,
-    hint: domains.contains('google.com') ? googleHint : '',
+    hint: domains.contains('google.com') && !cookies.hidden ? googleHint : '',
+    hidden: cookies.hidden,
   ));
 }
 

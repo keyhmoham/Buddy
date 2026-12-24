@@ -356,7 +356,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
   Widget _signInOnPage(LoginStep step, EmbedPlan plan, String type) {
     void onPaste() => setState(() => _pasteInstead = true);
     final name = widget.platform.name;
-    if (embeddedLoginSupported) {
+    if (embeddedLoginSupported && !plan.hidden) {
       final h = MediaQuery.sizeOf(context).height;
       return EmbeddedLoginView(
         key: ValueKey('embedded-${step.stepId}'),

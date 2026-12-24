@@ -18,6 +18,16 @@ EmbedPlan planOf(String name) {
 }
 
 void main() {
+  test('a hidden step (Google Messages\' BotGuard check) is a plan for the node\'s browser, not a paste box', () {
+    const c = LoginCookies(url: 'https://messages.google.com/web/config', hidden: true, extractJs: '({a: 1})', fields: [
+      CookieField(id: 'botguard_token', required: true, sources: [CookieSource(type: 'special', name: 'fi.mau.gmessages.botguard_token')]),
+    ]);
+    final r = embedPlan(c);
+    expect(r.ok, isTrue, reason: r.reason);
+    expect(r.plan!.hidden, isTrue);
+    expect(r.plan!.hint, isEmpty); // no sign-in to warn about
+  });
+
   test('the captured cookie steps are all signed in to by the app', () {
     for (final f in ['facebook.facebook.start', 'facebook.messenger.start', 'instagram.instagram.start', 'twitter.cookies.start', 'slack.token.start', 'linkedin.cookies.start', 'gmessages.google.start', 'gvoice.cookies.start', 'instagram.instagram-password.answer']) {
       expect(embedPlan(fixture(f).cookies).ok, isTrue, reason: f);
