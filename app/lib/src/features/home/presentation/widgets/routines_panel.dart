@@ -239,6 +239,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
     final next = _dueSoon;
     final shown = _shown;
     final count = _routines.length;
+    final hasRoutines = !_loading && _routines.isNotEmpty;
     return Padding(
       padding: EdgeInsets.fromLTRB(gutter, compact ? 16 : 22, gutter, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -253,14 +254,10 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                 tooltip: context.l10n.refresh,
                 onPressed: _load,
                 icon: const Icon(Icons.refresh_rounded)),
-            FilledButton.icon(
-                onPressed: _create,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text(context.l10n.newRoutine)),
           ],
         ),
         const SizedBox(height: 14),
-        SegmentedTabBar(
+        if (hasRoutines) SegmentedTabBar(
           alignment: AlignmentDirectional.centerStart,
           compact: compact,
           width: 620,
@@ -275,6 +272,16 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
             Icons.error_outline_rounded,
           ],
         ),
+        if (hasRoutines) ...[
+          const SizedBox(height: 10),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.icon(
+                onPressed: _create,
+                icon: const Icon(Icons.add_rounded, size: 18),
+                label: Text(context.l10n.newRoutine)),
+          ),
+        ],
         if (next != null) ...[
           const SizedBox(height: 10),
           _NextRunBanner(routine: next, now: _now, onTap: () => _edit(next)),
@@ -288,14 +295,18 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                   ? _Empty(
                       icon: Icons.cloud_off_rounded,
                       title: context.l10n.couldNotLoadRoutines,
-                      body: _error!)
+                      body: _error!,
+                      action: FilledButton.icon(
+                          onPressed: _create,
+                          icon: const Icon(Icons.add_rounded, size: 18),
+                          label: Text(context.l10n.newRoutine)))
                   : _routines.isEmpty
                       ? _Empty(
                           icon: Icons.schedule_rounded,
                           title: context.l10n.noRoutinesYet,
                           body:
                               context.l10n.scheduleADelayedOrPeriodicTask,
-                          action: FilledButton.tonalIcon(
+                          action: FilledButton.icon(
                               onPressed: _create,
                               icon: const Icon(Icons.add_rounded, size: 18),
                               label: Text(context.l10n.createFirstRoutine)))
