@@ -560,7 +560,7 @@ void main() {
     }
 
     await open('Browse apps', 'Apps');
-    await open('Themes', 'Themes');
+    await open('Themes', 'Published');
 
     // Following is a page of its own now.
     await tester.tap(find.widgetWithText(ActionChip, 'Following'));

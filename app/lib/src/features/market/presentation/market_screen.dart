@@ -219,11 +219,6 @@ class _MarketScreenState extends State<MarketScreen> {
       onPressed: _openPublish,
       icon: const Icon(Icons.add_rounded),
     ),
-    IconButton(
-      tooltip: context.l10n.refresh,
-      onPressed: _load,
-      icon: const Icon(Icons.refresh_rounded),
-    ),
   ];
 
   @override
@@ -263,15 +258,18 @@ class _MarketScreenState extends State<MarketScreen> {
                       ],
                     ),
                   )
-                : _ListingList(
-                    items: feed.items,
-                    editorial: _query.isEmpty,
-                    shelfNoun: tools ? 'apps' : 'agents',
-                    hasMore: feed.hasMore,
-                    loadingMore: feed.loadingMore,
-                    loadMoreFailed: feed.loadMoreFailed,
-                    onLoadMore: () => _loadMore(feed, only),
-                    onInstall: _addTo,
+                : RefreshIndicator(
+                    onRefresh: _load,
+                    child: _ListingList(
+                      items: feed.items,
+                      editorial: _query.isEmpty,
+                      shelfNoun: tools ? 'apps' : 'agents',
+                      hasMore: feed.hasMore,
+                      loadingMore: feed.loadingMore,
+                      loadMoreFailed: feed.loadMoreFailed,
+                      onLoadMore: () => _loadMore(feed, only),
+                      onInstall: _addTo,
+                    ),
                   ),
           ),
         ],

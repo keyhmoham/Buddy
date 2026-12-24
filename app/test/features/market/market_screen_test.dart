@@ -48,7 +48,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // One kind per page: no Agents / Apps switch.
+      // One kind per page: no Agents / Apps switch, no refresh button.
+      expect(find.byIcon(Icons.refresh_rounded), findsNothing);
       expect(find.text('FEATURED'), findsOneWidget);
       expect(find.text('Top charts'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -60,8 +61,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Included with Decillion'), findsOneWidget);
-      // The shelf leads with the default pack.
+      // One unified list: no "Included with Decillion" / "From the Store" split.
+      expect(find.text('Included with Decillion'), findsNothing);
+      expect(find.text('From the Store'), findsNothing);
       expect(find.text('Kashi'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
