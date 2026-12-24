@@ -383,6 +383,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                       ),
                       child: Text(
                         kMapAttribution,
+                        textDirection: TextDirection.ltr,
                         style: TextStyle(
                           fontSize: 11,
                           color: scheme.onSurfaceVariant,
