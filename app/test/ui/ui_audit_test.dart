@@ -29,9 +29,7 @@ import '../features/admin/admin_fixtures.dart' show loadFonts;
 import '../home_nav.dart';
 
 Finder profileAvatar() => find.byWidgetPredicate(
-  (w) =>
-      w is Tooltip &&
-      (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
+  (w) => w is Tooltip && (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
 );
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
@@ -143,21 +141,20 @@ void main() {
     'settings': (d) => SettingsScreen(dependencies: d),
     'messenger': (d) => MessengerPanel(dependencies: d),
     'chat_direct': (d) => ChatPage(
-      dependencies: d,
-      chat: FakeBuddyService().chats.firstWhere(
-        (c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false),
-      ),
-    ),
+          dependencies: d,
+          chat: FakeBuddyService()
+              .chats
+              .firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
+        ),
     'chat_agent': (d) => ChatPage(
-      dependencies: d,
-      chat: FakeBuddyService().chats.firstWhere(
-        (c) => c.peer?.isAgent ?? false,
-      ),
-    ),
+          dependencies: d,
+          chat: FakeBuddyService()
+              .chats
+              .firstWhere((c) => c.peer?.isAgent ?? false),
+        ),
     'market': (d) => MarketScreen(dependencies: d),
     'my_bots': (d) => AgentsScreen(dependencies: d),
-    'market_agents': (d) =>
-        MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
+    'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
     'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
     for (final area in AccountArea.values)
       'account_${area.name}': (d) => AccountPanel(dependencies: d, area: area),
@@ -403,21 +400,17 @@ void main() {
           await openMessages();
         }
         await tester.tap(
-          find
-              .descendant(
-                of: find.byType(MessengerPanel),
-                matching: find.text('Atlas Collective'),
-              )
-              .last, // the panel of the messenger sheet (the chats list of Home is another one)
+          find.descendant(
+            of: find.byType(MessengerPanel),
+            matching: find.text('Atlas Collective'),
+          ).last, // the panel of the messenger sheet (the chats list of Home is another one)
         );
         await tester.pumpAndSettle();
         await tester.tap(
-          find
-              .descendant(
-                of: find.byType(MessengerPanel),
-                matching: find.text('general'),
-              )
-              .last,
+          find.descendant(
+            of: find.byType(MessengerPanel),
+            matching: find.text('general'),
+          ).last,
         );
       }, roomService());
       // On a phone the feed is the Explore tab (the app opens on Chats).
