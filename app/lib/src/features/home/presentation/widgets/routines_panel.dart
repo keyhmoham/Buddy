@@ -249,6 +249,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
           subtitle:
               context.l10n.scheduledTask(widget.roomName, count, count == 1 ? '' : 's'),
           onClose: () => Navigator.pop(context),
+          inlineActions: true,
           actions: [
             IconButton(
                 tooltip: context.l10n.refresh,
@@ -297,9 +298,12 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                       title: context.l10n.couldNotLoadRoutines,
                       body: _error!,
                       action: FilledButton.icon(
-                          onPressed: _create,
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: Text(context.l10n.newRoutine)))
+                          onPressed: () {
+                            setState(() => _loading = true);
+                            _load();
+                          },
+                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          label: Text(context.l10n.retry)))
                   : _routines.isEmpty
                       ? _Empty(
                           icon: Icons.schedule_rounded,
@@ -492,11 +496,14 @@ class _RoutineCard extends StatelessWidget {
               size: 15,
               color: emphasize ? scheme.primary : scheme.onSurfaceVariant),
           const SizedBox(width: 5),
-          Text(text,
-              style: emphasize
-                  ? meta.copyWith(
-                      color: scheme.primary, fontWeight: FontWeight.w700)
-                  : meta),
+          Flexible(
+            child: Text(text,
+                overflow: TextOverflow.ellipsis,
+                style: emphasize
+                    ? meta.copyWith(
+                        color: scheme.primary, fontWeight: FontWeight.w700)
+                    : meta),
+          ),
         ]);
 
     return Material(

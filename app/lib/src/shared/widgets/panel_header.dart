@@ -20,6 +20,7 @@ class PanelHeader extends StatelessWidget {
     required this.subtitle,
     this.actions = const [],
     this.onClose,
+    this.inlineActions = false,
   });
 
   final IconData icon;
@@ -27,6 +28,10 @@ class PanelHeader extends StatelessWidget {
   final String subtitle;
   final List<Widget> actions;
   final VoidCallback? onClose;
+
+  /// On narrow screens keep [actions] in the title row (before the close
+  /// button) instead of wrapping them below. Use for a few small icon buttons.
+  final bool inlineActions;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +42,7 @@ class PanelHeader extends StatelessWidget {
         title: title,
         subtitle: subtitle,
         dense: rail,
+        actions: inlineActions ? actions : const [],
         onClose: box.maxWidth < 560 ? onClose : null,
       );
 
@@ -73,7 +79,7 @@ class PanelHeader extends StatelessWidget {
       }
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         heading,
-        if (actions.isNotEmpty) ...[
+        if (actions.isNotEmpty && !inlineActions) ...[
           const SizedBox(height: AppSpacing.sm),
           Align(
             alignment: AlignmentDirectional.centerEnd,

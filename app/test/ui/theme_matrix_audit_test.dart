@@ -109,7 +109,8 @@ void main() {
     ),
     'market': (d) => MarketScreen(dependencies: d),
     'my_bots': (d) => AgentsScreen(dependencies: d),
-    'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
+    'market_agents': (d) =>
+        MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
     'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
     'wallet': (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),
     'account': (d) => AccountPanel(dependencies: d, area: AccountArea.account),
@@ -181,9 +182,7 @@ void main() {
               size.value,
               '${short}_${mode}_${size.key}_${screen.key}',
               () async {
-                await tester.pumpWidget(
-                  host(pack, dark, screen.value(deps())),
-                );
+                await tester.pumpWidget(host(pack, dark, screen.value(deps())));
               },
               desktop: desktop,
             );
