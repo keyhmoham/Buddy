@@ -144,13 +144,22 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   final _chatKeys = <String, GlobalKey>{};
 
   /// Keeps the chat's state when the desk appears and the chat moves into a pane or a page.
-  GlobalKey _chatKeyFor(String kind) => _chatKeys.putIfAbsent(kind, () => GlobalKey(debugLabel: 'room-chat-$kind'));
+  GlobalKey _chatKeyFor(String kind) => _chatKeys.putIfAbsent(
+    kind,
+    () => GlobalKey(debugLabel: 'room-chat-$kind'),
+  );
 
-  String get _deskKey => '${session.spaceFor(workspace)?.id ?? workspace}/${session.currentRoomId}';
+  String get _deskKey =>
+      '${session.spaceFor(workspace)?.id ?? workspace}/${session.currentRoomId}';
 
   void _deskChanged() {
-    final has = deskController.hasContent &&
-        !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, deskController.state.version);
+    final has =
+        deskController.hasContent &&
+        !FeatureVisibility.hidden(
+          FeatureVisibility.desk,
+          _deskKey,
+          deskController.state.version,
+        );
     if (has == _hasDesk || !mounted) return;
     // The phone's pages start on the desk when it comes back, so the tabs and the page agree.
     if (has) session.setMobilePage(0);
@@ -160,6 +169,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   void _chromeChanged() {
     if (mounted) setState(() {});
   }
+
   late final WorkspaceController session;
   Offset pointer = Offset.zero;
   // Starts away: the workspace arrives the way a switched-to one does.
@@ -328,9 +338,9 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       await session.editRoomMessage(m, body);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotChangeIt(e))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.couldNotChangeIt(e))),
+        );
       }
       rethrow;
     }
@@ -341,9 +351,9 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       await session.deleteRoomMessage(m);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotChangeIt(e))));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.couldNotChangeIt(e))),
+        );
       }
       rethrow;
     }
@@ -388,11 +398,12 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       session.deskController.open(bot.id, title: bot.name);
       if (_compact && session.mobilePage != 0) {
         session.setMobilePage(0);
-        if (mobilePages.hasClients) mobilePages.animateToPage(
-          0,
-          duration: const Duration(milliseconds: 320),
-          curve: Curves.easeOutCubic,
-        );
+        if (mobilePages.hasClients)
+          mobilePages.animateToPage(
+            0,
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+          );
       }
       return;
     }
@@ -511,10 +522,13 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
               SafeArea(
                 child: LayoutBuilder(
                   builder: (context, box) {
-                    final appBarInset = FloatingAppBarLayout.contentInsetOf(
-                      context,
-                      compact,
-                    );
+                    // A room on a phone has the same bar as a messenger chat.
+                    final roomPhone =
+                        room != null &&
+                        (compact || MediaQuery.sizeOf(context).width < 720);
+                    final appBarInset = roomPhone
+                        ? _phoneBarHeight
+                        : FloatingAppBarLayout.contentInsetOf(context, compact);
                     final usePanes =
                         !compact &&
                         box.maxWidth >= 720 &&
@@ -614,10 +628,20 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                                               innerWidth: total,
                                               libraryWidth: 0,
                                             ),
-                                        main: AppPane(child: KeyedSubtree(key: _chatKeyFor('d'), child: social)),
+                                        main: AppPane(
+                                          child: KeyedSubtree(
+                                            key: _chatKeyFor('d'),
+                                            child: social,
+                                          ),
+                                        ),
                                         side: AppPane(child: desk),
                                       )
-                                    : AppPane(child: KeyedSubtree(key: _chatKeyFor('d'), child: social)),
+                                    : AppPane(
+                                        child: KeyedSubtree(
+                                          key: _chatKeyFor('d'),
+                                          child: social,
+                                        ),
+                                      ),
                                 SpaceLibraryFlyout(
                                   open: _libraryOpen,
                                   onDismiss: () =>
@@ -729,12 +753,20 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     if (spaceId.isEmpty) return panel(null);
     return LibraryPresence(
       probeKey: 'ws/$spaceId/${session.currentRoomId}',
-      probe: () => probeRoomLibrary(widget.dependencies.service, spaceId, session.currentRoomId,
-          previews: true, memory: true, memoryAgents: [for (final b in spaceBots) if (b.isAgent) b.name]),
+      probe: () => probeRoomLibrary(
+        widget.dependencies.service,
+        spaceId,
+        session.currentRoomId,
+        previews: true,
+        memory: true,
+        memoryAgents: [
+          for (final b in spaceBots)
+            if (b.isAgent) b.name,
+        ],
+      ),
       builder: (context, present) => panel(present),
     );
   }
-
 
   /// The room's own menu: its threads, the agents' work and its routines.
   /// They read the room chat's handlers when tapped, since it fills them in
@@ -765,9 +797,14 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
         icon: const Icon(Icons.visibility_off_outlined),
         label: context.l10n.hideDesk,
         onTap: () {
-          FeatureVisibility.hide(FeatureVisibility.desk, _deskKey, deskController.state.version);
-          ScaffoldMessenger.maybeOf(context)
-              ?.showSnackBar(SnackBar(content: Text(context.l10n.hiddenUntilSomethingNew)));
+          FeatureVisibility.hide(
+            FeatureVisibility.desk,
+            _deskKey,
+            deskController.state.version,
+          );
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(content: Text(context.l10n.hiddenUntilSomethingNew)),
+          );
         },
       ),
   ];
@@ -775,55 +812,55 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   /// The phone header of an open room: the same floating pill a direct chat
   /// has, with the space's avatar and name (the room and thread beneath), a
   /// back arrow and the menu.
+  /// Height of the room's phone bar: the same as every messenger chat bar.
+  static const _phoneBarHeight = 56.0;
+
   Widget _roomPhoneHeader(BuildContext context, bool compact) {
     final space = session.spaceFor(workspace);
     final thread = session.roomThreads[session.currentRoomId]?.title ?? '';
     final roomName = room ?? '';
-    final subtitle = thread.isEmpty
-        ? roomName
-        : (roomName.isEmpty ? thread : '$roomName · $thread');
     final name = space?.name ?? workspace;
+    final subtitle = thread.isEmpty
+        ? (roomName == name ? '' : roomName)
+        : (roomName.isEmpty || roomName == name
+              ? thread
+              : '$roomName · $thread');
     final image = widget.dependencies.service.avatarImage(space?.avatar ?? '');
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: EdgeInsets.only(top: FloatingAppBarLayout.topMargin(compact) - 4),
-      child: FloatingChatHeader(
-        height: 48,
-        collapse: 1,
-        title: name,
-        subtitle: subtitle,
-        subtitleWhenTight: true,
-        pinSubtitle: true,
-        leading: IconButton(
-          tooltip: context.l10n.back,
-          visualDensity: VisualDensity.compact,
-          onPressed: widget.onBackToFeed == null ? goHome : _leaveToFeed,
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-        avatarBuilder: (size) => AvatarFace(
-          size: size,
-          borderRadius: BorderRadius.circular(size / 2),
-          backgroundColor: scheme.primary.withValues(alpha: .18),
-          foregroundImage: image,
-          onImageError: image == null ? null : (_, __) {},
-          child: Text(
-            name.isEmpty ? 'S' : name[0].toUpperCase(),
-            style: TextStyle(
-              fontSize: size * .42,
-              fontWeight: FontWeight.w800,
-              color: scheme.primary,
-            ),
+    return FloatingChatHeader(
+      height: _phoneBarHeight,
+      collapse: 1,
+      onRoom: () => scaffoldKey.currentState?.openDrawer(),
+      roomTooltip: context.l10n.roomsAndWorkspace,
+      title: name,
+      subtitle: subtitle,
+      subtitleWhenTight: true,
+      pinSubtitle: true,
+      leading: IconButton(
+        tooltip: context.l10n.back,
+        visualDensity: VisualDensity.compact,
+        onPressed: widget.onBackToFeed == null ? goHome : _leaveToFeed,
+        icon: const Icon(Icons.arrow_back_rounded),
+      ),
+      avatarBuilder: (size) => AvatarFace(
+        size: size,
+        borderRadius: BorderRadius.circular(size / 2),
+        backgroundColor: scheme.primary.withValues(alpha: .18),
+        foregroundImage: image,
+        onImageError: image == null ? null : (_, __) {},
+        child: Text(
+          name.isEmpty ? 'S' : name[0].toUpperCase(),
+          style: TextStyle(
+            fontSize: size * .42,
+            fontWeight: FontWeight.w800,
+            color: scheme.primary,
           ),
         ),
-        actions: [
-          for (final a in _roomMenu(context))
-            IconButton(
-              tooltip: a.label,
-              icon: a.icon,
-              onPressed: a.onTap,
-            ),
-        ],
       ),
+      actions: [
+        for (final a in _roomMenu(context))
+          IconButton(tooltip: a.label, icon: a.icon, onPressed: a.onTap),
+      ],
     );
   }
 
@@ -860,7 +897,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
             onGoHome: goHome,
             menuActions: room == null ? const [] : _roomMenu(context),
             onOpenLibrary: compact
-                ? null
+                ? () => scaffoldKey.currentState?.openDrawer()
                 : () => setState(() => _libraryOpen = !_libraryOpen),
             onOpenSpaceFeed: !compact && MediaQuery.sizeOf(context).width < 720
                 ? _openSpaceFeed
@@ -888,123 +925,105 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     final chatPage = KeyedSubtree(
       key: _chatKeyFor('m'),
       child: room == null
-                    ? _SocialFeed(
-                        key: ValueKey(
-                          'space-feed-m-${session.spaceFor(workspace)?.id ?? workspace}',
-                        ),
-                        workspace: workspace,
-                        flat: true,
-                        topContentInset: contentInset,
-                        dependencies: widget.dependencies,
-                        spaceId: session.spaceFor(workspace)?.id ?? '',
-                      )
-                    : RoomChat(
-                        key: ValueKey(
-                          '${session.spaceFor(workspace)?.id}/${session.currentRoomId}',
-                        ),
-                        room: room!,
-                        messages: chatMessages,
-                        working: session.workingAgent,
-                        workingDetail: session.workingDetail,
-                        me:
-                            widget
-                                .dependencies
-                                .sessionController
-                                .session
-                                ?.accountId ??
-                            '',
-                        dependencies: widget.dependencies,
-                        spaceId: session.spaceFor(workspace)?.id ?? '',
-                        roomId: session.chatRoomId,
-                        suggestions: session.spaceFor(workspace)?.home ?? false,
-                        threadRoomId: session.currentRoomId,
-                        threadTitle:
-                            session.roomThreads[session.currentRoomId]?.title ??
-                            '',
-                        onThread: session.switchThread,
-                        chrome: _chrome,
-                        showListHeader: false,
-                        mentionable: spaceBots.where((b) => b.isAgent).toList(),
-                        onSend: _sendRoomMessage,
-                        onEdit: _editRoomMessage,
-                        onDelete: _deleteRoomMessage,
-                        onReport: _reportRoomMessage,
-                        canModerate: session.canManageTasks,
-                        hasMore: chatHasMore,
-                        loadingOlder: chatLoadingOlder,
-                        onLoadOlder: session.loadOlderRoomMessages,
-                        flat: true,
-                        topContentInset: contentInset,
-                      ),
+          ? _SocialFeed(
+              key: ValueKey(
+                'space-feed-m-${session.spaceFor(workspace)?.id ?? workspace}',
+              ),
+              workspace: workspace,
+              flat: true,
+              topContentInset: contentInset,
+              dependencies: widget.dependencies,
+              spaceId: session.spaceFor(workspace)?.id ?? '',
+            )
+          : RoomChat(
+              key: ValueKey(
+                '${session.spaceFor(workspace)?.id}/${session.currentRoomId}',
+              ),
+              room: room!,
+              messages: chatMessages,
+              working: session.workingAgent,
+              workingDetail: session.workingDetail,
+              me:
+                  widget.dependencies.sessionController.session?.accountId ??
+                  '',
+              dependencies: widget.dependencies,
+              spaceId: session.spaceFor(workspace)?.id ?? '',
+              roomId: session.chatRoomId,
+              suggestions: session.spaceFor(workspace)?.home ?? false,
+              threadRoomId: session.currentRoomId,
+              threadTitle:
+                  session.roomThreads[session.currentRoomId]?.title ?? '',
+              onThread: session.switchThread,
+              chrome: _chrome,
+              showListHeader: false,
+              mentionable: spaceBots.where((b) => b.isAgent).toList(),
+              onSend: _sendRoomMessage,
+              onEdit: _editRoomMessage,
+              onDelete: _deleteRoomMessage,
+              onReport: _reportRoomMessage,
+              canModerate: session.canManageTasks,
+              hasMore: chatHasMore,
+              loadingOlder: chatLoadingOlder,
+              onLoadOlder: session.loadOlderRoomMessages,
+              flat: true,
+              topContentInset: contentInset,
+            ),
     );
     return Stack(
       children: [
         if (!withDesk) Positioned.fill(child: chatPage),
-        if (withDesk) Positioned.fill(
-          child: ListenableBuilder(
-            listenable: DeskBoardMode.listenable,
-            builder: (context, _) => PageView(
-              controller: mobilePages,
-              onPageChanged: session.setMobilePage,
-              // The whiteboard takes one-finger drags (to select, draw, move),
-              // so on its page a sideways drag does not turn the page; the
-              // Desk / Chat tabs still do.
-              physics:
-                  mobilePage == 0 &&
-                      DeskBoardMode.on &&
-                      DeskBoardMode.narrow(MediaQuery.sizeOf(context).width)
-                  ? const NeverScrollableScrollPhysics()
-                  : null,
-              children: [
-                _CenterDesk(
-                  workspace: workspace,
-                  room: room,
-                  pointer: pointer,
-                  controller: deskController,
-                  dependencies: widget.dependencies,
-                  spaceId: session.spaceFor(workspace)?.id ?? '',
-                  roomId: session.currentRoomId,
-                  topContentInset: contentInset,
-                ),
-                chatPage,
-              ],
+        if (withDesk)
+          Positioned.fill(
+            child: ListenableBuilder(
+              listenable: DeskBoardMode.listenable,
+              builder: (context, _) => PageView(
+                controller: mobilePages,
+                onPageChanged: session.setMobilePage,
+                // The whiteboard takes one-finger drags (to select, draw, move),
+                // so on its page a sideways drag does not turn the page; the
+                // Desk / Chat tabs still do.
+                physics:
+                    mobilePage == 0 &&
+                        DeskBoardMode.on &&
+                        DeskBoardMode.narrow(MediaQuery.sizeOf(context).width)
+                    ? const NeverScrollableScrollPhysics()
+                    : null,
+                children: [
+                  _CenterDesk(
+                    workspace: workspace,
+                    room: room,
+                    pointer: pointer,
+                    controller: deskController,
+                    dependencies: widget.dependencies,
+                    spaceId: session.spaceFor(workspace)?.id ?? '',
+                    roomId: session.currentRoomId,
+                    topContentInset: contentInset,
+                  ),
+                  chatPage,
+                ],
+              ),
             ),
           ),
-        ),
-        if (withDesk) Positioned(
-          top: appBarInset + 5,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: _MobileTabs(
-              selected: mobilePage,
-              room: room,
-              onSelect: (value) {
-                session.setMobilePage(value);
-                mobilePages.animateToPage(
-                  value,
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutCubic,
-                );
-              },
+        if (withDesk)
+          Positioned(
+            top: appBarInset + 5,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: _MobileTabs(
+                selected: mobilePage,
+                room: room,
+                onSelect: (value) {
+                  session.setMobilePage(value);
+                  mobilePages.animateToPage(
+                    value,
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+              ),
             ),
           ),
-        ),
-        // Below the app bar: opens the rooms / library drawer.
-        PositionedDirectional(
-          top: appBarInset + 12,
-          start: 12,
-          child: GlassSurface(
-            alpha: AppSurfaces.overlayAlphaOf(context),
-            blur: AppSurfaces.blurSigmaOf(context),
-            borderRadius: AppShape.borderRadius(context, 24),
-            child: IconButton(
-              tooltip: context.l10n.roomsAndWorkspace,
-              onPressed: () => scaffoldKey.currentState?.openDrawer(),
-              icon: const Icon(Icons.menu_rounded),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -1162,7 +1181,9 @@ class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
                 child: FadeTransition(
                   opacity: _fade,
                   child: ScaleTransition(
-                    alignment: AlignmentDirectional.topStart.resolve(Directionality.of(context)),
+                    alignment: AlignmentDirectional.topStart.resolve(
+                      Directionality.of(context),
+                    ),
                     scale: _scale,
                     child: GestureDetector(
                       onTap: () {},

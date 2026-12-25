@@ -203,7 +203,6 @@ class _SocialFeedState extends State<_SocialFeed> {
               ],
             ),
           ),
-          const Icon(Icons.tune, size: 18),
         ],
       ),
     );

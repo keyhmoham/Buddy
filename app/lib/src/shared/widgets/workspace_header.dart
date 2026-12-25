@@ -34,7 +34,7 @@ abstract final class FloatingAppBarLayout {
   /// Inner height of the glass pill (not including outer margins).
   /// Short enough to sit with the other floating sections; the account
   /// avatar ([avatarRadius]) is what sets this.
-  static const double height = 40;
+  static const double height = 48;
 
   /// Account avatar radius. Smaller than a default [CircleAvatar] so the
   /// pill can stay short.
@@ -44,7 +44,7 @@ abstract final class FloatingAppBarLayout {
   static const double contentGap = 8;
 
   /// Distance from the safe-area top to the pill.
-  static double topMargin(bool compact) => compact ? 16 : 20;
+  static double topMargin(bool compact) => compact ? 4 : 20;
 
   /// Distance from the screen's left/right edges to the pill. Aligns with the
   /// Material 3 page margin; on very wide windows [desktopMaxWidth] absorbs
@@ -211,7 +211,7 @@ class WorkspaceHeader extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
-            child: Center(child: child),
+            child: Center(widthFactor: 1, heightFactor: 1, child: child),
           ),
         ),
       ),
@@ -220,13 +220,6 @@ class WorkspaceHeader extends StatelessWidget {
     // controls each float in a glass capsule of their own, with the page
     // showing through between them, instead of one long pill.
     final startItems = <Widget>[
-      if (onOpenLibrary != null)
-        IconButton(
-          style: iconStyle,
-          tooltip: context.l10n.libraryLabel,
-          onPressed: onOpenLibrary,
-          icon: const Icon(Icons.menu_rounded),
-        ),
       if (feed && onOpenNotifications != null)
         IconButton(
           style: iconStyle,
@@ -241,7 +234,20 @@ class WorkspaceHeader extends StatelessWidget {
           ),
         )
       else if (onBackToFeed != null)
-        _HomePill(onPressed: onBackToFeed),
+        // A round back button, like the other chats' back arrow.
+        IconButton(
+          style: iconStyle,
+          tooltip: context.l10n.home,
+          onPressed: onBackToFeed,
+          icon: const Icon(Icons.arrow_back_rounded),
+        ),
+      if (onOpenLibrary != null)
+        IconButton(
+          style: iconStyle,
+          tooltip: context.l10n.libraryLabel,
+          onPressed: onOpenLibrary,
+          icon: const Icon(Icons.menu_rounded),
+        ),
       // Room path (hall shortcut + room title) is desktop-only;
       // on phones the Desk / Feed|Chat tabs already cover
       // navigation.
@@ -588,57 +594,6 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                   ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact stadium back control that returns to the feed. Fixed height keeps
-/// it vertically centered with the avatar and bar icon buttons inside the
-/// short glass pill (a default [FilledButton] would grow to the full bar).
-class _HomePill extends StatelessWidget {
-  const _HomePill({required this.onPressed});
-  final VoidCallback? onPressed;
-
-  /// Matches the visual weight of [_barIconStyle] / the account avatar.
-  static const double _height = 28;
-
-  @override
-  Widget build(BuildContext context) {
-    final onPrimary = Theme.of(context).colorScheme.onPrimary;
-    final shape = context.buttonRecipe.border();
-    return Tooltip(
-      message: context.l10n.home,
-      child: SizedBox(
-        height: _height,
-        child: FilledButton(
-          onPressed: onPressed,
-          style: FilledButton.styleFrom(
-            visualDensity: VisualDensity.standard,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            minimumSize: const Size(_height, _height),
-            maximumSize: const Size(double.infinity, _height),
-            fixedSize: const Size.fromHeight(_height),
-            padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
-            shape: shape,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.arrow_back_rounded, size: 15, color: onPrimary),
-              const SizedBox(width: 5),
-              Text(
-                context.l10n.home,
-                style: TextStyle(
-                  color: onPrimary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12.5,
-                  height: 1.0,
-                ),
-              ),
-            ],
           ),
         ),
       ),

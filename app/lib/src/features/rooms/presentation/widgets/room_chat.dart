@@ -2120,20 +2120,38 @@ class _RoomChatState extends State<RoomChat> {
                   Theme.of(context).colorScheme.primary,
                   widget.room,
                 ),
-                child: _messageList(
-                  padding: EdgeInsets.fromLTRB(
-                    12,
-                    widget.topContentInset,
-                    12,
-                    bottomPad,
-                  ),
-                  children: _messageChildren(
-                    context,
-                    messages,
-                    working,
-                    withHeader: widget.showListHeader,
-                  ),
-                ),
+                child: messages.isEmpty &&
+                        working == null &&
+                        widget.typing.isEmpty &&
+                        !widget.loading &&
+                        !widget.loadingOlder &&
+                        !widget.hasMore &&
+                        !widget.showListHeader
+                    // Nothing to scroll: centre the note in the free space
+                    // between the floating bar and the composer.
+                    ? Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          widget.topContentInset,
+                          12,
+                          bottomPad - 10,
+                        ),
+                        child: _emptyState(),
+                      )
+                    : _messageList(
+                        padding: EdgeInsets.fromLTRB(
+                          12,
+                          widget.topContentInset,
+                          12,
+                          bottomPad,
+                        ),
+                        children: _messageChildren(
+                          context,
+                          messages,
+                          working,
+                          withHeader: widget.showListHeader,
+                        ),
+                      ),
               ),
             ),
             Positioned(

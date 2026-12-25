@@ -684,7 +684,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
           // The bar floats over the messages, so they scroll under its glass.
           final tight = box.maxWidth < 420;
           final topPad = MediaQuery.paddingOf(context).top;
-          final expanded = tight ? _expandedTight : _expandedWide;
+          final expanded = _collapsedBar;
           return Stack(children: [
             Positioned.fill(
               child: Column(children: [
@@ -725,8 +725,6 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     );
   }
 
-  static const _expandedWide = 132.0;
-  static const _expandedTight = 64.0;
   static const _collapsedBar = 56.0;
 
   /// Selecting or searching swaps the header for a plain bar of the same pill shape.

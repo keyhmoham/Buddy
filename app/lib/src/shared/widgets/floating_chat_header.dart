@@ -43,18 +43,21 @@ class FloatingChatPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = 4 + 2 * (1 - collapse);
     final inner = height - top - 4;
-    Widget island(Widget content, {bool round = false}) => ConstrainedBox(
-      constraints: BoxConstraints(minWidth: round ? inner : 0),
-      child: GlassSurface(
-        alpha: AppSurfaces.cardAlphaOf(context) * (0.5 + 0.45 * collapse),
-        blur: AppSurfaces.blurSigmaOf(context),
-        borderRadius: AppShape.borderRadius(context, 20),
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: round ? 0 : 4),
-          child: Center(heightFactor: 1, child: content),
-        ),
-      ),
-    );
+    Widget island(Widget content, {bool round = false, bool fill = false}) =>
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: fill ? double.infinity : (round ? inner : 0),
+          ),
+          child: GlassSurface(
+            alpha: AppSurfaces.cardAlphaOf(context) * (0.5 + 0.45 * collapse),
+            blur: AppSurfaces.blurSigmaOf(context),
+            borderRadius: AppShape.borderRadius(context, 20),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: round ? 0 : 4),
+              child: Center(heightFactor: 1, child: content),
+            ),
+          ),
+        );
     return SizedBox(
       height: height,
       child: Padding(
@@ -66,7 +69,7 @@ class FloatingChatPill extends StatelessWidget {
               island(start!, round: true),
               const SizedBox(width: gap),
             ],
-            Expanded(child: island(child)),
+            Expanded(child: island(child, fill: true)),
             if (end != null) ...[
               const SizedBox(width: gap),
               island(end!, round: true),
@@ -95,6 +98,7 @@ class FloatingChatHeader extends StatelessWidget {
     required this.avatarBuilder,
     this.leading,
     this.onRoom,
+    this.roomTooltip,
     this.actions = const [],
     this.menu,
     this.onTap,
@@ -112,6 +116,9 @@ class FloatingChatHeader extends StatelessWidget {
   final Widget Function(double size) avatarBuilder;
   final Widget? leading;
   final VoidCallback? onRoom;
+
+  /// Tooltip of the [onRoom] button (the library by default).
+  final String? roomTooltip;
   final List<Widget> actions;
   final Widget? menu;
 
@@ -219,7 +226,7 @@ class FloatingChatHeader extends StatelessWidget {
           ?leading,
           if (onRoom != null)
             IconButton(
-              tooltip: context.l10n.libraryLabel,
+              tooltip: roomTooltip ?? context.l10n.libraryLabel,
               visualDensity: VisualDensity.compact,
               onPressed: onRoom,
               icon: const Icon(Icons.menu_rounded, size: 20),
