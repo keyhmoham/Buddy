@@ -121,6 +121,8 @@ class RoomChat extends StatefulWidget {
     this.canModerate = false,
     this.hasMore = false,
     this.loading = false,
+    this.loadError,
+    this.onRetryLoad,
     this.loadingOlder = false,
     this.onLoadOlder,
     this.threadRoomId = '',
@@ -229,6 +231,10 @@ class RoomChat extends StatefulWidget {
   /// Whether older messages than [messages] still exist; scrolling to the top
   /// of the list asks [onLoadOlder] for the next page.
   final bool hasMore;
+
+  /// Why the conversation could not be read (null: it was). Shown in place of the messages when there are none.
+  final String? loadError;
+  final VoidCallback? onRetryLoad;
 
   /// First page of the conversation is still loading; show message skeletons
   /// instead of the empty state when [messages] is empty.
@@ -1900,6 +1906,10 @@ class _RoomChatState extends State<RoomChat> {
     return out;
   }
 
+  Widget _emptyState() => widget.loadError == null
+      ? const _NoMessages()
+      : _MessagesFailed(reason: widget.loadError!, onRetry: widget.onRetryLoad);
+
   List<Widget> _messageChildren(
     BuildContext context,
     List<RoomMessage> messages,
@@ -1916,7 +1926,7 @@ class _RoomChatState extends State<RoomChat> {
                 scrollable: false,
                 padding: EdgeInsets.zero,
               )
-            : const _NoMessages())
+            : _emptyState())
       else ...[
         ..._withExtras(
           messages,
@@ -2068,7 +2078,7 @@ class _RoomChatState extends State<RoomChat> {
                       working == null &&
                       !widget.loadingOlder &&
                       !widget.loading
-                  ? const _NoMessages()
+                  ? _emptyState()
                   : messages.isEmpty && widget.loading
                   ? const SkeletonMessages()
                   : _messageList(
@@ -3419,6 +3429,48 @@ class _ProxyOpenButton extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The conversation could not be read: why, and a way to ask again.
+class _MessagesFailed extends StatelessWidget {
+  const _MessagesFailed({required this.reason, this.onRetry});
+
+  final String reason;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.cloud_off_rounded, size: 36, color: scheme.onSurfaceVariant),
+            const SizedBox(height: 14),
+            Text(
+              context.l10n.messagesCouldNotLoad,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            if (reason.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                reason,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              ),
+            ],
+            if (onRetry != null) ...[
+              const SizedBox(height: 14),
+              FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
+            ],
+          ],
         ),
       ),
     );

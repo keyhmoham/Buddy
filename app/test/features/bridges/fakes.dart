@@ -41,6 +41,12 @@ class FakeMessengerApi implements MessengerApi {
   bool streaming = true;
   bool failSend = false;
 
+  /// When set, reading a chat's messages is refused with these words.
+  String? historyError;
+
+  /// When set, reading a chat's messages waits for it.
+  Future<void>? historyGate;
+
   /// When set, `send` waits for it before answering (a slow network).
   Future<void>? sendGate;
 
@@ -148,8 +154,12 @@ class FakeMessengerApi implements MessengerApi {
   }
 
   @override
-  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async =>
-      (messages: messages[chatId] ?? const <BridgedMessage>[], next: '');
+  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async {
+    await historyGate;
+    final refused = historyError;
+    if (refused != null) throw GatewayException('UNAVAILABLE', refused);
+    return (messages: messages[chatId] ?? const <BridgedMessage>[], next: '');
+  }
 
   @override
   Future<String> send(String chatId, String text, {String replyTo = '', String editOf = '', String txn = '', bool silent = false, int scheduleAt = 0}) async {

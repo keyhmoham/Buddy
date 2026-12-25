@@ -2708,6 +2708,7 @@
   "openOnTheDesk": "Open on the desk",
   "openPage": "Open page",
   "openInBrowser": "Open in browser",
+  "messagesCouldNotLoad": "Messages couldn''t be loaded",
   "noMessagesYet": "No messages yet",
   "sayHelloOrMentionAnAgent": "Say hello, or mention an agent with @ to put it to work.",
   "viewEditHistory": "View edit history",

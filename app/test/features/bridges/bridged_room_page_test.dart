@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
 import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
 import 'package:buddy/src/shared/widgets/app_inputs.dart';
+import 'package:buddy/src/shared/widgets/skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,13 +16,14 @@ import 'themed.dart';
 void main() {
   late FakeMessengerApi api;
 
-  Future<MessengerRepository> open(WidgetTester tester, {BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true, files: true, typing: true)}) async {
+  Future<MessengerRepository> open(WidgetTester tester, {BridgedCaps caps = const BridgedCaps(reply: true, edit: true, reaction: true, files: true, typing: true), void Function(FakeMessengerApi api)? before}) async {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     api = FakeMessengerApi()
       ..chatList = [chatOf(caps: caps)]
       ..messages['chat1'] = [msg(r'$1', 'Send me the invoice today', ts: 1), msg(r'$2', 'Sure', ts: 2, me: true)];
+    before?.call(api);
     final deps = fakeDeps(messenger: api);
     final repo = deps.messengers!;
     await repo.init();
@@ -61,6 +65,49 @@ void main() {
     expect(find.byType(RoomChat), findsOneWidget);
     expect(find.textContaining('Send me the invoice today'), findsOneWidget);
     expect(find.textContaining('Sure'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('a chat with no messages says so instead of loading for good', (tester) async {
+    final gate = Completer<void>();
+    final repo = await open(tester, before: (a) => a
+      ..messages['chat1'] = []
+      ..historyGate = gate.future);
+    expect(find.byType(SkeletonMessages), findsOneWidget, reason: 'the first page is on its way');
+    gate.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SkeletonMessages), findsNothing);
+    expect(find.text('No messages yet'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('messages that could not be read show why, stay so while other reads work, and can be asked again', (tester) async {
+    final repo = await open(tester, before: (a) => a.historyError = 'Your phone did not answer');
+    expect(find.byType(SkeletonMessages), findsNothing);
+    expect(find.text('Your phone did not answer'), findsWidgets);
+    // The chat list being read fine used to clear the error and put the loading placeholder back.
+    await repo.refreshChats();
+    await tester.pump();
+    expect(find.byType(SkeletonMessages), findsNothing);
+    api.historyError = null;
+    await tester.tap(find.text('Try again'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('Send me the invoice today'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    repo.dispose();
+  });
+
+  testWidgets('older messages the network brings later appear in the open chat', (tester) async {
+    final repo = await open(tester);
+    api.messages['chat1'] = [msg(r'$0', 'From the phone', ts: 0), ...api.messages['chat1']!];
+    repo.applyEvent(const GatewayEvent('history', chatId: 'chat1'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('From the phone'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     repo.dispose();
   });
