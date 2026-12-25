@@ -61,7 +61,7 @@ class NetworkBar extends StatelessWidget {
     final waiting = search.submitted == null;
     final q = search.hasQuery;
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.only(top: 14),
       child: GlassSurface(
         borderRadius: AppShape.borderRadius(context, 20),
         child: Padding(

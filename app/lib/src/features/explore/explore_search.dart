@@ -13,6 +13,7 @@ import '../../data/models/post.dart';
 import '../../data/models/space.dart';
 import '../../shared/widgets/bot_avatar.dart';
 import '../../shared/widgets/glass_surface.dart';
+import '../../shared/widgets/sky_ui.dart';
 import '../assistant/assistant_common.dart';
 import '../assistant/tasks_panel.dart';
 import '../home/presentation/workspace_entry.dart' as entry;
@@ -407,7 +408,7 @@ class ExploreSearchHeader extends StatefulWidget {
   final ValueChanged<String> onAsk;
   final FocusNode? focusNode;
 
-  /// Shown above a larger field while nothing is being searched (the
+  /// Shown above the field while nothing is being searched (the
   /// assistant's avatar and greeting).
   final Widget? crest;
 
@@ -468,7 +469,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.crest != null) widget.crest!,
-          KeyedSubtree(key: _pillKey, child: _pill(context, large: true)),
+          KeyedSubtree(key: _pillKey, child: _pill(context)),
           if (widget.below != null) widget.below!,
         ],
       );
@@ -481,7 +482,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
             Expanded(
               child: KeyedSubtree(
                 key: _pillKey,
-                child: _pill(context, large: false),
+                child: _pill(context),
               ),
             ),
             if (c.active)
@@ -536,78 +537,41 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
     );
   }
 
-  Widget _pill(BuildContext context, {required bool large}) {
+  /// The app's own search field, the one Chats and the Store have.
+  Widget _pill(BuildContext context) {
     final c = widget.controller;
-    final scheme = Theme.of(context).colorScheme;
-    final focused = _focus.hasFocus || c.active;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: .55),
-        borderRadius: BorderRadius.circular(large ? 30 : 26),
-        border: Border.all(
-          color: focused ? scheme.primary : scheme.outlineVariant,
-          width: focused ? 1.5 : 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: scheme.primary.withValues(alpha: .10),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
+    return SoftSearchField(
+      key: const ValueKey('explore-search-field'),
+      controller: _field,
+      focusNode: _focus,
+      textInputAction: TextInputAction.search,
+      onChanged: c.setQuery,
+      onSubmitted: (_) => c.submit(),
+      hintText: exploreText(
+        context,
+        'Search Buddy, or ask…',
+        'در بادی جستجو کنید یا بپرسید…',
       ),
-      child: Row(
-        children: [
-          const SizedBox(width: 16),
-          Icon(
-            Icons.search_rounded,
-            size: large ? 24 : 21,
-            color: scheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              key: const ValueKey('explore-search-field'),
-              controller: _field,
-              focusNode: _focus,
-              onChanged: c.setQuery,
-              onSubmitted: (_) => c.submit(),
-              onTap: () => setState(() {}),
-              textInputAction: TextInputAction.search,
-              style: TextStyle(fontSize: large ? 16 : 14.5),
-              decoration: InputDecoration(
-                isCollapsed: true,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                contentPadding: EdgeInsets.symmetric(vertical: large ? 19 : 16),
-                hintText: exploreText(
-                  context,
-                  'Search Buddy, or ask…',
-                  'در بادی جستجو کنید یا بپرسید…',
-                ),
-                hintStyle: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-            ),
-          ),
-          if (c.query.isNotEmpty)
-            IconButton(
+      trailing: c.query.isNotEmpty
+          ? IconButton(
               tooltip: exploreText(context, 'Clear', 'پاک کردن'),
+              visualDensity: VisualDensity.compact,
               onPressed: () {
                 c.setQuery('');
                 _field.clear();
               },
               icon: const Icon(Icons.close_rounded, size: 18),
             )
-          else if (!AppWindowScope.supportingPane(context))
-            // Where the assistant is a pane of its own beside the page, "Ask" would only open it a second time.
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 10),
-              child: _AskTag(onTap: () => widget.onAsk(c.query.trim())),
+          // Where the assistant is a pane of its own beside the page, "Ask" would only open it a second time.
+          : AppWindowScope.supportingPane(context)
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: Center(
+                widthFactor: 1,
+                child: _AskTag(onTap: () => widget.onAsk(c.query.trim())),
+              ),
             ),
-        ],
-      ),
     );
   }
 }
@@ -826,7 +790,7 @@ class _AskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: 18, bottom: 6),
       child: Material(
         color: scheme.primary.withValues(alpha: .08),
         shape: RoundedRectangleBorder(

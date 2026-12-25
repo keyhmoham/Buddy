@@ -477,6 +477,8 @@ class SoftSearchField extends StatelessWidget {
   const SoftSearchField({
     super.key,
     this.controller,
+    this.focusNode,
+    this.textInputAction,
     this.hintText = 'Search…',
     this.onChanged,
     this.onSubmitted,
@@ -489,6 +491,8 @@ class SoftSearchField extends StatelessWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
   final String hintText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -508,6 +512,8 @@ class SoftSearchField extends StatelessWidget {
       context,
       TextField(
         controller: controller,
+        focusNode: focusNode,
+        textInputAction: textInputAction,
         autofocus: autofocus,
         enabled: enabled,
         readOnly: readOnly,
