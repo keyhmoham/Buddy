@@ -113,6 +113,7 @@ const _framed = {
   'Handover',
   'Suggestion',
   'Connect',
+  'Theme',
 };
 
 bool isFramedRoot(Map<String, dynamic>? root) =>
