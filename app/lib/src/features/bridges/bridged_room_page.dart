@@ -286,7 +286,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     if (u != null && (u.scheme == 'https' || u.scheme == 'http')) {
       // A mini app opens inside the app, with Telegram's Web Apps bridge; a plain link in the browser.
       if (r.webApp) {
-        await showMiniApp(context, title: _chat?.title ?? '', signedUrl: r.url, openExternal: _openUrl);
+        await showMiniApp(context, title: _chat?.title ?? '', signedUrl: r.url, full: r.full, openExternal: _openUrl);
       } else {
         await _openUrl(u);
       }
