@@ -10071,6 +10071,12 @@ abstract class AppLocalizations {
   /// **'Open in browser'**
   String get openInBrowser;
 
+  /// No description provided for @messagesCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages couldn\'\'t be loaded'**
+  String get messagesCouldNotLoad;
+
   /// No description provided for @noMessagesYet.
   ///
   /// In en, this message translates to:

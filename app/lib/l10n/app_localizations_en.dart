@@ -5688,6 +5688,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openInBrowser => 'Open in browser';
 
   @override
+  String get messagesCouldNotLoad => 'Messages couldn\'t be loaded';
+
+  @override
   String get noMessagesYet => 'No messages yet';
 
   @override

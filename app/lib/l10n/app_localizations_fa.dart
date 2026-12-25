@@ -5697,6 +5697,9 @@ class AppLocalizationsFa extends AppLocalizations {
   String get openInBrowser => 'باز کردن در مرورگر';
 
   @override
+  String get messagesCouldNotLoad => 'پیام‌ها بارگیری نشد';
+
+  @override
   String get noMessagesYet => 'هنوز پیامی نیست';
 
   @override

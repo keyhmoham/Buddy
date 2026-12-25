@@ -102,6 +102,8 @@ class MessengerRepository extends ChangeNotifier {
     _botAsked.clear();
     _clearTypingTimers();
     _atStart.clear();
+    _opened.clear();
+    _openErrors.clear();
     _synced.clear();
     _watching = null;
     _chatsFresh = false;
@@ -517,6 +519,31 @@ class MessengerRepository extends ChangeNotifier {
     if (echoes.isEmpty) _echoes.remove(chatId);
   }
   List<String> typingIn(String chatId) => _typing[chatId] ?? const [];
+
+  /// The chats whose newest page has been answered at least once (with messages, or with none), and why the last ask failed.
+  /// A chat with nothing to show is loading only until then: an empty answer is an answer, and a failed one can be retried.
+  final Set<String> _opened = {};
+  final Map<String, String> _openErrors = {};
+
+  /// Whether the chat's first page is still on its way.
+  bool isOpening(String chatId) => !_opened.contains(chatId) && !_openErrors.containsKey(chatId);
+
+  /// Why the chat's messages could not be read; null when they were.
+  String? openError(String chatId) => _openErrors[chatId];
+
+  /// Asks for the chat's messages again after a failure.
+  Future<void> retryOpen(String chatId) {
+    _openErrors.remove(chatId);
+    _opened.remove(chatId);
+    _notify();
+    return openChat(chatId);
+  }
+
+  void _answered(String chatId) {
+    _opened.add(chatId);
+    _openErrors.remove(chatId);
+  }
+
   bool hasOlder(String chatId) => !(_atStart.contains(chatId)) && (_older[chatId] ?? '').isNotEmpty;
 
   /// Loads the newest messages of a chat and marks it read.
@@ -540,8 +567,13 @@ class MessengerRepository extends ChangeNotifier {
       _older[chatId] = page.next;
       if (page.next.isEmpty) _atStart.add(chatId);
       error = null;
+      _answered(chatId);
     } on GatewayException catch (e) {
       error = e.message;
+      _openErrors[chatId] = e.message;
+    } catch (_) {
+      // Anything else (an answer that cannot be read) must not leave the chat loading for good either.
+      _openErrors[chatId] = '';
     }
     _notify();
     unawaited(markRead(chatId));
@@ -892,6 +924,7 @@ class MessengerRepository extends ChangeNotifier {
     try {
       final page = await api.history(chatId, limit: 30);
       _messages[chatId] = _merge(_messages[chatId] ?? const [], page.messages);
+      _answered(chatId);
       _settleEchoes(chatId);
       _notify();
     } on GatewayException {
@@ -929,6 +962,9 @@ class MessengerRepository extends ChangeNotifier {
           // A list that has settled is read once more, so nothing that arrived during the burst is missed.
           if (e.state == 'idle') unawaited(refreshChats());
         }
+      case 'history':
+        // The network brought older messages of a chat after it was shown (WhatsApp reads them from the phone).
+        if (_watching == e.chatId || _messages.containsKey(e.chatId)) unawaited(_syncMessages(e.chatId));
       case 'read_self':
         // The chat was read on another device of the person.
         final c = chat(e.chatId);

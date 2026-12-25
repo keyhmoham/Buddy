@@ -1658,6 +1658,7 @@
   "openOnTheDesk": "باز کردن روی میز کار",
   "openPage": "باز کردن صفحه",
   "openInBrowser": "باز کردن در مرورگر",
+  "messagesCouldNotLoad": "پیام‌ها بارگیری نشد",
   "noMessagesYet": "هنوز پیامی نیست",
   "sayHelloOrMentionAnAgent": "سلام کنید یا با @ یک عامل را صدا بزنید تا کار کند.",
   "viewEditHistory": "مشاهدهٔ تاریخچهٔ ویرایش",
