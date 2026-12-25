@@ -13257,4 +13257,17 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get miniAppNotStarting =>
       'این مینی‌اپ اینجا اجرا نشد. شاید اجازهٔ نمایش درون برنامهٔ دیگر را نمی‌دهد.';
+
+  @override
+  String get hideDesk => 'پنهان کردن میز کار';
+
+  @override
+  String get hideRoutines => 'پنهان کردن روال‌ها';
+
+  @override
+  String get hideWork => 'پنهان کردن کار';
+
+  @override
+  String get hiddenUntilSomethingNew =>
+      'تا افزودن مورد تازه پنهان می‌ماند. برای بازگرداندنش از یک عامل در گفتگو بخواهید.';
 }

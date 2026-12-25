@@ -1,0 +1,111 @@
+import 'package:buddy/src/core/layout/feature_visibility.dart';
+import 'package:buddy/src/core/layout/split_pane.dart';
+import 'package:buddy/src/features/home/presentation/library_presence.dart';
+import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../fake_buddy_service.dart';
+import 'desk/compact_desk_test.dart' show fakeDesk, window;
+
+class _Files extends FakeBuddyService {
+  _Files(this.pages);
+  final List<List<Map<String, dynamic>>> pages;
+  int reads = 0;
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchFiles(String spaceId, {String? roomId, int limit = 100, int offset = 0}) async {
+    reads++;
+    final i = offset ~/ 100;
+    return i < pages.length ? pages[i] : const [];
+  }
+}
+
+void main() {
+  setUp(PaneLayout.instance.reset);
+  tearDown(PaneLayout.instance.reset);
+
+  test('a feature put away stays away until what it holds changes', () {
+    expect(FeatureVisibility.hidden(FeatureVisibility.desk, 's/r', 4), isFalse);
+    FeatureVisibility.hide(FeatureVisibility.desk, 's/r', 4);
+    expect(FeatureVisibility.hidden(FeatureVisibility.desk, 's/r', 4), isTrue);
+    expect(FeatureVisibility.hidden(FeatureVisibility.desk, 's/r', 5), isFalse, reason: 'something new was put on it');
+    expect(FeatureVisibility.hidden(FeatureVisibility.desk, 's/other', 4), isFalse, reason: 'another chat');
+    expect(FeatureVisibility.hidden(FeatureVisibility.routines, 's/r', 4), isFalse, reason: 'another feature');
+  });
+
+  test('the Work and Routines entries show only while the room has some, and can be put away', () {
+    final chrome = RoomChatChrome()..roomKey = 's/r';
+    expect(chrome.showWork, isFalse);
+    expect(chrome.showRoutines, isFalse);
+    var told = 0;
+    chrome.addListener(() => told++);
+    chrome.setPresence(work: true, workStamp: 3, routines: 1);
+    expect(told, 1);
+    expect(chrome.showWork, isTrue);
+    expect(chrome.showRoutines, isTrue);
+    chrome.setPresence(work: true, workStamp: 3, routines: 1);
+    expect(told, 1, reason: 'no change, no notice');
+
+    chrome.hideRoutines();
+    expect(chrome.showRoutines, isFalse);
+    expect(chrome.showWork, isTrue);
+    chrome.setPresence(routines: 2);
+    expect(chrome.showRoutines, isTrue, reason: 'a routine was added: it comes back');
+    chrome.setPresence(routines: 0);
+    expect(chrome.showRoutines, isFalse);
+
+    chrome.hideWork();
+    expect(chrome.showWork, isFalse);
+    chrome.setPresence(workStamp: 4);
+    expect(chrome.showWork, isTrue, reason: 'the agents did something new');
+  });
+
+  test('a desk has content when an app is on it or something is drawn, and not before', () async {
+    final (empty, _) = fakeDesk(const []);
+    await Future<void>.delayed(Duration.zero);
+    expect(empty.hasContent, isFalse);
+    empty.dispose();
+
+    final (apps, _) = fakeDesk([window('a', 't1', 0)]);
+    await Future<void>.delayed(Duration.zero);
+    expect((apps.hasDesk, apps.hasBoard, apps.hasContent), (true, false, true));
+    apps.dispose();
+
+    final (drawn, _) = fakeDesk(const [], items: const [
+      {'id': 'n', 'kind': 'note', 'x': 0, 'y': 0, 'w': 10, 'h': 10, 'text': 'x'},
+    ]);
+    await Future<void>.delayed(Duration.zero);
+    expect((drawn.hasDesk, drawn.hasBoard, drawn.hasContent), (false, true, true));
+    drawn.dispose();
+  });
+
+  test('a room library offers a media tab only once a file of its kind exists', () async {
+    final none = _Files([
+      [
+        {'name': 'a.pdf', 'mime': 'application/pdf'},
+      ],
+    ]);
+    expect(await probeRoomLibrary(none, 's', 'r'), isEmpty);
+
+    final some = _Files([
+      [
+        {'name': 'a.png', 'mime': 'image/png'},
+        {'name': 'b.gif', 'mime': 'image/gif'},
+        {'name': 'c.mp3', 'mime': 'audio/mpeg'},
+      ],
+    ]);
+    expect(await probeRoomLibrary(some, 's', 'r'), {5, 6, 7});
+  });
+
+  test('older pages are read when the first page has no media', () async {
+    final first = List.generate(100, (i) => {'name': 'f$i.pdf', 'mime': 'application/pdf'});
+    final svc = _Files([
+      first,
+      [
+        {'name': 'late.html', 'mime': 'text/html'},
+      ],
+    ]);
+    expect(await probeRoomLibrary(svc, 's', 'r'), {4});
+    expect(svc.reads, 2);
+  });
+}

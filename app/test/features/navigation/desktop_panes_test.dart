@@ -1,10 +1,15 @@
 import 'package:buddy/src/app.dart';
+import 'dart:convert';
+
 import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/core/layout/split_pane.dart';
 import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
 import 'package:buddy/src/features/desk/presentation/free_desk.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
@@ -40,7 +45,28 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(FakeBuddyService())),
+      BuddyApp(
+        dependencies: AppDependencies.withService(
+          FakeBuddyService(
+            client: BuddyApiClient(
+              baseUrl: 'http://node',
+              // The assistant's desk has an app pinned on it, so its pane is there beside the chat.
+              httpClient: MockClient((r) async {
+                final desk = {
+                  'version': 2,
+                  'windows': <Object>[],
+                  'pins': [
+                    {'id': 'p1', 'tool': 't1', 'name': 't1', 'title': 'App'},
+                  ],
+                  'items': <Object>[],
+                };
+                final body = r.url.path.contains('desktop_') ? {'desktop': desk} : <String, dynamic>{};
+                return http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
+              }),
+            ),
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }

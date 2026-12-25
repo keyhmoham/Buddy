@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../home/presentation/library_presence.dart';
+import '../../core/layout/feature_visibility.dart';
 import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/bot.dart';
@@ -147,6 +149,9 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   @override
   void initState() {
     super.initState();
+    // The Work and Routines entries of the bar follow what the chat's room has.
+    _chrome.addListener(_redraw);
+    FeatureVisibility.listenable.addListener(_redraw);
     _unreadAtOpen = _chat?.unread ?? 0;
     _input.text = _drafts[widget.chatId] ?? '';
     _input.addListener(_saveDraft);
@@ -172,6 +177,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   @override
   void dispose() {
+    _chrome.removeListener(_redraw);
+    FeatureVisibility.listenable.removeListener(_redraw);
     widget.repo.removeListener(_changed);
     widget.plugins?.removeListener(_redraw);
     widget.repo.watch(null);
@@ -699,6 +706,9 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       appConnections: _connections,
       onConnectApp: _connectLibraryApp,
       card: card,
+      probe: isLocalChat(chat.id)
+          ? () => probeRoomLibrary(widget.dependencies.service, a?.spaceId ?? '', a?.roomId ?? '')
+          : () => probeMessengerLibrary(widget.api, chat.id),
       // A messenger chat's media is read from its network, not from the Decillion room's files.
       mediaBuilder: isLocalChat(chat.id)
           ? null
@@ -779,8 +789,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       spaceId: agent?.spaceId ?? '',
       roomId: agent?.roomId ?? '',
       actions: _join != null ? const [] : [
-        IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(Icons.history_rounded)),
-        IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(Icons.schedule_rounded)),
+        if (_chrome.showWork) IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(Icons.history_rounded)),
+        if (_chrome.showRoutines) IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(Icons.schedule_rounded)),
       ],
       menu: _join != null ? null : _menu(chat),
       library: (context, {bool card = false}) => _library(chat, card: card),

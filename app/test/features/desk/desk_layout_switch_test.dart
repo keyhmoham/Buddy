@@ -30,11 +30,13 @@ void main() {
     WidgetTester tester, {
     required Size size,
     bool board = false,
+    List<Map<String, dynamic>> windows = const [],
+    List<Map<String, dynamic>> items = const [],
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final (c, _) = fakeDesk(const []);
+    final (c, _) = fakeDesk(windows, items: items);
     addTearDown(c.dispose);
     await tester.pumpWidget(
       MaterialApp(
@@ -59,7 +61,13 @@ void main() {
   testWidgets('a phone desk switches between the grid and the whiteboard', (
     tester,
   ) async {
-    await pumpPanel(tester, size: const Size(390, 844));
+    // Both kinds of content exist: only then is there a choice between the two.
+    await pumpPanel(tester,
+        size: const Size(390, 844),
+        windows: [window('a', 't1', 0)],
+        items: const [
+          {'id': 'n1', 'kind': 'note', 'x': 10, 'y': 10, 'w': 100, 'h': 80, 'text': 'hi'}
+        ]);
     expect(find.byType(CompactDesk), findsOneWidget);
     expect(find.byType(FreeDesk), findsNothing);
     expect(find.byTooltip('Show as whiteboard'), findsOneWidget);
@@ -78,6 +86,23 @@ void main() {
     await settle(tester);
     expect(find.byType(CompactDesk), findsOneWidget);
     expect(DeskBoardMode.on, isFalse);
+  });
+
+  testWidgets('a desk with only drawings is the whiteboard, with only apps the grid, and neither offers the switch', (
+    tester,
+  ) async {
+    await pumpPanel(tester,
+        size: const Size(390, 844),
+        items: const [
+          {'id': 'n1', 'kind': 'note', 'x': 10, 'y': 10, 'w': 100, 'h': 80, 'text': 'hi'}
+        ]);
+    expect(find.byType(FreeDesk), findsOneWidget, reason: 'only a drawing: the board shows instead of the grid');
+    expect(layoutSwitch(), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+
+    await pumpPanel(tester, size: const Size(390, 844), windows: [window('a', 't1', 0)]);
+    expect(find.byType(CompactDesk), findsOneWidget, reason: 'only an app: the grid shows');
+    expect(layoutSwitch(), findsNothing);
   });
 
   testWidgets('a saved choice opens the phone desk on the whiteboard', (

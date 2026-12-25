@@ -22950,6 +22950,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This mini app did not start here. It may not allow being shown inside another app.'**
   String get miniAppNotStarting;
+
+  /// No description provided for @hideDesk.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide desk'**
+  String get hideDesk;
+
+  /// No description provided for @hideRoutines.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide routines'**
+  String get hideRoutines;
+
+  /// No description provided for @hideWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide work'**
+  String get hideWork;
+
+  /// No description provided for @hiddenUntilSomethingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden until something new is added. Ask an agent in the chat to bring it back.'**
+  String get hiddenUntilSomethingNew;
 }
 
 class _AppLocalizationsDelegate

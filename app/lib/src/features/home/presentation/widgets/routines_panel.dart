@@ -24,8 +24,9 @@ Future<void> showRoutinesSheet(
   AppDependencies dependencies,
   String spaceId,
   String roomId,
-  String roomName,
-) =>
+  String roomName, {
+  VoidCallback? onHide,
+}) =>
     showFloatingPanel(
         context,
         RoutinesPanel(
@@ -33,6 +34,7 @@ Future<void> showRoutinesSheet(
           spaceId: spaceId,
           roomId: roomId,
           roomName: roomName,
+          onHide: onHide,
         ),
         maxWidth: 760);
 
@@ -74,7 +76,11 @@ class RoutinesPanel extends StatefulWidget {
     required this.spaceId,
     required this.roomId,
     required this.roomName,
+    this.onHide,
   });
+
+  /// Puts the Routines entry away from the chat's menu until there is something new (null: it is not offered).
+  final VoidCallback? onHide;
 
   final AppDependencies dependencies;
   final String spaceId;
@@ -255,6 +261,14 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                 tooltip: context.l10n.refresh,
                 onPressed: _load,
                 icon: const Icon(Icons.refresh_rounded)),
+            if (widget.onHide != null)
+              IconButton(
+                  tooltip: context.l10n.hideRoutines,
+                  onPressed: () {
+                    widget.onHide!();
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(Icons.visibility_off_outlined)),
             if (hasRoutines)
               IconButton.filled(
                   tooltip: context.l10n.newRoutine,

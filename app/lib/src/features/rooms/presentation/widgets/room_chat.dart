@@ -10,6 +10,8 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../../../../agui/agui.dart';
 import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/active_timer.dart';
+import '../../../../core/layout/feature_visibility.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -70,9 +72,38 @@ class RoomChatAttachOption {
   final Color? color;
 }
 
-class RoomChatChrome {
+class RoomChatChrome extends ChangeNotifier {
   VoidCallback? openWork;
   VoidCallback? openRoutines;
+
+  /// The room this chrome belongs to (`space/room`), for what a person put away.
+  String roomKey = '';
+  bool _hasWork = false;
+  int _workStamp = 0, _routineCount = 0;
+
+  /// Agents work in this room now, or did (there is a run to look at), and the person has not put the entry away. A
+  /// host that shows its Work entry only when something is there reads this and listens for it to change (and for
+  /// [FeatureVisibility.listenable]).
+  bool get showWork => _hasWork && !FeatureVisibility.hidden(FeatureVisibility.work, roomKey, _workStamp);
+
+  /// The room has at least one routine, and the person has not put the entry away.
+  bool get showRoutines =>
+      _routineCount > 0 && !FeatureVisibility.hidden(FeatureVisibility.routines, roomKey, _routineCount);
+
+  /// Puts the entries away until the room's work or routines change.
+  void hideWork() => FeatureVisibility.hide(FeatureVisibility.work, roomKey, _workStamp);
+  void hideRoutines() => FeatureVisibility.hide(FeatureVisibility.routines, roomKey, _routineCount);
+
+  /// Records what the room has. [quiet] stays silent for a change made while the host builds.
+  void setPresence({bool? work, int? workStamp, int? routines, bool quiet = false}) {
+    final changed = (work != null && work != _hasWork) ||
+        (workStamp != null && workStamp != _workStamp) ||
+        (routines != null && routines != _routineCount);
+    _hasWork = work ?? _hasWork;
+    _workStamp = workStamp ?? _workStamp;
+    _routineCount = routines ?? _routineCount;
+    if (changed && !quiet) notifyListeners();
+  }
 
   /// Opens the room's thread list (null when the room has none) and the
   /// label of that menu row.
@@ -603,11 +634,53 @@ class _RoomChatState extends State<RoomChat> {
     return oldest.id;
   }
 
+  /// Whether each room was last seen to have routines, so a chat opened again starts with its menu right.
+  static final Map<String, int> _routinesSeen = {};
+  Timer? _routinesTimer, _routinesFirst;
+  bool _wasBusy = false;
+
+  String get _roomKey => '${widget.spaceId}/${widget.roomId}';
+
+  /// Keeps the host's Routines entry in step with the room: asked once shortly after the chat opens (never before
+  /// the messages), then now and then, and again whenever the agents finish something (they may have made one).
+  void _followRoutines() {
+    _routinesTimer?.cancel();
+    _routinesTimer = null;
+    _routinesFirst?.cancel();
+    _routinesFirst = null;
+    final chrome = widget.chrome;
+    final service = widget.dependencies?.service;
+    if (chrome == null || service == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
+    chrome.roomKey = _roomKey;
+    chrome.setPresence(routines: _routinesSeen[_roomKey] ?? 0, quiet: true);
+    _routinesFirst = Timer(const Duration(seconds: 2), () {
+      if (mounted) unawaited(_checkRoutines());
+    });
+    _routinesTimer = ActiveTimer.periodic(const Duration(seconds: 60), (_) => unawaited(_checkRoutines()));
+  }
+
+  Future<void> _checkRoutines() async {
+    final chrome = widget.chrome;
+    final service = widget.dependencies?.service;
+    if (chrome == null || service == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
+    final key = _roomKey;
+    try {
+      final list = await service.fetchRoutines(widget.spaceId, roomId: widget.roomId);
+      _routinesSeen[key] = list.length;
+      if (mounted && key == _roomKey) chrome.setPresence(routines: list.length);
+    } catch (_) {
+      // Keeps what it knew: a failed read must not make the entry vanish.
+    }
+  }
+
   void _followWork() {
     _work?.removeListener(_workChanged);
     _work?.dispose();
     _work = null;
+    _wasBusy = false;
+    widget.chrome?.setPresence(work: false, workStamp: 0, quiet: true);
     final service = widget.dependencies?.service;
+    _followRoutines();
     if (service == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) {
       return;
     }
@@ -623,6 +696,16 @@ class _RoomChatState extends State<RoomChat> {
 
   void _workChanged() {
     if (!mounted) return;
+    final w = _work;
+    if (w != null) {
+      widget.chrome?.setPresence(
+        work: w.busy || w.history.isNotEmpty || w.failure != null || w.interrupted != null,
+        workStamp: w.history.length * 2 + (w.busy ? 1 : 0),
+      );
+      // An agent that just finished may have set a routine up.
+      if (_wasBusy && !w.busy) unawaited(_checkRoutines());
+      _wasBusy = w.busy;
+    }
     setState(() {});
   }
 
@@ -732,6 +815,8 @@ class _RoomChatState extends State<RoomChat> {
     if (_didRestore || _restore == null) _persistScroll();
     _work?.removeListener(_workChanged);
     _work?.dispose();
+    _routinesTimer?.cancel();
+    _routinesFirst?.cancel();
     unawaited(_voiceRecorder?.dispose() ?? Future<void>.value());
     if (widget.inputController == null) input.dispose();
     _inputFocus.dispose();
@@ -1974,6 +2059,7 @@ class _RoomChatState extends State<RoomChat> {
               context,
               work,
               onRunAgain: widget.onSend == null ? null : _runAgain,
+              onHide: chrome.hideWork,
             );
       chrome.openRoutines = deps == null
           ? null
@@ -1983,6 +2069,7 @@ class _RoomChatState extends State<RoomChat> {
               widget.spaceId,
               widget.roomId,
               widget.room,
+              onHide: chrome.hideRoutines,
             );
       final hasThreads = widget.threadRoomId.isNotEmpty &&
           widget.onThread != null &&

@@ -130,7 +130,7 @@ class DmDeskPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     // Surface stays full-bleed; bottomInset clears the floating home tab bar.
     final desk = ListenableBuilder(
-      listenable: DeskBoardMode.listenable,
+      listenable: Listenable.merge([DeskBoardMode.listenable, controller]),
       builder: (context, _) => LayoutBuilder(
         builder: (context, box) {
           // A desk wider than a small tablet is a free whiteboard.
@@ -146,14 +146,21 @@ class DmDeskPanel extends StatelessWidget {
           // A narrower one is the widget grid, or the whiteboard if the
           // person switched to it.
           final narrow = DeskBoardMode.narrow(box.maxWidth);
-          if (narrow && DeskBoardMode.on) {
+          // Only what is there is shown: a desk with just drawings is the whiteboard, one with just apps is the
+          // widget grid, and the grid / whiteboard switch is offered once both exist.
+          final both = controller.hasDesk && controller.hasBoard;
+          final boardNow = both || !controller.hasContent
+              ? DeskBoardMode.on
+              : controller.hasBoard;
+          final switchLayout = narrow && both;
+          if (narrow && boardNow) {
             return FreeDesk(
               controller: controller,
               topInset: topInset,
               windowContent: _windowContent,
               pinPreview: _pinPreview,
               emptyState: _empty(context),
-              layoutSwitch: const DeskLayoutSwitch(board: true),
+              layoutSwitch: switchLayout ? const DeskLayoutSwitch(board: true) : null,
               trailing: trailing,
             );
           }
@@ -165,7 +172,7 @@ class DmDeskPanel extends StatelessWidget {
                   windowContent: _windowContent,
                   pinPreview: _pinPreview,
                   emptyState: _empty(context),
-                  layoutSwitch: narrow
+                  layoutSwitch: switchLayout
                       ? const DeskLayoutSwitch(board: false)
                       : null,
                   trailing: narrow ? trailing : null,

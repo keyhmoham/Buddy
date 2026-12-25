@@ -43,6 +43,7 @@ import '../../../shared/widgets/user_profile_sheet.dart';
 import '../../../shared/widgets/workspace_header.dart';
 import '../../../shared/widgets/workspace_panel_motion.dart';
 import '../../computer/computer_view.dart';
+import 'library_presence.dart';
 import '../../computer/preview_view.dart';
 import '../../desk/domain/desk_models.dart';
 import '../../desk/presentation/compact_desk.dart';
@@ -635,11 +636,13 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       }
     }
 
-    return ThemeSlotHost(
+    final spaceId = session.spaceFor(workspace)?.id ?? '';
+    Widget panel(Set<int>? present) => ThemeSlotHost(
       slot: FeatureSlots.workspaceRail,
       child: ThemeSlotHost(
         slot: ThemeChromeSlots.workspaceRail,
         child: _LibraryPanel(
+          present: present,
           room: room,
           workspace: workspace,
           rooms: rooms,
@@ -688,7 +691,15 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
         ),
       ),
     );
+    // Links, GIFs, Media, Audio and Previews are on the rail once the space has something for them.
+    if (spaceId.isEmpty) return panel(null);
+    return LibraryPresence(
+      probeKey: 'ws/$spaceId/${session.currentRoomId}',
+      probe: () => probeRoomLibrary(widget.dependencies.service, spaceId, session.currentRoomId, previews: true),
+      builder: (context, present) => panel(present),
+    );
   }
+
 
   /// The room's own menu: its threads, the agents' work and its routines.
   /// They read the room chat's handlers when tapped, since it fills them in

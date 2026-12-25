@@ -50,7 +50,11 @@ class _LibraryPanel extends StatelessWidget {
     required this.openRoom,
     this.direct = false,
     this.mediaBuilder,
+    this.present,
   });
+
+  /// The gated tabs ([gatedLibraryTabs]) that have something in them; null while that is not known (all are shown).
+  final Set<int>? present;
   final String? room;
   final String workspace;
   final List<String> rooms;
@@ -135,17 +139,25 @@ class _LibraryPanel extends StatelessWidget {
   /// Tabs a direct chat keeps: agents, apps and the media library.
   static const directTabs = <int>[1, 2, 3, 4, 5, 6, 7];
 
+  /// The tabs on the rail: a tab that only lists something (Links, GIFs, Media, Audio, Previews) is there once it has
+  /// something to list.
+  List<int> get _shown {
+    final all = direct ? directTabs : [for (var i = 0; i < icons.length; i++) i];
+    final has = present;
+    if (has == null) return all;
+    return [for (final i in all) if (!gatedLibraryTabs.contains(i) || has.contains(i)) i];
+  }
+
   int get _active {
-    if (!direct) return tab;
-    return directTabs.contains(tab) ? tab : directTabs.first;
+    final shown = _shown;
+    if (shown.contains(tab)) return tab;
+    return direct ? shown.first : (shown.contains(0) ? 0 : shown.first);
   }
 
   @override
   Widget build(BuildContext context) {
     final active = _active;
-    final shown = direct
-        ? directTabs
-        : [for (var i = 0; i < icons.length; i++) i];
+    final shown = _shown;
     return _Panel(
     flat: flat,
     child: Row(
@@ -513,7 +525,11 @@ class DirectChatLibrary extends StatelessWidget {
     this.fileRevision = 0,
     this.card = false,
     this.mediaBuilder,
+    this.probe,
   });
+
+  /// Reads which of the gated tabs (Links, GIFs, Media, Audio) have content, when the drawer opens. Without it all show.
+  final Future<Set<int>> Function()? probe;
 
   /// See [_LibraryPanel.mediaBuilder].
   final Widget Function(BuildContext context, int tab)? mediaBuilder;
@@ -544,7 +560,9 @@ class DirectChatLibrary extends StatelessWidget {
       slot: FeatureSlots.workspaceRail,
       child: ThemeSlotHost(
         slot: ThemeChromeSlots.workspaceRail,
-        child: _LibraryPanel(
+        child: _withPresence(
+          (present) => _LibraryPanel(
+          present: present,
           direct: true,
           mediaBuilder: mediaBuilder,
           room: title,
@@ -567,7 +585,18 @@ class DirectChatLibrary extends StatelessWidget {
           onConnectApp: onConnectApp,
           openRoom: (_) {},
         ),
+        ),
       ),
+    );
+  }
+
+  Widget _withPresence(Widget Function(Set<int>? present) build) {
+    final read = probe;
+    if (read == null || spaceId.isEmpty) return build(null);
+    return LibraryPresence(
+      probeKey: '$spaceId/$roomId/${mediaBuilder != null}',
+      probe: read,
+      builder: (context, present) => build(present),
     );
   }
 }
@@ -675,26 +704,7 @@ class _LibraryFilesListState extends State<_LibraryFilesList> {
     }
   }
 
-  bool _matchesKind(Map<String, dynamic> file) {
-    final mime = (file['mime'] as String? ?? '').toLowerCase();
-    switch (widget.kind) {
-      case 3: // Docs
-        return mime.contains('pdf') ||
-            mime.contains('text') ||
-            mime.contains('markdown') ||
-            mime.contains('doc');
-      case 4: // Links
-        return mime.contains('html') || mime.contains('url');
-      case 5: // GIFs
-        return mime == 'image/gif';
-      case 6: // Media
-        return mime.startsWith('image/') || mime.startsWith('video/');
-      case 7: // Audio
-        return mime.startsWith('audio/');
-      default:
-        return true;
-    }
-  }
+  bool _matchesKind(Map<String, dynamic> file) => libraryTabMatches(widget.kind, file['mime'] as String? ?? '');
 
   @override
   Widget build(BuildContext context) {

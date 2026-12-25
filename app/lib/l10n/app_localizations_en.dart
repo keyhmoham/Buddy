@@ -13248,4 +13248,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get miniAppNotStarting =>
       'This mini app did not start here. It may not allow being shown inside another app.';
+
+  @override
+  String get hideDesk => 'Hide desk';
+
+  @override
+  String get hideRoutines => 'Hide routines';
+
+  @override
+  String get hideWork => 'Hide work';
+
+  @override
+  String get hiddenUntilSomethingNew =>
+      'Hidden until something new is added. Ask an agent in the chat to bring it back.';
 }

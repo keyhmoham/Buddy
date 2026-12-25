@@ -150,17 +150,20 @@ class RoomWorkNeeds extends StatelessWidget {
 /// agent is doing is shown in the thread and Stop is the composer's; here a
 /// waiting request can be dropped and a failed one run again.
 Future<void> showRoomWork(BuildContext context, RoomWorkController work,
-        {void Function(WorkEntry failed)? onRunAgain}) =>
+        {void Function(WorkEntry failed)? onRunAgain, VoidCallback? onHide}) =>
     showFloatingPanel(
       context,
-      RoomWorkPanel(work: work, onRunAgain: onRunAgain),
+      RoomWorkPanel(work: work, onRunAgain: onRunAgain, onHide: onHide),
       maxWidth: 520,
       barrierLabel: context.l10n.closeWork,
     );
 
 class RoomWorkPanel extends StatelessWidget {
-  const RoomWorkPanel({super.key, required this.work, this.onRunAgain});
+  const RoomWorkPanel({super.key, required this.work, this.onRunAgain, this.onHide});
   final RoomWorkController work;
+
+  /// Puts the Work entry away from the chat's menu until there is something new (null: it is not offered).
+  final VoidCallback? onHide;
   final void Function(WorkEntry failed)? onRunAgain;
 
   @override
@@ -185,6 +188,18 @@ class RoomWorkPanel extends StatelessWidget {
               icon: Icons.work_history_outlined,
               title: context.l10n.work,
               subtitle: context.l10n.whatTheRoomSAgentsAre,
+              inlineActions: true,
+              actions: [
+                if (onHide != null)
+                  IconButton(
+                    tooltip: context.l10n.hideWork,
+                    onPressed: () {
+                      onHide!();
+                      Navigator.of(context).maybePop();
+                    },
+                    icon: const Icon(Icons.visibility_off_outlined),
+                  ),
+              ],
               onClose: () => Navigator.of(context).maybePop(),
             ),
             body: ListView(

@@ -79,7 +79,8 @@ void main() {
       ];
     await open(tester, api);
     expect(connectHome, findsNothing);
-    expect(find.byKey(const ValueKey('chat-filters')), findsOneWidget);
+    // With no chat of any kind there is nothing to filter: the tabs show once a kind of chat exists.
+    expect(find.byKey(const ValueKey('chat-filters')), findsNothing);
     expect(find.byType(TextField), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

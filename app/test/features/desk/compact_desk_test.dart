@@ -30,12 +30,12 @@ Map<String, dynamic> window(String id, String tool, int order,
 
 /// A controller over a fake node that records the ops it gets.
 (DeskController, List<Map<String, dynamic>>) fakeDesk(
-    List<Map<String, dynamic>> windows) {
+    List<Map<String, dynamic>> windows, {List<Map<String, dynamic>> items = const []}) {
   final ops = <Map<String, dynamic>>[];
   var version = 1;
   final list = [for (final w in windows) Map<String, dynamic>.of(w)];
   Map<String, dynamic> desktop() =>
-      {'version': version, 'windows': list, 'pins': <Object>[]};
+      {'version': version, 'windows': list, 'pins': <Object>[], 'items': items};
   // What the node does with an arrange (services/plugins/actions/spaces).
   void arrange(Map<String, dynamic> op) {
     list.sort((a, b) =>

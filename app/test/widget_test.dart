@@ -94,8 +94,8 @@ void main() {
 
     // Large desktop: the feed is the supporting pane, Buddy the flexible
     // pane on its right. Chats are a destination, not a third column.
-    // Beside the feed the assistant has its chat and its desk side by side (no Desk/Chat tabs on a wide screen).
-    expect(find.text('Decillion assistant desk'), findsWidgets);
+    // Beside the feed the assistant has its chat; its desk joins it only once something is on the desk.
+    expect(find.text('Decillion assistant desk'), findsNothing);
     expect(find.text('Message Decillion assistant…'), findsWidgets);
     final feedPane = find.ancestor(
       of: find.text('Following'),
@@ -104,7 +104,7 @@ void main() {
     expect(tester.getSize(feedPane.first).width, greaterThan(280));
     expect(tester.getSize(feedPane.first).width, lessThan(420));
     final buddyPane = find.ancestor(
-      of: find.text('Decillion assistant desk'),
+      of: find.text('Message Decillion assistant…'),
       matching: find.byType(AppPane),
     );
     expect(

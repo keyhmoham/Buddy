@@ -6740,5 +6740,9 @@
   "attachFolderNamed": "Attach {name}",
   "@attachFolderNamed": {"placeholders": {"name": {"type": "String"}}},
   "noFoldersInside": "No folders here. You can attach this one.",
-  "miniAppNotStarting": "This mini app did not start here. It may not allow being shown inside another app."
+  "miniAppNotStarting": "This mini app did not start here. It may not allow being shown inside another app.",
+  "hideDesk": "Hide desk",
+  "hideRoutines": "Hide routines",
+  "hideWork": "Hide work",
+  "hiddenUntilSomethingNew": "Hidden until something new is added. Ask an agent in the chat to bring it back."
 }

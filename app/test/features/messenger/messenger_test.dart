@@ -205,12 +205,15 @@ void main() {
       await tester.tap(inMessenger(find.text('Maya Chen')));
       await tester.pumpAndSettle();
       expect(find.text('Message Maya Chen…'), findsOneWidget);
+      // Nothing is on this chat's desk, so there is no Desk tab: the chat is all there is.
+      expect(inChat(find.text('Desk')), findsNothing);
       // The bar's icon buttons (Work, Routines, calls) live in its one menu.
       expect(inChat(find.byTooltip('Work')), findsNothing);
       await tester.tap(inChat(find.byTooltip('Chat options')));
       await tester.pumpAndSettle();
-      expect(find.text('Work'), findsOneWidget);
-      expect(find.text('Routines'), findsOneWidget);
+      // Work and Routines are there only once the room has some.
+      expect(find.text('Work'), findsNothing);
+      expect(find.text('Routines'), findsNothing);
       await tester.tapAt(const Offset(2, 2));
       await tester.pumpAndSettle();
       expect(inChat(find.byTooltip('Attach file')), findsOneWidget);

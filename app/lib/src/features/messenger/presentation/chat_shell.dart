@@ -6,6 +6,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/layout/feature_visibility.dart';
 import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
@@ -96,6 +97,13 @@ class _ChatShellState extends State<ChatShell> {
   bool _deskBeside = false;
   bool _libraryOpen = false;
 
+  /// The desk has something on it (an app's window, a pin, a drawing). Until then the chat is all there is: no Desk tab
+  /// and no desk pane, and they appear as soon as the desk's own poll sees the first thing.
+  bool _hasDesk = false;
+
+  /// The chat keeps its state (scroll, draft) when the desk appears and it moves into a split pane.
+  final _chatKey = GlobalKey(debugLabel: 'chat-shell-chat');
+
   /// Collapse progress of the avatar header (0 expanded to 1 collapsed).
   double _collapse = 0;
 
@@ -112,17 +120,33 @@ class _ChatShellState extends State<ChatShell> {
       ?.._openApp = (id, title) {
         _desk.open(id, title: title);
         if (_libraryOpen) setState(() => _libraryOpen = false);
-        if (!_deskBeside) _select(0);
+        if (!_deskBeside && _surface != 0) setState(() => _surface = 0);
       }
       .._closeLibrary = () {
         if (_libraryOpen) setState(() => _libraryOpen = false);
         _scaffoldKey.currentState?.closeDrawer();
       };
+    _desk.addListener(_deskChanged);
+    FeatureVisibility.listenable.addListener(_deskChanged);
     _bind();
+  }
+
+  String get _deskKey => '${widget.spaceId}/${widget.roomId}';
+
+  void _deskChanged() {
+    final has = _desk.hasContent &&
+        !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, _desk.state.version);
+    if (has == _hasDesk || !mounted) return;
+    setState(() {
+      _hasDesk = has;
+      if (!has) _surface = 1;
+    });
   }
 
   @override
   void dispose() {
+    _desk.removeListener(_deskChanged);
+    FeatureVisibility.listenable.removeListener(_deskChanged);
     // Its poll must stop with the screen: left running it reads the desk every few seconds for as long as the app lives.
     _desk.dispose();
     super.dispose();
@@ -153,7 +177,7 @@ class _ChatShellState extends State<ChatShell> {
 
   bool _onScroll(ScrollNotification n) {
     // The desk tab has no collapsing bar. Beside the desk, the chat scrolls.
-    if (!_deskBeside && _surface != 1) return false;
+    if (_showDesk && !_deskBeside && _surface != 1) return false;
     if (n.metrics.axis != Axis.vertical) return false;
     final next = (n.metrics.pixels / 120).clamp(0.0, 1.0);
     if ((next - _collapse).abs() > 0.02) setState(() => _collapse = next);
@@ -178,7 +202,19 @@ class _ChatShellState extends State<ChatShell> {
               icon: const Icon(Icons.arrow_back_rounded),
             ),
       onRoom: library ? _openLibrary : null,
-      actions: widget.actions,
+      actions: [
+        ...widget.actions,
+        if (_showDesk)
+          IconButton(
+            tooltip: context.l10n.hideDesk,
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              FeatureVisibility.hide(FeatureVisibility.desk, _deskKey, _desk.state.version);
+              ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.hiddenUntilSomethingNew)));
+            },
+            icon: const Icon(Icons.visibility_off_outlined),
+          ),
+      ],
       menu: widget.menu,
     );
   }
@@ -186,16 +222,18 @@ class _ChatShellState extends State<ChatShell> {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
-      _deskBeside = !widget.chatOnly && box.maxWidth >= 900 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
+      _deskBeside = _showDesk && box.maxWidth >= 900 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
       return _build(context);
     });
   }
+
+  bool get _showDesk => !widget.chatOnly && _hasDesk;
 
   Widget _build(BuildContext context) {
     final topPad = MediaQuery.paddingOf(context).top + widget.topInset;
     final embedded = widget.embedded;
     final bottomInset = widget.bottomInset;
-    final tabs = !_deskBeside;
+    final tabs = !_deskBeside && _showDesk;
     final chrome = _headerHeight + (tabs ? _tabsBarHeight : 0);
 
     Widget chatBody = NotificationListener<ScrollNotification>(
@@ -208,6 +246,7 @@ class _ChatShellState extends State<ChatShell> {
         WorkspaceGadgets(dependencies: widget.dependencies, spaceId: widget.spaceId, roomId: widget.roomId, compact: true),
       ]);
     }
+    chatBody = KeyedSubtree(key: _chatKey, child: chatBody);
 
     Widget body;
     if (_deskBeside) {
@@ -245,14 +284,20 @@ class _ChatShellState extends State<ChatShell> {
           builder: (_) => widget.library(context, card: true),
         ),
       ]);
+    } else if (!_showDesk) {
+      // Nothing on the desk yet: the chat alone, with the library button in the bar.
+      body = Stack(children: [
+        Positioned.fill(child: Column(children: [Expanded(child: chatBody)])),
+        Positioned(top: topPad, left: 0, right: 0, child: _header(context, library: true)),
+      ]);
     } else {
       body = Stack(children: [
         Positioned.fill(
           child: IndexedStack(
-            index: widget.chatOnly ? 1 : _surface,
+            index: _surface,
             sizing: StackFit.expand,
             children: [
-              if (widget.chatOnly) const SizedBox.shrink() else DeferredDmDeskPanel(
+              DeferredDmDeskPanel(
                 dependencies: widget.dependencies,
                 controller: _desk,
                 spaceId: widget.spaceId,
@@ -274,7 +319,7 @@ class _ChatShellState extends State<ChatShell> {
             SizedBox(
               height: _tabsBarHeight,
               child: Center(
-                child: widget.chatOnly ? null : SegmentedTabBar(
+                child: SegmentedTabBar(
                   selectedIndex: _surface,
                   onTap: _select,
                   labels: [context.l10n.desk, context.l10n.chat],

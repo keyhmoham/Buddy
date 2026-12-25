@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/deferred/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../home/presentation/library_presence.dart';
 import '../../../core/layout/app_layout.dart';
+import '../../../core/layout/feature_visibility.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_colors.dart';
@@ -212,11 +214,49 @@ class _ChatPageState extends State<ChatPage> {
 
   /// Phones keep Desk and Chat as tabs. A wide window puts the desk beside
   /// the chat, the way a workspace room does.
-  bool get _showDualTabs => chat.direct && !_deskBeside;
+  bool get _showDualTabs => chat.direct && _hasDesk && !_deskBeside;
+
+  /// The desk has something on it (an app's window, a pin, a drawing). Until then a chat is only the chat: no Desk tab,
+  /// no desk pane. They appear as soon as the desk's own poll sees the first thing, and go when the last one is removed.
+  bool _hasDesk = false;
+
+  /// The chat keeps its state (scroll, draft) when the desk appears and it moves into a split pane or a tab.
+  final _chatKey = GlobalKey(debugLabel: 'direct-chat-body');
+
+  String get _deskKey => '${chat.spaceId}/${chat.roomId}';
+
+  /// Something is on the desk and the person has not put it away (until something new is put on it).
+  bool get _deskWanted =>
+      _desk.hasContent && !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, _desk.state.version);
+
+  void _deskChanged() {
+    final has = _deskWanted;
+    if (has == _hasDesk || !mounted) return;
+    setState(() {
+      _hasDesk = has;
+      if (!has) _surface = 1;
+    });
+  }
+
+  /// The Work and Routines entries of the bar follow what the room has.
+  void _chromeChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _hideDesk() {
+    FeatureVisibility.hide(FeatureVisibility.desk, _deskKey, _desk.state.version);
+    _hint(context.l10n.hiddenUntilSomethingNew);
+  }
+
+  void _hint(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
 
   @override
   void initState() {
     super.initState();
+    _desk.addListener(_deskChanged);
+    FeatureVisibility.listenable.addListener(_deskChanged);
+    FeatureVisibility.listenable.addListener(_chromeChanged);
+    _roomChrome.addListener(_chromeChanged);
     _poll = ActiveTimer.periodic(const Duration(seconds: 1), (_) {
       _tick++;
       final fast = _page.working.isNotEmpty || DateTime.now().isBefore(_fastUntil);
@@ -278,6 +318,10 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void dispose() {
     _poll?.cancel();
+    _desk.removeListener(_deskChanged);
+    FeatureVisibility.listenable.removeListener(_deskChanged);
+    FeatureVisibility.listenable.removeListener(_chromeChanged);
+    _roomChrome.removeListener(_chromeChanged);
     _desk.dispose();
     _voice?.removeListener(_onVoice);
     _voice?.dispose();
@@ -764,18 +808,28 @@ class _ChatPageState extends State<ChatPage> {
   /// Work and routines stay on the direct-chat bar. The room list header
   /// that usually holds them is hidden under the collapsing avatar.
   List<Widget> _directHeaderActions() => [
-        IconButton(
-          tooltip: context.l10n.work,
-          visualDensity: VisualDensity.compact,
-          onPressed: () => _roomChrome.openWork?.call(),
-          icon: const Icon(Icons.history_rounded),
-        ),
-        IconButton(
-          tooltip: context.l10n.routines,
-          visualDensity: VisualDensity.compact,
-          onPressed: () => _roomChrome.openRoutines?.call(),
-          icon: const Icon(Icons.schedule_rounded),
-        ),
+        // Each entry is there only while the room has something in it; an agent asked in the chat fills them.
+        if (_roomChrome.showWork)
+          IconButton(
+            tooltip: context.l10n.work,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _roomChrome.openWork?.call(),
+            icon: const Icon(Icons.history_rounded),
+          ),
+        if (_roomChrome.showRoutines)
+          IconButton(
+            tooltip: context.l10n.routines,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _roomChrome.openRoutines?.call(),
+            icon: const Icon(Icons.schedule_rounded),
+          ),
+        if (_hasDesk)
+          IconButton(
+            tooltip: context.l10n.hideDesk,
+            visualDensity: VisualDensity.compact,
+            onPressed: _hideDesk,
+            icon: const Icon(Icons.visibility_off_outlined),
+          ),
         ..._callActions(),
       ];
 
@@ -919,7 +973,7 @@ class _ChatPageState extends State<ChatPage> {
     if (bot.isUnifiedTool) {
       _desk.open(bot.id, title: bot.name);
       if (_libraryOpen) setState(() => _libraryOpen = false);
-      if (_showDualTabs) _selectSurface(0);
+      if (!_deskBeside) _selectSurface(0);
       return;
     }
   }
@@ -942,6 +996,7 @@ class _ChatPageState extends State<ChatPage> {
     appConnections: _connections,
     onConnectApp: _connectLibraryApp,
     card: card,
+    probe: () => probeRoomLibrary(_service, chat.spaceId, chat.roomId),
   );
 
   /// Talks with this chat's Buddy or agent aloud: listening starts as the
@@ -1055,11 +1110,12 @@ class _ChatPageState extends State<ChatPage> {
         // The library needs its icon rail plus a readable list, and the chat
         // needs a composer. Below that, phones and narrow columns keep the
         // drawer and the Desk/Chat tabs.
-        final beside = chat.direct &&
+        final wide = chat.direct &&
             box.maxWidth >= 900 &&
             !AppHeightClass.fromHeight(box.maxHeight).isCompact;
+        final beside = wide && _hasDesk;
         _deskBeside = beside;
-        if (beside &&
+        if (wide &&
             chat.spaceId.isNotEmpty &&
             (_desk.spaceId != chat.spaceId || _desk.room != chat.roomId)) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1070,6 +1126,30 @@ class _ChatPageState extends State<ChatPage> {
       },
     );
   }
+
+  /// The phone home's tab pill, put away on the Assistant tab.
+  Widget _homeNavButton(double top) => PositionedDirectional(
+        top: top,
+        end: 12,
+        child: GlassSurface(
+          alpha: AppSurfaces.overlayAlphaOf(context),
+          blur: AppSurfaces.blurSigmaOf(context),
+          borderRadius: AppShape.borderRadius(context, 24),
+          child: IconButton(
+            key: const ValueKey('assistant-home-nav'),
+            tooltip: widget.homeNavOpen ? context.l10n.hideNavigation : context.l10n.showNavigation,
+            onPressed: widget.onHomeNav,
+            isSelected: widget.homeNavOpen,
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: Icon(
+                widget.homeNavOpen ? Icons.keyboard_arrow_down_rounded : Icons.apps_rounded,
+                key: ValueKey(widget.homeNavOpen),
+              ),
+            ),
+          ),
+        ),
+      );
 
   Widget _buildChat(BuildContext context, BoxConstraints box) {
     final peer = chat.peer;
@@ -1203,6 +1283,8 @@ class _ChatPageState extends State<ChatPage> {
       );
     }
 
+    if (chat.direct) chatBody = KeyedSubtree(key: _chatKey, child: chatBody);
+
     Widget body;
     if (_deskBeside) {
       body = Stack(
@@ -1289,13 +1371,50 @@ class _ChatPageState extends State<ChatPage> {
         ],
       );
     } else if (!_showDualTabs) {
-      body = Column(
+      final column = Column(
         children: [
           if (chat.isBuddy)
             BrainProposalsBar(dependencies: widget.dependencies),
           Expanded(child: chatBody),
         ],
       );
+      body = !chat.direct
+          ? column
+          : Stack(
+              children: [
+                // Nothing on the desk yet: the chat alone, the library button in the bar.
+                Positioned.fill(child: column),
+                Positioned(
+                  top: topPad,
+                  left: 0,
+                  right: 0,
+                  child: FloatingChatHeader(
+                    height: _avatarHeaderHeight,
+                    collapse: _avatarCollapse,
+                    title: chat.title,
+                    subtitle: _headerSubtitle,
+                    avatarBuilder: _headerAvatar,
+                    leading: embedded || !(modal || canPop)
+                        ? null
+                        : IconButton(
+                            tooltip: modal ? context.l10n.close : context.l10n.back,
+                            onPressed: () => Navigator.of(context).maybePop(),
+                            icon: Icon(modal ? Icons.close_rounded : Icons.arrow_back_rounded),
+                          ),
+                    onRoom: _openLibrary,
+                    actions: _directHeaderActions(),
+                    menu: _menu(),
+                  ),
+                ),
+                if (widget.onHomeNav != null) _homeNavButton(topPad + _avatarHeaderHeight + 12),
+                if (_isAiChat)
+                  PositionedDirectional(
+                    end: 16,
+                    bottom: _voiceFabBottom + (embedded ? bottomInset : 0),
+                    child: _VoiceFab(active: _voice?.active ?? false, onPressed: _openVoiceSheet),
+                  ),
+              ],
+            );
     } else {
       body = Stack(
         children: [
@@ -1395,33 +1514,7 @@ class _ChatPageState extends State<ChatPage> {
           ),
           // The phone home's tab pill, put away on the Assistant tab: its
           // shortcut mirrors the Library button on the tabs row.
-          if (widget.onHomeNav != null)
-            PositionedDirectional(
-              top: topPad + _avatarHeaderHeight + 12,
-              end: 12,
-              child: GlassSurface(
-                alpha: AppSurfaces.overlayAlphaOf(context),
-                blur: AppSurfaces.blurSigmaOf(context),
-                borderRadius: AppShape.borderRadius(context, 24),
-                child: IconButton(
-                  key: const ValueKey('assistant-home-nav'),
-                  tooltip: widget.homeNavOpen
-                      ? context.l10n.hideNavigation
-                      : context.l10n.showNavigation,
-                  onPressed: widget.onHomeNav,
-                  isSelected: widget.homeNavOpen,
-                  icon: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      widget.homeNavOpen
-                          ? Icons.keyboard_arrow_down_rounded
-                          : Icons.apps_rounded,
-                      key: ValueKey(widget.homeNavOpen),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          if (widget.onHomeNav != null) _homeNavButton(topPad + _avatarHeaderHeight + 12),
           // On Chat the call button floats over the composer's band; the
           // desk carries its own in its bottom row.
           if (_isAiChat && _surface == 1)

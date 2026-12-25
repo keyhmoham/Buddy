@@ -58,6 +58,15 @@ class DeskController extends ChangeNotifier {
 
   DeskState get state => _state;
   bool get loaded => _loaded;
+
+  /// Something is on the desk: an app's window or a pinned shortcut. A chat shows its desk only then.
+  bool get hasDesk => _state.windows.isNotEmpty || _state.pins.isNotEmpty;
+
+  /// Something is drawn on the whiteboard: a note, shape, text, arrow or stroke.
+  bool get hasBoard => _state.items.isNotEmpty;
+
+  /// Either of the two: the chat then has a desk surface to show (and its Desk tab).
+  bool get hasContent => hasDesk || hasBoard;
   String get spaceId => _space;
   String get room => _room;
   String? get focusTool =>

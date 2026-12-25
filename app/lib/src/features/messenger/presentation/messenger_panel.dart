@@ -272,15 +272,19 @@ class _ChatListState extends State<_ChatList> {
     imageUrl: widget.dependencies.messengerApi?.mediaUrlNow(c.avatar) ?? '',
   );
 
-  bool get _hasMessengers => _d.hasMessengers;
-
-  /// The filters on offer: Messengers only once a messenger is connected.
+  /// The filters on offer: All, then each of the others only while it has a chat to show.
   List<_Filter> get _filters => [
     _Filter.all,
-    _Filter.personal,
-    _Filter.rooms,
-    if (_hasMessengers) _Filter.messengers,
+    for (final f in const [_Filter.personal, _Filter.rooms, _Filter.messengers])
+      if (_count(f) > 0) f,
   ];
+
+  String _filterName(BuildContext context, _Filter f) => switch (f) {
+    _Filter.all => context.l10n.all,
+    _Filter.personal => context.l10n.personal,
+    _Filter.rooms => context.l10n.rooms,
+    _Filter.messengers => context.l10n.messengers,
+  };
 
   /// Owned agents keyed by bot id and account id, so a chat row uses the same
   /// face as the open conversation instead of a look seeded from the account.
@@ -821,7 +825,12 @@ class _ChatListState extends State<_ChatList> {
         _dQuery == _query) {
       return cached;
     }
-    final fresh = _derive(bridged, accounts, connected);
+    var fresh = _derive(bridged, accounts, connected);
+    // A tab with no chat left is gone from the bar: the list falls back to All.
+    if (_filter != _Filter.all && (fresh.counts[_filter] ?? 0) == 0) {
+      _filter = _Filter.all;
+      fresh = _derive(bridged, accounts, connected);
+    }
     _derived = fresh;
     _dNative = _nativeGen;
     _dBridged = bridged;
@@ -1185,12 +1194,7 @@ class _ChatListState extends State<_ChatList> {
       filterIndex: _filters.contains(_filter) ? _filters.indexOf(_filter) : 0,
       onFilter: (i) =>
           setState(() => _filter = _filters[i.clamp(0, _filters.length - 1)]),
-      filterNames: [
-        context.l10n.all,
-        context.l10n.personal,
-        context.l10n.rooms,
-        if (_hasMessengers) context.l10n.messengers,
-      ],
+      filterNames: [for (final f in _filters) _filterName(context, f)],
       filterCounts: [for (final f in _filters) _count(f)],
       agents: pageScroll ? d.agents : const [],
       onOpenAgent: _open,
@@ -2198,13 +2202,15 @@ class _MessengerChrome extends StatelessWidget {
             onCompose: composeInTitle ? null : onCompose,
           ),
           SizedBox(height: dense ? 10 : 12),
-          SegmentedTabBar(
-            key: const ValueKey('chat-filters'),
-            labels: filterNames,
-            counts: filterCounts,
-            selectedIndex: filterIndex,
-            onTap: onFilter,
-          ),
+          // A bar of only All says nothing: it shows once a second kind of chat exists.
+          if (filterNames.length > 1)
+            SegmentedTabBar(
+              key: const ValueKey('chat-filters'),
+              labels: filterNames,
+              counts: filterCounts,
+              selectedIndex: filterIndex,
+              onTap: onFilter,
+            ),
           if (agents.isNotEmpty) ...[
             const SizedBox(height: 12),
             _AgentStrip(agents: agents, me: me, onOpen: onOpenAgent),

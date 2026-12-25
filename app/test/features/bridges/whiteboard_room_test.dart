@@ -70,7 +70,10 @@ void main() {
     DeskBoardMode.set(true);
     addTearDown(() => DeskBoardMode.set(false));
     final node = _Node();
-    
+    // A desk with a drawing already on it is shown; an empty one is not (a first stroke is the agent's to make).
+    node.desks['twin-space/twin-room'] = [
+      {'id': 'n0', 'kind': 'note', 'x': 10, 'y': 10, 'w': 120, 'h': 90, 'text': 'first'},
+    ];
     final api = FakeMessengerApi()
       ..chatList = [chatOf()]
       ..messages['chat1'] = [msg(r'$1', 'Hello', ts: 1)];
@@ -95,8 +98,8 @@ void main() {
     // Let a poll of the desk come round, as it does every few seconds.
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(tester.widget<FreeDesk>(find.byType(FreeDesk)).controller.state.items, hasLength(1), reason: 'the screen still shows it');
-    expect(node.desks['twin-space/twin-room'], hasLength(1), reason: 'the node kept the stroke');
+    expect(tester.widget<FreeDesk>(find.byType(FreeDesk)).controller.state.items, hasLength(2), reason: 'the screen still shows it');
+    expect(node.desks['twin-space/twin-room'], hasLength(2), reason: 'the node kept the stroke');
     await tester.pumpWidget(const SizedBox());
   });
 }
