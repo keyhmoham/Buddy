@@ -513,6 +513,7 @@ class ChatSummary {
     this.typing = false,
     this.network = '',
     this.imageUrl = '',
+    this.muted = false,
   });
 
   final String spaceId;
@@ -560,6 +561,9 @@ class ChatSummary {
   /// Its picture, as a URL the app can load (bridged chats only).
   final String imageUrl;
 
+  /// Whether the caller muted the chat's notifications (its row shows a crossed bell; counts still count).
+  final bool muted;
+
   bool get isBridged => network.isNotEmpty;
 
   /// Changes whenever something a chat row shows changes: lets a poller keep the screen as it is when the answer is the same
@@ -567,7 +571,7 @@ class ChatSummary {
   int get signature => Object.hashAll([
         spaceId, roomId, direct, spaceName, spaceAvatar, roomName, peer?.id, peer?.name, peer?.avatar, peer?.handle, peer?.kind,
         peer?.botId, lastBody, lastSenderId, lastSenderName, lastAttachments, updatedAt, unread, working, role, pinnedAt, saved,
-        home, blocked, canSend, typing, network, imageUrl,
+        home, blocked, canSend, typing, network, imageUrl, muted,
       ]);
   bool get pinned => pinnedAt != null;
   bool get canManage => role == 'owner' || role == 'admin';
@@ -593,6 +597,7 @@ class ChatSummary {
     bool clearPin = false,
     bool? blocked,
     bool? canSend,
+    bool? muted,
   }) => ChatSummary(
     spaceId: spaceId,
     roomId: roomId,
@@ -617,6 +622,7 @@ class ChatSummary {
     typing: typing,
     network: network,
     imageUrl: imageUrl,
+    muted: muted ?? this.muted,
   );
 
   factory ChatSummary.fromJson(Map<String, dynamic> json) {

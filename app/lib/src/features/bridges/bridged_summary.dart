@@ -36,5 +36,8 @@ ChatSummary summaryOfBridged(
     blocked: c.blocked,
     network: c.platform,
     imageUrl: imageUrl,
+    // The node keeps the person's pin and mute; a pinned chat has no pin time of its own, so its last activity orders the pinned ones.
+    pinnedAt: c.pinned ? (c.activityAt > 0 ? DateTime.fromMillisecondsSinceEpoch(c.activityAt) : DateTime.fromMillisecondsSinceEpoch(1)) : null,
+    muted: c.muted,
   );
 }

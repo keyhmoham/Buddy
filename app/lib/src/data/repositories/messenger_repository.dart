@@ -788,7 +788,19 @@ class MessengerRepository extends ChangeNotifier {
 
   /// Pin, mute or clear a chat (the person's own view of it).
   Future<void> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
-    final updated = await api.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
+    // A pin or a mute shows at once (the chat moves, the bell crosses); it goes back if the node refuses.
+    final before = chat(chatId);
+    final BridgedChat updated;
+    if (clear || before == null) {
+      updated = await api.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
+    } else {
+      updated = await _optimisticChat(
+        chatId,
+        (c) => c.copyWith(pinned: pinned, muted: muted),
+        (c) => c.copyWith(pinned: before.pinned, muted: before.muted),
+        () => api.setChatPrefs(chatId, pinned: pinned, muted: muted),
+      );
+    }
     chats = _sorted([for (final c in chats) c.id == chatId ? updated : c]);
     if (clear) {
       _messages.remove(chatId);

@@ -442,8 +442,15 @@ class _ChatListState extends State<_ChatList> {
     }
   }
 
-  Future<void> _load() async {
-    if (_refreshing) return;
+  /// A read that is asked for while another is running (a pin or mute just made) runs once more after it, so the change
+  /// is never left waiting for the next poll.
+  bool _loadAgain = false;
+
+  Future<void> _load({bool force = false}) async {
+    if (_refreshing) {
+      if (force) _loadAgain = true;
+      return;
+    }
     _refreshing = true;
     try {
       // Expo: Personal = users.dm_threads (minus saved); Rooms = spaces.space_list.
@@ -451,6 +458,7 @@ class _ChatListState extends State<_ChatList> {
         _service.fetchChats(),
         _service.fetchProjectChats(),
         _service.fetchBots(limit: 200).catchError((_) => const <Bot>[]),
+        _service.notifyPrefs().then<Object>((p) => p).catchError((_) => const <String, dynamic>{}),
       ]);
       if (!mounted) return;
       final bots = results[2] as List<Bot>;
@@ -460,9 +468,19 @@ class _ChatListState extends State<_ChatList> {
         if (bot.id.isNotEmpty) agents[bot.id] = bot;
         if (bot.accountId.isNotEmpty) agents[bot.accountId] = bot;
       }
+      // What the person muted is kept apart from the chats (users.notify_prefs): rooms by their id, direct chats by the
+      // other account's id.
+      final prefs = results[3] as Map;
+      final mutedSpaces = {for (final id in (prefs['muted_spaces'] as List? ?? const [])) '$id'};
+      final mutedPeers = {for (final id in (prefs['muted_peers'] as List? ?? const [])) '$id'};
       final fresh = [
-        ...(results[0] as List<ChatSummary>),
-        ...(results[1] as List<ChatSummary>),
+        for (final c in [
+          ...(results[0] as List<ChatSummary>),
+          ...(results[1] as List<ChatSummary>),
+        ])
+          (c.direct ? mutedPeers.contains(c.peer?.id ?? '') : mutedSpaces.contains(c.spaceId))
+              ? c.copyWith(muted: true)
+              : c,
       ];
       final sig = Object.hash(
         Object.hashAll(fresh.map((c) => c.signature)),
@@ -488,6 +506,10 @@ class _ChatListState extends State<_ChatList> {
       });
     } finally {
       _refreshing = false;
+    }
+    if (_loadAgain && mounted) {
+      _loadAgain = false;
+      unawaited(_load());
     }
     unawaited(widget.dependencies.messengers?.refreshChats());
     try {
@@ -542,29 +564,7 @@ class _ChatListState extends State<_ChatList> {
     Offset? at,
     BuildContext? anchor,
   }) async {
-    if (chat.isBridged) {
-      final repo = widget.dependencies.messengers;
-      final picked = await showAppPicker<String>(
-        context: context,
-        anchor: anchor,
-        anchorPoint: at,
-        builder: (context) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.mark_chat_read_outlined),
-                title: Text(context.l10n.markAsRead),
-                onTap: () => Navigator.pop(context, 'read'),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
-      );
-      if (picked == 'read') await repo?.markRead(chat.roomId);
-      return;
-    }
+    final repo = widget.dependencies.messengers;
     final picked = await showAppPicker<String>(
       context: context,
       anchor: anchor,
@@ -582,7 +582,24 @@ class _ChatListState extends State<_ChatList> {
               ),
               onTap: () => Navigator.pop(context, 'pin'),
             ),
-            if (chat.direct)
+            ListTile(
+              leading: Icon(
+                chat.muted
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_off_outlined,
+              ),
+              title: Text(
+                chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
+              ),
+              onTap: () => Navigator.pop(context, 'mute'),
+            ),
+            if (chat.isBridged)
+              ListTile(
+                leading: const Icon(Icons.mark_chat_read_outlined),
+                title: Text(context.l10n.markAsRead),
+                onTap: () => Navigator.pop(context, 'read'),
+              ),
+            if (chat.direct && !chat.isBridged)
               ListTile(
                 leading: const Icon(Icons.delete_sweep_outlined),
                 title: Text(context.l10n.deleteChatForMe),
@@ -595,24 +612,60 @@ class _ChatListState extends State<_ChatList> {
     );
     if (picked == null || !mounted) return;
     try {
+      if (chat.isBridged) {
+        // The node keeps the choice; the repository shows it at once and takes it back if the node refuses.
+        if (picked == 'pin') await repo?.setChatPrefs(chat.roomId, pinned: !chat.pinned);
+        if (picked == 'mute') await repo?.setChatPrefs(chat.roomId, muted: !chat.muted);
+        if (picked == 'read') await repo?.markRead(chat.roomId);
+        return;
+      }
       if (picked == 'pin') {
+        _patchNative(chat, pinned: !chat.pinned);
         if (chat.direct) {
           final peer = chat.peer?.id ?? chat.roomId;
           await _service.pinChat(peer, !chat.pinned);
         } else {
           await _service.pinProject(chat.spaceId, !chat.pinned);
         }
+      } else if (picked == 'mute') {
+        _patchNative(chat, muted: !chat.muted);
+        final peer = chat.peer?.id ?? chat.roomId;
+        await _service.notifyMute(
+          space: chat.direct ? '' : chat.spaceId,
+          peer: chat.direct ? peer : '',
+          muted: !chat.muted,
+        );
       } else {
         final peer = chat.peer?.id ?? chat.roomId;
         await _service.clearChat(peer);
       }
-      await _load();
+      await _load(force: true);
     } catch (e) {
       if (!mounted) return;
+      // The row goes back to what the server has.
+      unawaited(_load(force: true));
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(context.l10n.couldNotChangeIt(e))));
     }
+  }
+
+  /// Shows a pin or mute on Decillion's own chat at once (the server is asked next); [_load] puts the server's answer back.
+  void _patchNative(ChatSummary chat, {bool? pinned, bool? muted}) {
+    if (!mounted) return;
+    setState(() {
+      _nativeGen++;
+      _nativeSig = 0;
+      _native = [
+        for (final c in _native)
+          if (c.key != chat.key)
+            c
+          else if (pinned == null)
+            c.copyWith(muted: muted)
+          else
+            (pinned ? c.copyWith(pinnedAt: DateTime.now(), muted: muted) : c.copyWith(clearPin: true, muted: muted)),
+      ];
+    });
   }
 
   Future<void> _newChat() async {
@@ -1917,6 +1970,14 @@ class _ChatTile extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (chat.muted) ...[
+                          Icon(
+                            Icons.notifications_off_rounded,
+                            size: 13,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 3),
+                        ],
                         if (chat.pinned) ...[
                           Icon(
                             Icons.push_pin_rounded,

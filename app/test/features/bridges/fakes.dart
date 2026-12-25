@@ -82,7 +82,12 @@ class FakeMessengerApi implements MessengerApi {
       const BrowserSession(session: 's', url: 'wss://node.test/b', status: BrowserStatus(state: 'waiting'));
 
   @override
-  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async => throw UnimplementedError();
+  Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) async {
+    final c = chatList.firstWhere((c) => c.id == chatId);
+    final next = c.copyWith(pinned: pinned, muted: muted);
+    chatList = [for (final x in chatList) x.id == chatId ? next : x];
+    return next;
+  }
 
   /// What the next clear answers; null makes it a clear only the app's view carries.
   ChatClearResult? clearAnswer;

@@ -151,4 +151,32 @@ void main() {
     expect(find.descendant(of: find.byType(BridgedRoomPage), matching: find.text('general')), findsWidgets, reason: 'the channel is what the pane shows now');
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('a pinned messenger chat moves to the top of the list and shows its pin and mute', (tester) async {
+    final api = withChats();
+    // The oldest chat is the pinned one, and one more is muted.
+    api.chatList = [
+      for (final c in api.chatList)
+        c.id == 'gen' ? c.copyWith(pinned: true) : c.id == 'family' ? c.copyWith(muted: true) : c,
+    ];
+    await open(tester, api: api);
+    final pinned = tester.getTopLeft(find.text('Pixel Guild')).dy;
+    expect(pinned, lessThan(tester.getTopLeft(find.text('Dana Whitfield')).dy), reason: 'pinned first, whatever its age');
+    expect(find.byIcon(Icons.push_pin_rounded), findsWidgets);
+    expect(find.byIcon(Icons.notifications_off_rounded), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the long-press menu of a messenger chat pins it and the list reorders', (tester) async {
+    final api = withChats();
+    await open(tester, api: api);
+    expect(tester.getTopLeft(find.text('Family')).dy, greaterThan(tester.getTopLeft(find.text('Dana Whitfield')).dy));
+    await tester.longPress(find.text('Family'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.byIcon(Icons.push_pin_outlined));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.getTopLeft(find.text('Family')).dy, lessThan(tester.getTopLeft(find.text('Dana Whitfield')).dy));
+    await tester.pumpWidget(const SizedBox());
+  });
 }
