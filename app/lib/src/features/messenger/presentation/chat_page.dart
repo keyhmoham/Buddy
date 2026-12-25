@@ -197,7 +197,7 @@ class _ChatPageState extends State<ChatPage> {
   final _roomChrome = RoomChatChrome();
 
   /// Collapse progress for the AI avatar header (0 expanded → 1 collapsed).
-  double _avatarCollapse = 0;
+  double _avatarCollapse = 1;
 
   LiveVoiceController? _voice;
 
@@ -1020,17 +1020,8 @@ class _ChatPageState extends State<ChatPage> {
     await voice.end();
   }
 
-  bool _onScroll(ScrollNotification n) {
-    if (!chat.direct) return false;
-    // The desk tab has no collapsing bar. Beside the desk, the chat scrolls.
-    if (_showDualTabs && _surface != 1) return false;
-    if (n.metrics.axis != Axis.vertical) return false;
-    final next = (n.metrics.pixels / 120).clamp(0.0, 1.0);
-    if ((next - _avatarCollapse).abs() > 0.02) {
-      setState(() => _avatarCollapse = next);
-    }
-    return false;
-  }
+  // The bar keeps one fixed, slim height, so scrolling no longer changes it.
+  bool _onScroll(ScrollNotification n) => false;
 
   static const _tabsBarHeight = 62.0;
 

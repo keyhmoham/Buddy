@@ -48,18 +48,17 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('the bar is big at the start of the conversation and collapses at the latest messages', (tester) async {
+  testWidgets('the bar keeps one fixed slim height, however the chat is scrolled', (tester) async {
     await open(tester, messages: 60);
-    // A long chat opens at its latest messages: the bar is the slim one.
     final slim = barHeight(tester);
     expect(slim, closeTo(56, 1));
-    // Going back to the oldest messages expands it.
+    // Going back to the oldest messages leaves it as it was.
     await tester.drag(find.byKey(const ValueKey('timeline')), const Offset(0, 6000));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.drag(find.byKey(const ValueKey('timeline')), const Offset(0, 6000));
     await tester.pump();
-    expect(barHeight(tester), greaterThan(slim + 40), reason: 'expanded at the start of the conversation');
+    expect(barHeight(tester), closeTo(slim, .5), reason: 'the bar never grows');
     await close(tester);
   });
 

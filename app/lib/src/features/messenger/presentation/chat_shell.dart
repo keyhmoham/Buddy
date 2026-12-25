@@ -105,7 +105,7 @@ class _ChatShellState extends State<ChatShell> {
   final _chatKey = GlobalKey(debugLabel: 'chat-shell-chat');
 
   /// Collapse progress of the avatar header (0 expanded to 1 collapsed).
-  double _collapse = 0;
+  double _collapse = 1;
 
   static const _tabsBarHeight = 62.0;
   static const _expanded = 132.0;
@@ -175,14 +175,8 @@ class _ChatShellState extends State<ChatShell> {
     _scaffoldKey.currentState?.openDrawer();
   }
 
-  bool _onScroll(ScrollNotification n) {
-    // The desk tab has no collapsing bar. Beside the desk, the chat scrolls.
-    if (_showDesk && !_deskBeside && _surface != 1) return false;
-    if (n.metrics.axis != Axis.vertical) return false;
-    final next = (n.metrics.pixels / 120).clamp(0.0, 1.0);
-    if ((next - _collapse).abs() > 0.02) setState(() => _collapse = next);
-    return false;
-  }
+  // The bar keeps one fixed, slim height, so scrolling no longer changes it.
+  bool _onScroll(ScrollNotification n) => false;
 
   Widget _header(BuildContext context, {bool library = false}) {
     final canPop = Navigator.of(context).canPop();

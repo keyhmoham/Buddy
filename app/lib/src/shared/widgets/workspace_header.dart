@@ -211,7 +211,7 @@ class WorkspaceHeader extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
-            child: child,
+            child: Center(child: child),
           ),
         ),
       ),

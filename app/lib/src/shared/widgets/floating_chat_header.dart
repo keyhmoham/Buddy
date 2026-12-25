@@ -167,23 +167,9 @@ class FloatingChatHeader extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final tight = constraints.maxWidth < 420;
-        final keep = tight && subtitleWhenTight;
-        final size = keep
-            ? 44.0 - 8 * collapse
-            : tight
-            ? 36.0
-            : 92.0 + (36.0 - 92.0) * collapse;
-        final subtitleOpacity = pinSubtitle
-            ? 1.0
-            : tight && !keep
-            ? 0.0
-            : (1 - collapse * 1.35).clamp(0.0, 1.0);
-        final titleSize = keep
-            ? 16.0 - collapse
-            : tight
-            ? 15.0
-            : 17.0 - 2.5 * collapse;
+        // One fixed, slim look: avatar, name and the line beneath it.
+        const size = 40.0;
+        const titleSize = 15.5;
         final face = Row(
           children: [
             // Flexible: with many actions the title island can get narrower
@@ -211,19 +197,16 @@ class FloatingChatHeader extends StatelessWidget {
                         letterSpacing: -.2,
                       ),
                     ),
-                    if (subtitleOpacity > 0.05)
-                      Opacity(
-                        opacity: subtitleOpacity,
-                        child: Text(
-                          subtitle,
-                          key: subtitleKey,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            height: 1.15,
-                            color: subtitleColor ?? scheme.onSurfaceVariant,
-                          ),
+                    if (subtitle.isNotEmpty)
+                      Text(
+                        subtitle,
+                        key: subtitleKey,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.15,
+                          color: subtitleColor ?? scheme.onSurfaceVariant,
                         ),
                       ),
                   ],
@@ -233,6 +216,7 @@ class FloatingChatHeader extends StatelessWidget {
           ],
         );
         final startItems = <Widget>[
+          ?leading,
           if (onRoom != null)
             IconButton(
               tooltip: context.l10n.libraryLabel,
@@ -240,7 +224,6 @@ class FloatingChatHeader extends StatelessWidget {
               onPressed: onRoom,
               icon: const Icon(Icons.menu_rounded, size: 20),
             ),
-          ?leading,
         ];
         // The bar stays minimal: its icon buttons (work history, routines, calls, search) live in the one menu on its end.
         final endItems = <Widget>[

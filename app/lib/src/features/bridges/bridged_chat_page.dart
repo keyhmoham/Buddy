@@ -107,7 +107,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
 
   /// How far the floating header has collapsed (0 expanded → 1 collapsed), set by the scroll.
   /// A notifier, so a scroll step rebuilds the header alone, not every message.
-  final ValueNotifier<double> _collapse = ValueNotifier(0);
+  final ValueNotifier<double> _collapse = ValueNotifier(1);
 
   final Set<String> _selected = {};
   bool _searching = false;
@@ -185,25 +185,13 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     _showJump.value = away;
   }
 
-  /// The header is big only at the very start of the conversation, like the Decillion chats,
-  /// and shrinks to a slim bar as the person comes back down to the latest messages.
-  void _collapseTo(ScrollMetrics m) {
-    if (m.axis != Axis.vertical) return;
-    final next = ((m.maxScrollExtent - m.pixels) / 120).clamp(0.0, 1.0);
-    final now = _collapse.value;
-    if ((next - now).abs() > 0.02 || (next != now && (next == 0 || next == 1))) {
-      _collapse.value = next;
-    }
-  }
 
   bool _onScrollNote(ScrollNotification n) {
-    if (n.depth == 0) _collapseTo(n.metrics);
     return false;
   }
 
   /// The list changed size (messages arrived, the window resized) without being scrolled.
   bool _onMetricsNote(ScrollMetricsNotification n) {
-    if (n.depth == 0) _collapseTo(n.metrics);
     return false;
   }
 
