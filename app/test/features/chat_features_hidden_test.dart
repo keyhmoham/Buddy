@@ -20,6 +20,22 @@ class _Files extends FakeBuddyService {
   }
 }
 
+class _Notes extends FakeBuddyService {
+  _Notes(this.files);
+  final Map<String, String> files;
+  final reads = <String>[];
+
+  @override
+  Future<dynamic> invokeAction(String namespace, String action,
+      {Map<String, dynamic> body = const {}, Duration? timeout, bool anonymous = false}) async {
+    if (action == 'sandbox_files') {
+      reads.add('${body['path']}');
+      return {'content': files['${body['path']}'] ?? ''};
+    }
+    return super.invokeAction(namespace, action, body: body, timeout: timeout, anonymous: anonymous);
+  }
+}
+
 void main() {
   setUp(PaneLayout.instance.reset);
   tearDown(PaneLayout.instance.reset);
@@ -107,5 +123,16 @@ void main() {
     ]);
     expect(await probeRoomLibrary(svc, 's', 'r'), {4});
     expect(svc.reads, 2);
+  });
+
+  test('the Memory tab shows once the shared notes or an agent\'s own have something written', () async {
+    final empty = _Notes({});
+    expect(await probeRoomLibrary(empty, 'mem-empty', 'r', memory: true, memoryAgents: const ['Ada']), isNot(contains(10)));
+    expect(empty.reads, hasLength(2), reason: 'AGENTS.md and the agent\'s file');
+
+    final written = _Notes({'AGENTS.md': 'Use tabs.'});
+    expect(await probeRoomLibrary(written, 'mem-full', 'r', memory: true), contains(10));
+    expect(await probeRoomLibrary(written, 'mem-full', 'r', memory: true), contains(10));
+    expect(written.reads, hasLength(1), reason: 'a space known to have notes is not read again');
   });
 }

@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
 import 'package:buddy/src/app.dart';
+import 'package:buddy/src/features/home/presentation/workspace_screen.dart';
 import 'package:buddy/src/core/layout/app_layout.dart';
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/app_dependencies.dart';
@@ -304,7 +306,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(inResults('Atlas Collective'));
     await tester.pumpAndSettle();
-    expect(find.text('My desk'), findsOneWidget);
+    expect(find.byType(RoomChat), findsNothing, reason: 'the workspace opens on its feed');
   });
 
   testWidgets('leaving a workspace returns to the chats list', (
@@ -317,7 +319,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
-    expect(find.text('general desk'), findsOneWidget);
+    expect(find.byType(RoomChat), findsOneWidget, reason: 'the general room, its desk only once something is on it');
     expect(find.byTooltip('Switch workspace'), findsNothing);
     expect(
       find.descendant(
@@ -333,7 +335,7 @@ void main() {
     // Leaving the workspace is the rail's Home: back to Explore and the assistant.
     await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Home')));
     await tester.pumpAndSettle();
-    expect(find.text('general desk'), findsNothing);
+    expect(find.byType(WorkspaceScreen), findsNothing);
     expect(find.text('Search Buddy, or ask…'), findsOneWidget);
     expect(find.descendant(of: find.byType(ExploreSearchHeader), matching: find.text('Ask')), findsNothing);
     expect(
@@ -406,7 +408,7 @@ void main() {
     await tester.enterText(dialogField, 'New Alpha');
     await tester.tap(find.widgetWithText(FilledButton, 'Create'));
     await tester.pumpAndSettle();
-    expect(find.text('My desk'), findsOneWidget);
+    expect(find.byType(RoomChat), findsNothing, reason: 'the workspace opens on its feed');
 
     // Switch the library to the Agents tab.
     await tester.tap(find.byTooltip('Library'));
@@ -430,7 +432,7 @@ void main() {
 
     // Opening Atlas lands on its general room (its desk, then its chat).
     await openAtlas(tester);
-    expect(find.text('general desk'), findsOneWidget);
+    expect(find.byType(RoomChat), findsOneWidget, reason: 'the general room, its desk only once something is on it');
 
     // Open the mention picker and mention AssistBot.
     await tester.tap(find.byIcon(Icons.alternate_email_rounded));

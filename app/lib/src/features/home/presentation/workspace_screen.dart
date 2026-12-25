@@ -9,6 +9,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/layout/feature_visibility.dart';
 import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
@@ -136,6 +137,29 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   /// the header's menu opens them.
   final _chrome = RoomChatChrome();
   bool _libraryOpen = false;
+
+  /// The room's desk has something on it (an app, a pin, a drawing) and was not put away by hand. Until then the room
+  /// is its chat (or feed) alone: no Desk tab, no desk pane.
+  bool _hasDesk = false;
+  final _chatKeys = <String, GlobalKey>{};
+
+  /// Keeps the chat's state when the desk appears and the chat moves into a pane or a page.
+  GlobalKey _chatKeyFor(String kind) => _chatKeys.putIfAbsent(kind, () => GlobalKey(debugLabel: 'room-chat-$kind'));
+
+  String get _deskKey => '${session.spaceFor(workspace)?.id ?? workspace}/${session.currentRoomId}';
+
+  void _deskChanged() {
+    final has = deskController.hasContent &&
+        !FeatureVisibility.hidden(FeatureVisibility.desk, _deskKey, deskController.state.version);
+    if (has == _hasDesk || !mounted) return;
+    // The phone's pages start on the desk when it comes back, so the tabs and the page agree.
+    if (has) session.setMobilePage(0);
+    setState(() => _hasDesk = has);
+  }
+
+  void _chromeChanged() {
+    if (mounted) setState(() {});
+  }
   late final WorkspaceController session;
   Offset pointer = Offset.zero;
   // Starts away: the workspace arrives the way a switched-to one does.
@@ -176,6 +200,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       onAttachGadgets: _attachGadgets,
     );
     session.addListener(_onSession);
+    deskController.addListener(_deskChanged);
+    FeatureVisibility.listenable.addListener(_deskChanged);
+    FeatureVisibility.listenable.addListener(_chromeChanged);
+    _chrome.addListener(_chromeChanged);
     session.start();
     workspaceMotion.forward();
   }
@@ -195,6 +223,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
 
   @override
   void dispose() {
+    deskController.removeListener(_deskChanged);
+    FeatureVisibility.listenable.removeListener(_deskChanged);
+    FeatureVisibility.listenable.removeListener(_chromeChanged);
+    _chrome.removeListener(_chromeChanged);
     session.removeListener(_onSession);
     session.dispose();
     mobilePages.dispose();
@@ -356,7 +388,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       session.deskController.open(bot.id, title: bot.name);
       if (_compact && session.mobilePage != 0) {
         session.setMobilePage(0);
-        mobilePages.animateToPage(
+        if (mobilePages.hasClients) mobilePages.animateToPage(
           0,
           duration: const Duration(milliseconds: 320),
           curve: Curves.easeOutCubic,
@@ -570,20 +602,22 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                           Expanded(
                             child: Stack(
                               children: [
-                                SplitPane(
-                                  storageKey: 'desk.room',
-                                  sideLabel: context.l10n.desk,
-                                  swappable: true,
-                                  minSideWidth: 220,
-                                  minMainWidth: 320,
-                                  defaultSideWidth: (total) =>
-                                      AppLayout.roomDeskPaneWidth(
-                                        innerWidth: total,
-                                        libraryWidth: 0,
-                                      ),
-                                  main: AppPane(child: social),
-                                  side: AppPane(child: desk),
-                                ),
+                                _hasDesk
+                                    ? SplitPane(
+                                        storageKey: 'desk.room',
+                                        sideLabel: context.l10n.desk,
+                                        swappable: true,
+                                        minSideWidth: 220,
+                                        minMainWidth: 320,
+                                        defaultSideWidth: (total) =>
+                                            AppLayout.roomDeskPaneWidth(
+                                              innerWidth: total,
+                                              libraryWidth: 0,
+                                            ),
+                                        main: AppPane(child: KeyedSubtree(key: _chatKeyFor('d'), child: social)),
+                                        side: AppPane(child: desk),
+                                      )
+                                    : AppPane(child: KeyedSubtree(key: _chatKeyFor('d'), child: social)),
                                 SpaceLibraryFlyout(
                                   open: _libraryOpen,
                                   onDismiss: () =>
@@ -695,7 +729,8 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     if (spaceId.isEmpty) return panel(null);
     return LibraryPresence(
       probeKey: 'ws/$spaceId/${session.currentRoomId}',
-      probe: () => probeRoomLibrary(widget.dependencies.service, spaceId, session.currentRoomId, previews: true),
+      probe: () => probeRoomLibrary(widget.dependencies.service, spaceId, session.currentRoomId,
+          previews: true, memory: true, memoryAgents: [for (final b in spaceBots) if (b.isAgent) b.name]),
       builder: (context, present) => panel(present),
     );
   }
@@ -712,16 +747,29 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
           : _chrome.threadsLabel,
       onTap: () => _chrome.openThreads?.call(),
     ),
-    MenuAction(
-      icon: const Icon(Icons.history_rounded),
-      label: context.l10n.work,
-      onTap: () => _chrome.openWork?.call(),
-    ),
-    MenuAction(
-      icon: const Icon(Icons.schedule_rounded),
-      label: context.l10n.routines,
-      onTap: () => _chrome.openRoutines?.call(),
-    ),
+    // Work and Routines are there only while the room has some; an agent asked in the chat fills them.
+    if (_chrome.showWork)
+      MenuAction(
+        icon: const Icon(Icons.history_rounded),
+        label: context.l10n.work,
+        onTap: () => _chrome.openWork?.call(),
+      ),
+    if (_chrome.showRoutines)
+      MenuAction(
+        icon: const Icon(Icons.schedule_rounded),
+        label: context.l10n.routines,
+        onTap: () => _chrome.openRoutines?.call(),
+      ),
+    if (_hasDesk)
+      MenuAction(
+        icon: const Icon(Icons.visibility_off_outlined),
+        label: context.l10n.hideDesk,
+        onTap: () {
+          FeatureVisibility.hide(FeatureVisibility.desk, _deskKey, deskController.state.version);
+          ScaffoldMessenger.maybeOf(context)
+              ?.showSnackBar(SnackBar(content: Text(context.l10n.hiddenUntilSomethingNew)));
+        },
+      ),
   ];
 
   /// The phone header of an open room: the same floating pill a direct chat
@@ -834,36 +882,12 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   static const _mobileTabsInset = 62.0;
 
   Widget _mobile({required double appBarInset}) {
-    final contentInset = appBarInset + _mobileTabsInset;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: ListenableBuilder(
-            listenable: DeskBoardMode.listenable,
-            builder: (context, _) => PageView(
-              controller: mobilePages,
-              onPageChanged: session.setMobilePage,
-              // The whiteboard takes one-finger drags (to select, draw, move),
-              // so on its page a sideways drag does not turn the page; the
-              // Desk / Chat tabs still do.
-              physics:
-                  mobilePage == 0 &&
-                      DeskBoardMode.on &&
-                      DeskBoardMode.narrow(MediaQuery.sizeOf(context).width)
-                  ? const NeverScrollableScrollPhysics()
-                  : null,
-              children: [
-                _CenterDesk(
-                  workspace: workspace,
-                  room: room,
-                  pointer: pointer,
-                  controller: deskController,
-                  dependencies: widget.dependencies,
-                  spaceId: session.spaceFor(workspace)?.id ?? '',
-                  roomId: session.currentRoomId,
-                  topContentInset: contentInset,
-                ),
-                room == null
+    // The Desk tab is there only while something is on the desk; until then the chat is all there is.
+    final withDesk = _hasDesk;
+    final contentInset = appBarInset + (withDesk ? _mobileTabsInset : 0);
+    final chatPage = KeyedSubtree(
+      key: _chatKeyFor('m'),
+      child: room == null
                     ? _SocialFeed(
                         key: ValueKey(
                           'space-feed-m-${session.spaceFor(workspace)?.id ?? workspace}',
@@ -912,11 +936,42 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                         flat: true,
                         topContentInset: contentInset,
                       ),
+    );
+    return Stack(
+      children: [
+        if (!withDesk) Positioned.fill(child: chatPage),
+        if (withDesk) Positioned.fill(
+          child: ListenableBuilder(
+            listenable: DeskBoardMode.listenable,
+            builder: (context, _) => PageView(
+              controller: mobilePages,
+              onPageChanged: session.setMobilePage,
+              // The whiteboard takes one-finger drags (to select, draw, move),
+              // so on its page a sideways drag does not turn the page; the
+              // Desk / Chat tabs still do.
+              physics:
+                  mobilePage == 0 &&
+                      DeskBoardMode.on &&
+                      DeskBoardMode.narrow(MediaQuery.sizeOf(context).width)
+                  ? const NeverScrollableScrollPhysics()
+                  : null,
+              children: [
+                _CenterDesk(
+                  workspace: workspace,
+                  room: room,
+                  pointer: pointer,
+                  controller: deskController,
+                  dependencies: widget.dependencies,
+                  spaceId: session.spaceFor(workspace)?.id ?? '',
+                  roomId: session.currentRoomId,
+                  topContentInset: contentInset,
+                ),
+                chatPage,
               ],
             ),
           ),
         ),
-        Positioned(
+        if (withDesk) Positioned(
           top: appBarInset + 5,
           left: 0,
           right: 0,

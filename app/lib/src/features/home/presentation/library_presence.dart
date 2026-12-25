@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../data/services/buddy_service.dart';
 
 /// The library tabs a chat's drawer shows only once there is something to show in them: Links, GIFs, Media, Audio and
 /// the space's Previews. Agents, Apps, Docs, and the space's own facilities are always there (they do more than list).
-const Set<int> gatedLibraryTabs = {4, 5, 6, 7, 11};
+const Set<int> gatedLibraryTabs = {4, 5, 6, 7, 10, 11};
+
+/// The Memory tab of the workspace library: its notes (AGENTS.md and each agent's own).
+const int memoryTab = 10;
 
 /// The Previews tab of the workspace library.
 const int previewsTab = 11;
@@ -34,7 +38,7 @@ bool libraryTabMatches(int tab, String mime) {
 /// Which gated tabs a room has something for, from its file library (and, with [previews], its published previews).
 /// It reads up to [maxPages] pages of 100 files, and stops once every kind has been seen.
 Future<Set<int>> probeRoomLibrary(BuddyService service, String spaceId, String roomId,
-    {bool previews = false, int maxPages = 3}) async {
+    {bool previews = false, List<String> memoryAgents = const [], bool memory = false, int maxPages = 3}) async {
   final found = <int>{};
   final files = <int>{4, 5, 6, 7};
   for (var page = 0; page < maxPages && !found.containsAll(files); page++) {
@@ -55,7 +59,31 @@ Future<Set<int>> probeRoomLibrary(BuddyService service, String spaceId, String r
       if (all is List && all.any((p) => p is Map && '${p['kind'] ?? 'preview'}' == 'preview')) found.add(previewsTab);
     } catch (_) {}
   }
+  if (memory && await _hasMemory(service, spaceId, memoryAgents)) found.add(memoryTab);
   return found;
+}
+
+final Map<String, ({bool has, DateTime at})> _memorySeen = {};
+
+/// Whether the space has notes an agent (or a person) wrote: the shared AGENTS.md or an agent's own file. A space with
+/// some is remembered; one without is looked at again after a few minutes, since reading a sandbox file is not free.
+Future<bool> _hasMemory(BuddyService service, String spaceId, List<String> agents) async {
+  final seen = _memorySeen[spaceId];
+  if (seen != null && (seen.has || DateTime.now().difference(seen.at) < const Duration(minutes: 5))) return seen.has;
+  var has = false;
+  for (final path in ['AGENTS.md', for (final a in agents) appL10n.decillionAgentsAgentsMd(a)]) {
+    try {
+      final r = await service.invokeAction('spaces', 'sandbox_files',
+          body: {'space': spaceId, 'operation': 'read', 'path': path}, timeout: const Duration(seconds: 20));
+      final m = r is Map ? r : const {};
+      if ('${m['content'] ?? m['data'] ?? ''}'.trim().isNotEmpty) {
+        has = true;
+        break;
+      }
+    } catch (_) {}
+  }
+  _memorySeen[spaceId] = (has: has, at: DateTime.now());
+  return has;
 }
 
 /// Which gated tabs a messenger chat has something for: one read of a single item per kind, in turn (a network that

@@ -137,7 +137,7 @@ class _CenterDesk extends StatelessWidget {
               // in a bottom sheet, or (by the person's switch) the free
               // whiteboard; wider screens: floating card windows.
               child: ListenableBuilder(
-                listenable: DeskBoardMode.listenable,
+                listenable: Listenable.merge([DeskBoardMode.listenable, controller]),
                 builder: (context, _) => LayoutBuilder(
                   builder: (context, box) {
                     // A desk wider than a small tablet is a free whiteboard.
@@ -157,7 +157,12 @@ class _CenterDesk extends StatelessWidget {
                     // A narrower one is the widget grid, or the whiteboard
                     // if the person switched to it.
                     final narrow = DeskBoardMode.narrow(box.maxWidth);
-                    if (narrow && DeskBoardMode.on) {
+                    // Only what is there is shown: just drawings is the whiteboard, just apps the grid, and the
+                    // switch between them is offered once both exist.
+                    final both = controller.hasDesk && controller.hasBoard;
+                    final boardNow = both || !controller.hasContent ? DeskBoardMode.on : controller.hasBoard;
+                    final switchLayout = narrow && both;
+                    if (narrow && boardNow) {
                       return FreeDesk(
                         controller: controller,
                         topInset: topContentInset,
@@ -168,7 +173,7 @@ class _CenterDesk extends StatelessWidget {
                           widgets: true,
                           free: true,
                         ),
-                        layoutSwitch: const DeskLayoutSwitch(board: true),
+                        layoutSwitch: switchLayout ? const DeskLayoutSwitch(board: true) : null,
                       );
                     }
                     return board || narrow
@@ -179,7 +184,7 @@ class _CenterDesk extends StatelessWidget {
                             windowContent: _windowContent,
                             pinPreview: _pinPreview,
                             emptyState: _emptyState(context, widgets: true),
-                            layoutSwitch: narrow
+                            layoutSwitch: switchLayout
                                 ? const DeskLayoutSwitch(board: false)
                                 : null,
                           )

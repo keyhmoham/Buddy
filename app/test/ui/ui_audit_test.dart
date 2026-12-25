@@ -335,7 +335,8 @@ void main() {
         await tester.tap(find.text('general').first);
         if (phone) {
           await tester.pumpAndSettle();
-          await tester.tap(find.text('Chat').last);
+          // The Chat tab is there only once something is on the room's desk.
+          if (find.text('Chat').evaluate().isNotEmpty) await tester.tap(find.text('Chat').last);
         }
       }, roomService());
       await app('menu_wallet', () async {

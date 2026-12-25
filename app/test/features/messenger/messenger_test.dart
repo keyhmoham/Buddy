@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
 import 'package:buddy/src/app.dart';
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/data/models/bot.dart';
@@ -383,8 +385,7 @@ void main() {
       expect(find.byType(ChatPage), findsNothing);
       expect(find.byType(WorkspaceScreen), findsOneWidget);
       expect(find.text('Search chats'), findsOneWidget);
-      expect(find.text('general desk'), findsOneWidget);
-      expect(find.text('My desk'), findsNothing);
+      expect(find.byType(RoomChat), findsOneWidget);
       expect(find.text('Message room…'), findsOneWidget);
       expect(find.text('Private note inside Atlas Collective.'), findsNothing);
       expect(find.byTooltip('Workspace home'), findsOneWidget);
@@ -401,11 +402,10 @@ void main() {
       expect(find.byType(ChatPage), findsNothing);
       expect(find.byType(HomeTabBar), findsNothing);
       expect(find.byType(WorkspaceScreen), findsOneWidget);
-      expect(find.text('general desk'), findsOneWidget);
-      expect(find.text('My desk'), findsNothing);
+      expect(find.byType(RoomChat), findsOneWidget);
 
-      await tester.tap(find.text('Chat'));
-      await tester.pumpAndSettle();
+      // No Desk tab: nothing is on the room's desk, so the chat is all there is.
+      expect(find.text('Chat'), findsNothing);
       expect(find.text('Message room…'), findsOneWidget);
       expect(find.text('Private note inside Atlas Collective.'), findsNothing);
     },
