@@ -36,6 +36,7 @@ import 'chat/message_ops.dart';
 import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
+import 'mini_app/mini_app_page.dart';
 import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
@@ -254,7 +255,14 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   Future<void> _showPressResult(ButtonResult r) async {
     if (!mounted) return;
     final u = r.url.isEmpty ? null : Uri.tryParse(r.url);
-    if (u != null && (u.scheme == 'https' || u.scheme == 'http')) await _openUrl(u);
+    if (u != null && (u.scheme == 'https' || u.scheme == 'http')) {
+      // A mini app opens inside the app, with Telegram's Web Apps bridge; a plain link in the browser.
+      if (r.webApp) {
+        await showMiniApp(context, title: _chat?.title ?? '', signedUrl: r.url, openExternal: _openUrl);
+      } else {
+        await _openUrl(u);
+      }
+    }
     if (r.text.isEmpty || !mounted) return;
     if (r.alert) {
       await showDialog<void>(context: context, builder: (c) => AlertDialog(content: Text(r.text), actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.l10n.close))]));
