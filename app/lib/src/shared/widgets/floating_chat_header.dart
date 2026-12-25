@@ -7,9 +7,12 @@ import '../../core/theme/app_surfaces.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart' show AppPopupMenuButton, MenuAction;
 
-/// The rounded glass pill that floats over the top of a chat: the frame the
-/// collapsing [FloatingChatHeader] sits in, and what a chat shows in its place
-/// while selecting messages or searching, so the bar never changes shape.
+/// The glass islands that float over the top of a chat, Telegram style: a
+/// round [start] island (back, library), a [child] island in the middle (the
+/// title, or what selecting / searching needs) and an [end] island (actions).
+/// The page shows through the gaps, so the bar reads as separate pieces and
+/// not one long pill. Islands without content are left out, and a chat shows
+/// the same shape while selecting or searching.
 ///
 /// [collapse] runs 0 (expanded) → 1 (collapsed); the glass gets denser as the
 /// bar shrinks so messages scrolling under it stay out of the way of its text.
@@ -19,26 +22,56 @@ class FloatingChatPill extends StatelessWidget {
     required this.height,
     required this.child,
     this.collapse = 1,
+    this.start,
+    this.end,
   });
+
+  /// Gap between two islands.
+  static const gap = 6.0;
 
   final double height;
   final double collapse;
   final Widget child;
 
+  /// Content of the island at the start edge (null = no island).
+  final Widget? start;
+
+  /// Content of the island at the end edge (null = no island).
+  final Widget? end;
+
   @override
   Widget build(BuildContext context) {
+    final top = 4 + 2 * (1 - collapse);
+    final inner = height - top - 4;
+    Widget island(Widget content, {bool round = false}) => ConstrainedBox(
+      constraints: BoxConstraints(minWidth: round ? inner : 0),
+      child: GlassSurface(
+        alpha: AppSurfaces.cardAlphaOf(context) * (0.5 + 0.45 * collapse),
+        blur: AppSurfaces.blurSigmaOf(context),
+        borderRadius: AppShape.borderRadius(context, 20),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: round ? 0 : 4),
+          child: Center(heightFactor: 1, child: content),
+        ),
+      ),
+    );
     return SizedBox(
       height: height,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(8, 4 + 2 * (1 - collapse), 8, 4),
-        child: GlassSurface(
-          alpha: AppSurfaces.cardAlphaOf(context) * (0.5 + 0.45 * collapse),
-          blur: AppSurfaces.blurSigmaOf(context),
-          borderRadius: AppShape.borderRadius(context, 20),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: child,
-          ),
+        padding: EdgeInsets.fromLTRB(8, top, 8, 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (start != null) ...[
+              island(start!, round: true),
+              const SizedBox(width: gap),
+            ],
+            Expanded(child: island(child)),
+            if (end != null) ...[
+              const SizedBox(width: gap),
+              island(end!, round: true),
+            ],
+          ],
         ),
       ),
     );
@@ -114,7 +147,16 @@ class FloatingChatHeader extends StatelessWidget {
       icon: const Icon(Icons.more_vert_rounded),
       itemBuilder: (_) => [
         for (final a in folded)
-          PopupMenuItem<Object?>(value: a, child: Row(children: [a.icon, const SizedBox(width: 12), Flexible(child: Text(a.label))])),
+          PopupMenuItem<Object?>(
+            value: a,
+            child: Row(
+              children: [
+                a.icon,
+                const SizedBox(width: 12),
+                Flexible(child: Text(a.label)),
+              ],
+            ),
+          ),
       ],
       onSelected: (v) => (v as MenuAction).onTap(),
     );
@@ -144,81 +186,94 @@ class FloatingChatHeader extends StatelessWidget {
             : 17.0 - 2.5 * collapse;
         final face = Row(
           children: [
-            avatarBuilder(size),
-            const SizedBox(width: 10),
+            // Flexible: with many actions the title island can get narrower
+            // than the avatar; the face then shrinks instead of overflowing.
+            Flexible(
+              child: SizedBox.square(
+                dimension: size,
+                child: avatarBuilder(size),
+              ),
+            ),
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: titleSize,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -.2,
-                    ),
-                  ),
-                  if (subtitleOpacity > 0.05)
-                    Opacity(
-                      opacity: subtitleOpacity,
-                      child: Text(
-                        subtitle,
-                        key: subtitleKey,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          height: 1.15,
-                          color: subtitleColor ?? scheme.onSurfaceVariant,
-                        ),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(start: 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: titleSize,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -.2,
                       ),
                     ),
-                ],
+                    if (subtitleOpacity > 0.05)
+                      Opacity(
+                        opacity: subtitleOpacity,
+                        child: Text(
+                          subtitle,
+                          key: subtitleKey,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.15,
+                            color: subtitleColor ?? scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
         );
+        final startItems = <Widget>[
+          if (onRoom != null)
+            IconButton(
+              tooltip: context.l10n.libraryLabel,
+              visualDensity: VisualDensity.compact,
+              onPressed: onRoom,
+              icon: const Icon(Icons.menu_rounded, size: 20),
+            ),
+          ?leading,
+        ];
+        // The bar stays minimal: its icon buttons (work history, routines, calls, search) live in the one menu on its end.
+        final endItems = <Widget>[
+          for (final action in actions)
+            if (action is! IconButton)
+              IconButtonTheme(
+                data: const IconButtonThemeData(
+                  style: ButtonStyle(
+                    visualDensity: VisualDensity.compact,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                ),
+                child: action,
+              ),
+          ?_foldedMenu(context),
+        ];
         return FloatingChatPill(
           height: height,
           collapse: collapse,
-          child: Row(
-            children: [
-              if (onRoom != null)
-                IconButton(
-                  tooltip: context.l10n.libraryLabel,
-                  visualDensity: VisualDensity.compact,
-                  onPressed: onRoom,
-                  icon: const Icon(Icons.menu_rounded, size: 20),
+          start: startItems.isEmpty
+              ? null
+              : Row(mainAxisSize: MainAxisSize.min, children: startItems),
+          end: endItems.isEmpty
+              ? null
+              : Row(mainAxisSize: MainAxisSize.min, children: endItems),
+          child: onTap == null
+              ? KeyedSubtree(key: titleKey, child: face)
+              : InkWell(
+                  key: titleKey,
+                  borderRadius: BorderRadius.circular(AppSpacing.sm),
+                  onTap: onTap,
+                  child: face,
                 ),
-              if (leading != null) leading!,
-              Expanded(
-                child: onTap == null
-                    ? KeyedSubtree(key: titleKey, child: face)
-                    : InkWell(
-                        key: titleKey,
-                        borderRadius: BorderRadius.circular(AppSpacing.sm),
-                        onTap: onTap,
-                        child: face,
-                      ),
-              ),
-              // The bar stays minimal: its icon buttons (work history, routines, calls, search) live in the one menu on its end.
-              for (final action in actions)
-                if (action is! IconButton)
-                  IconButtonTheme(
-                    data: const IconButtonThemeData(
-                      style: ButtonStyle(
-                        visualDensity: VisualDensity.compact,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                    ),
-                    child: action,
-                  ),
-              ?_foldedMenu(context),
-            ],
-          ),
         );
       },
     );

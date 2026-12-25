@@ -753,8 +753,8 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       final canDelete = picked.isNotEmpty && picked.every((m) => canDeleteNow(m, chat.caps));
       return FloatingChatPill(
         height: height,
+        start: IconButton(tooltip: context.l10n.clearSelection, icon: const Icon(Icons.close_rounded), onPressed: () => setState(_selected.clear)),
         child: Row(children: [
-          IconButton(tooltip: context.l10n.clearSelection, icon: const Icon(Icons.close_rounded), onPressed: () => setState(_selected.clear)),
           Expanded(child: Text('${_selected.length} selected', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -.2))),
           IconButton(key: const ValueKey('select-copy'), tooltip: context.l10n.copy, icon: const Icon(Icons.copy_rounded), onPressed: () async {
             await _copy(picked);
@@ -771,12 +771,12 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     if (_searching) {
       return FloatingChatPill(
         height: height,
+        start: IconButton(tooltip: context.l10n.closeSearch, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => setState(() {
+              _searching = false;
+              _hits = const [];
+              _query.clear();
+            })),
         child: Row(children: [
-          IconButton(tooltip: context.l10n.closeSearch, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => setState(() {
-                _searching = false;
-                _hits = const [];
-                _query.clear();
-              })),
           Expanded(child: TextField(key: const ValueKey('search-field'), controller: _query, autofocus: true, onChanged: _search, textInputAction: TextInputAction.search, decoration: InputDecoration(hintText: context.l10n.searchThisChat, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false))),
         ]),
       );

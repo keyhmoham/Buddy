@@ -190,7 +190,7 @@ class WorkspaceHeader extends StatelessWidget {
     // Material paints elevation shadows that follow [shape], so pack radii
     // apply to the floating bar's shadow — not only its glass fill.
     final atmospheric = ThemeChrome.paintsAtmosphere(context);
-    final bar = Material(
+    Widget island(Widget child, {double minWidth = 0}) => Material(
       color: Colors.transparent,
       elevation: atmospheric
           ? math.max(header.elevation, 6)
@@ -203,190 +203,204 @@ class WorkspaceHeader extends StatelessWidget {
         blur: AppSurfaces.blurSigmaOf(context),
         borderRadius: radius,
         border: !atmospheric,
-        child: SizedBox(
-          height: FloatingAppBarLayout.height,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: minWidth,
+            minHeight: FloatingAppBarLayout.height,
+            maxHeight: FloatingAppBarLayout.height,
+          ),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      if (onOpenLibrary != null)
-                        IconButton(
-                          style: iconStyle,
-                          tooltip: context.l10n.libraryLabel,
-                          onPressed: onOpenLibrary,
-                          icon: const Icon(Icons.menu_rounded),
-                        ),
-                      if (feed && onOpenNotifications != null)
-                        IconButton(
-                          style: iconStyle,
-                          tooltip: context.l10n.notifications,
-                          onPressed: onOpenNotifications,
-                          icon: Badge(
-                            isLabelVisible: unreadNotifications > 0,
-                            label: Text(
-                              unreadNotifications > 99
-                                  ? '99+'
-                                  : '$unreadNotifications',
-                            ),
-                            child: const Icon(Icons.notifications_none_rounded),
-                          ),
-                        )
-                      else if (onBackToFeed != null)
-                        _HomePill(onPressed: onBackToFeed),
-                      // Room path (hall shortcut + room title) is desktop-only;
-                      // on phones the Desk / Feed|Chat tabs already cover
-                      // navigation.
-                      if (room != null && !compact) ...[
-                        const SizedBox(width: 4),
-                        const Icon(Icons.chevron_right_rounded, size: 18),
-                        if (onGoHome != null)
-                          IconButton(
-                            style: iconStyle,
-                            onPressed: onGoHome,
-                            tooltip: context.l10n.workspaceHome,
-                            icon: const Icon(Icons.home_outlined),
-                          ),
-                        Flexible(
-                          child: Text(
-                            room!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                SizedBox(width: compact ? 6 : 10),
-                if (ThemeChrome.isKashi(context))
-                  // Phones showing a room title keep the Latin mark only.
-                  _KashiWordmark(persian: !(compact && room != null))
-                else
-                  Text(
-                    'BUDDY',
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: compact ? 13.5 : 14.5,
-                      fontWeight: ThemeChrome.isPaper(context)
-                          ? FontWeight.w500
-                          : FontWeight.w800,
-                      letterSpacing: 1.4,
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
-                  ),
-                SizedBox(width: compact ? 6 : 10),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      if (!compact && onOpenAdmin != null) ...[
-                        IconButton.filledTonal(
-                          style: iconStyle,
-                          onPressed: onOpenAdmin,
-                          icon: const Icon(Icons.space_dashboard_outlined),
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                      if (!compact && onOpenSpaceFeed != null) ...[
-                        IconButton(
-                          style: iconStyle,
-                          tooltip: context.l10n.spaceFeed,
-                          onPressed: onOpenSpaceFeed,
-                          icon: const Icon(Icons.dynamic_feed_outlined),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      if (onOpenWidgetsLibrary != null)
-                        IconButton(
-                          style: iconStyle,
-                          tooltip: context.l10n.widgetsWindows,
-                          onPressed: onOpenWidgetsLibrary,
-                          icon: const Icon(Icons.widgets_outlined),
-                        ),
-                      if (menuActions.isNotEmpty)
-                        AppPopupMenuButton<MenuAction>(
-                          tooltip: MaterialLocalizations.of(
-                            context,
-                          ).showMenuTooltip,
-                          icon: const Icon(Icons.more_vert_rounded),
-                          iconSize: 20,
-                          padding: EdgeInsets.zero,
-                          onSelected: (a) => a.onTap(),
-                          itemBuilder: (_) => [
-                            for (final a in menuActions)
-                              PopupMenuItem<MenuAction>(
-                                value: a,
-                                child: Row(
-                                  children: [
-                                    a.icon,
-                                    const SizedBox(width: 12),
-                                    Flexible(child: Text(a.label)),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      if (!compact && onOpenProfile != null) ...[
-                        if (onOpenWidgetsLibrary != null)
-                          const SizedBox(width: 4),
-                        Builder(
-                          builder: (context) {
-                            final ar = FloatingAppBarLayout.avatarRadius;
-                            final size = ar * 2;
-                            final corners = context.avatarBorderRadius(size);
-                            final circular = corners.topLeft.x >= ar * .95;
-                            final face = AvatarFace(
-                              size: size,
-                              borderRadius: corners,
-                              backgroundColor: Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: .18),
-                              foregroundImage: avatar,
-                              onImageError: avatar == null ? null : (_, __) {},
-                              child: Text(
-                                handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1,
-                                ),
-                              ),
-                            );
-                            return Tooltip(
-                              message: context.l10n.data(profileTooltip),
-                              child: InkWell(
-                                onTap: () => onOpenProfile!(context),
-                                customBorder: circular
-                                    ? const CircleBorder()
-                                    : RoundedRectangleBorder(
-                                        borderRadius: corners,
-                                      ),
-                                child: HaloRing(
-                                  pad: 1.8,
-                                  identity: HaloRingCache.person(accountId),
-                                  borderRadius: corners,
-                                  child: face,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
+            child: child,
           ),
         ),
       ),
+    );
+    // Telegram-style islands: the start controls, the title and the end
+    // controls each float in a glass capsule of their own, with the page
+    // showing through between them, instead of one long pill.
+    final startItems = <Widget>[
+      if (onOpenLibrary != null)
+        IconButton(
+          style: iconStyle,
+          tooltip: context.l10n.libraryLabel,
+          onPressed: onOpenLibrary,
+          icon: const Icon(Icons.menu_rounded),
+        ),
+      if (feed && onOpenNotifications != null)
+        IconButton(
+          style: iconStyle,
+          tooltip: context.l10n.notifications,
+          onPressed: onOpenNotifications,
+          icon: Badge(
+            isLabelVisible: unreadNotifications > 0,
+            label: Text(
+              unreadNotifications > 99 ? '99+' : '$unreadNotifications',
+            ),
+            child: const Icon(Icons.notifications_none_rounded),
+          ),
+        )
+      else if (onBackToFeed != null)
+        _HomePill(onPressed: onBackToFeed),
+      // Room path (hall shortcut + room title) is desktop-only;
+      // on phones the Desk / Feed|Chat tabs already cover
+      // navigation.
+      if (room != null && !compact) ...[
+        const SizedBox(width: 4),
+        const Icon(Icons.chevron_right_rounded, size: 18),
+        if (onGoHome != null)
+          IconButton(
+            style: iconStyle,
+            onPressed: onGoHome,
+            tooltip: context.l10n.workspaceHome,
+            icon: const Icon(Icons.home_outlined),
+          ),
+        Flexible(
+          child: Text(
+            room!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    ];
+    final endItems = <Widget>[
+      if (!compact && onOpenAdmin != null) ...[
+        IconButton.filledTonal(
+          style: iconStyle,
+          onPressed: onOpenAdmin,
+          icon: const Icon(Icons.space_dashboard_outlined),
+        ),
+        const SizedBox(width: 6),
+      ],
+      if (!compact && onOpenSpaceFeed != null) ...[
+        IconButton(
+          style: iconStyle,
+          tooltip: context.l10n.spaceFeed,
+          onPressed: onOpenSpaceFeed,
+          icon: const Icon(Icons.dynamic_feed_outlined),
+        ),
+        const SizedBox(width: 4),
+      ],
+      if (onOpenWidgetsLibrary != null)
+        IconButton(
+          style: iconStyle,
+          tooltip: context.l10n.widgetsWindows,
+          onPressed: onOpenWidgetsLibrary,
+          icon: const Icon(Icons.widgets_outlined),
+        ),
+      if (menuActions.isNotEmpty)
+        AppPopupMenuButton<MenuAction>(
+          tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+          icon: const Icon(Icons.more_vert_rounded),
+          iconSize: 20,
+          padding: EdgeInsets.zero,
+          onSelected: (a) => a.onTap(),
+          itemBuilder: (_) => [
+            for (final a in menuActions)
+              PopupMenuItem<MenuAction>(
+                value: a,
+                child: Row(
+                  children: [
+                    a.icon,
+                    const SizedBox(width: 12),
+                    Flexible(child: Text(a.label)),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      if (!compact && onOpenProfile != null) ...[
+        if (onOpenWidgetsLibrary != null) const SizedBox(width: 4),
+        Builder(
+          builder: (context) {
+            final ar = FloatingAppBarLayout.avatarRadius;
+            final size = ar * 2;
+            final corners = context.avatarBorderRadius(size);
+            final circular = corners.topLeft.x >= ar * .95;
+            final face = AvatarFace(
+              size: size,
+              borderRadius: corners,
+              backgroundColor: Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: .18),
+              foregroundImage: avatar,
+              onImageError: avatar == null ? null : (_, __) {},
+              child: Text(
+                handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                ),
+              ),
+            );
+            return Tooltip(
+              message: context.l10n.data(profileTooltip),
+              child: InkWell(
+                onTap: () => onOpenProfile!(context),
+                customBorder: circular
+                    ? const CircleBorder()
+                    : RoundedRectangleBorder(borderRadius: corners),
+                child: HaloRing(
+                  pad: 1.8,
+                  identity: HaloRingCache.person(accountId),
+                  borderRadius: corners,
+                  child: face,
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    ];
+    final centerItems = <Widget>[
+      if (ThemeChrome.isKashi(context))
+        // Phones showing a room title keep the Latin mark only.
+        _KashiWordmark(persian: !(compact && room != null))
+      else
+        Text(
+          'BUDDY',
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: compact ? 13.5 : 14.5,
+            fontWeight: ThemeChrome.isPaper(context)
+                ? FontWeight.w500
+                : FontWeight.w800,
+            letterSpacing: 1.4,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+    ];
+    final bar = Row(
+      children: [
+        if (startItems.isNotEmpty)
+          island(
+            Row(mainAxisSize: MainAxisSize.min, children: startItems),
+            minWidth: FloatingAppBarLayout.height,
+          ),
+        Expanded(
+          child: Center(
+            heightFactor: 1,
+            child: island(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: centerItems,
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (endItems.isNotEmpty)
+          island(
+            Row(mainAxisSize: MainAxisSize.min, children: endItems),
+            minWidth: FloatingAppBarLayout.height,
+          ),
+      ],
     );
     return Padding(
       padding: FloatingAppBarLayout.margin(compact),
@@ -542,7 +556,9 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                 if (onOpenProfile != null)
                   Builder(
                     builder: (context) => Tooltip(
-                      message: context.l10n.data(WorkspaceHeader.profileTooltip),
+                      message: context.l10n.data(
+                        WorkspaceHeader.profileTooltip,
+                      ),
                       child: InkWell(
                         onTap: () => onOpenProfile!(context),
                         customBorder: const CircleBorder(),
@@ -661,18 +677,18 @@ class _KashiWordmark extends StatelessWidget {
             ),
           ),
           if (persian) ...[
-          const SizedBox(width: 6),
-          Text(
-            'بادی',
-            maxLines: 1,
-            textDirection: TextDirection.rtl,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              height: 1.1,
-              color: scheme.onSurfaceVariant,
+            const SizedBox(width: 6),
+            Text(
+              'بادی',
+              maxLines: 1,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                height: 1.1,
+                color: scheme.onSurfaceVariant,
+              ),
             ),
-          ),
           ],
         ],
       ),
@@ -681,7 +697,11 @@ class _KashiWordmark extends StatelessWidget {
 }
 
 class EdgeBumpPainter extends CustomPainter {
-  const EdgeBumpPainter({required this.fill, required this.shadow, this.mirror = false});
+  const EdgeBumpPainter({
+    required this.fill,
+    required this.shadow,
+    this.mirror = false,
+  });
   final Color fill;
   final Color shadow;
 
@@ -699,7 +719,12 @@ class EdgeBumpPainter extends CustomPainter {
       ..close();
     if (mirror) {
       // x → w − x
-      path = path.transform((Matrix4.identity()..translateByDouble(w, 0, 0, 1)..scaleByDouble(-1, 1, 1, 1)).storage);
+      path = path.transform(
+        (Matrix4.identity()
+              ..translateByDouble(w, 0, 0, 1)
+              ..scaleByDouble(-1, 1, 1, 1))
+            .storage,
+      );
     }
     canvas.drawShadow(path, shadow.withValues(alpha: .5), 3, false);
     canvas.drawPath(path, Paint()..color = fill);
@@ -865,7 +890,9 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                       icon: embedded
                           ? Icons.workspaces_rounded
                           : Icons.rocket_launch_rounded,
-                      title: embedded ? context.l10n.spaces : context.l10n.switchWorkspace,
+                      title: embedded
+                          ? context.l10n.spaces
+                          : context.l10n.switchWorkspace,
                       subtitle: embedded
                           ? context.l10n.openAWorkspaceOrStartA
                           : context.l10n.driftBetweenRoomsDesksAndFeeds,
@@ -1152,9 +1179,9 @@ class _DockedHere extends StatelessWidget {
                                   colors: [
                                     accent,
                                     accent.withValues(alpha: .25),
-                                    AppColors.cyanOf(context).withValues(
-                                      alpha: .8,
-                                    ),
+                                    AppColors.cyanOf(
+                                      context,
+                                    ).withValues(alpha: .8),
                                     accent,
                                   ],
                                 ),
