@@ -158,6 +158,13 @@ abstract interface class MessengerFinder {
   /// Looks at a public chat without joining it. [target] is an answer's id or handle.
   Future<FoundPeek> peekFound(String platform, String login, String target);
 
+  /// What the network shows of a person, a post with its answers, a feed, a list or a tag. [target] is an answer's id. [hitsOnly]
+  /// asks just for another [tab], or for more of one ([cursor]).
+  Future<FoundPage> foundPage(String platform, String login, String target, {String tab = '', String cursor = '', bool hitsOnly = false});
+
+  /// Writes to someone on a network that opens a chat only with a first message. The answer is the chat's id.
+  Future<String> firstMessage(String platform, String login, String target, String text);
+
   /// Joins it. The answer is the chat's id, empty when the network has none for this app to open.
   Future<String> joinFound(String platform, String login, String target);
 

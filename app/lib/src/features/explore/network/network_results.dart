@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
-import '../../../core/network/cached_image.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../data/models/messenger_find.dart';
@@ -413,9 +412,12 @@ class _FoundRowState extends State<FoundRow> {
     final facts = [
       if (h.handle.isNotEmpty && m == null) isolated(h.handle),
       if (h.members > 0) membersLine(context, h.kind, h.members, platform: widget.found.source.platform),
+      if (m == null && h.kind == FindKinds.feeds && h.likes > 0) membersLine(context, h.kind, h.likes),
       if (h.text.isNotEmpty && m == null) isolated(h.text.replaceAll('\n', ' ')),
     ].join(' · ');
-    final picture = m?.media != null && (m!.kind == 'image' || (m.media!.mime.startsWith('image/'))) ? api.mediaUrlNow(m.media!.url) : null;
+    final video = m?.kind == 'video';
+    final still = m?.media != null && !video && (m!.kind == 'image' || m.media!.mime.startsWith('image/')) ? m.media!.url : (h.card?.picture ?? '');
+    final picture = still.isEmpty ? null : api.mediaUrlNow(still);
     final said = m == null ? '' : (h.sensitive && m.body.isEmpty ? '' : m.body.replaceAll(RegExp(r'\s*\n\s*'), ' '));
     return InkWell(
       onTap: widget.busy ? null : widget.onTap,
@@ -446,7 +448,16 @@ class _FoundRowState extends State<FoundRow> {
               padding: const EdgeInsetsDirectional.only(start: 10),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: SizedBox.square(dimension: 58, child: SensitiveCover(compact: true, covered: h.sensitive, child: _Picture(url: picture))),
+                child: SizedBox.square(dimension: 58, child: Stack(fit: StackFit.expand, children: [
+                  SensitiveCover(compact: true, covered: h.sensitive, child: FoundPicture(url: picture)),
+                  if (video) const Center(child: PlayMark()),
+                  if (h.album.length > 1)
+                    PositionedDirectional(
+                      end: 4,
+                      bottom: 4,
+                      child: Container(padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1), decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)), child: Text(countOf(context, h.album.length), style: const TextStyle(color: Colors.white, fontSize: 10))),
+                    ),
+                ])),
               ),
             )
           else if (_action(context) case final String label) ...[
@@ -470,26 +481,10 @@ class _FoundRowState extends State<FoundRow> {
     if (h.joined || h.open == 'chat') return exploreText(context, 'Open', 'باز کردن');
     return switch (h.open) {
       'app' => exploreText(context, 'Launch', 'اجرا'),
-      'peek' => exploreText(context, 'View', 'دیدن'),
+      'peek' || 'page' => exploreText(context, 'View', 'دیدن'),
       'start' => exploreText(context, 'Message', 'پیام'),
       _ => null,
     };
-  }
-}
-
-class _Picture extends StatelessWidget {
-  const _Picture({required this.url});
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Image(
-      image: cachedNetworkImage(url, cacheWidth: 360),
-      fit: BoxFit.cover,
-      frameBuilder: (_, child, frame, now) => frame != null || now ? child : ColoredBox(color: scheme.surfaceContainerHighest),
-      errorBuilder: (_, __, ___) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant)),
-    );
   }
 }
 
@@ -703,7 +698,7 @@ class _MediaGrid extends StatelessWidget {
                 compact: true,
                 covered: f.hit.sensitive,
                 child: url != null
-                    ? _Picture(url: url)
+                    ? FoundPicture(url: url)
                     : Center(child: Icon(search.media == 'photo' ? Icons.image_outlined : Icons.play_circle_fill_rounded, size: 34, color: scheme.primary)),
               ),
               PositionedDirectional(start: 4, bottom: 4, child: NetworkMark(network: f.source.platform, size: 16)),

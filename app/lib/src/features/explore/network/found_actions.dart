@@ -9,16 +9,18 @@ import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../bridges/bridged_summary.dart';
 import '../../bridges/mini_app/mini_app_page.dart';
 import '../../bridges/network_mark.dart';
 import '../../messenger/presentation/chat_page.dart';
 import '../explore_text.dart';
+import 'found_page.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
 
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
-/// first, a mini app starts, the rest opens where the network shows it.
+/// first, a mini app starts, and everything else a network shows is drawn on a page of Buddy's own.
 class FoundActions {
   const FoundActions(this.dependencies, this.search);
   final AppDependencies dependencies;
@@ -29,7 +31,7 @@ class FoundActions {
 
   Future<void> open(BuildContext context, FoundAt f) async {
     search.adTapped(f);
-    if (f.hit.message != null) {
+    if (f.hit.message != null && f.hit.open != 'page') {
       await showAppSheet<void>(context, FoundPostSheet(found: f, api: _repo.api, onOpenChat: canGoTo(f.hit) ? (c) => unawaited(go(c, f)) : null, onLink: (c, u) => unawaited(link(c, u))));
       return;
     }
@@ -57,15 +59,65 @@ class FoundActions {
           final r = await _finder.openFoundApp(platform, login, h.id);
           if (!context.mounted) return;
           await (r.webApp ? showMiniApp(context, title: h.title, signedUrl: r.url) : link(context, r.url));
+        case 'page':
+          await _openPage(context, f);
         default:
-          await link(context, h.url);
+          if (h.url.isNotEmpty) await link(context, h.url);
       }
     } on GatewayException catch (e) {
       if (context.mounted) _say(context, e.message);
     }
   }
 
+  Future<void> _openPage(BuildContext context, FoundAt f) => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => FoundPageScreen(found: f, actions: this)));
+
+  /// A link in something found. One to a page Buddy can draw opens here.
   Future<void> link(BuildContext context, String url) async {
+    final target = blueskyTarget(url);
+    final source = target.isEmpty ? null : search.sources.where((s) => s.platform == 'bluesky').firstOrNull;
+    if (source == null) return leave(context, url);
+    await _openPage(context, FoundAt(source, Found(kind: _kindOf(target), id: target, title: '', open: 'page', url: url)));
+  }
+
+  static String _kindOf(String target) => switch (target) {
+        _ when target.startsWith('#') => FindKinds.tag,
+        _ when target.contains('/app.bsky.feed.post/') => FindKinds.posts,
+        _ when target.contains('/app.bsky.feed.generator/') => FindKinds.feeds,
+        _ when target.contains('/app.bsky.graph.starterpack/') => FindKinds.packs,
+        _ when target.contains('/app.bsky.graph.list/') => FindKinds.lists,
+        _ => FindKinds.people,
+      };
+
+  /// A chat with the person of a page. Without an account on their network, connecting one comes first.
+  Future<void> write(BuildContext context, FoundAt f) async {
+    if (f.source.login.isEmpty) return openMessengerSettings(context, dependencies);
+    try {
+      final id = await _finder.startFound(f.source.platform, f.source.login, f.hit.id);
+      if (context.mounted) await _openChat(context, id);
+    } on GatewayException catch (e) {
+      if (context.mounted) _say(context, e.message);
+    }
+  }
+
+  /// Sends the message that opens a chat, and opens it. Whether it was sent.
+  Future<bool> firstMessage(BuildContext context, FoundAt f, String text) async {
+    final String id;
+    try {
+      id = await _finder.firstMessage(f.source.platform, f.source.login, f.hit.id, text);
+    } on GatewayException catch (e) {
+      if (context.mounted) _say(context, e.message);
+      return false;
+    }
+    try {
+      if (context.mounted) await _openChat(context, id);
+    } on GatewayException {
+      if (context.mounted) _say(context, exploreText(context, 'Sent. The chat shows in a moment.', 'فرستاده شد. گفتگو کمی بعد نشان داده می‌شود.'));
+    }
+    return true;
+  }
+
+  /// Leaves Buddy for a web page.
+  Future<void> leave(BuildContext context, String url) async {
     final u = Uri.tryParse(url);
     final ok = u != null && (u.scheme == 'https' || u.scheme == 'http') && await launchUrl(u, mode: LaunchMode.externalApplication).catchError((Object _) => false);
     if (!ok && context.mounted) _say(context, exploreText(context, 'Could not open that link.', 'این پیوند باز نشد.'));
@@ -147,6 +199,27 @@ class FoundActions {
       false;
 
   static void _say(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+}
+
+/// What a bsky.app address shows, as `messenger.page` takes it; empty when it is none Buddy can draw.
+String blueskyTarget(String url) {
+  final u = Uri.tryParse(url);
+  if (u == null || (u.host != 'bsky.app' && u.host != 'www.bsky.app')) return '';
+  final List<String> p;
+  try {
+    p = [for (final s in u.pathSegments) if (s.isNotEmpty) s];
+  } on FormatException {
+    return ''; // a broken percent sign
+  }
+  return switch (p) {
+    ['profile', final who] => who,
+    ['profile', final who, 'post', final key] => 'at://$who/app.bsky.feed.post/$key',
+    ['profile', final who, 'feed', final key] => 'at://$who/app.bsky.feed.generator/$key',
+    ['profile', final who, 'lists', final key] => 'at://$who/app.bsky.graph.list/$key',
+    ['starter-pack' || 'start', final who, final key] => 'at://$who/app.bsky.graph.starterpack/$key',
+    ['hashtag', final tag] => '#$tag',
+    _ => '',
+  };
 }
 
 /// Asks before a search is paid for. The price is Telegram's, for this one search.

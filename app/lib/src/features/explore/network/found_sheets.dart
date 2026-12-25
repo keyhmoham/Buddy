@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
@@ -59,6 +60,33 @@ class FoundAvatar extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// A still picture of something found.
+class FoundPicture extends StatelessWidget {
+  const FoundPicture({super.key, required this.url, this.cacheWidth = 360});
+  final String url;
+  final int cacheWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Image(
+      image: cachedNetworkImage(url, cacheWidth: cacheWidth),
+      fit: BoxFit.cover,
+      frameBuilder: (_, child, frame, now) => frame != null || now ? child : ColoredBox(color: scheme.surfaceContainerHighest),
+      errorBuilder: (_, __, ___) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant)),
+    );
+  }
+}
+
+/// The mark over a video's still.
+class PlayMark extends StatelessWidget {
+  const PlayMark({super.key, this.size = 26});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(width: size, height: size, decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: Icon(Icons.play_arrow_rounded, size: size * .68, color: Colors.white));
 }
 
 /// Keeps what the network marked sensitive covered until the person asks for it.

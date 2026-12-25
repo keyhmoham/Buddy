@@ -419,6 +419,22 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
+  Future<FoundPage> foundPage(String platform, String login, String target, {String tab = '', String cursor = '', bool hitsOnly = false}) async => FoundPage.fromJson(await _call(
+      'page',
+      {
+        ..._at(platform, login),
+        'target': target,
+        if (tab.isNotEmpty) 'tab': tab,
+        if (cursor.isNotEmpty) 'cursor': cursor,
+        if (hitsOnly) 'hits': true,
+      },
+      _slow));
+
+  @override
+  Future<String> firstMessage(String platform, String login, String target, String text) async =>
+      '${(await _call('first_message', {..._at(platform, login), 'target': target, 'text': text}, _slow))['chat_id'] ?? ''}';
+
+  @override
   Future<String> joinFound(String platform, String login, String target) async => '${(await _call('join', {..._at(platform, login), 'target': target}, _slow))['chat_id'] ?? ''}';
 
   @override

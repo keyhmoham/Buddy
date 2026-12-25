@@ -8,10 +8,16 @@ int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _str(Object? v) => v is String ? v : (v == null ? '' : '$v');
 List<String> _strings(Object? v) => [for (final e in (v is List ? v : const [])) '$e'];
 
+List<Map<String, dynamic>> _maps(Object? v) => [for (final e in (v is List ? v : const [])) if (e is Map) e.cast()];
+List<BridgedMedia> _medias(Object? v) => [for (final m in _maps(v)) BridgedMedia.fromJson(m)];
+
 /// The kinds of thing a messenger can be searched for.
 abstract final class FindKinds {
   static const people = 'people', channels = 'channels', groups = 'groups', servers = 'servers', bots = 'bots', apps = 'apps';
   static const feeds = 'feeds', packs = 'packs', posts = 'posts', messages = 'messages', media = 'media';
+
+  /// Only met on a page, never searched for.
+  static const lists = 'lists', tag = 'tag';
 }
 
 /// One kind of thing a network can be searched for (`finds` of `messenger.platforms`).
@@ -74,6 +80,14 @@ class Found {
     this.likes = 0,
     this.reposts = 0,
     this.replies = 0,
+    this.album = const [],
+    this.card,
+    this.quote,
+    this.author = '',
+    this.by = '',
+    this.pinned = false,
+    this.depth = 0,
+    this.page,
     this.ad = '',
     this.adInfo = '',
   });
@@ -90,7 +104,8 @@ class Found {
   final bool joined;
   final String chatId;
 
-  /// What a tap does: `chat`, `start` (a chat with it), `peek` (look before joining), `app` or `link`.
+  /// What a tap does: `chat`, `start` (a chat with it), `peek` (look before joining), `app`, `page` (Buddy draws it: [page] when it
+  /// came along, else asked for by [id]) or `link`. Empty with a [message]: the message is all there is to see.
   final String open;
   final String url;
 
@@ -98,6 +113,19 @@ class Found {
   final BridgedMessage? message;
   final String where;
   final int views, likes, reposts, replies;
+
+  /// Every picture or video of a post that has more than one, the web page it points to, and the post, feed or list it shows
+  /// inside itself. A video's [card] has only its still.
+  final List<BridgedMedia> album;
+  final FoundCard? card;
+  final Found? quote;
+
+  /// The page of who wrote it, who brought it to the list it is in (a repost), whether its author keeps it on top, and how deep
+  /// below its thread's post a reply is.
+  final String author, by;
+  final bool pinned;
+  final int depth;
+  final FoundPage? page;
 
   /// Set on an answer the network was paid to show: handed back when it was seen or tapped.
   final String ad, adInfo;
@@ -129,8 +157,95 @@ class Found {
         likes: _int(j['likes']),
         reposts: _int(j['reposts']),
         replies: _int(j['replies']),
+        album: _medias(j['album']),
+        card: j['card'] is Map ? FoundCard.fromJson((j['card'] as Map).cast()) : null,
+        quote: j['quote'] is Map ? Found.fromJson((j['quote'] as Map).cast()) : null,
+        author: _str(j['author']),
+        by: _str(j['by']),
+        pinned: j['pinned'] == true,
+        depth: _int(j['depth']),
+        page: j['page'] is Map ? FoundPage.fromJson((j['page'] as Map).cast()) : null,
         ad: _str(j['ad']),
         adInfo: _str(j['ad_info']),
+      );
+}
+
+/// A web page a post points to.
+class FoundCard {
+  const FoundCard({this.url = '', this.title = '', this.text = '', this.picture = ''});
+  final String url, title, text, picture;
+  factory FoundCard.fromJson(Map<String, dynamic> j) => FoundCard(url: _str(j['url']), title: _str(j['title']), text: _str(j['text']), picture: _str(j['picture']));
+}
+
+/// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, for Buddy to draw itself
+/// (`messenger.page`). A field with nothing in it was not told.
+class FoundPage {
+  const FoundPage({
+    this.about,
+    this.banner = '',
+    this.facts = const [],
+    this.tags = const [],
+    this.pictures = const [],
+    this.commands = const [],
+    this.links = const [],
+    this.tabs = const [],
+    this.tab = '',
+    this.above = const [],
+    this.hits = const [],
+    this.next = '',
+    this.message = '',
+    this.act = '',
+    this.actUrl = '',
+    this.note = '',
+  });
+
+  /// What the page is of; for a thread, the post. Null when the answer that carries the page says it all.
+  final Found? about;
+  final String banner;
+
+  /// Counts and dates (ms) by key: followers, following, posts, likes, members, online, servers, used, joined.
+  final List<(String, int)> facts;
+  final List<String> tags;
+  final List<BridgedMedia> pictures;
+
+  /// What an app can be told to do, with what each does.
+  final List<(String, String)> commands;
+  final List<ProfileLink> links;
+
+  /// The lists it has (posts, replies, media, videos, feeds, packs, people, top, latest) and the one [hits] is of.
+  final List<String> tabs;
+  final String tab;
+
+  /// The posts [about] answers, the first one first.
+  final List<Found> above, hits;
+  final String next;
+
+  /// How to write to them: `start` (a chat opens), `first` (the network opens one only with a first message), empty: not possible.
+  final String message;
+
+  /// The one thing only the network itself can do, at [actUrl]: `install` or `join`.
+  final String act, actUrl;
+
+  /// Why something is not here: `server_closed` or `profile_closed`.
+  final String note;
+
+  factory FoundPage.fromJson(Map<String, dynamic> j) => FoundPage(
+        about: j['about'] is Map ? Found.fromJson((j['about'] as Map).cast()) : null,
+        banner: _str(j['banner']),
+        facts: [for (final f in _maps(j['facts'])) (_str(f['key']), _int(f['value']))],
+        tags: _strings(j['tags']),
+        pictures: _medias(j['pictures']),
+        commands: [for (final c in _maps(j['commands'])) (_str(c['name']), _str(c['text']))],
+        links: [for (final l in _maps(j['links'])) ProfileLink(label: _str(l['label']), url: _str(l['url']))],
+        tabs: _strings(j['tabs']),
+        tab: _str(j['tab']),
+        above: [for (final h in _maps(j['above'])) Found.fromJson(h)],
+        hits: [for (final h in _maps(j['hits'])) Found.fromJson(h)],
+        next: _str(j['next']),
+        message: _str(j['message']),
+        act: _str(j['act']),
+        actUrl: _str(j['act_url']),
+        note: _str(j['note']),
       );
 }
 

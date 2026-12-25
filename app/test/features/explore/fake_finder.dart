@@ -29,6 +29,25 @@ class FakeFinderApi extends FakeMessengerApi implements MessengerFinder {
   @override
   Future<FoundPeek> peekFound(String platform, String login, String target) async => peeks[target] ?? (throw const GatewayException('not_found', 'Not found'));
 
+  /// Pages by `target`, with `/tab` for a tab's list and `/cursor` for more of one; what was asked goes in [paged].
+  final Map<String, Object> pages = {};
+  final paged = <String>[], firsts = <String>[];
+
+  @override
+  Future<FoundPage> foundPage(String platform, String login, String target, {String tab = '', String cursor = '', bool hitsOnly = false}) async {
+    final key = [target, if (tab.isNotEmpty) tab, if (cursor.isNotEmpty) cursor].join('/');
+    paged.add('$platform:$key${hitsOnly ? '/hits' : ''}');
+    final a = pages[key];
+    if (a is Exception) throw a;
+    return a as FoundPage? ?? (throw const GatewayException('not_found', 'Not found'));
+  }
+
+  @override
+  Future<String> firstMessage(String platform, String login, String target, String text) async {
+    firsts.add('$target:$text');
+    return 'chat1';
+  }
+
   @override
   Future<String> joinFound(String platform, String login, String target) async {
     joined.add(target);

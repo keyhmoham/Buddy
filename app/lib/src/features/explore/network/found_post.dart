@@ -1,0 +1,272 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/theme_surface.dart';
+import '../../../data/models/messenger.dart';
+import '../../../data/models/messenger_find.dart';
+import '../../bridges/chat/media_view.dart' show showImageViewer, showVideoViewer;
+import '../../bridges/chat/message_text.dart';
+import '../../bridges/profile/profile_page.dart' show ProfileAvatar;
+import '../explore_text.dart';
+import 'found_sheets.dart';
+
+/// A post of a network as Buddy draws it: who wrote it, the text with its links, every picture, the video, the web page it
+/// points to and the post it quotes. [main] is the post its page is about: larger, and not a way to itself.
+class FoundPostView extends StatelessWidget {
+  const FoundPostView({super.key, required this.post, required this.api, required this.onOpen, required this.onLink, this.main = false});
+  final Found post;
+  final MessengerApi api;
+
+  /// Opens the page of a post, a person or a quoted thing.
+  final void Function(Found found) onOpen;
+  final void Function(String url) onLink;
+  final bool main;
+
+  Found get _author => Found(kind: FindKinds.people, id: post.author, title: post.title, handle: post.handle, avatar: post.avatar, verified: post.verified, open: 'page');
+
+  @override
+  Widget build(BuildContext context) {
+    final h = post, m = h.message;
+    final scheme = Theme.of(context).colorScheme;
+    final quiet = TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant);
+    final author = h.author.isEmpty ? null : () => onOpen(_author);
+    final note = h.pinned
+        ? (Icons.push_pin_rounded, exploreText(context, 'Pinned', 'سنجاق‌شده'))
+        : h.by.isNotEmpty
+            ? (Icons.repeat_rounded, exploreText(context, 'Reposted by ${isolated(h.by)}', 'بازنشر ${isolated(h.by)}'))
+            : null;
+    final text = m == null ? '' : m.body.trim();
+    return InkWell(
+      onTap: main ? null : () => onOpen(h),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(children: [
+                Icon(note.$1, size: 14, color: scheme.onSurfaceVariant),
+                const SizedBox(width: 6),
+                Expanded(child: Text(note.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(fontWeight: FontWeight.w600))),
+              ]),
+            ),
+          InkWell(
+            onTap: author,
+            borderRadius: BorderRadius.circular(12),
+            child: Row(children: [
+              ProfileAvatar(name: h.title, id: h.author.isEmpty ? h.id : h.author, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), radius: main ? 22 : 18),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  _NameLine(name: h.title, verified: h.verified, size: main ? 15.5 : 14),
+                  Text([if (h.handle.isNotEmpty) isolated('@${h.handle.replaceFirst('@', '')}'), if (m != null) foundWhen(context, m.ts)].where((s) => s.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet),
+                ]),
+              ),
+            ]),
+          ),
+          if (text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: _Text(message: m!, size: main ? 16 : 14, onLink: onLink)),
+          FoundPostMedia(post: h, api: api),
+          if (h.card case final FoundCard c when c.url.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: _CardView(card: c, api: api, onTap: () => onLink(c.url))),
+          if (h.quote case final Found q) Padding(padding: const EdgeInsets.only(top: 10), child: _QuoteView(quote: q, api: api, onTap: () => onOpen(q))),
+          if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 10), child: FoundCounts(hit: h, size: main ? 13.5 : 12)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _NameLine extends StatelessWidget {
+  const _NameLine({required this.name, required this.verified, required this.size});
+  final String name;
+  final bool verified;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Flexible(child: Text(name, textDirection: textDirectionOf(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: FontWeight.w700))),
+        if (verified) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Icon(Icons.verified_rounded, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
+      ]);
+}
+
+/// The text in its own direction, whatever the page's.
+class _Text extends StatelessWidget {
+  const _Text({required this.message, required this.size, required this.onLink});
+  final BridgedMessage message;
+  final double size;
+  final void Function(String url) onLink;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Directionality(
+      textDirection: textDirectionOf(message.body),
+      child: NetworkMessageText(
+        body: message.body,
+        html: message.html,
+        style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: size, height: 1.45, color: scheme.onSurface),
+        linkColor: scheme.primary,
+        onOpenLink: (u) => onLink('$u'),
+      ),
+    );
+  }
+}
+
+/// The pictures or the video of a post, under a cover when the network marked it sensitive.
+class FoundPostMedia extends StatelessWidget {
+  const FoundPostMedia({super.key, required this.post, required this.api});
+  final Found post;
+  final MessengerApi api;
+
+  static bool any(Found h) => h.album.isNotEmpty || h.message?.media != null;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = post.message?.media;
+    final all = post.album.isNotEmpty ? post.album : [if (media != null) media];
+    if (all.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: SensitiveCover(
+        covered: post.sensitive,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: LayoutBuilder(
+            builder: (context, box) => post.message?.kind == 'video' && media != null ? _video(context, media, box.maxWidth) : _album(context, all, box.maxWidth),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static double _heightOf(BridgedMedia m, double width) => m.width > 0 && m.height > 0 ? (width * m.height / m.width).clamp(120.0, 460.0) : width * .62;
+
+  Widget _picture(BuildContext context, BridgedMedia m) {
+    final url = api.mediaUrlNow(m.url) ?? '';
+    return Semantics(
+      image: true,
+      label: m.name,
+      child: GestureDetector(onTap: () => showImageViewer(context, url, title: m.name), child: FoundPicture(url: url, cacheWidth: 1000)),
+    );
+  }
+
+  Widget _video(BuildContext context, BridgedMedia m, double width) => Semantics(
+        button: true,
+        label: exploreText(context, 'Play the video', 'پخش ویدیو'),
+        child: GestureDetector(
+          key: const ValueKey('found-video'),
+          onTap: () => showVideoViewer(context, api.mediaUrlNow(m.url) ?? ''),
+          child: SizedBox(
+            width: width,
+            height: _heightOf(m, width),
+            child: Stack(fit: StackFit.expand, alignment: Alignment.center, children: [
+              if (post.card?.picture.isNotEmpty ?? false) FoundPicture(url: api.mediaUrlNow(post.card!.picture) ?? '', cacheWidth: 1000) else const ColoredBox(color: Colors.black87),
+              const Center(child: PlayMark(size: 56)),
+            ]),
+          ),
+        ),
+      );
+
+  /// One picture as it is; two side by side; three as one and two; four and more in a square.
+  Widget _album(BuildContext context, List<BridgedMedia> all, double width) {
+    if (all.length == 1) return SizedBox(width: width, height: _heightOf(all.first, width), child: _picture(context, all.first));
+    const gap = SizedBox.square(dimension: 3);
+    Widget row(List<BridgedMedia> l) => Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          for (var i = 0; i < l.length; i++) ...[if (i > 0) gap, Expanded(child: _picture(context, l[i]))],
+        ]);
+    if (all.length == 3) {
+      return SizedBox(
+        height: width * .66,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(child: _picture(context, all[0])),
+          gap,
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Expanded(child: _picture(context, all[1])), gap, Expanded(child: _picture(context, all[2]))])),
+        ]),
+      );
+    }
+    final rows = [for (var i = 0; i < all.length; i += 2) all.sublist(i, i + 2 > all.length ? all.length : i + 2)];
+    return SizedBox(
+      height: width * (rows.length == 1 ? .5 : .4 * rows.length),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (var i = 0; i < rows.length; i++) ...[if (i > 0) gap, Expanded(child: row(rows[i]))],
+      ]),
+    );
+  }
+}
+
+BoxDecoration _frame(BuildContext context) => BoxDecoration(
+      color: context.surfaceColor(SurfaceRole.inset),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .6)),
+    );
+
+/// The web page a post points to. It is outside the network, so it opens in the browser.
+class _CardView extends StatelessWidget {
+  const _CardView({required this.card, required this.api, required this.onTap});
+  final FoundCard card;
+  final MessengerApi api;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final host = Uri.tryParse(card.url)?.host.replaceFirst('www.', '') ?? '';
+    final title = card.title.isEmpty ? host : card.title;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: _frame(context),
+        child: Row(children: [
+          if (card.picture.isNotEmpty) SizedBox(width: 92, height: 92, child: FoundPicture(url: api.mediaUrlNow(card.picture) ?? '')),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(title, textDirection: textDirectionOf(title), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.3)),
+                if (card.text.isNotEmpty) Text(card.text, textDirection: textDirectionOf(card.text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                const SizedBox(height: 3),
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.open_in_new_rounded, size: 12, color: scheme.onSurfaceVariant),
+                  const SizedBox(width: 4),
+                  Flexible(child: Text(host, textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant))),
+                ]),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// The post, feed or list a post shows inside itself.
+class _QuoteView extends StatelessWidget {
+  const _QuoteView({required this.quote, required this.api, required this.onTap});
+  final Found quote;
+  final MessengerApi api;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final q = quote;
+    final scheme = Theme.of(context).colorScheme;
+    final body = q.message?.body.trim() ?? q.text;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: _frame(context),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            ProfileAvatar(name: q.title, id: q.author.isEmpty ? q.id : q.author, url: q.avatar.isEmpty ? null : api.mediaUrlNow(q.avatar), radius: 11),
+            const SizedBox(width: 8),
+            Flexible(child: _NameLine(name: q.title, verified: q.verified, size: 13)),
+            if (q.message != null) ...[const SizedBox(width: 8), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant))],
+          ]),
+          if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 6, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.4))),
+          FoundPostMedia(post: q, api: api),
+        ]),
+      ),
+    );
+  }
+}
