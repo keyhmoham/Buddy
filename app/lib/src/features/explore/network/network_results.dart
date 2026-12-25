@@ -24,6 +24,7 @@ String findKindLabel(BuildContext context, String kind, {bool popular = false}) 
       FindKinds.channels => popular ? exploreText(context, 'Channels for you', 'کانال‌های پیشنهادی') : exploreText(context, 'Channels', 'کانال‌ها'),
       FindKinds.groups => exploreText(context, 'Groups', 'گروه‌ها'),
       FindKinds.servers => popular ? exploreText(context, 'Popular servers', 'سرورهای محبوب') : exploreText(context, 'Servers', 'سرورها'),
+      FindKinds.joined => exploreText(context, 'Your servers', 'سرورهای شما'),
       FindKinds.bots => exploreText(context, 'Bots', 'ربات‌ها'),
       FindKinds.apps => popular ? exploreText(context, 'Popular mini apps', 'مینی‌اپ‌های محبوب') : exploreText(context, 'Mini apps', 'مینی‌اپ‌ها'),
       FindKinds.feeds => popular ? exploreText(context, 'Popular feeds', 'فیدهای محبوب') : exploreText(context, 'Feeds', 'فیدها'),
@@ -413,6 +414,7 @@ class _FoundRowState extends State<FoundRow> {
       if (h.handle.isNotEmpty && m == null) isolated(h.handle),
       if (h.members > 0) membersLine(context, h.kind, h.members, platform: widget.found.source.platform),
       if (m == null && h.kind == FindKinds.feeds && h.likes > 0) membersLine(context, h.kind, h.likes),
+      if (h.where.isNotEmpty && m == null) isolated(h.where),
       if (h.text.isNotEmpty && m == null) isolated(h.text.replaceAll('\n', ' ')),
     ].join(' · ');
     final video = m?.kind == 'video';

@@ -64,9 +64,9 @@ String exploreScopeLabel(BuildContext context, ExploreScope s) => switch (s) {
 
 /// What a scope asks the person's messengers for, in the order it is shown. Empty: that scope is Buddy's own.
 List<String> findKindsOf(ExploreScope s) => switch (s) {
-  ExploreScope.all => const [FindKinds.people, FindKinds.channels, FindKinds.groups, FindKinds.bots, FindKinds.apps, FindKinds.messages, FindKinds.posts],
+  ExploreScope.all => const [FindKinds.people, FindKinds.channels, FindKinds.groups, FindKinds.joined, FindKinds.bots, FindKinds.apps, FindKinds.messages, FindKinds.posts],
   ExploreScope.people => const [FindKinds.people],
-  ExploreScope.channels => const [FindKinds.channels, FindKinds.groups, FindKinds.servers, FindKinds.feeds, FindKinds.packs],
+  ExploreScope.channels => const [FindKinds.channels, FindKinds.groups, FindKinds.joined, FindKinds.servers, FindKinds.feeds, FindKinds.packs],
   ExploreScope.messages => const [FindKinds.messages],
   ExploreScope.media => const [FindKinds.media],
   ExploreScope.posts => const [FindKinds.posts],

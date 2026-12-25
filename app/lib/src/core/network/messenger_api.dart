@@ -162,6 +162,12 @@ abstract interface class MessengerFinder {
   /// asks just for another [tab], or for more of one ([cursor]).
   Future<FoundPage> foundPage(String platform, String login, String target, {String tab = '', String cursor = '', bool hitsOnly = false});
 
+  /// Likes, reposts or follows as the person, takes it back (not [on]), or deletes their own post. [act] is one of [FoundActs].
+  Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true});
+
+  /// Answers a post in public as the person, or quotes it. The answer is the new post.
+  Future<Found> replyToFound(String platform, String login, String target, String text, {bool quote = false});
+
   /// Writes to someone on a network that opens a chat only with a first message. The answer is the chat's id.
   Future<String> firstMessage(String platform, String login, String target, String text);
 

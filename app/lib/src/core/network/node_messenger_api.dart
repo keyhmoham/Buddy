@@ -431,6 +431,15 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
       _slow));
 
   @override
+  Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true}) async {
+    await _call('page_act', {..._at(platform, login), 'target': target, 'act': act, 'on': on}, _slow);
+  }
+
+  @override
+  Future<Found> replyToFound(String platform, String login, String target, String text, {bool quote = false}) async =>
+      Found.fromJson(await _call('page_reply', {..._at(platform, login), 'target': target, 'text': text, if (quote) 'quote': true}, _slow));
+
+  @override
   Future<String> firstMessage(String platform, String login, String target, String text) async =>
       '${(await _call('first_message', {..._at(platform, login), 'target': target, 'text': text}, _slow))['chat_id'] ?? ''}';
 

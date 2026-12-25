@@ -6,6 +6,7 @@ import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/models/messenger_find.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
 import 'package:buddy/src/features/explore/network/found_actions.dart';
+import 'package:buddy/src/features/explore/network/found_bar.dart';
 import 'package:buddy/src/features/explore/network/found_page.dart';
 import 'package:buddy/src/features/explore/network/found_post.dart';
 import 'package:buddy/src/features/explore/network/found_sheets.dart';
@@ -22,7 +23,7 @@ import 'fake_finder.dart';
 const ann = 'did:plc:ann';
 String uri(String key) => 'at://$ann/app.bsky.feed.post/$key';
 BridgedMedia pic(String id) => BridgedMedia(url: 'media/$id', mime: 'image/jpeg', width: 4, height: 3);
-Found post(String key, String text, {String html = '', String by = '', bool pinned = false, int depth = 0, List<BridgedMedia> album = const [], Found? quote, FoundCard? card, String kind = 'text', BridgedMedia? media, String warning = ''}) => Found(
+Found post(String key, String text, {String html = '', String by = '', bool pinned = false, int depth = 0, List<BridgedMedia> album = const [], Found? quote, FoundCard? card, String kind = 'text', BridgedMedia? media, String warning = '', List<String> can = const [], List<String> did = const []}) => Found(
       kind: 'posts',
       id: uri(key),
       title: 'Ann',
@@ -39,6 +40,8 @@ Found post(String key, String text, {String html = '', String by = '', bool pinn
       card: card,
       warning: warning,
       likes: 3,
+      can: can,
+      did: did,
     );
 const annFound = Found(kind: 'people', id: ann, title: 'Ann', handle: 'ann.test', text: 'I bake.', open: 'page', url: 'https://bsky.app/profile/$ann');
 
@@ -60,10 +63,11 @@ void main() {
       ..platformList = [findPlatform('bluesky', 'Bluesky', blueskyFinds, login: false), findPlatform('discord', 'Discord', const [FindOffer(kind: 'apps')]), findPlatform('linkedin', 'LinkedIn', const [FindOffer(kind: 'people', careful: 'account_risk')])];
   });
 
-  Future<void> open(WidgetTester t, Found f, {String platform = 'bluesky', Locale locale = const Locale('en')}) async {
+  Future<void> open(WidgetTester t, Found f, {String platform = 'bluesky', bool login = false, Locale locale = const Locale('en')}) async {
     t.view.physicalSize = const Size(390, 1400);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
+    if (login) api.platformList = [findPlatform('bluesky', 'Bluesky', blueskyFinds)];
     await t.runAsync(() async {
       deps = fakeDeps(messenger: api);
       await deps.messengers!.init();
@@ -225,6 +229,126 @@ void main() {
     await settle(t);
     await settle(t);
     expect(api.firsts, ['urn:li:fsd_profile:1:Hi Dana']);
+    expect(find.byType(BridgedRoomPage), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  group('acting on a post', () {
+    const all = ['like', 'repost', 'reply', 'quote'];
+    Finder on(String act, String key) => find.byKey(ValueKey('found-$act-${uri(key)}'));
+    Finder shows(String act, String key, String n) => find.descendant(of: on(act, key), matching: find.text(n));
+
+    testWidgets('a like shows at once, on every place of the post, and is taken back with a tap or when refused', (t) async {
+      final a = post('k1', 'Hello', can: all);
+      api.pages[ann] = FoundPage(about: annFound, tabs: const ['posts'], tab: 'posts', hits: [a]);
+      api.pages[uri('k1')] = FoundPage(about: a, tab: 'replies', hits: [post('r', 'Liked before', can: all, did: const ['like'])]);
+      await open(t, annFound, login: true);
+      await t.tap(on('like', 'k1'));
+      await settle(t);
+      expect(shows('like', 'k1', '4'), findsOneWidget);
+      await t.tap(find.textContaining('Hello', findRichText: true));
+      await settle(t);
+      expect(shows('like', 'k1', '4'), findsOneWidget);
+      await t.tap(on('like', 'k1'));
+      await t.tap(on('like', 'r'));
+      await settle(t);
+      expect(shows('like', 'k1', '3'), findsOneWidget);
+      expect(shows('like', 'r', '2'), findsOneWidget);
+      expect(api.acts, ['like:${uri('k1')}', 'unlike:${uri('k1')}', 'unlike:${uri('r')}']);
+      api.refuse = const GatewayException('x', 'Not now');
+      await t.tap(on('like', 'k1'));
+      await settle(t);
+      expect(shows('like', 'k1', '3'), findsOneWidget);
+      expect(find.text('Not now'), findsOneWidget);
+    });
+
+    testWidgets('a repost is chosen from repost and quote', (t) async {
+      api.pages[uri('k1')] = FoundPage(about: post('k1', 'Hello', can: all), tab: 'replies');
+      await open(t, post('k1', 'Hello', can: all), login: true);
+      await t.tap(on('repost', 'k1'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Repost'));
+      await t.pumpAndSettle();
+      expect(api.acts, ['repost:${uri('k1')}']);
+      await t.tap(on('repost', 'k1')); // taking it back asks nothing
+      await t.pumpAndSettle();
+      expect(api.acts.last, 'unrepost:${uri('k1')}');
+      await t.tap(on('repost', 'k1'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Quote with your own words'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const ValueKey('found-reply-text')), 'So true');
+      await t.pump();
+      await t.tap(find.byKey(const ValueKey('found-reply-send')));
+      await t.pumpAndSettle();
+      expect(api.acts.last, 'quote:${uri('k1')}:So true');
+    });
+
+    testWidgets('a reply keeps what was typed when refused, then takes its place in the thread; deleting it asks first', (t) async {
+      api.pages[uri('k1')] = FoundPage(about: post('k1', 'Hello', can: all), tab: 'replies', hits: [post('r1', 'First', can: all), post('r2', 'Second', can: all)]);
+      await open(t, post('k1', 'Hello', can: all), login: true);
+      await t.tap(on('reply', 'r1'));
+      await t.pumpAndSettle();
+      final send = find.byKey(const ValueKey('found-reply-send'));
+      expect(t.widget<FilledButton>(send).onPressed, isNull);
+      await t.enterText(find.byKey(const ValueKey('found-reply-text')), '👨‍👩‍👧' * 301);
+      await t.pump();
+      expect(find.text('-1'), findsOneWidget);
+      expect(t.widget<FilledButton>(send).onPressed, isNull);
+      await t.enterText(find.byKey(const ValueKey('found-reply-text')), 'My answer');
+      api.refuse = const GatewayException('x', 'Not now');
+      await t.pump();
+      await t.tap(send);
+      await t.pumpAndSettle();
+      expect(find.text('Not now'), findsOneWidget);
+      expect(find.text('My answer'), findsOneWidget);
+      api.refuse = null;
+      await t.tap(send);
+      await t.pumpAndSettle();
+      expect(find.byType(FoundReplySheet), findsNothing);
+      double y(String s) => t.getTopLeft(find.textContaining(s, findRichText: true)).dy;
+      expect(y('First') < y('My answer') && y('My answer') < y('Second'), isTrue);
+      expect(shows('reply', 'r1', '1'), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('found-delete-new')));
+      await t.pumpAndSettle();
+      expect(api.acts.where((a) => a.startsWith('delete')), isEmpty);
+      await t.tap(find.byType(Checkbox));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Delete').last);
+      await t.pumpAndSettle();
+      expect(api.acts.last, 'delete:new');
+      expect(find.textContaining('My answer', findRichText: true), findsNothing);
+    });
+
+    testWidgets('a closed post says so; without an account connecting one is offered; a person is followed', (t) async {
+      api.pages[ann] = FoundPage(about: Found.fromJson(const {'kind': 'people', 'id': ann, 'title': 'Ann', 'can': ['follow']}), tabs: const ['posts'], tab: 'posts', hits: [post('k1', 'Hello', can: const ['like'])]);
+      await open(t, annFound);
+      await t.tap(on('like', 'k1'));
+      await settle(t);
+      expect(find.text('Connect your Bluesky account to do that.'), findsOneWidget);
+      expect(api.acts, isEmpty);
+    });
+
+    testWidgets('following shows at once', (t) async {
+      api.pages[ann] = FoundPage(about: Found.fromJson(const {'kind': 'people', 'id': ann, 'title': 'Ann', 'can': ['follow']}), tabs: const ['posts'], tab: 'posts', hits: [post('k1', 'Hello', can: const ['like'])]);
+      await open(t, annFound, login: true);
+      await t.tap(find.text('Follow'));
+      await settle(t);
+      expect(find.text('Following'), findsOneWidget);
+      expect(api.acts, ['follow:$ann']);
+      await t.tap(on('reply', 'k1'));
+      await settle(t);
+      expect(find.textContaining('limits who can reply'), findsOneWidget);
+    });
+  });
+
+  testWidgets('a server the person is in lists its channels, and one opens as a chat', (t) async {
+    const server = Found(kind: 'joined', id: 'guild:5', title: 'Flutter Devs', joined: true, open: 'page');
+    api.pages['guild:5'] = const FoundPage(about: server, tabs: ['channels'], tab: 'channels', hits: [Found(kind: 'channels', id: '10', title: '#questions', where: 'Help', text: 'Ask here', chatId: 'chat1', open: 'chat')]);
+    await open(t, server, platform: 'discord');
+    expect(find.textContaining('Help'), findsOneWidget);
+    await t.tap(find.text('#questions'));
+    await settle(t);
     expect(find.byType(BridgedRoomPage), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });

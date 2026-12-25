@@ -13,7 +13,7 @@ import 'found_sheets.dart';
 /// A post of a network as Buddy draws it: who wrote it, the text with its links, every picture, the video, the web page it
 /// points to and the post it quotes. [main] is the post its page is about: larger, and not a way to itself.
 class FoundPostView extends StatelessWidget {
-  const FoundPostView({super.key, required this.post, required this.api, required this.onOpen, required this.onLink, this.main = false});
+  const FoundPostView({super.key, required this.post, required this.api, required this.onOpen, required this.onLink, this.bar, this.main = false});
   final Found post;
   final MessengerApi api;
 
@@ -21,6 +21,9 @@ class FoundPostView extends StatelessWidget {
   final void Function(Found found) onOpen;
   final void Function(String url) onLink;
   final bool main;
+
+  /// The row of things to do with the post; without it, only its counts show.
+  final Widget Function(Found post)? bar;
 
   Found get _author => Found(kind: FindKinds.people, id: post.author, title: post.title, handle: post.handle, avatar: post.avatar, verified: post.verified, open: 'page');
 
@@ -68,7 +71,7 @@ class FoundPostView extends StatelessWidget {
           FoundPostMedia(post: h, api: api),
           if (h.card case final FoundCard c when c.url.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: _CardView(card: c, api: api, onTap: () => onLink(c.url))),
           if (h.quote case final Found q) Padding(padding: const EdgeInsets.only(top: 10), child: _QuoteView(quote: q, api: api, onTap: () => onOpen(q))),
-          if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 10), child: FoundCounts(hit: h, size: main ? 13.5 : 12)),
+          if (bar != null && h.can.isNotEmpty) bar!(h) else if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 10), child: FoundCounts(hit: h, size: main ? 13.5 : 12)),
         ]),
       ),
     );

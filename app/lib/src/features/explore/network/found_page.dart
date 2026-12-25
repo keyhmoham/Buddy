@@ -14,6 +14,8 @@ import '../../bridges/chat/message_text.dart';
 import '../../bridges/network_mark.dart';
 import '../explore_text.dart';
 import 'found_actions.dart';
+import 'found_bar.dart';
+import 'found_deeds.dart';
 import 'found_post.dart';
 import 'found_sheets.dart';
 import 'network_results.dart';
@@ -57,9 +59,37 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
   bool get _known => widget.found.hit.title.isNotEmpty;
   _TabList get _list => _lists[_tab] ??= _TabList();
 
+  FoundDeeds get _deeds => widget.actions.search.deeds;
+
+  void _done() {
+    if (!mounted) return;
+    if (_isPost && _deeds.gone(FoundAt(_source, _about))) {
+      Navigator.of(context).maybePop();
+    } else {
+      setState(() {});
+    }
+  }
+
+  /// An answer the person wrote takes its place under what it answers.
+  void _replied(Found to, Found mine) {
+    final l = _list;
+    if (!_isPost || !mounted) return;
+    setState(() {
+      final at = l.hits.indexWhere((h) => h.id == to.id);
+      if (to.id == _about.id) {
+        l.hits = [mine, ...l.hits];
+      } else if (at >= 0) {
+        l.hits = [...l.hits.take(at + 1), mine.under(l.hits[at].depth + 1), ...l.hits.skip(at + 1)];
+      }
+    });
+  }
+
+  Widget _bar(Found f) => FoundPostBar(found: FoundAt(_source, f), actions: widget.actions, onReplied: (mine) => _replied(f, mine));
+
   @override
   void initState() {
     super.initState();
+    _deeds.addListener(_done);
     _scroll.addListener(_near);
     final here = widget.found.hit.page;
     if (here != null) {
@@ -71,6 +101,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
 
   @override
   void dispose() {
+    _deeds.removeListener(_done);
     _scroll.dispose();
     super.dispose();
   }
@@ -189,7 +220,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         FindKinds.feeds => exploreText(context, 'Feed', 'فید'),
         FindKinds.packs => exploreText(context, 'Starter pack', 'بسته‌ی آغازین'),
         FindKinds.lists => exploreText(context, 'List', 'فهرست'),
-        FindKinds.servers => exploreText(context, 'Server', 'سرور'),
+        FindKinds.servers || FindKinds.joined => exploreText(context, 'Server', 'سرور'),
         FindKinds.apps || FindKinds.bots => exploreText(context, 'App', 'برنامه'),
         FindKinds.tag => exploreText(context, 'Hashtag', 'هشتگ'),
         _ => networkName(_source.platform),
@@ -214,8 +245,8 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     final p = _page;
     if (_isPost) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (final f in p?.above ?? const <Found>[]) _Box(child: FoundPostView(post: f, api: _api, onOpen: _open, onLink: _link)),
-        _Box(key: _mainKey, child: FoundPostView(post: _about, api: _api, onOpen: _open, onLink: _link, main: true)),
+        for (final f in p?.above ?? const <Found>[]) _Box(child: FoundPostView(post: f, api: _api, onOpen: _open, onLink: _link, bar: _bar)),
+        _Box(key: _mainKey, child: FoundPostView(post: _about, api: _api, onOpen: _open, onLink: _link, bar: _bar, main: true)),
         if (_list.hits.isNotEmpty) _Label(exploreText(context, 'Replies', 'پاسخ‌ها')),
       ]);
     }
@@ -253,12 +284,14 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
               ]),
               if (facts.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Wrap(spacing: 16, runSpacing: 6, children: facts)),
               if (about.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: _aboutText(context, about)),
+              if (a.can.contains(FoundActs.follow) || a.can.contains(FoundActs.like))
+                Padding(padding: const EdgeInsets.only(top: 14), child: _HeadAct(found: FoundAt(_source, a), actions: widget.actions, act: a.can.contains(FoundActs.follow) ? FoundActs.follow : FoundActs.like)),
               if (p != null && p.message.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 14),
+                  padding: const EdgeInsets.only(top: 10),
                   child: p.message == 'first'
                       ? _FirstMessage(onSend: (t) => widget.actions.firstMessage(context, FoundAt(_source, a), t))
-                      : FilledButton.icon(
+                      : OutlinedButton.icon(
                           key: const ValueKey('found-page-message'),
                           onPressed: _busy ? null : _write,
                           icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
@@ -281,7 +314,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
 
   /// Why the page stops where it does, in words the person can check.
   String _why(BuildContext context, FoundPage p) {
-    if (p.note == 'server_closed') return exploreText(context, 'Discord shows a server’s messages only to its members, and lets only its own app join.', 'دیسکورد پیام‌های سرور را فقط به اعضا نشان می‌دهد و عضویت فقط در برنامه‌ی خودش ممکن است.');
+    if (p.note == 'server_closed') return exploreText(context, 'Discord shows a server’s messages only to its members, and lets only its own app join. Once you are in, its channels open here, under “Your servers”.', 'دیسکورد پیام‌های سرور را فقط به اعضا نشان می‌دهد و عضویت فقط در برنامه‌ی خودش ممکن است. پس از عضویت، کانال‌هایش همین‌جا در «سرورهای شما» باز می‌شود.');
     if (p.note == 'profile_closed') return exploreText(context, 'LinkedIn lets no other app show profiles or posts, so only the name and picture are here.', 'لینکدین اجازه نمی‌دهد برنامه‌ی دیگری نمایه یا پست‌ها را نشان دهد؛ برای همین فقط نام و عکس اینجاست.');
     if (p.act == 'install') return exploreText(context, 'Discord asks for your permission on its own page before an app is added.', 'دیسکورد پیش از افزودن برنامه، در صفحه‌ی خودش از شما اجازه می‌گیرد.');
     return '';
@@ -387,13 +420,13 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
   // ── the list ─────────────────────────────────────────────────────────────
 
   Widget _items(BuildContext context) {
-    final hits = _list.hits;
+    final hits = [for (final h in _list.hits) if (!_deeds.gone(FoundAt(_source, h))) h];
     return SliverList.builder(
       itemCount: hits.length,
       itemBuilder: (context, i) {
         final f = hits[i];
         final box = f.message != null
-            ? _Box(child: FoundPostView(post: f, api: _api, onOpen: _open, onLink: _link))
+            ? _Box(child: FoundPostView(post: f, api: _api, onOpen: _open, onLink: _link, bar: _bar))
             : _Box(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: FoundRow(found: FoundAt(_source, f), search: widget.actions.search, query: '', onTap: () => unawaited(_open(f)))));
         if (f.depth == 0) return box;
         // An answer to an answer stands in from the edge, along a line.
@@ -428,6 +461,29 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
       return Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Text(_isPost ? exploreText(context, 'No replies yet.', 'هنوز پاسخی نیست.') : exploreText(context, 'Nothing here yet.', 'هنوز چیزی اینجا نیست.'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)));
     }
     return const SizedBox.shrink();
+  }
+}
+
+/// Follow for a person, like for a feed: done at once, taken back with another tap.
+class _HeadAct extends StatelessWidget {
+  const _HeadAct({required this.found, required this.actions, required this.act});
+  final FoundAt found;
+  final FoundActions actions;
+  final String act;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = actions.search.deeds.did(found, act);
+    final follow = act == FoundActs.follow;
+    final label = follow ? (on ? exploreText(context, 'Following', 'دنبال می‌کنید') : exploreText(context, 'Follow', 'دنبال کردن')) : (on ? exploreText(context, 'Liked', 'پسندیده‌اید') : exploreText(context, 'Like', 'پسندیدن'));
+    final icon = Icon(on ? (follow ? Icons.check_rounded : Icons.favorite_rounded) : (follow ? Icons.person_add_alt_1_rounded : Icons.favorite_border_rounded), size: 18);
+    void tap() => unawaited(actions.act(context, found, act));
+    return SizedBox(
+      width: double.infinity,
+      child: on
+          ? FilledButton.tonalIcon(key: ValueKey('found-page-$act'), onPressed: tap, icon: icon, label: Text(label))
+          : FilledButton.icon(key: ValueKey('found-page-$act'), onPressed: tap, icon: icon, label: Text(label)),
+    );
   }
 }
 

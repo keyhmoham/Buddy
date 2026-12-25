@@ -18,6 +18,14 @@ abstract final class FindKinds {
 
   /// Only met on a page, never searched for.
   static const lists = 'lists', tag = 'tag';
+
+  /// The servers the person is in.
+  static const joined = 'joined';
+}
+
+/// What a person can do with something found ([Found.can]).
+abstract final class FoundActs {
+  static const like = 'like', repost = 'repost', follow = 'follow', delete = 'delete', reply = 'reply', quote = 'quote';
 }
 
 /// One kind of thing a network can be searched for (`finds` of `messenger.platforms`).
@@ -88,6 +96,8 @@ class Found {
     this.pinned = false,
     this.depth = 0,
     this.page,
+    this.can = const [],
+    this.did = const [],
     this.ad = '',
     this.adInfo = '',
   });
@@ -127,8 +137,14 @@ class Found {
   final int depth;
   final FoundPage? page;
 
+  /// What the person may do with it, and which of like, repost and follow they already did ([FoundActs]).
+  final List<String> can, did;
+
   /// Set on an answer the network was paid to show: handed back when it was seen or tapped.
   final String ad, adInfo;
+
+  /// The same post [deep] levels below the post of its thread.
+  Found under(int deep) => Found(kind: kind, id: id, title: title, handle: handle, text: text, avatar: avatar, verified: verified, warning: warning, open: open, url: url, message: message, where: where, likes: likes, reposts: reposts, replies: replies, album: album, card: card, quote: quote, author: author, can: can, did: did, depth: deep);
 
   bool get sponsored => ad.isNotEmpty;
   bool get sensitive => warning == 'sensitive';
@@ -165,6 +181,8 @@ class Found {
         pinned: j['pinned'] == true,
         depth: _int(j['depth']),
         page: j['page'] is Map ? FoundPage.fromJson((j['page'] as Map).cast()) : null,
+        can: _strings(j['can']),
+        did: _strings(j['did']),
         ad: _str(j['ad']),
         adInfo: _str(j['ad_info']),
       );

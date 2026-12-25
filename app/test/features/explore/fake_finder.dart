@@ -42,6 +42,23 @@ class FakeFinderApi extends FakeMessengerApi implements MessengerFinder {
     return a as FoundPage? ?? (throw const GatewayException('not_found', 'Not found'));
   }
 
+  /// What was done to posts and people, and the answer the next act or reply fails with.
+  final acts = <String>[];
+  Exception? refuse;
+
+  @override
+  Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true}) async {
+    acts.add('${on ? '' : 'un'}$act:$target');
+    if (refuse != null) throw refuse!;
+  }
+
+  @override
+  Future<Found> replyToFound(String platform, String login, String target, String text, {bool quote = false}) async {
+    acts.add('${quote ? 'quote' : 'reply'}:$target:$text');
+    if (refuse != null) throw refuse!;
+    return Found(kind: 'posts', id: 'new', title: 'Me', author: 'me', open: 'page', can: const ['like', 'delete'], message: BridgedMessage(id: 'new', chatId: '', sender: const BridgedSender(id: 'me', name: 'Me', me: true), kind: 'text', body: text, ts: 1700000000000));
+  }
+
   @override
   Future<String> firstMessage(String platform, String login, String target, String text) async {
     firsts.add('$target:$text');

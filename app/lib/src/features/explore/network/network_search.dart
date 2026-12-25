@@ -8,6 +8,7 @@ import '../../../core/network/messenger_api.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import 'found_deeds.dart';
 
 /// One place a search can go: an account of the person on a network, or a network that answers without one.
 class FindSource {
@@ -71,6 +72,9 @@ class NetworkSearch extends ChangeNotifier {
   final MessengerRepository repo;
   final MessengerFinder finder;
 
+  /// What the person did to posts and people since they were read.
+  late final deeds = FoundDeeds(finder);
+
   static const prefsKey = 'buddy.find.sources';
 
   /// Networks asked without a first tap on their badge. The others are left to the person: they are meant to be used from
@@ -120,6 +124,7 @@ class NetworkSearch extends ChangeNotifier {
     _disposed = true;
     _keptWait?.cancel();
     repo.removeListener(_repoChanged);
+    deeds.dispose();
     super.dispose();
   }
 

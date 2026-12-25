@@ -254,6 +254,12 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
       node.foundPage(platform, login, target, tab: tab, cursor: cursor, hitsOnly: hitsOnly);
 
   @override
+  Future<void> actOnFound(String platform, String login, String target, String act, {bool on = true}) => node.actOnFound(platform, login, target, act, on: on);
+
+  @override
+  Future<Found> replyToFound(String platform, String login, String target, String text, {bool quote = false}) => node.replyToFound(platform, login, target, text, quote: quote);
+
+  @override
   Future<String> firstMessage(String platform, String login, String target, String text) => node.firstMessage(platform, login, target, text);
 
   @override

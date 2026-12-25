@@ -8,6 +8,7 @@ import '../../../core/network/messenger_api.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import '../../../shared/widgets/app_form.dart' show confirmAppAction;
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../bridges/bridged_summary.dart';
@@ -15,6 +16,7 @@ import '../../bridges/mini_app/mini_app_page.dart';
 import '../../bridges/network_mark.dart';
 import '../../messenger/presentation/chat_page.dart';
 import '../explore_text.dart';
+import 'found_bar.dart';
 import 'found_page.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
@@ -65,7 +67,7 @@ class FoundActions {
           if (h.url.isNotEmpty) await link(context, h.url);
       }
     } on GatewayException catch (e) {
-      if (context.mounted) _say(context, e.message);
+      if (context.mounted) say(context, e.message);
     }
   }
 
@@ -88,6 +90,45 @@ class FoundActions {
         _ => FindKinds.people,
       };
 
+  /// Likes, reposts or follows, or takes it back; deleting asks first.
+  Future<void> act(BuildContext context, FoundAt f, String act) async {
+    if (!_canAct(context, f)) return;
+    if (act == FoundActs.delete) {
+      final sure = await confirmAppAction(
+        context,
+        icon: Icons.delete_outline_rounded,
+        title: exploreText(context, 'Delete this post?', 'این پست حذف شود؟'),
+        message: exploreText(context, 'It is deleted on ${networkName(f.source.platform)} too, and cannot be brought back.', 'از ${networkName(f.source.platform)} هم حذف می‌شود و برنمی‌گردد.'),
+        action: exploreText(context, 'Delete', 'حذف'),
+        destructive: true,
+      );
+      if (!sure) return;
+    }
+    final said = await search.deeds.toggle(f, act);
+    if (said.isNotEmpty && context.mounted) say(context, said);
+  }
+
+  /// Writes an answer to a post, or a post of the person's own that quotes it. Null when they left it.
+  Future<Found?> reply(BuildContext context, FoundAt f, {bool quote = false}) async {
+    if (!_canAct(context, f)) return null;
+    final mine = await showAppSheet<Found>(context, FoundReplySheet(found: f, api: _repo.api, quote: quote, onSend: (t) => _finder.replyToFound(f.source.platform, f.source.login, f.hit.id, t, quote: quote)));
+    if (mine == null) return null;
+    if (!quote) search.deeds.replied(f);
+    if (context.mounted) say(context, quote ? exploreText(context, 'Posted.', 'منتشر شد.') : exploreText(context, 'Reply posted.', 'پاسخ منتشر شد.'));
+    return mine;
+  }
+
+  /// Acting takes an account on the network; without one the way to connect it is offered.
+  bool _canAct(BuildContext context, FoundAt f) {
+    if (f.source.login.isNotEmpty) return true;
+    final net = networkName(f.source.platform);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(exploreText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.')),
+      action: SnackBarAction(label: exploreText(context, 'Connect', 'اتصال'), onPressed: () => context.mounted ? unawaited(openMessengerSettings(context, dependencies)) : null),
+    ));
+    return false;
+  }
+
   /// A chat with the person of a page. Without an account on their network, connecting one comes first.
   Future<void> write(BuildContext context, FoundAt f) async {
     if (f.source.login.isEmpty) return openMessengerSettings(context, dependencies);
@@ -95,7 +136,7 @@ class FoundActions {
       final id = await _finder.startFound(f.source.platform, f.source.login, f.hit.id);
       if (context.mounted) await _openChat(context, id);
     } on GatewayException catch (e) {
-      if (context.mounted) _say(context, e.message);
+      if (context.mounted) say(context, e.message);
     }
   }
 
@@ -105,13 +146,13 @@ class FoundActions {
     try {
       id = await _finder.firstMessage(f.source.platform, f.source.login, f.hit.id, text);
     } on GatewayException catch (e) {
-      if (context.mounted) _say(context, e.message);
+      if (context.mounted) say(context, e.message);
       return false;
     }
     try {
       if (context.mounted) await _openChat(context, id);
     } on GatewayException {
-      if (context.mounted) _say(context, exploreText(context, 'Sent. The chat shows in a moment.', 'فرستاده شد. گفتگو کمی بعد نشان داده می‌شود.'));
+      if (context.mounted) say(context, exploreText(context, 'Sent. The chat shows in a moment.', 'فرستاده شد. گفتگو کمی بعد نشان داده می‌شود.'));
     }
     return true;
   }
@@ -120,7 +161,7 @@ class FoundActions {
   Future<void> leave(BuildContext context, String url) async {
     final u = Uri.tryParse(url);
     final ok = u != null && (u.scheme == 'https' || u.scheme == 'http') && await launchUrl(u, mode: LaunchMode.externalApplication).catchError((Object _) => false);
-    if (!ok && context.mounted) _say(context, exploreText(context, 'Could not open that link.', 'این پیوند باز نشد.'));
+    if (!ok && context.mounted) say(context, exploreText(context, 'Could not open that link.', 'این پیوند باز نشد.'));
   }
 
   /// A chat of the person. One the list has not brought yet is read by itself.
@@ -134,7 +175,7 @@ class FoundActions {
     if (chat == null) {
       chat = await _repo.api.chat(id);
       if (chat == null) {
-        if (context.mounted) _say(context, exploreText(context, 'That chat is not here yet. Try again in a moment.', 'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
+        if (context.mounted) say(context, exploreText(context, 'That chat is not here yet. Try again in a moment.', 'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
         return;
       }
       _repo.visit(Visit(chat));
@@ -198,7 +239,7 @@ class FoundActions {
       ) ??
       false;
 
-  static void _say(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  static void say(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 }
 
 /// What a bsky.app address shows, as `messenger.page` takes it; empty when it is none Buddy can draw.
