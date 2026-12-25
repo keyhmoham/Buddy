@@ -16,13 +16,12 @@ import 'assistant_common.dart';
 Future<void> showTasksPanel(
   BuildContext context,
   AppDependencies dependencies,
-) =>
-    showFloatingPanel(
-      context,
-      TasksPanel(dependencies: dependencies),
-      maxWidth: 820,
-      barrierLabel: context.l10n.closeTasks,
-    );
+) => showFloatingPanel(
+  context,
+  TasksPanel(dependencies: dependencies),
+  maxWidth: 820,
+  barrierLabel: context.l10n.closeTasks,
+);
 
 /// A person's Tasks: what their agents suggested, are working on, need from
 /// them or finished, with today's morning brief on top. Start hands a
@@ -85,25 +84,24 @@ class _TasksPanelState extends State<TasksPanel> {
     return switch (filter) {
       null => true,
       'needs_you' => const {
-          'needs_input',
-          'ready_for_review',
-          'failed',
-        }.contains(status),
+        'needs_input',
+        'ready_for_review',
+        'failed',
+      }.contains(status),
       _ => status == filter,
     };
   }
 
-  int _count(String? filter) =>
-      _tasks.where((t) => _matches(t, filter)).length;
+  int _count(String? filter) => _tasks.where((t) => _matches(t, filter)).length;
 
   Future<void> _research() => runAction(
-        context,
-        widget.dependencies,
-        'proactive',
-        'research_now',
-        const {},
-        'Looking: suggestions arrive in your home chat.',
-      );
+    context,
+    widget.dependencies,
+    'proactive',
+    'research_now',
+    const {},
+    'Looking: suggestions arrive in your home chat.',
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -127,10 +125,14 @@ class _TasksPanelState extends State<TasksPanel> {
               icon: Icons.task_alt_rounded,
               title: context.l10n.tasks,
               subtitle: needsYou > 0
-                  ? context.l10n.needYouWorking(needsYou, needsYou == 1 ? 's' : '', working)
+                  ? context.l10n.needYouWorking(
+                      needsYou,
+                      needsYou == 1 ? 's' : '',
+                      working,
+                    )
                   : working > 0
-                      ? context.l10n.inMotionSuggested(working, suggested)
-                      : context.l10n.whatYourAgentsAreDoingAnd,
+                  ? context.l10n.inMotionSuggested(working, suggested)
+                  : context.l10n.whatYourAgentsAreDoingAnd,
               onClose: () => Navigator.of(context).maybePop(),
               actions: [
                 // Both 40 high: a Persian label's taller line box made the text
@@ -152,7 +154,9 @@ class _TasksPanelState extends State<TasksPanel> {
                   ),
                   onPressed: _research,
                   icon: const Icon(Icons.travel_explore_rounded, size: 18),
-                  label: Text(compact ? context.l10n.look : context.l10n.lookNow),
+                  label: Text(
+                    compact ? context.l10n.look : context.l10n.lookNow,
+                  ),
                 ),
               ],
             ),
@@ -188,24 +192,49 @@ class _TasksPanelState extends State<TasksPanel> {
             Expanded(
               child: _error.isNotEmpty && _data == null
                   ? Center(
-                      child: Text(_error,
-                          style: TextStyle(color: scheme.error)))
+                      child: Text(
+                        _error,
+                        style: TextStyle(color: scheme.error),
+                      ),
+                    )
                   : _data == null
-                      ? const SkeletonList(
-                          item: SkeletonCard(mediaHeight: 0), spacing: 10)
-                      : RefreshIndicator(
-                          onRefresh: _reload,
-                          child: ListView(
-                            padding: const EdgeInsets.only(bottom: 28),
-                            children: [
-                              if (brief.isNotEmpty)
-                                BriefCard(
-                                  brief: brief,
-                                  margin: const EdgeInsets.only(bottom: 12),
+                  ? const SkeletonList(
+                      item: SkeletonCard(mediaHeight: 0),
+                      spacing: 10,
+                    )
+                  : RefreshIndicator(
+                      onRefresh: _reload,
+                      child: tasks.isEmpty
+                          // Nothing to list: the note sits in the middle
+                          // of the room left under the brief.
+                          ? CustomScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              slivers: [
+                                if (brief.isNotEmpty)
+                                  SliverToBoxAdapter(
+                                    child: BriefCard(
+                                      brief: brief,
+                                      margin: const EdgeInsets.only(bottom: 12),
+                                    ),
+                                  ),
+                                SliverFillRemaining(
+                                  hasScrollBody: false,
+                                  child: Center(
+                                    child: _EmptyTasks(
+                                      filtered: _filter != null,
+                                    ),
+                                  ),
                                 ),
-                              if (tasks.isEmpty)
-                                _EmptyTasks(filtered: _filter != null)
-                              else
+                              ],
+                            )
+                          : ListView(
+                              padding: const EdgeInsets.only(bottom: 28),
+                              children: [
+                                if (brief.isNotEmpty)
+                                  BriefCard(
+                                    brief: brief,
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                  ),
                                 for (final t in tasks)
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 10),
@@ -215,9 +244,9 @@ class _TasksPanelState extends State<TasksPanel> {
                                       reload: _reload,
                                     ),
                                   ),
-                            ],
-                          ),
-                        ),
+                              ],
+                            ),
+                    ),
             ),
           ],
         ),
@@ -255,9 +284,13 @@ class _PulseStrip extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  total == 0 ? context.l10n.quietBoard : context.l10n.onTheBoard(total),
+                  total == 0
+                      ? context.l10n.quietBoard
+                      : context.l10n.onTheBoard(total),
                   style: const TextStyle(
-                      fontWeight: FontWeight.w800, fontSize: 14),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                  ),
                 ),
                 const Spacer(),
                 Text(
@@ -314,8 +347,8 @@ class _PulseStrip extends StatelessWidget {
                   count: needsYou,
                   color: scheme.error,
                   selected: selected == 'needs_you',
-                  onTap: () => onSelect(
-                      selected == 'needs_you' ? null : 'needs_you'),
+                  onTap: () =>
+                      onSelect(selected == 'needs_you' ? null : 'needs_you'),
                 ),
                 _MiniStat(
                   label: context.l10n.working2,
@@ -330,8 +363,8 @@ class _PulseStrip extends StatelessWidget {
                   count: suggested,
                   color: scheme.tertiary,
                   selected: selected == 'suggested',
-                  onTap: () => onSelect(
-                      selected == 'suggested' ? null : 'suggested'),
+                  onTap: () =>
+                      onSelect(selected == 'suggested' ? null : 'suggested'),
                 ),
                 _MiniStat(
                   label: context.l10n.done,
@@ -384,16 +417,12 @@ class _MiniStat extends StatelessWidget {
               Container(
                 width: 8,
                 height: 8,
-                decoration:
-                    BoxDecoration(color: color, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               const SizedBox(width: 7),
               Text(
                 '$count',
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  color: color,
-                ),
+                style: TextStyle(fontWeight: FontWeight.w900, color: color),
               ),
               const SizedBox(width: 5),
               Text(
@@ -451,8 +480,9 @@ class _EmptyTasks extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 48, 12, 32),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 72,
@@ -461,12 +491,17 @@ class _EmptyTasks extends StatelessWidget {
               shape: BoxShape.circle,
               color: ThemeRoles.wellFill(context),
             ),
-            child: Icon(Icons.auto_awesome_rounded,
-                size: 34, color: scheme.primary),
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              size: 34,
+              color: scheme.primary,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
-            filtered ? context.l10n.nothingInThisView : context.l10n.aClearBoard,
+            filtered
+                ? context.l10n.nothingInThisView
+                : context.l10n.aClearBoard,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -488,6 +523,7 @@ class BriefCard extends StatelessWidget {
     super.key,
     required this.brief,
     this.margin = const EdgeInsets.fromLTRB(0, 0, 0, 0),
+
     /// When true, no fill of its own — sits on a parent surface (e.g. the
     /// feed's collapsible brief) so solid and accent never stack.
     this.embedded = false,
@@ -514,9 +550,7 @@ class BriefCard extends StatelessWidget {
     return Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: embedded
-            ? Colors.transparent
-            : ThemeRoles.wellFill(context),
+        color: embedded ? Colors.transparent : ThemeRoles.wellFill(context),
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       ),
       padding: const EdgeInsets.all(16),
@@ -529,11 +563,10 @@ class BriefCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  context.l10n.yourBrief("${content['day'] ?? brief['day'] ?? ''}"),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: fg,
+                  context.l10n.yourBrief(
+                    "${content['day'] ?? brief['day'] ?? ''}",
                   ),
+                  style: TextStyle(fontWeight: FontWeight.w800, color: fg),
                 ),
               ),
             ],
@@ -542,10 +575,7 @@ class BriefCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               context.l10n.needsYou,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: fg,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w700, color: fg),
             ),
             for (final n in needs)
               _line(
@@ -561,10 +591,7 @@ class BriefCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               context.l10n.today,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: fg,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w700, color: fg),
             ),
             for (final e in calendar)
               _line(
@@ -577,10 +604,7 @@ class BriefCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               context.l10n.tasks,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: fg,
-              ),
+              style: TextStyle(fontWeight: FontWeight.w700, color: fg),
             ),
             for (final t in tasks)
               _line('${t['subject']}', '${t['reason'] ?? ''}', fg),
@@ -599,23 +623,26 @@ class BriefCard extends StatelessWidget {
   }
 
   Widget _line(String title, String detail, Color color) => Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text.rich(
+    padding: const EdgeInsets.only(top: 4),
+    child: Text.rich(
+      TextSpan(
+        children: [
           TextSpan(
-            children: [
-              TextSpan(
-                  text: title,
-                  style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-              if (detail.isNotEmpty)
-                TextSpan(
-                  text: '  $detail',
-                  style: TextStyle(
-                      fontSize: 12, color: color.withValues(alpha: .8)),
-                ),
-            ],
+            text: title,
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
           ),
-        ),
-      );
+          if (detail.isNotEmpty)
+            TextSpan(
+              text: '  $detail',
+              style: TextStyle(
+                fontSize: 12,
+                color: color.withValues(alpha: .8),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 class TaskTile extends StatelessWidget {
@@ -643,20 +670,32 @@ class TaskTile extends StatelessWidget {
 
   (String, Color, IconData) _statusMeta(ColorScheme scheme) {
     return switch ('${task['status']}') {
-      'needs_input' => ('Needs input', scheme.error, Icons.priority_high_rounded),
+      'needs_input' => (
+        'Needs input',
+        scheme.error,
+        Icons.priority_high_rounded,
+      ),
       'ready_for_review' => (
-          'Ready for review',
-          scheme.tertiary,
-          Icons.rate_review_outlined
-        ),
+        'Ready for review',
+        scheme.tertiary,
+        Icons.rate_review_outlined,
+      ),
       'failed' => ('Failed', scheme.error, Icons.error_outline_rounded),
-      'working' => (appL10n.data('Working'), scheme.primary, Icons.autorenew_rounded),
+      'working' => (
+        appL10n.data('Working'),
+        scheme.primary,
+        Icons.autorenew_rounded,
+      ),
       'suggested' => (
-          appL10n.data('Suggested'),
-          scheme.tertiary,
-          Icons.lightbulb_outline_rounded
-        ),
-      'resolved' => (appL10n.data('Done'), scheme.outline, Icons.check_circle_outline_rounded),
+        appL10n.data('Suggested'),
+        scheme.tertiary,
+        Icons.lightbulb_outline_rounded,
+      ),
+      'resolved' => (
+        appL10n.data('Done'),
+        scheme.outline,
+        Icons.check_circle_outline_rounded,
+      ),
       _ => ('Task', scheme.onSurfaceVariant, Icons.task_alt_rounded),
     };
   }
@@ -683,7 +722,9 @@ class TaskTile extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 4),
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: .14),
                     borderRadius: BorderRadius.circular(999),
@@ -731,48 +772,51 @@ class TaskTile extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
-                        if (status == 'suggested') ...[
-                          FilledButton(
-                            onPressed: () => _do(context, 'task_start'),
-                            child: Text(context.l10n.start),
-                          ),
-                          TextButton(
-                            onPressed: () => _do(context, 'task_hide'),
-                            child: Text(context.l10n.hideLabel),
-                          ),
-                        ],
-                        if (status == 'needs_input')
-                          FilledButton(
-                            onPressed: () async {
-                              final text =
-                                  await askText(context, context.l10n.answer3, lines: 3);
-                              if (text != null &&
-                                  text.trim().isNotEmpty &&
-                                  context.mounted) {
-                                await _do(context, 'task_answer', {
-                                  'text': text.trim(),
-                                });
-                              }
-                            },
-                            child: Text(context.l10n.answer3),
-                          ),
-                        if (status == 'ready_for_review' ||
-                            status == 'failed' ||
-                            status == 'needs_input')
-                          FilledButton.tonal(
-                            onPressed: () => _do(context, 'task_resolve'),
-                            child: Text(context.l10n.resolve),
-                          ),
-                        if (status == 'failed' && task['retryable'] == true)
-                          OutlinedButton(
-                            onPressed: () => _do(context, 'task_start'),
-                            child: Text(context.l10n.tryAgain),
-                          ),
-                        if (status == 'resolved')
-                          TextButton(
-                            onPressed: () => _do(context, 'task_reopen'),
-                            child: Text(context.l10n.reopen),
-                          ),
+                if (status == 'suggested') ...[
+                  FilledButton(
+                    onPressed: () => _do(context, 'task_start'),
+                    child: Text(context.l10n.start),
+                  ),
+                  TextButton(
+                    onPressed: () => _do(context, 'task_hide'),
+                    child: Text(context.l10n.hideLabel),
+                  ),
+                ],
+                if (status == 'needs_input')
+                  FilledButton(
+                    onPressed: () async {
+                      final text = await askText(
+                        context,
+                        context.l10n.answer3,
+                        lines: 3,
+                      );
+                      if (text != null &&
+                          text.trim().isNotEmpty &&
+                          context.mounted) {
+                        await _do(context, 'task_answer', {
+                          'text': text.trim(),
+                        });
+                      }
+                    },
+                    child: Text(context.l10n.answer3),
+                  ),
+                if (status == 'ready_for_review' ||
+                    status == 'failed' ||
+                    status == 'needs_input')
+                  FilledButton.tonal(
+                    onPressed: () => _do(context, 'task_resolve'),
+                    child: Text(context.l10n.resolve),
+                  ),
+                if (status == 'failed' && task['retryable'] == true)
+                  OutlinedButton(
+                    onPressed: () => _do(context, 'task_start'),
+                    child: Text(context.l10n.tryAgain),
+                  ),
+                if (status == 'resolved')
+                  TextButton(
+                    onPressed: () => _do(context, 'task_reopen'),
+                    child: Text(context.l10n.reopen),
+                  ),
               ],
             ),
           ],
@@ -849,7 +893,8 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
             const SizedBox(width: 8),
             Expanded(
               child: InkWell(
-                onTap: widget.onOpenTasks ??
+                onTap:
+                    widget.onOpenTasks ??
                     () => showTasksPanel(context, widget.dependencies),
                 child: Text(
                   '${task['title']}',

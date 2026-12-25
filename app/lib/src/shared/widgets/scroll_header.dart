@@ -29,9 +29,26 @@ List<Widget> withScrollHeader(BuildContext context, List<Widget> children) {
 
 /// A state with no list (loading, empty, failed) as a scrolling page that
 /// still shows the header above it.
-Widget scrollHeaderPage(BuildContext context, Widget page, {double height = 360}) {
+///
+/// With [fill] the state takes all the room left under the header, so an
+/// empty note sits in the middle of that free space. Without it the state gets
+/// a fixed [height] (what a loading skeleton needs).
+Widget scrollHeaderPage(
+  BuildContext context,
+  Widget page, {
+  double height = 360,
+  bool fill = false,
+}) {
   final header = ScrollHeaderScope.maybeOf(context);
   if (header == null) return page;
+  if (fill) {
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(child: header),
+        SliverFillRemaining(hasScrollBody: false, child: page),
+      ],
+    );
+  }
   return ListView(children: [header, SizedBox(height: height, child: page)]);
 }
 

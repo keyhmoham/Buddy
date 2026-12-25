@@ -306,7 +306,7 @@ class _MarketScreenState extends State<MarketScreen> {
             const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10),
           )
         : _error != null
-        ? scrollHeaderPage(context, Center(child: Text(_error!)))
+        ? scrollHeaderPage(context, Center(child: Text(_error!)), fill: true)
         : scrolling
         ? SelectedTabPage(controller: DefaultTabController.of(context), pages: lists)
         : TabBarView(children: lists);
@@ -463,7 +463,7 @@ class _ListingListState extends State<_ListingList> {
         message: apps
             ? context.l10n.appsAppearHereWhenCreatorsPublish
             : context.l10n.browseAgentsThenAddOneTo,
-      ));
+      ), fill: true);
     }
     final editorial = widget.editorial && _category == null && items.isNotEmpty;
     final railCount = editorial ? (items.length - 1).clamp(0, 8) : 0;

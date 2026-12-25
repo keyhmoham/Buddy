@@ -409,7 +409,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
             const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10),
           )
         : _error != null
-            ? scrollHeaderPage(context, Center(child: Text(_error!)))
+            ? scrollHeaderPage(context, Center(child: Text(_error!)), fill: true)
             : scrolling
                 ? SelectedTabPage(controller: DefaultTabController.of(context), pages: pages)
                 : TabBarView(children: pages);
@@ -509,6 +509,7 @@ class _AgentsTab extends StatelessWidget {
           title: context.l10n.noAgentsYet2,
           message: context.l10n.spinUpAnAssistantWithIts,
         ),
+        fill: true,
       );
     }
     final running = agents.where((b) => b.status == 'running').length;
@@ -592,6 +593,7 @@ class _ToolsTab extends StatelessWidget {
           title: context.l10n.noAppsYet,
           message: context.l10n.buildABackendAndTheFrontend,
         ),
+        fill: true,
       );
     }
     return LayoutBuilder(builder: (context, box) {
