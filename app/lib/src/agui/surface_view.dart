@@ -10,6 +10,7 @@ import 'card_frame.dart';
 import 'governance_cards.dart';
 import 'hitl.dart';
 import 'surface.dart';
+import 'theme_card.dart';
 
 /// Renders an [AgUiSurface] in chat (or compact desk) by reusing the App UI
 /// kit builders — one component vocabulary, no parallel widget set.
@@ -462,6 +463,8 @@ class AgUiSurfaceView extends StatelessWidget {
         return AgUiSuggestion(props: props);
       case 'Connect':
         return AgUiConnect(props: props);
+      case 'Theme':
+        return AgUiTheme(props: props);
       case 'Table':
         // Alias → DataGrid (ui_kit).
         return _kit(

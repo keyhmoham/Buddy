@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../shared/widgets/adaptive_sheet.dart';
 import 'mini_app_frame.dart';
 import 'mini_app_state.dart';
 import 'telegram_launch.dart';
@@ -14,7 +15,7 @@ import 'telegram_launch.dart';
 /// without the bridge.
 ///
 /// A phone gets a full page; a wide screen gets a centred window like Telegram Desktop's.
-Future<void> showMiniApp(BuildContext context, {required String title, required String signedUrl, Future<void> Function(Uri url)? openExternal}) async {
+Future<void> showMiniApp(BuildContext context, {required String title, required String signedUrl, bool full = true, Future<void> Function(Uri url)? openExternal}) async {
   Future<void> external(Uri u) async {
     if (openExternal != null) return openExternal(u);
     await launchUrl(u, mode: LaunchMode.externalApplication);
@@ -24,25 +25,76 @@ Future<void> showMiniApp(BuildContext context, {required String title, required 
     await external(Uri.parse(signedUrl));
     return;
   }
-  final page = MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external);
   final size = MediaQuery.sizeOf(context);
   if (size.width >= 720) {
+    // A wide screen gets a centred window like Telegram Desktop's.
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => Dialog(
         clipBehavior: Clip.antiAlias,
         insetPadding: const EdgeInsets.all(24),
-        child: SizedBox(width: 440, height: size.height - 48 < 820 ? size.height - 48 : 820, child: page),
+        child: SizedBox(
+          width: 440,
+          height: size.height - 48 < 820 ? size.height - 48 : 820,
+          child: MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external),
+        ),
       ),
     );
-  } else {
-    await Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => page));
+    return;
   }
+  // A phone gets the app's bottom sheet: it opens tall (full screen when the bot asks), the handle
+  // drags it to two thirds, up to full screen, or down to close. Only the handle drags: the page
+  // inside is touched itself.
+  await showAdaptiveSheet<void>(
+    context,
+    alwaysExpandable: true,
+    initialExtent: full ? 1 : 0.94,
+    dragFromContent: false,
+    isDismissible: false,
+    handle: const _MiniAppHandle(),
+    surface: (c, radius, content) => ClipRRect(
+      borderRadius: radius,
+      child: Material(color: Theme.of(c).colorScheme.surface, child: content),
+    ),
+    body: MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external, inSheet: true),
+  );
 }
 
+class _MiniAppHandle extends StatelessWidget {
+  const _MiniAppHandle();
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 22,
+        child: Center(
+          child: Container(
+            width: 36,
+            height: 4,
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .4), borderRadius: BorderRadius.circular(2)),
+          ),
+        ),
+      );
+}
+
+typedef MiniAppFrameBuilder = Widget Function({
+  Key? key,
+  required String url,
+  required void Function(String type, Object? data) onEvent,
+  required void Function(void Function(String type, Object? data) send) onReady,
+  required void Function({required bool loading, String? error}) onStatus,
+  required Future<void> Function(Uri url) openExternal,
+  required Color background,
+});
+
 class MiniAppPage extends StatefulWidget {
-  const MiniAppPage({super.key, required this.title, required this.signedUrl, required this.openExternal});
+  const MiniAppPage({super.key, required this.title, required this.signedUrl, required this.openExternal, this.inSheet = false, this.frameBuilder = miniAppFrame});
+
+  /// The view that runs the page; a test puts a stand-in here.
+  final MiniAppFrameBuilder frameBuilder;
+
+  /// Shown in the bottom sheet: the sheet already clears the status bar.
+  final bool inSheet;
   final String title;
   final String signedUrl;
   final Future<void> Function(Uri url) openExternal;
@@ -92,6 +144,7 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
   }
 
   bool _heard = false;
+  bool _closed = false;
 
   void _changed() {
     if (mounted) setState(() {});
@@ -117,7 +170,11 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
 
   @override
   void close() {
-    if (mounted) Navigator.of(context).maybePop(true);
+    // pop, not maybePop: this page's PopScope answers every maybePop by asking to close, which
+    // would ask again, and again.
+    if (_closed || !mounted) return;
+    _closed = true;
+    Navigator.of(context).pop();
   }
 
   @override
@@ -168,10 +225,10 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
         context: context,
         builder: (c) => AlertDialog(
           title: Text(widget.title),
-          content: Text(context.l10n.close),
+          content: Text(context.l10n.youHaveUnsavedChanges),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: Text(m.cancelButtonLabel)),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(context.l10n.close)),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(context.l10n.leave)),
           ],
         ),
       );
@@ -213,7 +270,7 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _state.setViewport(box.maxHeight, EdgeInsets.only(bottom: pad.bottom));
         });
-        return miniAppFrame(
+        return widget.frameBuilder(
           key: ValueKey(_generation),
           url: _url!,
           background: bg,
@@ -246,7 +303,7 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
         );
       },
     );
-    return PopScope(
+    final page = PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_onBack());
@@ -300,6 +357,7 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
         ),
       ),
     );
+    return widget.inSheet ? MediaQuery.removePadding(context: context, removeTop: true, child: page) : page;
   }
 }
 
