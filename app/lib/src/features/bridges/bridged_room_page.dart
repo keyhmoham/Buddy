@@ -38,6 +38,7 @@ import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
 import 'mini_app/mini_app_page.dart';
 import 'mini_app/telegram_links.dart';
+import '../explore/explore_text.dart';
 import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
@@ -106,8 +107,33 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   String _lastSeen = '';
   bool _prefetching = false;
   String _pressing = '';
+  bool _joining = false;
 
   BridgedChat? get _chat => widget.repo.chat(widget.chatId);
+
+  /// Set while the chat is only looked at, from a search, and can be joined.
+  Future<String> Function()? get _join => widget.repo.visitOf(widget.chatId)?.join;
+
+  Future<void> _joinChat() async {
+    final join = _join;
+    if (join == null || _joining) return;
+    setState(() => _joining = true);
+    try {
+      final id = await join();
+      if (!mounted) return;
+      if (id.isNotEmpty && id != widget.chatId && widget.repo.chat(id) != null) {
+        // The network gave the joined chat another id: the page follows it.
+        await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+          builder: (_) => BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl),
+        ));
+        return;
+      }
+    } catch (e) {
+      _snack(_errorText(e));
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+  }
 
   String get _platformName {
     if (widget.platformName != null) return widget.platformName!;
@@ -138,7 +164,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   void _makeAgent() {
     final chat = _chat;
     final agents = widget.agents;
-    if (_agent != null || agents == null || chat == null) return;
+    // A chat that is only looked at gets no twin room and no agents until it is joined.
+    if (_agent != null || agents == null || chat == null || _join != null) return;
     _agent = AgentChatController(agents, platform: chat.platform, chatId: chat.id)..addListener(_agentChanged);
     unawaited(_agent!.load());
   }
@@ -744,17 +771,18 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       dependencies: widget.dependencies,
       controller: _shell,
       embedded: widget.embedded,
+      chatOnly: _join != null,
       title: chat.title,
       subtitle: chat.kind != 'dm' && chat.members > 0 ? '${chat.members} members · $_platformName' : _platformName,
       onTitleTap: isLocalChat(chat.id) ? null : () => unawaited(_openProfile(chat)),
       avatarBuilder: (size) => ChatAvatar(chat: summary, radius: size / 2),
       spaceId: agent?.spaceId ?? '',
       roomId: agent?.roomId ?? '',
-      actions: [
+      actions: _join != null ? const [] : [
         IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(Icons.history_rounded)),
         IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(Icons.schedule_rounded)),
       ],
-      menu: _menu(chat),
+      menu: _join != null ? null : _menu(chat),
       library: (context, {bool card = false}) => _library(chat, card: card),
       chat: (context, topInset) => RoomChat(
         room: chat.title,
@@ -776,7 +804,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
               },
         onTyping: () => unawaited(repo.typing(chat.id, on: true)),
         typing: typingNames(repo.typingIn(chat.id), chat, context.l10n.someone),
-        composerNotice: chat.blocked ? context.l10n.youBlockedThisChat : (chat.caps.noSend ? noSendNotice(context, chat.caps.noSendWhy) : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null)),
+        composerBar: _join == null ? null : _JoinBar(kind: chat.kind, busy: _joining, onJoin: () => unawaited(_joinChat())),
+        composerNotice: _join != null ? context.l10n.joinToSendMessages : chat.blocked ? context.l10n.youBlockedThisChat : (chat.caps.noSend ? noSendNotice(context, chat.caps.noSendWhy) : (chat.request ? context.l10n.thisIsAMessageRequestNothing : null)),
         chrome: _chrome,
         inputController: _input,
         bare: true,
@@ -861,6 +890,27 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
             if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'forget', child: row(Icons.cleaning_services_outlined, context.l10n.clearWhatIAskedAgentsHere)),
           ];
         },
+      );
+}
+
+/// Where the composer stands in a chat that is only looked at: one button that joins it.
+class _JoinBar extends StatelessWidget {
+  const _JoinBar({required this.kind, required this.busy, required this.onJoin});
+  final String kind;
+  final bool busy;
+  final VoidCallback onJoin;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          key: const ValueKey('join-found-chat'),
+          onPressed: busy ? null : onJoin,
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+          child: busy
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : Text(kind == 'channel' ? exploreText(context, 'Join channel', 'عضویت در کانال') : exploreText(context, 'Join group', 'عضویت در گروه')),
+        ),
       );
 }
 

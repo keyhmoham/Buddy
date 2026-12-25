@@ -19,6 +19,7 @@ import '../../../core/theme/shell_layout_builder.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../core/theme/theme_ui_spec.dart';
+import '../../../data/models/messenger_find.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
@@ -685,7 +686,23 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   List<ExploreSuggestion> _suggestions() {
     final deps = widget.dependencies;
+    final network = exploreSearch.network;
+    bool popular(String kind) => network?.sources.any((s) => network.isOn(s) && s.offers.any((o) => o.kind == kind && o.discover && !o.risky)) ?? false;
     return [
+      if (popular(FindKinds.apps))
+        ExploreSuggestion(
+          Icons.rocket_launch_outlined,
+          'Popular mini apps',
+          'مینی‌اپ‌های محبوب',
+          () => exploreSearch.setScope(ExploreScope.bots),
+        ),
+      if (popular(FindKinds.channels) || popular(FindKinds.feeds))
+        ExploreSuggestion(
+          Icons.campaign_outlined,
+          'Discover channels',
+          'کشف کانال‌ها',
+          () => exploreSearch.setScope(ExploreScope.channels),
+        ),
       ExploreSuggestion(
         Icons.chat_bubble_outline_rounded,
         'Find a chat',

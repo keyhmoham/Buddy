@@ -238,6 +238,45 @@ class ReadCache {
     } catch (_) {}
   }
 
+  /// The kept messenger messages that hold every word of [query] (in the text, the file's name or the sender's), newest
+  /// first, with their chat's id. Read on the device from the encrypted cache: nothing is asked of the node.
+  Future<List<(String, Map<String, dynamic>)>> searchMessenger(String accountId, String query, {int limit = 20}) async {
+    final words = foldForSearch(query).split(' ').where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return const [];
+    try {
+      final cache = await _storeFor(accountId);
+      if (cache == null) return const [];
+      final found = await cache.searchLogs(MessengerLogAdapter.keyOf(''), (m) {
+        if (m['redacted'] == true || m['view_once'] == true) return false;
+        final media = m['media'], sender = m['sender'];
+        final text = foldForSearch('${m['body'] ?? ''} ${media is Map ? media['name'] ?? '' : ''} ${sender is Map ? sender['name'] ?? '' : ''}');
+        return words.every(text.contains);
+      }, limit: limit);
+      return [for (final (chat, e) in found) (chat, e.json)];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Text as a search compares it: lower case, one kind of Persian/Arabic letters and digits, no diacritics or joiners.
+  static String foldForSearch(String s) {
+    final out = StringBuffer();
+    for (final r in s.toLowerCase().runes) {
+      if ((r >= 0x064B && r <= 0x065F) || r == 0x0640 || r == 0x200D) continue;
+      out.writeCharCode(switch (r) {
+        0x064A || 0x0649 => 0x06CC,
+        0x0643 => 0x06A9,
+        0x0629 => 0x0647,
+        0x0622 || 0x0623 || 0x0625 => 0x0627,
+        0x200C || 0x0A || 0x0D || 0x09 => 0x20,
+        >= 0x06F0 && <= 0x06F9 => r - 0x06F0 + 0x30,
+        >= 0x0660 && <= 0x0669 => r - 0x0660 + 0x30,
+        _ => r,
+      });
+    }
+    return out.toString();
+  }
+
   /// A bridged chat the person left or cleared.
   Future<void> forgetMessengerChat(String accountId, String chatId) => _serial(() => _forgetChat(accountId, chatId));
 

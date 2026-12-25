@@ -16,10 +16,14 @@ import '../../shared/widgets/glass_surface.dart';
 import '../assistant/assistant_common.dart';
 import '../assistant/tasks_panel.dart';
 import '../home/presentation/workspace_entry.dart' as entry;
+import '../../core/network/messenger_api.dart';
+import '../../data/models/messenger_find.dart';
 import '../messenger/presentation/chat_page.dart';
 import '../search_feed/presentation/rich_post_parser.dart' show markupPreview;
 import 'explore_market.dart' as store;
 import 'explore_text.dart';
+import 'network/network_results.dart';
+import 'network/network_search.dart';
 import 'today_controller.dart';
 
 /// What the Explore search can be narrowed to. [all] searches every kind and
@@ -29,7 +33,11 @@ enum ExploreScope {
   people,
   spaces,
   chats,
+  channels,
+  messages,
+  media,
   posts,
+  bots,
   agents,
   apps,
   themes,
@@ -42,11 +50,30 @@ String exploreScopeLabel(BuildContext context, ExploreScope s) => switch (s) {
   ExploreScope.spaces => exploreText(context, 'Spaces', 'فضاها'),
   ExploreScope.chats => exploreText(context, 'Chats', 'گفتگوها'),
   ExploreScope.posts => exploreText(context, 'Posts', 'پست‌ها'),
+  ExploreScope.channels => exploreText(context, 'Channels & groups', 'کانال‌ها و گروه‌ها'),
+  ExploreScope.messages => exploreText(context, 'Messages', 'پیام‌ها'),
+  ExploreScope.media => exploreText(context, 'Media', 'رسانه'),
+  ExploreScope.bots => exploreText(context, 'Bots & mini apps', 'ربات‌ها و مینی‌اپ‌ها'),
   ExploreScope.agents => exploreText(context, 'Agents', 'عامل‌ها'),
   ExploreScope.apps => exploreText(context, 'Apps', 'برنامه‌ها'),
   ExploreScope.themes => exploreText(context, 'Themes', 'پوسته‌ها'),
   ExploreScope.tasks => exploreText(context, 'Tasks', 'کارها'),
 };
+
+/// What a scope asks the person's messengers for, in the order it is shown. Empty: that scope is Buddy's own.
+List<String> findKindsOf(ExploreScope s) => switch (s) {
+  ExploreScope.all => const [FindKinds.people, FindKinds.channels, FindKinds.groups, FindKinds.bots, FindKinds.apps, FindKinds.messages, FindKinds.posts],
+  ExploreScope.people => const [FindKinds.people],
+  ExploreScope.channels => const [FindKinds.channels, FindKinds.groups, FindKinds.servers, FindKinds.feeds, FindKinds.packs],
+  ExploreScope.messages => const [FindKinds.messages],
+  ExploreScope.media => const [FindKinds.media],
+  ExploreScope.posts => const [FindKinds.posts],
+  ExploreScope.bots => const [FindKinds.apps, FindKinds.bots],
+  _ => const [],
+};
+
+/// The tab that shows all of a kind.
+ExploreScope _scopeOfKind(String kind) => ExploreScope.values.firstWhere((s) => s != ExploreScope.all && findKindsOf(s).contains(kind), orElse: () => ExploreScope.all);
 
 /// One search answer, whatever kind it is.
 class ExploreHit {
@@ -71,7 +98,32 @@ class ExploreHit {
 /// The Explore page's search state: the text, the scope and the answers,
 /// fetched (debounced) from the same services the Explore panel uses.
 class ExploreSearchController extends ChangeNotifier {
-  ExploreSearchController(this.dependencies, {required this.today});
+  ExploreSearchController(this.dependencies, {required this.today}) {
+    final repo = dependencies.messengers, api = dependencies.messengerApi;
+    if (repo != null && api is MessengerFinder) {
+      network = NetworkSearch(repo, api as MessengerFinder)..addListener(notifyListeners);
+      // Explore may be the first page opened: which networks there are is asked here too.
+      if (repo.available == null) unawaited(repo.init());
+    }
+  }
+
+  /// The search in the person's messengers; null when this node or build has none.
+  NetworkSearch? network;
+
+  static const _networkOnly = {ExploreScope.channels, ExploreScope.messages, ExploreScope.media, ExploreScope.bots};
+
+  /// The scopes that lead somewhere: a tab only messengers can fill shows when one of them can.
+  List<ExploreScope> get scopes => [
+    for (final s in ExploreScope.values)
+      if (!_networkOnly.contains(s) ||
+          s == _scope ||
+          (network?.offers({...findKindsOf(s)}) ?? false) ||
+          (s == ExploreScope.messages && (dependencies.messengers?.hasAccounts ?? false)))
+        s,
+  ];
+
+  /// The person pressed search: the words go to the messengers too.
+  void submit() => network?.submit();
 
   final AppDependencies dependencies;
   final TodayController today;
@@ -109,12 +161,14 @@ class ExploreSearchController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _debounce?.cancel();
+    network?.dispose();
     super.dispose();
   }
 
   void setQuery(String value) {
     if (value == _query) return;
     _query = value;
+    _look();
     _schedule();
     notifyListeners();
   }
@@ -122,6 +176,7 @@ class ExploreSearchController extends ChangeNotifier {
   void setScope(ExploreScope s) {
     if (s == _scope) return;
     _scope = s;
+    _look();
     _schedule(immediate: true);
     notifyListeners();
   }
@@ -131,11 +186,14 @@ class ExploreSearchController extends ChangeNotifier {
     _generation++;
     _query = '';
     _scope = ExploreScope.all;
+    network?.clear();
     results = const {};
     loading = false;
     failed = false;
     notifyListeners();
   }
+
+  void _look() => network?.look(_query, {if (active) ...findKindsOf(_scope)});
 
   void _schedule({bool immediate = false}) {
     _debounce?.cancel();
@@ -317,6 +375,10 @@ class ExploreSearchController extends ChangeNotifier {
               ),
         ].take(limit).toList();
       case ExploreScope.all:
+      case ExploreScope.channels:
+      case ExploreScope.messages:
+      case ExploreScope.media:
+      case ExploreScope.bots:
         return const [];
     }
   }
@@ -361,6 +423,8 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
   // Keeps the field's text and focus when the page swaps between the
   // landing layout and the results layout.
   final _pillKey = GlobalKey();
+  final _chosenKey = GlobalKey();
+  ExploreScope _shownScope = ExploreScope.all;
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
 
   @override
@@ -383,6 +447,14 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       _field.text = widget.controller.query;
     }
     if (mounted) setState(() {});
+    if (_shownScope != widget.controller.scope) {
+      _shownScope = widget.controller.scope;
+      // A scope chosen from somewhere else (a shortcut, "Show all") may have its chip off the row's edge.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final chip = _chosenKey.currentContext;
+        if (chip != null && chip.mounted) unawaited(Scrollable.ensureVisible(chip, alignment: .5, duration: const Duration(milliseconds: 220)));
+      });
+    }
   }
 
   @override
@@ -430,9 +502,10 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                for (final s in ExploreScope.values) ...[
-                  if (s != ExploreScope.values.first) const SizedBox(width: 7),
+                for (final s in c.scopes) ...[
+                  if (s != ExploreScope.all) const SizedBox(width: 7),
                   ChoiceChip(
+                    key: c.scope == s ? _chosenKey : null,
                     label: Text(exploreScopeLabel(context, s)),
                     selected: c.scope == s,
                     showCheckmark: false,
@@ -498,6 +571,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
               controller: _field,
               focusNode: _focus,
               onChanged: c.setQuery,
+              onSubmitted: (_) => c.submit(),
               onTap: () => setState(() {}),
               textInputAction: TextInputAction.search,
               style: TextStyle(fontSize: large ? 16 : 14.5),
@@ -596,17 +670,29 @@ class ExploreResults extends StatelessWidget {
       final scheme = Theme.of(context).colorScheme;
       final q = controller.query.trim();
       final groups = _groups(context);
+      final net = controller.network;
+      final kinds = findKindsOf(controller.scope);
+      final overview = controller.scope == ExploreScope.all;
+      final networked = net != null && kinds.isNotEmpty && net.offers({...kinds});
+      final found = networked && (net.busy || net.slotsOf({...kinds}).any((s) => s.state != FindState.idle));
+      final showsKept = net != null && net.kept.isNotEmpty && (overview || controller.scope == ExploreScope.messages);
       final empty = groups.every((g) => g.hits.isEmpty);
+      // Messengers were asked and every one of them came back with nothing.
+      final nothing = found && !net.busy && net.hitsOf({...kinds}).isEmpty && net.slotsOf({...kinds}).every((s) => s.state == FindState.done && (s.asked || !s.offer.quota));
+      // Something else on the page answers, or is about to be asked, so "no results" would be wrong.
+      final quiet = showsKept || (found && !nothing) || (networked && net.submitted == null);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (q.isNotEmpty) _AskRow(query: q, onAsk: onAsk),
-          if (controller.loading && empty)
+          if (networked) NetworkBar(search: net, dependencies: dependencies),
+          if (networked) FindFilters(search: net),
+          if (controller.loading && empty && !quiet)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 36),
               child: Center(child: CircularProgressIndicator()),
             )
-          else if (empty)
+          else if (empty && !quiet)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 36),
               child: Text(
@@ -666,6 +752,22 @@ class ExploreResults extends StatelessWidget {
                 ),
               ),
             ],
+          if (showsKept)
+            KeptSection(
+              search: net,
+              dependencies: dependencies,
+              query: q,
+              brief: overview,
+              onAll: () => controller.setScope(ExploreScope.messages),
+            ),
+          if (networked)
+            NetworkSections(
+              search: net,
+              dependencies: dependencies,
+              kinds: kinds,
+              brief: overview,
+              onShowKind: (k) => controller.setScope(_scopeOfKind(k)),
+            ),
         ],
       );
     },
@@ -844,7 +946,7 @@ class _HitRow extends StatelessWidget {
       case ExploreScope.tasks:
         await showTasksPanel(context, dependencies);
         await controller.today.load();
-      case ExploreScope.all:
+      default:
         break;
     }
   }

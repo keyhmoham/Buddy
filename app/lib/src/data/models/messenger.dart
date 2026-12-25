@@ -4,6 +4,7 @@
 library;
 
 import '../../core/l10n/l10n.dart';
+import 'messenger_find.dart';
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 bool _bool(Object? v) => v == true;
@@ -106,6 +107,7 @@ class MessengerPlatform {
     this.logins = const [],
     this.error = '',
     this.onDevice = false,
+    this.finds = const [],
   });
   final String id;
   final String name;
@@ -129,6 +131,9 @@ class MessengerPlatform {
   final List<MessengerLogin> logins;
   final String error;
 
+  /// What the network can be searched for from Explore. Empty when the node cannot search it.
+  final List<FindOffer> finds;
+
   bool get isUp => state == 'up';
   bool get canLogin => isUp && flows.isNotEmpty;
 
@@ -147,6 +152,7 @@ class MessengerPlatform {
       flows: _list(j['flows'], LoginFlow.fromJson),
       logins: _list(j['logins'], (m) => MessengerLogin.fromJson(m, platform: id)),
       error: _str(j['error']),
+      finds: _list(j['finds'], FindOffer.fromJson),
     );
   }
 }

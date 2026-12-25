@@ -1,0 +1,82 @@
+import 'package:buddy/src/core/network/messenger_api.dart';
+import 'package:buddy/src/data/models/messenger.dart';
+import 'package:buddy/src/data/models/messenger_find.dart';
+
+import '../bridges/fakes.dart';
+
+/// A gateway that can be searched: it answers what a test set for `platform/kind` and records what was asked.
+class FakeFinderApi extends FakeMessengerApi implements MessengerFinder {
+  final asked = <String>[];
+  final Map<String, Object> answers = {};
+  final joined = <String>[], started = <String>[], sponsored = <String>[], forgotten = <String>[], readMarks = <String>[];
+  final Map<String, FoundPeek> peeks = {};
+  List<KeptMessage> keptMessages = [];
+  void Function(String target)? onJoin;
+
+  @override
+  Future<void> markRead(String chatId) async => readMarks.add(chatId);
+
+  @override
+  Future<FindPage> find(String platform, String login, String kind, String query, {String cursor = '', int limit = 20, String media = '', String sort = '', bool check = false, int payStars = 0}) async {
+    asked.add([platform, kind, query, if (cursor.isNotEmpty) 'after:$cursor', if (media.isNotEmpty) media, if (sort.isNotEmpty) sort, if (check) 'check', if (payStars > 0) 'pay:$payStars'].join('/'));
+    final key = '$platform/$kind${check ? '/check' : ''}${cursor.isEmpty ? '' : '/$cursor'}';
+    final a = answers[key];
+    if (a is Exception) throw a;
+    if (a is Future<FindPage>) return a;
+    return a as FindPage? ?? const FindPage();
+  }
+
+  @override
+  Future<FoundPeek> peekFound(String platform, String login, String target) async => peeks[target] ?? (throw const GatewayException('not_found', 'Not found'));
+
+  @override
+  Future<String> joinFound(String platform, String login, String target) async {
+    joined.add(target);
+    onJoin?.call(target);
+    return target;
+  }
+
+  @override
+  Future<String> startFound(String platform, String login, String target) async {
+    started.add(target);
+    return 'chat1';
+  }
+
+  @override
+  Future<ButtonResult> openFoundApp(String platform, String login, String target) async => const ButtonResult(url: 'https://app.test/', webApp: true);
+
+  @override
+  Future<void> sponsorEvent(String platform, String login, String ad, String event) async => sponsored.add('$ad:$event');
+
+  @override
+  Future<List<KeptMessage>> searchKept(String query, {int limit = 20}) async => keptMessages;
+
+  @override
+  Future<void> forgetKept(String chatId) async => forgotten.add(chatId);
+}
+
+const telegramFinds = [
+  FindOffer(kind: 'channels', discover: true),
+  FindOffer(kind: 'groups'),
+  FindOffer(kind: 'people'),
+  FindOffer(kind: 'bots'),
+  FindOffer(kind: 'apps', discover: true),
+  FindOffer(kind: 'posts', quota: true),
+  FindOffer(kind: 'messages', scope: 'mine'),
+  FindOffer(kind: 'media', scope: 'mine', media: ['photo', 'video', 'file', 'link']),
+];
+const blueskyFinds = [
+  FindOffer(kind: 'posts', public: true, sorts: ['latest', 'top']),
+  FindOffer(kind: 'people', public: true),
+  FindOffer(kind: 'feeds', public: true, discover: true),
+];
+const twitterFinds = [FindOffer(kind: 'people', careful: 'account_risk')];
+
+MessengerPlatform findPlatform(String id, String name, List<FindOffer> finds, {bool login = true}) => MessengerPlatform(
+      id: id,
+      name: name,
+      state: 'up',
+      support: 'supported',
+      finds: finds,
+      logins: [if (login) MessengerLogin(id: 'l-$id', name: name, state: 'CONNECTED', platform: id)],
+    );

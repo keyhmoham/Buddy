@@ -55,8 +55,11 @@ class ChatShell extends StatefulWidget {
     this.bottomInset = 0,
     this.topInset = 0,
     this.controller,
+    this.chatOnly = false,
   });
 
+  /// No desk: a chat the person only looks at has no room of theirs behind it.
+  final bool chatOnly;
   final AppDependencies dependencies;
   final String title;
   final String subtitle;
@@ -183,7 +186,7 @@ class _ChatShellState extends State<ChatShell> {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
-      _deskBeside = box.maxWidth >= 900 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
+      _deskBeside = !widget.chatOnly && box.maxWidth >= 900 && !AppHeightClass.fromHeight(box.maxHeight).isCompact;
       return _build(context);
     });
   }
@@ -246,10 +249,10 @@ class _ChatShellState extends State<ChatShell> {
       body = Stack(children: [
         Positioned.fill(
           child: IndexedStack(
-            index: _surface,
+            index: widget.chatOnly ? 1 : _surface,
             sizing: StackFit.expand,
             children: [
-              DeferredDmDeskPanel(
+              if (widget.chatOnly) const SizedBox.shrink() else DeferredDmDeskPanel(
                 dependencies: widget.dependencies,
                 controller: _desk,
                 spaceId: widget.spaceId,
@@ -271,7 +274,7 @@ class _ChatShellState extends State<ChatShell> {
             SizedBox(
               height: _tabsBarHeight,
               child: Center(
-                child: SegmentedTabBar(
+                child: widget.chatOnly ? null : SegmentedTabBar(
                   selectedIndex: _surface,
                   onTap: _select,
                   labels: [context.l10n.desk, context.l10n.chat],

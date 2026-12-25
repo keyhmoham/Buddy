@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import '../../data/models/messenger.dart';
+import '../../data/models/messenger_find.dart';
 import '../../features/bridges/login/remote_browser.dart' show windowUrl;
 import '../l10n/l10n.dart';
 import 'api_client.dart';
@@ -16,7 +17,7 @@ import '../../data/models/reaction_choices.dart';
 /// homeserver, bridge or secret that ever reaches the app. The node reads a person's other messengers into
 /// the same chat list as their Decillion chats, runs the plugins that draw what each network adds to a
 /// message, and keeps what the person opens as files of theirs.
-class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
+class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder {
   NodeMessengerApi(this._client);
 
   final BuddyApiClient _client;
@@ -380,6 +381,69 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads {
   Future<String> startDm(String platform, String login, String identifier) async {
     final j = await _call('chat_start', {'platform': platform, 'identifier': identifier, if (login.isNotEmpty) 'login': login}, _slow);
     return '${j['chat_id']}';
+  }
+
+  // ── searching the networks (Explore) ──
+
+  static Map<String, dynamic> _at(String platform, String login) => {'platform': platform, if (login.isNotEmpty) 'login': login};
+
+  @override
+  Future<FindPage> find(String platform, String login, String kind, String query, {String cursor = '', int limit = 20, String media = '', String sort = '', bool check = false, int payStars = 0}) async {
+    final j = await _call(
+        'find',
+        {
+          ..._at(platform, login),
+          'kind': kind,
+          'query': query,
+          'limit': limit,
+          if (cursor.isNotEmpty) 'cursor': cursor,
+          if (media.isNotEmpty) 'media': media,
+          if (sort.isNotEmpty) 'sort': sort,
+          if (check) 'check': true,
+          if (payStars > 0) 'pay_stars': payStars,
+        },
+        const Duration(seconds: 40));
+    return FindPage.fromJson(j);
+  }
+
+  @override
+  Future<FoundPeek> peekFound(String platform, String login, String target) async {
+    final j = await _call('peek', {..._at(platform, login), 'target': target}, _slow);
+    return FoundPeek(
+      chat: BridgedChat.fromJson((j['chat'] as Map? ?? const {}).cast()),
+      profile: j['profile'] is Map ? BridgedProfile.fromJson((j['profile'] as Map).cast()) : null,
+      joined: j['joined'] == true,
+      canJoin: j['can_join'] == true,
+      canRead: j['can_read'] == true,
+    );
+  }
+
+  @override
+  Future<String> joinFound(String platform, String login, String target) async => '${(await _call('join', {..._at(platform, login), 'target': target}, _slow))['chat_id'] ?? ''}';
+
+  @override
+  Future<String> startFound(String platform, String login, String target) async => '${(await _call('chat_start', {..._at(platform, login), 'found': target}, _slow))['chat_id'] ?? ''}';
+
+  @override
+  Future<ButtonResult> openFoundApp(String platform, String login, String target) async => ButtonResult.fromJson(await _call('app_open', {..._at(platform, login), 'target': target}, _slow));
+
+  @override
+  Future<void> sponsorEvent(String platform, String login, String ad, String event) async {
+    await _call('sponsor', {..._at(platform, login), 'ad': ad, 'event': event});
+  }
+
+  @override
+  Future<List<KeptMessage>> searchKept(String query, {int limit = 20}) async {
+    final account = _client.session?.accountId;
+    final cache = _client.cache;
+    if (account == null || cache == null) return const [];
+    return [for (final (chat, m) in await cache.searchMessenger(account, query, limit: limit)) KeptMessage(chat, BridgedMessage.fromJson(m))];
+  }
+
+  @override
+  Future<void> forgetKept(String chatId) async {
+    final account = _client.session?.accountId;
+    if (account != null) await _client.cache?.forgetMessengerChat(account, chatId);
   }
 
   // ── plugins ──

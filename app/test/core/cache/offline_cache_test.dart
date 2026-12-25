@@ -29,7 +29,7 @@ class _Node {
         final body = (jsonDecode(req.body) as Map).cast<String, dynamic>();
         final route = routes['${parts[2]}.${parts[3]}'];
         if (route == null) return http.Response('{"error":"nope"}', 404);
-        return http.Response(jsonEncode(route(body)), 200);
+        return http.Response.bytes(utf8.encode(jsonEncode(route(body))), 200, headers: {'content-type': 'application/json; charset=utf-8'});
       });
 }
 
@@ -55,6 +55,26 @@ void main() {
     cache = ReadCache(backend);
     node = _Node();
     client = BuddyApiClient(baseUrl: 'http://node', httpClient: node.client, cache: cache)..session = _session('alice');
+  });
+
+  test('messenger messages are found on the device: every word, Persian and Arabic letters alike, never deleted ones', () async {
+    Map<String, dynamic> m(String id, int ts, String body, {bool gone = false, String by = 'Dana'}) => {'id': id, 'chat_id': 'c', 'ts': ts, 'body': body, 'redacted': gone, 'sender': {'name': by}};
+    node.routes['messenger.history'] = (b) => {
+          'messages': b['chat'] == 'c1' ? [m('1', 1, 'The Invoice is late'), m('2', 2, 'invoice', gone: true), m('3', 3, 'کتاب‌های علی')] : [m('4', 4, 'late invoice again')],
+          'next': '',
+        };
+    await client.call('messenger', 'history', body: {'chat': 'c1', 'limit': 40});
+    await client.call('messenger', 'history', body: {'chat': 'c2', 'limit': 40});
+    await _settle();
+    final before = node.calls;
+    Future<List<String>> found(String q) async => [for (final (chat, j) in await cache.searchMessenger('alice', q)) '$chat/${j['id']}'];
+    expect(await found('late invoice'), ['c2/4', 'c1/1']);
+    expect(await found('كتاب'), ['c1/3']);
+    expect(await found('dana again'), ['c2/4']);
+    expect(await found('nothing here'), isEmpty);
+    expect(await found('  '), isEmpty);
+    expect(await cache.searchMessenger('bob', 'invoice'), isEmpty);
+    expect(node.calls, before);
   });
 
   test('a read is answered from the cache when the node cannot be reached', () async {

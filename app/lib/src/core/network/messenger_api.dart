@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../data/models/messenger.dart';
+import '../../data/models/messenger_find.dart';
 import '../../data/models/reaction_choices.dart';
 
 /// What the app asks of the person's messengers (WhatsApp, Telegram, Signal, Discord, Slack, …).
@@ -145,6 +146,35 @@ abstract class MessengerApi {
   /// Live changes, as a stream that follows the node's `messenger.updates`. May throw [UnsupportedError]
   /// where following is not possible (the repository then polls).
   Stream<GatewayEvent> events();
+}
+
+/// Searching the person's messengers from Explore. Separate from [MessengerApi] so a fake of the API need not know of it.
+/// One [find] is one kind of thing on one network: the app asks for each and fills its page as answers come.
+abstract interface class MessengerFinder {
+  /// [login] is empty for what needs no account. [check] asks only what is left of the allowance; [payStars] is the price
+  /// the person agreed to for this one search.
+  Future<FindPage> find(String platform, String login, String kind, String query, {String cursor = '', int limit = 20, String media = '', String sort = '', bool check = false, int payStars = 0});
+
+  /// Looks at a public chat without joining it. [target] is an answer's id or handle.
+  Future<FoundPeek> peekFound(String platform, String login, String target);
+
+  /// Joins it. The answer is the chat's id, empty when the network has none for this app to open.
+  Future<String> joinFound(String platform, String login, String target);
+
+  /// The chat with a person or bot that was found.
+  Future<String> startFound(String platform, String login, String target);
+
+  /// The signed address of a bot's mini app.
+  Future<ButtonResult> openFoundApp(String platform, String login, String target);
+
+  /// Tells the network an answer it was paid to show was seen (`view`) or tapped (`click`).
+  Future<void> sponsorEvent(String platform, String login, String ad, String event);
+
+  /// The messages this device keeps that hold [query], newest first. Nothing leaves the device.
+  Future<List<KeptMessage>> searchKept(String query, {int limit = 20});
+
+  /// Drops what this device kept of a chat that was looked at and not joined.
+  Future<void> forgetKept(String chatId);
 }
 
 /// What an API can show of the chats before the node answers: the offline cache's copy (null: it holds none).

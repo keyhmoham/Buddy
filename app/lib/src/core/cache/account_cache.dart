@@ -267,6 +267,23 @@ class AccountCache {
     );
   }
 
+  /// The kept messages of the conversations under [prefix] that [matches] accepts, newest first within each, the
+  /// conversation read last first. At most [perChat] of one conversation, so a busy one does not hide the others.
+  Future<List<(String, LogEntry)>> searchLogs(String prefix, bool Function(Map<String, dynamic> json) matches, {int limit = 20, int perChat = 3}) async {
+    final out = <(String, LogEntry)>[];
+    if (_closed) return out;
+    final chats = await _meta.findKeys(_db, finder: Finder(filter: Filter.custom((r) => (r.key as String).startsWith(prefix)), sortOrders: [SortOrder('at', false)]));
+    for (final chat in chats) {
+      if (_closed || out.length >= limit) break;
+      final rows = await _log(chat).find(_db, finder: Finder(filter: Filter.custom((r) => matches((r['j'] as Map).cast<String, dynamic>())), sortOrders: [SortOrder('t', false)], limit: perChat));
+      for (final r in rows) {
+        out.add((chat.substring(prefix.length), LogEntry(r.key, r.value['t'] as int, (r.value['j'] as Map).cast<String, dynamic>())));
+      }
+    }
+    out.sort((a, b) => b.$2.ts.compareTo(a.$2.ts));
+    return out.length > limit ? out.sublist(0, limit) : out;
+  }
+
   Map<String, dynamic> _extra(Map<String, Object?> meta) => ((meta['x'] as Map?) ?? const {}).cast<String, dynamic>();
 
   Future<void> _trimLogs() async {

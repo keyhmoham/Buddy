@@ -20,6 +20,15 @@ abstract interface class ChatSyncPlugins {
   bool loadedFor(String network);
 }
 
+/// A chat opened from a search without being in the chat list.
+class Visit {
+  const Visit(this.chat, {this.join});
+  final BridgedChat chat;
+
+  /// Joins the chat and answers its id among the person's chats (empty: none yet); null when they are already in it.
+  final Future<String> Function()? join;
+}
+
 /// The person's messengers: which networks are connected, their chats and the
 /// messages of the chats they open. Everything comes from the gateway, in the
 /// one shape every network shares.
@@ -104,6 +113,7 @@ class MessengerRepository extends ChangeNotifier {
     _atStart.clear();
     _opened.clear();
     _openErrors.clear();
+    _visited.clear();
     _synced.clear();
     _watching = null;
     _chatsFresh = false;
@@ -303,7 +313,30 @@ class MessengerRepository extends ChangeNotifier {
     for (final c in chats) {
       if (c.id == id) return c;
     }
-    return null;
+    return _visited[id]?.chat;
+  }
+
+  /// Chats opened from a search that are not in the list: a public channel being looked at ([Visit.join] set), or one of
+  /// the person's own the list has not brought. They never join [chats], and are forgotten when the page closes.
+  final Map<String, Visit> _visited = {};
+
+  /// What is known of a chat that is only being looked at; null for any other.
+  Visit? visitOf(String chatId) => chats.any((c) => c.id == chatId) ? null : _visited[chatId];
+
+  void visit(Visit v) {
+    _visited[v.chat.id] = v;
+    _notify();
+  }
+
+  /// Ends a visit: what was read of the chat goes with it unless it is one of the person's chats now.
+  void endVisit(String chatId) {
+    if (_visited.remove(chatId) == null || chats.any((c) => c.id == chatId)) return;
+    for (final kept in [_messages, _older, _openErrors, _bots]) {
+      kept.remove(chatId);
+    }
+    for (final kept in [_atStart, _opened, _botAsked]) {
+      kept.remove(chatId);
+    }
   }
 
   /// A message the person just sent that the network has not confirmed yet: it is drawn at once (the way a direct chat
@@ -603,6 +636,7 @@ class MessengerRepository extends ChangeNotifier {
   }
 
   Future<void> markRead(String chatId) async {
+    if (visitOf(chatId)?.join != null) return; // looking is not reading: nothing is told to the network
     final before = chat(chatId)?.unread ?? 0;
     try {
       // The badge goes at once; it comes back if the network could not be told.

@@ -117,6 +117,7 @@ class RoomChat extends StatefulWidget {
     this.receipts = false,
     this.peerSeenAt,
     this.composerNotice,
+    this.composerBar,
     this.headerActions = const [],
     this.canModerate = false,
     this.hasMore = false,
@@ -221,6 +222,9 @@ class RoomChat extends StatefulWidget {
 
   /// Shown instead of the composer when no one can write (a blocked chat).
   final String? composerNotice;
+
+  /// Shown in place of [composerNotice]'s words (a Join button); has effect only with a notice set.
+  final Widget? composerBar;
 
   /// Extra buttons at the end of the header (e.g. a chat's menu).
   final List<Widget> headerActions;
@@ -2404,6 +2408,7 @@ class _RoomChatState extends State<RoomChat> {
     final shell = ThemeChrome.inputShell(context, elevated: widget.flat);
     final notice = widget.composerNotice;
     if (notice != null) {
+      if (widget.composerBar case final Widget bar) return bar;
       return Container(
         constraints: const BoxConstraints(minHeight: _composerHeight),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

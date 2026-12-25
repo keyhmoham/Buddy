@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import '../../core/network/messenger_api.dart';
 import '../../core/network/node_messenger_api.dart';
 import '../../data/models/messenger.dart';
+import '../../data/models/messenger_find.dart';
 import 'engine.dart';
 import 'local_messenger_hub.dart';
 import 'room_sync.dart';
@@ -14,7 +15,7 @@ import '../../data/models/reaction_choices.dart';
 /// A chat id that starts `lc_` (and a login process or id that starts `acct_`) belongs to the engine;
 /// everything else goes to the node exactly as before. Where a feature only exists on the node (groups,
 /// polls, agent access, plugins that draw messages), a chat on this device says so instead of failing oddly.
-class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
+class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder {
   CompositeMessengerApi(this.node, this.hub);
   final NodeMessengerApi node;
   final LocalMessengerHub hub;
@@ -239,6 +240,32 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads {
   @override
   Future<BridgedChat> setChatPrefs(String chatId, {bool? pinned, bool? muted, bool clear = false}) =>
       isLocalChat(chatId) ? _guard(() => _local.setPrefs(chatId, pinned: pinned, muted: muted, clear: clear)) : node.setChatPrefs(chatId, pinned: pinned, muted: muted, clear: clear);
+
+  // Searching is the node's: a network that runs on this device alone (login `acct_…`) has none.
+  @override
+  Future<FindPage> find(String platform, String login, String kind, String query, {String cursor = '', int limit = 20, String media = '', String sort = '', bool check = false, int payStars = 0}) =>
+      node.find(platform, login, kind, query, cursor: cursor, limit: limit, media: media, sort: sort, check: check, payStars: payStars);
+
+  @override
+  Future<FoundPeek> peekFound(String platform, String login, String target) => node.peekFound(platform, login, target);
+
+  @override
+  Future<String> joinFound(String platform, String login, String target) => node.joinFound(platform, login, target);
+
+  @override
+  Future<String> startFound(String platform, String login, String target) => node.startFound(platform, login, target);
+
+  @override
+  Future<ButtonResult> openFoundApp(String platform, String login, String target) => node.openFoundApp(platform, login, target);
+
+  @override
+  Future<void> sponsorEvent(String platform, String login, String ad, String event) => node.sponsorEvent(platform, login, ad, event);
+
+  @override
+  Future<List<KeptMessage>> searchKept(String query, {int limit = 20}) => node.searchKept(query, limit: limit);
+
+  @override
+  Future<void> forgetKept(String chatId) => node.forgetKept(chatId);
 
   @override
   Future<String> startDm(String platform, String login, String identifier) => login.startsWith('acct_') ? Future.error(_nodeOnly) : node.startDm(platform, login, identifier);
