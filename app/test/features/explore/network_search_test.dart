@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
+import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/core/theme/default_theme_packs.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/models/messenger_find.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
@@ -217,6 +219,15 @@ void main() {
     });
   });
 
+  test('chips, buttons and bars have the bundled Persian font to fall back on', () {
+    for (final b in Brightness.values) {
+      final t = AppTheme.fromPack(DefaultThemePacks.sky, b);
+      expect(t.chipTheme.labelStyle?.fontFamilyFallback, contains('Vazirmatn'));
+      expect(t.textTheme.labelLarge?.fontFamilyFallback, contains('Vazirmatn'));
+      expect(t.appBarTheme.titleTextStyle?.fontFamilyFallback, contains('Vazirmatn'));
+    }
+  });
+
   group('the page', () {
     late ExploreSearchController c;
 
@@ -239,7 +250,7 @@ void main() {
           body: SingleChildScrollView(
             child: ListenableBuilder(
               listenable: c,
-              builder: (_, __) => Column(children: [ExploreSearchHeader(controller: c, onAsk: (_) {}), ExploreResults(controller: c, dependencies: deps, onAsk: (_) {})]),
+              builder: (_, __) => Column(children: [ExploreSearchHeader(controller: c), ExploreResults(controller: c, dependencies: deps, onAsk: (_) {})]),
             ),
           ),
         ),

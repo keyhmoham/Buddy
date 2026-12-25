@@ -10,6 +10,7 @@ import '../../../data/models/messenger_find.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
+import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../bridges/chat/media_view.dart' show durationLabel, humanSize;
 import '../../bridges/network_mark.dart';
 import '../../bridges/platform_traits.dart';
@@ -742,26 +743,16 @@ class FindFilters extends StatelessWidget {
     return const SizedBox.shrink();
   }
 
-  Widget _row(BuildContext context, List<(String, bool, VoidCallback)> items) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
-          for (final (label, on, tap) in items)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 4),
-              child: TextButton(
-                onPressed: tap,
-                style: TextButton.styleFrom(minimumSize: const Size(0, 34), padding: const EdgeInsets.symmetric(horizontal: 12), shape: const StadiumBorder(), backgroundColor: on ? scheme.primary.withValues(alpha: .14) : null, foregroundColor: on ? scheme.primary : scheme.onSurfaceVariant, textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                child: Text(label),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
+  Widget _row(BuildContext context, List<(String, bool, VoidCallback)> items) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: SegmentedTabBar(
+          compact: true,
+          width: double.infinity,
+          labels: [for (final i in items) i.$1],
+          selectedIndex: items.indexWhere((i) => i.$2).clamp(0, items.length - 1),
+          onTap: (i) => items[i].$3(),
+        ),
+      );
 }
 
 /// Messages this device keeps that match, from every messenger, the encrypted ones too.

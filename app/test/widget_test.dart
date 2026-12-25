@@ -335,6 +335,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('general desk'), findsNothing);
     expect(find.text('Search Buddy, or ask…'), findsOneWidget);
+    expect(find.descendant(of: find.byType(ExploreSearchHeader), matching: find.text('Ask')), findsNothing);
     expect(
       find.descendant(
         of: find.byType(NavigationRail),

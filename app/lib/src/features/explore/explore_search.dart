@@ -13,6 +13,7 @@ import '../../data/models/post.dart';
 import '../../data/models/space.dart';
 import '../../shared/widgets/bot_avatar.dart';
 import '../../shared/widgets/glass_surface.dart';
+import '../../shared/widgets/segmented_tab_bar.dart';
 import '../../shared/widgets/sky_ui.dart';
 import '../assistant/assistant_common.dart';
 import '../assistant/tasks_panel.dart';
@@ -398,14 +399,12 @@ class ExploreSearchHeader extends StatefulWidget {
   const ExploreSearchHeader({
     super.key,
     required this.controller,
-    required this.onAsk,
     this.focusNode,
     this.crest,
     this.below,
   });
 
   final ExploreSearchController controller;
-  final ValueChanged<String> onAsk;
   final FocusNode? focusNode;
 
   /// Shown above the field while nothing is being searched (the
@@ -424,8 +423,6 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
   // Keeps the field's text and focus when the page swaps between the
   // landing layout and the results layout.
   final _pillKey = GlobalKey();
-  final _chosenKey = GlobalKey();
-  ExploreScope _shownScope = ExploreScope.all;
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
 
   @override
@@ -448,14 +445,6 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       _field.text = widget.controller.query;
     }
     if (mounted) setState(() {});
-    if (_shownScope != widget.controller.scope) {
-      _shownScope = widget.controller.scope;
-      // A scope chosen from somewhere else (a shortcut, "Show all") may have its chip off the row's edge.
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final chip = _chosenKey.currentContext;
-        if (chip != null && chip.mounted) unawaited(Scrollable.ensureVisible(chip, alignment: .5, duration: const Duration(milliseconds: 220)));
-      });
-    }
   }
 
   @override
@@ -463,7 +452,6 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
     widget.controller.persian =
         Localizations.localeOf(context).languageCode == 'fa';
     final c = widget.controller;
-    final scheme = Theme.of(context).colorScheme;
     if (!c.active && (widget.crest != null || widget.below != null)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -496,42 +484,14 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
               ),
           ],
         ),
-        const SizedBox(height: 11),
-        SizedBox(
-          height: 34,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final s in c.scopes) ...[
-                  if (s != ExploreScope.all) const SizedBox(width: 7),
-                  ChoiceChip(
-                    key: c.scope == s ? _chosenKey : null,
-                    label: Text(exploreScopeLabel(context, s)),
-                    selected: c.scope == s,
-                    showCheckmark: false,
-                    onSelected: (_) => c.setScope(s),
-                    labelStyle: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: c.scope == s
-                          ? scheme.onPrimary
-                          : scheme.onSurfaceVariant,
-                    ),
-                    selectedColor: scheme.primary,
-                    backgroundColor: scheme.surfaceContainerHigh,
-                    side: BorderSide(
-                      color: c.scope == s
-                          ? scheme.primary
-                          : scheme.outlineVariant,
-                    ),
-                    shape: const StadiumBorder(),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ],
-              ],
-            ),
-          ),
+        const SizedBox(height: 8),
+        SegmentedTabBar(
+          key: const ValueKey('explore-scopes'),
+          labels: [for (final s in c.scopes) exploreScopeLabel(context, s)],
+          selectedIndex: c.scopes.indexOf(c.scope),
+          onTap: (i) => c.setScope(c.scopes[i]),
+          // As wide as the page: there are more tabs than a phone shows, and the bar scrolls to the chosen one.
+          width: double.infinity,
         ),
       ],
     );
@@ -562,51 +522,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
               },
               icon: const Icon(Icons.close_rounded, size: 18),
             )
-          // Where the assistant is a pane of its own beside the page, "Ask" would only open it a second time.
-          : AppWindowScope.supportingPane(context)
-          ? null
-          : Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: Center(
-                widthFactor: 1,
-                child: _AskTag(onTap: () => widget.onAsk(c.query.trim())),
-              ),
-            ),
-    );
-  }
-}
-
-class _AskTag extends StatelessWidget {
-  const _AskTag({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(
-          color: scheme.primary.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.auto_awesome_rounded, size: 12, color: scheme.primary),
-            const SizedBox(width: 4),
-            Text(
-              exploreText(context, 'Ask', 'بپرس'),
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: scheme.primary,
-              ),
-            ),
-          ],
-        ),
-      ),
+          : null,
     );
   }
 }

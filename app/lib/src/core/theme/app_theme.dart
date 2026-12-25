@@ -355,7 +355,10 @@ abstract final class AppTheme {
         colorScheme: scheme,
         scaffoldBackgroundColor: paperPack ? scheme.surface : pageScaffold,
         applyElevationOverlayColor: false,
-        textTheme: textTheme,
+        // The bundled Persian font backs up every style from here on, the ones of chips, buttons and bars included (they
+        // are made from this text theme). A style without it makes the web build fetch another Persian font from the
+        // internet after the first frame, and a chip measured before that font arrives cuts its text off.
+        textTheme: textTheme.apply(fontFamilyFallback: const ['Vazirmatn']),
         extensions: [extension],
         visualDensity: VisualDensity(
           horizontal: tokens.density,

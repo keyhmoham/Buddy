@@ -617,7 +617,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
             sliver: SliverToBoxAdapter(
               child: ExploreSearchHeader(
                 controller: exploreSearch,
-                onAsk: (q) => unawaited(_openAssistant(draft: q)),
                 crest: ExploreCrest(
                   handle:
                       widget.dependencies.sessionController.session?.handle ??
