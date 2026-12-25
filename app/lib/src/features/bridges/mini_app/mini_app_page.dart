@@ -61,10 +61,16 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
   String? _error;
   Brightness? _brightness;
 
+  /// A page that is blocked from showing in a frame (X-Frame-Options, frame-ancestors) raises no
+  /// error the app can see; it just never speaks. Silence for this long says so.
+  Timer? _watchdog;
+  bool _silent = false;
+
   @override
   void initState() {
     super.initState();
     _state = MiniAppState(host: this, send: _post, theme: () => telegramThemeParams(Theme.of(context)));
+    _arm();
     _state.addListener(_changed);
   }
 
@@ -72,8 +78,20 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
   void dispose() {
     _state.removeListener(_changed);
     _state.dispose();
+    _watchdog?.cancel();
+    unawaited(forgetMiniAppData(Uri.parse(widget.signedUrl)));
     super.dispose();
   }
+
+  void _arm() {
+    _watchdog?.cancel();
+    _silent = false;
+    _watchdog = Timer(const Duration(seconds: 12), () {
+      if (mounted && !_heard) setState(() => _silent = true);
+    });
+  }
+
+  bool _heard = false;
 
   void _changed() {
     if (mounted) setState(() {});
@@ -168,7 +186,9 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
       _loading = true;
       _error = null;
       _send = null;
+      _heard = false;
       _state.ready = false;
+      _arm();
     });
   }
 
@@ -197,7 +217,13 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
           key: ValueKey(_generation),
           url: _url!,
           background: bg,
-          onEvent: _state.onEvent,
+          onEvent: (t, d) {
+            if (!_heard || _silent) {
+              _heard = true;
+              if (_silent && mounted) setState(() => _silent = false);
+            }
+            _state.onEvent(t, d);
+          },
           onReady: (send) {
             _send = send;
             final early = List.of(_early);
@@ -268,12 +294,31 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                   ? _Failed(message: _error!, onRetry: _reload, onBrowser: () => unawaited(widget.openExternal(Uri.parse(widget.signedUrl))))
                   : frame,
             ),
+            if (_silent && !_heard) _Silent(onRetry: _reload, onBrowser: () => unawaited(widget.openExternal(Uri.parse(widget.signedUrl)))),
             _BottomButtons(state: _state, scheme: scheme),
           ],
         ),
       ),
     );
   }
+}
+
+class _Silent extends StatelessWidget {
+  const _Silent({required this.onRetry, required this.onBrowser});
+  final VoidCallback onRetry, onBrowser;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Theme.of(context).colorScheme.errorContainer,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Row(children: [
+            Expanded(child: Text(context.l10n.miniAppNotStarting, style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer))),
+            TextButton(onPressed: onBrowser, child: Text(context.l10n.openInBrowser)),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
+          ]),
+        ),
+      );
 }
 
 class _Failed extends StatelessWidget {

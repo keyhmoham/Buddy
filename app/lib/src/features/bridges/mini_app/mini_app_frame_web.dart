@@ -82,3 +82,6 @@ class _MiniAppIframeState extends State<_MiniAppIframe> {
   @override
   Widget build(BuildContext context) => HtmlElementView.fromTagName(tagName: 'iframe', onElementCreated: _created);
 }
+
+/// A page in a frame keeps its own site's storage in the browser; nothing here can or should clear it.
+Future<void> forgetMiniAppData(Uri url) async {}

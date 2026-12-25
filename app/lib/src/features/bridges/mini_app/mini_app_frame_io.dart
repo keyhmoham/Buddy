@@ -129,3 +129,32 @@ class _MiniAppWebViewState extends State<_MiniAppWebView> {
     );
   }
 }
+
+/// Telegram keeps each mini app's data apart; a shared web view does not, so what the page stored
+/// (cookies, local storage, caches of its own site) is removed when it closes and no mini app can
+/// read another's. A mini app starts clean each time: it signs in again with the data Telegram
+/// signs, which is what its login is anyway. Best effort per platform: Android removes by origin,
+/// iOS and macOS by site record, Windows has neither and keeps the data.
+Future<void> forgetMiniAppData(Uri url) async {
+  if (!miniAppFrameSupported || url.host.isEmpty) return;
+  try {
+    final web = WebUri(url.toString());
+    final cookies = await CookieManager.instance().getCookies(url: web);
+    for (final c in cookies) {
+      await CookieManager.instance().deleteCookie(url: web, name: c.name, domain: c.domain, path: c.path ?? '/');
+    }
+  } catch (_) {}
+  try {
+    switch (defaultTargetPlatform) {
+      case TargetPlatform.android:
+        await WebStorageManager.instance().deleteOrigin(origin: url.origin);
+      case TargetPlatform.iOS || TargetPlatform.macOS:
+        final types = {WebsiteDataType.WKWebsiteDataTypeLocalStorage, WebsiteDataType.WKWebsiteDataTypeSessionStorage, WebsiteDataType.WKWebsiteDataTypeIndexedDBDatabases, WebsiteDataType.WKWebsiteDataTypeDiskCache, WebsiteDataType.WKWebsiteDataTypeMemoryCache, WebsiteDataType.WKWebsiteDataTypeCookies};
+        final records = await WebStorageManager.instance().fetchDataRecords(dataTypes: types);
+        final mine = [for (final r in records) if ((r.displayName ?? '').isNotEmpty && (url.host == r.displayName || url.host.endsWith('.${r.displayName}'))) r];
+        if (mine.isNotEmpty) await WebStorageManager.instance().removeDataFor(dataTypes: types, dataRecords: mine);
+      default:
+        break;
+    }
+  } catch (_) {}
+}

@@ -13244,4 +13244,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noFoldersInside => 'No folders here. You can attach this one.';
+
+  @override
+  String get miniAppNotStarting =>
+      'This mini app did not start here. It may not allow being shown inside another app.';
 }

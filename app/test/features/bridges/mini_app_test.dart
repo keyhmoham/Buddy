@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:buddy/src/features/bridges/mini_app/mini_app_state.dart';
 import 'package:buddy/src/features/bridges/mini_app/telegram_launch.dart';
+import 'package:buddy/src/features/bridges/mini_app/telegram_links.dart';
 
 class _Host implements MiniAppHost {
   bool closed = false;
@@ -145,6 +146,27 @@ void main() {
       expect(s.fullscreen, isTrue);
       expect(sent.last.$1, 'fullscreen_changed');
       expect(sent.last.$2, {'is_fullscreen': true});
+    });
+  });
+
+  group('telegramMiniAppLink', () {
+    String? l(String u) => telegramMiniAppLink(Uri.parse(u));
+    test('direct and main mini app links', () {
+      expect(l('https://t.me/durgerkingbot/menu'), 'durgerkingbot/menu');
+      expect(l('https://t.me/durgerkingbot/menu?startapp=a%20b'), 'durgerkingbot/menu?startapp=a+b');
+      expect(l('https://t.me/mybot?startapp=x&mode=compact'), 'mybot?startapp=x');
+      expect(l('https://t.me/mybot?startapp'), 'mybot?startapp=');
+    });
+    test('everything else is not a mini app', () {
+      expect(l('https://t.me/mybot'), isNull);
+      expect(l('https://t.me/mybot?start=1'), isNull);
+      expect(l('https://t.me/channel/123'), isNull);
+      expect(l('https://t.me/c/123/4'), isNull);
+      expect(l('https://t.me/joinchat/abc'), isNull);
+      expect(l('https://t.me/addstickers/pack'), isNull);
+      expect(l('https://t.me/+AbCdEf'), isNull);
+      expect(l('https://example.com/mybot/app'), isNull);
+      expect(l('ftp://t.me/mybot/app'), isNull);
     });
   });
 }

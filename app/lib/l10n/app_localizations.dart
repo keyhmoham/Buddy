@@ -22944,6 +22944,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No folders here. You can attach this one.'**
   String get noFoldersInside;
+
+  /// No description provided for @miniAppNotStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'This mini app did not start here. It may not allow being shown inside another app.'**
+  String get miniAppNotStarting;
 }
 
 class _AppLocalizationsDelegate

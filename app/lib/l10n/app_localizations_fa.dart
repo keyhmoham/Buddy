@@ -13253,4 +13253,8 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get noFoldersInside =>
       'پوشه‌ای اینجا نیست. می‌توانید همین را پیوست کنید.';
+
+  @override
+  String get miniAppNotStarting =>
+      'این مینی‌اپ اینجا اجرا نشد. شاید اجازهٔ نمایش درون برنامهٔ دیگر را نمی‌دهد.';
 }

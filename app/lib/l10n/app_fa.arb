@@ -3802,5 +3802,6 @@
   "workspaceFolder": "فضای کار",
   "attachTheWholeWorkspace": "پیوست کل فضای کار",
   "attachFolderNamed": "پیوست {name}",
-  "noFoldersInside": "پوشه‌ای اینجا نیست. می‌توانید همین را پیوست کنید."
+  "noFoldersInside": "پوشه‌ای اینجا نیست. می‌توانید همین را پیوست کنید.",
+  "miniAppNotStarting": "این مینی‌اپ اینجا اجرا نشد. شاید اجازهٔ نمایش درون برنامهٔ دیگر را نمی‌دهد."
 }

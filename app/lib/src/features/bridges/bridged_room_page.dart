@@ -37,6 +37,7 @@ import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
 import 'groups/group_info_page.dart';
 import 'mini_app/mini_app_page.dart';
+import 'mini_app/telegram_links.dart';
 import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
@@ -341,6 +342,25 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   }
 
   Future<void> _openUrl(Uri u) async {
+    // A link to a Telegram mini app opens it in the app, as Telegram does; any other link, or one
+    // Telegram will not open, goes on to the browser.
+    final chat = _chat;
+    final app = chat != null && chat.platform == 'telegram' ? telegramMiniAppLink(u) : null;
+    if (chat != null && app != null) {
+      try {
+        final r = await widget.repo.pressButton(chat.id, '', 'app:$app');
+        if (r.webApp && r.url.isNotEmpty && mounted) {
+          await showMiniApp(context, title: _miniAppTitle(u), signedUrl: r.url, openExternal: _openPlain);
+          return;
+        }
+      } catch (_) {}
+    }
+    await _openPlain(u);
+  }
+
+  String _miniAppTitle(Uri u) => u.pathSegments.isEmpty ? '' : u.pathSegments.first;
+
+  Future<void> _openPlain(Uri u) async {
     try {
       if (widget.openUrl != null) {
         await widget.openUrl!(u);
