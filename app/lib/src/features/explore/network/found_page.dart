@@ -236,6 +236,8 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         'people' => exploreText(context, 'People', 'افراد'),
         'top' => exploreText(context, 'Top', 'برترین'),
         'latest' => exploreText(context, 'Latest', 'تازه‌ترین'),
+        'channels' => exploreText(context, 'Channels', 'کانال‌ها'),
+        'threads' => exploreText(context, 'Threads', 'رشته‌ها'),
         _ => t,
       };
 
