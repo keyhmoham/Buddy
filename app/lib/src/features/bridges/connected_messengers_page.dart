@@ -215,23 +215,30 @@ class _MessengersPanelState extends State<MessengersPanel> {
 }
 
 /// The panel as a page of its own.
-class ConnectedMessengersPage extends StatelessWidget {
+class ConnectedMessengersPage extends StatefulWidget {
   const ConnectedMessengersPage({super.key, required this.repo, required this.api, this.agents});
   final MessengerRepository repo;
   final MessengerApi api;
   final AgentApi? agents;
 
   @override
+  State<ConnectedMessengersPage> createState() => _ConnectedMessengersPageState();
+}
+
+class _ConnectedMessengersPageState extends State<ConnectedMessengersPage> {
+  final _add = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
-    final add = GlobalKey();
     return Scaffold(
       appBar: PageAppBar(
+        flush: true,
         title: Text(context.l10n.messengers),
-        actions: [goToAddMessenger(context, add)],
+        actions: [goToAddMessenger(context, _add)],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, AppSpacing.xl),
-        child: MessengersPanel(repo: repo, api: api, agents: agents, addKey: add),
+        child: MessengersPanel(repo: widget.repo, api: widget.api, agents: widget.agents, addKey: _add),
       ),
     );
   }

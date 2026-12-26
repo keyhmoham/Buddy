@@ -39,6 +39,7 @@ import '../../bridges/network_mark.dart';
 import '../../bridges/new_messenger_chat.dart';
 import '../../bridges/row_avatar.dart';
 import '../../explore/explore_text.dart';
+import '../../explore/network/found_sheets.dart';
 import '../../search_feed/presentation/rich_post_parser.dart'
     show markupPreview;
 import 'chat_page.dart';
@@ -1543,7 +1544,11 @@ class _SpaceChatTile extends StatelessWidget {
       child: AppRow(
         onTap: onToggle,
         title: space.name,
-        leading: ChatAvatar(chat: space.latest, radius: AppMetrics.avatar / 2),
+        leading: ChatAvatar(
+          chat: space.latest,
+          radius: AppMetrics.avatar / 2,
+          asSpace: true,
+        ),
         mark: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1794,9 +1799,10 @@ String _chatPreview(ChatSummary chat, String me) {
     if (chat.isBuddy) return appL10n.notesVoice;
     return chat.direct ? appL10n.sayHello : appL10n.noMessagesYet;
   }
-  if (chat.lastSenderId == me) return appL10n.youColonText(text);
+  // Kept apart, so the name and the words each read in their own direction.
+  if (chat.lastSenderId == me) return appL10n.youColonText(isolated(text));
   if (!chat.direct && chat.lastSenderName.isNotEmpty) {
-    return '${chat.lastSenderName}: $text';
+    return '${isolated(chat.lastSenderName)}: ${isolated(text)}';
   }
   return text;
 }

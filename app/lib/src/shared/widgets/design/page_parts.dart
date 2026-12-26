@@ -648,7 +648,8 @@ class PlaceTile extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          // Room for the longest name on one line of a phone.
+          padding: const EdgeInsetsDirectional.only(start: 12, end: 6),
           child: Row(
             children: [
               IconTile(icon, size: 36),

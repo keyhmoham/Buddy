@@ -22,7 +22,6 @@ import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
 import '../home/presentation/workspace_screen.dart' show DirectChatLibrary;
 import '../local_messenger/room_sync.dart' show isLocalChat;
-import '../messenger/presentation/chat_page.dart' show ChatAvatar;
 import '../messenger/presentation/chat_shell.dart';
 import '../rooms/presentation/widgets/body_framing.dart';
 import '../rooms/presentation/widgets/room_chat.dart';
@@ -152,6 +151,20 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
   }
 
+  BridgedPresence? _presence;
+
+  /// Whether the other person is around, for the line under their name.
+  Future<void> _loadPresence() async {
+    final chat = _chat;
+    if (chat == null || chat.kind != 'dm' || isLocalChat(chat.id)) return;
+    try {
+      final p = await widget.api.profile(chat.id);
+      if (mounted && (p.presence?.known ?? false)) setState(() => _presence = p.presence);
+    } on GatewayException {
+      // The header says the network's name instead.
+    }
+  }
+
   String get _platformName {
     if (widget.platformName != null) return widget.platformName!;
     final chat = _chat;
@@ -178,6 +191,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     final target = widget.repo.takeGoTo(widget.chatId);
     unawaited(widget.repo.openChat(widget.chatId).then((_) => target == null ? null : _goTo(target)));
     unawaited(widget.plugins?.ensureLoaded().then((_) => _loadEntries()));
+    unawaited(_loadPresence());
     _makeAgent();
   }
 
@@ -854,9 +868,9 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       embedded: widget.embedded,
       chatOnly: _join != null,
       title: chat.title,
-      subtitle: chat.kind != 'dm' && chat.members > 0 ? '${chat.members} members · $_platformName' : _platformName,
+      subtitle: bridgedStatusLine(context, chat, _platformName, _presence),
       onTitleTap: isLocalChat(chat.id) ? null : () => unawaited(_openProfile(chat)),
-      avatarBuilder: (size) => ChatAvatar(chat: summary, radius: size / 2),
+      avatarBuilder: (size) => bridgedFace(chat, summary, size),
       spaceId: agent?.spaceId ?? '',
       roomId: agent?.roomId ?? '',
       actions: _join != null ? [
@@ -896,7 +910,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         flat: true,
         showListHeader: false,
         topContentInset: topInset,
-        hint: context.l10n.message4(chat.title),
+        twoPeople: chat.kind == 'dm',
+        hint: chat.kind == 'dm' ? exploreText(context, 'Message', 'پیام') : exploreText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),
         subtitle: _platformName,
         hasMore: repo.hasOlder(chat.id),
         loading: msgs.isEmpty && repo.isOpening(chat.id),
@@ -908,9 +923,9 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         attachExtras: [
           if (chat.caps.botCommands && (widget.repo.botOf(chat.id)?.menuUrl.isNotEmpty ?? false))
             RoomChatAttachOption(icon: AppIcons.layoutGrid, label: widget.repo.botOf(chat.id)!.menuText.isEmpty ? context.l10n.botMenu : widget.repo.botOf(chat.id)!.menuText, onTap: () => unawaited(_openBotMenu(chat))),
-          if (chat.caps.location) RoomChatAttachOption(icon: AppIcons.mapPin, color: const Color(0xFF2E9E6B), label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
-          if (chat.caps.contact) RoomChatAttachOption(icon: AppIcons.person, color: const Color(0xFF3FA9F5), label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
-          if (chat.caps.poll) RoomChatAttachOption(icon: AppIcons.chartBar, color: const Color(0xFFE0A100), label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
+          if (chat.caps.location) RoomChatAttachOption(icon: AppIcons.mapPin, label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
+          if (chat.caps.contact) RoomChatAttachOption(icon: AppIcons.person, label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
+          if (chat.caps.poll) RoomChatAttachOption(icon: AppIcons.chartBar, label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
           for (final e in _entries) RoomChatAttachOption(icon: AppIcons.puzzle, label: e.label, onTap: () => unawaited(_run(e.action, null))),
         ],
         linkPreviews: !isLocalChat(chat.id),

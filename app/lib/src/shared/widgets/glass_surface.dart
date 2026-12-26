@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/buddy_tokens.dart';
+import '../../core/theme/default_theme_packs.dart';
 import '../../core/theme/design_language.dart';
+import '../../core/theme/design_palette.dart';
 import '../../core/theme/liquid_glass_style.dart';
 import '../../core/theme/theme_chrome.dart';
 import 'liquid_glass.dart';
@@ -160,6 +162,28 @@ class GlassSurface extends StatelessWidget {
     final shape = _shape(context, borderRadius ?? radius, overlay: overlay);
     final slot = overlay ? 'sheet' : 'card';
     final recipe = tokens?.control(slot);
+    if (tokens?.packId == DefaultThemePacks.skyId) {
+      // Sky keeps glass for the bars that float over a page. A sheet or a
+      // panel is a plain page, a card is a plain card.
+      final p = context.palette;
+      return Material(
+        color: color ?? (overlay ? p.page : p.card),
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null
+            ? child
+            : InkWell(
+                onTap: onTap,
+                customBorder: shape,
+                splashFactory: ThemeChrome.splashFactory(context, ink: ink),
+                highlightColor: ThemeChrome.pressHighlight(context, ink: ink),
+                splashColor: ThemeChrome.pressSplash(context, ink: ink),
+                child: child,
+              ),
+      );
+    }
     if (LiquidGlassStyle.enabled(context)) {
       // Liquid glass. Only surfaces that float (not inside a scroll view)
       // pay for the backdrop blur; scrolling cards share the same look from

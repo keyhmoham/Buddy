@@ -141,6 +141,10 @@ ThemeData skyTheme(ThemeData base, DesignPalette p) {
       elevation: 0,
       pressElevation: 0,
     ),
+    bottomSheetTheme: base.bottomSheetTheme.copyWith(
+      dragHandleSize: const Size(36, 4),
+      dragHandleColor: p.grab,
+    ),
     dialogTheme: base.dialogTheme.copyWith(
       backgroundColor: p.page,
       elevation: 0,

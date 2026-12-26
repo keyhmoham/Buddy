@@ -815,8 +815,29 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   /// The phone header of an open room: the same floating pill a direct chat
   /// has, with the space's avatar and name (the room and thread beneath), a
   /// back arrow and the menu.
+  final _members = <String, int>{};
+
+  /// How many are in the space; 0 until it is known.
+  int _memberCount(String spaceId) {
+    if (spaceId.isEmpty) return 0;
+    if (!_members.containsKey(spaceId)) {
+      _members[spaceId] = 0;
+      unawaited(() async {
+        try {
+          final p = await widget.dependencies.service.fetchSpaceProfile(spaceId);
+          if (mounted && p.memberCount > 0) {
+            setState(() => _members[spaceId] = p.memberCount);
+          }
+        } catch (_) {
+          // The room's name stands alone.
+        }
+      }());
+    }
+    return _members[spaceId]!;
+  }
+
   /// Height of the room's phone bar: the same as every messenger chat bar.
-  static const _phoneBarHeight = 56.0;
+  static const _phoneBarHeight = FloatingChatPill.height;
 
   Widget _roomPhoneHeader(BuildContext context, bool compact) {
     final space = session.spaceFor(workspace);
@@ -829,16 +850,20 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
               ? thread
               : '$roomName · $thread');
     final image = widget.dependencies.service.avatarImage(space?.avatar ?? '');
-    final scheme = Theme.of(context).colorScheme;
+    final members = _memberCount(space?.id ?? '');
     return FloatingChatHeader(
-      height: _phoneBarHeight,
-      collapse: 1,
       onRoom: () => scaffoldKey.currentState?.openDrawer(),
       roomTooltip: context.l10n.roomsAndWorkspace,
       title: name,
-      subtitle: subtitle,
-      subtitleWhenTight: true,
-      pinSubtitle: true,
+      subtitle: [
+        if (subtitle.isNotEmpty) subtitle,
+        if (members > 0)
+          exploreText(
+            context,
+            '$members ${members == 1 ? 'member' : 'members'}',
+            '${localDigits(context, '$members')} عضو',
+          ),
+      ].join(' · '),
       leading: IconButton(
         tooltip: context.l10n.back,
         visualDensity: VisualDensity.compact,
@@ -847,20 +872,14 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       ),
       avatarBuilder: (size) => AvatarFace(
         size: size,
-        borderRadius: BorderRadius.circular(size / 2),
-        backgroundColor: scheme.primary.withValues(alpha: .18),
+        borderRadius: context.avatarBorderRadius(size),
+        backgroundColor: Colors.transparent,
         foregroundImage: image,
         onImageError: image == null ? null : (_, __) {},
-        child: Text(
-          name.isEmpty ? 'S' : name[0].toUpperCase(),
-          style: TextStyle(
-            fontSize: size * .42,
-            fontWeight: FontWeight.w800,
-            color: scheme.primary,
-          ),
-        ),
+        child: LetterTile(name.isEmpty ? 'S' : name, size: size),
       ),
       actions: [
+        if (room != null)
         for (final a in _roomMenu(context))
           IconButton(tooltip: a.label, icon: a.icon, onPressed: a.onTap),
       ],
@@ -872,7 +891,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     bool compact, {
     bool anchored = false,
   }) {
-    if (room != null &&
+    if ((room != null || context.flatDesign) &&
         !anchored &&
         (compact || MediaQuery.sizeOf(context).width < 720)) {
       return ListenableBuilder(

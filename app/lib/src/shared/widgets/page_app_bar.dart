@@ -15,8 +15,8 @@ class PageAppBar extends AppBar {
       AppMetrics.barTop + AppMetrics.bar + AppMetrics.barBottom;
 
   /// The bar's middle is this much under the middle of its [height].
-  static const _drop = EdgeInsetsDirectional.only(
-    top: AppMetrics.barTop - AppMetrics.barBottom,
+  static EdgeInsetsDirectional _drop(bool flush) => EdgeInsetsDirectional.only(
+    top: AppMetrics.barTop - (flush ? 0 : AppMetrics.barBottom),
   );
 
   PageAppBar({
@@ -25,15 +25,18 @@ class PageAppBar extends AppBar {
     List<Widget>? actions,
     Widget? leading,
     super.bottom,
+
+    /// The body starts with a section's title, which brings its own space.
+    bool flush = false,
   }) : super(
-          toolbarHeight: height,
+          toolbarHeight: flush ? height - AppMetrics.barBottom : height,
           // The arrow itself stands on the page's edge line, its tap area
           // reaches past it.
           leadingWidth: 56,
           automaticallyImplyLeading: false,
           leading: Builder(
             builder: (context) => Padding(
-              padding: const EdgeInsetsDirectional.only(start: 4) + _drop,
+              padding: const EdgeInsetsDirectional.only(start: 4) + _drop(flush),
               child: Center(
                 child: leading ??
                     (Navigator.of(context).canPop()
@@ -47,7 +50,7 @@ class PageAppBar extends AppBar {
               : [
                   for (final a in actions)
                     Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4) + _drop,
+                      padding: const EdgeInsetsDirectional.only(start: 4) + _drop(flush),
                       child: Center(child: a),
                     ),
                 ],
@@ -67,7 +70,7 @@ class PageAppBar extends AppBar {
                         ? 12
                         : 0,
                   ) +
-                  _drop,
+                  _drop(flush),
               child: DefaultTextStyle.merge(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

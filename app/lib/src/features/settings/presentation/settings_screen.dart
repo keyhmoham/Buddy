@@ -479,7 +479,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final signedIn = widget.dependencies != null;
     final packs = ThemePackScope.maybeOf(context);
     final settings = AppSettingsScope.maybeOf(context);
-    final packName = context.l10n.data((packs?.pack ?? DefaultThemePacks.defaultPack).meta.name);
+    final packName = context.l10n.dataLoose((packs?.pack ?? DefaultThemePacks.defaultPack).meta.name);
     final mode = switch (settings?.themeMode ?? ThemeMode.system) {
       ThemeMode.system => context.l10n.system,
       ThemeMode.light => context.l10n.light,
@@ -691,6 +691,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     key: ValueKey('settings-${pane.name}'),
     backgroundColor: Colors.transparent,
     appBar: PageAppBar(
+      flush: true,
       title: Text(_SettingsNav.labelOf(pane)),
       leading: BackButton(
         onPressed: onBack ?? () => setState(() => _mobilePane = null),
@@ -850,9 +851,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
             borderRadius: BorderRadius.circular(AppShape.inner),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 8,
+              // As many in a line as fit, each line in the same places.
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final perLine = math.min(
+                    colours.length,
+                    ((box.maxWidth + 8) / 52).floor().clamp(1, 9),
+                  );
+                  return Wrap(
+                spacing: perLine < 2
+                    ? 0
+                    : ((box.maxWidth - perLine * 44) / (perLine - 1) - .01),
                 runSpacing: 12,
                 children: [
                   for (final option in colours)
@@ -865,6 +874,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       onTap: () => settings.setPalette(option),
                     ),
                 ],
+                  );
+                },
               ),
             ),
           ),

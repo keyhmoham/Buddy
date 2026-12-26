@@ -1,4 +1,10 @@
+import '../../messenger/presentation/chat_page.dart' show ChatAvatar;
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/design_palette.dart';
+import '../../../shared/widgets/design/page_parts.dart';
+import '../../explore/explore_text.dart';
+import '../profile/profile_widgets.dart';
+import '../row_avatar.dart';
 import 'place_bubble.dart';
 import 'dart:typed_data';
 
@@ -75,7 +81,7 @@ Widget bridgedBody(
   BodyFraming framing = BodyFraming.none,
 }) {
   final scheme = Theme.of(context).colorScheme;
-  final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: 1.4);
+  final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: context.flatDesign ? 1.55 : 1.4);
   if (m.redacted) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(AppIcons.blocked, size: 14, color: fg.withValues(alpha: .6)),
@@ -115,7 +121,9 @@ Widget bridgedBody(
             api: api,
             foreground: fg,
             hint: slots?.media,
-            radius: framing == BodyFraming.mediaOnly ? 15 : framing == BodyFraming.mediaTop ? 0 : null,
+            radius: framing == BodyFraming.mediaOnly || (framing == BodyFraming.mediaTop && context.flatDesign)
+                ? (context.flatDesign ? 14 : 15)
+                : framing == BodyFraming.mediaTop ? 0 : null,
             fillWidth: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop ? _framedMediaWidth(context, m, framing) : null,
           ),
         ),
@@ -123,7 +131,11 @@ Widget bridgedBody(
         node(slots!.body!)
       else if (caption)
         Padding(
-          padding: framing == BodyFraming.mediaTop ? const EdgeInsets.fromLTRB(11, 6, 11, 0) : EdgeInsets.zero,
+          padding: framing != BodyFraming.mediaTop
+              ? EdgeInsets.zero
+              : context.flatDesign
+              ? const EdgeInsets.fromLTRB(8, 6, 8, 0)
+              : const EdgeInsets.fromLTRB(11, 6, 11, 0),
           child: AutoDirection(
           text: m.body,
           child: m.kind == 'emote'
@@ -354,8 +366,25 @@ BodyFraming framingOf(BridgedMessage m, {PluginSlots? slots}) {
 /// How wide a framed picture or video is drawn: as wide as the bubble will be. A long caption makes the bubble as wide as it
 /// gets, so the picture fills it; a short one leaves the picture its usual width and the caption wraps under it.
 double _framedMediaWidth(BuildContext context, BridgedMessage m, BodyFraming framing) {
-  final widest = TelegramChat.maxBubble(MediaQuery.sizeOf(context).width);
+  final flat = context.flatDesign;
+  // The app's own bubble keeps a thin frame round the picture.
+  final widest = TelegramChat.maxBubble(MediaQuery.sizeOf(context).width, flat: flat) - (flat ? 8 : 0);
   const usual = 300.0;
   final long = framing == BodyFraming.mediaTop && m.body.trim().length > 90;
   return long ? widest : usual.clamp(0.0, widest);
 }
+
+/// The line under a chat's name: whether the person is around, or how many are
+/// in the group; the network's name when it said neither.
+String bridgedStatusLine(BuildContext context, BridgedChat chat, String network, [BridgedPresence? presence]) {
+  if (chat.kind != 'dm' && chat.members > 0) {
+    final n = localDigits(context, '${chat.members}');
+    return exploreText(context, '$n members · $network', '$n عضو · $network');
+  }
+  final around = presenceText(context, presence);
+  return around.isEmpty ? network : localDigits(context, around);
+}
+
+/// A chat's face in its own header, with the badge of its network.
+Widget bridgedFace(BridgedChat chat, ChatSummary summary, double size) =>
+    WithNetwork(network: chat.platform, size: size, child: ChatAvatar(chat: summary, radius: size / 2));

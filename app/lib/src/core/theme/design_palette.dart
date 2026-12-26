@@ -37,6 +37,12 @@ class DesignPalette {
     required this.onWarningSoft,
     required this.bubbleIn,
     required this.bubbleOut,
+    required this.grab,
+    required this.wall,
+    required this.wallNear,
+    required this.wallFar,
+    required this.island,
+    required this.icon,
   });
 
   final Color page, card;
@@ -71,6 +77,19 @@ class DesignPalette {
   /// A chat's messages: theirs and yours.
   final Color bubbleIn, bubbleOut;
 
+  /// The handle of a sheet.
+  final Color grab;
+
+  /// Behind a chat, with a glow near its top end and one near its bottom
+  /// start.
+  final Color wall, wallNear, wallFar;
+
+  /// What floats over that wall: the header's parts and the composer.
+  final Color island;
+
+  /// An icon that is a button.
+  final Color icon;
+
   static const _teal = Color(0xFF0D9488);
 
   static const _light = DesignPalette(
@@ -98,6 +117,12 @@ class DesignPalette {
     onWarningSoft: Color(0xFF8A5200),
     bubbleIn: Color(0xFFFFFFFF),
     bubbleOut: Color(0xFFCFE9E5),
+    grab: Color(0xFFB9C3C1),
+    wall: Color(0xFFEEF0F1),
+    wallNear: Color(0xFFDCEBE9),
+    wallFar: Color(0xFFDFE9EE),
+    island: Color(0xECFFFFFF),
+    icon: Color(0xFF26302F),
   );
 
   static const _dark = DesignPalette(
@@ -125,6 +150,12 @@ class DesignPalette {
     onWarningSoft: Color(0xFFF5C877),
     bubbleIn: Color(0xFF1F2826),
     bubbleOut: Color(0xFF17463F),
+    grab: Color(0xFF3A4543),
+    wall: Color(0xFF0C1110),
+    wallNear: Color(0xFF12302C),
+    wallFar: Color(0x0012302C),
+    island: Color(0xF21A2120),
+    icon: Color(0xFFDBE4E2),
   );
 
   /// Sky's palette in the hue of [accent].
@@ -170,6 +201,12 @@ class DesignPalette {
       onWarningSoft: base.onWarningSoft,
       bubbleIn: turn(base.bubbleIn),
       bubbleOut: turn(base.bubbleOut),
+      grab: turn(base.grab),
+      wall: turn(base.wall),
+      wallNear: turn(base.wallNear),
+      wallFar: turn(base.wallFar),
+      island: turn(base.island),
+      icon: turn(base.icon),
     );
   }
 
@@ -214,6 +251,12 @@ class DesignPalette {
       onWarningSoft: AppTheme.readableOn(warm, warning, 4.5),
       bubbleIn: scheme.surfaceContainerHigh,
       bubbleOut: scheme.primaryContainer,
+      grab: scheme.outlineVariant,
+      wall: theme.scaffoldBackgroundColor,
+      wallNear: theme.scaffoldBackgroundColor.withValues(alpha: 0),
+      wallFar: theme.scaffoldBackgroundColor.withValues(alpha: 0),
+      island: card,
+      icon: scheme.onSurface,
     );
   }
 
@@ -238,4 +281,8 @@ class DesignPalette {
 
 extension DesignPaletteContext on BuildContext {
   DesignPalette get palette => DesignPalette.of(this);
+
+  /// The app's own design (Sky): white cards told apart from the page by tone.
+  /// A pack with a look of its own keeps its shapes.
+  bool get flatDesign => BuddyTokens.maybeOf(this)?.flatCards ?? false;
 }

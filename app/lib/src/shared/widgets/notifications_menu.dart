@@ -32,19 +32,15 @@ Future<void> showNotificationsMenu(
   if (compact) {
     picked = await showAppSheet<AppNotification>(
       context,
-      ConstrainedBox(
-        constraints: BoxConstraints(
-          // As drawn: two thirds of the screen.
-          maxHeight: MediaQuery.sizeOf(context).height * .66,
+      Builder(
+        builder: (sheetContext) => _NotificationsBody(
+          dependencies: dependencies,
+          onSelect: (n) => Navigator.pop(sheetContext, n),
         ),
-        child: Builder(builder: (sheetContext) {
-          return _NotificationsBody(
-            dependencies: dependencies,
-            onSelect: (n) => Navigator.pop(sheetContext, n),
-          );
-        }),
       ),
-      isScrollControlled: true,
+      // Two thirds of the screen, and all of it when pulled up.
+      heightFactor: 2 / 3,
+      fullScreen: false,
     );
   } else {
     picked = await showDockedPanel<AppNotification>(

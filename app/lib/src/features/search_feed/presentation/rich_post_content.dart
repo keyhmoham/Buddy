@@ -7,6 +7,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -57,12 +59,19 @@ class _BlockedMedia extends StatelessWidget {
         const SizedBox(width: 6),
         Flexible(
           child: Text(context.l10n.mediaFromAnotherSiteIsNot,
-              style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
         ),
       ]),
     );
   }
 }
+
+/// The text of a post or a message: the line height is the one of the place it
+/// stands in, so an agent's answer and a bubble each keep their own.
+TextStyle _bodyText(BuildContext context) => TextStyle(
+  fontSize: AppText.body,
+  height: math.max(1.5, DefaultTextStyle.of(context).style.height ?? 0),
+);
 
 /// Caps nested `:::post` / forward expansion in the widget tree so a hostile
 /// or cyclic body cannot blow the stack during chat/feed build (release
@@ -102,36 +111,37 @@ class RichPostContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (depth > _richPostMaxDepth) {
-      return _plainFallback(source);
+      return _plainFallback(context, source);
     }
     List<PostBlock> blocks;
     try {
       blocks = parseRichMarkdown(source, trusted: trusted);
     } catch (_) {
-      return _plainFallback(source);
+      return _plainFallback(context, source);
     }
     if (blocks.isEmpty) return const SizedBox.shrink();
     try {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (final block in blocks)
+        for (final (i, block) in blocks.indexed)
           _BlockView(block,
+              last: i == blocks.length - 1,
               headers: headers,
               resolveUrl: _url,
               onLinkTap: onLinkTap,
               depth: depth),
       ]);
     } catch (_) {
-      return _plainFallback(source);
+      return _plainFallback(context, source);
     }
   }
 
-  static Widget _plainFallback(String source) {
+  static Widget _plainFallback(BuildContext context, String source) {
     final text = source.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (text.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Text(text,
-          style: const TextStyle(fontSize: 12.5, height: 1.5)),
+          style: _bodyText(context)),
     );
   }
 }
@@ -141,8 +151,12 @@ class _BlockView extends StatelessWidget {
       {required this.headers,
       required this.resolveUrl,
       this.onLinkTap,
+      this.last = false,
       this.depth = 0});
   final PostBlock block;
+
+  /// Nothing follows it, so it leaves no space beneath.
+  final bool last;
   final Map<String, String> headers;
   final String Function(String url) resolveUrl;
   final Future<void> Function(String link)? onLinkTap;
@@ -158,12 +172,10 @@ class _BlockView extends StatelessWidget {
       case BlockKind.heading:
         final level = block.level ?? 2;
         final size = level == 1
-            ? 20.0
+            ? AppText.heading
             : level == 2
-                ? 17.0
-                : level == 3
-                    ? 15.0
-                    : 13.5;
+                ? AppText.lead
+                : AppText.body;
         return Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 4),
           child: Text.rich(
@@ -174,29 +186,29 @@ class _BlockView extends StatelessWidget {
                   fontSize: size),
               style: TextStyle(
                   fontSize: size,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w700,
                   color: scheme.onSurface,
                   height: 1.3)),
         );
       case BlockKind.paragraph:
         return Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: EdgeInsets.only(bottom: last ? 0 : 6),
           child: Text.rich(
               _inline(context, _run,
                   onLinkTap: onLinkTap,
                   headers: headers,
                   resolveUrl: resolveUrl),
-              style: const TextStyle(fontSize: 12.5, height: 1.5)),
+              style: _bodyText(context)),
         );
       case BlockKind.bulletList:
       case BlockKind.orderedList:
         return Padding(
-          padding: const EdgeInsetsDirectional.only(bottom: 6, start: 6),
+          padding: EdgeInsetsDirectional.only(bottom: last ? 0 : 6),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (var i = 0; i < block.inline.length; i++)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1),
+                padding: EdgeInsets.zero,
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -204,15 +216,14 @@ class _BlockView extends StatelessWidget {
                           block.kind == BlockKind.bulletList
                               ? '•  '
                               : '${i + 1}.  ',
-                          style: const TextStyle(fontSize: 12.5)),
+                          style: _bodyText(context)),
                       Expanded(
                           child: Text.rich(
                               _inline(context, block.inline[i],
                                   onLinkTap: onLinkTap,
                                   headers: headers,
                                   resolveUrl: resolveUrl),
-                              style: const TextStyle(
-                                  fontSize: 12.5, height: 1.45))),
+                              style: _bodyText(context))),
                     ]),
               ),
           ]),
@@ -246,11 +257,8 @@ class _BlockView extends StatelessWidget {
                         onLinkTap: onLinkTap,
                         headers: headers,
                         resolveUrl: resolveUrl),
-                    style: TextStyle(
-                        fontSize: 12.5,
-                        height: 1.45,
-                        fontStyle: FontStyle.italic,
-                        color: scheme.onSurfaceVariant)),
+                    style: _bodyText(context).copyWith(
+                        color: context.palette.secondary)),
             ],
           ),
         );
@@ -272,7 +280,7 @@ class _BlockView extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(block.language,
                     style: TextStyle(
-                        fontSize: 10,
+                        fontSize: AppText.small,
                         fontWeight: FontWeight.w700,
                         color: palette['comment'])),
               ),
@@ -283,7 +291,7 @@ class _BlockView extends StatelessWidget {
                       children: CodeHighlight.spans(
                           block.code ?? '', block.language, palette)),
                   style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: AppText.label,
                       fontFamily: 'monospace',
                       height: 1.4,
                       color: palette['root'])),
@@ -334,7 +342,7 @@ class _BlockView extends StatelessWidget {
                                   headers: headers,
                                   resolveUrl: resolveUrl),
                               style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: AppText.label,
                                   fontWeight: r == 0
                                       ? FontWeight.w800
                                       : FontWeight.w500)),
@@ -441,7 +449,7 @@ Widget _mediaFallback(IconData icon, String label) =>
           Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
         ]),
       );
     });
@@ -453,7 +461,7 @@ InlineSpan _inline(
   Future<void> Function(String)? onLinkTap,
   Map<String, String> headers = const {},
   String Function(String url)? resolveUrl,
-  double fontSize = 12.5,
+  double fontSize = AppText.body,
 }) {
   final scheme = Theme.of(context).colorScheme;
   return TextSpan(children: [
@@ -473,15 +481,15 @@ InlineSpan _tokenSpan(
   Future<void> Function(String)? onLinkTap,
   Map<String, String> headers = const {},
   String Function(String url)? resolveUrl,
-  double fontSize = 12.5,
+  double fontSize = AppText.body,
 }) {
   // A heading's runs keep its size.
   final base =
-      TextStyle(fontSize: fontSize, height: 1.5, color: scheme.onSurface);
+      TextStyle(fontSize: fontSize, color: scheme.onSurface);
   switch (t.kind) {
     case InlineKind.bold:
       return TextSpan(
-          text: t.text, style: base.copyWith(fontWeight: FontWeight.w900));
+          text: t.text, style: base.copyWith(fontWeight: FontWeight.w700));
     case InlineKind.italic:
       return TextSpan(
           text: t.text, style: base.copyWith(fontStyle: FontStyle.italic));
@@ -518,7 +526,7 @@ InlineSpan _tokenSpan(
             },
             child: Text('${t.text} ↗',
                 style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: scheme.primary,
                     decoration: TextDecoration.underline,
@@ -528,7 +536,7 @@ InlineSpan _tokenSpan(
       return TextSpan(
           text: t.text,
           style: TextStyle(
-              fontSize: 12.5,
+              fontSize: AppText.body,
               fontWeight: FontWeight.w800,
               color: scheme.primary));
     case InlineKind.image:
@@ -626,7 +634,7 @@ class _ChartWidget extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 12, fontWeight: FontWeight.w800)),
+                        fontSize: AppText.label, fontWeight: FontWeight.w600)),
               ),
             ]),
             const SizedBox(height: 10),
@@ -649,7 +657,7 @@ class _ChartWidget extends StatelessWidget {
                       child: Text(labels[i],
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11)),
+                          style: const TextStyle(fontSize: AppText.small)),
                     ),
                     Expanded(
                       child: ClipRRect(
@@ -665,7 +673,7 @@ class _ChartWidget extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(_chartLabel(values[i]),
                         style: const TextStyle(
-                            fontSize: 11, fontWeight: FontWeight.w700)),
+                            fontSize: AppText.small, fontWeight: FontWeight.w600)),
                   ]),
                 ),
             if (type == 'line' && labels.isNotEmpty) ...[
@@ -674,7 +682,7 @@ class _ChartWidget extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 10, color: scheme.onSurfaceVariant)),
+                      fontSize: AppText.small, color: scheme.onSurfaceVariant)),
             ],
           ]),
         ),
@@ -732,7 +740,7 @@ class _CalloutCard extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: TextStyle(
-                fontSize: 11,
+                fontSize: AppText.small,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.4,
                 color: color)),
@@ -843,7 +851,7 @@ class _InfoCard extends StatelessWidget {
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title.toUpperCase(),
                 style: TextStyle(
-                    fontSize: 9,
+                    fontSize: AppText.small,
                     letterSpacing: 1.1,
                     fontWeight: FontWeight.w800,
                     color: color)),
@@ -852,7 +860,7 @@ class _InfoCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                    fontSize: 13.5, fontWeight: FontWeight.w800)),
+                    fontSize: AppText.body, fontWeight: FontWeight.w600)),
           ]),
         ),
         Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
@@ -968,7 +976,7 @@ class ForwardedTag extends StatelessWidget {
                     onImageError: picture == null ? null : (_, __) {},
                     child: Text(initial,
                         style: TextStyle(
-                            fontSize: 9,
+                            fontSize: AppText.small,
                             fontWeight: FontWeight.w800,
                             color: scheme.primary)),
                   ),
@@ -991,7 +999,7 @@ class ForwardedTag extends StatelessWidget {
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 11.5),
+                  style: const TextStyle(fontSize: AppText.label),
                 ),
               ),
             ]),

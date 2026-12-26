@@ -9,14 +9,13 @@ import '../../../shared/widgets/design/page_parts.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/deferred/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../explore/explore_text.dart';
 import '../../home/presentation/library_presence.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/feature_visibility.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -99,7 +98,7 @@ Future<void> showChat(
 /// use a Chat/Desk dual-tab shell (like a space room); each participant has
 /// their own desk. Every direct gets a collapsible avatar header above the
 /// tabs — agents show their creature (as in the Expo client); person↔person
-/// uses that peer's picture. AI / Buddy directs also get a voice-call FAB.
+/// uses that peer's picture. The menu of an AI's chat has a voice call.
 class ChatPage extends StatefulWidget {
   const ChatPage({
     super.key,
@@ -109,8 +108,7 @@ class ChatPage extends StatefulWidget {
     this.embedded = false,
     this.bottomInset = 0,
     this.topInset = 0,
-    this.onHomeNav,
-    this.homeNavOpen = false,
+    this.onBack,
     this.initialDraft = '',
   });
 
@@ -134,13 +132,8 @@ class ChatPage extends StatefulWidget {
   /// Assistant tab), so the avatar header and tabs start below it.
   final double topInset;
 
-  /// The phone home's Assistant tab puts its tab pill away: this shows the
-  /// shortcut that pops it up (on the Desk / Chat tabs row, clear of the
-  /// composer, the call button and the desk's own bars).
-  final VoidCallback? onHomeNav;
-
-  /// The home tab pill is up now.
-  final bool homeNavOpen;
+  /// Leaves an [embedded] chat: it then has the back arrow of a page.
+  final VoidCallback? onBack;
 
   @override
   State<ChatPage> createState() => _ChatPageState();
@@ -200,8 +193,6 @@ class _ChatPageState extends State<ChatPage> {
   /// Work and Routines for the collapsing header, filled by [RoomChat].
   final _roomChrome = RoomChatChrome();
 
-  /// Collapse progress for the AI avatar header (0 expanded → 1 collapsed).
-  double _avatarCollapse = 1;
 
   LiveVoiceController? _voice;
 
@@ -760,11 +751,28 @@ class _ChatPageState extends State<ChatPage> {
     }
   }
 
+  /// The arrow (or the cross of a floating panel) at the bar's start.
+  Widget? _back(BuildContext context) {
+    final back = widget.onBack;
+    final modal = widget.asModal;
+    if (back == null &&
+        (widget.embedded || !(modal || Navigator.of(context).canPop()))) {
+      return null;
+    }
+    return IconButton(
+      tooltip: modal ? context.l10n.close : context.l10n.back,
+      onPressed: back ?? () => Navigator.of(context).maybePop(),
+      icon: Icon(modal ? AppIcons.close : AppIcons.chevronBack),
+    );
+  }
+
   Widget _menu() => AppPopupMenuButton<String>(
         tooltip: context.l10n.chatOptions,
         icon: const Icon(AppIcons.more),
         onSelected: (value) {
           switch (value) {
+            case 'voice':
+              unawaited(_openVoiceSheet());
             case 'pin':
               unawaited(_togglePin());
             case 'clear':
@@ -779,6 +787,15 @@ class _ChatPageState extends State<ChatPage> {
           }
         },
         itemBuilder: (context) => [
+          if (_isAiChat)
+            PopupMenuItem(
+              value: 'voice',
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(AppIcons.audioLines),
+                title: Text(context.l10n.voiceCall),
+              ),
+            ),
           // The assistant (an AI chat) cannot be pinned; one pinned before keeps the row so it can be unpinned.
           if (!_isAiChat || chat.pinned)
           PopupMenuItem(
@@ -1035,23 +1052,9 @@ class _ChatPageState extends State<ChatPage> {
     await voice.end();
   }
 
-  // The bar keeps one fixed, slim height, so scrolling no longer changes it.
-  bool _onScroll(ScrollNotification n) => false;
-
   static const _tabsBarHeight = 62.0;
 
-  /// Matches [RoomChat] flat `bottomPad` (composer band) + a FAB gap.
-  static const _voiceFabBottom = 72.0 + 12.0;
-
-  double get _avatarExpanded => 132.0;
-
-  double get _avatarCollapsed => 56.0;
-
-  double get _avatarHeaderHeight {
-    if (!chat.direct) return 0;
-    return _avatarExpanded +
-        (_avatarCollapsed - _avatarExpanded) * _avatarCollapse;
-  }
+  double get _avatarHeaderHeight => chat.direct ? FloatingChatPill.height : 0;
 
   /// Collapsing avatar + Desk/Chat tabs; rides up as the avatar collapses.
   double get _chromeHeight {
@@ -1060,7 +1063,9 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   String get _headerSubtitle {
-    if (chat.isBuddy) return context.l10n.yourPersonalAssistant;
+    if (chat.isBuddy) {
+      return exploreText(context, 'Ready to help', 'آماده‌ی کمک');
+    }
     final peer = chat.peer;
     if (peer?.isAgent ?? false) return context.l10n.aiAgent;
     if (peer == null) return context.l10n.directChat;
@@ -1134,29 +1139,6 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   /// The phone home's tab pill, put away on the Assistant tab.
-  Widget _homeNavButton(double top) => PositionedDirectional(
-        top: top,
-        end: 12,
-        child: GlassSurface(
-          alpha: AppSurfaces.overlayAlphaOf(context),
-          blur: AppSurfaces.blurSigmaOf(context),
-          borderRadius: AppShape.borderRadius(context, 24),
-          child: IconButton(
-            key: const ValueKey('assistant-home-nav'),
-            tooltip: widget.homeNavOpen ? context.l10n.hideNavigation : context.l10n.showNavigation,
-            onPressed: widget.onHomeNav,
-            isSelected: widget.homeNavOpen,
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Icon(
-                widget.homeNavOpen ? AppIcons.chevronDown : AppIcons.layoutGrid,
-                key: ValueKey(widget.homeNavOpen),
-              ),
-            ),
-          ),
-        ),
-      );
-
   Widget _buildChat(BuildContext context, BoxConstraints box) {
     final peer = chat.peer;
     final canPop = Navigator.of(context).canPop();
@@ -1170,12 +1152,14 @@ class _ChatPageState extends State<ChatPage> {
     // tabs; a wide window puts the desk in a pane instead.
     final useOuterAvatar = chat.direct;
 
-    Widget chatBody = NotificationListener<ScrollNotification>(
-      onNotification: _onScroll,
+    Widget chatBody = KeyedSubtree(
       child: RoomChat(
         inputController: _draft,
         room: chat.title,
         messages: _page.messages,
+        // A talk with one agent: its words lie on the page, with no name or face
+        // repeated beside them.
+        plainAgents: _isAiChat,
         working: chat.saved && _page.working.isEmpty ? '' : _page.working,
         workingDetail: _page.workingDetail,
         me: _me,
@@ -1238,8 +1222,14 @@ class _ChatPageState extends State<ChatPage> {
         topContentInset: chat.direct ? topPad + chrome : 0,
         bottomContentInset: embedded ? bottomInset : 0,
         hint: chat.isBuddy
-            ? context.l10n.messageDecillionAssistant
-            : context.l10n.message4(chat.title),
+            ? exploreText(context, 'Message the assistant', 'پیام به دستیار')
+            : chat.direct && !(peer?.isAgent ?? false)
+            ? exploreText(context, 'Message', 'پیام')
+            : exploreText(
+                context,
+                'Message ${chat.title}',
+                'پیام به ${chat.title}',
+              ),
         subtitle: chat.isBuddy
             ? context.l10n.yourPersonalAssistant
             : chat.direct
@@ -1322,37 +1312,16 @@ class _ChatPageState extends State<ChatPage> {
                     left: 0,
                     right: 0,
                     child: FloatingChatHeader(
-                      height: _avatarHeaderHeight,
-                      collapse: _avatarCollapse,
                       onTap: _openPeer,
                       title: chat.title,
                       subtitle: _headerSubtitle,
                       avatarBuilder: _headerAvatar,
-                      leading: embedded || !(modal || canPop)
-                          ? null
-                          : IconButton(
-                              tooltip: modal ? context.l10n.close : context.l10n.back,
-                              onPressed: () => Navigator.of(context).maybePop(),
-                              icon: Icon(
-                                modal
-                                    ? AppIcons.close
-                                    : AppIcons.chevronBack,
-                              ),
-                            ),
+                      leading: _back(context),
                       onRoom: _openLibrary,
                       actions: _directHeaderActions(),
                       menu: _menu(),
                     ),
                   ),
-                  if (_isAiChat)
-                    PositionedDirectional(
-                      end: 18,
-                      bottom: _voiceFabBottom + (embedded ? bottomInset : 0),
-                      child: _VoiceFab(
-                        active: _voice?.active ?? false,
-                        onPressed: _openVoiceSheet,
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -1396,31 +1365,16 @@ class _ChatPageState extends State<ChatPage> {
                   left: 0,
                   right: 0,
                   child: FloatingChatHeader(
-                    height: _avatarHeaderHeight,
-                    collapse: _avatarCollapse,
                     onTap: _openPeer,
                     title: chat.title,
                     subtitle: _headerSubtitle,
                     avatarBuilder: _headerAvatar,
-                    leading: embedded || !(modal || canPop)
-                        ? null
-                        : IconButton(
-                            tooltip: modal ? context.l10n.close : context.l10n.back,
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            icon: Icon(modal ? AppIcons.close : AppIcons.chevronBack),
-                          ),
+                    leading: _back(context),
                     onRoom: _openLibrary,
                     actions: _directHeaderActions(),
                     menu: _menu(),
                   ),
                 ),
-                if (widget.onHomeNav != null) _homeNavButton(topPad + _avatarHeaderHeight + 12),
-                if (_isAiChat)
-                  PositionedDirectional(
-                    end: 16,
-                    bottom: _voiceFabBottom + (embedded ? bottomInset : 0),
-                    child: _VoiceFab(active: _voice?.active ?? false, onPressed: _openVoiceSheet),
-                  ),
               ],
             );
     } else {
@@ -1470,22 +1424,12 @@ class _ChatPageState extends State<ChatPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 FloatingChatHeader(
-                  height: _avatarHeaderHeight,
-                  collapse: _avatarCollapse,
                   onTap: _openPeer,
                   title: chat.title,
                   subtitle: _headerSubtitle,
                   avatarBuilder: _headerAvatar,
-                  leading: embedded || !(modal || canPop)
-                      ? null
-                      : IconButton(
-                          tooltip: modal ? context.l10n.close : context.l10n.back,
-                          onPressed: () =>
-                              Navigator.of(context).maybePop(),
-                          icon: Icon(modal
-                              ? AppIcons.close
-                              : AppIcons.chevronBack),
-                        ),
+                  leading: _back(context),
+                  onRoom: _openLibrary,
                   actions: _directHeaderActions(),
                   menu: _menu(),
                 ),
@@ -1506,37 +1450,6 @@ class _ChatPageState extends State<ChatPage> {
               ],
             ),
           ),
-          // Below the app bar, same glass control as a workspace room.
-          PositionedDirectional(
-            top: topPad + _avatarHeaderHeight + 12,
-            start: 12,
-            child: GlassSurface(
-              alpha: AppSurfaces.overlayAlphaOf(context),
-              blur: AppSurfaces.blurSigmaOf(context),
-              borderRadius: AppShape.borderRadius(context, 24),
-              child: IconButton(
-                tooltip: context.l10n.libraryLabel,
-                onPressed: _openLibrary,
-                icon: const Icon(AppIcons.menu),
-              ),
-            ),
-          ),
-          // The phone home's tab pill, put away on the Assistant tab: its
-          // shortcut mirrors the Library button on the tabs row.
-          if (widget.onHomeNav != null) _homeNavButton(topPad + _avatarHeaderHeight + 12),
-          // On Chat the call button floats over the composer's band; the
-          // desk carries its own in its bottom row.
-          if (_isAiChat && _surface == 1)
-            PositionedDirectional(
-              end: 16,
-              // RoomChat's flat composer sits in a ~72px bottom band; clear
-              // that band (+ gap) so the FAB floats above the message bar.
-              bottom: _voiceFabBottom + (embedded ? bottomInset : 0),
-              child: _VoiceFab(
-                active: _voice?.active ?? false,
-                onPressed: _openVoiceSheet,
-              ),
-            ),
         ],
       );
     }
@@ -1768,9 +1681,13 @@ class ChatAvatar extends StatelessWidget {
     required this.chat,
     this.radius = 24,
     this.agent,
+    this.asSpace = false,
   });
 
   final ChatSummary chat;
+
+  /// Stands for the whole space the room is in, not for the room.
+  final bool asSpace;
   final double radius;
 
   /// The agent's own record when the list has it. A thread peer only carries
@@ -1886,7 +1803,8 @@ class ChatAvatar extends StatelessWidget {
         ),
       );
     }
-    final label = chat.roomName.isEmpty ? '#' : chat.roomName;
+    final name = asSpace ? chat.spaceName : chat.roomName;
+    final label = name.isEmpty ? '#' : name;
     final room = flat ? LetterTile(label, size: size) : AvatarFace(
       size: size,
       borderRadius: corners,

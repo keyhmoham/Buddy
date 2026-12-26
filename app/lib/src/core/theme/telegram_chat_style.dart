@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'app_text.dart';
 import 'buddy_tokens.dart';
 import 'design_palette.dart';
 
@@ -119,6 +120,10 @@ class TelegramChat {
   Color fill(bool mine) => mine ? fillOut : fillIn;
   Color file(bool mine) => mine ? fileOut : fileIn;
 
+  /// The colour of the name above a message.
+  Color sender(BuildContext context, String key) =>
+      context.flatDesign ? nameIn : senderColor(key, dark: dark);
+
   /// The colour of a stranger's name above their message, one of seven by who they are.
   static Color senderColor(String key, {bool dark = false}) {
     var h = 0;
@@ -163,7 +168,9 @@ class TelegramChat {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 8, 12, 7);
 
   /// The widest a bubble gets on a screen [width] dp wide.
-  static double maxBubble(double width) => (width - 80).clamp(240.0, 480.0);
+  static double maxBubble(double width, {bool flat = false}) => flat
+      ? (width * 290 / 390).clamp(240.0, 480.0)
+      : (width - 80).clamp(240.0, 480.0);
 }
 
 /// A chat bubble outline: round corners, the corner on the sender's side tight where the message
@@ -179,7 +186,8 @@ class TelegramBubbleBorder extends ShapeBorder {
     this.tight = false,
   });
 
-  /// A tight corner in place of the tail.
+  /// No tail and no joined corners: every bubble has one tight corner, at the
+  /// top on the sender's side.
   final bool tight;
   final bool tailAtRight;
   final bool joinedAbove;
@@ -206,8 +214,8 @@ class TelegramBubbleBorder extends ShapeBorder {
     final h = rect.height;
     double cap(double v) => math.min(v, h / 2);
     // Corners, clockwise from the top left, when the tail is on the right; mirrored below for the left.
-    final topNear = cap(joinedAbove ? n : r);
-    final botNear = cap(joinedBelow || tight ? n : r);
+    final topNear = cap(joinedAbove || tight ? n : r);
+    final botNear = cap(joinedBelow && !tight ? n : r);
     final rr = cap(r);
     final hasTail = this.hasTail && !tight;
     final path = Path();
@@ -272,6 +280,29 @@ class TelegramServicePill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = TelegramChat.of(context);
+    if (context.flatDesign) {
+      final p = context.palette;
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      return Center(
+        child: Container(
+          margin: const EdgeInsets.only(top: 6, bottom: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+          decoration: BoxDecoration(
+            color: dark ? p.card : p.card.withValues(alpha: .72),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: p.secondary,
+              fontSize: AppText.small,
+              height: 1.55,
+            ),
+          ),
+        ),
+      );
+    }
     return Center(
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),

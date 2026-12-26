@@ -1,4 +1,10 @@
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_text.dart';
+import '../../../../core/theme/design_palette.dart';
+import '../../../../shared/widgets/design/chat_parts.dart';
+import '../../../../shared/widgets/design/page_parts.dart';
+import '../../../../shared/widgets/glass_surface.dart';
+import '../../../explore/explore_text.dart';
 import 'link_preview_card.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -15,7 +21,6 @@ import '../../../../core/utils/active_timer.dart';
 import '../../../../core/layout/feature_visibility.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_shape.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/telegram_chat_style.dart';
 import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/theme/theme_roles.dart';
@@ -65,13 +70,11 @@ class RoomChatEntry {
 
 /// One more entry of the attach sheet.
 class RoomChatAttachOption {
-  const RoomChatAttachOption({required this.icon, required this.label, required this.onTap, this.color});
+  const RoomChatAttachOption({required this.icon, required this.label, required this.onTap});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
-  /// The colour of the round icon; the app's own colour for the kind when null.
-  final Color? color;
 }
 
 class RoomChatChrome extends ChangeNotifier {
@@ -143,7 +146,7 @@ class RoomChat extends StatefulWidget {
     this.avatar,
     this.onAvatarTap,
     this.subtitle,
-    this.hint = 'Message room…',
+    this.hint = '',
     this.memberNames = const {},
     this.onEdit,
     this.onDelete,
@@ -151,6 +154,8 @@ class RoomChat extends StatefulWidget {
     this.onTyping,
     this.typing = const [],
     this.receipts = false,
+    this.plainAgents = false,
+    this.twoPeople = false,
     this.peerSeenAt,
     this.composerNotice,
     this.composerBar,
@@ -230,6 +235,7 @@ class RoomChat extends StatefulWidget {
 
   /// Replaces the message count under the title.
   final String? subtitle;
+  /// What the empty message field says; who it is written to when empty.
   final String hint;
 
   /// Display names of members by account id, for senders the room's agents
@@ -254,6 +260,13 @@ class RoomChat extends StatefulWidget {
   /// Whether the caller's messages show sent / seen ticks (a direct chat
   /// with a person), and how far the other side has read (null: nothing yet).
   final bool receipts;
+
+  /// A talk with one agent: what it writes lies on the page itself, without a
+  /// bubble, a face or a name. In a room an agent has a bubble like anyone.
+  final bool plainAgents;
+
+  /// A talk between two people: faces and names would only repeat the header.
+  final bool twoPeople;
   final DateTime? peerSeenAt;
 
   /// Shown instead of the composer when no one can write (a blocked chat).
@@ -1312,7 +1325,7 @@ class _RoomChatState extends State<RoomChat> {
               ),
               child: Text(
                 e.value > 1 ? '${e.key} ${e.value}' : e.key,
-                style: const TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: AppText.label, height: 1.55),
               ),
             ),
         ],
@@ -1539,11 +1552,9 @@ class _RoomChatState extends State<RoomChat> {
   // ── file attachments ────────────────────────────────────────────────────
 
   void _showAttachSheet([BuildContext? anchor]) {
-    final scheme = Theme.of(context).colorScheme;
     showAppPicker<void>(
       context: context,
       anchor: anchor,
-      showDragHandle: false,
       builder: (context) {
         void close(VoidCallback go) {
           Navigator.pop(context);
@@ -1552,25 +1563,29 @@ class _RoomChatState extends State<RoomChat> {
 
         final tiles = <Widget>[
           if (_actions?.canAttach ?? true) ...[
-            _attachOption(context, AppIcons.image, context.l10n.photoGif, const Color(0xFF3D8BFD), () => close(() => _pickFile(_imageTypes))),
-            _attachOption(context, AppIcons.video, context.l10n.video, const Color(0xFFE5484D), () => close(() => _pickFile(_videoTypes))),
-            _attachOption(context, AppIcons.music, context.l10n.audioFile, const Color(0xFFF08A24), () => close(() => _pickFile(_audioTypes))),
-            _attachOption(context, AppIcons.file, context.l10n.document, const Color(0xFF2FA3C7), () => close(() => _pickFile(_documentTypes))),
+            _attachOption(context, AppIcons.image, context.l10n.photoGif, () => close(() => _pickFile(_imageTypes))),
+            _attachOption(context, AppIcons.video, context.l10n.video, () => close(() => _pickFile(_videoTypes))),
+            _attachOption(context, AppIcons.music, context.l10n.audioFile, () => close(() => _pickFile(_audioTypes))),
+            _attachOption(context, AppIcons.file, context.l10n.document, () => close(() => _pickFile(_documentTypes))),
           ],
-          for (final o in widget.attachExtras) _attachOption(context, o.icon, o.label, o.color ?? scheme.primary, () => close(o.onTap)),
+          if (widget.mentionable.isNotEmpty)
+            _attachOption(context, AppIcons.at, context.l10n.mentionAnAgent, () {
+              Navigator.pop(context);
+              _pickMention(this.context);
+            }),
+          for (final o in widget.attachExtras) _attachOption(context, o.icon, o.label, () => close(o.onTap)),
           // A folder of a project computer, in the prompt's context; the agent works in it there.
-          if (_actions?.canPickFolder ?? true) _attachOption(context, AppIcons.folderSymlink, context.l10n.projectFolder, const Color(0xFF7A6FF0), () => close(_attachFolder)),
-          if (_actions?.canDesign ?? true) _attachOption(context, AppIcons.spark, context.l10n.designAMessage, const Color(0xFFD65DB1), () => close(_openDesigner)),
+          if (_actions?.canPickFolder ?? true) _attachOption(context, AppIcons.folderSymlink, context.l10n.projectFolder, () => close(_attachFolder)),
+          if (_actions?.canDesign ?? true) _attachOption(context, AppIcons.spark, context.l10n.designAMessage, () => close(_openDesigner)),
         ];
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l10n.addToMessage, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: scheme.onSurface)),
-                const SizedBox(height: 16),
+                SheetTitle(context.l10n.addToMessage),
                 // The same size cells in rows of four (three on a narrow screen), so nothing sits alone or shifts.
                 LayoutBuilder(builder: (context, box) {
                   final cols = box.maxWidth >= 300 ? 4 : 3;
@@ -1586,8 +1601,9 @@ class _RoomChatState extends State<RoomChat> {
     );
   }
 
-  /// One cell of the attach sheet: a round coloured icon with its name under it.
-  Widget _attachOption(BuildContext context, IconData icon, String label, Color color, VoidCallback onTap) {
+  /// One cell of the attach sheet: an icon in its tile with its name under it.
+  Widget _attachOption(BuildContext context, IconData icon, String label, VoidCallback onTap) {
+    final p = context.palette;
     return InkWell(
       onTap: onTap,
       borderRadius: AppShape.borderRadius(context, 16),
@@ -1599,11 +1615,25 @@ class _RoomChatState extends State<RoomChat> {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle, boxShadow: [BoxShadow(color: color.withValues(alpha: 0.28), blurRadius: 8, offset: const Offset(0, 3))]),
-              child: Icon(icon, color: Colors.white, size: 26),
+              decoration: BoxDecoration(
+                color: p.soft,
+                borderRadius: BorderRadius.circular(AppShape.inner),
+              ),
+              child: Icon(icon, color: p.onSoft, size: 22),
             ),
-            const SizedBox(height: 7),
-            Text(label, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.2)),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppText.label,
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+                color: p.ink,
+              ),
+            ),
           ],
         ),
       ),
@@ -2118,7 +2148,8 @@ class _RoomChatState extends State<RoomChat> {
     required EdgeInsets padding,
     required List<Widget> children,
   }) {
-    return ListView(
+    return _ChatList(
+      atEnd: context.flatDesign,
       controller: _chatScroll,
       cacheExtent: _messageCacheExtent,
       padding: padding,
@@ -2188,7 +2219,9 @@ class _RoomChatState extends State<RoomChat> {
     final working = _workingIndicator();
     if (widget.flat) {
       // The list ends above the composer however tall it is (a bot's keyboard makes it taller).
-      final bottomPad = (_composerH > 0 ? _composerH + 20 : 72) + widget.bottomContentInset;
+      final bottomPad = (_composerH > 0
+              ? _composerH + ChatMetrics.composerBottom + ChatMetrics.side
+              : 84) + widget.bottomContentInset;
       WidgetsBinding.instance.addPostFrameCallback((_) => _measureComposer());
       return _Panel(
         flat: true,
@@ -2196,10 +2229,7 @@ class _RoomChatState extends State<RoomChat> {
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: _ChatPatternPainter(
-                  Theme.of(context).colorScheme.primary,
-                  widget.room,
-                ),
+                painter: _wall(context),
                 child: messages.isEmpty &&
                         working == null &&
                         widget.typing.isEmpty &&
@@ -2212,7 +2242,7 @@ class _RoomChatState extends State<RoomChat> {
                     ? Padding(
                         padding: EdgeInsets.fromLTRB(
                           12,
-                          widget.topContentInset,
+                          widget.topContentInset + ChatMetrics.gap,
                           12,
                           bottomPad - 10,
                         ),
@@ -2221,7 +2251,7 @@ class _RoomChatState extends State<RoomChat> {
                     : _messageList(
                         padding: EdgeInsets.fromLTRB(
                           12,
-                          widget.topContentInset,
+                          widget.topContentInset + ChatMetrics.gap,
                           12,
                           bottomPad,
                         ),
@@ -2235,9 +2265,9 @@ class _RoomChatState extends State<RoomChat> {
               ),
             ),
             Positioned(
-              left: 10,
-              right: 10,
-              bottom: 10 + widget.bottomContentInset,
+              left: ChatMetrics.side,
+              right: ChatMetrics.side,
+              bottom: ChatMetrics.composerBottom + widget.bottomContentInset,
               child: NotificationListener<SizeChangedLayoutNotification>(
                 onNotification: (_) {
                   WidgetsBinding.instance.addPostFrameCallback((_) => _measureComposer());
@@ -2257,10 +2287,7 @@ class _RoomChatState extends State<RoomChat> {
           _chatHeader(),
           Expanded(
             child: CustomPaint(
-              painter: _ChatPatternPainter(
-                Theme.of(context).colorScheme.primary,
-                widget.room,
-              ),
+              painter: _wall(context),
               child:
                   messages.isEmpty &&
                       widget.typing.isEmpty &&
@@ -2276,11 +2303,21 @@ class _RoomChatState extends State<RoomChat> {
                     ),
             ),
           ),
-          Padding(padding: const EdgeInsets.all(10), child: _composer()),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+            child: _composer(),
+          ),
         ],
       ),
     );
   }
+
+  CustomPainter _wall(BuildContext context) => context.flatDesign
+      ? ChatWallPainter(context.palette)
+      : _ChatPatternPainter(
+          Theme.of(context).colorScheme.primary,
+          widget.room,
+        );
 
   /// The one place the room's work shows: below the last message, who is
   /// working and on what (or the answer being written), and how much waits.
@@ -2288,8 +2325,21 @@ class _RoomChatState extends State<RoomChat> {
     final work = _work;
     final waiting = work?.queued.length ?? 0;
     final draft = work?.drafting;
+    final task = (work?.running ?? const <WorkRun>[]).firstOrNull?.prompt ?? '';
+    final open = work == null
+        ? null
+        : () => unawaited(
+            showRoomWork(
+              context,
+              work,
+              onRunAgain: widget.onSend == null ? null : _runAgain,
+              onHide: widget.chrome?.hideWork,
+            ),
+          );
     if (draft != null) {
       return _WorkingIndicator(
+        task: task,
+        onOpen: open,
         agent: draft.agent,
         draft: draft.draft,
         waiting: waiting,
@@ -2298,6 +2348,8 @@ class _RoomChatState extends State<RoomChat> {
     final activity = work?.activity ?? const <LiveActivity>[];
     if (activity.isNotEmpty) {
       return _WorkingIndicator(
+        task: task,
+        onOpen: open,
         agent: activity.first.agent,
         detail: activity.first.detail,
         waiting: waiting,
@@ -2306,6 +2358,8 @@ class _RoomChatState extends State<RoomChat> {
     final running = work?.running ?? const <WorkRun>[];
     if (running.isNotEmpty) {
       return _WorkingIndicator(
+        task: task,
+        onOpen: open,
         agent: running.first.botName,
         detail: widget.workingDetail,
         waiting: waiting,
@@ -2313,13 +2367,17 @@ class _RoomChatState extends State<RoomChat> {
     }
     if (waiting > 0) {
       return _WorkingIndicator(
-        agent: work!.queued.first.botName,
+        task: work!.queued.first.prompt,
+        onOpen: open,
+        agent: work.queued.first.botName,
         detail: context.l10n.waitingToStart,
         waiting: waiting - 1,
       );
     }
     if (widget.working.isNotEmpty) {
       return _WorkingIndicator(
+        task: task,
+        onOpen: open,
         agent: widget.working,
         detail: widget.workingDetail,
       );
@@ -2336,12 +2394,11 @@ class _RoomChatState extends State<RoomChat> {
         ? context.l10n.andAreTyping(names[0], names[1])
         : context.l10n.severalPeopleAreTyping;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(42, 8, 12, 4),
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 6, 4),
       child: Text(
         who,
         style: TextStyle(
-          fontSize: 12,
-          fontStyle: FontStyle.italic,
+          fontSize: AppText.label,
           color: scheme.onSurfaceVariant,
         ),
       ),
@@ -2565,7 +2622,7 @@ class _RoomChatState extends State<RoomChat> {
   static const double _composerIconSize = 40;
 
   /// Uniform gap between composer icon buttons (and the field).
-  static const double _composerIconGap = AppSpacing.xs;
+  static const double _composerIconGap = 4;
 
   ButtonStyle _composerIconStyle({
     Color? backgroundColor,
@@ -2598,8 +2655,10 @@ class _RoomChatState extends State<RoomChat> {
         constraints: const BoxConstraints(minHeight: _composerHeight),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: shell.color,
-          borderRadius: shell.radius,
+          color: context.flatDesign ? context.palette.card : shell.color,
+          borderRadius: context.flatDesign
+              ? BorderRadius.circular(AppShape.card)
+              : shell.radius,
         ),
         child: Row(
           children: [
@@ -2627,15 +2686,21 @@ class _RoomChatState extends State<RoomChat> {
             PromptCommandSuggestions.matches(input.text)) ||
         _voicePhase != null;
     final inputRow = _composerInputRow(scheme);
-    final box = Material(
-      color: shell.color,
-      elevation: shell.elevation,
-      shadowColor: Colors.black.withValues(alpha: .25),
-      borderRadius: shell.radius,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
+    final flat = context.flatDesign;
+    Widget shelled(Widget child) => flat
+        ? ChatIsland(solid: true, child: child)
+        : Material(
+            color: shell.color,
+            elevation: shell.elevation,
+            shadowColor: Colors.black.withValues(alpha: .25),
+            borderRadius: shell.radius,
+            clipBehavior: Clip.antiAlias,
+            child: child,
+          );
+    final box = shelled(
+      Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: math.max(6.0, shell.padding.left * 0.75),
+          horizontal: flat ? 8 : math.max(6.0, shell.padding.left * 0.75),
           vertical: hasChrome ? 6 : 0,
         ),
         child: Column(
@@ -2744,25 +2809,20 @@ class _RoomChatState extends State<RoomChat> {
   /// One-row bar: attach / mention, the text field, mic and send.
   Widget _composerInputRow(ColorScheme scheme) {
     final api = _actions;
+    final muted = context.palette.muted;
     final canAttach =
         !_sending &&
         (api == null ||
             api.canAttach ||
             api.canPickFolder ||
             api.canDesign ||
+            widget.mentionable.isNotEmpty ||
             widget.attachExtras.isNotEmpty);
-    final actions = [
-      _composerAction(
-        AppIcons.plus,
-        context.l10n.attachFile,
-        canAttach ? (ctx) => _showAttachSheet(ctx) : null,
-      ),
-      _composerAction(
-        AppIcons.at,
-        context.l10n.mentionAnAgent,
-        (ctx) => _pickMention(ctx),
-      ),
-    ];
+    final attach = _composerAction(
+      AppIcons.plus,
+      context.l10n.attachFile,
+      canAttach ? (ctx) => _showAttachSheet(ctx) : null,
+    );
     final field = TextField(
       controller: input,
       enabled: !_sending,
@@ -2776,11 +2836,22 @@ class _RoomChatState extends State<RoomChat> {
       decoration: InputDecoration(
         hintText: (_work?.questions.isNotEmpty ?? false)
             ? context.l10n.answer2(_work!.questions.first.agent)
+            : widget.hint.isEmpty
+            ? exploreText(
+                context,
+                'Message ${widget.room}',
+                'پیام به ${widget.room}',
+              )
             : context.l10n.data(widget.hint),
         hintMaxLines: 1,
         filled: false,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        hintStyle: TextStyle(
+          fontSize: AppText.body,
+          fontWeight: FontWeight.w400,
+          color: muted,
+        ),
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
         focusedBorder: InputBorder.none,
@@ -2794,6 +2865,8 @@ class _RoomChatState extends State<RoomChat> {
         _editing == null &&
         input.text.trim().isEmpty &&
         _drafts.isEmpty;
+    // The mic records a voice message while nothing is written, and takes down
+    // what is said into a message that has begun.
     final recordVoice = !stop && _canRecordVoice;
     Widget send;
     if (stop) {
@@ -2805,14 +2878,6 @@ class _RoomChatState extends State<RoomChat> {
         ),
         onPressed: (_work?.stopping ?? false) ? null : _stopWork,
         icon: const Icon(AppIcons.squareFilled, size: 20),
-      );
-    } else if (recordVoice) {
-      // Empty composer: filled mic records a voice note (not STT).
-      send = IconButton.filled(
-        tooltip: context.l10n.recordAVoiceMessage,
-        style: _composerSendStyle(),
-        onPressed: _sending ? null : () => unawaited(_startVoiceMessage()),
-        icon: const Icon(AppIcons.mic, size: 20),
       );
     } else {
       send = IconButton.filled(
@@ -2838,30 +2903,35 @@ class _RoomChatState extends State<RoomChat> {
       }
     }
     final deps = widget.dependencies;
-    // Hide STT while the empty-composer mic means "voice note", so tapping
-    // the microphone always records a message instead of calling dictate.
-    final dictate = deps == null || _sending || _editing != null || recordVoice
+    final mic = recordVoice
+        ? IconButton(
+            tooltip: context.l10n.recordAVoiceMessage,
+            style: _composerIconStyle(foregroundColor: muted),
+            onPressed: _sending ? null : () => unawaited(_startVoiceMessage()),
+            icon: const Icon(AppIcons.mic, size: 22),
+          )
+        : deps == null || _sending || _editing != null
         ? null
         : DictationButton(
             dependencies: deps,
             onText: _dictated,
-            style: _composerIconStyle(),
+            style: _composerIconStyle(foregroundColor: muted),
           );
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: _composerIconGap,
       children: [
-        ...actions,
+        attach,
         Expanded(child: field),
         if (widget.keyboardPanel != null && _voicePhase == null)
           IconButton(
             key: const ValueKey('bot-keyboard-toggle'),
             tooltip: _kbOpen ? context.l10n.botKeyboardHide : context.l10n.botKeyboardShow,
-            style: _composerIconStyle(),
+            style: _composerIconStyle(foregroundColor: muted),
             onPressed: _toggleBotKeyboard,
-            icon: Icon(_kbOpen ? AppIcons.keyboard : AppIcons.layoutGrid, size: 20),
+            icon: Icon(_kbOpen ? AppIcons.keyboard : AppIcons.layoutGrid, size: 22),
           ),
-        if (dictate != null) dictate,
+        ?mic,
         send,
       ],
     );
@@ -2892,9 +2962,9 @@ class _RoomChatState extends State<RoomChat> {
   ) => Builder(
     builder: (ctx) => IconButton(
       tooltip: tooltip,
-      style: _composerIconStyle(),
+      style: _composerIconStyle(foregroundColor: ctx.palette.muted),
       onPressed: onTap == null ? null : () => onTap(ctx),
-      icon: Icon(icon, size: 20),
+      icon: Icon(icon, size: 22),
     ),
   );
 
@@ -2950,7 +3020,7 @@ class _RoomChatState extends State<RoomChat> {
         o.createdAt.difference(m.createdAt).inMinutes.abs() < 5;
     final continued = sameRun(previous);
     final joinedBelow = sameRun(next);
-    final time = _msgTime(m.createdAt);
+    final time = localDigits(context, _msgTime(m.createdAt));
     final deps = widget.dependencies;
     final sender = _senderOf(m);
     final seen =
@@ -2961,12 +3031,13 @@ class _RoomChatState extends State<RoomChat> {
     // Every person's message sits in a bubble (yours tinted, theirs neutral);
     // what an agent writes is long-form and stays plain text on the page, under
     // its name. A direct chat has no avatars or names: it is two people.
-    final boxed = !sender.agent;
+    final flat = context.flatDesign;
+    final boxed = !sender.agent || (flat && !widget.plainAgents);
     final tg = TelegramChat.of(context);
     // Telegram's own ink on its own bubbles; what an agent writes sits on the page, so it keeps the theme's.
     final fg = boxed ? tg.text(mine) : scheme.onSurface;
     final faint = boxed ? tg.time(mine) : fg.withValues(alpha: .6);
-    final bool direct = widget.receipts;
+    final bool direct = widget.receipts || (flat && widget.twoPeople);
     final images = m.attachments.where((f) => f.isImage && !f.isFolder).toList();
     final hasText = m.body.trim().isNotEmpty;
     // A photo (or photos) alone is the whole bubble: a thin frame, the time on the picture.
@@ -2982,9 +3053,11 @@ class _RoomChatState extends State<RoomChat> {
         !m.edited;
     final media = m.attachments.where((f) => (f.isImage || f.isVideo) && !f.isFolder).toList();
     final withPhoto = boxed && (media.isNotEmpty || (custom != null && (framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop)));
-    final stampInBody = custom != null && framing == BodyFraming.plain;
+    final stampInBody = !flat && custom != null && framing == BodyFraming.plain;
     // A short plain line carries its time on the same line (as Telegram does), not on a line of its own.
-    final inlineStamp = boxed &&
+    // The app's own design gives the time a line of its own under every message.
+    final inlineStamp = !flat &&
+        boxed &&
         !withPhoto &&
         m.attachments.isEmpty &&
         m.replyTo.isEmpty &&
@@ -2993,14 +3066,20 @@ class _RoomChatState extends State<RoomChat> {
         !RegExp(r'[`*_#>\[|]').hasMatch(m.body) &&
         (deps == null || _proxyPathIn(m.body) == null) &&
         m.reactions.isEmpty;
-    final lineStamp = !photoOnly && !inlineStamp && !stampInBody;
+    // What the assistant writes is a page to read: no time under it.
+    final lineStamp = (flat && boxed) || (!flat && !photoOnly && !inlineStamp && !stampInBody);
     final stampReserve = (m.edited ? 64.0 : 34.0) + (mine && widget.receipts ? 20 : 0);
     // The time sits at the end of the text it belongs to: an English message in the Persian app ends on the right, a
     // Persian one in the English app on the left, whatever the app's own direction is.
-    final bodyDir = scriptDirectionOf(m.body) ?? Directionality.of(context);
+    final bodyDir = flat
+        ? Directionality.of(context)
+        : scriptDirectionOf(m.body) ?? Directionality.of(context);
     final width = MediaQuery.sizeOf(context).width;
-    final bubbleMax = boxed ? TelegramChat.maxBubble(width) : 540.0;
-    final photoWidth = bubbleMax.clamp(200.0, 300.0);
+    // What an agent writes is long: it takes the line's whole width.
+    final bubbleMax = sender.agent
+        ? 540.0
+        : TelegramChat.maxBubble(width, flat: flat);
+    final photoWidth = bubbleMax.clamp(200.0, 300.0) - (flat ? 8 : 0);
 
     Widget stamp({required bool onPhoto}) {
       final ink = onPhoto ? Colors.white : faint;
@@ -3019,7 +3098,7 @@ class _RoomChatState extends State<RoomChat> {
                       }
                     },
             )
-          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: TelegramChat.timeSize, height: 1.1, color: ink));
+          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: TelegramChat.timeSize, height: flat ? 1.55 : 1.1, color: ink));
       final row = Directionality(
         textDirection: onPhoto ? Directionality.of(context) : bodyDir,
         child: Row(
@@ -3059,25 +3138,40 @@ class _RoomChatState extends State<RoomChat> {
               _actions?.mediaBytes(file) ?? Future.value(Uint8List(0)),
           mine: mine,
           compact: boxed && f.isImage,
-          radius: photoOnly ? TelegramChat.mediaRadius : 0,
+          radius: flat && withPhoto
+              ? 14
+              : photoOnly
+              ? TelegramChat.mediaRadius
+              : 0,
           maxWidth: boxed && (f.isImage || f.isVideo) ? photoWidth : 240,
           overlay: overlay,
         );
 
     // The text of a bubble keeps its own side padding when a photo takes the frame's edge.
     Widget pad(Widget w) => withPhoto
-        ? Padding(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4), child: w)
+        ? Padding(
+            padding: flat
+                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 1)
+                : const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+            child: w,
+          )
         : w;
 
     // A photo alone is just the picture, softly rounded; a photo with words fills the top of the bubble edge to edge.
     final bubble = Container(
       clipBehavior: withPhoto && !photoOnly ? Clip.antiAlias : Clip.none,
       padding: !boxed
-          ? const EdgeInsets.symmetric(vertical: 2)
+          ? (flat
+                ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+                : const EdgeInsets.symmetric(vertical: 2))
+          : flat
+          ? (withPhoto
+                ? const EdgeInsets.all(4)
+                : const EdgeInsets.symmetric(horizontal: 12, vertical: 8))
           : withPhoto
           ? (photoOnly ? EdgeInsets.zero : const EdgeInsets.only(bottom: 4))
           : TelegramChat.padding,
-      decoration: boxed && !photoOnly
+      decoration: boxed && (flat || !photoOnly)
           ? ThemeChrome.messageBubble(
               context,
               mine: mine,
@@ -3086,7 +3180,11 @@ class _RoomChatState extends State<RoomChat> {
             )
           : null,
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: fg, fontSize: TelegramChat.textSize, height: 1.25),
+        style: TextStyle(
+          color: fg,
+          fontSize: TelegramChat.textSize,
+          height: !flat ? 1.25 : (boxed ? 1.55 : 1.75),
+        ),
         child: Stack(
           children: [
         Column(
@@ -3097,15 +3195,26 @@ class _RoomChatState extends State<RoomChat> {
               pad(
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
-                  child: Text(
-                    sender.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: TelegramChat.nameSize,
-                      fontWeight: FontWeight.w600,
-                      color: TelegramChat.senderColor(m.senderId, dark: tg.dark),
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          sender.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: TelegramChat.nameSize,
+                            fontWeight: FontWeight.w600,
+                            color: tg.sender(context, m.senderId),
+                          ),
+                        ),
+                      ),
+                      if (sender.agent) ...[
+                        const SizedBox(width: 4),
+                        const _AiTag(),
+                      ],
+                    ],
                   ),
                 ),
               ),
@@ -3113,7 +3222,9 @@ class _RoomChatState extends State<RoomChat> {
             if (custom != null)
               withPhoto
                   ? (photoOnly
-                        ? Stack(children: [custom, PositionedDirectional(end: 7, bottom: 6, child: stamp(onPhoto: true))])
+                        ? (flat
+                              ? custom
+                              : Stack(children: [custom, PositionedDirectional(end: 7, bottom: 6, child: stamp(onPhoto: true))]))
                         : custom)
                   : stampInBody
                   ? BubbleStamp(
@@ -3125,11 +3236,11 @@ class _RoomChatState extends State<RoomChat> {
             else ...[
               for (var i = 0; i < m.attachments.length; i++)
                 Padding(
-                  padding: EdgeInsets.only(bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : 3) : 4),
+                  padding: EdgeInsets.only(bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : (flat ? 4 : 3)) : 4),
                   child: attachment(
                     m,
                     m.attachments[i],
-                    overlay: photoOnly && i == m.attachments.length - 1
+                    overlay: !flat && photoOnly && i == m.attachments.length - 1
                         ? stamp(onPhoto: true)
                         : null,
                   ),
@@ -3177,14 +3288,17 @@ class _RoomChatState extends State<RoomChat> {
             pad(_reactionChips(m, fg)),
             // The time sits on a line of its own under the content, drawn over this space: the bubble is as wide as its
             // content (at least wide enough for the time), never as wide as the room allows.
-            if (lineStamp) pad(SizedBox(height: 16, width: stampReserve)),
+            if (lineStamp)
+              flat
+                  ? SizedBox(height: 20, width: stampReserve + (withPhoto ? 16 : 0))
+                  : pad(SizedBox(height: 16, width: stampReserve)),
           ],
         ),
             if (lineStamp)
               Positioned(
-                left: bodyDir == TextDirection.rtl ? (withPhoto ? 11 : 0) : null,
-                right: bodyDir == TextDirection.ltr ? (withPhoto ? 11 : 0) : null,
-                bottom: withPhoto ? 5 : 1,
+                left: bodyDir == TextDirection.rtl ? (withPhoto ? (flat ? 8 : 11) : 0) : null,
+                right: bodyDir == TextDirection.ltr ? (withPhoto ? (flat ? 8 : 11) : 0) : null,
+                bottom: flat ? 0 : (withPhoto ? 5 : 1),
                 child: stamp(onPhoto: false),
               ),
           ],
@@ -3194,10 +3308,12 @@ class _RoomChatState extends State<RoomChat> {
     // Beside someone else's bubble in a group: their picture, at the foot of their run.
     final showAvatar = boxed && !mine && !direct;
     Widget? avatar;
-    if (sender.agent) {
+    if (sender.agent && widget.plainAgents && flat) {
+      avatar = null;
+    } else if (sender.agent) {
       avatar = SizedBox(
-        width: 36,
-        child: continued
+        width: flat ? 32 : 36,
+        child: (flat ? joinedBelow : continued)
             ? null
             : _tappableFace(m, BotAvatar(
                 bot:
@@ -3211,7 +3327,7 @@ class _RoomChatState extends State<RoomChat> {
                       status: '',
                       avatar: _avatarOf(m),
                     ),
-                radius: 15,
+                radius: flat ? 16 : 15,
               )),
       );
     } else if (showAvatar) {
@@ -3221,9 +3337,10 @@ class _RoomChatState extends State<RoomChat> {
             ? null
             : Builder(
                 builder: (context) {
-                  const radius = 15.0;
-                  final faceSize = radius * 2;
-                  final corners = context.avatarBorderRadius(faceSize);
+                  final faceSize = flat ? 32.0 : 30.0;
+                  final corners = flat
+                      ? BorderRadius.circular(11)
+                      : context.avatarBorderRadius(faceSize);
                   final picture =
                       _actions?.avatarOf(m) ?? Avatars.of(_avatarOf(m));
                   final face = AvatarFace(
@@ -3231,12 +3348,16 @@ class _RoomChatState extends State<RoomChat> {
                     borderRadius: corners,
                     foregroundImage: picture,
                     onImageError: picture == null ? null : (_, __) {},
-                    backgroundColor: ThemeRoles.wellFill(context),
-                    child: Icon(
-                      AppIcons.person,
-                      size: 17,
-                      color: ThemeRoles.wellInk(context),
-                    ),
+                    backgroundColor: flat
+                        ? Colors.transparent
+                        : ThemeRoles.wellFill(context),
+                    child: flat
+                        ? LetterTile(sender.name, size: faceSize)
+                        : Icon(
+                            AppIcons.person,
+                            size: 17,
+                            color: ThemeRoles.wellInk(context),
+                          ),
                   );
                   return _tappableFace(m, face);
                 },
@@ -3244,17 +3365,22 @@ class _RoomChatState extends State<RoomChat> {
       );
     }
     final row = Padding(
-      padding: EdgeInsets.only(top: continued ? 2 : 8),
+      padding: EdgeInsets.only(
+        top: flat ? ChatMetrics.messageGap : (continued ? 2 : 8),
+      ),
       child: Row(
         mainAxisAlignment: mine
             ? MainAxisAlignment.end
             : MainAxisAlignment.start,
-        crossAxisAlignment: sender.agent
+        crossAxisAlignment: sender.agent && !flat
             ? CrossAxisAlignment.start
             : CrossAxisAlignment.end,
         children: [
           if (mine) const SizedBox(width: 32),
-          if (!mine && avatar != null) ...[avatar, const SizedBox(width: 6)],
+          if (!mine && avatar != null) ...[
+            avatar,
+            SizedBox(width: flat ? 8 : 6),
+          ],
           Flexible(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: bubbleMax),
@@ -3263,7 +3389,7 @@ class _RoomChatState extends State<RoomChat> {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  if (sender.agent && !continued)
+                  if (sender.agent && !boxed && !flat && !continued)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 4, bottom: 3),
                       child: Row(
@@ -3306,7 +3432,7 @@ class _RoomChatState extends State<RoomChat> {
               ),
             ),
           ),
-          SizedBox(width: mine ? 8 : 12),
+          if (!flat) SizedBox(width: mine ? 8 : 12),
         ],
       ),
     );
@@ -3767,9 +3893,17 @@ class _WorkingIndicator extends StatefulWidget {
     this.detail = '',
     this.draft = '',
     this.waiting = 0,
+    this.task = '',
+    this.onOpen,
   });
   final String agent;
   final String detail;
+
+  /// What it was asked to do.
+  final String task;
+
+  /// Opens the room's work.
+  final VoidCallback? onOpen;
 
   /// The answer being written, shown as it comes.
   final String draft;
@@ -3794,8 +3928,99 @@ class _WorkingIndicatorState extends State<_WorkingIndicator>
     super.dispose();
   }
 
+  /// What the room works on, as a card like any other; the answer being
+  /// written lies above it, as it comes.
+  Widget _card(BuildContext context) {
+    final p = context.palette;
+    final what = widget.task.trim().split('\n').first.trim();
+    final detail = widget.detail.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.draft.trim().isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
+            child: _draft(context, widget.draft.trim()),
+          ),
+        const SizedBox(height: ChatMetrics.messageGap),
+        GlassSurface(
+          borderRadius: BorderRadius.circular(AppShape.inner),
+          onTap: widget.onOpen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Icon(AppIcons.clock, size: 20, color: p.onSoft),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        exploreText(
+                          context,
+                          'Working: ${what.isEmpty ? widget.agent : what}',
+                          'در حال کار: ${what.isEmpty ? widget.agent : what}',
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppRow.titleStyle(context),
+                      ),
+                      Text(
+                        [
+                          if (what.isNotEmpty) widget.agent,
+                          widget.draft.trim().isNotEmpty
+                              ? context.l10n.data('writing')
+                              : detail.isEmpty
+                              ? context.l10n.data('working')
+                              : detail,
+                          if (widget.waiting > 0)
+                            context.l10n.waiting2(widget.waiting),
+                        ].join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppRow.subtitleStyle(context),
+                      ),
+                    ],
+                  ),
+                ),
+                if (widget.onOpen != null) const RowArrow(),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// A card still being written is never shown as its JSON.
+  Widget _draft(BuildContext context, String draft) {
+    final shown = parseAgUiBody(parseReplies(draft).text);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (shown.caption.trim().isNotEmpty)
+          Text(
+            shown.caption,
+            key: const ValueKey('live-draft'),
+            style: TextStyle(
+              fontSize: AppText.body,
+              height: context.flatDesign ? 1.75 : 1.35,
+            ),
+          ),
+        if (shown.pending || shown.surface != null) ...[
+          const SizedBox(height: 6),
+          const AgUiSkeleton(),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.flatDesign) return _card(context);
     final scheme = Theme.of(context).colorScheme;
     final draft = widget.draft.trim();
     final detail = draft.isNotEmpty
@@ -3848,26 +4073,7 @@ class _WorkingIndicatorState extends State<_WorkingIndicator>
             ),
             if (draft.isNotEmpty) ...[
               const SizedBox(height: 4),
-              // A card still being written is never shown as its JSON.
-              Builder(builder: (_) {
-                final shown = parseAgUiBody(parseReplies(draft).text);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (shown.caption.trim().isNotEmpty)
-                      Text(
-                        shown.caption,
-                        key: const ValueKey('live-draft'),
-                        style: const TextStyle(fontSize: 14, height: 1.35),
-                      ),
-                    if (shown.pending || shown.surface != null) ...[
-                      const SizedBox(height: 6),
-                      const AgUiSkeleton(),
-                    ],
-                  ],
-                );
-              }),
+              _draft(context, draft),
             ],
           ],
         ),
@@ -3928,6 +4134,50 @@ String _logTitle(String body) {
 
 // _LogSection renders an agentic-flow log as a collapsible/expandable section
 // between conversation messages.
+/// The messages, resting on the message bar while there are too few to scroll.
+class _ChatList extends ListView {
+  _ChatList({
+    required this.atEnd,
+    super.controller,
+    super.cacheExtent,
+    super.padding,
+    super.children,
+  });
+  final bool atEnd;
+
+  @override
+  List<Widget> buildSlivers(BuildContext context) => [
+    for (final sliver in super.buildSlivers(context))
+      atEnd ? SliverRestAtEnd(child: sliver) : sliver,
+  ];
+}
+
+/// Marks an agent beside its name.
+class _AiTag extends StatelessWidget {
+  const _AiTag();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      decoration: BoxDecoration(
+        color: p.soft,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        'AI',
+        style: TextStyle(
+          fontSize: AppText.small,
+          height: 1.55,
+          fontWeight: FontWeight.w600,
+          color: p.onSoft,
+        ),
+      ),
+    );
+  }
+}
+
 class _LogSection extends StatelessWidget {
   const _LogSection({
     required this.title,

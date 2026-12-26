@@ -285,11 +285,16 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       }
       await showAppSheet<void>(
         context,
-        _buddyPane(
-          bottomInset: MediaQuery.viewPaddingOf(context).bottom,
-          initialDraft: draft,
+        Builder(
+          builder: (sheet) => _buddyPane(
+            bottomInset: MediaQuery.viewPaddingOf(context).bottom,
+            initialDraft: draft,
+            onBack: () => Navigator.of(sheet).maybePop(),
+          ),
         ),
-        // The page has its own header; a handle of its own sits above it.
+        // It fills the screen as a page, back arrow and all; pulling the
+        // header down still puts it away.
+        showDragHandle: false,
         heightFactor: 1,
       );
     } finally {
@@ -413,8 +418,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   Widget _buddyPane({
     required double bottomInset,
     double topInset = 0,
-    VoidCallback? onHomeNav,
-    bool homeNavOpen = false,
+    VoidCallback? onBack,
     String initialDraft = '',
   }) {
     if (_buddyLoading) {
@@ -457,8 +461,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       embedded: true,
       bottomInset: bottomInset,
       topInset: topInset,
-      onHomeNav: onHomeNav,
-      homeNavOpen: homeNavOpen,
+      onBack: onBack,
       initialDraft: initialDraft,
     );
   }

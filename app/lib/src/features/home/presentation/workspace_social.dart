@@ -263,7 +263,11 @@ class _SocialFeedState extends State<_SocialFeed> {
       child: widget.flat
           ? ListView(
               padding: EdgeInsets.fromLTRB(12, widget.topContentInset, 12, 24),
-              children: [header, ...postWidgets],
+              // In the app's own design the bar above already names the space.
+              children: [
+                if (context.flatDesign) const SizedBox(height: 8) else header,
+                ...postWidgets,
+              ],
             )
           : ListView(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -283,6 +287,30 @@ class _SocialFeedState extends State<_SocialFeed> {
   }
 
   Widget _composer(BuildContext context) {
+    if (context.flatDesign) {
+      final p = context.palette;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: ListCard(
+          children: [
+            AppRow(
+              onTap: _publishing ? null : _openComposer,
+              title: _publishing
+                  ? context.l10n.publishing
+                  : context.l10n.writeAPostForThisWorkspace,
+              minHeight: 56,
+              leading: Icon(AppIcons.notebookPen, size: 22, color: p.onSoft),
+              end: _publishing
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(AppIcons.plus, size: 22, color: p.icon),
+            ),
+          ],
+        ),
+      );
+    }
     final shell = ThemeChrome.inputShell(context);
     return Container(
     margin: const EdgeInsets.only(bottom: 10),

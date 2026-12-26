@@ -9,8 +9,6 @@ import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/feature_visibility.dart';
 import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_surfaces.dart';
 import '../../../shared/widgets/floating_chat_header.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
@@ -105,14 +103,8 @@ class _ChatShellState extends State<ChatShell> {
   /// The chat keeps its state (scroll, draft) when the desk appears and it moves into a split pane.
   final _chatKey = GlobalKey(debugLabel: 'chat-shell-chat');
 
-  /// Collapse progress of the avatar header (0 expanded to 1 collapsed).
-  double _collapse = 1;
-
   static const _tabsBarHeight = 62.0;
-  static const _expanded = 132.0;
-  static const _collapsed = 56.0;
-
-  double get _headerHeight => _expanded + (_collapsed - _expanded) * _collapse;
+  static const _headerHeight = FloatingChatPill.height;
 
   @override
   void initState() {
@@ -176,14 +168,9 @@ class _ChatShellState extends State<ChatShell> {
     _scaffoldKey.currentState?.openDrawer();
   }
 
-  // The bar keeps one fixed, slim height, so scrolling no longer changes it.
-  bool _onScroll(ScrollNotification n) => false;
-
   Widget _header(BuildContext context, {bool library = false}) {
     final canPop = Navigator.of(context).canPop();
     return FloatingChatHeader(
-      height: _headerHeight,
-      collapse: _collapse,
       title: widget.title,
       subtitle: widget.subtitle,
       subtitleColor: widget.subtitleColor,
@@ -231,10 +218,7 @@ class _ChatShellState extends State<ChatShell> {
     final tabs = !_deskBeside && _showDesk;
     final chrome = _headerHeight + (tabs ? _tabsBarHeight : 0);
 
-    Widget chatBody = NotificationListener<ScrollNotification>(
-      onNotification: _onScroll,
-      child: widget.chat(context, topPad + chrome),
-    );
+    Widget chatBody = widget.chat(context, topPad + chrome);
     if (widget.spaceId.isNotEmpty) {
       chatBody = Stack(fit: StackFit.expand, children: [
         chatBody,
@@ -310,7 +294,7 @@ class _ChatShellState extends State<ChatShell> {
           left: 0,
           right: 0,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            _header(context),
+            _header(context, library: true),
             SizedBox(
               height: _tabsBarHeight,
               child: Center(
@@ -323,16 +307,6 @@ class _ChatShellState extends State<ChatShell> {
               ),
             ),
           ]),
-        ),
-        PositionedDirectional(
-          top: topPad + _headerHeight + 12,
-          start: 12,
-          child: GlassSurface(
-            alpha: AppSurfaces.overlayAlphaOf(context),
-            blur: AppSurfaces.blurSigmaOf(context),
-            borderRadius: AppShape.borderRadius(context, 24),
-            child: IconButton(tooltip: context.l10n.libraryLabel, onPressed: _openLibrary, icon: const Icon(AppIcons.menu)),
-          ),
         ),
       ]);
     }

@@ -242,10 +242,15 @@ class _AppSheetDragHandle extends StatelessWidget {
     final color =
         sheetTheme.dragHandleColor ??
         theme.colorScheme.onSurfaceVariant.withValues(alpha: .4);
-    return SizedBox(
-      height: kMinInteractiveDimension,
+    // Sky says how large its handle is: it stands 8 from the top, and the
+    // sheet's own content (which drags too) starts 20 from it.
+    final tight = sheetTheme.dragHandleSize != null;
+    return Container(
+      height: tight ? 20 : kMinInteractiveDimension,
       width: double.infinity,
-      child: Center(
+      padding: tight ? const EdgeInsets.only(top: 8) : EdgeInsets.zero,
+      child: Align(
+        alignment: tight ? Alignment.topCenter : Alignment.center,
         child: Semantics(
           label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
           container: true,
