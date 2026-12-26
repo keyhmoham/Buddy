@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/core/settings/app_settings.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

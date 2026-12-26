@@ -1,10 +1,10 @@
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/core/settings/app_settings.dart';
-import 'package:buddy/src/core/theme/app_icons.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/shared/widgets/profile_menu.dart';
+import 'package:buddy/src/features/settings/presentation/profile_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

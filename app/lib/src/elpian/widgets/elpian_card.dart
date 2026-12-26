@@ -4,7 +4,7 @@ import '../models/css_style.dart';
 import '../core/node_events.dart';
 import '../css/css_properties.dart';
 import 'elpian_expressive.dart';
-import '../../core/theme/app_shape.dart';
+import '../../design/tokens/app_shape.dart';
 
 /// A Material 3 card around its children (a column).
 ///

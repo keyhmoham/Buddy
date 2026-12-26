@@ -1,14 +1,14 @@
 // A narrow desk (a phone) switches between the widget grid and the free
 // whiteboard the wide desktop desk shows; the choice is kept on the device.
-import 'package:buddy/src/app_dependencies.dart';
-import 'package:buddy/src/core/layout/split_pane.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
+import 'package:buddy/src/design/layout/split_pane.dart';
 import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
 import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/features/desk/presentation/desk_dock.dart';
 import 'package:buddy/src/features/desk/presentation/desk_layout_switch.dart';
 import 'package:buddy/src/features/desk/presentation/floating_desk.dart';
 import 'package:buddy/src/features/desk/presentation/free_desk.dart';
-import 'package:buddy/src/features/messenger/presentation/dm_desk_panel.dart';
+import 'package:buddy/src/features/desk_host/presentation/dm_desk_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_icons.dart';
-import '../../core/theme/theme_chrome.dart';
+import '../../design/tokens/app_colors.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/theme/theme_chrome.dart';
 
 class AppBrand extends StatelessWidget {
   const AppBrand({super.key, this.compact = false});

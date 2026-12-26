@@ -1,7 +1,7 @@
-import 'package:buddy/src/core/layout/feature_visibility.dart';
-import 'package:buddy/src/core/layout/split_pane.dart';
-import 'package:buddy/src/features/home/presentation/library_presence.dart';
-import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
+import 'package:buddy/src/design/layout/feature_visibility.dart';
+import 'package:buddy/src/design/layout/split_pane.dart';
+import 'package:buddy/src/shared/library_presence.dart';
+import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_buddy_service.dart';

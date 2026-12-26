@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_text.dart';
+import '../../../../design/tokens/app_text.dart';
 import '../../domain/desk_board.dart';
 import 'board_geometry.dart';
 import 'board_palette.dart';

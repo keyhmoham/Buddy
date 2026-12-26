@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_surface.dart';
-import '../../../shared/widgets/panel_empty.dart';
-import '../../../shared/widgets/sky_ui.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/sky_ui.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';

@@ -3,13 +3,13 @@
 // directory to also write Persian phone screenshots.
 import 'dart:io';
 
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/core/settings/app_settings.dart';
-import 'package:buddy/src/core/theme/app_icons.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
-import 'package:buddy/src/features/home/presentation/widgets/routines_panel.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

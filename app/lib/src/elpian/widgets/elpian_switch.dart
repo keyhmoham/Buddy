@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/theme_chrome.dart';
+import '../../design/theme/theme_chrome.dart';
 import '../core/elpian_services.dart';
 import '../core/lenient.dart';
 import '../models/elpian_node.dart';

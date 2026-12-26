@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../data/models/bot.dart';
-import '../../../shared/widgets/page_app_bar.dart';
-import '../../../shared/widgets/status_tag.dart';
-import '../connect/mcp_connect_dialog.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../domain/models/bot.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/status_tag.dart';
+import 'connect/mcp_connect_dialog.dart';
 import '../data/tools_api.dart';
-import '../domain/tool_models.dart';
+import '../../../domain/models/tool_models.dart';
 import 'tool_frontend_view.dart';
 
 /// A tool opened full screen in a space: its frontend and what its backend is.

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/formatting/billing_units.dart';
+import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../data/models/llm_provider.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../domain/models/llm_provider.dart';
 import '../../../shared/pet/pet_creator.dart';
 import '../../../shared/pet/pet_look.dart';
-import '../../../shared/widgets/app_form.dart';
-import '../../../shared/widgets/app_inputs.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/skeleton.dart';
 
 /// Result of the structured agent creation form (tools have their own form:
 /// features/tools/presentation/tool_create_form.dart). Sent to the backend which

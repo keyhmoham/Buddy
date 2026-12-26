@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/skeleton.dart';
 import 'admin_widgets.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.

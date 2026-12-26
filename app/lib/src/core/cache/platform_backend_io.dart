@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:sembast/sembast_io.dart';
 
-import '../../features/local_messenger/secure_kv.dart';
+import '../storage/secure_kv.dart';
 import 'cache_backend.dart';
 import 'cache_codec.dart';
 

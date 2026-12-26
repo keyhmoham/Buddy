@@ -1,12 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/theme_roles.dart';
-import '../../../core/theme/theme_surface.dart';
-import '../../../shared/widgets/overlay_panels.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/theme_roles.dart';
+import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/overlay_panels.dart';
 import '../data/gadgets_api.dart';
 import 'gadgets_controller.dart';
 import 'gadgets_panel.dart';

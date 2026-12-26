@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/account/presentation/account_forms.dart';
 
 void main() {

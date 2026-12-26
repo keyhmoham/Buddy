@@ -24,7 +24,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080 \
 
 **Messengers** need no server of their own. The node `API_BASE_URL` points at hosts the whole
 messenger backend (Synapse, the bridges, plugins) and serves it as its `messenger.*` actions;
-the app calls them like any other node action (`lib/src/core/network/node_messenger_api.dart`)
+the app calls them like any other node action (`lib/src/data/services/node_messenger_api.dart`)
 and only draws what comes back. A node with messengers off shows "not available" on the
 Messengers page.
 

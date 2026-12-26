@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/models/llm_provider.dart';
+import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';
 import 'package:buddy/src/features/admin/presentation/llm_providers_tab.dart';

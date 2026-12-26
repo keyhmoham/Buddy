@@ -45,7 +45,7 @@ Buddy is a pure client for messengers (Telegram, WhatsApp, Signal, …). Their
 whole backend (Synapse, the bridges, plugins, the unified chat model) is a feature
 of the Decillion node, served as its `messenger.*` actions; Buddy keeps none of
 it. The Flutter app signs those calls with the account's session like any other
-node call (`app/lib/src/core/network/node_messenger_api.dart`). To get
+node call (`app/lib/src/data/services/node_messenger_api.dart`). To get
 messengers, run a node with its messenger stack on; see the Decillion docs
 (`docs/messenger.md` in DecillionAIOS).
 

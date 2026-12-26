@@ -1,4 +1,4 @@
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/features/gadgets/presentation/gadgets_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 

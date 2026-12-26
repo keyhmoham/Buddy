@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/breakpoints.dart';
-import '../../../core/notifications/push_notification_service.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../data/models/bale_pay.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/panel_header.dart';
-import '../../../shared/widgets/panel_scaffold.dart';
-import '../../../shared/widgets/settings_kit.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/layout/breakpoints.dart';
+import '../../../data/services/push_notification_service.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../domain/models/bale_pay.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/panel_scaffold.dart';
+import '../../../design/widgets/settings_kit.dart';
+import '../../../design/widgets/skeleton.dart';
 import 'account_forms.dart';
 import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';

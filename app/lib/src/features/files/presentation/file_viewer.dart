@@ -6,21 +6,21 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/theme/theme_surface.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/tokens/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/skeleton.dart';
-import '../../search_feed/presentation/rich_post_content.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../shared/rich_text/rich_post_content.dart';
 import '../data/workspace_files.dart';
 import '../domain/documents.dart';
-import '../domain/file_types.dart';
+import '../../../domain/models/file_types.dart';
 import 'code_view.dart';
 import 'document_views.dart';
 import 'file_actions.dart';
 import 'html_preview/html_preview.dart';
-import 'media_players.dart';
+import '../../../shared/media/media_players.dart';
 
 /// "1.4 MB".
 String formatBytes(int bytes) {

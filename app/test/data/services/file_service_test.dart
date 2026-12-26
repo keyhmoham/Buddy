@@ -5,8 +5,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/models/space.dart';
-import 'package:buddy/src/data/models/uploaded_file.dart';
+import 'package:buddy/src/domain/models/space.dart';
+import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 
 class _FileStubClient extends BuddyApiClient {

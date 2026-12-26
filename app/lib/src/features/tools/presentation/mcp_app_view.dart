@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../data/tools_api.dart';
-import '../mcp_app/mcp_app_frame.dart';
-import '../mcp_app/mcp_app_host.dart';
+import 'mcp_app/mcp_app_frame.dart';
+import 'mcp_app/mcp_app_host.dart';
 
 /// Builds the frame an app runs in (the platform's; tests pass their own).
 typedef McpAppFrameBuilder = Widget Function({

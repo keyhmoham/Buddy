@@ -1,13 +1,13 @@
-import 'package:buddy/src/data/models/messenger.dart';
-import 'package:buddy/src/data/models/messenger_find.dart';
-import 'package:buddy/src/features/bridges/bridged_room_page.dart';
-import 'package:buddy/src/features/explore/network/messenger_links.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:buddy/src/features/messengers/presentation/found/messenger_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../bridges/fakes.dart';
-import '../bridges/themed.dart';
+import '../messengers/fakes.dart';
+import '../messengers/themed.dart';
 import 'fake_finder.dart';
 
 String? read(String url) {

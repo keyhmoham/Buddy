@@ -5,11 +5,11 @@
 library;
 
 import 'dart:math' as math;
-import '../../core/theme/app_shape.dart';
+import '../../design/tokens/app_shape.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../shared/widgets/sky_ui.dart';
+import '../../design/widgets/sky_ui.dart';
 import '../core/elpian_services.dart';
 import '../core/event_dispatcher.dart';
 import '../core/node_events.dart';

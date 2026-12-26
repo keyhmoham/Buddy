@@ -11,25 +11,25 @@ import '../../core/network/api_client.dart';
 import '../../core/network/device_meta.dart';
 import '../../core/network/session_store.dart';
 import '../../core/platform/platform_mode.dart';
-import '../../core/theme/app_colors.dart';
+import '../../design/tokens/app_colors.dart';
 import '../../domain/models/market_quote.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/room.dart';
-import '../../features/rooms/domain/room_work.dart';
-import '../../features/tools/domain/mcp_directory.dart';
-import '../../features/tools/domain/widget_dsl.dart';
-import '../models/app_notification.dart';
-import '../models/bot.dart';
-import '../models/llm_provider.dart';
-import '../models/post.dart';
-import '../models/profile.dart';
-import '../models/space.dart';
-import '../models/theme_pack_remote.dart';
-import '../models/uploaded_file.dart';
+import '../../domain/models/room_work.dart';
+import '../../domain/models/mcp_directory.dart';
+import '../../domain/models/widget_dsl.dart';
+import '../../domain/models/app_notification.dart';
+import '../../domain/models/bot.dart';
+import '../../domain/models/llm_provider.dart';
+import '../../domain/models/post.dart';
+import '../../domain/models/profile.dart';
+import '../../domain/models/space.dart';
+import '../../features/themes/data/theme_pack_remote.dart';
+import '../../domain/models/uploaded_file.dart';
 import 'backend_capabilities.dart';
 import 'backend_service.dart';
 
-export '../models/theme_pack_remote.dart';
+export '../../features/themes/data/theme_pack_remote.dart';
 
 /// Contract keys for the per-bot entity store. These are set at runtime and
 /// mirror the backend bot contract, so new entity types can be added without

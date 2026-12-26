@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/settings/app_settings.dart';
+import '../../design/theme/app_settings.dart';
 import 'pet_look.dart';
 
 /// How the creature feels; it moves as the mood says. Ported one to one from

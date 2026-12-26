@@ -2,17 +2,17 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../data/models/bot.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../domain/models/bot.dart';
 import '../../../elpian/elpian.dart';
-import '../../../shared/widgets/page_app_bar.dart';
-import '../../../shared/widgets/skeleton.dart';
-import '../elpian/app_bridge.dart';
-import 'app_frontend_theme.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../shared/elpian/app_bridge.dart';
+import '../../../shared/elpian/app_frontend_theme.dart';
 
 /// Full-screen sandbox that runs an app's elpian frontend inside the
 /// client. The frontend talks to its wasm backend through the user-signed

@@ -1,4 +1,4 @@
-import 'package:buddy/src/shared/widgets/overlay_panels.dart';
+import 'package:buddy/src/design/widgets/overlay_panels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,10 +1,10 @@
-import 'package:buddy/src/core/theme/app_surfaces.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
-import 'package:buddy/src/core/theme/buddy_tokens.dart';
-import 'package:buddy/src/core/theme/default_theme_packs.dart';
-import 'package:buddy/src/core/theme/liquid_glass_style.dart';
-import 'package:buddy/src/shared/widgets/glass_surface.dart';
-import 'package:buddy/src/shared/widgets/liquid_glass.dart';
+import 'package:buddy/src/design/tokens/app_surfaces.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/tokens/buddy_tokens.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/theme/liquid_glass_style.dart';
+import 'package:buddy/src/design/widgets/glass_surface.dart';
+import 'package:buddy/src/design/widgets/liquid_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

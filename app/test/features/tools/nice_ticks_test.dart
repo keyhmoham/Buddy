@@ -1,4 +1,4 @@
-import 'package:buddy/src/features/tools/ui_kit/values.dart';
+import 'package:buddy/src/shared/ui_kit/values.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

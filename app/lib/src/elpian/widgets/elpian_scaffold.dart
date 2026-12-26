@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_theme.dart';
+import '../../design/theme/app_theme.dart';
 import '../core/event_enabled_widget.dart';
 import '../core/node_events.dart';
 import '../models/elpian_node.dart';

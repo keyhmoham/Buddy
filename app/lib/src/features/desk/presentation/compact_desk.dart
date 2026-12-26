@@ -5,17 +5,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_surfaces.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/app_surfaces.dart';
 import '../../../elpian/core/media.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/segmented_tab_bar.dart';
-import '../../../shared/widgets/sky_ui.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/sky_ui.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
 import 'desk_dock.dart';
-import 'frontend_presentation.dart'
+import '../../../shared/elpian/frontend_presentation.dart'
     show CompactHint, FrontendDisplay, FrontendPresentation;
 import 'pinned_desk.dart';
 import 'tool_avatar.dart';

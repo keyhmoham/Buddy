@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/admin/presentation/admin_forms.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';

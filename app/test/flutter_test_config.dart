@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:buddy/src/core/deferred/deferred_libraries.dart';
+import 'package:buddy/src/app/deferred_libraries.dart';
 import 'package:buddy/src/shared/pet/pet.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

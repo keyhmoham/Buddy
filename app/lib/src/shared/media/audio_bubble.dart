@@ -1,0 +1,223 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:just_audio/just_audio.dart';
+
+import '../../core/l10n/l10n.dart';
+import '../../core/network/cached_image.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/theme/telegram_chat_style.dart';
+import '../../design/widgets/audio_waveform.dart';
+
+/// An inline playable audio/voice bubble using just_audio: a round play
+/// button, the clip's waveform filling up as it plays (tap or drag it to
+/// seek) and its time. Falls back to a passive card when the current
+/// platform cannot play network audio.
+class AudioBubble extends StatefulWidget {
+  const AudioBubble({
+    super.key,
+    required this.url,
+    required this.headers,
+    required this.mime,
+    required this.durationLabel,
+    this.mine = false,
+    this.voice = true,
+    this.seed,
+    this.waveform,
+    this.width = 190,
+  });
+
+  final String url;
+  final Map<String, String> headers;
+  final String mime;
+  final String durationLabel;
+  final bool mine;
+
+  /// A voice note (a mic beside the time) rather than a music track.
+  final bool voice;
+
+  /// What the waveform is drawn from (defaults to [url]).
+  final String? seed;
+
+  /// Real loudness bars from the upload when present.
+  final List<int>? waveform;
+
+  /// The waveform's width.
+  final double width;
+
+  @override
+  State<AudioBubble> createState() => _AudioBubbleState();
+}
+
+class _AudioBubbleState extends State<AudioBubble> {
+  AudioPlayer? _player;
+  bool _playing = false;
+  bool _loading = false;
+  bool _failed = false;
+  StreamSubscription<Duration>? _posSub;
+  StreamSubscription<PlayerState>? _stateSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    try {
+      final player = AudioPlayer();
+      // A chat's voice message is kept on this device after the first time (other audio is streamed as before).
+      final file = await localMedia(widget.url, maxBytes: 64 << 20);
+      await player.setAudioSource(
+        file != null
+            ? AudioSource.file(file.path)
+            : AudioSource.uri(
+                Uri.parse(widget.url),
+                headers: widget.headers,
+              ),
+      );
+      if (!mounted) {
+        await player.dispose();
+        return;
+      }
+      _player = player;
+      _posSub = player.positionStream.listen((_) {
+        if (mounted) setState(() {});
+      });
+      _stateSub = player.playerStateStream.listen((st) {
+        if (!mounted) return;
+        setState(() {
+          _playing =
+              st.playing && st.processingState != ProcessingState.completed;
+          _loading = st.processingState == ProcessingState.loading;
+        });
+      });
+      setState(() {});
+    } catch (_) {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  Future<void> _toggle() async {
+    final p = _player;
+    if (p == null) return;
+    if (_playing) {
+      await p.pause();
+      return;
+    }
+    if (p.processingState == ProcessingState.completed) {
+      await p.seek(Duration.zero);
+    }
+    unawaited(p.play());
+  }
+
+  double get _progress {
+    final p = _player;
+    final total = p?.duration ?? Duration.zero;
+    if (p == null || total.inMilliseconds <= 0) return 0;
+    return (p.position.inMilliseconds / total.inMilliseconds).clamp(0.0, 1.0);
+  }
+
+  void _seek(double fraction) {
+    final p = _player;
+    final total = p?.duration;
+    if (p == null || total == null || total.inMilliseconds <= 0) return;
+    p.seek(Duration(milliseconds: (total.inMilliseconds * fraction).round()));
+  }
+
+  /// The time played while it plays, else the clip's length.
+  String get _time {
+    final p = _player;
+    final total = p?.duration ?? Duration.zero;
+    final pos = p?.position ?? Duration.zero;
+    if (total.inSeconds <= 0 && pos.inSeconds <= 0) return widget.durationLabel;
+    return _fmt(_playing || pos.inSeconds > 0 ? pos : total);
+  }
+
+  static String _fmt(Duration d) =>
+      appDigits(_fmtText(d));
+
+  static String _fmtText(Duration d) {
+    final m = d.inMinutes.toString();
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  void dispose() {
+    _posSub?.cancel();
+    _stateSub?.cancel();
+    _player?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Telegram's voice message: a 44dp round button, the track in its own two blues or greens, the length below.
+    final tg = TelegramChat.of(context);
+    final tint = tg.fill(widget.mine);
+    final muted = tg.time(widget.mine);
+    const onTint = Colors.white;
+    final ready = !_failed && _player != null;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Material(
+        color: ready ? tint : tint.withValues(alpha: .35),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: ready && !_loading ? _toggle : null,
+          child: SizedBox(
+            width: TelegramChat.voiceButton,
+            height: TelegramChat.voiceButton,
+            child: Center(
+              child: _loading || (!ready && !_failed)
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: onTint))
+                  : Icon(
+                      _failed
+                          ? AppIcons.volumeX
+                          : _playing
+                              ? AppIcons.pause
+                              : AppIcons.play,
+                      size: 26,
+                      color: onTint),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: widget.width,
+            child: AudioWaveform(
+              seed: widget.seed ?? widget.url,
+              bars: widget.waveform,
+              progress: _progress,
+              onSeek: ready ? _seek : null,
+              activeColor: tint,
+              inactiveColor: tg.seek(widget.mine),
+              height: 28,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(_failed ? context.l10n.cannotPlayHere : _time,
+                style: TextStyle(
+                    fontSize: TelegramChat.timeSize,
+                    color: muted,
+                    fontFeatures: const [FontFeature.tabularFigures()])),
+            if (widget.voice) ...[
+              const SizedBox(width: 4),
+              Icon(AppIcons.mic, size: 12, color: muted),
+            ],
+          ]),
+        ],
+      ),
+    ]);
+  }
+}

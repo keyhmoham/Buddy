@@ -1,9 +1,9 @@
 // The UI kit's wider collection: every chart, table and app widget renders
 // with realistic data (light and dark, phone and desk widths) and sends its
 // events.
-import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/elpian/elpian.dart';
-import 'package:buddy/src/features/tools/ui_kit/kit.dart';
+import 'package:buddy/src/shared/ui_kit/kit.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

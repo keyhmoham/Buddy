@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/breakpoints.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../data/models/space.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/panel_empty.dart';
-import '../../../shared/widgets/panel_header.dart';
-import '../../../shared/widgets/segmented_tab_bar.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/layout/breakpoints.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../domain/models/space.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../data/desk_api.dart';
 import '../domain/desk_models.dart';
 import 'tool_avatar.dart';

@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/features/tools/ui_kit/qr_encoder.dart';
+import 'package:buddy/src/shared/ui_kit/qr_encoder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

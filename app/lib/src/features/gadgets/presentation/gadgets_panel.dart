@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
-import '../../../core/deferred/deferred_loader.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../core/utils/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../shared/widgets/page_app_bar.dart';
-import '../../computer/preview_view.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../computer/presentation/preview_view.dart';
 import '../../desk/presentation/desk_controller.dart';
-import '../../tools/elpian_app/elpian_app_view.dart' deferred as elpian_app;
+import '../../tools/presentation/elpian_app/elpian_app_view.dart' deferred as elpian_app;
 import '../data/gadgets_api.dart';
 import 'gadgets_controller.dart';
 

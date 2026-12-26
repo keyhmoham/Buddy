@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/network/session_controller.dart';
+import 'package:buddy/src/data/services/session_controller.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/core/platform/platform_mode.dart';
 import 'package:buddy/src/data/repositories/market_repository.dart';
 import 'package:buddy/src/data/repositories/room_repository.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/features/platform/platform_home.dart';
-import 'package:buddy/src/features/tools/elpian_app/elpian_app_view.dart';
+import 'package:buddy/src/app/platform_home.dart';
+import 'package:buddy/src/features/tools/presentation/elpian_app/elpian_app_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';

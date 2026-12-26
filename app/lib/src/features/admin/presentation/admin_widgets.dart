@@ -3,16 +3,16 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_roles.dart';
-import '../../../core/theme/theme_surface.dart';
-import '../../../shared/widgets/app_inputs.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_roles.dart';
+import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_inputs.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../shared/widgets/glass_surface.dart';
-import '../../../shared/widgets/sky_ui.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/sky_ui.dart';
 
 /// Building blocks of the admin console, drawn in the Material 3 Expressive
 /// style: tonal surfaces instead of outlines, generous corner radii, bold

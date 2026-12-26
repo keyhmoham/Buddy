@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/data/models/messenger.dart';
-import 'package:buddy/src/data/models/messenger_find.dart';
-import 'package:buddy/src/features/bridges/bridged_room_page.dart';
-import 'package:buddy/src/features/explore/network/found_actions.dart';
-import 'package:buddy/src/features/explore/network/found_bar.dart';
-import 'package:buddy/src/features/explore/network/found_page.dart';
-import 'package:buddy/src/features/explore/network/found_post.dart';
-import 'package:buddy/src/features/explore/network/found_sheets.dart';
-import 'package:buddy/src/features/explore/network/network_search.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:buddy/src/features/messengers/presentation/found/found_actions.dart';
+import 'package:buddy/src/features/messengers/presentation/found/found_bar.dart';
+import 'package:buddy/src/features/messengers/presentation/found/found_page.dart';
+import 'package:buddy/src/features/messengers/presentation/found/found_post.dart';
+import 'package:buddy/src/features/messengers/presentation/found/found_sheets.dart';
+import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../bridges/fakes.dart';
-import '../bridges/themed.dart';
+import '../messengers/fakes.dart';
+import '../messengers/themed.dart';
 import 'fake_finder.dart';
 
 const ann = 'did:plc:ann';

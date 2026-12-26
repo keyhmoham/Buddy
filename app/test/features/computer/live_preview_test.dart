@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/features/computer/preview_view.dart';
+import 'package:buddy/src/features/computer/presentation/preview_view.dart';
 import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
 
 import '../../fake_buddy_service.dart';

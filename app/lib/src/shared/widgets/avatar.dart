@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_text.dart';
-import '../../core/theme/design_palette.dart';
-import '../../core/theme/halo_ring_cache.dart';
-import '../../core/theme/theme_chrome.dart';
+import '../../design/tokens/app_text.dart';
+import '../../design/tokens/design_palette.dart';
+import '../../design/theme/halo_ring_cache.dart';
+import '../../design/theme/theme_chrome.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
 import 'avatar_face.dart';
-import 'design/page_parts.dart';
-import 'sky_ui.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/sky_ui.dart';
 
 export 'avatar_face.dart';
 

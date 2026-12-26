@@ -2,25 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../app_dependencies.dart';
-import '../../../core/auth/federated_sign_in.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../data/services/federated_sign_in.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/network/session_controller.dart';
+import '../../../data/services/session_controller.dart';
 import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
-import '../../../core/settings/app_settings.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/session_theme_sync.dart';
-import '../../../core/theme/theme_pack_controller.dart';
+import '../../../design/theme/app_settings.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../app/session_theme_sync.dart';
+import '../../../design/customization/theme_pack_controller.dart';
 import '../../../data/services/buddy_service.dart' show AuthConfig;
 import '../../../shared/widgets/app_brand.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/segmented_tab_bar.dart';
-import '../../../shared/widgets/skeleton.dart';
-import '../../../shared/widgets/sky_ui.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/pet/decillion_look.dart';
-import '../../marketing/marketing_links.dart';
+import '../../../shared/links/marketing_links.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
 

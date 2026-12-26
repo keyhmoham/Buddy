@@ -1,4 +1,4 @@
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/features/gadgets/data/gadgets_api.dart';
 import 'package:buddy/src/features/gadgets/presentation/gadgets_controller.dart';

@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:buddy/src/core/theme/app_icons.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
-import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, double screen, List<String> labels,

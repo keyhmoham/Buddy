@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/theme/theme_roles.dart';
-import '../../../shared/widgets/app_inputs.dart';
-import '../../../shared/widgets/glass_surface.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/skeleton.dart';
-import '../../assistant/assistant_common.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../assistant/presentation/assistant_common.dart';
 import 'admin_widgets.dart';
 
 /// The admin console's host access, connection and enterprise pages. Each is

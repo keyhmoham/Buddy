@@ -2,8 +2,8 @@
 
 Buddy is the client of the Decillion node's messenger system. Two things are built on the client side:
 
-1. **Cloud mode login** (`app/lib/src/features/bridges/login/`): signing in to a node bridge on the network's own page.
-2. **Local mode** (`app/lib/src/features/local_messenger/`): the network's client runs on this device as a JavaScript plugin in a hidden sandbox. The plugin files and the sandbox runtime are the ones the Expo client ships (`DecillionAIOS/frontend/src/features/localMessenger/`), reused as they are.
+1. **Cloud mode login** (`app/lib/src/features/messengers/presentation/login/`): signing in to a node bridge on the network's own page.
+2. **Local mode** (`app/lib/src/data/local_messenger/`): the network's client runs on this device as a JavaScript plugin in a hidden sandbox. The plugin files and the sandbox runtime are the ones the Expo client ships (`DecillionAIOS/frontend/src/features/localMessenger/`), reused as they are.
 
 Status: written and unit-tested; **nothing has run on a real phone, a real node or a real account.**
 

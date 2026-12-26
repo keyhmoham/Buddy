@@ -1,0 +1,1291 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../core/l10n/l10n.dart';
+import '../tokens/app_colors.dart';
+import '../tokens/app_icons.dart';
+import '../tokens/app_shape.dart';
+import '../tokens/app_spacing.dart';
+import '../tokens/app_surfaces.dart';
+import '../tokens/app_text.dart';
+import '../theme/app_theme.dart';
+import '../tokens/buddy_tokens.dart';
+import '../theme/control_look.dart';
+import '../tokens/design_palette.dart';
+import '../theme/halo_ring_cache.dart';
+import '../theme/liquid_glass_style.dart';
+import '../theme/theme_chrome.dart';
+import '../customization/theme_pack.dart';
+import '../tokens/theme_roles.dart';
+import '../../shared/widgets/avatar_face.dart';
+import 'page_parts.dart';
+import 'liquid_glass.dart';
+
+/// Buddy UI primitives — quiet structure first.
+///
+/// Everyday pages use flat tinted surfaces, tonal icon wells, and type for
+/// hierarchy. Signature atmospheres (workspace switcher portals, auth glow,
+/// You-tab stages) opt into [wash] / [SkyAtmospherePainter] deliberately —
+/// they are not the default for every card.
+
+/// Soft dual/triple-orb wash — primary, cyan, tertiary. Safe under glass:
+/// never wrap this (or its host frost) in [Opacity].
+class SkyAtmospherePainter extends CustomPainter {
+  const SkyAtmospherePainter({
+    required this.primary,
+    required this.tertiary,
+    this.cyan = AppColors.cyan,
+    this.dark = true,
+  });
+
+  /// Convenience from a [ColorScheme] (+ optional pack cyan).
+  factory SkyAtmospherePainter.of(ColorScheme scheme, {Color? cyan}) =>
+      SkyAtmospherePainter(
+        primary: scheme.primary,
+        tertiary: scheme.tertiary,
+        cyan: cyan ?? scheme.secondary,
+        dark: scheme.brightness == Brightness.dark,
+      );
+
+  final Color primary;
+  final Color tertiary;
+  final Color cyan;
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final a = dark ? .22 : .14;
+    final b = dark ? .14 : .09;
+    void orb(Offset c, double r, Color color, double alpha) {
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: alpha),
+              color.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+
+    orb(Offset(size.width * .12, size.height * .08), size.width * .42,
+        primary, a);
+    orb(Offset(size.width * .92, size.height * .18), size.width * .34, cyan, b);
+    orb(Offset(size.width * .55, size.height * .95), size.width * .4, tertiary,
+        b * .85);
+    // Soft crown glow so pages without a top sheet still feel lit.
+    orb(Offset(size.width * .5, -size.width * .08), size.width * .38, primary,
+        a * .7);
+  }
+
+  @override
+  bool shouldRepaint(covariant SkyAtmospherePainter old) =>
+      old.primary != primary ||
+      old.tertiary != tertiary ||
+      old.cyan != cyan ||
+      old.dark != dark;
+}
+
+/// Full-bleed atmospheric backdrop. Put content in [child]; the wash is
+/// non-interactive.
+class SkyBackdrop extends StatelessWidget {
+  const SkyBackdrop({super.key, required this.child, this.absorb = true});
+
+  final Widget child;
+
+  /// When true, paints [scaffoldBackgroundColor] under the orbs so pages
+  /// that use a transparent [Material] still have a base.
+  final bool absorb;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final wash = ThemeChrome.paintsAtmosphere(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (absorb)
+          ColoredBox(color: Theme.of(context).scaffoldBackgroundColor),
+        if (wash)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: CustomPaint(painter: SkyAtmospherePainter.of(scheme)),
+            ),
+          ),
+        child,
+      ],
+    );
+  }
+}
+
+/// The name of a part of a page, a card or a form.
+class EyebrowLabel extends StatelessWidget {
+  const EyebrowLabel(this.text, {super.key, this.color});
+
+  final String text;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontSize: AppText.label,
+      height: 1.55,
+      fontWeight: FontWeight.w600,
+      color: color ?? context.palette.secondary,
+    ),
+  );
+}
+
+/// Tonal icon well for section headers — rounded square, no glow wash.
+class SkyIconBadge extends StatelessWidget {
+  const SkyIconBadge({
+    super.key,
+    required this.icon,
+    this.size = 46,
+    this.iconSize,
+    this.accent,
+    this.secondary,
+  });
+
+  final IconData icon;
+  final double size;
+  final double? iconSize;
+  final Color? accent;
+  /// Kept for call-site compatibility; unused (no dual-tone wash).
+  final Color? secondary;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final a = accent ?? scheme.primary;
+    final packIcon = BuddyTokens.maybeOf(context)?.language.iconSize;
+    return Container(
+      width: size,
+      height: size,
+      decoration: context.iconWellDecoration(accent: a, size: size),
+      child: Icon(
+        icon,
+        size: iconSize ?? packIcon ?? (size * .48),
+        color: a,
+      ),
+    );
+  }
+}
+
+/// The top of a panel: its name, a line on what it is for, and its buttons.
+class SkySectionHeader extends StatelessWidget {
+  const SkySectionHeader({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.icon,
+    this.eyebrow,
+    this.actions = const [],
+    this.dense = false,
+    this.onClose,
+  });
+
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final String? eyebrow;
+  final List<Widget> actions;
+  final bool dense;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = subtitle ?? '';
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (eyebrow != null) EyebrowLabel(eyebrow!),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: context.palette.ink),
+                ),
+              ),
+              if (text.isNotEmpty)
+                Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppRow.subtitleStyle(context),
+                ),
+            ],
+          ),
+        ),
+        for (final a in actions) ...[const SizedBox(width: 4), a],
+        if (onClose != null) ...[
+          const SizedBox(width: 4),
+          RoundAction(
+            icon: AppIcons.close,
+            tooltip: context.l10n.close,
+            onPressed: onClose,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Sweep-gradient **ring** around an avatar — stroke only, never a filled
+/// disc behind the picture. Applied by shared avatar widgets app-wide.
+///
+/// Pass [identity] (from [HaloRingCache.person] / [HaloRingCache.agent]) so
+/// the same person or agent always gets the same bound colors from the
+/// device cache. Without it, [accent] builds a one-off theme-tinted sweep.
+class HaloRing extends StatelessWidget {
+  const HaloRing({
+    super.key,
+    required this.child,
+    this.identity = '',
+    this.accent,
+    this.pad = 2.2,
+    this.borderRadius,
+  });
+
+  final Widget child;
+
+  /// Stable person/agent key; empty uses [accent] instead of the cache.
+  final String identity;
+
+  final Color? accent;
+
+  /// Ring stroke width (and inset around [child]).
+  final double pad;
+
+  /// When set (or derived from the pack), the halo follows avatar corners
+  /// instead of always painting a circle.
+  final BorderRadius? borderRadius;
+
+  @override
+  Widget build(BuildContext context) {
+    // Unified packs: one halo accent (alpha variants only). Legacy multi-hue
+    // identity rings stay only when the pack opts out of unified colouring.
+    final tokens = BuddyTokens.maybeOf(context);
+    // Paper is flat print: no sweep, and no leftover stroke that still reads
+    // as a ring. Cached packs may still say halo_style "ring".
+    if (ThemeChrome.isFlat(context) || tokens?.haloStyle == 'none') return child;
+    final haloAccent = accent ??
+        ThemeRoles.partAccent(context, ThemePartId.halo);
+    final haloSecondary =
+        ThemeRoles.partSecondary(context, ThemePartId.halo);
+    final halo = tokens?.haloStyle ?? 'ring';
+    final solid = halo == 'solid' || halo == 'flat';
+    final colors = solid
+        ? const <Color>[]
+        : (tokens != null &&
+                !tokens.unifiedAccent &&
+                identity.trim().isNotEmpty)
+            ? HaloRingCache.colorsFor(identity)
+            : _accentSweep(haloAccent, haloSecondary);
+    final corners = borderRadius ?? context.avatarBorderRadius(48);
+    final scheme = Theme.of(context).colorScheme;
+    // The pack scales every ring (Sky draws fine lines). The slot around the
+    // avatar stays [pad] wide so layouts do not move; a thinner ring is drawn
+    // flush against the picture, in the outer edge of that slot.
+    final scale = tokens?.haloScale ?? 1;
+    final stroke =
+        solid ? 1.25 : (scale == 1 ? pad : math.min(pad, math.max(1.0, pad * scale)));
+    return CustomPaint(
+      painter: _HaloRingPainter(
+        colors: colors,
+        solidColor: solid ? scheme.outline : null,
+        stroke: stroke,
+        inset: solid ? null : pad - stroke / 2,
+        borderRadius: corners,
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(pad),
+        child: child,
+      ),
+    );
+  }
+
+  static List<Color> _accentSweep(Color accent, Color cyan) => [
+        accent,
+        accent.withValues(alpha: .22),
+        cyan.withValues(alpha: .75),
+        accent,
+      ];
+}
+
+class _HaloRingPainter extends CustomPainter {
+  const _HaloRingPainter({
+    required this.colors,
+    required this.stroke,
+    required this.borderRadius,
+    this.solidColor,
+    this.inset,
+  });
+  final List<Color> colors;
+  final double stroke;
+
+  /// Distance from the edge to the ring's centre line; defaults to half the
+  /// stroke (ring on the edge). Larger values leave a transparent margin
+  /// outside the ring.
+  final double? inset;
+  final BorderRadius borderRadius;
+
+  /// Flat hairline. When set, the sweep gradient is not painted.
+  final Color? solidColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (solidColor == null && colors.isEmpty) return;
+    if (size.shortestSide <= stroke) return;
+    final inset = this.inset ?? stroke / 2;
+    final rect = Rect.fromLTWH(
+      inset,
+      inset,
+      size.width - inset * 2,
+      size.height - inset * 2,
+    );
+    if (rect.width <= 0 || rect.height <= 0) return;
+    final circular = borderRadius.topLeft.x >= rect.shortestSide / 2 - 0.5;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..isAntiAlias = true;
+    if (solidColor != null) {
+      paint.color = solidColor!;
+    } else {
+      paint.shader = SweepGradient(colors: colors).createShader(rect);
+    }
+    if (circular) {
+      canvas.drawCircle(rect.center, rect.shortestSide / 2, paint);
+    } else {
+      final rrect = borderRadius.toRRect(rect);
+      canvas.drawRRect(rrect, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HaloRingPainter old) =>
+      old.stroke != stroke ||
+      old.inset != inset ||
+      old.borderRadius != borderRadius ||
+      old.solidColor != solidColor ||
+      !_sameColors(old.colors, colors);
+
+  static bool _sameColors(List<Color> a, List<Color> b) {
+    if (identical(a, b)) return true;
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+}
+
+/// Sweep-gradient halo around an avatar or icon glyph.
+class HaloAvatar extends StatelessWidget {
+  const HaloAvatar({
+    super.key,
+    this.radius = 22,
+    this.accent,
+    this.identity = '',
+    this.foregroundImage,
+    this.child,
+    this.icon,
+  });
+
+  final double radius;
+  final Color? accent;
+
+  /// Person/agent cache key (already prefixed via [HaloRingCache]).
+  final String identity;
+  final ImageProvider? foregroundImage;
+
+  /// When set, used as the circle's label (initials). Prefer [HaloRing] when
+  /// wrapping an existing avatar widget such as [AvatarEditor].
+  final Widget? child;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final accentColor = accent ?? scheme.primary;
+    final size = radius * 2;
+    final corners = context.avatarBorderRadius(size);
+    return HaloRing(
+      identity: identity,
+      accent: accentColor,
+      borderRadius: corners,
+      child: AvatarFace(
+        size: size,
+        borderRadius: corners,
+        backgroundColor: scheme.surface,
+        foregroundImage: foregroundImage,
+        child: child ??
+            (icon == null
+                ? null
+                : Icon(icon, color: accentColor, size: radius)),
+      ),
+    );
+  }
+}
+
+/// Stadium search / filter field matching the workspace switcher.
+class SoftSearchField extends StatelessWidget {
+  const SoftSearchField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.textInputAction,
+    this.hintText = 'Search…',
+    this.onChanged,
+    this.onSubmitted,
+    this.autofocus = false,
+    this.dense = false,
+    this.trailing,
+    this.enabled = true,
+    this.readOnly = false,
+    this.onTap,
+  });
+
+  final TextEditingController? controller;
+  final FocusNode? focusNode;
+  final TextInputAction? textInputAction;
+  final String hintText;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
+  final bool dense;
+  final Widget? trailing;
+  final bool enabled;
+  final bool readOnly;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ThemeChrome.searchFrame(
+      context,
+      TextField(
+        controller: controller,
+        focusNode: focusNode,
+        textInputAction: textInputAction,
+        autofocus: autofocus,
+        enabled: enabled,
+        readOnly: readOnly,
+        onTap: onTap,
+        onChanged: onChanged,
+        onSubmitted: onSubmitted,
+        style: TextStyle(
+          fontSize: dense ? AppText.label : AppText.body,
+          height: 1.4,
+          color: p.ink,
+        ),
+        textAlignVertical: TextAlignVertical.center,
+        decoration: ThemeChrome.searchDecoration(
+          context,
+          hintText: context.l10n.data(hintText),
+          dense: dense,
+          prefixIcon: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
+            child: Icon(AppIcons.search, size: 20, color: p.muted),
+          ),
+          suffixIcon: trailing,
+        ),
+      ),
+    );
+  }
+}
+
+/// Quiet (default) or restrained accent fill for cards.
+///
+/// Default is flat [AppSurfaces.card] + hairline. Pass [wash] for a light
+/// single-accent tint (You-tab stages, selected portals) — not a multi-stop
+/// cinematic gradient.
+BoxDecoration softSurfaceDecoration(
+  ColorScheme scheme, {
+  Color? accent,
+  Color? secondary,
+  double radius = AppShape.inner,
+  bool selected = false,
+  bool elevated = false,
+  bool shadow = true,
+  bool wash = false,
+  BuddyTokens? tokens,
+  BorderRadius? borderRadius,
+  BuildContext? context,
+}) {
+  final ink = accent ?? scheme.primary;
+  if (context != null) {
+    final deco = ThemeChrome.cardDecoration(
+      context,
+      accent: ink,
+      selected: selected,
+      elevated: elevated,
+      wash: wash,
+      radiusOverride: radius,
+      borderRadius: borderRadius,
+    );
+    if (!shadow) {
+      return BoxDecoration(
+        color: deco.color,
+        borderRadius: deco.borderRadius,
+        border: deco.border,
+      );
+    }
+    return deco;
+  }
+  final cardFill = AppSurfaces.card(scheme, tokens: tokens);
+  final Color fill;
+  if (selected) {
+    fill = ink.withValues(alpha: .14);
+  } else if (wash) {
+    fill = Color.alphaBlend(
+      ink.withValues(alpha: .08),
+      cardFill,
+    );
+  } else {
+    fill = cardFill;
+  }
+  final card = tokens?.control('card');
+  final shadows = tokens?.language.shadow.resolve(scheme, accent: ink);
+  final borderW = selected
+      ? math.max(card?.borderWidth ?? 1, 1.4)
+      : (card?.borderWidth ?? 1);
+  return BoxDecoration(
+    color: fill,
+    borderRadius: borderRadius ??
+        card?.borderRadius ??
+        BorderRadius.circular(radius),
+    border: borderW > 0
+        ? Border.all(
+            color: selected
+                ? ink.withValues(alpha: .55)
+                : AppSurfaces.cardBorder(scheme).withValues(
+                    alpha: card != null && card.borderWidth > 0
+                        ? card.borderAlpha
+                        : 1),
+            width: borderW,
+          )
+        : null,
+    boxShadow: !shadow ||
+            (!elevated && !selected && (card == null || card.elevation <= 0))
+        ? null
+        : (shadows ??
+            [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: elevated ? .08 : .05),
+                blurRadius: elevated ? 16 : 10,
+                offset: const Offset(0, 4),
+              ),
+            ]),
+  );
+}
+
+/// Quiet in-page card. Flat by default; [wash] opts into a light accent tint
+/// for signature moments. Corner orbs are off unless [showOrb] is set.
+class SoftCard extends StatelessWidget {
+  const SoftCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.accent,
+    this.secondary,
+    this.selected = false,
+    this.elevated = false,
+    this.radius = AppShape.inner,
+    this.showOrb = false,
+    this.wash = false,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
+  final Color? accent;
+  final Color? secondary;
+  final bool selected;
+  final bool elevated;
+  final double radius;
+
+  /// Decorative corner glow — prefer false; reserved for rare hero tiles.
+  final bool showOrb;
+
+  /// Light accent tint instead of a flat card fill.
+  final bool wash;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final tokens = BuddyTokens.maybeOf(context);
+    final accentColor = _resolveAccent(context, accent) ?? scheme.primary;
+    final look = context.controlLook(
+      'card',
+      selected: selected,
+    );
+    final card = look.recipe;
+    final shape = ThemeChrome.cardShape(
+      context,
+      accent: accentColor,
+      selected: selected,
+    );
+    // Quiet by default: accent only tints when [wash] / [selected] / orb.
+    final fill = ThemeChrome.cardFillColor(
+      context,
+      accent: accentColor,
+      selected: selected,
+      wash: wash,
+    );
+    final wantShadow =
+        elevated || selected || card.elevation > 0;
+    final shadows = !wantShadow
+        ? null
+        : (tokens?.language.shadow.resolve(scheme, accent: accentColor) ??
+            [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: elevated ? .08 : .05),
+                blurRadius: elevated ? 16 : 10,
+                offset: const Offset(0, 4),
+              ),
+            ]);
+
+    final pad = identical(padding, const EdgeInsets.all(AppSpacing.md))
+        ? look.padding
+        : padding;
+
+    final content = Stack(
+      fit: StackFit.passthrough,
+      children: [
+        if (showOrb && ThemeChrome.paintsAtmosphere(context))
+          Positioned(
+            right: -18,
+            top: -22,
+            child: IgnorePointer(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      accentColor.withValues(alpha: selected ? .2 : .08),
+                      accentColor.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        Padding(padding: pad, child: child),
+      ],
+    );
+
+    final ink = look.ink;
+    final glass = LiquidGlassStyle.enabled(context);
+    Widget painted = Material(
+      // Liquid glass paints its own (translucent) fill behind this.
+      color: glass ? Colors.transparent : fill,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      clipBehavior: card.clip ? Clip.antiAlias : Clip.none,
+      shape: shape,
+      child: onTap == null
+          ? content
+          : InkWell(
+              onTap: onTap,
+              customBorder: shape,
+              splashFactory: ThemeChrome.splashFactory(context, ink: ink),
+              highlightColor: ThemeChrome.pressHighlight(
+                context,
+                accent: accentColor,
+                ink: ink,
+              ),
+              splashColor: ThemeChrome.pressSplash(
+                context,
+                accent: accentColor,
+                ink: ink,
+              ),
+              child: content,
+            ),
+    );
+
+    if (glass) {
+      painted = LiquidGlass(
+        shape: shape,
+        tint: selected
+            ? accentColor.withValues(alpha: .10)
+            : wash
+                ? accentColor.withValues(alpha: .05)
+                : null,
+        child: painted,
+      );
+    }
+    if (shadows != null && shadows.isNotEmpty) {
+      painted = DecoratedBox(
+        decoration: ShapeDecoration(shape: shape, shadows: shadows),
+        child: painted,
+      );
+    }
+    return look.decorate(painted);
+  }
+
+  /// Remaps legacy [AppColors] status tones onto the active pack.
+  static Color? _resolveAccent(BuildContext context, Color? color) {
+    if (color == null) return null;
+    if (color == AppColors.cyan || color == AppColors.cyanOf(context)) {
+      return AppColors.cyanOf(context);
+    }
+    if (color == AppColors.success || color == AppColors.successOf(context)) {
+      return AppColors.successOf(context);
+    }
+    if (color == AppColors.warning || color == AppColors.warningOf(context)) {
+      return AppColors.warningOf(context);
+    }
+    if (color == AppColors.danger || color == AppColors.dangerOf(context)) {
+      return AppColors.dangerOf(context);
+    }
+    if (color == AppColors.primary || color == AppColors.primaryOf(context)) {
+      return AppColors.primaryOf(context);
+    }
+    return color;
+  }
+}
+
+/// You-tab destination tile (Store / Wallet). Light accent wash, tonal icon
+/// well — the signature moment, not the everyday card style.
+class FeatureStageCard extends StatelessWidget {
+  const FeatureStageCard({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+    this.eyebrow,
+    this.accent,
+    this.secondary,
+    this.badges = const [],
+    this.filled = false,
+    this.highlight,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+  final String? eyebrow;
+  final Color? accent;
+  final Color? secondary;
+  final List<FeatureStageBadge> badges;
+
+  /// Solid accent card (the one filled block on a screen, e.g. Wallet).
+  final bool filled;
+
+  /// Optional figure under the subtitle (e.g. a balance).
+  final Widget? highlight;
+
+  /// Fill for [filled]: the accent in light mode; in dark mode its deeper
+  /// tone, so the card stays saturated instead of pastel.
+  static Color filledColor(ColorScheme scheme) {
+    if (scheme.brightness != Brightness.dark) return scheme.primary;
+    final hsl = HSLColor.fromColor(scheme.primary);
+    return hsl
+        .withLightness(.42)
+        .withSaturation(math.min(hsl.saturation, .6))
+        .toColor();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    if (filled) return _filled(context, scheme);
+    final accentColor = accent ?? scheme.primary;
+    return SoftCard(
+      onTap: onTap,
+      accent: accentColor,
+      secondary: secondary,
+      wash: true,
+      elevated: false,
+      showOrb: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  borderRadius: AppShape.borderRadius(context, 12),
+                  color: accentColor.withValues(alpha: .08),
+                ),
+                child: Icon(icon, color: accentColor, size: 22),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (eyebrow != null) ...[
+                      EyebrowLabel(eyebrow!, color: accentColor),
+                      const SizedBox(height: 2),
+                    ],
+                    Text(
+                      title,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.3,
+                            height: 1.15,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                AppIcons.chevronForward,
+                size: 20,
+                color: scheme.onSurfaceVariant,
+              ),
+            ],
+          ),
+          if (subtitle.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm - 2),
+            Text(
+              subtitle,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.35,
+                  ),
+            ),
+          ],
+          if (badges.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final badge in badges)
+                  SoftMetaChip(
+                    label: badge.label,
+                    icon: badge.icon,
+                    // Neutral chips: the card already carries the accent.
+                    accent: scheme.onSurfaceVariant,
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+extension on FeatureStageCard {
+  Widget _filled(BuildContext context, ColorScheme scheme) {
+    var fill = FeatureStageCard.filledColor(scheme);
+    var ink = AppTheme.readableOn(fill, Colors.white, 4.5);
+    final radius = AppShape.borderRadius(context, AppShape.inner);
+    // Liquid glass: the accent block becomes translucent accent glass with
+    // a sheen and rim; the ink is re-checked against the see-through fill.
+    final glass = LiquidGlassStyle.enabled(context)
+        ? LiquidGlassStyle.accent(
+            base: fill,
+            ink: ink,
+            page: Theme.of(context).scaffoldBackgroundColor,
+            brightness: scheme.brightness,
+            flat: BuddyTokens.maybeOf(context)?.flatCards ?? false,
+          )
+        : null;
+    if (glass != null) {
+      fill = glass.mid;
+      ink = glass.ink;
+    }
+    final card = Material(
+      color: fill,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: ink),
+            child: IconTheme.merge(
+              data: IconThemeData(color: ink),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          borderRadius: AppShape.borderRadius(context, 12),
+                          color: ink.withValues(alpha: .14),
+                        ),
+                        child: Icon(icon, size: 22),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (eyebrow != null) ...[
+                              EyebrowLabel(
+                                eyebrow!,
+                                color: ink.withValues(alpha: .75),
+                              ),
+                              const SizedBox(height: 2),
+                            ],
+                            Text(
+                              title,
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: -.3,
+                                    height: 1.15,
+                                    color: ink,
+                                  ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(AppIcons.chevronForward, size: 20),
+                    ],
+                  ),
+                  if (highlight != null) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    highlight!,
+                  ],
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm - 2),
+                    Text(
+                      subtitle,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: ink.withValues(alpha: .85),
+                            height: 1.35,
+                          ),
+                    ),
+                  ],
+                  if (badges.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final badge in badges)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: badge.primary ? ink : null,
+                              borderRadius: AppShape.borderRadius(context, 12),
+                              border: badge.primary
+                                  ? null
+                                  : Border.all(
+                                      color: ink.withValues(alpha: .35),
+                                    ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  badge.icon,
+                                  size: 15,
+                                  color: badge.primary ? fill : ink,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  badge.label,
+                                  style: TextStyle(
+                                    fontSize: AppText.label,
+                                    fontWeight: FontWeight.w700,
+                                    color: badge.primary ? fill : ink,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (glass == null) return card;
+    return LiquidGlass(
+      shape: RoundedRectangleBorder(borderRadius: radius),
+      accent: glass,
+      fill: false,
+      child: card,
+    );
+  }
+}
+
+class FeatureStageBadge {
+  const FeatureStageBadge(this.icon, this.label, {this.primary = false});
+  final IconData icon;
+  final String label;
+
+  /// Drawn as the card's main action (solid) on a filled card.
+  final bool primary;
+}
+
+/// A row that may carry a second line under its name.
+abstract interface class SubtitledRow {
+  String? get subtitle;
+}
+
+/// One card of [QuietTile] rows.
+class QuietList extends StatelessWidget {
+  const QuietList({super.key, required this.children, this.inset});
+
+  final List<Widget> children;
+
+  /// How far past a row's start the line between two rows begins; by default
+  /// at the rows' text.
+  final double? inset;
+
+  @override
+  Widget build(BuildContext context) {
+    // Rows with one line have a smaller icon. In a card that mixes both kinds
+    // it stands in the room of the larger one, so all the names line up.
+    final wide = children.any(
+      (c) => c is SubtitledRow && ((c as SubtitledRow).subtitle ?? '').isNotEmpty,
+    );
+    return _WideIcons(
+      wide: wide,
+      child: ListCard(
+        inset: inset ?? (wide ? 44 : 36) + AppMetrics.rowGap,
+        children: children,
+      ),
+    );
+  }
+}
+
+class _WideIcons extends InheritedWidget {
+  const _WideIcons({required this.wide, required super.child});
+  final bool wide;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_WideIcons>()?.wide ?? false;
+
+  @override
+  bool updateShouldNotify(_WideIcons old) => old.wide != wide;
+}
+
+/// A row of a [QuietList]: an icon, a name, a line under it, and an arrow, a
+/// value or a switch at its end.
+class QuietTile extends StatelessWidget implements SubtitledRow {
+  const QuietTile({
+    super.key,
+    this.icon,
+    required this.label,
+    this.subtitle,
+    this.onTap,
+    this.trailing,
+    this.danger = false,
+    this.warning = false,
+    this.selected = false,
+  });
+
+  final IconData? icon;
+  final String label;
+  @override
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Widget? trailing;
+
+  /// Its page is the one open beside the list.
+  final bool selected;
+
+  /// Takes something away: red, with no square behind the icon.
+  final bool danger;
+
+  /// Needs the person: an amber icon.
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final line = subtitle ?? '';
+    final wide = line.isNotEmpty || _WideIcons.of(context);
+    final icon = this.icon;
+    Widget? lead = icon == null
+        ? null
+        : danger
+        ? Icon(icon, size: 20, color: p.danger)
+        : IconTile(icon, size: line.isEmpty ? 36 : 44, warning: warning);
+    if (wide && lead != null) lead = SizedBox(width: 44, child: Center(child: lead));
+    final row = AppRow(
+      title: label,
+      titleColor: danger ? p.danger : null,
+      minHeight: line.isEmpty ? 56 : AppMetrics.row,
+      leading: lead,
+      subtitle: line.isEmpty
+          ? null
+          : Text(
+              line,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppRow.subtitleStyle(context),
+            ),
+      end: trailing ?? (onTap == null || danger ? null : const RowArrow()),
+      onTap: onTap,
+    );
+    if (!selected) return row;
+    return Semantics(
+      selected: true,
+      child: Ink(color: p.soft, child: row),
+    );
+  }
+}
+
+/// A [QuietTile] that turns something on and off.
+class QuietSwitchTile extends StatelessWidget implements SubtitledRow {
+  const QuietSwitchTile({
+    super.key,
+    this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+  });
+
+  final IconData? icon;
+  final String label;
+  @override
+  final String? subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: QuietTile(
+      icon: icon,
+      label: label,
+      subtitle: subtitle,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      trailing: PackSwitch(value: value, onChanged: onChanged),
+    ),
+  );
+}
+
+/// Light stagger — short translate only (no bounce / scale), frost-safe.
+class StaggerIn extends StatelessWidget {
+  const StaggerIn({
+    super.key,
+    required this.index,
+    required this.child,
+    this.reduceMotion,
+  });
+
+  final int index;
+  final Widget child;
+  final bool? reduceMotion;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = reduceMotion ??
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (reduce) return child;
+    final delay = math.min(index, 6) * 28;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 280 + delay),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) {
+        return Transform.translate(
+          offset: Offset(0, (1 - t) * 8),
+          child: child,
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+/// Name-hashed accent from the portal palette (primary / tertiary / cyan / …).
+Color portalAccentFor(
+  String name,
+  ColorScheme scheme, [
+  BuildContext? context,
+]) {
+  if (context != null) {
+    return ThemeRoles.identity(context, name);
+  }
+  return scheme.primary;
+}
+
+/// Compact meta chip — tonal fill, no border glow.
+/// A small tag: a state, a kind, a count.
+class SoftMetaChip extends StatelessWidget {
+  const SoftMetaChip({
+    super.key,
+    required this.label,
+    this.icon,
+    this.accent,
+  });
+
+  final String label;
+  final IconData? icon;
+  final Color? accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final fill = accent == null
+        ? p.soft
+        : Color.alphaBlend(accent!.withValues(alpha: .14), p.card);
+    final ink = accent == null
+        ? p.onSoft
+        : AppTheme.readableOn(fill, accent!, 4.5);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 12, color: ink),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              context.l10n.dataLoose(label),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: AppText.small,
+                height: 1.5,
+                fontWeight: FontWeight.w600,
+                color: ink,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

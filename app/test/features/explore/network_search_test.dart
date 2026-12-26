@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/core/theme/app_icons.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
-import 'package:buddy/src/core/theme/default_theme_packs.dart';
-import 'package:buddy/src/data/models/messenger.dart';
-import 'package:buddy/src/data/models/messenger_find.dart';
-import 'package:buddy/src/features/bridges/bridged_room_page.dart';
-import 'package:buddy/src/features/explore/explore_results.dart';
-import 'package:buddy/src/features/explore/explore_search.dart';
-import 'package:buddy/src/features/explore/network/network_search.dart';
-import 'package:buddy/src/features/explore/today_controller.dart';
+import 'package:buddy/src/design/tokens/app_icons.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/domain/models/messenger.dart';
+import 'package:buddy/src/domain/models/messenger_find.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
+import 'package:buddy/src/features/explore/presentation/explore_results.dart';
+import 'package:buddy/src/features/explore/presentation/explore_search.dart';
+import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
+import 'package:buddy/src/features/assistant/presentation/today_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../bridges/fakes.dart';
-import '../bridges/themed.dart';
+import '../messengers/fakes.dart';
+import '../messengers/themed.dart';
 import 'fake_finder.dart';
 
 Found channel(String id, String title, {String ad = '', int members = 1200}) => Found(kind: 'channels', id: id, title: title, handle: '@$id', members: members, open: 'peek', ad: ad);

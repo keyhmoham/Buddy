@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/split_pane.dart' show PaneLayout;
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/theme_surface.dart';
+import '../../../design/layout/split_pane.dart' show PaneLayout;
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/theme_surface.dart';
 import 'compact_desk.dart' show compactDeskWidth;
 
 /// Whether a desk too narrow for the free whiteboard (a phone, or a narrow

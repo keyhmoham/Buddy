@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import 'package:record/record.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../assistant/dictation_button.dart' show wav;
+import '../../assistant/presentation/dictation_button.dart' show wav;
 import '../voice_model.dart' show levelFromPcm16;
 import 'live_voice_model.dart';
 

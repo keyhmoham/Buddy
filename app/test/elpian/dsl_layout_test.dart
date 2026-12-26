@@ -6,9 +6,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/elpian/core/elpian_engine.dart' show NodeErrorBox;
-import 'package:buddy/src/features/tools/ui_kit/kit.dart';
+import 'package:buddy/src/shared/ui_kit/kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

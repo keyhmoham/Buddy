@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/core/theme/app_shape.dart';
-import 'package:buddy/src/core/theme/app_text.dart';
+import 'package:buddy/src/design/tokens/app_shape.dart';
+import 'package:buddy/src/design/tokens/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The rules that keep every page of the app one design. They read the source,
@@ -12,11 +12,11 @@ void main() {
   /// Parts that draw for others: what an app of the Store looks like is up to
   /// its maker, and a theme decides its own values.
   const foreign = [
-    'lib/src/core/theme/',
+    'lib/src/design/',
     'lib/src/elpian/',
-    'lib/src/agui/',
-    'lib/src/features/tools/ui_kit/',
-    'lib/src/features/tools/elpian_app/',
+    'lib/src/shared/agui/',
+    'lib/src/shared/ui_kit/',
+    'lib/src/features/tools/presentation/elpian_app/',
     'lib/src/data/services/mock_buddy_service.dart',
   ];
 

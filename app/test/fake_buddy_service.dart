@@ -2,18 +2,18 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/theme/app_colors.dart';
-import 'package:buddy/src/data/models/bot.dart';
-import 'package:buddy/src/data/models/post.dart';
-import 'package:buddy/src/data/models/profile.dart';
-import 'package:buddy/src/data/models/space.dart';
-import 'package:buddy/src/data/models/uploaded_file.dart';
+import 'package:buddy/src/design/tokens/app_colors.dart';
+import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/domain/models/post.dart';
+import 'package:buddy/src/domain/models/profile.dart';
+import 'package:buddy/src/domain/models/space.dart';
+import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/domain/models/market_quote.dart';
 import 'package:buddy/src/domain/models/message.dart';
 import 'package:buddy/src/domain/models/room.dart';
-import 'package:buddy/src/features/rooms/domain/room_work.dart';
-import 'package:buddy/src/features/tools/domain/widget_dsl.dart';
+import 'package:buddy/src/domain/models/room_work.dart';
+import 'package:buddy/src/domain/models/widget_dsl.dart';
 
 /// Deterministic in-memory `BuddyService` used by widget tests. It stands
 /// in for the backend gateway so tests exercise the real UI with stable data,

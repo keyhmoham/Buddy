@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../shared/widgets/glass_surface.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_surfaces.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/widgets/glass_surface.dart';
 import '../domain/desk_models.dart';
 import 'tool_avatar.dart';
 import 'web/web_page_handle.dart';

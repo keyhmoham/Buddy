@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app_dependencies.dart';
+import '../../../../shared/app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/app_icons.dart';
-import '../../../../core/theme/app_spacing.dart';
-import '../../../../shared/widgets/app_inputs.dart' show AppChoice;
-import '../../../../shared/widgets/overlay_panels.dart';
-import '../../../../shared/widgets/panel_header.dart';
-import '../../../../shared/widgets/panel_scaffold.dart';
-import '../../../../shared/widgets/segmented_tab_bar.dart';
-import '../../../../shared/widgets/settings_kit.dart';
-import '../../../../shared/widgets/skeleton.dart';
-import '../../../../shared/widgets/sky_ui.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/tokens/app_spacing.dart';
+import '../../../../design/widgets/app_inputs.dart' show AppChoice;
+import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../design/widgets/panel_header.dart';
+import '../../../../design/widgets/panel_scaffold.dart';
+import '../../../../design/widgets/segmented_tab_bar.dart';
+import '../../../../design/widgets/settings_kit.dart';
+import '../../../../design/widgets/skeleton.dart';
+import '../../../../design/widgets/sky_ui.dart';
 
 const _audiences = [
   ('everyone', 'Everyone'),

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/elpian/core/media.dart';
-import 'package:buddy/src/features/tools/runtime/tool_media.dart';
+import 'package:buddy/src/features/tools/presentation/runtime/tool_media.dart';
 
 /// A 1x1 transparent PNG.
 final _png = base64.decode(

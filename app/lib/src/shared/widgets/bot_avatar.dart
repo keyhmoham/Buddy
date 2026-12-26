@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_icons.dart';
-import '../../core/theme/halo_ring_cache.dart';
-import '../../core/theme/theme_chrome.dart';
-import '../../data/models/bot.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/theme/halo_ring_cache.dart';
+import '../../design/theme/theme_chrome.dart';
+import '../../domain/models/bot.dart';
 import '../pet/pet.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
 import 'avatar.dart';
-import 'sky_ui.dart';
+import '../../design/widgets/sky_ui.dart';
 
 /// Turn a name into up to two initials (the Expo client's `initialsOf`).
 String initialsOf(String? name) {

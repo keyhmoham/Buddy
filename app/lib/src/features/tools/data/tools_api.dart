@@ -1,5 +1,5 @@
 import '../../../data/services/buddy_service.dart';
-import '../domain/tool_models.dart';
+import '../../../domain/models/tool_models.dart';
 
 /// Runs one node action and returns its decoded JSON body.
 typedef ActionCall = Future<dynamic> Function(

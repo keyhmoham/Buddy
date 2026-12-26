@@ -1,9 +1,9 @@
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
-import 'package:buddy/src/features/assistant/tasks_panel.dart';
-import 'package:buddy/src/features/explore/explore_landing.dart';
-import 'package:buddy/src/features/explore/today_controller.dart';
-import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
+import 'package:buddy/src/features/explore/presentation/explore_landing.dart';
+import 'package:buddy/src/features/assistant/presentation/today_controller.dart';
+import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

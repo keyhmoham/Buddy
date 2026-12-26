@@ -1,4 +1,4 @@
-import 'package:buddy/src/shared/native_text_menu.dart';
+import 'package:buddy/src/core/platform/native_text_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

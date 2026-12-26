@@ -1,4 +1,4 @@
-"""Draws the app's icon font and `lib/src/core/theme/app_icons.dart`.
+"""Draws the app's icon font and `lib/src/design/tokens/app_icons.dart`.
 
 `icons.json` holds each icon as a path on a 24 by 24 grid: Buddy's own, and
 the ones taken from Lucide (ISC licence, in assets/fonts/). All of them are
@@ -65,7 +65,7 @@ for code, name in codes.items():
     rows.append(
         f"  static const {name} = IconData(0x{code:x}, fontFamily: _font{turns});"
     )
-(APP / "lib/src/core/theme/app_icons.dart").write_text(
+(APP / "lib/src/design/tokens/app_icons.dart").write_text(
     "// Written by tool/icons/build.py.\n"
     "import 'package:flutter/widgets.dart';\n\n"
     "/// The app's one set of icons: 1.9 lines with round ends on a 24 grid.\n"

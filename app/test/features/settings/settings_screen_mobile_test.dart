@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/core/settings/app_settings.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

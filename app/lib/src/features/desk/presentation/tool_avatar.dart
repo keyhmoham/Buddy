@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_roles.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_roles.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../shared/widgets/sky_ui.dart';
+import '../../../design/widgets/sky_ui.dart';
 
 /// A tool's mark: an icon that fits its name, on a tonal well whose hue is
 /// derived from the **active pack palette** (stable per tool id).

@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../core/theme/theme_surface.dart';
+import '../../design/tokens/theme_surface.dart';
 import 'resources.dart';
 
 /// Where an image, video or audio `src` is loaded from: the network (with the

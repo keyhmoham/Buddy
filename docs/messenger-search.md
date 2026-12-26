@@ -1,6 +1,6 @@
 # Searching messengers from Explore
 
-Explore searches Buddy as the person types, and their messengers when they press Search. Code: `app/lib/src/features/explore/network/`.
+Explore searches Buddy as the person types, and their messengers when they press Search. Code: `app/lib/src/features/messengers/presentation/found/`.
 
 - **What can be searched** comes from the node: `finds` of each network in `messenger.platforms` (`FindOffer`: the kind, whether it is public or the person's own, whether it shows something popular for no words, whether it uses an allowance or may cost the account). A tab nobody can fill does not show.
 - **Asking** (`NetworkSearch`): one `messenger.find` is one kind on one account, at most two at a time per account. Each network fills in, fails or asks to wait on its own. New words drop answers to the old ones; answers are held in memory only.

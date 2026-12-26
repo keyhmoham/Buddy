@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_text.dart';
-import '../../core/theme/theme_surface.dart';
+import '../../design/tokens/app_colors.dart';
+import '../../design/tokens/app_spacing.dart';
+import '../../design/tokens/app_text.dart';
+import '../../design/tokens/theme_surface.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
 import 'pet_look.dart';

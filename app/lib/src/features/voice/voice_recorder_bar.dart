@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_icons.dart';
-import '../../core/theme/app_shape.dart';
-import '../../core/theme/app_text.dart';
-import '../../shared/widgets/audio_waveform.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/app_shape.dart';
+import '../../design/tokens/app_text.dart';
+import '../../design/widgets/audio_waveform.dart';
 import 'voice_model.dart';
 import 'voice_recorder.dart';
 

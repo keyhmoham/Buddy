@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/theme_surface.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/theme_surface.dart';
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
 import 'board/board_geometry.dart';

@@ -1,10 +1,10 @@
-import 'package:buddy/src/features/navigation/presentation/app_shell.dart';
-import 'package:buddy/src/app.dart';
+import 'package:buddy/src/app/app_shell.dart';
+import 'package:buddy/src/app/app.dart';
 import 'dart:convert';
 
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/core/layout/split_pane.dart';
+import 'package:buddy/src/design/layout/split_pane.dart';
 import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
 import 'package:buddy/src/features/desk/presentation/free_desk.dart';
 import 'package:flutter/material.dart';

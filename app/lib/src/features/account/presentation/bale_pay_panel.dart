@@ -5,17 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/network/bale_pay_gateway.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../data/models/bale_pay.dart';
-import '../../../data/models/messenger.dart' show GatewayException;
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/panel_header.dart';
-import '../../../shared/widgets/panel_scaffold.dart';
-import '../../../shared/widgets/sky_ui.dart';
+import '../../../data/services/bale_pay_gateway.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../domain/models/bale_pay.dart';
+import '../../../domain/models/messenger.dart' show GatewayException;
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/panel_header.dart';
+import '../../../design/widgets/panel_scaffold.dart';
+import '../../../design/widgets/sky_ui.dart';
 
 /// Opens the Bale checkout. [onCredited] runs once the credits are in the
 /// wallet, so the wallet behind it can reload.

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/elpian_services.dart';
 import '../core/lenient.dart';
-import '../css/stylesheet.dart';
+import 'stylesheet.dart';
 
 /// JSON-based CSS stylesheet parser
 /// Allows defining stylesheets in JSON format

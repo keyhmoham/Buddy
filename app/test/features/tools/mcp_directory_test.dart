@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/agui/governance_cards.dart';
-import 'package:buddy/src/agui/surface.dart';
-import 'package:buddy/src/agui/surface_view.dart';
-import 'package:buddy/src/features/tools/connect/mcp_directory_view.dart';
-import 'package:buddy/src/features/tools/connect/mcp_login_card.dart';
-import 'package:buddy/src/features/tools/connect/mcp_sign_in.dart';
-import 'package:buddy/src/features/tools/domain/mcp_directory.dart';
+import 'package:buddy/src/shared/agui/governance_cards.dart';
+import 'package:buddy/src/shared/agui/surface.dart';
+import 'package:buddy/src/shared/agui/surface_view.dart';
+import 'package:buddy/src/features/tools/presentation/connect/mcp_directory_view.dart';
+import 'package:buddy/src/features/tools/presentation/connect/mcp_login_card.dart';
+import 'package:buddy/src/features/tools/presentation/connect/mcp_sign_in.dart';
+import 'package:buddy/src/domain/models/mcp_directory.dart';
 
 import '../../fake_buddy_service.dart';
 

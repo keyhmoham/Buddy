@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../core/network/messenger_api.dart';
-import '../models/messenger.dart';
+import '../services/messenger_api.dart';
+import '../../domain/models/messenger.dart';
 import '../../core/utils/active_timer.dart';
-import '../models/reaction_choices.dart';
+import '../../domain/models/reaction_choices.dart';
 
 /// What the repository needs of the messenger plugins to sync chats when one is loaded. A plugin
 /// host implements it; the repository never imports the host.

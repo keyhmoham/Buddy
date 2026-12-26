@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
-import 'src/app.dart';
-import 'src/app_dependencies.dart';
-import 'src/core/theme/app_icons.dart';
-import 'src/shared/native_text_menu.dart';
+import 'src/app/app.dart';
+import 'src/shared/app_dependencies.dart';
+import 'src/design/tokens/app_icons.dart';
+import 'src/core/platform/native_text_menu.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

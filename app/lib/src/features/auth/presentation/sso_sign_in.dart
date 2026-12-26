@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import '../../../app_dependencies.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../shared/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_app_bar.dart';
 
 /// Single sign-on with the organization's identity provider (OIDC).
 ///

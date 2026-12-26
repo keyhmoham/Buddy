@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/data/models/bot.dart';
-import 'package:buddy/src/features/tools/connect/add_app.dart';
-import 'package:buddy/src/features/tools/domain/mcp_directory.dart';
+import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/features/tools/presentation/connect/add_app.dart';
+import 'package:buddy/src/domain/models/mcp_directory.dart';
 
 import '../../fake_buddy_service.dart';
 

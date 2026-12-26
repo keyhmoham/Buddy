@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/widgets/code_highlight.dart';
+import '../../../design/widgets/code_highlight.dart';
 
 /// Source code with line numbers, highlighted for its [language] (a
 /// highlight.js id; empty for plain text). Very large files are shown

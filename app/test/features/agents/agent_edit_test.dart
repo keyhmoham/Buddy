@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/app_dependencies.dart';
-import 'package:buddy/src/data/models/bot.dart';
-import 'package:buddy/src/data/models/llm_provider.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
+import 'package:buddy/src/domain/models/bot.dart';
+import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
 
 import '../../fake_buddy_service.dart';

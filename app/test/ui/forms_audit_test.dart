@@ -2,16 +2,16 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/core/settings/app_settings.dart';
-import 'package:buddy/src/core/theme/app_theme.dart';
-import 'package:buddy/src/data/models/llm_provider.dart';
+import 'package:buddy/src/design/theme/app_settings.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/features/account/presentation/account_forms.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agent_create_form.dart';
-import 'package:buddy/src/features/home/presentation/widgets/routines_panel.dart';
-import 'package:buddy/src/features/market/presentation/market_screen.dart';
+import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
+import 'package:buddy/src/features/store/presentation/market_screen.dart';
 import 'package:buddy/src/shared/widgets/backend_action_ui.dart';
 
 import '../fake_buddy_service.dart';

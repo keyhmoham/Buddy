@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
-import 'package:buddy/src/shared/widgets/skeleton.dart';
+import 'package:buddy/src/design/widgets/skeleton.dart';
 
 import '../../fake_buddy_service.dart';
 

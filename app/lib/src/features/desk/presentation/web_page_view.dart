@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/settings/app_settings.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/theme/theme_surface.dart';
+import '../../../design/theme/app_settings.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/tokens/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../shared/widgets/glass_surface.dart';
+import '../../../design/widgets/glass_surface.dart';
 import 'web/web_page_frame.dart';
 
 /// The app's theme as desk App UIs take it: brightness, accent seed, Material

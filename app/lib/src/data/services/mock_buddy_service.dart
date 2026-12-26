@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
+import '../../design/tokens/app_colors.dart';
 import '../../domain/models/market_quote.dart';
 import '../../domain/models/message.dart';
 import '../../domain/models/room.dart';

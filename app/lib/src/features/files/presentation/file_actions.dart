@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../../../shared/widgets/overlay_panels.dart';
+import '../../../design/widgets/overlay_panels.dart';
 import '../data/workspace_files.dart';
 
 /// Makes a change to the workspace's files. It does not wake the computer:

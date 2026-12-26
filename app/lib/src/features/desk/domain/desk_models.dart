@@ -5,7 +5,7 @@ library;
 
 import 'dart:ui';
 
-import '../../tools/domain/tool_models.dart';
+import '../../../domain/models/tool_models.dart';
 import 'desk_board.dart';
 
 /// Geometry every client and the node share (spaces/desktop.go).

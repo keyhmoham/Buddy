@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:buddy/src/core/network/bale_pay_gateway.dart';
+import 'package:buddy/src/data/services/bale_pay_gateway.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/models/bale_pay.dart';
-import 'package:buddy/src/data/models/messenger.dart' show GatewayException;
+import 'package:buddy/src/domain/models/bale_pay.dart';
+import 'package:buddy/src/domain/models/messenger.dart' show GatewayException;
 import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/account/presentation/bale_pay_panel.dart';
@@ -12,8 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../bridges/fakes.dart';
-import '../bridges/themed.dart';
+import '../messengers/fakes.dart';
+import '../messengers/themed.dart';
 
 http.Response json(int status, Object body) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 

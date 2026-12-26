@@ -5,7 +5,7 @@ import '../models/elpian_node.dart';
 import '../css/css_parser.dart';
 import '../css/css_properties.dart';
 import 'html_details.dart';
-import '../../core/theme/app_shape.dart';
+import '../../design/tokens/app_shape.dart';
 
 /// `<dialog>`.
 ///

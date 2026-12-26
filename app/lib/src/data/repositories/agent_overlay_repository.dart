@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../models/messenger.dart';
+import '../../domain/models/messenger.dart';
 import '../services/buddy_service.dart';
 
 /// Asking the person's agents about a messenger chat.

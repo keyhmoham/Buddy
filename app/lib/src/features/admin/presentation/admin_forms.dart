@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/formatting/billing_units.dart';
+import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../shared/widgets/app_form.dart';
-import '../../../shared/widgets/app_inputs.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_inputs.dart';
 import '../../../shared/widgets/backend_action_ui.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/widgets/skeleton.dart';
 import 'admin_widgets.dart';
 
 /// Reads backend data a form needs to offer choices (providers, categories).

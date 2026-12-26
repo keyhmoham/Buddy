@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../data/models/bot.dart';
+import '../../domain/models/bot.dart';
 import 'pet.dart';
 import 'pet_look.dart';
 

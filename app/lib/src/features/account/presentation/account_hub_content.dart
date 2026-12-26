@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/formatting/billing_units.dart';
+import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/breakpoints.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_roles.dart';
-import '../../../data/models/bale_pay.dart';
+import '../../../design/layout/breakpoints.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_roles.dart';
+import '../../../domain/models/bale_pay.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../shared/widgets/fleet_metric.dart';
-import '../../../shared/widgets/settings_kit.dart';
-import '../../../shared/widgets/sky_ui.dart';
+import '../../../design/widgets/fleet_metric.dart';
+import '../../../design/widgets/settings_kit.dart';
+import '../../../design/widgets/sky_ui.dart';
 import '../../admin/presentation/admin_widgets.dart';
 import 'account_panel.dart';
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../core/theme/app_shape.dart';
+import '../../design/tokens/app_shape.dart';
 
 import '../core/elpian_services.dart';
 import '../core/event_dispatcher.dart';

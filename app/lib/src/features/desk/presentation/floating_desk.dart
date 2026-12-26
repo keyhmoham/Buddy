@@ -4,9 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_roles.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_roles.dart';
 import '../domain/desk_models.dart';
 import 'card_window.dart';
 import 'desk_controller.dart';

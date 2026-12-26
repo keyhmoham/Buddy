@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_sign_in_web/web_only.dart' as web;
 
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/widgets/skeleton.dart';
 
 Widget buildGoogleSignInButton({
   required bool ready,

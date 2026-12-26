@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:sembast_web/sembast_web.dart';
 
-import '../../features/local_messenger/secure_kv.dart';
+import '../storage/secure_kv.dart';
 import 'cache_backend.dart';
 import 'cache_codec.dart';
 

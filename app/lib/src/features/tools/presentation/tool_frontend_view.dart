@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_text.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
 import '../../../elpian/elpian.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../../desk/presentation/compact_summary.dart';
-import '../../desk/presentation/frontend_presentation.dart';
-import '../connect/mcp_connect_dialog.dart';
+import '../../../shared/elpian/frontend_presentation.dart';
+import 'connect/mcp_connect_dialog.dart';
 import '../data/tools_api.dart';
-import '../domain/tool_models.dart';
-import '../runtime/tool_frontend_host.dart';
-import '../runtime/tool_media.dart';
-import '../ui_kit/kit.dart' show kitEngine;
-import 'app_frontend_theme.dart';
+import '../../../domain/models/tool_models.dart';
+import 'runtime/tool_frontend_host.dart';
+import 'runtime/tool_media.dart';
+import '../../../shared/ui_kit/kit.dart' show kitEngine;
+import '../../../shared/elpian/app_frontend_theme.dart';
 
 /// A tool's frontend, in a space: a static frontend runs its program on the
 /// Elpian VM (bytecode) or QuickJS (source) with [ToolFrontendHost] as its

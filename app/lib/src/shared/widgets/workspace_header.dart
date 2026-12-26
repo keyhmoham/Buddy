@@ -2,31 +2,31 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app_dependencies.dart';
+import '../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_icons.dart';
-import '../../core/theme/app_shape.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/app_surfaces.dart';
-import '../../core/theme/app_text.dart';
-import '../../core/theme/buddy_tokens.dart';
-import '../../core/theme/design_language.dart';
-import '../../core/theme/halo_ring_cache.dart';
-import '../../core/theme/shell_layout.dart';
-import '../../core/theme/theme_chrome.dart';
-import '../../core/theme/theme_roles.dart';
-import '../../core/theme/theme_surface.dart';
-import '../../core/theme/theme_ui_spec.dart';
-import '../../data/models/space.dart';
-import '../../features/explore/explore_text.dart';
+import '../../design/layout/breakpoints.dart';
+import '../../design/tokens/app_colors.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/app_shape.dart';
+import '../../design/tokens/app_spacing.dart';
+import '../../design/tokens/app_surfaces.dart';
+import '../../design/tokens/app_text.dart';
+import '../../design/tokens/buddy_tokens.dart';
+import '../../design/tokens/design_language.dart';
+import '../../design/theme/halo_ring_cache.dart';
+import '../../design/customization/shell_layout.dart';
+import '../../design/theme/theme_chrome.dart';
+import '../../design/tokens/theme_roles.dart';
+import '../../design/tokens/theme_surface.dart';
+import '../../design/customization/theme_ui_spec.dart';
+import '../../domain/models/space.dart';
+import '../../core/l10n/inline_text.dart';
 import 'avatar_face.dart';
-import 'design/page_parts.dart';
-import 'glass_surface.dart';
-import 'overlay_panels.dart';
-import 'skeleton.dart';
-import 'sky_ui.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/glass_surface.dart';
+import '../../design/widgets/overlay_panels.dart';
+import '../../design/widgets/skeleton.dart';
+import '../../design/widgets/sky_ui.dart';
 
 /// Layout numbers for the floating glass [WorkspaceHeader] so every host
 /// page can reserve matching top space. Pass [compact] from the same

@@ -2,14 +2,14 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_icons.dart';
-import '../../core/theme/design_palette.dart';
-import '../../core/theme/halo_ring_cache.dart';
-import '../../core/theme/theme_chrome.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/design_palette.dart';
+import '../../design/theme/halo_ring_cache.dart';
+import '../../design/theme/theme_chrome.dart';
 import '../../data/services/buddy_service.dart';
 import 'avatar_face.dart';
-import 'overlay_panels.dart';
-import 'sky_ui.dart';
+import '../../design/widgets/overlay_panels.dart';
+import '../../design/widgets/sky_ui.dart';
 
 /// The largest picture taken as an avatar.
 const int maxAvatarBytes = 5 * 1024 * 1024;

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/design_language.dart';
-import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_surface.dart';
-import '../../../shared/widgets/glass_surface.dart';
-import '../../../shared/widgets/overlay_panels.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_surfaces.dart';
+import '../../../design/tokens/design_language.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/overlay_panels.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
 

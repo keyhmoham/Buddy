@@ -1,11 +1,11 @@
-import 'package:buddy/src/core/theme/app_theme.dart';
-import 'package:buddy/src/core/theme/buddy_tokens.dart';
-import 'package:buddy/src/core/theme/default_theme_packs.dart';
-import 'package:buddy/src/core/theme/liquid_glass_style.dart';
-import 'package:buddy/src/core/theme/theme_chrome.dart';
-import 'package:buddy/src/shared/widgets/liquid_glass.dart';
-import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
-import 'package:buddy/src/shared/widgets/sky_ui.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
+import 'package:buddy/src/design/tokens/buddy_tokens.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/theme/liquid_glass_style.dart';
+import 'package:buddy/src/design/theme/theme_chrome.dart';
+import 'package:buddy/src/design/widgets/liquid_glass.dart';
+import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/design/widgets/sky_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

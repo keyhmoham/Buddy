@@ -4,16 +4,16 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_icons.dart';
-import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_text.dart';
-import '../../../core/theme/theme_roles.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/tokens/theme_roles.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/skeleton.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../data/workspace_files.dart';
-import '../domain/file_types.dart';
+import '../../../domain/models/file_types.dart';
 import 'file_actions.dart';
 import 'file_viewer.dart' show formatBytes;
 

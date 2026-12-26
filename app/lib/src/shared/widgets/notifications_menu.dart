@@ -2,21 +2,21 @@ import 'dart:async';
 import '../../core/utils/active_timer.dart';
 import 'package:flutter/material.dart';
 
-import '../../app_dependencies.dart';
+import '../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
-import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_icons.dart';
-import '../../core/theme/design_palette.dart';
-import '../../data/models/app_notification.dart';
-import '../../features/explore/explore_text.dart';
+import '../../design/layout/breakpoints.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/design_palette.dart';
+import '../../domain/models/app_notification.dart';
+import '../../core/l10n/inline_text.dart';
 import 'avatar.dart';
 import 'avatar_face.dart';
-import 'design/page_parts.dart';
-import 'overlay_panels.dart';
-import 'panel_empty.dart';
-import 'segmented_tab_bar.dart';
-import 'skeleton.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/overlay_panels.dart';
+import '../../design/widgets/panel_empty.dart';
+import '../../design/widgets/segmented_tab_bar.dart';
+import '../../design/widgets/skeleton.dart';
 
 /// The way to the notifications from the top of a page, with how many are
 /// unread.

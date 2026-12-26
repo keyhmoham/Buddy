@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:buddy/src/shared/widgets/page_app_bar.dart';
+import 'package:buddy/src/design/widgets/page_app_bar.dart';
 
 void main() {
   testWidgets('title stays fixed while the body scrolls', (tester) async {

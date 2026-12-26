@@ -1,7 +1,7 @@
 import 'package:buddy/l10n/app_localizations.dart';
-import 'package:buddy/src/app_dependencies.dart';
-import 'package:buddy/src/features/assistant/shared_folders_panel.dart';
-import 'package:buddy/src/shared/widgets/overlay_panels.dart';
+import 'package:buddy/src/shared/app_dependencies.dart';
+import 'package:buddy/src/features/assistant/presentation/shared_folders_panel.dart';
+import 'package:buddy/src/design/widgets/overlay_panels.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
