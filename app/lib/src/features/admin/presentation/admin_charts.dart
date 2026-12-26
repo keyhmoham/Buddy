@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
 import 'admin_widgets.dart';
@@ -39,24 +41,24 @@ class AdminLiveChart extends StatelessWidget {
           Expanded(
             child: Text(context.l10n.dataLoose(label),
                 style: TextStyle(
-                    fontSize: AppText.body,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.body,
+                    fontWeight: context.weight(700),
                     color: scheme.onSurface)),
           ),
           Text(context.l10n.dataLoose(value),
               style: TextStyle(
                   color: tone,
-                  fontSize: AppText.title,
+                  fontSize: context.text.title,
                   letterSpacing: -.5,
-                  fontWeight: FontWeight.w700)),
+                  fontWeight: context.weight(700))),
         ]),
         // On its own line so long readings wrap instead of overflowing.
         if (subtitle != null)
           Text(context.l10n.dataLoose(subtitle!),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
-        const SizedBox(height: 14),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+        SizedBox(height: context.space(14)),
         SizedBox(
           height: 110,
           width: double.infinity,
@@ -184,8 +186,8 @@ class AdminDonutChart extends StatelessWidget {
       height: size,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 800),
-        curve: Curves.easeOutCubic,
+        duration: context.motion(800),
+        curve: context.motionCurve,
         builder: (context, t, child) => CustomPaint(
           painter: _DonutPainter(
             slices: slices,
@@ -198,7 +200,7 @@ class AdminDonutChart extends StatelessWidget {
         ),
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(thickness + 6),
+            padding: EdgeInsets.all(thickness + context.space(6)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (center != null)
                 FittedBox(
@@ -206,7 +208,7 @@ class AdminDonutChart extends StatelessWidget {
                       style: TextStyle(
                           fontSize: size * .17,
                           letterSpacing: -.5,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: context.weight(700),
                           color: scheme.onSurface)),
                 ),
               if (caption != null)
@@ -215,7 +217,7 @@ class AdminDonutChart extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                        fontSize: context.text.small, color: scheme.onSurfaceVariant)),
             ]),
           ),
         ),
@@ -296,17 +298,17 @@ class AdminLegend extends StatelessWidget {
                 width: 12,
                 height: 12,
                 decoration: BoxDecoration(
-                    color: s.color, borderRadius: BorderRadius.circular(4))),
-            const SizedBox(width: 10),
+                    color: s.color, borderRadius: context.corners(4))),
+            SizedBox(width: context.space(10)),
             Expanded(
                 child: Text(context.l10n.dataLoose(s.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: AppText.label))),
-            const SizedBox(width: 8),
+                    style: TextStyle(fontSize: context.text.label))),
+            SizedBox(width: context.space(8)),
             Text(context.l10n.dataLoose(s.display ?? plain(s.value)),
                 style:
-                    const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w700)),
+                    TextStyle(fontSize: context.text.label, fontWeight: context.weight(700))),
             if (showShare)
               SizedBox(
                 width: 46,
@@ -314,7 +316,7 @@ class AdminLegend extends StatelessWidget {
                     total <= 0 ? '0%' : '${(s.value / total * 100).round()}%',
                     textAlign: TextAlign.end,
                     style: TextStyle(
-                        fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                        fontSize: context.text.small, color: scheme.onSurfaceVariant)),
               ),
           ]),
         ),
@@ -349,11 +351,11 @@ class AdminDonutPanel extends StatelessWidget {
     final legend = AdminLegend(slices: slices);
     return LayoutBuilder(builder: (context, constraints) {
       if (constraints.maxWidth < 380) {
-        return Column(children: [donut, const SizedBox(height: 14), legend]);
+        return Column(children: [donut, SizedBox(height: context.space(14)), legend]);
       }
       return Row(children: [
         donut,
-        const SizedBox(width: 24),
+        SizedBox(width: context.space(24)),
         Expanded(child: legend),
       ]);
     });
@@ -395,16 +397,16 @@ class AdminBarList extends StatelessWidget {
                   child: Text(context.l10n.dataLoose(item.label),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: AppText.label, fontWeight: FontWeight.w600))),
-              const SizedBox(width: 8),
+                      style: TextStyle(
+                          fontSize: context.text.label, fontWeight: context.weight(600)))),
+              SizedBox(width: context.space(8)),
               Text(context.l10n.dataLoose(item.display ?? plain(item.value)),
                   style: TextStyle(
-                      fontSize: AppText.label,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.label,
+                      fontWeight: context.weight(700),
                       color: scheme.onSurface)),
             ]),
-            const SizedBox(height: 6),
+            SizedBox(height: context.space(6)),
             AppMeter(value: item.value / top, color: item.color, height: 10),
           ]),
         ),
@@ -433,18 +435,18 @@ class AdminStackedBar extends StatelessWidget {
             ? Container(color: context.surfaceColor(SurfaceRole.inset))
             : TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: 1),
-                duration: const Duration(milliseconds: 700),
-                curve: Curves.easeOutCubic,
+                duration: context.motion(700),
+                curve: context.motionCurve,
                 builder: (context, t, _) => Row(children: [
                   for (var i = 0; i < visible.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 3),
+                    if (i > 0) SizedBox(width: context.space(3)),
                     Expanded(
                       flex: math.max(
                           1, (visible[i].value / total * 1000 * t).round()),
                       child: Container(
                         decoration: BoxDecoration(
                             color: visible[i].color,
-                            borderRadius: BorderRadius.circular(4)),
+                            borderRadius: context.corners(4)),
                       ),
                     ),
                   ],
@@ -459,21 +461,21 @@ class AdminStackedBar extends StatelessWidget {
     if (!legend) return bar;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       bar,
-      const SizedBox(height: 12),
-      Wrap(spacing: 16, runSpacing: 8, children: [
+      SizedBox(height: context.space(12)),
+      Wrap(spacing: context.space(16), runSpacing: context.space(8), children: [
         for (final s in slices)
           Row(mainAxisSize: MainAxisSize.min, children: [
             Container(
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                    color: s.color, borderRadius: BorderRadius.circular(3))),
-            const SizedBox(width: 6),
+                    color: s.color, borderRadius: context.corners(3))),
+            SizedBox(width: context.space(6)),
             Text('${context.l10n.dataLoose(s.label)} ',
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
             Text(context.l10n.dataLoose(s.display ?? plain(s.value)),
                 style:
-                    const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700)),
+                    TextStyle(fontSize: context.text.small, fontWeight: context.weight(700))),
           ]),
       ]),
     ]);
@@ -515,8 +517,8 @@ class AdminGauge extends StatelessWidget {
       height: size,
       child: TweenAnimationBuilder<double>(
         tween: Tween(end: v),
-        duration: const Duration(milliseconds: 800),
-        curve: Curves.easeOutCubic,
+        duration: context.motion(800),
+        curve: context.motionCurve,
         builder: (context, t, child) => CustomPaint(
           painter: _GaugePainter(
               value: t,
@@ -527,21 +529,21 @@ class AdminGauge extends StatelessWidget {
         ),
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(thickness + 4),
+            padding: EdgeInsets.all(thickness + context.space(4)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               FittedBox(
                 child: Text(context.l10n.dataLoose(display ?? '${(v * 100).round()}%'),
                     style: TextStyle(
                         fontSize: size * .2,
                         letterSpacing: -.5,
-                        fontWeight: FontWeight.w700,
+                        fontWeight: context.weight(700),
                         color: scheme.onSurface)),
               ),
               Text(context.l10n.dataLoose(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style:
-                      TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                      TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
             ]),
           ),
         ),
@@ -605,8 +607,8 @@ class AdminColumnChart extends StatelessWidget {
       height: height + 22,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeOutCubic,
+        duration: context.motion(700),
+        curve: context.motionCurve,
         builder: (context, t, _) => Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -629,7 +631,7 @@ class AdminColumnChart extends StatelessWidget {
                             clipBehavior: Clip.antiAlias,
                             decoration: BoxDecoration(
                               color: context.surfaceColor(SurfaceRole.inset),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: context.corners(6),
                             ),
                             child: Column(children: [
                               for (final part in columns[i].parts.reversed)
@@ -641,7 +643,7 @@ class AdminColumnChart extends StatelessWidget {
                             ]),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        SizedBox(height: context.space(6)),
                         SizedBox(
                           height: 16,
                           child: (i == 0 ||
@@ -650,7 +652,7 @@ class AdminColumnChart extends StatelessWidget {
                               ? FittedBox(
                                   child: Text(context.l10n.dataLoose(columns[i].label),
                                       style: TextStyle(
-                                          fontSize: AppText.small,
+                                          fontSize: context.text.small,
                                           color: scheme.onSurfaceVariant)))
                               : null,
                         ),

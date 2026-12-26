@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/skeleton.dart';
-import 'admin_widgets.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../shared/app_dependencies.dart';
 import 'admin_cards.dart';
 import 'admin_table.dart';
+import 'admin_widgets.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
 Widget adminAILogPage(AppDependencies deps) => _Padded(_AILogPage(deps));
@@ -25,7 +25,7 @@ class _Padded extends StatelessWidget {
   Widget build(BuildContext context) {
     final gutter = MediaQuery.sizeOf(context).width < 600 ? 16.0 : 28.0;
     return ListView(
-      padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 48),
+      padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
@@ -129,7 +129,7 @@ class _AILogPageState extends State<_AILogPage> {
             icon: const Icon(AppIcons.search),
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         if (_loading && _rows.isEmpty)
           const SkeletonList(itemCount: 5)
         else if (_error != null)
@@ -167,7 +167,7 @@ class _AILogPageState extends State<_AILogPage> {
                       '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: context.weight(700)),
                     ),
                     subtitle: AdminText(
                       [
@@ -249,7 +249,7 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
             child: SingleChildScrollView(
               child: SelectableText(
                 body,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small),
+                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
               ),
             ),
           ),
@@ -303,7 +303,7 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
                     ),
                     title: AdminText(
                       '${t['name'] ?? t['key'] ?? 'Email'}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: context.weight(700)),
                     ),
                     subtitle: AdminText(
                       '${t['description'] ?? (t['content'] is Map ? (t['content'] as Map)['subject'] : '')}',

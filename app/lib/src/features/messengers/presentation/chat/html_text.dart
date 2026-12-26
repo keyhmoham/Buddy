@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../conversation/presentation/widgets/body_framing.dart';
 
 /// A message's formatted body (Matrix HTML) as text a chat can draw. The HTML comes from
@@ -308,7 +309,7 @@ class _RichMessageTextState extends State<RichMessageText> {
     for (var n = 0; n < runs.length; n++) {
       final r = runs[n];
       var s = r.code ? mono : base;
-      if (r.bold) s = s.copyWith(fontWeight: FontWeight.w700);
+      if (r.bold) s = s.copyWith(fontWeight: context.weight(700));
       if (r.italic) s = s.copyWith(fontStyle: FontStyle.italic);
       final decorations = [if (r.underline) TextDecoration.underline, if (r.strike) TextDecoration.lineThrough];
       if (decorations.isNotEmpty) s = s.copyWith(decoration: TextDecoration.combine(decorations));

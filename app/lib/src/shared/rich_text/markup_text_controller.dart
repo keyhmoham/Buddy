@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/theme_surface.dart';
 
 /// A text field's controller that shows its markdown as it will look: bold
@@ -46,7 +48,7 @@ class MarkupTextController extends TextEditingController {
             text: m.group(19),
             style: base.copyWith(
               color: scheme.primary,
-              fontWeight: FontWeight.w700,
+              fontWeight: context.weight(700),
             ),
           ),
         );
@@ -55,7 +57,7 @@ class MarkupTextController extends TextEditingController {
         for (var g = 1; g < 19; g += 3) {
           if (m.group(g) == null) continue;
           final inner = switch (g) {
-            1 => base.copyWith(fontWeight: FontWeight.w700),
+            1 => base.copyWith(fontWeight: context.weight(700)),
             4 => base.copyWith(decoration: TextDecoration.lineThrough),
             7 => base.copyWith(
               fontFamily: 'monospace',

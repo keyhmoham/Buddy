@@ -1,18 +1,21 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_widgets.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
-import 'admin_format.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 void buildSetPeriod(AdminPageContentState state, String value) {
     state.update(() => state.filter = value);
@@ -221,13 +224,13 @@ Widget buildFinancePage(AdminPageContentState state) {
               );
               if (constraints.maxWidth < 520) {
                 return Column(
-                  children: [gauge, const SizedBox(height: 12), bars],
+                  children: [gauge, SizedBox(height: context.space(12)), bars],
                 );
               }
               return Row(
                 children: [
                   gauge,
-                  const SizedBox(width: 24),
+                  SizedBox(width: context.space(24)),
                   Expanded(child: bars),
                 ],
               );

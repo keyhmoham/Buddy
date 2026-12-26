@@ -5,15 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/messenger.dart';
-import 'timeline.dart';
 import '../../../../domain/models/messenger_message.dart';
+import 'timeline.dart';
 
 /// What is being written in answer to, or in place of, another message.
 class ComposerContext {
@@ -96,7 +95,7 @@ class ChatComposer extends StatelessWidget {
           borderRadius: shell.radius,
           clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: math.max(6.0, shell.padding.left * 0.75), vertical: c != null ? 6 : 0),
+            padding: EdgeInsets.symmetric(horizontal: math.max(6.0, shell.padding.left * 0.75), vertical: c != null ? context.space(6) : 0),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (c != null)
                 Container(
@@ -109,28 +108,28 @@ class ChatComposer extends StatelessWidget {
                     border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
                   ),
                   child: Row(children: [
-                    Icon(c.editing ? AppIcons.pencil : AppIcons.reply, size: 18, color: scheme.primary),
-                    const SizedBox(width: 8),
+                    Icon(c.editing ? AppIcons.pencil : AppIcons.reply, size: context.iconSize(18), color: scheme.primary),
+                    SizedBox(width: context.space(8)),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(c.editing ? context.l10n.editingMessage : context.l10n.replyTo2(c.message.sender.me ? 'yourself' : c.message.sender.name), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: AppText.small)),
-                        Text(previewOf(c.message), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.small)),
+                        Text(c.editing ? context.l10n.editingMessage : context.l10n.replyTo2(c.message.sender.me ? 'yourself' : c.message.sender.name), style: TextStyle(color: scheme.primary, fontWeight: context.weight(700), fontSize: context.text.small)),
+                        Text(previewOf(c.message), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.small)),
                       ]),
                     ),
-                    IconButton(tooltip: context.l10n.cancel, visualDensity: VisualDensity.compact, onPressed: onClearContext, icon: const Icon(AppIcons.close, size: 18)),
+                    IconButton(tooltip: context.l10n.cancel, visualDensity: VisualDensity.compact, onPressed: onClearContext, icon: Icon(AppIcons.close, size: context.iconSize(18))),
                   ]),
                 ),
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: _barHeight),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.center, spacing: AppSpacing.xs, children: [
+                child: Row(crossAxisAlignment: CrossAxisAlignment.center, spacing: context.space(AppSpacing.xs), children: [
                   if (canAttach && !editing)
-                    IconButton(key: const ValueKey('attach'), tooltip: context.l10n.attach, style: _buttonStyle(), onPressed: sending ? null : onAttach, icon: const Icon(AppIcons.plus, size: 20)),
+                    IconButton(key: const ValueKey('attach'), tooltip: context.l10n.attach, style: _buttonStyle(), onPressed: sending ? null : onAttach, icon: Icon(AppIcons.plus, size: context.iconSize(20))),
                   if (onAsk != null)
                     IconButton(
                       key: const ValueKey('ask-agent'),
                       tooltip: context.l10n.askAnAgentOnlyYouSee,
                       onPressed: onAsk,
-                      icon: const Icon(AppIcons.spark, size: 20),
+                      icon: Icon(AppIcons.spark, size: context.iconSize(20)),
                       style: _buttonStyle(background: scheme.tertiaryContainer, foreground: scheme.onTertiaryContainer),
                     ),
                   Expanded(
@@ -151,11 +150,11 @@ class ChatComposer extends StatelessWidget {
                         onChanged: (_) => onChanged?.call(),
                         maxLength: max > 0 ? max : null,
                         buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
-                            maxLength != null && currentLength > maxLength * .8 ? Text('$currentLength / $maxLength', style: TextStyle(fontSize: AppText.small, color: currentLength >= maxLength ? scheme.error : scheme.onSurfaceVariant)) : null,
+                            maxLength != null && currentLength > maxLength * .8 ? Text('$currentLength / $maxLength', style: TextStyle(fontSize: context.text.small, color: currentLength >= maxLength ? scheme.error : scheme.onSurfaceVariant)) : null,
                         textCapitalization: TextCapitalization.sentences,
                         keyboardType: TextInputType.multiline,
                         textInputAction: TextInputAction.newline,
-                        style: const TextStyle(fontSize: AppText.body),
+                        style: TextStyle(fontSize: context.text.body),
                         decoration: InputDecoration(
                           hintText: editing ? context.l10n.editMessage : context.l10n.message3(platformName),
                           hintMaxLines: 1,
@@ -179,7 +178,7 @@ class ChatComposer extends StatelessWidget {
                         tooltip: editing ? context.l10n.saveEdit : context.l10n.sendTo(platformName),
                         style: _buttonStyle(),
                         onPressed: sending || empty ? null : onSend,
-                        icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(editing ? AppIcons.check : AppIcons.send, size: 20),
+                        icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(editing ? AppIcons.check : AppIcons.send, size: context.iconSize(20)),
                       );
                     },
                   ),

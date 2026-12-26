@@ -1,26 +1,27 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../app_dependencies.dart';
+
+import '../../core/l10n/inline_text.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/layout/breakpoints.dart';
+import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_spacing.dart';
 import '../../design/tokens/app_surfaces.dart';
-import '../../design/tokens/app_text.dart';
-import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/theme_roles.dart';
-import '../../domain/models/space.dart';
-import '../../core/l10n/inline_text.dart';
-import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/page_parts.dart';
-import '../../design/widgets/skeleton.dart';
-import '../../design/widgets/sky_ui.dart';
-import '../../design/widgets/halo_avatar.dart';
-import '../../design/widgets/sky_backdrop.dart';
-import '../../design/widgets/soft_search_field.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/app_sheet.dart';
+import '../../design/widgets/avatar_face.dart';
+import '../../design/widgets/halo_avatar.dart';
+import '../../design/widgets/page_parts.dart';
+import '../../design/widgets/skeleton.dart';
+import '../../design/widgets/sky_backdrop.dart';
+import '../../design/widgets/sky_ui.dart';
+import '../../design/widgets/soft_search_field.dart';
+import '../../domain/models/space.dart';
+import '../app_dependencies.dart';
 
 /// Workspace switcher dialog/sheet with a searchable grid of the user's real
 /// spaces. [dependencies] lists and creates spaces through the backend.
@@ -186,7 +187,7 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                       dense: dense,
                       onClose: embedded ? null : () => Navigator.pop(context),
                     ),
-                    SizedBox(height: dense ? AppSpacing.sm : AppSpacing.md),
+                    SizedBox(height: dense ? context.space(AppSpacing.sm) : context.space(AppSpacing.md)),
                     if (!dense) ...[
                       _DockedHere(
                         feedSelected: widget.feedSelected,
@@ -212,7 +213,7 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                                 widget.onPick(widget.current, spaceId: id);
                               },
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      SizedBox(height: context.space(AppSpacing.md)),
                     ],
                     SoftSearchField(
                       dense: dense,
@@ -220,7 +221,7 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                       hintText: context.l10n.searchWorkspaces,
                       onChanged: (v) => setState(() => query = v),
                     ),
-                    SizedBox(height: dense ? AppSpacing.sm : AppSpacing.md),
+                    SizedBox(height: dense ? context.space(AppSpacing.sm) : context.space(AppSpacing.md)),
                     Flexible(
                       child: LayoutBuilder(
                         builder: (context, gridBox) {
@@ -398,8 +399,8 @@ class _DockedHere extends StatelessWidget {
               child: Text(
                 title.substring(0, math.min(2, title.length)).toUpperCase(),
                 style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: AppText.label,
+                  fontWeight: context.weight(700),
+                  fontSize: context.text.label,
                   color: accent,
                 ),
               ),
@@ -478,7 +479,7 @@ class _DockedHere extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: context.space(12)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -487,14 +488,14 @@ class _DockedHere extends StatelessWidget {
                         inlineText(context, 'Now', 'اکنون'),
                         style: SectionTitle.styleOf(context, color: accent),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: context.space(2)),
                       Text(
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: AppText.body,
+                        style: TextStyle(
+                          fontWeight: context.weight(700),
+                          fontSize: context.text.body,
                           letterSpacing: -.2,
                         ),
                       ),
@@ -503,7 +504,7 @@ class _DockedHere extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: AppText.small,
+                          fontSize: context.text.small,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -512,7 +513,7 @@ class _DockedHere extends StatelessWidget {
                 ),
                 Icon(
                   AppIcons.arrowUpRight,
-                  size: 18,
+                  size: context.iconSize(18),
                   color: scheme.onSurfaceVariant,
                 ),
               ],
@@ -566,9 +567,9 @@ class _PortalTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: corners,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.all(dense ? 12 : 16),
+          duration: context.motion(220),
+          curve: context.motionCurve,
+          padding: context.insets(EdgeInsets.all(dense ? 12 : 16)),
           decoration: atmospheric
               ? BoxDecoration(
                   borderRadius: corners,
@@ -667,7 +668,7 @@ class _PortalTile extends StatelessWidget {
                                   : Text(
                                       initials ?? '?',
                                       style: TextStyle(
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: context.weight(700),
                                         fontSize: dense ? 11 : 13,
                                         color: accent,
                                       ),
@@ -691,12 +692,12 @@ class _PortalTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: context.weight(700),
                       fontSize: dense ? 12.5 : 14.5,
                       letterSpacing: -.2,
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  SizedBox(height: context.space(3)),
                   Text(
                     subtitle,
                     maxLines: 1,
@@ -770,16 +771,16 @@ class _NewPortalTile extends StatelessWidget {
                     size: dense ? 20 : 24,
                   ),
                 ),
-                SizedBox(height: dense ? 8 : 10),
+                SizedBox(height: dense ? context.space(8) : context.space(10)),
                 Text(
                   context.l10n.newWorkspace,
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: context.weight(700),
                     fontSize: dense ? 12 : 13.5,
                     letterSpacing: -.15,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: context.space(2)),
                 Text(
                   context.l10n.openAPortal,
                   style: TextStyle(

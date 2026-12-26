@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../design/customization/props/shape_props.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/customization/props/color_props.dart';
+import '../../design/customization/props/shape_props.dart';
 import '../../design/standards/contrast.dart';
 
 /// Injects the app's colour / shape system into Elpian frontends as a JSON

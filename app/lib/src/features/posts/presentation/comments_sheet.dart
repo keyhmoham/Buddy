@@ -3,25 +3,25 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/post.dart';
-import '../../../domain/models/profile.dart';
-import '../../../shared/widgets/avatar.dart';
-import '../../../design/widgets/overlay_panels.dart';
-import '../../../domain/models/feed_post.dart';
-import 'post_actions.dart';
-import '../../../shared/rich_text/rich_post_preview.dart';
-import 'comment_states.dart';
-import 'share_post_parts.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../domain/models/feed_post.dart';
+import '../../../domain/models/post.dart';
+import '../../../domain/models/profile.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/rich_text/rich_post_preview.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'comment_states.dart';
 import 'comment_tile.dart';
+import 'post_actions.dart';
+import 'share_post_parts.dart';
 
 /// Opens the comments of [post]: a centered modal on wide screens and a
 /// bottom sheet on phones. Readers like, reply to and report comments, their
@@ -360,16 +360,16 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   Widget _header(ColorScheme scheme, {required bool inSheet}) => Padding(
     // Sheet chrome already has a drag handle; tighten the title inset.
-    padding: EdgeInsetsDirectional.fromSTEB(20, inSheet ? 4 : 12, 8, 4),
+    padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(20, inSheet ? 4 : 12, 8, 4)),
     child: Row(
       children: [
         Text(
           context.l10n.comments,
-          style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: context.space(8)),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+          duration: context.motion(180),
           child: _loaded
               ? Container(
                   key: ValueKey(_comments.length),
@@ -379,13 +379,13 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   ),
                   decoration: BoxDecoration(
                     color: ThemeRoles.selectedFill(context),
-                    borderRadius: BorderRadius.circular(99),
+                    borderRadius: context.corners(99),
                   ),
                   child: Text(
                     '${_comments.length}',
                     style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                       color: scheme.primary,
                     ),
                   ),
@@ -426,7 +426,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
             text: context.l10n.checkYourConnectionAndTryAgain,
             action: FilledButton.tonalIcon(
               onPressed: _load,
-              icon: const Icon(AppIcons.refreshCw, size: 18),
+              icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
               label: Text(context.l10n.retry),
             ),
           ),
@@ -483,7 +483,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final keyboard = inSheet ? MediaQuery.viewInsetsOf(context).bottom : 0.0;
     final canSend = _input.text.trim().isNotEmpty && !_sending;
     return Container(
-      padding: EdgeInsets.fromLTRB(12, 10, 12, 12 + keyboard),
+      padding: EdgeInsets.fromLTRB(context.space(12), context.space(10), context.space(12), context.space(12) + keyboard),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),
@@ -504,7 +504,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 identity: _me,
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: context.space(10)),
             Expanded(
               child: TextField(
                 controller: _input,
@@ -527,23 +527,23 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     vertical: 11,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: context.corners(28),
                     borderSide: BorderSide.none,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: context.corners(28),
                     borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(28),
+                    borderRadius: context.corners(28),
                     borderSide: BorderSide(color: scheme.primary, width: 1.4),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             AnimatedScale(
-              duration: const Duration(milliseconds: 160),
+              duration: context.motion(160),
               scale: canSend || _sending ? 1 : .9,
               child: IconButton.filled(
                 tooltip: context.l10n.postComment,

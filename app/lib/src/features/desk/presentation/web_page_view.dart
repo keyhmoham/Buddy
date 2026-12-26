@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/theme/app_settings.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/app_settings.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/glass_surface.dart';
 import 'web/web_page_frame.dart';
 
@@ -246,7 +246,7 @@ class _WebPageViewState extends State<WebPageView> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(_error!, textAlign: TextAlign.center),
-                      const SizedBox(height: 8),
+                      SizedBox(height: context.space(8)),
                       FilledButton.tonal(
                         onPressed: _reload,
                         child: Text(context.l10n.tryAgain),
@@ -271,17 +271,17 @@ class _WebPageViewState extends State<WebPageView> {
             children: [
               Icon(
                 AppIcons.lock,
-                size: 14,
+                size: context.iconSize(14),
                 color: scheme.onSurfaceVariant,
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: context.space(6)),
               Expanded(
                 child: Text(
                   _where,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: scheme.onSurfaceVariant,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -290,14 +290,14 @@ class _WebPageViewState extends State<WebPageView> {
               IconButton(
                 tooltip: context.l10n.reload,
                 visualDensity: VisualDensity.compact,
-                iconSize: 17,
+                iconSize: context.iconSize(17),
                 onPressed: _reload,
                 icon: const Icon(AppIcons.refreshCw),
               ),
               IconButton(
                 tooltip: context.l10n.openInTheBrowser,
                 visualDensity: VisualDensity.compact,
-                iconSize: 17,
+                iconSize: context.iconSize(17),
                 onPressed: url == null ? null : () => _openExternal(),
                 icon: const Icon(AppIcons.externalLink),
               ),
@@ -331,23 +331,23 @@ class _Notice extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 36, color: scheme.primary),
-            const SizedBox(height: 10),
+            Icon(icon, size: context.iconSize(36), color: scheme.primary),
+            SizedBox(height: context.space(10)),
             Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body),
+              style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.body),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: context.space(4)),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
             if (action != null) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               FilledButton.tonalIcon(
                 onPressed: action!.$2,
-                icon: const Icon(AppIcons.externalLink, size: 18),
+                icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
                 label: Text(action!.$1),
               ),
             ],

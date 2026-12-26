@@ -30,7 +30,7 @@ mixin _RoomChatBubble on _RoomChatBase {
       padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 6, 3),
       decoration: BoxDecoration(
         color: line.withValues(alpha: .1),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: context.corners(4),
         border: BorderDirectional(start: BorderSide(color: line, width: 2)),
       ),
       child: Column(
@@ -42,8 +42,8 @@ mixin _RoomChatBubble on _RoomChatBase {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: AppText.label,
-                fontWeight: FontWeight.w600,
+                fontSize: context.text.label,
+                fontWeight: context.weight(600),
                 color: tg.name(mine),
               ),
             ),
@@ -54,7 +54,7 @@ mixin _RoomChatBubble on _RoomChatBase {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: AppText.label,
+                fontSize: context.text.label,
                 fontStyle: original == null ? FontStyle.italic : FontStyle.normal,
                 color: fg,
               ),
@@ -163,7 +163,7 @@ mixin _RoomChatBubble on _RoomChatBase {
                       }
                     },
             )
-          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: AppText.small, height: 1.55, color: ink));
+          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: context.text.small, height: 1.55, color: ink));
       final row = Directionality(
         textDirection: onPhoto ? Directionality.of(context) : bodyDir,
         child: Row(
@@ -172,10 +172,10 @@ mixin _RoomChatBubble on _RoomChatBase {
           label,
           // In a direct chat, the caller's messages show whether the other side has read them.
           if (mine && widget.receipts) ...[
-            const SizedBox(width: 3),
+            SizedBox(width: context.space(3)),
             Icon(
               seen ? AppIcons.checkCheck : AppIcons.check,
-              size: 15,
+              size: context.iconSize(15),
               semanticLabel: seen ? context.l10n.seen : context.l10n.sent,
               color: onPhoto ? Colors.white : (boxed ? tg.checkOut : faint),
             ),
@@ -187,7 +187,7 @@ mixin _RoomChatBubble on _RoomChatBase {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: .42),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: context.corners(10),
         ),
         child: row,
       );
@@ -239,7 +239,7 @@ mixin _RoomChatBubble on _RoomChatBase {
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: fg,
-          fontSize: AppText.body,
+          fontSize: context.text.body,
           height: context.style(
             boxed ? TextProps.rowLine : TextProps.longLine,
           ),
@@ -263,14 +263,14 @@ mixin _RoomChatBubble on _RoomChatBase {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: AppText.label,
-                            fontWeight: FontWeight.w600,
+                            fontSize: context.text.label,
+                            fontWeight: context.weight(600),
                             color: tg.sender(context, m.senderId),
                           ),
                         ),
                       ),
                       if (sender.agent) ...[
-                        const SizedBox(width: 4),
+                        SizedBox(width: context.space(4)),
                         const AiTag(),
                       ],
                     ],
@@ -285,7 +285,7 @@ mixin _RoomChatBubble on _RoomChatBase {
             else ...[
               for (var i = 0; i < m.attachments.length; i++)
                 Padding(
-                  padding: EdgeInsets.only(bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : 4) : 4),
+                  padding: EdgeInsets.only(bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : context.space(4)) : context.space(4)),
                   child: attachment(m, m.attachments[i]),
                 ),
               if (hasText)
@@ -385,10 +385,10 @@ mixin _RoomChatBubble on _RoomChatBase {
             : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (mine) const SizedBox(width: 32),
+          if (mine) SizedBox(width: context.space(32)),
           if (!mine && avatar != null) ...[
             avatar,
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
           ],
           Flexible(
             child: ConstrainedBox(
@@ -446,9 +446,9 @@ mixin _RoomChatBubble on _RoomChatBase {
       if (surface != null && surface.root != null) {
         out.add(
           Padding(
-            padding: EdgeInsets.only(
+            padding: context.insets(EdgeInsets.only(
               bottom: parsed.caption.trim().isNotEmpty ? 8 : 0,
-            ),
+            )),
             child: _withActions(
               deps,
               AgUiSurfaceView(
@@ -470,9 +470,9 @@ mixin _RoomChatBubble on _RoomChatBase {
         );
       } else if (parsed.pending) {
         out.add(
-          const Padding(
-            padding: EdgeInsets.only(bottom: 4),
-            child: AgUiSkeleton(),
+          Padding(
+            padding: context.insets(const EdgeInsets.only(bottom: 4)),
+            child: const AgUiSkeleton(),
           ),
         );
       }
@@ -513,7 +513,7 @@ mixin _RoomChatBubble on _RoomChatBase {
       final plain = m.body.replaceAll(RegExp(r'\s+'), ' ').trim();
       if (plain.isEmpty) return const [];
       return [
-        Text(plain, style: TextStyle(color: fg, fontSize: AppText.body, height: 1.4)),
+        Text(plain, style: TextStyle(color: fg, fontSize: context.text.body, height: 1.4)),
       ];
     }
   }

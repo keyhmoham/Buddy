@@ -1,28 +1,29 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../domain/models/bot.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../core/l10n/inline_text.dart';
 import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/bot.dart';
+import '../../../domain/models/tool_models.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../design/widgets/overlay_panels.dart';
-import '../../../design/widgets/skeleton.dart';
 import '../../tools/data/tools_api.dart';
-import '../../../domain/models/tool_models.dart';
 import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/tool_create_form.dart';
 import '../../tools/presentation/tool_screen.dart';
-import 'agent_create_form.dart';
-import '../../../design/widgets/app_menu.dart';
 import 'agent_chat_sheet.dart';
-import '../../../design/widgets/row_parts.dart';
+import 'agent_create_form.dart';
 import 'agent_profile_form.dart';
 
 /// The agents and apps the signed-in person created, as the body of the Bots
@@ -371,13 +372,13 @@ class AgentsScreenState extends State<AgentsScreen> {
   Widget _row(Bot bot) => AppRow(
     key: ValueKey(bot.id),
     leading: bot.isAgent
-        ? BotAvatar(bot: bot, radius: AppMetrics.avatar / 2)
+        ? BotAvatar(bot: bot, radius: context.metrics.avatar / 2)
         // An agent's picture is in its form; an app's is changed here.
         : AvatarEditor(
             service: widget.dependencies.service,
             avatar: bot.avatar,
             initials: _initials(bot.name, 'T'),
-            radius: AppMetrics.avatar / 2,
+            radius: context.metrics.avatar / 2,
             subject: context.l10n.appPicture,
             onChanged: (id) => _setAvatar(bot, id),
           ),
@@ -394,7 +395,7 @@ class AgentsScreenState extends State<AgentsScreen> {
     end: Builder(
       builder: (anchor) => RoundAction(
         icon: AppIcons.moreHorizontal,
-        iconSize: 20,
+        iconSize: context.iconSize(20),
         tooltip: context.l10n.more,
         onPressed: () => _menu(anchor, bot),
       ),

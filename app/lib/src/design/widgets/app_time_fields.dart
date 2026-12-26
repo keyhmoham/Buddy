@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_text.dart';
 import 'app_inputs.dart';
 
 /// When something lapses: never, after a preset period, or on a picked date.
@@ -32,10 +33,10 @@ class AppExpiryField extends StatelessWidget {
     final isPreset = current != null && presets.values.contains(current);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       AppFieldLabel(label, hint: hint),
-      Wrap(spacing: 8, runSpacing: 8, children: [
+      Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
         ChoiceChip(
           selected: value == null,
-          avatar: const Icon(AppIcons.infinity, size: 18),
+          avatar: Icon(AppIcons.infinity, size: context.iconSize(18)),
           showCheckmark: false,
           label: Text(context.l10n.never),
           onSelected: (_) => onChanged(null),
@@ -49,7 +50,7 @@ class AppExpiryField extends StatelessWidget {
           ),
         ChoiceChip(
           selected: value != null && !isPreset,
-          avatar: const Icon(AppIcons.calendar, size: 18),
+          avatar: Icon(AppIcons.calendar, size: context.iconSize(18)),
           showCheckmark: false,
           label: Text(value != null && !isPreset
               ? MaterialLocalizations.of(context).formatMediumDate(value!)
@@ -66,10 +67,10 @@ class AppExpiryField extends StatelessWidget {
         ),
       ]),
       if (value != null) ...[
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Text(
             context.l10n.lapsesOn(MaterialLocalizations.of(context).formatFullDate(value!)),
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
       ],
     ]);
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../tokens/app_colors.dart';
+
 import '../theme/theme_chrome.dart';
+import '../tokens/app_colors.dart';
 
 /// Buddy UI primitives — quiet structure first.
 ///

@@ -1,46 +1,46 @@
-import '../../messengers/presentation/bridged_chat_view.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/feature_slots.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/customization/props/layout_props.dart';
+import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/layout/split_pane.dart';
-import '../../../design/tokens/design_palette.dart';
-import '../../../design/customization/feature_slots.dart';
+import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/theme/theme_chrome.dart';
-import '../../../design/customization/theme_ui_spec.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/tokens/design_palette.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/glow_painter.dart';
-import '../../../shared/widgets/notifications_menu.dart';
-import '../../settings/presentation/profile_menu.dart';
-import '../../../shared/theme_slots/theme_slot_host.dart';
-import '../../../shared/widgets/workspace_header.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
-import '../../desk/presentation/widgets_library.dart';
-import '../../explore/presentation/explore_search.dart';
-import '../../explore/presentation/explore_landing.dart';
+import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/feed_post.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/rich_text/post_editor.dart';
+import '../../../shared/theme_slots/theme_slot_host.dart';
+import '../../../shared/widgets/floating_app_bar_layout.dart';
+import '../../../shared/widgets/notifications_menu.dart';
+import '../../../shared/widgets/workspace_header.dart';
 import '../../assistant/presentation/today_controller.dart';
-import '../../explore/presentation/explore_results.dart';
 import '../../chats/presentation/chat_page.dart';
 import '../../chats/presentation/messenger_panel.dart';
-import '../../../domain/models/feed_post.dart';
-import '../../../shared/rich_text/post_editor.dart';
-import 'search_feed_view_model.dart';
-import '../../../shared/navigation/app_routes.dart';
+import '../../desk/presentation/widgets_library.dart';
+import '../../explore/presentation/explore_landing.dart';
+import '../../explore/presentation/explore_results.dart';
+import '../../explore/presentation/explore_search.dart';
 import '../../explore/presentation/explore_search_header.dart';
-import 'home_tab_bar.dart';
-import '../../../design/widgets/docked_panel.dart';
+import '../../messengers/presentation/bridged_chat_view.dart';
+import '../../settings/presentation/profile_menu.dart';
 import 'following_page.dart';
-import '../../../shared/widgets/floating_app_bar_layout.dart';
-import '../../../domain/models/chat_summary.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
-import '../../../design/customization/props/layout_props.dart';
+import 'home_tab_bar.dart';
+import 'search_feed_view_model.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill
@@ -329,7 +329,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   pad,
-                  topInset + AppMetrics.barTop,
+                  topInset + context.metrics.barTop,
                   pad,
                   0,
                 ),
@@ -451,7 +451,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                       ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               FilledButton(
                 onPressed: () {
                   setState(() {
@@ -741,9 +741,9 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(
-                AppMetrics.gutter,
-                topInset + AppMetrics.barTop,
-                AppMetrics.gutter,
+                context.metrics.gutter,
+                topInset + context.metrics.barTop,
+                context.metrics.gutter,
                 0,
               ),
               child: PageTop(title: context.l10n.you, actions: [_bell()]),

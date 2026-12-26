@@ -1,15 +1,17 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_inputs.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
 
 class Computers extends Loaded {
   const Computers({super.key, required super.service, required super.org});
@@ -50,7 +52,7 @@ class _ComputersState extends LoadedState<Computers> {
               child: SelectableText(
                   '${r['stdout'] ?? ''}${'${r['stderr'] ?? ''}'.isEmpty ? '' : '\n--- stderr ---\n${r['stderr']}'}',
                   style:
-                      const TextStyle(fontFamily: 'monospace', fontSize: AppText.small)),
+                      TextStyle(fontFamily: 'monospace', fontSize: context.text.small)),
             ),
           ),
           actions: [
@@ -74,15 +76,15 @@ class _ComputersState extends LoadedState<Computers> {
         title: context.l10n.computers,
         trailing: FilledButton.icon(
             onPressed: _create,
-            icon: const Icon(AppIcons.plus, size: 18),
+            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
             label: Text(context.l10n.newComputer)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
               context.l10n.linuxMachinesYourCodeDrivesThrough("${options['idleStopMin'] ?? 30}"),
               style: TextStyle(
-                  fontSize: AppText.small,
+                  fontSize: context.text.small,
                   color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           if (list.isEmpty) empty(context, context.l10n.noComputersYet),
           for (final c in list)
             ListTile(
@@ -171,7 +173,7 @@ class _ComputerDialogState extends State<_ComputerDialog> {
                     decoration: InputDecoration(
                         labelText: context.l10n.name, border: const OutlineInputBorder())),
                 if (images.length > 1) ...[
-                  const SizedBox(height: 14),
+                  SizedBox(height: context.space(14)),
                   AppChoiceField<String>(
                     label: context.l10n.image,
                     value: image,
@@ -183,7 +185,7 @@ class _ComputerDialogState extends State<_ComputerDialog> {
                     ],
                   ),
                 ],
-                const SizedBox(height: 14),
+                SizedBox(height: context.space(14)),
                 Text('${compactDecimal(cpu)} vCPU'),
                 Slider(
                     value: cpu.clamp(.25, maxCpu),

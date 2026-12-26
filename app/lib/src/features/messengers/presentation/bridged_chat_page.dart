@@ -1,5 +1,3 @@
-import '../../../design/tokens/app_text.dart';
-import 'chat/room_adapter.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -8,35 +6,36 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/messenger_plugins/plugin_contract.dart';
+import '../../../data/messenger_plugins/plugin_host.dart';
+import '../../../data/repositories/agent_overlay_repository.dart';
+import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/services/messenger_api.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/theme/theme_chrome.dart';
-import '../../../domain/models/messenger.dart';
-import '../../../data/repositories/agent_overlay_repository.dart';
-import '../../../domain/models/reaction_choices.dart';
-import '../../../data/repositories/messenger_repository.dart';
 import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../domain/models/gateway_exception.dart';
+import '../../../domain/models/messenger.dart';
+import '../../../domain/models/messenger_message.dart';
+import '../../../domain/models/reaction_choices.dart';
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
+import 'bridged_chat_parts.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
-import 'chat/people_names.dart';
 import 'chat/composer.dart';
 import 'chat/message_actions.dart';
 import 'chat/message_bubble.dart';
+import 'chat/people_names.dart';
+import 'chat/room_adapter.dart';
 import 'chat/timeline.dart';
-import 'groups/group_info_page.dart';
 import 'chat_clear.dart';
+import 'groups/group_info_page.dart';
 import 'profile/profile_page.dart';
-import '../../../data/messenger_plugins/plugin_contract.dart';
-import '../../../data/messenger_plugins/plugin_host.dart';
-import '../../../domain/models/messenger_message.dart';
-import '../../../design/widgets/app_sheet.dart';
-import 'bridged_chat_parts.dart';
-import '../../../domain/models/gateway_exception.dart';
 
 /// One chat of a connected messenger.
 ///
@@ -697,7 +696,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
                         valueListenable: _showJump,
                         builder: (context, show, _) => AnimatedScale(
                           scale: show ? 1 : 0,
-                          duration: const Duration(milliseconds: 160),
+                          duration: context.motion(160),
                           child: FloatingActionButton.small(key: const ValueKey('jump-bottom'), tooltip: context.l10n.latestMessages, onPressed: _toBottom, child: const Icon(AppIcons.chevronDown)),
                         ),
                       ),
@@ -733,7 +732,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       return FloatingChatPill(
         start: IconButton(tooltip: context.l10n.clearSelection, icon: const Icon(AppIcons.close), onPressed: () => setState(_selected.clear)),
         child: Row(children: [
-          Expanded(child: Text(inLanguage('${_selected.length} selected', '${appDigits('${_selected.length}')} انتخاب شده'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700, letterSpacing: -.2))),
+          Expanded(child: Text(inLanguage('${_selected.length} selected', '${appDigits('${_selected.length}')} انتخاب شده'), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700), letterSpacing: -.2))),
           IconButton(key: const ValueKey('select-copy'), tooltip: context.l10n.copy, icon: const Icon(AppIcons.copy), onPressed: () async {
             await _copy(picked);
             if (mounted) setState(_selected.clear);
@@ -809,10 +808,10 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       final err = widget.repo.error;
       return Center(
         child: Padding(
-          padding: EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl + topInset, AppSpacing.xl, AppSpacing.xl),
+          padding: EdgeInsets.fromLTRB(context.space(AppSpacing.xl), context.space(AppSpacing.xl) + topInset, context.space(AppSpacing.xl), context.space(AppSpacing.xl)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(err == null ? AppIcons.chat : AppIcons.cloudOff, size: 44, color: scheme.outline),
-            const SizedBox(height: AppSpacing.sm),
+            Icon(err == null ? AppIcons.chat : AppIcons.cloudOff, size: context.iconSize(44), color: scheme.outline),
+            SizedBox(height: context.space(AppSpacing.sm)),
             Text(err ?? context.l10n.noMessagesYet, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
             if (err == null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(context.l10n.sayHelloOn(_platformName), style: TextStyle(color: scheme.onSurfaceVariant))),
             if (err != null) TextButton(onPressed: () => unawaited(widget.repo.openChat(chat.id)), child: Text(context.l10n.tryAgain)),
@@ -826,11 +825,11 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       key: const ValueKey('timeline'),
       controller: _scroll,
       reverse: true,
-      padding: EdgeInsets.only(top: topInset + AppSpacing.xs, bottom: AppSpacing.xs),
+      padding: EdgeInsets.only(top: topInset + context.space(AppSpacing.xs), bottom: context.space(AppSpacing.xs)),
       itemCount: reversed.length + (older ? 1 : 0),
       itemBuilder: (context, i) {
         if (i == reversed.length) {
-          return const Padding(padding: EdgeInsets.all(AppSpacing.md), child: Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))));
+          return Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), child: const Center(child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))));
         }
         final e = reversed[i];
         switch (e) {

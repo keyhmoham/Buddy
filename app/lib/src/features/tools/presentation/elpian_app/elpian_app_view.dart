@@ -3,17 +3,18 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../../design/tokens/app_icons.dart';
 import '../../../../data/services/buddy_service.dart';
-import '../../../../elpian/elpian.dart';
-import '../../../../design/widgets/skeleton.dart';
-import '../../../../shared/elpian/frontend_presentation.dart';
-import '../../../../shared/elpian/app_frontend_theme.dart';
-import '../runtime/tool_media.dart';
-import '../../../../shared/ui_kit/kit.dart' show kitEngine;
-import 'elpian_app_host.dart';
-import '../../../../design/customization/props/color_props.dart';
 import '../../../../design/customization/app_style.dart';
+import '../../../../design/customization/props/color_props.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/skeleton.dart';
+import '../../../../elpian/elpian.dart';
+import '../../../../shared/elpian/app_frontend_theme.dart';
+import '../../../../shared/elpian/frontend_presentation.dart';
+import '../../../../shared/ui_kit/kit.dart' show kitEngine;
+import '../runtime/tool_media.dart';
+import 'elpian_app_host.dart';
 
 /// An Elpian app: an App UI whose frontend is an Elpian program. Its program
 /// ([entry], e.g. `elpian/app.js`) is served by the app's server through the
@@ -278,9 +279,9 @@ class _ElpianAppViewState extends State<ElpianAppView> {
           : _AppError(error: error, onRetry: _load);
     }
     final loading = compact
-        ? const Padding(
-            padding: EdgeInsets.all(12),
-            child: SkeletonParagraph(lines: 2, lineHeight: 10))
+        ? Padding(
+            padding: context.insets(const EdgeInsets.all(12)),
+            child: const SkeletonParagraph(lines: 2, lineHeight: 10))
         : const SkeletonPage(stats: false, rows: 3);
     final code = _code;
     final host = _host;
@@ -323,14 +324,14 @@ class _AppError extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.circleAlert, color: scheme.error),
-          const SizedBox(height: 8),
-          const Text('Could not open the app',
-              style: TextStyle(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(8)),
+          Text('Could not open the app',
+              style: TextStyle(fontWeight: context.weight(800))),
+          SizedBox(height: context.space(4)),
           Text('$error',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
         ]),
       ),

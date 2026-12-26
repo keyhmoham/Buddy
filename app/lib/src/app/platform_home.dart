@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../shared/app_dependencies.dart';
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
+import '../design/theme/style_context.dart';
 import '../design/tokens/app_icons.dart';
 import '../design/widgets/skeleton.dart';
 import '../features/desk/presentation/web_page_view.dart';
-import 'app_shell.dart';
 import '../features/tools/presentation/elpian_app/elpian_app_view.dart';
+import '../shared/app_dependencies.dart';
+import 'app_shell.dart';
 
 /// Home of a platform's client ([PlatformMode]): the frontend the
 /// platform's organization published — an app the agents of a space built —
@@ -195,20 +196,20 @@ class _PlatformHomeState extends State<PlatformHome>
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (failed)
                 Icon(AppIcons.powerOff,
-                    size: 48, color: theme.colorScheme.onSurfaceVariant)
+                    size: context.iconSize(48), color: theme.colorScheme.onSurfaceVariant)
               else
                 const SizedBox.square(
                     dimension: 40, child: CircularProgressIndicator()),
-              const SizedBox(height: 16),
+              SizedBox(height: context.space(16)),
               Text(info.name, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Text(
                   failed
                       ? context.l10n.couldNotWakeUp(_wakeError)
                       : context.l10n.wakingUpThisTakesAMoment,
                   textAlign: TextAlign.center),
               if (failed) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: context.space(16)),
                 FilledButton.icon(
                     onPressed: () {
                       setState(() => _wakeError = '');
@@ -239,14 +240,14 @@ class _PlatformHomeState extends State<PlatformHome>
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(AppIcons.cloudOff,
-                    size: 48,
+                    size: context.iconSize(48),
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
-                const SizedBox(height: 12),
+                SizedBox(height: context.space(12)),
                 Text(context.l10n.thisPlatformCouldNotBeReached,
                     style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 4),
+                SizedBox(height: context.space(4)),
                 Text('$_error', textAlign: TextAlign.center),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space(16)),
                 FilledButton.icon(
                     onPressed: _load,
                     icon: const Icon(AppIcons.refreshCw),

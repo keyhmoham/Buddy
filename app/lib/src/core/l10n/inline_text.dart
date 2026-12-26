@@ -1,5 +1,5 @@
-import 'package:intl/intl.dart' as intl;
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' as intl;
 
 /// English and Persian copy written where it is used, for text that has one
 /// place in the app. What is said in more than one place is in the .arb files.

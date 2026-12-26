@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_text.dart';
 import '../tokens/design_palette.dart';
 import 'page_parts.dart';
 
@@ -75,13 +74,13 @@ class AppRow extends StatelessWidget {
 
   /// The look of the line under a name.
   static TextStyle subtitleStyle(BuildContext context) => TextStyle(
-    fontSize: AppText.label,
+    fontSize: context.text.label,
     height: context.style(TextProps.rowLine),
     color: context.palette.secondary,
   );
 
   static TextStyle titleStyle(BuildContext context) => TextStyle(
-    fontSize: AppText.body,
+    fontSize: context.text.body,
     height: context.style(TextProps.rowLine),
     fontWeight: fontWeight(context.style(TextProps.strongWeight)),
     color: context.palette.ink,
@@ -112,7 +111,7 @@ class AppRow extends StatelessWidget {
             children: [
               if (leading != null) ...[
                 leading!,
-                const SizedBox(width: AppMetrics.rowGap),
+                SizedBox(width: context.metrics.rowGap),
               ],
               Expanded(
                 child: Padding(
@@ -124,11 +123,11 @@ class AppRow extends StatelessWidget {
                       Row(
                         children: [
                           Flexible(child: name),
-                          if (mark != null) ...[const SizedBox(width: 5), mark!],
+                          if (mark != null) ...[SizedBox(width: context.space(5)), mark!],
                         ],
                       ),
                       if (subtitle != null) ...[
-                        const SizedBox(height: 1),
+                        SizedBox(height: context.space(1)),
                         subtitle!,
                       ],
                     ],
@@ -136,11 +135,11 @@ class AppRow extends StatelessWidget {
                 ),
               ),
               if (time.isNotEmpty || count > 0) ...[
-                const SizedBox(width: AppMetrics.rowGap),
+                SizedBox(width: context.metrics.rowGap),
                 RowEnd(time: time, count: count),
               ],
               if (end != null) ...[
-                const SizedBox(width: AppMetrics.rowGap),
+                SizedBox(width: context.metrics.rowGap),
                 end!,
               ],
             ],
@@ -175,7 +174,7 @@ class RowEnd extends StatelessWidget {
               Text(
                 time,
                 style: TextStyle(
-                  fontSize: AppText.label,
+                  fontSize: context.text.label,
                   height: 1.55,
                   color: p.muted,
                 ),
@@ -183,7 +182,7 @@ class RowEnd extends StatelessWidget {
             ],
           ),
           if (count > 0) ...[
-            const SizedBox(height: 3),
+            SizedBox(height: context.space(3)),
             UnreadCount(count),
           ],
         ],
@@ -205,16 +204,16 @@ class UnreadCount extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       decoration: BoxDecoration(
         color: p.unread,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: context.corners(10),
       ),
       child: Center(
         widthFactor: 1,
         child: Text(
           countLabel(context, count),
           style: TextStyle(
-            fontSize: AppText.small,
+            fontSize: context.text.small,
             height: 1.2,
-            fontWeight: FontWeight.w700,
+            fontWeight: context.weight(700),
             color: p.onUnread,
           ),
         ),
@@ -256,8 +255,8 @@ class RowButton extends StatelessWidget {
           side: context.style.line(ShapeProps.buttonLine),
         ),
         textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-          fontSize: AppText.label,
-          fontWeight: FontWeight.w600,
+          fontSize: context.text.label,
+          fontWeight: context.weight(600),
         ),
       ),
       child: busy

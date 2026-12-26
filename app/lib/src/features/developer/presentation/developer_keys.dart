@@ -1,17 +1,19 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/app_inputs.dart';
-import 'developer_format.dart';
-import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_menu.dart';
+import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
 
 class Keys extends Loaded {
   const Keys({super.key, required super.service, required super.org});
@@ -92,7 +94,7 @@ class _KeysState extends LoadedState<Keys> {
         title: context.l10n.apiKeys,
         trailing: FilledButton.icon(
             onPressed: _create,
-            icon: const Icon(AppIcons.plus, size: 18),
+            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
             label: Text(context.l10n.newKey)),
         child: keys.isEmpty
             ? empty(context, context.l10n.noKeysYetMakeOneTo)
@@ -155,14 +157,14 @@ Future<void> _showSecret(BuildContext context, String secret) =>
         title: Text(context.l10n.copyYourKeyNow),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(context.l10n.itIsShownOnlyThisOnce2),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           SelectableText(secret,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label)),
+              style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label)),
         ]),
         actions: [
           TextButton.icon(
               onPressed: () => Clipboard.setData(ClipboardData(text: secret)),
-              icon: const Icon(AppIcons.copy, size: 18),
+              icon: Icon(AppIcons.copy, size: context.iconSize(18)),
               label: Text(context.l10n.copy)),
           FilledButton(
               onPressed: () => Navigator.pop(context),
@@ -239,7 +241,7 @@ class _KeyDialogState extends State<_KeyDialog> {
                           labelText: context.l10n.name,
                           hintText: context.l10n.productionServer,
                           border: const OutlineInputBorder())),
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.space(16)),
                   for (final e in levels.entries) ...[
                     AppChoiceField<String>(
                       label: labels[e.key]!,
@@ -250,7 +252,7 @@ class _KeyDialogState extends State<_KeyDialog> {
                           AppChoice(l, l[0].toUpperCase() + l.substring(1)),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: context.space(12)),
                   ],
                   if (widget.platforms.isNotEmpty) ...[
                     AppChoiceField<String>(
@@ -263,7 +265,7 @@ class _KeyDialogState extends State<_KeyDialog> {
                           AppChoice('${p['id']}', '${p['name']}'),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: context.space(12)),
                   ],
                   Row(children: [
                     Expanded(
@@ -275,7 +277,7 @@ class _KeyDialogState extends State<_KeyDialog> {
                                 labelText: context.l10n.monthlyCap2,
                                 hintText: 'none',
                                 border: const OutlineInputBorder()))),
-                    const SizedBox(width: 12),
+                    SizedBox(width: context.space(12)),
                     Expanded(
                         child: TextField(
                             controller: _rpm,

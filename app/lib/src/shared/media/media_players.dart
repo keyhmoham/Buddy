@@ -6,12 +6,12 @@ import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
-import '../../elpian/core/media_file.dart';
 import '../../design/widgets/audio_waveform.dart';
 import '../../design/widgets/skeleton.dart';
+import '../../elpian/core/media_file.dart';
 import 'play_badge.dart';
 
 export 'play_badge.dart' show PlayBadge;
@@ -54,7 +54,7 @@ class _Transport extends StatelessWidget {
     final total = duration.inMilliseconds.toDouble();
     final at = position.inMilliseconds.clamp(0, duration.inMilliseconds);
     final style = TextStyle(
-      fontSize: AppText.small,
+      fontSize: context.text.small,
       fontFeatures: const [FontFeature.tabularFigures()],
       color: color,
     );
@@ -93,7 +93,7 @@ class _Transport extends StatelessWidget {
         ),
         Text(_clock(duration), style: style),
         ?trailing,
-        const SizedBox(width: 6),
+        SizedBox(width: context.space(6)),
       ],
     );
   }
@@ -220,7 +220,7 @@ class _VideoViewState extends State<_VideoView> {
                   ),
                   AnimatedOpacity(
                     opacity: v.isPlaying ? 0 : 1,
-                    duration: const Duration(milliseconds: 180),
+                    duration: context.motion(180),
                     child: const PlayBadge(size: 68),
                   ),
                 ],
@@ -322,7 +322,7 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                 width: 148,
                 height: 148,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: context.corners(999),
                   gradient: LinearGradient(
                     begin: AlignmentDirectional.topStart,
                     end: AlignmentDirectional.bottomEnd,
@@ -338,29 +338,29 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                 ),
                 child: Icon(
                   playing ? AppIcons.audioLines : AppIcons.music,
-                  size: 64,
+                  size: context.iconSize(64),
                   color: Colors.white,
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: context.space(18)),
               Text(
                 widget.name,
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppText.lead,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: context.text.lead,
+                  fontWeight: context.weight(700),
                 ),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: context.space(14)),
               if (!_ready)
                 const SkeletonField(height: 64)
               else
                 Container(
                   decoration: context.surfaceDecoration(
                     SurfaceRole.card,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: context.corners(20),
                   ),
                   child: _Transport(
                     playing: playing,
@@ -395,8 +395,8 @@ class _Unplayable extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 40, color: Theme.of(context).colorScheme.outline),
-        const SizedBox(height: 10),
+        Icon(icon, size: context.iconSize(40), color: Theme.of(context).colorScheme.outline),
+        SizedBox(height: context.space(10)),
         Text(message),
       ],
     ),

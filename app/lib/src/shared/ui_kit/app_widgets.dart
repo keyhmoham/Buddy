@@ -9,6 +9,7 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
@@ -112,7 +113,7 @@ class _KitTabsState extends State<KitTabs> with TickerProviderStateMixin {
         if (box.maxWidth.isFinite) bar else SizedBox(width: 360, child: bar),
         SizedBox(height: asSize(widget.props['gap'], 16)),
         AnimatedSwitcher(
-          duration: const Duration(milliseconds: 260),
+          duration: context.motion(260),
           switchInCurve: Curves.easeOutCubic,
           transitionBuilder: (child, a) => FadeTransition(
             opacity: a,
@@ -158,14 +159,14 @@ class KitStepper extends StatelessWidget {
       final st = state(i);
       final (Color bg, Color fg, Widget child) = switch (st) {
         'done' || 'complete' || 'completed' => (s.primary, s.onPrimary, Icon(AppIcons.check, size: size * 0.6, color: s.onPrimary)),
-        'current' || 'active' => (s.primary, s.onPrimary, Text('${i + 1}', style: TextStyle(color: s.onPrimary, fontWeight: FontWeight.w700))),
+        'current' || 'active' => (s.primary, s.onPrimary, Text('${i + 1}', style: TextStyle(color: s.onPrimary, fontWeight: context.weight(700)))),
         'error' || 'failed' => (s.error, s.onError, Icon(AppIcons.circleAlert, size: size * 0.6, color: s.onError)),
-        _ => (context.surfaceColor(SurfaceRole.inset), s.onSurfaceVariant, Text('${i + 1}', style: TextStyle(color: s.onSurfaceVariant, fontWeight: FontWeight.w600))),
+        _ => (context.surfaceColor(SurfaceRole.inset), s.onSurfaceVariant, Text('${i + 1}', style: TextStyle(color: s.onSurfaceVariant, fontWeight: context.weight(600)))),
       };
       return InkResponse(
         onTap: on('select') == null ? null : () => fire(on, 'select', {'index': i, 'step': steps[i]}),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
+          duration: context.motion(250),
           width: size,
           height: size,
           alignment: Alignment.center,
@@ -192,8 +193,8 @@ class KitStepper extends StatelessWidget {
                   dot(i, 32),
                   Expanded(child: i == steps.length - 1 ? const SizedBox() : Container(height: 3, color: doneAt(i) ? s.primary : s.outlineVariant)),
                 ]),
-                const SizedBox(height: 8),
-                Text(asText(steps[i]['title'] ?? steps[i]['label']), textAlign: TextAlign.center, style: theme.textTheme.labelLarge?.copyWith(fontWeight: state(i) == 'current' ? FontWeight.w700 : FontWeight.w500)),
+                SizedBox(height: context.space(8)),
+                Text(asText(steps[i]['title'] ?? steps[i]['label']), textAlign: TextAlign.center, style: theme.textTheme.labelLarge?.copyWith(fontWeight: state(i) == 'current' ? context.weight(700) : context.weight(500))),
                 if (steps[i]['subtitle'] != null)
                   Text(asText(steps[i]['subtitle']), textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
               ]),
@@ -207,14 +208,14 @@ class KitStepper extends StatelessWidget {
               Column(children: [
                 dot(i, 32),
                 if (i < steps.length - 1)
-                  Expanded(child: Container(width: 3, margin: const EdgeInsets.symmetric(vertical: 4), decoration: BoxDecoration(color: doneAt(i) ? s.primary : s.outlineVariant, borderRadius: BorderRadius.circular(2)))),
+                  Expanded(child: Container(width: 3, margin: const EdgeInsets.symmetric(vertical: 4), decoration: BoxDecoration(color: doneAt(i) ? s.primary : s.outlineVariant, borderRadius: context.corners(2)))),
               ]),
-              const SizedBox(width: 14),
+              SizedBox(width: context.space(14)),
               Flexible(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 5, bottom: 18),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(asText(steps[i]['title'] ?? steps[i]['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: state(i) == 'current' ? FontWeight.w700 : FontWeight.w500)),
+                    Text(asText(steps[i]['title'] ?? steps[i]['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: state(i) == 'current' ? context.weight(700) : context.weight(500))),
                     if (steps[i]['subtitle'] != null || steps[i]['description'] != null)
                       Text(asText(steps[i]['subtitle'] ?? steps[i]['description']), style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
                   ]),
@@ -246,7 +247,7 @@ class KitEmptyState extends StatelessWidget {
     final s = theme.colorScheme;
     final compact = props['size'] == 'compact';
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: compact ? 12 : 32, horizontal: 16),
+      padding: context.insets(EdgeInsets.symmetric(vertical: compact ? 12 : 32, horizontal: 16)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           width: compact ? 56 : 80,
@@ -254,17 +255,17 @@ class KitEmptyState extends StatelessWidget {
           decoration: BoxDecoration(color: ThemeRoles.wellFill(context), borderRadius: BorderRadius.circular(compact ? 20 : 28)),
           child: Icon(iconFor(props['icon']) ?? AppIcons.inbox, size: compact ? 28 : 38, color: ThemeRoles.wellInk(context)),
         ),
-        SizedBox(height: compact ? 10 : 16),
-        Text(asText(props['title'] ?? 'Nothing here yet'), textAlign: TextAlign.center, style: (compact ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)?.copyWith(fontWeight: FontWeight.w700)),
+        SizedBox(height: compact ? context.space(10) : context.space(16)),
+        Text(asText(props['title'] ?? 'Nothing here yet'), textAlign: TextAlign.center, style: (compact ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)?.copyWith(fontWeight: context.weight(700))),
         if (props['text'] != null) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: context.space(6)),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 360),
             child: Text(asText(props['text']), textAlign: TextAlign.center, style: theme.textTheme.bodyMedium?.copyWith(color: s.onSurfaceVariant)),
           ),
         ],
         if (props['action'] != null) ...[
-          SizedBox(height: compact ? 12 : 20),
+          SizedBox(height: compact ? context.space(12) : context.space(20)),
           FilledButton.tonalIcon(
             onPressed: on('action') == null ? null : () => fire(on, 'action', {}),
             icon: Icon(iconFor(props['actionIcon']) ?? AppIcons.plus),
@@ -308,7 +309,7 @@ class KitAvatarGroup extends StatelessWidget {
               height: size,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: BoxShape.circle),
-              child: Text('+$more', style: TextStyle(fontSize: size * 0.36, fontWeight: FontWeight.w700, color: s.onSurfaceVariant)),
+              child: Text('+$more', style: TextStyle(fontSize: size * 0.36, fontWeight: context.weight(700), color: s.onSurfaceVariant)),
             )),
           ),
       ]),
@@ -340,7 +341,7 @@ class KitPagination extends StatelessWidget {
     }
     return Row(mainAxisSize: MainAxisSize.min, children: [
       IconButton.filledTonal(onPressed: page > 1 ? () => go(page - 1) : null, icon: const Icon(AppIcons.chevronBack), tooltip: context.l10n.previous),
-      const SizedBox(width: 4),
+      SizedBox(width: context.space(4)),
       for (final n in nums)
         n == null
             ? Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('…', style: theme.textTheme.titleMedium?.copyWith(color: s.onSurfaceVariant)))
@@ -350,16 +351,16 @@ class KitPagination extends StatelessWidget {
                   onTap: n == page ? null : () => go(n),
                   radius: 22,
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
+                    duration: context.motion(200),
                     width: 40,
                     height: 40,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: n == page ? s.primary : Colors.transparent, borderRadius: BorderRadius.circular(n == page ? 14 : 20)),
-                    child: Text('$n', style: theme.textTheme.labelLarge?.copyWith(color: n == page ? s.onPrimary : s.onSurface, fontWeight: n == page ? FontWeight.w700 : FontWeight.w500)),
+                    child: Text('$n', style: theme.textTheme.labelLarge?.copyWith(color: n == page ? s.onPrimary : s.onSurface, fontWeight: n == page ? context.weight(700) : context.weight(500))),
                   ),
                 ),
               ),
-      const SizedBox(width: 4),
+      SizedBox(width: context.space(4)),
       IconButton.filledTonal(onPressed: page < pages ? () => go(page + 1) : null, icon: const Icon(AppIcons.chevronForward), tooltip: context.l10n.next),
     ]);
   }
@@ -377,21 +378,21 @@ class KitBreadcrumbs extends StatelessWidget {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final items = kitItems(props['items'], 'label');
-    return Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 2, runSpacing: 4, children: [
+    return Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: context.space(2), runSpacing: context.space(4), children: [
       for (var i = 0; i < items.length; i++) ...[
-        if (i > 0) Icon(AppIcons.chevronForward, size: 18, color: s.onSurfaceVariant),
+        if (i > 0) Icon(AppIcons.chevronForward, size: context.iconSize(18), color: s.onSurfaceVariant),
         i == items.length - 1
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(asText(items[i]['label']), style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+                child: Text(asText(items[i]['label']), style: theme.textTheme.labelLarge?.copyWith(fontWeight: context.weight(700))),
               )
             : InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.corners(12),
                 onTap: () => fire(on, 'select', {'index': i, 'label': asText(items[i]['label'])}),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (iconFor(items[i]['icon']) != null) ...[Icon(iconFor(items[i]['icon']), size: 16, color: s.primary), const SizedBox(width: 4)],
+                    if (iconFor(items[i]['icon']) != null) ...[Icon(iconFor(items[i]['icon']), size: context.iconSize(16), color: s.primary), SizedBox(width: context.space(4))],
                     Text(asText(items[i]['label']), style: theme.textTheme.labelLarge?.copyWith(color: s.primary)),
                   ]),
                 ),

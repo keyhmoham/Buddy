@@ -6,17 +6,17 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/bale_pay_gateway.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../domain/models/bale_pay.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
+import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
-import '../../../design/widgets/quiet_list.dart';
+import '../../../domain/models/bale_pay.dart';
 import '../../../domain/models/gateway_exception.dart';
 
 /// Opens the Bale checkout. [onCredited] runs once the credits are in the
@@ -225,7 +225,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
     final scheme = Theme.of(context).colorScheme;
     return [
       EyebrowLabel(context.l10n.chooseAPack),
-      const SizedBox(height: AppSpacing.sm),
+      SizedBox(height: context.space(AppSpacing.sm)),
       QuietList(
         children: [
           for (final p in widget.info.packs)
@@ -241,13 +241,13 @@ class _BalePayPanelState extends State<BalePayPanel> {
         ],
       ),
       if (_error != null) ...[
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: context.space(AppSpacing.sm)),
         _Notice(_error!, error: true),
       ],
-      const SizedBox(height: AppSpacing.md),
+      SizedBox(height: context.space(AppSpacing.md)),
       Text(
         context.l10n.youWillBeTakenToBaleChat(widget.info.bot.isEmpty ? context.l10n.baleBotName : '@${widget.info.bot}'),
-        style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.4),
+        style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
       ),
     ];
   }
@@ -304,36 +304,36 @@ class _BalePayPanelState extends State<BalePayPanel> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: color, size: 28),
+            Icon(icon, color: color, size: context.iconSize(28)),
             const SizedBox(width: AppSpacing.sm + 2),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
+                  Text(title, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700))),
+                  SizedBox(height: context.space(2)),
                   Text(line, style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
                   const SizedBox(height: AppSpacing.xs + 2),
                   Text(
                     context.l10n.creditsToman(groupDigits(p.credits), groupDigits(p.priceToman)),
-                    style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+                    style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
             ),
-            if (waiting) const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+            if (waiting) Padding(
+              padding: context.insets(const EdgeInsets.only(top: 4)),
+              child: const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
             ),
           ],
         ),
       ),
       if (_error != null) ...[
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: context.space(AppSpacing.sm)),
         _Notice(_error!, error: true),
       ],
       if (_status == BalePayStatus.pending) ...[
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: context.space(AppSpacing.md)),
         EyebrowLabel(context.l10n.yourCode),
         const SizedBox(height: AppSpacing.xs + 2),
         SoftCard(
@@ -344,7 +344,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
                 child: SelectableText(
                   c.code,
                   key: const Key('bale-code'),
-                  style: const TextStyle(fontSize: AppText.title, fontWeight: FontWeight.w700, letterSpacing: 3, fontFeatures: [FontFeature.tabularFigures()]),
+                  style: TextStyle(fontSize: context.text.title, fontWeight: context.weight(700), letterSpacing: 3, fontFeatures: [const FontFeature.tabularFigures()]),
                 ),
               ),
               IconButton(
@@ -358,36 +358,36 @@ class _BalePayPanelState extends State<BalePayPanel> {
         const SizedBox(height: AppSpacing.xs + 2),
         Text(
           context.l10n.oneTimeCodeSendOnlyTo(p.expiresAt == null ? '' : context.l10n.validUntilClock(_clock(p.expiresAt!)), c.bot.isEmpty ? context.l10n.theBot : '@${c.bot}'),
-          style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.4),
+          style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
         ),
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: context.space(AppSpacing.md)),
         FilledButton.icon(
           key: const Key('bale-open'),
           onPressed: _open,
-          icon: const Icon(AppIcons.externalLink, size: 18),
+          icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
           label: Text(_opened ? context.l10n.openBaleAgain : context.l10n.openBale),
         ),
         if (c.botUrl.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs + 2),
           OutlinedButton.icon(
             onPressed: () => _copy(c.botUrl, context.l10n.link2),
-            icon: const Icon(AppIcons.link, size: 18),
+            icon: Icon(AppIcons.link, size: context.iconSize(18)),
             label: Text(context.l10n.copyBotLink),
           ),
         ],
       ],
       if (done || expired) ...[
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: context.space(AppSpacing.md)),
         if (done)
           FilledButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.done))
         else ...[
           FilledButton(onPressed: _again, child: Text(context.l10n.startAgain)),
         ],
       ] else ...[
-        const SizedBox(height: AppSpacing.md),
+        SizedBox(height: context.space(AppSpacing.md)),
         Text(
           context.l10n.youCanCloseThisOnceBale,
-          style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.4),
+          style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.4),
         ),
       ],
     ];
@@ -415,14 +415,14 @@ class _Notice extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.sm + 2),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
         border: Border.all(color: color.withValues(alpha: .25)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(error ? AppIcons.circleAlert : AppIcons.info, size: 18, color: color),
-          const SizedBox(width: AppSpacing.sm),
+          Icon(error ? AppIcons.circleAlert : AppIcons.info, size: context.iconSize(18), color: color),
+          SizedBox(width: context.space(AppSpacing.sm)),
           Expanded(child: Text(text, style: const TextStyle(height: 1.35))),
         ],
       ),

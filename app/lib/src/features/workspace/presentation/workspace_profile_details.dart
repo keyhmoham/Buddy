@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
+import '../../../core/l10n/inline_text.dart' show inlineText;
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/profile_parts.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/sky_ui.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/profile.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/profile_parts.dart';
-import '../../../design/widgets/sky_ui.dart';
-import '../../../core/l10n/inline_text.dart' show inlineText;
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
-import '../../../design/widgets/page_tiles.dart';
 import 'workspace_format.dart';
 import 'workspace_profile.dart';
-import '../../../design/widgets/row_parts.dart';
 
 /// A few numbers side by side, each over what it counts.
 class FactsRow extends StatelessWidget {
@@ -57,7 +59,7 @@ class _EmptyNote extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: AppMetrics.row,
+    height: context.metrics.row,
     child: Center(child: Text(text, style: AppRow.subtitleStyle(context))),
   );
 }
@@ -87,7 +89,7 @@ class PersonProfileDetail extends StatelessWidget {
                 headers: dependencies?.service.authHeaders() ?? const {},
                 resolveUrl: dependencies?.service.resolveContentUrl,
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Text(
                 agoOf(context, p.createdAt),
                 style: AppRow.subtitleStyle(context),
@@ -179,8 +181,8 @@ class BotProfileDetail extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: context.space(8),
+                  runSpacing: context.space(8),
                   children: [
                     for (final key in bot.entities) SoftMetaChip(label: key),
                   ],

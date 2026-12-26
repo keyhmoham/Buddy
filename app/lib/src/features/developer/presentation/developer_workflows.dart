@@ -1,17 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/quiet_list.dart';
-import 'developer_run_dialog.dart';
-import 'developer_format.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/quiet_list.dart';
+import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
+import 'developer_run_dialog.dart';
 
 /// A small installer to start from: a space with an agent, and a web page
 /// written to the space's computer and served.
@@ -167,9 +169,9 @@ class _WorkflowsState extends LoadedState<Workflows> {
           child: SingleChildScrollView(
             child: SelectableText(
               text,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'monospace',
-                fontSize: AppText.label,
+                fontSize: context.text.label,
                 height: 1.4,
               ),
             ),
@@ -335,10 +337,10 @@ class _WorkflowsState extends LoadedState<Workflows> {
               children: [
                 Icon(
                   AppIcons.circleCheck,
-                  size: 18,
+                  size: context.iconSize(18),
                   color: Colors.green.shade600,
                 ),
-                const SizedBox(width: AppSpacing.xs),
+                SizedBox(width: context.space(AppSpacing.xs)),
                 Expanded(
                   child: Text(
                     'Valid: ${v['name']} · ${v['steps']} step(s) · ${v['assets'] ?? 0} asset(s)',
@@ -357,16 +359,16 @@ class _WorkflowsState extends LoadedState<Workflows> {
                     i['severity'] == 'error'
                         ? AppIcons.circleAlert
                         : AppIcons.warning,
-                    size: 18,
+                    size: context.iconSize(18),
                     color: i['severity'] == 'error'
                         ? scheme.error
                         : Colors.orange.shade700,
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  SizedBox(width: context.space(AppSpacing.xs)),
                   Expanded(
                     child: SelectableText(
                       '${'${i['path']}'.isEmpty ? '' : '${i['path']}: '}${i['message']}',
-                      style: const TextStyle(fontSize: AppText.label),
+                      style: TextStyle(fontSize: context.text.label),
                     ),
                   ),
                 ],
@@ -383,21 +385,21 @@ class _WorkflowsState extends LoadedState<Workflows> {
       title: 'Installer',
       icon: AppIcons.network,
       trailing: Wrap(
-        spacing: AppSpacing.xs,
+        spacing: context.space(AppSpacing.xs),
         children: [
           TextButton.icon(
             onPressed: _open,
-            icon: const Icon(AppIcons.fileInput, size: 18),
+            icon: Icon(AppIcons.fileInput, size: context.iconSize(18)),
             label: const Text('Open file'),
           ),
           TextButton.icon(
             onPressed: _guide,
-            icon: const Icon(AppIcons.bookOpen, size: 18),
+            icon: Icon(AppIcons.bookOpen, size: context.iconSize(18)),
             label: const Text('Writing guide'),
           ),
           TextButton.icon(
             onPressed: _starter,
-            icon: const Icon(AppIcons.spark, size: 18),
+            icon: Icon(AppIcons.spark, size: context.iconSize(18)),
             label: const Text('Start from a template'),
           ),
         ],
@@ -415,13 +417,13 @@ class _WorkflowsState extends LoadedState<Workflows> {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           TextField(
             key: const ValueKey('workflow-document'),
             controller: _doc,
             minLines: 10,
             maxLines: 22,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
+            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
             decoration: const InputDecoration(
               labelText: 'Workflow (JSON)',
               alignLabelWithHint: true,
@@ -431,13 +433,13 @@ class _WorkflowsState extends LoadedState<Workflows> {
               if (_validation != null) setState(() => _validation = null);
             },
           ),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           TextField(
             key: const ValueKey('workflow-inputs'),
             controller: _inputs,
             minLines: 1,
             maxLines: 6,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
+            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
             decoration: const InputDecoration(
               labelText: 'Inputs (JSON object)',
               hintText: '{"product": "Acme"}',
@@ -445,7 +447,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
             ),
           ),
           for (final s in secrets) ...[
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: context.space(AppSpacing.sm)),
             TextField(
               controller: _secrets['${s['name']}'],
               obscureText: true,
@@ -460,24 +462,24 @@ class _WorkflowsState extends LoadedState<Workflows> {
             ),
           ],
           _issues(context),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
+            spacing: context.space(AppSpacing.sm),
+            runSpacing: context.space(AppSpacing.xs),
             children: [
               OutlinedButton.icon(
                 onPressed: _busy.isEmpty ? () => _validate() : null,
-                icon: const Icon(AppIcons.listChecks, size: 18),
+                icon: Icon(AppIcons.listChecks, size: context.iconSize(18)),
                 label: Text(_busy == 'validate' ? 'Checking…' : 'Validate'),
               ),
               OutlinedButton.icon(
                 onPressed: _busy.isEmpty ? () => _start('plan') : null,
-                icon: const Icon(AppIcons.clipboardCheck, size: 18),
+                icon: Icon(AppIcons.clipboardCheck, size: context.iconSize(18)),
                 label: Text(_busy == 'plan' ? 'Planning…' : 'Plan'),
               ),
               FilledButton.icon(
                 onPressed: _busy.isEmpty ? () => _start('run') : null,
-                icon: const Icon(AppIcons.play, size: 18),
+                icon: Icon(AppIcons.play, size: context.iconSize(18)),
                 label: Text(_busy == 'run' ? 'Starting…' : 'Run'),
               ),
             ],

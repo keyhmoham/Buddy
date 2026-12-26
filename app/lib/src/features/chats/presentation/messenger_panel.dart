@@ -3,38 +3,39 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/active_timer.dart';
+import '../../../data/services/buddy_service.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../domain/models/bot.dart';
-import '../../../domain/models/messenger.dart'
-    show BridgedChat, MessengerPlatform, PersonRef;
-import '../../../domain/models/space.dart';
-import '../../../data/services/buddy_service.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/overlay_panels.dart';
-import '../../settings/presentation/profile_menu.dart' show openMessengerSettings;
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/bot.dart';
+import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/messenger.dart'
+    show BridgedChat;
+import '../../../domain/models/space.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/workspace_picker.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/connected_messengers_page.dart' show MessengersPanel;
 import '../../messengers/presentation/groups/new_group_page.dart';
 import '../../messengers/presentation/network_badges.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
-import 'chat_page.dart';
-import 'requests_panel.dart';
-import '../../../core/utils/active_timer.dart';
-import 'chat_list_tiles.dart';
-import '../../../shared/widgets/workspace_picker.dart';
-import 'messenger_chrome.dart';
+import '../../settings/presentation/profile_menu.dart' show openMessengerSettings;
 import 'chat_list_entries.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../domain/models/chat_summary.dart';
+import 'chat_list_tiles.dart';
+import 'chat_page.dart';
+import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
+import 'requests_panel.dart';
 
 part 'messenger_panel/actions.dart';
 part 'messenger_panel/filtering.dart';
@@ -309,7 +310,7 @@ class _ChatListState extends _ChatListBase
   @override
   Widget build(BuildContext context) {
     final dense = widget.dense;
-    final gutter = dense ? 12.0 : AppMetrics.gutter;
+    final gutter = dense ? 12.0 : context.metrics.gutter;
     final d = _d;
     final shown = d.shown;
     // Phone chats tab: header, search, filters, and rows share one scroll.
@@ -320,7 +321,7 @@ class _ChatListState extends _ChatListBase
     final beside =
         size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
     final pageScroll = widget.embedded && !dense && !beside;
-    final top = AppMetrics.barTop + widget.topContentInset;
+    final top = context.metrics.barTop + widget.topContentInset;
     // Phone chats tab: clear the floating tab pill.
     final listBottom = pageScroll
         ? 90 + MediaQuery.viewPaddingOf(context).bottom
@@ -406,7 +407,7 @@ class _ChatListState extends _ChatListBase
                       if (syncNotice != null)
                         SliverToBoxAdapter(child: syncNotice),
                       if (networks != null) SliverToBoxAdapter(child: networks),
-                      const SliverToBoxAdapter(child: SizedBox(height: 8)),
+                      SliverToBoxAdapter(child: SizedBox(height: context.space(8))),
                       if (connectPanel != null)
                         SliverToBoxAdapter(child: connectPanel)
                       else if (waiting)
@@ -436,7 +437,7 @@ class _ChatListState extends _ChatListBase
             chrome,
             if (syncNotice != null) syncNotice,
             if (networks != null) networks,
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Expanded(
               child: connectPanel != null
                   ? SingleChildScrollView(

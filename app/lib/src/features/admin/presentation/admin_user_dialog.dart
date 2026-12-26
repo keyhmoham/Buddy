@@ -1,21 +1,24 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_widgets.dart';
+import '../../../design/widgets/app_menu.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_editors.dart';
+import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_table.dart';
-import 'admin_editors.dart';
 import 'admin_tone.dart';
-import '../../../design/widgets/app_menu.dart';
-import 'admin_format.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 class UserDialog extends StatefulWidget {
   const UserDialog({
@@ -145,7 +148,7 @@ class _UserDialogState extends State<UserDialog> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminGrid(
           maxColumns: 2,
           minTileWidth: 340,
@@ -240,7 +243,7 @@ class _UserDialogState extends State<UserDialog> {
               credits(e['amount']),
               textAlign: TextAlign.end,
               style: TextStyle(
-                fontWeight: FontWeight.w700,
+                fontWeight: context.weight(700),
                 color: asJsonNum(e['amount']) < 0
                     ? AppColors.dangerOf(context)
                     : AppColors.successOf(context),
@@ -264,7 +267,7 @@ class _UserDialogState extends State<UserDialog> {
           icon: AppIcons.idCard,
           trailing: FilledButton.tonalIcon(
             onPressed: widget.onEdit,
-            icon: const Icon(AppIcons.pencil, size: 18),
+            icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
             label: AdminText(context.l10n.edit),
           ),
           child: Column(
@@ -283,7 +286,7 @@ class _UserDialogState extends State<UserDialog> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminGrid(
           maxColumns: 3,
           minTileWidth: 220,
@@ -359,28 +362,26 @@ class ActionTile extends StatelessWidget {
                 height: 44,
                 decoration: ShapeDecoration(
                   color: color.withValues(alpha: .16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                  shape: context.style.shape(context.corner(16)),
                 ),
                 child: Icon(icon, color: color),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: context.space(14)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AdminText(
                       title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: context.weight(700)),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: context.space(2)),
                     AdminText(
                       subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),

@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
@@ -125,17 +125,17 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
       children: [
         Row(children: [
           Icon(connected ? AppIcons.circleCheck : AppIcons.logIn,
-              size: 18, color: scheme.primary),
-          const SizedBox(width: 8),
+              size: context.iconSize(18), color: scheme.primary),
+          SizedBox(width: context.space(8)),
           Expanded(
               child: Text(title,
-                  style: const TextStyle(fontWeight: FontWeight.w700))),
+                  style: TextStyle(fontWeight: context.weight(700)))),
         ]),
         if (card.reason.isNotEmpty && !connected) ...[
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(4)),
           Text(card.reason),
         ],
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         if (_state == LoginCardState.loading)
           const SizedBox(
               width: 16,
@@ -145,13 +145,13 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
           Row(children: [
             Text(context.l10n.connected,
                 style: TextStyle(
-                    fontWeight: FontWeight.w700, color: scheme.primary)),
-            const SizedBox(width: 12),
+                    fontWeight: context.weight(700), color: scheme.primary)),
+            SizedBox(width: context.space(12)),
             InkWell(
               onTap: _busy ? null : () => _signIn(reconnect: true),
               child: Text(context.l10n.useAnotherAccount,
                   style: TextStyle(
-                      fontSize: AppText.small,
+                      fontSize: context.text.small,
                       color: scheme.primary,
                       decoration: TextDecoration.underline)),
             ),
@@ -159,9 +159,9 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
         else if (!open) ...[
           Text(
               context.l10n.youSignInAtSOwn(card.name),
-              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+          SizedBox(height: context.space(8)),
+          Wrap(spacing: context.space(12), crossAxisAlignment: WrapCrossAlignment.center, children: [
             FilledButton.icon(
               onPressed: _busy ? null : () => _signIn(),
               icon: _busy
@@ -169,7 +169,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(AppIcons.logIn, size: 18),
+                  : Icon(AppIcons.logIn, size: context.iconSize(18)),
               label: Text(_busy ? context.l10n.waitingForSignIn : context.l10n.signIn),
             ),
             if (card.glamaUrl.isNotEmpty)
@@ -177,8 +177,8 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
           ]),
         ],
         if (_problem != null) ...[
-          const SizedBox(height: 6),
-          Text(_problem!, style: TextStyle(color: scheme.error, fontSize: AppText.small)),
+          SizedBox(height: context.space(6)),
+          Text(_problem!, style: TextStyle(color: scheme.error, fontSize: context.text.small)),
         ],
       ],
     );

@@ -5,26 +5,39 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../shared/library_presence.dart';
-import '../../../design/layout/feature_visibility.dart';
-import '../../../data/services/messenger_api.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../domain/models/bot.dart';
-import '../../../domain/models/messenger.dart';
-import '../../../domain/models/messenger_find.dart';
+import '../../../data/local_messenger/room_sync.dart' show isLocalChat;
+import '../../../data/messenger_plugins/plugin_contract.dart';
+import '../../../data/messenger_plugins/plugin_host.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import '../../../data/services/messenger_api.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/layout/feature_visibility.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../data/local_messenger/room_sync.dart' show isLocalChat;
-import '../../desk_host/presentation/chat_shell.dart';
+import '../../../domain/models/bot.dart';
+import '../../../domain/models/gateway_exception.dart';
+import '../../../domain/models/messenger.dart';
+import '../../../domain/models/messenger_find.dart';
+import '../../../domain/models/messenger_group.dart';
+import '../../../domain/models/messenger_message.dart';
+import '../../../domain/models/room_message.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/library_presence.dart';
 import '../../conversation/presentation/widgets/body_framing.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
+import '../../conversation/presentation/widgets/room_chat_chrome.dart';
+import '../../desk_host/presentation/chat_shell.dart';
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
+import '../../workspace/presentation/workspace_library.dart';
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
 import 'bridged_chat_view.dart';
@@ -36,30 +49,17 @@ import 'chat/location_picker.dart';
 import 'chat/message_ops.dart';
 import 'chat/people_names.dart';
 import 'chat/room_adapter.dart';
-import 'groups/group_info_page.dart';
-import 'mini_app/mini_app_page.dart';
-import 'mini_app/telegram_links.dart';
-import '../../../core/l10n/inline_text.dart';
+import 'chat_clear.dart';
+import 'chat_media_list.dart';
+import 'chat_search_screen.dart';
 import 'found/found_actions.dart';
 import 'found/found_sheets.dart';
 import 'found/messenger_links.dart';
 import 'found/network_search.dart';
+import 'groups/group_info_page.dart';
+import 'mini_app/mini_app_page.dart';
+import 'mini_app/telegram_links.dart';
 import 'profile/profile_page.dart';
-import '../../../data/messenger_plugins/plugin_contract.dart';
-import '../../../data/messenger_plugins/plugin_host.dart';
-import 'chat_clear.dart';
-import 'chat_media_list.dart';
-import 'chat_search_screen.dart';
-import '../../conversation/presentation/widgets/room_chat_chrome.dart';
-import '../../../domain/models/messenger_message.dart';
-import '../../../domain/models/messenger_group.dart';
-import '../../workspace/presentation/workspace_library.dart';
-import '../../../domain/models/room_message.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../domain/models/gateway_exception.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';
@@ -494,7 +494,7 @@ class _UnreadDivider extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md),
       child: Row(children: [
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: AppText.small, fontWeight: FontWeight.w700))),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)))),
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
       ]),
     );

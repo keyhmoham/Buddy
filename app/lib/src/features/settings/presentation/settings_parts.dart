@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/customization/theme_pack.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/sky_ui.dart';
-import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/sky_ui.dart';
+import '../../../shared/app_dependencies.dart';
 
 /// Rebuilds a row with the messengers it counts.
 class RepoRow extends StatelessWidget implements SubtitledRow {
@@ -46,8 +48,8 @@ class AccountCard extends StatelessWidget {
         AppRow(
           key: const ValueKey('you-account'),
           leading: AvatarFace(
-            size: AppMetrics.avatar,
-            borderRadius: BorderRadius.circular(16),
+            size: context.metrics.avatar,
+            borderRadius: context.corners(16),
             backgroundColor: Colors.transparent,
             foregroundImage: deps?.service.avatarImage(
               deps.sessionController.avatar,
@@ -117,10 +119,7 @@ class ThemeCard extends StatelessWidget {
       selected: selected,
       child: Material(
         color: p.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.inner),
-          side: BorderSide(color: selected ? p.accent : p.card, width: 2),
-        ),
+        shape: context.style.shape(context.corner(AppShape.inner), side: BorderSide(color: selected ? p.accent : p.card, width: 2)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -131,7 +130,7 @@ class ThemeCard extends StatelessWidget {
                 Container(
                   height: 64,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: context.corners(16),
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -141,15 +140,15 @@ class ThemeCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: context.space(6)),
                 Text(
                   context.l10n.dataLoose(pack.meta.name),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppText.label,
+                    fontSize: context.text.label,
                     height: 1.55,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: context.weight(600),
                     color: p.ink,
                   ),
                 ),
@@ -190,7 +189,7 @@ class AccentChoice extends StatelessWidget {
           child: selected
               ? Icon(
                   AppIcons.check,
-                  size: 20,
+                  size: context.iconSize(20),
                   color: color.computeLuminance() > .45
                       ? Colors.black87
                       : Colors.white,

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../assistant/presentation/assistant_common.dart';
-import 'admin_widgets.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'admin_trust_parts.dart';
 import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_trust_parts.dart';
+import 'admin_widgets.dart';
 
 class SsoAdmin extends AdminSettingsForm {
   const SsoAdmin(super.deps);
@@ -42,7 +44,7 @@ class _SsoAdminState extends AdminSettingsFormState<SsoAdmin> {
               context.l10n.openidConnectProvidersOktaEntraId,
           trailing: FilledButton.tonalIcon(
             onPressed: _edit,
-            icon: const Icon(AppIcons.plus, size: 18),
+            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
             label: AdminText(context.l10n.add2),
           ),
           child: Column(
@@ -71,7 +73,7 @@ class _SsoAdminState extends AdminSettingsFormState<SsoAdmin> {
                     ),
                     title: AdminText(
                       '${p['name']} (${p['slug']})',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: context.weight(700)),
                     ),
                     subtitle: AdminText(
                       [
@@ -182,14 +184,14 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                   context.l10n.administratorGroups,
                   help: context.l10n.membersBecomeAdministrators,
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.space(4)),
                 AppSwitchCard(
                   title: context.l10n.requiredForTheseDomains,
                   subtitle: context.l10n.peopleOnTheseDomainsCanOnly,
                   value: required,
                   onChanged: (v) => setState(() => required = v),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.space(8)),
                 AppSwitchCard(
                   title: context.l10n.onLabel,
                   subtitle: context.l10n.offerThisProviderOnTheSign,

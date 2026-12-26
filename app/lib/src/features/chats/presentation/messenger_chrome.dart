@@ -1,11 +1,14 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/soft_search_field.dart';
 
 /// The top of the chats: the title with its buttons, the search field, the
@@ -92,7 +95,7 @@ class MessengerChrome extends StatelessWidget {
                 ? null
                 : RoundAction(
                     icon: AppIcons.close,
-                    iconSize: 20,
+                    iconSize: context.iconSize(20),
                     tooltip: context.l10n.clear,
                     onPressed: onClearSearch,
                   ),
@@ -100,7 +103,7 @@ class MessengerChrome extends StatelessWidget {
           // A bar of only All says nothing: it shows once a second kind of chat exists.
           if (filterNames.length > 1) ...[
             // The bar has 4 of its own above and below.
-            const SizedBox(height: 4),
+            SizedBox(height: context.space(4)),
             SegmentedTabBar(
               key: const ValueKey('chat-filters'),
               labels: filterNames,
@@ -110,7 +113,7 @@ class MessengerChrome extends StatelessWidget {
             ),
           ],
           if (requests > 0 && onRequests != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             ListCard(
               children: [
                 AppRow(

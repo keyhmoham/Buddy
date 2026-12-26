@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
-import '../../../design/widgets/soft_card.dart';
 
 /// The pinned desk: card windows people pinned, kept as shortcuts, in a grid.
 /// Each shows a live preview of its frontend; opening one puts it back on the
@@ -41,7 +41,7 @@ class PinnedDesk extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: maxWidth),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-              AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, bottomInset),
+              context.space(AppSpacing.sm), context.space(AppSpacing.sm), context.space(AppSpacing.sm), bottomInset),
           child: SoftCard(
             elevated: true,
             wash: true,
@@ -134,7 +134,7 @@ class _PinTileState extends State<_PinTile> {
       onExit: (_) => setState(() => _hover = false),
       child: AnimatedScale(
         scale: _hover ? 1.02 : 1,
-        duration: const Duration(milliseconds: 220),
+        duration: context.motion(220),
         curve: Curves.easeOutBack,
         child: SoftCard(
           onTap: widget.onOpen,
@@ -158,7 +158,7 @@ class _PinTileState extends State<_PinTile> {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700)),
+                                ?.copyWith(fontWeight: context.weight(700))),
                         if (pin.argsSummary.isNotEmpty)
                           Text(pin.argsSummary,
                               maxLines: 1,
@@ -173,7 +173,7 @@ class _PinTileState extends State<_PinTile> {
                   IconButton(
                     tooltip: context.l10n.unpin,
                     visualDensity: VisualDensity.compact,
-                    iconSize: 18,
+                    iconSize: context.iconSize(18),
                     onPressed: widget.onUnpin,
                     icon: Icon(AppIcons.pinFilled, color: accent),
                   ),
@@ -205,7 +205,7 @@ class _PinTileState extends State<_PinTile> {
                 padding: const EdgeInsets.all(AppSpacing.sm - 2),
                 child: FilledButton.tonalIcon(
                   onPressed: widget.onOpen,
-                  icon: const Icon(AppIcons.externalLink, size: 18),
+                  icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
                   label: Text(context.l10n.openOnDesk),
                 ),
               ),

@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
@@ -154,7 +155,7 @@ class _PieChartState extends State<PieChart> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           chart,
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           Legend(items: [
             for (final s in slices)
               LegendItem(s.label, s.color,

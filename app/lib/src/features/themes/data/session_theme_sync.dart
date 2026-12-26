@@ -3,11 +3,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../../../data/services/buddy_service.dart';
 import '../../../core/network/device_meta.dart';
-import '../../../design/theme/app_settings.dart';
+import '../../../data/services/buddy_service.dart';
 import '../../../design/customization/theme_pack.dart';
 import '../../../design/customization/theme_pack_controller.dart';
+import '../../../design/theme/app_settings.dart';
 
 /// Session-scoped theme sync (`auth.session_metadata_*` `/theming`).
 ///

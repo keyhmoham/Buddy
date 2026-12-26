@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../assistant/presentation/assistant_common.dart';
-import 'admin_widgets.dart';
+import 'admin_cards.dart';
+import 'admin_channels_page.dart';
 import 'admin_directory_page.dart';
 import 'admin_sso_page.dart';
-import 'admin_channels_page.dart';
 import 'admin_trust_parts.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 /// The admin console's host access, connection and enterprise pages. Each is
 /// self-contained: it loads its own settings and saves them with the node's
@@ -174,7 +174,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
                     padding: const EdgeInsets.all(12),
                     child: AdminText(
                       context.l10n.talkingToAFakeGoogleDecillion,
-                      style: const TextStyle(fontSize: AppText.label),
+                      style: TextStyle(fontSize: context.text.label),
                     ),
                   ),
                 ),
@@ -189,7 +189,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
               context.l10n.scopes,
               jsonStrings(d['scopes']).join('\n'),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: context.space(4)),
             AppSwitchCard(
               icon: AppIcons.hub,
               title: context.l10n.offerGoogleToPeople,
@@ -199,7 +199,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
               value: enabled,
               onChanged: (v) => setState(() => enabled = v),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             adminField(clientId, context.l10n.clientId2),
             adminField(
               secret,
@@ -217,7 +217,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
                   'client_id': clientId.text.trim(),
                   if (secret.text.isNotEmpty) 'client_secret': secret.text,
                 }, 'Saved').then((_) => secret.clear()),
-                icon: const Icon(AppIcons.save, size: 18),
+                icon: Icon(AppIcons.save, size: context.iconSize(18)),
                 label: AdminText(context.l10n.saveGoogle),
               ),
             ),

@@ -5,21 +5,21 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/files/file_types.dart';
+import '../../../shared/media/media_players.dart';
 import '../data/workspace_files.dart';
 import '../domain/documents.dart';
-import '../../../shared/files/file_types.dart';
 import 'code_view.dart';
 import 'document_views.dart';
 import 'file_actions.dart';
-import 'html_preview/html_preview.dart';
-import '../../../shared/media/media_players.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/app_sheet.dart';
 import 'file_views.dart';
+import 'html_preview/html_preview.dart';
 
 /// "1.4 MB".
 String formatBytes(int bytes) {
@@ -246,9 +246,9 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                     onRetry: _load,
                   )
                 : bytes == null
-                ? const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: SkeletonParagraph(lines: 10),
+                ? Padding(
+                    padding: context.insets(const EdgeInsets.all(24)),
+                    child: const SkeletonParagraph(lines: 10),
                   )
                 : _editor != null
                 ? CallbackShortcuts(
@@ -268,17 +268,17 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                       expands: true,
                       maxLines: null,
                       textAlignVertical: TextAlignVertical.top,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'monospace',
-                        fontSize: AppText.label,
+                        fontSize: context.text.label,
                         height: 1.45,
                       ),
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
                         border: InputBorder.none,
                         enabledBorder: InputBorder.none,
                         focusedBorder: InputBorder.none,
                         filled: false,
-                        contentPadding: EdgeInsets.all(14),
+                        contentPadding: context.insets(const EdgeInsets.all(14)),
                       ),
                     ),
                   )
@@ -293,12 +293,12 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
     final scheme = Theme.of(context).colorScheme;
     final type = _type;
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
+      padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(
         widget.showHeader ? 14 : 10,
         widget.showHeader ? 10 : 4,
         6,
         4,
-      ),
+      )),
       child: Row(
         children: [
           if (widget.showHeader) ...[
@@ -307,11 +307,11 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
               height: 34,
               decoration: BoxDecoration(
                 color: type.color.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.corners(12),
               ),
-              child: Icon(type.icon, size: 19, color: type.color),
+              child: Icon(type.icon, size: context.iconSize(19), color: type.color),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: context.space(10)),
           ],
           Expanded(
             child: Column(
@@ -322,9 +322,9 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                     _name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppText.body,
-                      fontWeight: FontWeight.w700,
+                    style: TextStyle(
+                      fontSize: context.text.body,
+                      fontWeight: context.weight(700),
                     ),
                   ),
                 Text(
@@ -336,7 +336,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -351,11 +351,11 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                   ? context.l10n.unsaved
                   : context.l10n.saved,
               style: TextStyle(
-                fontSize: AppText.small,
+                fontSize: context.text.small,
                 color: _dirty ? scheme.primary : scheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             FilledButton.tonal(
               onPressed: _dirty && !_saving ? _save : null,
               style: FilledButton.styleFrom(
@@ -367,7 +367,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
               tooltip: context.l10n.stopEditing,
               visualDensity: VisualDensity.compact,
               onPressed: _stopEditing,
-              icon: const Icon(AppIcons.check, size: 19),
+              icon: Icon(AppIcons.check, size: context.iconSize(19)),
             ),
           ] else ...[
             if (bytes != null &&
@@ -378,7 +378,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                 tooltip: context.l10n.edit,
                 visualDensity: VisualDensity.compact,
                 onPressed: () => _edit(bytes),
-                icon: const Icon(AppIcons.pencil, size: 18),
+                icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
               ),
             if (bytes != null && _renderable.contains(kind))
               SegmentedButton<bool>(
@@ -388,12 +388,12 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                   ButtonSegment(
                     value: false,
                     tooltip: context.l10n.preview,
-                    icon: const Icon(AppIcons.eye, size: 16),
+                    icon: Icon(AppIcons.eye, size: context.iconSize(16)),
                   ),
                   ButtonSegment(
                     value: true,
                     tooltip: context.l10n.source,
-                    icon: const Icon(AppIcons.code, size: 16),
+                    icon: Icon(AppIcons.code, size: context.iconSize(16)),
                   ),
                 ],
                 selected: {_source},
@@ -411,13 +411,13 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                     )?.showSnackBar(SnackBar(content: Text(context.l10n.copied2(_name))));
                   }
                 },
-                icon: const Icon(AppIcons.copy, size: 18),
+                icon: Icon(AppIcons.copy, size: context.iconSize(18)),
               ),
             IconButton(
               tooltip: context.l10n.reload,
               visualDensity: VisualDensity.compact,
               onPressed: _load,
-              icon: const Icon(AppIcons.refreshCw, size: 19),
+              icon: Icon(AppIcons.refreshCw, size: context.iconSize(19)),
             ),
           ],
           ...widget.actions,
@@ -426,7 +426,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
               tooltip: context.l10n.close,
               visualDensity: VisualDensity.compact,
               onPressed: widget.onClose,
-              icon: const Icon(AppIcons.close, size: 19),
+              icon: Icon(AppIcons.close, size: context.iconSize(19)),
             ),
         ],
       ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../shared/ui_kit/qr_encoder.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../domain/models/messenger_login.dart';
+import '../../../shared/ui_kit/qr_encoder.dart';
 
 /// How one network looks and is explained in the app. These are hardcoded on
 /// purpose, one entry per network, because they are the app's own words and
@@ -97,7 +98,7 @@ class PlatformBadge extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: t.color, shape: BoxShape.circle),
-      child: Text(t.short, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * .36)),
+      child: Text(t.short, style: TextStyle(color: Colors.white, fontWeight: context.weight(700), fontSize: size * .36)),
     );
   }
 }

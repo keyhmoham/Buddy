@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../shared/app_dependencies.dart';
-import 'assistant_common.dart';
 import '../../../core/utils/active_timer.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../shared/app_dependencies.dart';
+import 'assistant_common.dart';
 
 /// The statuses the Today card filters its tasks by.
 enum TodayFilter { needsYou, working, suggested, done }

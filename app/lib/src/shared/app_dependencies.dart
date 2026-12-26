@@ -1,12 +1,12 @@
 
 
-import '../data/services/bale_pay_gateway.dart';
-import '../data/services/messenger_api.dart';
-import '../data/services/session_controller.dart';
+import '../data/messenger_plugins/plugin_host.dart';
 import '../data/repositories/agent_overlay_repository.dart';
 import '../data/repositories/messenger_repository.dart';
+import '../data/services/bale_pay_gateway.dart';
 import '../data/services/buddy_service.dart';
-import '../data/messenger_plugins/plugin_host.dart';
+import '../data/services/messenger_api.dart';
+import '../data/services/session_controller.dart';
 import 'pet/decillion_look.dart';
 import 'widgets/avatar.dart';
 

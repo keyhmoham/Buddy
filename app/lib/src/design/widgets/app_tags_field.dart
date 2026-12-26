@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import 'app_inputs.dart';
 
@@ -52,14 +54,14 @@ class _AppTagsFieldState extends State<AppTagsField> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       AppFieldLabel(widget.label, hint: widget.hint),
       if (widget.values.isNotEmpty) ...[
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
           for (final v in widget.values)
             InputChip(
               label: Text(v),
               onDeleted: () => widget.onChanged([...widget.values]..remove(v)),
             ),
         ]),
-        const SizedBox(height: 10),
+        SizedBox(height: context.space(10)),
       ],
       TextField(
         controller: input,
@@ -75,11 +77,11 @@ class _AppTagsFieldState extends State<AppTagsField> {
         ),
       ),
       if (offered.isNotEmpty) ...[
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        SizedBox(height: context.space(10)),
+        Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
           for (final s in offered)
             ActionChip(
-                avatar: const Icon(AppIcons.plus, size: 16),
+                avatar: Icon(AppIcons.plus, size: context.iconSize(16)),
                 label: Text(s),
                 onPressed: () => _add(s)),
         ]),

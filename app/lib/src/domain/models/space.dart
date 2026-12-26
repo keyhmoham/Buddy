@@ -59,10 +59,10 @@ class Workspace {
   factory Workspace.fromJson(Map<String, dynamic> json) {
     final profile = json['profile'] is Map
         ? (json['profile'] as Map).cast<String, dynamic>()
-        : const {};
+        : const <String, dynamic>{};
     final activity = json['activity'] is Map
         ? (json['activity'] as Map).cast<String, dynamic>()
-        : const {};
+        : const <String, dynamic>{};
     final last = activity['last_message'] is Map
         ? (activity['last_message'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};

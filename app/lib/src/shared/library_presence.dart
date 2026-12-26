@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 import '../core/l10n/l10n.dart';
-import '../data/services/messenger_api.dart';
 import '../data/services/buddy_service.dart';
+import '../data/services/messenger_api.dart';
 
 /// The library tabs a chat's drawer shows only once there is something to show in them: Links, GIFs, Media, Audio and
 /// the space's Previews. Agents, Apps, Docs, and the space's own facilities are always there (they do more than list).
@@ -54,7 +54,7 @@ Future<Set<int>> probeRoomLibrary(BuddyService service, String spaceId, String r
   if (previews) {
     try {
       final listed = await service.invokeAction('spaces', 'proxy_list', body: {'space': spaceId}, timeout: const Duration(seconds: 20));
-      final m = listed is Map ? listed : const {};
+      final m = listed is Map ? listed : const <String, dynamic>{};
       final all = (m['proxies'] ?? m['previews']);
       if (all is List && all.any((p) => p is Map && '${p['kind'] ?? 'preview'}' == 'preview')) found.add(previewsTab);
     } catch (_) {}
@@ -75,7 +75,7 @@ Future<bool> _hasMemory(BuddyService service, String spaceId, List<String> agent
     try {
       final r = await service.invokeAction('spaces', 'sandbox_files',
           body: {'space': spaceId, 'operation': 'read', 'path': path}, timeout: const Duration(seconds: 20));
-      final m = r is Map ? r : const {};
+      final m = r is Map ? r : const <String, dynamic>{};
       if ('${m['content'] ?? m['data'] ?? ''}'.trim().isNotEmpty) {
         has = true;
         break;

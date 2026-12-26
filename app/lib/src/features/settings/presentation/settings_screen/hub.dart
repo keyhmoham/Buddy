@@ -14,7 +14,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(pad, AppMetrics.barTop, pad, 0),
+          padding: EdgeInsets.fromLTRB(pad, context.metrics.barTop, pad, 0),
           child: top,
         ),
         Expanded(child: _buildHub(context, pad, isAdmin, split: split)),
@@ -34,7 +34,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       child: Scaffold(
         backgroundColor: context.surfaceColor(SurfaceRole.page),
         body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
+          duration: context.motion(220),
           switchInCurve: Curves.easeOutCubic,
           transitionBuilder: (child, animation) => FadeTransition(
             opacity: animation,
@@ -281,7 +281,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
         side,
         embedded ? widget.topInset : 0,
         side,
-        embedded ? widget.bottomInset : AppSpacing.xxl,
+        embedded ? widget.bottomInset : context.space(AppSpacing.xxl),
       ),
       children: [
         AccountCard(

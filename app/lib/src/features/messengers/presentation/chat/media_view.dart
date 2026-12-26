@@ -7,17 +7,17 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../core/network/image_load_error.dart';
+import '../../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
+import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/video_bubble.dart';
-import '../../../../data/messenger_plugins/plugin_contract.dart';
 import 'animated_media.dart';
-import '../../../../domain/models/messenger_message.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;
@@ -196,7 +196,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
         alignment: Alignment.center,
         child: icon == null
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-            : Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: s.onSurfaceVariant), if (text.isNotEmpty) Text(text, style: TextStyle(color: s.onSurfaceVariant, fontSize: AppText.small))]),
+            : Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: s.onSurfaceVariant), if (text.isNotEmpty) Text(text, style: TextStyle(color: s.onSurfaceVariant, fontSize: context.text.small))]),
       );
 
   Widget _audio(BuildContext context, BridgedMedia m) {
@@ -254,13 +254,13 @@ class _MessageMediaViewState extends State<MessageMediaView> {
               height: 40,
               decoration: BoxDecoration(color: fg.withValues(alpha: .12), borderRadius: BorderRadius.circular(AppSpacing.xs + 2)),
               alignment: Alignment.center,
-              child: ext.isEmpty || ext.length > 4 ? Icon(AppIcons.file, color: fg, size: 22) : Text(ext, style: TextStyle(color: fg, fontSize: AppText.small, fontWeight: FontWeight.w700)),
+              child: ext.isEmpty || ext.length > 4 ? Icon(AppIcons.file, color: fg, size: context.iconSize(22)) : Text(ext, style: TextStyle(color: fg, fontSize: context.text.small, fontWeight: context.weight(700))),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: context.space(10)),
             Flexible(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
-                if (m.size > 0) Text(humanSize(m.size), style: TextStyle(color: fg.withValues(alpha: .65), fontSize: AppText.small)),
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: context.weight(600))),
+                if (m.size > 0) Text(humanSize(m.size), style: TextStyle(color: fg.withValues(alpha: .65), fontSize: context.text.small)),
               ]),
             ),
           ]),
@@ -318,11 +318,11 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 14, color: Colors.white),
-          const SizedBox(width: 6),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: AppText.small)),
+          Icon(icon, size: context.iconSize(14), color: Colors.white),
+          SizedBox(width: context.space(6)),
+          Text(label, style: TextStyle(color: Colors.white, fontSize: context.text.small)),
         ]),
       );
 }
@@ -336,7 +336,7 @@ class ImageViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: const TextStyle(fontSize: AppText.body)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
+        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: TextStyle(fontSize: context.text.body)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
         body: Dismissible(
           key: const ValueKey('viewer'),
           direction: DismissDirection.vertical,
@@ -344,7 +344,7 @@ class ImageViewer extends StatelessWidget {
           child: Center(
             child: InteractiveViewer(
               maxScale: 6,
-              child: Image(image: cachedNetworkImage(url), fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(AppIcons.imageOff, color: Colors.white54, size: 48)),
+              child: Image(image: cachedNetworkImage(url), fit: BoxFit.contain, errorBuilder: (c, e, s) => Icon(AppIcons.imageOff, color: Colors.white54, size: context.iconSize(48))),
             ),
           ),
         ),

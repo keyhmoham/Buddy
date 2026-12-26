@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../domain/desk_board.dart';
@@ -88,8 +89,8 @@ class BoardColorMenu extends StatelessWidget {
         child: SizedBox(
           width: 196,
           child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: context.space(8),
+            runSpacing: context.space(8),
             children: [
               for (final c in DeskBoardVocabulary.colors)
                 InkResponse(
@@ -135,7 +136,7 @@ class BoardBarButton extends StatelessWidget {
       onPressed: onPressed,
       isSelected: selected,
       visualDensity: VisualDensity.compact,
-      iconSize: 20,
+      iconSize: context.iconSize(20),
       style: IconButton.styleFrom(
         foregroundColor: danger ? scheme.error : scheme.onSurfaceVariant,
         backgroundColor: selected ? scheme.primaryContainer : null,
@@ -199,8 +200,8 @@ class BoardToolbar extends StatelessWidget {
                         value: s,
                         child: Row(
                           children: [
-                            Icon(shapeIcon(s), size: 20),
-                            const SizedBox(width: 12),
+                            Icon(shapeIcon(s), size: context.iconSize(20)),
+                            SizedBox(width: context.space(12)),
                             Text(s[0].toUpperCase() + s.substring(1)),
                           ],
                         ),
@@ -217,7 +218,7 @@ class BoardToolbar extends StatelessWidget {
                     ),
                     child: Icon(
                       shapeIcon(shape),
-                      size: 20,
+                      size: context.iconSize(20),
                       color: tool == BoardTool.shape
                           ? scheme.onPrimaryContainer
                           : scheme.onSurfaceVariant,
@@ -232,7 +233,7 @@ class BoardToolbar extends StatelessWidget {
                   selected: tool == t,
                   onPressed: () => onTool(t),
                 ),
-            const SizedBox(width: 2),
+            SizedBox(width: context.space(2)),
             SizedBox(
               height: 22,
               child: VerticalDivider(color: scheme.outlineVariant, width: 10),
@@ -308,8 +309,8 @@ class BoardContextBar extends StatelessWidget {
                       value: s,
                       child: Row(
                         children: [
-                          Icon(shapeIcon(s), size: 20),
-                          const SizedBox(width: 12),
+                          Icon(shapeIcon(s), size: context.iconSize(20)),
+                          SizedBox(width: context.space(12)),
                           Text(s),
                         ],
                       ),
@@ -317,7 +318,7 @@ class BoardContextBar extends StatelessWidget {
                 ],
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Icon(shapeIcon(one.shape), size: 20),
+                  child: Icon(shapeIcon(one.shape), size: context.iconSize(20)),
                 ),
               ),
               BoardBarButton(

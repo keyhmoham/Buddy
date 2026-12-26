@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../widgets/network_content_image.dart';
-import 'rich_post_content.dart';
 import 'rich_post_blocks.dart';
+import 'rich_post_content.dart';
 
 /// Builds a rich [TextSpan] from inline tokens.
 InlineSpan inline(
@@ -43,7 +45,7 @@ InlineSpan _tokenSpan(
   switch (t.kind) {
     case InlineKind.bold:
       return TextSpan(
-          text: t.text, style: base.copyWith(fontWeight: FontWeight.w700));
+          text: t.text, style: base.copyWith(fontWeight: context.weight(700)));
     case InlineKind.italic:
       return TextSpan(
           text: t.text, style: base.copyWith(fontStyle: FontStyle.italic));
@@ -80,8 +82,8 @@ InlineSpan _tokenSpan(
             },
             child: Text('${t.text} ↗',
                 style: TextStyle(
-                    fontSize: AppText.body,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.body,
+                    fontWeight: context.weight(700),
                     color: scheme.primary,
                     decoration: TextDecoration.underline,
                     decorationColor: scheme.primary.withValues(alpha: .5))),
@@ -90,8 +92,8 @@ InlineSpan _tokenSpan(
       return TextSpan(
           text: t.text,
           style: TextStyle(
-              fontSize: AppText.body,
-              fontWeight: FontWeight.w700,
+              fontSize: context.text.body,
+              fontWeight: context.weight(700),
               color: scheme.primary));
     case InlineKind.image:
       final raw = t.href ?? '';
@@ -105,7 +107,7 @@ InlineSpan _tokenSpan(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.corners(12),
               child: NetworkContentImage(
                   url: url,
                   headers: headers,

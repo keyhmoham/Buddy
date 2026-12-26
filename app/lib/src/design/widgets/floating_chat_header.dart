@@ -7,8 +7,8 @@ import '../customization/props/props.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/design_palette.dart';
-import 'chat_parts.dart';
 import 'app_menu.dart';
+import 'chat_parts.dart';
 import 'row_parts.dart';
 
 /// The parts that float over the top of a chat: a round [start] one (back), a
@@ -48,7 +48,7 @@ class FloatingChatPill extends StatelessWidget {
         style: IconButton.styleFrom(
           fixedSize: const Size.square(ChatMetrics.island),
           padding: EdgeInsets.zero,
-          iconSize: 22,
+          iconSize: context.iconSize(22),
           foregroundColor: context.palette.icon,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
@@ -158,7 +158,7 @@ class FloatingChatHeader extends StatelessWidget {
             child: Row(
               children: [
                 a.icon,
-                const SizedBox(width: 12),
+                SizedBox(width: context.space(12)),
                 Flexible(child: Text(a.label)),
               ],
             ),
@@ -188,7 +188,7 @@ class FloatingChatHeader extends StatelessWidget {
               child: Padding(
               padding: EdgeInsetsDirectional.only(
                 start: math.min(10, box.maxWidth - math.min(size, box.maxWidth)),
-                end: box.maxWidth > 60 ? 6 : 0,
+                end: box.maxWidth > 60 ? context.space(6) : 0,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

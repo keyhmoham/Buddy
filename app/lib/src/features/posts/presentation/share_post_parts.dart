@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../shared/widgets/avatar.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../domain/models/feed_post.dart';
-import '../../../shared/widgets/chat_avatar.dart';
-import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/feed_post.dart';
+import '../../../shared/rich_text/rich_post_preview.dart';
+import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/chat_avatar.dart';
 
 /// A post in small, as the share and comments panels show it: its author and the start of its text.
 class SharePostPreview extends StatelessWidget {
@@ -35,7 +36,7 @@ class SharePostPreview extends StatelessWidget {
             avatar: post.isForward ? post.forwardAvatar : post.avatar,
             identity: post.isForward ? post.forwardAuthorId : post.authorId,
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: context.space(10)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,16 +45,16 @@ class SharePostPreview extends StatelessWidget {
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      letterSpacing: -.2, fontWeight: FontWeight.w700),
+                  style: TextStyle(
+                      letterSpacing: -.2, fontWeight: context.weight(700)),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: context.space(2)),
                 Text(
                   text.isEmpty ? context.l10n.aPost2 : text,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppText.label,
+                    fontSize: context.text.label,
                     height: 1.35,
                     color: scheme.onSurfaceVariant,
                   ),
@@ -94,14 +95,14 @@ class QuickAction extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 19, color: scheme.primary),
-              const SizedBox(width: 8),
+              Icon(icon, size: context.iconSize(19), color: scheme.primary),
+              SizedBox(width: context.space(8)),
               Flexible(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: context.weight(700),
                     color: scheme.onSurface,
                   ),
                 ),
@@ -150,15 +151,15 @@ class FeedTarget extends StatelessWidget {
           width: 76,
           child: Column(
             children: [
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Stack(
                 clipBehavior: Clip.none,
                 children: [
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
+                    duration: context.motion(160),
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: context.corners(20),
                       border: Border.all(
                         width: 2,
                         color: selected ? scheme.primary : Colors.transparent,
@@ -175,22 +176,22 @@ class FeedTarget extends StatelessWidget {
                         backgroundColor: scheme.primary,
                         child: Icon(
                           AppIcons.check,
-                          size: 14,
+                          size: context.iconSize(14),
                           color: scheme.onPrimary,
                         ),
                       ),
                     ),
                 ],
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: context.space(6)),
               Text(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppText.small,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: context.text.small,
+                  fontWeight: selected ? context.weight(700) : context.weight(500),
                 ),
               ),
             ],
@@ -230,7 +231,7 @@ class ChatTarget extends StatelessWidget {
       color: selected
           ? ThemeRoles.selectedFill(context)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.corners(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -239,7 +240,7 @@ class ChatTarget extends StatelessWidget {
           child: Row(
             children: [
               ChatAvatar(chat: chat, radius: 20),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,14 +249,14 @@ class ChatTarget extends StatelessWidget {
                       chat.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: context.weight(700)),
                     ),
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -263,7 +264,7 @@ class ChatTarget extends StatelessWidget {
                 ),
               ),
               AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
+                duration: context.motion(160),
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
@@ -277,7 +278,7 @@ class ChatTarget extends StatelessWidget {
                 child: selected
                     ? Icon(
                         AppIcons.check,
-                        size: 16,
+                        size: context.iconSize(16),
                         color: scheme.onPrimary,
                       )
                     : null,
@@ -302,12 +303,12 @@ class Note extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 10),
+          Icon(icon, size: context.iconSize(18), color: scheme.onSurfaceVariant),
+          SizedBox(width: context.space(10)),
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
           ),
         ],

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../domain/desk_board.dart';
@@ -252,7 +253,7 @@ class _FreeDeskState extends _FreeDeskBase
                       child: Chip(
                         avatar: Icon(
                           AppIcons.cloudOff,
-                          size: 16,
+                          size: context.iconSize(16),
                           color: scheme.error,
                         ),
                         label: Text(context.l10n.deskUnavailable),

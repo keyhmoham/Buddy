@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../tokens/app_text.dart';
-import 'app_inputs.dart';
-import 'page_parts.dart';
-import 'glass_surface.dart';
-import 'app_dialog.dart';
-import 'app_sheet.dart';
 import '../customization/props/shape_props.dart';
 import '../theme/style_context.dart';
+import 'app_dialog.dart';
+import 'app_inputs.dart';
+import 'app_sheet.dart';
+import 'glass_surface.dart';
+import 'page_parts.dart';
 
 /// Shows [form] as a frosted bottom sheet on phones and as a glass dialog
 /// elsewhere, and returns what the form pops with.
@@ -73,13 +72,13 @@ class AppFormFrame extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Flexible(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 8),
+            padding: context.insets(EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 8)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SheetTitle(title, text: subtitle ?? ''),
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 16),
+                  if (i > 0) SizedBox(height: context.space(16)),
                   children[i],
                 ],
               ],
@@ -94,14 +93,14 @@ class AppFormFrame extends StatelessWidget {
               onPressed: () => Navigator.pop(context),
               child: Text(context.l10n.cancel),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Expanded(
               child: FilledButton(
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                   textStyle: Theme.of(
                     context,
-                  ).textTheme.labelLarge?.copyWith(fontSize: AppText.body),
+                  ).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
                   backgroundColor: destructive ? scheme.error : null,
                   foregroundColor: destructive ? scheme.onError : null,
                 ),

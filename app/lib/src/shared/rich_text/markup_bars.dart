@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'markup_document.dart';
@@ -32,8 +33,8 @@ class Palette extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: context.space(6),
+      runSpacing: context.space(6),
       children: [
         for (final k in kinds)
           Tooltip(
@@ -52,13 +53,13 @@ class Palette extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(k.icon, size: 17, color: scheme.primary),
-                      const SizedBox(width: 6),
+                      Icon(k.icon, size: context.iconSize(17), color: scheme.primary),
+                      SizedBox(width: context.space(6)),
                       Text(
                         k.label,
-                        style: const TextStyle(
-                          fontSize: AppText.label,
-                          fontWeight: FontWeight.w600,
+                        style: TextStyle(
+                          fontSize: context.text.label,
+                          fontWeight: context.weight(600),
                         ),
                       ),
                     ],
@@ -85,7 +86,7 @@ class FormatBar extends StatelessWidget {
     Widget button(IconData icon, String tip, VoidCallback onTap) => IconButton(
       tooltip: tip,
       visualDensity: VisualDensity.compact,
-      iconSize: 19,
+      iconSize: context.iconSize(19),
       onPressed: onTap,
       icon: Icon(icon),
     );
@@ -95,7 +96,7 @@ class FormatBar extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: ThemeRoles.wellFill(context),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: context.corners(16),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         child: Wrap(
@@ -134,7 +135,7 @@ class FormatBar extends StatelessWidget {
               child: Text(
                 context.l10n.selectTextThenFormatIt,
                 style: TextStyle(
-                  fontSize: AppText.small,
+                  fontSize: context.text.small,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -190,7 +191,7 @@ class _LinkDialogState extends State<LinkDialog> {
               hintText: context.l10n.whatReadersSee,
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           TextField(
             controller: _url,
             autofocus: true,

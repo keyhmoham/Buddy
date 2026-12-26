@@ -135,7 +135,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
                   final cols = box.maxWidth >= 300 ? 4 : 3;
                   const gap = 8.0;
                   final w = (box.maxWidth - gap * (cols - 1)) / cols;
-                  return Wrap(spacing: gap, runSpacing: 14, children: [for (final t in tiles) SizedBox(width: w, child: t)]);
+                  return Wrap(spacing: gap, runSpacing: context.space(14), children: [for (final t in tiles) SizedBox(width: w, child: t)]);
                 }),
               ],
             ),
@@ -161,19 +161,19 @@ mixin _RoomChatAttaching on _RoomChatBase {
               height: 56,
               decoration: BoxDecoration(
                 color: p.soft,
-                borderRadius: BorderRadius.circular(AppShape.inner),
+                borderRadius: context.corners(AppShape.inner),
               ),
-              child: Icon(icon, color: p.onSoft, size: 22),
+              child: Icon(icon, color: p.onSoft, size: context.iconSize(22)),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: context.space(6)),
             Text(
               label,
               textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: AppText.label,
-                fontWeight: FontWeight.w500,
+                fontSize: context.text.label,
+                fontWeight: context.weight(500),
                 height: 1.4,
                 color: p.ink,
               ),
@@ -296,7 +296,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
         children: [
           if (d.bytes.isNotEmpty && d.mime.startsWith('image/'))
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: context.corners(6),
               child: Image.memory(
                 d.bytes,
                 width: 30,
@@ -313,10 +313,10 @@ mixin _RoomChatAttaching on _RoomChatBase {
                   : d.mime.startsWith('video/')
                   ? AppIcons.video
                   : AppIcons.file,
-              size: 22,
+              size: context.iconSize(22),
               color: AppColors.primaryOf(context),
             ),
-          const SizedBox(width: 7),
+          SizedBox(width: context.space(7)),
           Expanded(
             child: d.uploading
                 ? const SizedBox(
@@ -328,7 +328,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
                 ? Icon(
                     AppIcons.circleAlert,
                     color: AppColors.dangerOf(context),
-                    size: 16,
+                    size: context.iconSize(16),
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
@@ -338,25 +338,25 @@ mixin _RoomChatAttaching on _RoomChatBase {
                         d.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: AppText.small,
-                          fontWeight: FontWeight.w700,
+                        style: TextStyle(
+                          fontSize: context.text.small,
+                          fontWeight: context.weight(700),
                         ),
                       ),
                       Text(
                         context.l10n.readyToSend,
                         style: TextStyle(
-                          fontSize: AppText.small,
+                          fontSize: context.text.small,
                           color: AppColors.successOf(context),
                         ),
                       ),
                     ],
                   ),
           ),
-          const SizedBox(width: 3),
+          SizedBox(width: context.space(3)),
           IconButton(
             visualDensity: VisualDensity.compact,
-            iconSize: 14,
+            iconSize: context.iconSize(14),
             onPressed: () => _removeDraft(d),
             icon: const Icon(AppIcons.close),
           ),

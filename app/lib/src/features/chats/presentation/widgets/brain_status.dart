@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../shared/app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../tools/presentation/connect/mcp_login_card.dart';
-import '../../../../domain/models/mcp_directory.dart';
 import '../../../../core/utils/active_timer.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../domain/models/mcp_directory.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../tools/presentation/connect/mcp_login_card.dart';
 
 /// Compact brain UX for the personal Decillion assistant chat: the thinking line + sign-in cards.
 class BrainStatusBar extends StatefulWidget {
@@ -110,7 +111,7 @@ class _BrainStatusBarState extends State<BrainStatusBar> {
                     color: scheme.primary,
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: context.space(10)),
                 Text(context.l10n.decillionAssistantIsThinking,
                     style: TextStyle(
                         fontStyle: FontStyle.italic,

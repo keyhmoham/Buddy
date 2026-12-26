@@ -2,17 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../domain/models/messenger.dart';
-import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/page_app_bar.dart';
-import '../../../../core/l10n/inline_text.dart';
-import '../chat_media_list.dart';
-import '../../../../domain/models/messenger_message.dart';
+import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
+import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_message.dart';
+import '../chat_media_list.dart';
 
 /// The newest pictures of a chat on its profile, with a way to all of them and
 /// to its links. Draws nothing until the network answered, and nothing when it
@@ -64,7 +65,7 @@ class _SharedMediaState extends State<SharedMedia> {
         builder: (_) => Scaffold(
           appBar: PageAppBar(title: Text(title)),
           body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
             child: ChatMediaList(
               api: widget.api,
               chat: widget.chat,
@@ -93,16 +94,14 @@ class _SharedMediaState extends State<SharedMedia> {
           Row(
             children: [
               for (var i = 0; i < _shown; i++) ...[
-                if (i > 0) const SizedBox(width: 6),
+                if (i > 0) SizedBox(width: context.space(6)),
                 Expanded(
                   child: i >= _media.length
                       ? const SizedBox.shrink()
                       : SizedBox(
                           height: 108,
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              AppShape.control,
-                            ),
+                            borderRadius: context.corners(AppShape.control),
                             child: LibraryTile(
                               item: _media[i],
                               api: widget.api,
@@ -116,7 +115,7 @@ class _SharedMediaState extends State<SharedMedia> {
           ),
         ],
         if (_links.items.isNotEmpty) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           ListCard(
             children: [
               AppRow(

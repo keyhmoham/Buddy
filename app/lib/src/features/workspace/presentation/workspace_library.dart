@@ -1,29 +1,30 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/feature_slots.dart';
+import '../../../design/customization/theme_ui_spec.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/customization/feature_slots.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/customization/theme_ui_spec.dart';
-import '../../../domain/models/bot.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
-import '../../../shared/theme_slots/theme_slot_host.dart';
+import '../../../domain/models/bot.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/library_presence.dart';
-import '../../files/presentation/file_tree.dart';
+import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../conversation/presentation/widgets/orbit_strip.dart';
+import '../../files/presentation/file_tree.dart';
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import 'widgets/space_facility_tabs.dart';
-import 'workspace_wallpaper.dart';
-import 'workspace_screen.dart';
-import 'workspace_library_cards.dart';
-import 'widgets/space_previews_tab.dart';
-import 'workspace_library_files.dart';
 import 'widgets/space_memory_tab.dart';
+import 'widgets/space_previews_tab.dart';
+import 'workspace_library_cards.dart';
+import 'workspace_library_files.dart';
+import 'workspace_screen.dart';
+import 'workspace_wallpaper.dart';
 
 class MobileTabs extends StatelessWidget {
   const MobileTabs({
@@ -228,8 +229,8 @@ class LibraryPanel extends StatelessWidget {
                                   onTap: () => onTab(i),
                                   borderRadius: AppShape.borderRadius(context, 16),
                                   child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 240),
-                                    curve: Curves.easeOutCubic,
+                                    duration: context.motion(240),
+                                    curve: context.motionCurve,
                                     width: 42,
                                     height: 42,
                                     decoration: BoxDecoration(
@@ -240,7 +241,7 @@ class LibraryPanel extends StatelessWidget {
                                     ),
                                     child: Icon(
                                       icons[i],
-                                      size: 20,
+                                      size: context.iconSize(20),
                                       color: i == active
                                           ? ThemeRoles.selectedInk(context)
                                           : Theme.of(
@@ -270,7 +271,7 @@ class LibraryPanel extends StatelessWidget {
                   onPressed: onOpenSettings,
                   icon: Icon(
                     AppIcons.settings,
-                    size: 20,
+                    size: context.iconSize(20),
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
@@ -292,18 +293,18 @@ class LibraryPanel extends StatelessWidget {
                         children: [
                           Text(
                             context.l10n.data(labels[active]),
-                            style: const TextStyle(
-                              fontSize: AppText.lead,
-                              fontWeight: FontWeight.w700,
+                            style: TextStyle(
+                              fontSize: context.text.lead,
+                              fontWeight: context.weight(700),
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: context.space(2)),
                           Text(
                             room ?? workspace,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               color: Theme.of(
                                 context,
                               ).colorScheme.onSurfaceVariant,
@@ -318,20 +319,20 @@ class LibraryPanel extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         tooltip: context.l10n.find2(context.l10n.data(labels[active]).toLowerCase()),
                         onPressed: onSearch,
-                        icon: const Icon(AppIcons.search, size: 18),
+                        icon: Icon(AppIcons.search, size: context.iconSize(18)),
                       ),
-                      const SizedBox(width: 3),
+                      SizedBox(width: context.space(3)),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: active == 0 ? context.l10n.newRoom : context.l10n.add2,
                         onPressed: active == 0 ? onCreateRoom : null,
-                        icon: const Icon(AppIcons.plus, size: 19),
+                        icon: Icon(AppIcons.plus, size: context.iconSize(19)),
                       ),
                     ],
                   ],
                 ),
                 if (spaceBots.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.space(8)),
                   OrbitStrip(
                     agents: spaceBots.where((b) => b.isAgent).toList(),
                     tools: spaceBots
@@ -342,10 +343,10 @@ class LibraryPanel extends StatelessWidget {
                         '',
                   ),
                 ],
-                const SizedBox(height: 12),
+                SizedBox(height: context.space(12)),
                 Expanded(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
+                    duration: context.motion(220),
                     child: KeyedSubtree(
                       key: ValueKey('$workspace-$room-$active'),
                       child: _libraryContent(context, active),
@@ -366,7 +367,7 @@ class LibraryPanel extends StatelessWidget {
       return ListView.separated(
         padding: EdgeInsets.zero,
         itemCount: rooms.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 7),
+        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           final name = rooms[index];
           return LibraryRoomCard(
@@ -429,7 +430,7 @@ class LibraryPanel extends StatelessWidget {
       return ListView.separated(
         padding: EdgeInsets.zero,
         itemCount: agents.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(height: 7),
+        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           if (index == agents.length) {
             return AddBotTile(
@@ -481,7 +482,7 @@ class LibraryPanel extends StatelessWidget {
             tools.length +
             (candidates.isEmpty ? 0 : 1) +
             (addApp == null ? 0 : 1),
-        separatorBuilder: (_, __) => const SizedBox(height: 7),
+        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           if (addApp != null && index == tools.length) {
             return AddAppTile(onTap: addApp);

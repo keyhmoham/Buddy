@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
-import '../layout/breakpoints.dart';
 import '../customization/props/props.dart';
+import '../layout/breakpoints.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_surfaces.dart';
 import 'app_sheet.dart';

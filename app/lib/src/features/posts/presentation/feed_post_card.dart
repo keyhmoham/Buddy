@@ -1,35 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../core/utils/counts.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_surfaces.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../shared/widgets/avatar.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/mini_tag.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/spark_painter.dart';
-import '../../../core/l10n/inline_text.dart';
 import '../../../domain/models/feed_post.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/rich_text/post_editor.dart';
+import '../../../shared/rich_text/rich_post_cards.dart';
+import '../../../shared/rich_text/rich_post_content.dart';
+import '../../../shared/rich_text/rich_post_preview.dart';
+import '../../../shared/widgets/avatar.dart';
 import 'comments_sheet.dart';
 import 'post_actions.dart';
-import '../../../shared/rich_text/post_editor.dart';
 import 'post_media_grid.dart';
-import '../../../shared/rich_text/rich_post_content.dart';
 import 'share_post_sheet.dart';
-import '../../../core/utils/counts.dart';
-import '../../../shared/rich_text/rich_post_preview.dart';
-import '../../../design/widgets/soft_card.dart';
-import '../../../shared/rich_text/rich_post_cards.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/row_parts.dart';
 
 /// A post as the feed shows it: its author (or, for a shared post, who
 /// shared it with a "Forwarded from" tag naming the original author), its
@@ -171,7 +170,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       // Soft portal surface — no BackdropFilter; Opacity is safe here.
       child: AnimatedOpacity(
-        duration: const Duration(milliseconds: 160),
+        duration: context.motion(160),
         opacity: _busy ? .55 : 1,
         child: SoftCard(
           // Post accent is for avatars / chips only — keep the card surface quiet.
@@ -191,11 +190,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         avatar: post.avatar,
                         identity: post.authorId),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
                       child: InkWell(
                     onTap: post.authorId.isEmpty ? null : _openAuthor,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.corners(12),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -206,13 +205,13 @@ class _FeedPostCardState extends State<FeedPostCard> {
                                     overflow: TextOverflow.ellipsis,
                                     style: AppRow.titleStyle(context))),
                             if (post.verified) ...[
-                              const SizedBox(width: 5),
+                              SizedBox(width: context.space(5)),
                               Icon(AppIcons.badgeCheck,
-                                  size: 16, color: scheme.primary),
+                                  size: context.iconSize(16), color: scheme.primary),
                             ],
                             
                           ]),
-                          const SizedBox(height: 1),
+                          SizedBox(height: context.space(1)),
                           Text(
                               [
                                     isolated(post.handle),
@@ -253,17 +252,17 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   child: DefaultTextStyle.merge(
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 height: 1.55,
-                                fontSize: AppText.body,
+                                fontSize: context.text.body,
                               ) ??
-                          const TextStyle(
-                              fontSize: AppText.body, height: 1.55),
+                          TextStyle(
+                              fontSize: context.text.body, height: 1.55),
                       child: RichPostContent(post.body,
                           headers: widget.dependencies.service.authHeaders(),
                           resolveUrl:
                               widget.dependencies.service.resolveContentUrl)),
                 ),
                 if (post.media.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(height: context.space(AppSpacing.sm)),
                   PostMediaGrid(
                       media: post.media,
                       resolveUrl: (f) =>
@@ -273,7 +272,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                           widget.dependencies.service.downloadFile(f.id)),
                 ],
                 if (post.chart) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(height: context.space(AppSpacing.sm)),
                   Container(
                       height: 96,
                       clipBehavior: Clip.antiAlias,
@@ -289,10 +288,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
                       ])),
                 ],
                 if (post.workspace != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
+                  SizedBox(height: context.space(AppSpacing.sm)),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: context.space(6),
+                    runSpacing: context.space(6),
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       
@@ -305,10 +304,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 ],
                 const SizedBox(height: AppSpacing.sm - 2),
                 Divider(height: 1, color: AppSurfaces.cardBorder(scheme)),
-                const SizedBox(height: AppSpacing.xs),
+                SizedBox(height: context.space(AppSpacing.xs)),
                 Row(children: [
                   Expanded(
-                    child: Wrap(spacing: 6, runSpacing: 6, children: [
+                    child: Wrap(spacing: context.space(6), runSpacing: context.space(6), children: [
                       _PostAction(
                         icon: post.liked
                             ? AppIcons.heartFilled
@@ -337,7 +336,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     tooltip: context.l10n.copyText,
                     onPressed: _copy,
                     icon: Icon(AppIcons.copy,
-                        size: 20, color: scheme.onSurfaceVariant),
+                        size: context.iconSize(20), color: scheme.onSurfaceVariant),
                   ),
                 ]),
               ]),
@@ -427,15 +426,15 @@ class _PostAction extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
+                duration: context.motion(200),
                 transitionBuilder: (child, a) =>
                     ScaleTransition(scale: a, child: child),
-                child: Icon(icon, key: ValueKey(icon), size: 20, color: color),
+                child: Icon(icon, key: ValueKey(icon), size: context.iconSize(20), color: color),
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: context.space(6)),
               Text(localDigits(context, label),
                   style: TextStyle(
-                      fontSize: AppText.label, fontWeight: FontWeight.w600, color: color)),
+                      fontSize: context.text.label, fontWeight: context.weight(600), color: color)),
             ]),
           ),
         ),

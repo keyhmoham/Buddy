@@ -1,7 +1,3 @@
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/adaptive_sheet.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -11,13 +7,17 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/adaptive_sheet.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/web_page_view.dart';
-import 'computer_view.dart';
-import 'space_computer.dart';
 import 'computer_monitor.dart';
+import 'computer_view.dart';
 import 'preview_states.dart';
+import 'space_computer.dart';
 
 /// The proxy a preview gateway path (/v1/proxy/<id>/…) goes through.
 String? proxyIdOf(String page) =>
@@ -370,8 +370,8 @@ class _LivePreviewState extends State<LivePreview> {
             ),
             child: Row(
               children: [
-                Icon(AppIcons.globe, size: 18, color: scheme.primary),
-                const SizedBox(width: 10),
+                Icon(AppIcons.globe, size: context.iconSize(18), color: scheme.primary),
+                SizedBox(width: context.space(10)),
                 Expanded(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -381,20 +381,20 @@ class _LivePreviewState extends State<LivePreview> {
                         widget.title.isEmpty ? context.l10n.preview : widget.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: AppText.body,
-                          fontWeight: FontWeight.w700,
+                        style: TextStyle(
+                          fontSize: context.text.body,
+                          fontWeight: context.weight(700),
                         ),
                       ),
                       if (_computer != null)
                         Row(
                           children: [
                             ComputerStateLight(_computer!.state, size: 6),
-                            const SizedBox(width: 5),
+                            SizedBox(width: context.space(5)),
                             Text(
                               context.l10n.computer2(_computer!.state.label.toLowerCase()),
                               style: TextStyle(
-                                fontSize: AppText.small,
+                                fontSize: context.text.small,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -407,19 +407,19 @@ class _LivePreviewState extends State<LivePreview> {
                   tooltip: context.l10n.reload,
                   visualDensity: VisualDensity.compact,
                   onPressed: _prepare,
-                  icon: const Icon(AppIcons.refreshCw, size: 20),
+                  icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
                 ),
                 IconButton(
                   tooltip: context.l10n.openInTheBrowser,
                   visualDensity: VisualDensity.compact,
                   onPressed: _openInBrowser,
-                  icon: const Icon(AppIcons.externalLink, size: 19),
+                  icon: Icon(AppIcons.externalLink, size: context.iconSize(19)),
                 ),
                 IconButton(
                   tooltip: context.l10n.close,
                   visualDensity: VisualDensity.compact,
                   onPressed: widget.onClose,
-                  icon: const Icon(AppIcons.close, size: 21),
+                  icon: Icon(AppIcons.close, size: context.iconSize(21)),
                 ),
               ],
             ),

@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../shared/widgets/backend_action_ui.dart';
 import '../../../design/widgets/app_password_field.dart';
-import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_tags_field.dart';
-import '../../../core/utils/json_read.dart';
+import '../../../shared/widgets/backend_action_ui.dart';
 
 /// Opens the purpose-built form for an account action, falling back to the
 /// generic action form. Returns the request body, or null when cancelled.
@@ -114,7 +115,7 @@ class _ProfileFormState extends State<_ProfileForm> {
                     controller: first,
                     decoration:
                         InputDecoration(labelText: context.l10n.firstName))),
-            const SizedBox(width: 12),
+            SizedBox(width: context.space(12)),
             Expanded(
                 child: TextField(
                     controller: last,
@@ -399,7 +400,7 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
                 decoration: InputDecoration(
                     labelText: context.l10n.accountHolder,
                     prefixIcon: const Icon(AppIcons.person))),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             TextFormField(
                 controller: iban,
                 validator: (v) =>
@@ -411,7 +412,7 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
                     labelText: 'IBAN',
                     hintText: context.l10n.de89370400440532013000,
                     prefixIcon: const Icon(AppIcons.hash))),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             TextFormField(
                 controller: swift,
                 decoration: InputDecoration(
@@ -442,7 +443,7 @@ class _PayoutRequestFormState extends State<_PayoutRequestForm> {
                 AppChoice('Bitcoin', context.l10n.bitcoin),
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             TextFormField(
                 controller: wallet,
                 validator: required,

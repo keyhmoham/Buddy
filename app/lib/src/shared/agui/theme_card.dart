@@ -2,17 +2,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../design/theme/app_settings.dart';
-import '../../design/tokens/app_icons.dart';
 import '../../design/customization/assistant_theme.dart';
 import '../../design/customization/default_theme_packs.dart';
+import '../../design/customization/props/shape_props.dart';
 import '../../design/customization/theme_pack.dart';
 import '../../design/customization/theme_pack_controller.dart';
+import '../../design/customization/theme_resolver.dart';
+import '../../design/theme/app_settings.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
 import 'card_frame.dart';
 import 'governance_cards.dart';
-import '../../design/customization/props/shape_props.dart';
-import '../../design/customization/theme_resolver.dart';
-import '../../design/theme/style_context.dart';
 
 /// What the app looked like before a card changed it, for Undo.
 class _Before {
@@ -201,13 +201,13 @@ class _AgUiThemeState extends State<AgUiTheme> {
             builder: (context, _) {
               final applied = pack != null && packs.pack.id == pack.id;
               return Wrap(
-                spacing: 8,
-                runSpacing: 4,
+                spacing: context.space(8),
+                runSpacing: context.space(4),
                 children: [
                   if (applied) ...[
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Text('Applied'),
+                    Padding(
+                      padding: context.insets(const EdgeInsets.symmetric(vertical: 10)),
+                      child: const Text('Applied'),
                     ),
                     TextButton(
                       onPressed: _busy ? null : _revert,
@@ -265,7 +265,7 @@ class _Preview extends StatelessWidget {
                   'Aa',
                   style: TextStyle(
                     color: p.ink,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: context.weight(700),
                     fontSize: 14,
                   ),
                 ),
@@ -292,7 +292,7 @@ class _Preview extends StatelessWidget {
       child: Row(
         children: [
           panel(Brightness.light),
-          const SizedBox(width: 8),
+          SizedBox(width: context.space(8)),
           panel(Brightness.dark),
         ],
       ),

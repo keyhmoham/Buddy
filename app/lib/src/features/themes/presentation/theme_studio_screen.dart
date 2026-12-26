@@ -4,6 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/default_theme_packs.dart';
 import '../../../design/customization/design_styles.dart';
 import '../../../design/customization/props/props.dart';
+import '../../../design/customization/theme_changes.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/standards/guard.dart';
@@ -20,7 +21,6 @@ import '../../../shared/app_dependencies.dart';
 import 'prop_editor.dart';
 import 'theme_preview.dart';
 import 'theme_studio_model.dart';
-import '../../../design/customization/theme_changes.dart';
 
 Future<void> showThemeStudio(
   BuildContext context,
@@ -159,7 +159,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
                   children: [
                     Expanded(
                       child: ListView(
-                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 24),
+                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, context.space(24)),
                         children: [
                           ...switch (_step) {
                             _Step.start => _start(context),
@@ -180,7 +180,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
                         child: SingleChildScrollView(
                           padding: EdgeInsetsDirectional.only(
                             end: gutter,
-                            bottom: 24,
+                            bottom: context.space(24),
                           ),
                           child: _preview(),
                         ),

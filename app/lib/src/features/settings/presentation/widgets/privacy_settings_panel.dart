@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_inputs.dart' show AppChoice;
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
+import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_card.dart';
-import '../../../../design/widgets/quiet_list.dart';
+import '../../../../shared/app_dependencies.dart';
 
 const _audiences = [
   ('everyone', 'Everyone'),
@@ -140,9 +141,9 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
     if (widget.embedded) return _embeddedBody();
     final scheme = Theme.of(context).colorScheme;
     final body = _loading
-        ? const Padding(
-            padding: EdgeInsets.symmetric(vertical: 24),
-            child: Center(child: CircularProgressIndicator()),
+        ? Padding(
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
+            child: const Center(child: CircularProgressIndicator()),
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -182,7 +183,7 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                SizedBox(height: context.space(AppSpacing.md)),
               ],
             ],
           );

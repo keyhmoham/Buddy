@@ -1,8 +1,9 @@
 import 'dart:async';
+
 import '../../../domain/models/app_notification.dart';
 import '../../../domain/models/space.dart';
-import 'buddy_api.dart';
 import 'auth_api.dart';
+import 'buddy_api.dart';
 
 /// Spaces, their members and rooms.
 mixin SpacesApi on BuddyApi, AuthApi {

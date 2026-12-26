@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/account/presentation/account_forms.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 void main() {
   Future<Future<Map<String, dynamic>?>> open(
@@ -13,7 +14,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     late Future<Map<String, dynamic>?> result;
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(

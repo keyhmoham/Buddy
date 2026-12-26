@@ -3,11 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/feed_post.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../../../domain/models/feed_post.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 
 /// Asks before deleting a post; true when the user confirmed.
@@ -119,11 +120,11 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
               Text(
                 context.l10n.theNodeSAdminsReviewEvery,
                 style: TextStyle(
-                  fontSize: AppText.label,
+                  fontSize: context.text.label,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               for (final (key, title, hint, icon) in postReportReasons)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
@@ -131,12 +132,9 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                     color: _reason == key
                         ? scheme.errorContainer.withValues(alpha: .55)
                         : context.surfaceColor(SurfaceRole.card),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: _reason == key
+                    shape: context.style.shape(context.corner(16), side: _reason == key
                           ? BorderSide(color: scheme.error)
-                          : context.surfaceEdge(SurfaceRole.card),
-                    ),
+                          : context.surfaceEdge(SurfaceRole.card)),
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(
                       onTap: () => setState(() => _reason = key),
@@ -149,26 +147,26 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                           children: [
                             Icon(
                               icon,
-                              size: 20,
+                              size: context.iconSize(20),
                               color: _reason == key
                                   ? scheme.error
                                   : scheme.onSurfaceVariant,
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: context.space(12)),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     context.l10n.data(title),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                    style: TextStyle(
+                                      fontWeight: context.weight(700),
                                     ),
                                   ),
                                   Text(
                                     context.l10n.data(hint),
                                     style: TextStyle(
-                                      fontSize: AppText.small,
+                                      fontSize: context.text.small,
                                       color: scheme.onSurfaceVariant,
                                     ),
                                   ),
@@ -178,7 +176,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                             if (_reason == key)
                               Icon(
                                 AppIcons.circleCheck,
-                                size: 20,
+                                size: context.iconSize(20),
                                 color: scheme.error,
                               ),
                           ],
@@ -187,7 +185,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                     ),
                   ),
                 ),
-              const SizedBox(height: 6),
+              SizedBox(height: context.space(6)),
               TextField(
                 controller: _note,
                 maxLines: 3,
@@ -218,7 +216,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                   reason: _reason!,
                   note: _note.text.trim(),
                 )),
-          icon: const Icon(AppIcons.send, size: 18),
+          icon: Icon(AppIcons.send, size: context.iconSize(18)),
           label: Text(context.l10n.report),
         ),
       ],

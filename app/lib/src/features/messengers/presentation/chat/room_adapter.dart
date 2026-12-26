@@ -1,39 +1,39 @@
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/page_parts.dart';
-import '../../../../core/l10n/inline_text.dart';
-import '../profile/profile_widgets.dart';
-import '../row_avatar.dart';
-import 'place_bubble.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
-import '../../../../design/theme/telegram_chat_style.dart';
-import '../../../../data/services/messenger_api.dart';
-import '../../../../domain/models/messenger.dart';
-import '../../../../domain/models/reaction_choices.dart';
-import '../../../../domain/models/uploaded_file.dart';
+import '../../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../../data/repositories/messenger_repository.dart';
+import '../../../../data/services/messenger_api.dart';
+import '../../../../design/customization/props/text_props.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/theme/telegram_chat_style.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/tokens/app_text.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../domain/models/chat_summary.dart';
+import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_group.dart';
+import '../../../../domain/models/messenger_message.dart';
+import '../../../../domain/models/reaction_choices.dart';
+import '../../../../domain/models/room_message.dart';
+import '../../../../domain/models/uploaded_file.dart';
+import '../../../../shared/widgets/chat_avatar.dart';
 import '../../../assistant/presentation/assistant_common.dart' show askText;
 import '../../../conversation/presentation/room_chat_actions.dart';
 import '../../../conversation/presentation/widgets/body_framing.dart';
 import '../plugins/chat_kit.dart';
-import '../../../../data/messenger_plugins/plugin_contract.dart';
+import '../profile/profile_widgets.dart';
+import '../row_avatar.dart';
 import 'bot_widgets.dart';
-import 'message_ops.dart';
 import 'media_view.dart';
+import 'message_ops.dart';
 import 'message_text.dart';
+import 'place_bubble.dart';
 import 'timeline.dart';
-import '../../../../shared/widgets/chat_avatar.dart';
-import '../../../../domain/models/messenger_message.dart';
-import '../../../../domain/models/room_message.dart';
-import '../../../../domain/models/messenger_group.dart';
-import '../../../../domain/models/chat_summary.dart';
-import '../../../../design/customization/props/text_props.dart';
-import '../../../../design/theme/style_context.dart';
 
 /// The account id [RoomChat] is told is the signed-in person: every message the network says is
 /// the person's own is given this sender.
@@ -89,8 +89,8 @@ Widget bridgedBody(
   final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: context.style(TextProps.rowLine));
   if (m.redacted) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(AppIcons.blocked, size: 14, color: fg.withValues(alpha: .6)),
-      const SizedBox(width: 6),
+      Icon(AppIcons.blocked, size: context.iconSize(14), color: fg.withValues(alpha: .6)),
+      SizedBox(width: context.space(6)),
       Flexible(child: Text(context.l10n.thisMessageWasDeleted, style: style.copyWith(fontStyle: FontStyle.italic, color: fg.withValues(alpha: .6)))),
     ]);
   }
@@ -111,7 +111,7 @@ Widget bridgedBody(
       if (m.forwarded || m.viewOnce || m.pinned)
         Padding(
           padding: const EdgeInsets.only(bottom: 3),
-          child: Wrap(spacing: 8, children: [
+          child: Wrap(spacing: context.space(8), children: [
             if (m.forwarded) _flag(AppIcons.forwardTo, context.l10n.forwardedLabel, fg),
             if (m.viewOnce) _flag(AppIcons.filter, context.l10n.viewOnceLabel, fg),
             if (m.pinned) _flag(AppIcons.pinFilled, context.l10n.pinnedLabel, fg),
@@ -120,7 +120,7 @@ Widget bridgedBody(
       for (final n in slots?.above ?? const <Map<String, dynamic>>[]) node(n),
       if (m.media != null)
         Padding(
-          padding: EdgeInsets.only(bottom: framing == BodyFraming.mediaTop ? 0 : caption || slots?.body != null ? 4 : 0),
+          padding: context.insets(EdgeInsets.only(bottom: framing == BodyFraming.mediaTop ? 0 : caption || slots?.body != null ? 4 : 0)),
           child: MessageMediaView(
             message: m,
             api: api,

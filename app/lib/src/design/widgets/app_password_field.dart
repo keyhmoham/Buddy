@@ -1,12 +1,14 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_text.dart';
-import 'app_inputs.dart';
 import '../tokens/design_palette.dart';
+import 'app_inputs.dart';
 
 /// A password entry with a generator, a copy button and a strength meter.
 class AppPasswordField extends StatefulWidget {
@@ -115,17 +117,17 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
           ]),
         ),
       ),
-      const SizedBox(height: 10),
+      SizedBox(height: context.space(10)),
       AppMeter(value: value, color: color, height: 6),
-      const SizedBox(height: 6),
+      SizedBox(height: context.space(6)),
       Row(children: [
         Expanded(
             child: Text(label,
                 style: TextStyle(
-                    fontSize: AppText.small, color: color, fontWeight: FontWeight.w700))),
+                    fontSize: context.text.small, color: color, fontWeight: context.weight(700)))),
         TextButton.icon(
             onPressed: _generate,
-            icon: const Icon(AppIcons.spark, size: 18),
+            icon: Icon(AppIcons.spark, size: context.iconSize(18)),
             label: Text(context.l10n.generateStrongPassword)),
       ]),
     ]);

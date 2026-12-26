@@ -5,10 +5,10 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/network/cached_image.dart';
-import '../../design/tokens/app_icons.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/theme/telegram_chat_style.dart';
+import '../../design/tokens/app_icons.dart';
 import '../../design/widgets/audio_waveform.dart';
-import '../../design/tokens/app_text.dart';
 
 /// An inline playable audio/voice bubble using just_audio: a round play
 /// button, the clip's waveform filling up as it plays (tap or drag it to
@@ -182,13 +182,13 @@ class _AudioBubbleState extends State<AudioBubble> {
                           : _playing
                               ? AppIcons.pause
                               : AppIcons.play,
-                      size: 26,
+                      size: context.iconSize(26),
                       color: onTint),
             ),
           ),
         ),
       ),
-      const SizedBox(width: 8),
+      SizedBox(width: context.space(8)),
       Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,16 +205,16 @@ class _AudioBubbleState extends State<AudioBubble> {
               height: 28,
             ),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: context.space(3)),
           Row(mainAxisSize: MainAxisSize.min, children: [
             Text(_failed ? context.l10n.cannotPlayHere : _time,
                 style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: muted,
                     fontFeatures: const [FontFeature.tabularFigures()])),
             if (widget.voice) ...[
-              const SizedBox(width: 4),
-              Icon(AppIcons.mic, size: 12, color: muted),
+              SizedBox(width: context.space(4)),
+              Icon(AppIcons.mic, size: context.iconSize(12), color: muted),
             ],
           ]),
         ],

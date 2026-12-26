@@ -1,12 +1,15 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import 'admin_widgets.dart';
 import 'admin_cards.dart';
 import 'admin_model_editors.dart';
+import 'admin_widgets.dart';
 
 class PromptEditor extends StatefulWidget {
   const PromptEditor({super.key, required this.value, required this.onSave});
@@ -107,7 +110,7 @@ class _PromptEditorState extends State<PromptEditor> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.platformRules,
             icon: AppIcons.fileText,
@@ -117,10 +120,10 @@ class _PromptEditorState extends State<PromptEditor> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AdminText(context.l10n.quickAdd, style: _labelStyle(scheme)),
-                const SizedBox(height: 8),
+                SizedBox(height: context.space(8)),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: context.space(8),
+                  runSpacing: context.space(8),
                   children: [
                     for (final e in snippets.entries)
                       ActionChip(
@@ -128,7 +131,7 @@ class _PromptEditorState extends State<PromptEditor> {
                           controller.text.contains(e.value)
                               ? AppIcons.check
                               : AppIcons.plus,
-                          size: 18,
+                          size: context.iconSize(18),
                         ),
                         label: AdminText(e.key),
                         onPressed: controller.text.contains(e.value)
@@ -137,7 +140,7 @@ class _PromptEditorState extends State<PromptEditor> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space(16)),
                 TextField(
                   controller: controller,
                   minLines: 10,

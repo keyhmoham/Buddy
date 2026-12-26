@@ -2,23 +2,23 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../data/repositories/messenger_repository.dart';
 import '../../../data/services/messenger_api.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../domain/models/messenger.dart';
-import '../../../data/repositories/messenger_repository.dart';
 import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../../../domain/models/gateway_exception.dart';
+import '../../../domain/models/messenger.dart';
+import '../../../domain/models/messenger_login.dart';
 import 'ai_messengers.dart';
 import 'login_flow_sheet.dart';
 import 'network_mark.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
-import '../../../domain/models/messenger_login.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../domain/models/gateway_exception.dart';
 
 /// Opens one of the person's chats (the host knows how: a page on phones, a panel on wide screens).
 typedef OpenBridgedChat = FutureOr<void> Function(BridgedChat chat);
@@ -142,15 +142,15 @@ class _StatusLine extends StatelessWidget {
           height: 7,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: 6),
+        SizedBox(width: context.space(6)),
         Flexible(
           child: Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: AppText.small,
-              fontWeight: FontWeight.w600,
+              fontSize: context.text.small,
+              fontWeight: context.weight(600),
               color: color,
             ),
           ),
@@ -284,7 +284,7 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
         Row(
           children: [
             PlatformBadge(platform: ai.id, size: 36),
-            const SizedBox(width: AppSpacing.sm),
+            SizedBox(width: context.space(AppSpacing.sm)),
             Expanded(
               child: _StatusLine(standing: s, copy: copy),
             ),
@@ -300,7 +300,7 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
           Text(
             copy.noChatYet,
             style: TextStyle(
-              fontSize: AppText.label,
+              fontSize: context.text.label,
               height: 1.4,
               color: scheme.onSurfaceVariant,
             ),
@@ -309,7 +309,7 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
           Text(
             copy.notOnThisServer(route),
             style: TextStyle(
-              fontSize: AppText.label,
+              fontSize: context.text.label,
               height: 1.4,
               color: AppColors.warningOf(context),
             ),
@@ -341,9 +341,9 @@ class _Numbered extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         for (var i = 0; i < items.length; i++)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -361,17 +361,17 @@ class _Numbered extends StatelessWidget {
                   child: Text(
                     '${i + 1}',
                     style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                       color: scheme.onPrimaryContainer,
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: context.space(10)),
                 Expanded(
                   child: Text(
                     items[i],
-                    style: const TextStyle(fontSize: AppText.label, height: 1.4),
+                    style: TextStyle(fontSize: context.text.label, height: 1.4),
                   ),
                 ),
               ],
@@ -399,9 +399,9 @@ class _Bulleted extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         for (final t in items)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
@@ -412,15 +412,15 @@ class _Bulleted extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 3),
                   child: Icon(
                     AppIcons.warning,
-                    size: 16,
+                    size: context.iconSize(16),
                     color: color,
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: context.space(10)),
                 Expanded(
                   child: Text(
                     t,
-                    style: const TextStyle(fontSize: AppText.label, height: 1.4),
+                    style: TextStyle(fontSize: context.text.label, height: 1.4),
                   ),
                 ),
               ],

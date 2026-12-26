@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../shared/widgets/avatar.dart';
 import '../../../../design/widgets/page_app_bar.dart';
-import 'message_bubble.dart' show senderColor;
 import '../../../../domain/models/messenger_group.dart';
+import '../../../../shared/widgets/avatar.dart';
+import 'message_bubble.dart' show senderColor;
 
 /// A person to send as a contact card.
 class ContactShare {
@@ -104,13 +104,13 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               AppAvatar(_letter(name), color: senderColor(scheme, phone), radius: 22),
-              const SizedBox(width: AppSpacing.sm),
+              SizedBox(width: context.space(AppSpacing.sm)),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700))),
                 Text(phone, textDirection: TextDirection.ltr, style: TextStyle(color: scheme.onSurfaceVariant)),
               ])),
             ]),
-            if (how.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.sm), child: Text(how, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
+            if (how.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.sm), child: Text(how, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -143,7 +143,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
       final l = _letter(c.person.label);
       if (l != letter) {
         letter = l;
-        items.add(Padding(padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: AppText.label))));
+        items.add(Padding(padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: context.weight(700), fontSize: context.text.label))));
       }
       items.add(InkWell(
         key: ValueKey('contact-${c.person.id}'),
@@ -152,12 +152,12 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8),
           child: Row(children: [
             AppAvatar(_letter(c.person.label), color: senderColor(scheme, c.person.id), radius: 22, image: c.person.avatar.isEmpty ? null : _image(c.person.avatar)),
-            const SizedBox(width: AppSpacing.sm),
+            SizedBox(width: context.space(AppSpacing.sm)),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(c.person.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-                Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(c.phone, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)))),
+                Text(c.person.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(600))),
+                SizedBox(height: context.space(2)),
+                Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(c.phone, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)))),
               ]),
             ),
           ]),
@@ -189,13 +189,13 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
             children: [
               ListTile(
                 key: const ValueKey('contact-by-number'),
-                leading: CircleAvatar(radius: 21, backgroundColor: scheme.primary, child: const Icon(AppIcons.userRoundPlus, color: Colors.white, size: 22)),
-                title: Text(l10n.contactByNumber, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
+                leading: CircleAvatar(radius: 21, backgroundColor: scheme.primary, child: Icon(AppIcons.userRoundPlus, color: Colors.white, size: context.iconSize(22))),
+                title: Text(l10n.contactByNumber, style: TextStyle(color: scheme.primary, fontWeight: context.weight(600))),
                 subtitle: Text(l10n.contactByNumberSub),
                 onTap: _byNumber,
               ),
               Divider(height: 1, color: scheme.outlineVariant),
-              if (_loading) const Padding(padding: EdgeInsets.all(AppSpacing.xl), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+              if (_loading) Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.xl)), child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
               if (!_loading && _failed)
                 Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Column(children: [
                   Text(l10n.contactLoadFailed, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
@@ -243,7 +243,7 @@ class _NumberDialogState extends State<_NumberDialog> {
       title: Text(context.l10n.contactByNumber),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(key: const ValueKey('contact-name'), controller: _name, autofocus: true, onChanged: (_) => setState(() {}), textCapitalization: TextCapitalization.words, decoration: InputDecoration(labelText: context.l10n.contactName)),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         TextField(key: const ValueKey('contact-phone'), controller: _phone, onChanged: (_) => setState(() {}), keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.l10n.contactPhone)),
       ]),
       actions: [

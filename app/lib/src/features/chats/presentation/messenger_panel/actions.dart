@@ -84,7 +84,7 @@ mixin _ChatListActions on _ChatListBase {
                 title: Text(context.l10n.deleteChatForMe),
                 onTap: () => Navigator.pop(context, 'clear'),
               ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
           ],
         ),
       ),

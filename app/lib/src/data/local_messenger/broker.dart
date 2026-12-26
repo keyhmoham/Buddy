@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../core/storage/secure_kv_store.dart';
 import 'host_policy.dart';
 import 'protocol.dart';
-import '../../core/storage/secure_kv_store.dart';
 
 const assetChunk = 384 * 1024;
 const maxResponseBytes = 12 * 1024 * 1024;

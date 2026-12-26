@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/agui/agui.dart';
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
-import '../../../../core/l10n/inline_text.dart';
 import '../../../../domain/models/room_work.dart';
+import '../../../../shared/agui/agui.dart';
 import '../room_work_controller.dart';
 
 /// Above the composer, only when the room's agents need the person: the
@@ -63,7 +63,7 @@ class RoomWorkNeeds extends StatelessWidget {
     final options = q.options;
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.corners(16),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         child: Column(
@@ -71,18 +71,18 @@ class RoomWorkNeeds extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(children: [
-              Icon(AppIcons.reply, size: 16, color: scheme.primary),
-              const SizedBox(width: 6),
+              Icon(AppIcons.reply, size: context.iconSize(16), color: scheme.primary),
+              SizedBox(width: context.space(6)),
               Expanded(
                 child: Text(
                     context.l10n.answer(q.agent),
                     style: TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                         color: scheme.onSurfaceVariant)),
               ),
             ]),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             // The question itself is the agent's message in the thread, and
             // a typed answer goes through the composer: only its choices
             // are offered here.
@@ -100,7 +100,7 @@ class RoomWorkNeeds extends StatelessWidget {
                   onPressed: () => onAnswer(q,
                       context.l10n.useReasonablePlaceholdersForNowAnd),
                   child: Text(context.l10n.usePlaceholdersForNow,
-                      style: const TextStyle(fontSize: AppText.small)),
+                      style: TextStyle(fontSize: context.text.small)),
                 ),
               ),
           ],
@@ -117,13 +117,13 @@ class RoomWorkNeeds extends StatelessWidget {
       required VoidCallback onAction,
       required VoidCallback onDismiss}) {
     return Row(children: [
-      Icon(icon, size: 16, color: color),
-      const SizedBox(width: 6),
+      Icon(icon, size: context.iconSize(16), color: color),
+      SizedBox(width: context.space(6)),
       Expanded(
           child: Text(text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: AppText.small))),
+              style: TextStyle(fontSize: context.text.small))),
       if (action != null)
         TextButton(
             style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
@@ -132,7 +132,7 @@ class RoomWorkNeeds extends StatelessWidget {
       IconButton(
           tooltip: context.l10n.dismiss,
           visualDensity: VisualDensity.compact,
-          iconSize: 16,
+          iconSize: context.iconSize(16),
           onPressed: onDismiss,
           icon: const Icon(AppIcons.close)),
     ]);
@@ -221,7 +221,7 @@ class RoomWorkPanel extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: Icon(icon, color: r.blocked ? AppColors.warningOf(context) : null),
       title:
-          Text(r.botName, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(r.botName, style: TextStyle(fontWeight: context.weight(700))),
       subtitle: Text(
           [
             label,
@@ -257,7 +257,7 @@ class RoomWorkPanel extends StatelessWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
       leading: Icon(icon, color: color),
       title:
-          Text(e.botName, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(e.botName, style: TextStyle(fontWeight: context.weight(700))),
       subtitle: Text(
           [
             label,
@@ -338,12 +338,12 @@ class PromptCommandSuggestions extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           leading: Text(c.command,
               style: TextStyle(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: context.weight(700),
                   color: scheme.primary,
                   fontFamily: 'monospace')),
           title: Text(c.title.isEmpty ? c.description : c.title,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: c.title.isEmpty ? null : Text(c.description, style: const TextStyle(fontSize: AppText.small)),
+              style: TextStyle(fontWeight: context.weight(700))),
+          subtitle: c.title.isEmpty ? null : Text(c.description, style: TextStyle(fontSize: context.text.small)),
           onTap: () => onPick(c),
         ),
     ]));

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/theme_roles.dart';
 
@@ -79,7 +80,7 @@ class _NewRoomDialogState extends State<NewRoomDialog> {
               onSubmitted: (_) => _create(),
               decoration: InputDecoration(labelText: context.l10n.roomName),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             TextField(
               controller: purpose,
               minLines: 1,
@@ -88,8 +89,8 @@ class _NewRoomDialogState extends State<NewRoomDialog> {
                   labelText: context.l10n.whatIsItForOptional,
                   hintText: context.l10n.eGLaunchTheSpringSale),
             ),
-            const SizedBox(height: 12),
-            Wrap(spacing: 4, runSpacing: 4, children: [
+            SizedBox(height: context.space(12)),
+            Wrap(spacing: context.space(4), runSpacing: context.space(4), children: [
               for (final e in roomIcons.entries)
                 IconButton(
                   tooltip: e.key,
@@ -97,11 +98,11 @@ class _NewRoomDialogState extends State<NewRoomDialog> {
                   style: IconButton.styleFrom(
                       backgroundColor: icon == e.key ? ThemeRoles.selectedFill(context) : null),
                   onPressed: () => setState(() => icon = icon == e.key ? '' : e.key),
-                  icon: Icon(e.value, size: 20),
+                  icon: Icon(e.value, size: context.iconSize(20)),
                 ),
             ]),
-            const SizedBox(height: 8),
-            Wrap(spacing: 8, runSpacing: 8, children: [
+            SizedBox(height: context.space(8)),
+            Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
               for (final c in roomColors)
                 InkWell(
                   customBorder: const CircleBorder(),

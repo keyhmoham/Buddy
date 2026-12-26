@@ -2,15 +2,15 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../domain/models/bot.dart';
-import '../../../elpian/elpian.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/bot.dart';
+import '../../../elpian/elpian.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/elpian/app_bridge.dart';
 import '../../../shared/elpian/app_frontend_theme.dart';
 
@@ -102,15 +102,15 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(AppIcons.circleAlert,
-                size: 44, color: AppColors.dangerOf(context)),
-            const SizedBox(height: 12),
+                size: context.iconSize(44), color: AppColors.dangerOf(context)),
+            SizedBox(height: context.space(12)),
             Text(appL10n.data('Could not load the app'),
-                style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
+                style: TextStyle(fontWeight: context.weight(700))),
+            SizedBox(height: context.space(6)),
             Text(_error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: AppText.small)),
-            const SizedBox(height: 16),
+                style: TextStyle(fontSize: context.text.small)),
+            SizedBox(height: context.space(16)),
             FilledButton(onPressed: _load, child: Text(appL10n.data('Retry'))),
           ]),
         ),

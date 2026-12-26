@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../design/tokens/app_icons.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/widgets/halo_avatar.dart';
 import '../../domain/models/bot.dart';
 import '../pet/pet.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
 import 'avatar.dart';
-import '../../design/widgets/halo_avatar.dart';
 
 /// Turn a name into up to two initials (the Expo client's `initialsOf`).
 String initialsOf(String? name) {
@@ -104,7 +104,7 @@ class BotAvatar extends StatelessWidget {
           small ? String.fromCharCode(initials.runes.first) : initials,
           maxLines: 1,
           style: TextStyle(
-            fontWeight: FontWeight.w700,
+            fontWeight: context.weight(700),
             fontSize: small
                 ? (size * .5).roundToDouble()
                 : (size * .36).roundToDouble().clamp(11, double.infinity),

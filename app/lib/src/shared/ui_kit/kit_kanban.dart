@@ -1,13 +1,15 @@
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
+
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import 'app_widgets.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
-import 'app_widgets.dart';
 
 class _CardRef {
   const _CardRef(this.column, this.index, this.card);
@@ -59,17 +61,17 @@ class _KitKanbanState extends State<KitKanban> {
               child: Text(asText(m['subtitle'] ?? m['description']), maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
             ),
           if (tags.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Wrap(spacing: 6, runSpacing: 6, children: [
+            SizedBox(height: context.space(8)),
+            Wrap(spacing: context.space(6), runSpacing: context.space(6), children: [
               for (final t in tags) Pill(text: asText(t['text'] ?? t['label']), color: p.parse(t['color'] ?? t['status']) ?? p.accent, dot: t['status'] != null),
             ]),
           ],
           if (m['assignee'] != null || m['due'] != null) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Row(children: [
               if (m['due'] != null) ...[
-                Icon(AppIcons.clock, size: 14, color: s.onSurfaceVariant),
-                const SizedBox(width: 4),
+                Icon(AppIcons.clock, size: context.iconSize(14), color: s.onSurfaceVariant),
+                SizedBox(width: context.space(4)),
                 Text(asText(m['due']), style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
               ],
               const Spacer(),
@@ -102,7 +104,7 @@ class _KitKanbanState extends State<KitKanban> {
       final cards = asRows(col['cards'] ?? col['items']);
       final color = p.parse(col['color']) ?? p.series(c % VizPalette.maxSeries);
       final content = AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+        duration: context.motion(180),
         width: colW,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -112,15 +114,15 @@ class _KitKanbanState extends State<KitKanban> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
             Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: 8),
-            Expanded(child: Text(asText(col['title'] ?? col['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
+            SizedBox(width: context.space(8)),
+            Expanded(child: Text(asText(col['title'] ?? col['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: context.weight(700)))),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(12)),
               child: Text('${cards.length}', style: theme.textTheme.labelMedium),
             ),
           ]),
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           for (var i = 0; i < cards.length; i++) Padding(padding: const EdgeInsets.only(bottom: 8), child: card(c, i, cards[i])),
           if (cards.isEmpty)
             Padding(
@@ -152,7 +154,7 @@ class _KitKanbanState extends State<KitKanban> {
     }
 
     final row = Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (var c = 0; c < columns.length; c++) ...[if (c > 0) const SizedBox(width: 12), column(c)],
+      for (var c = 0; c < columns.length; c++) ...[if (c > 0) SizedBox(width: context.space(12)), column(c)],
     ]);
     return LayoutBuilder(
         builder: (context, box) => box.maxWidth.isFinite ? SingleChildScrollView(scrollDirection: Axis.horizontal, child: row) : row);

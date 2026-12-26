@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../standards/contrast.dart';
 import '../tokens/design_palette.dart';
-import 'props/color_props.dart';
 import 'prop.dart';
+import 'props/color_props.dart';
 
 /// Draws every colour of the app from the few a theme names.
 ///

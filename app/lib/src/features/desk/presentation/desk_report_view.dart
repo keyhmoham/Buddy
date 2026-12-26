@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/agui/agui.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../shared/agui/agui.dart';
+import '../../../shared/elpian/frontend_presentation.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
 import '../../files/presentation/html_preview/html_preview.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../domain/desk_models.dart';
-import '../../../shared/ui_kit/compact_summary.dart';
-import '../../../shared/elpian/frontend_presentation.dart';
 
 /// An AG-UI window. On the phone board it is a summary that opens the
 /// surface; opened, the surface itself.

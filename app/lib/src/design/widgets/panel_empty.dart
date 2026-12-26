@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_text.dart';
+import '../theme/style_context.dart';
 import '../tokens/design_palette.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
@@ -28,7 +28,7 @@ class PanelEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 24),
+      padding: context.insets(EdgeInsets.symmetric(horizontal: compact ? 16 : 24)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -38,13 +38,13 @@ class PanelEmpty extends StatelessWidget {
             iconSize: compact ? 20 : 28,
             warning: warning,
           ),
-          SizedBox(height: compact ? 10 : 14),
+          SizedBox(height: compact ? context.space(10) : context.space(14)),
           Text(
             title,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: compact ? AppText.body : AppText.lead,
-              fontWeight: FontWeight.w700,
+              fontSize: compact ? context.text.body : context.text.lead,
+              fontWeight: context.weight(700),
               height: 1.5,
               color: context.palette.ink,
             ),

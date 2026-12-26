@@ -7,16 +7,16 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'charts/chart_frame.dart';
+import 'charts/chart_spec.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
-import 'charts/chart_spec.dart';
 
 double? _aggregate(List<double> vs, String how) {
   if (how == 'count') return vs.length.toDouble();
@@ -77,8 +77,8 @@ class PivotTable extends StatelessWidget {
     final color = p.parse(props['color']) ?? p.accent;
     final showCols = colFields.isNotEmpty;
 
-    TextStyle head = VizText.label(p).copyWith(fontSize: AppText.small, fontWeight: FontWeight.w700, color: p.textSecondary);
-    TextStyle num0 = VizText.value(p).copyWith(fontSize: AppText.label);
+    TextStyle head = VizText.label(p).copyWith(fontSize: context.text.small, fontWeight: context.weight(700), color: p.textSecondary);
+    TextStyle num0 = VizText.value(p).copyWith(fontSize: context.text.label);
     Widget cell(String text, {TextStyle? style, Color? bg, bool right = true, VoidCallback? onTap}) => InkWell(
           onTap: onTap,
           child: Container(
@@ -96,7 +96,7 @@ class PivotTable extends StatelessWidget {
     final body = [
       for (final rk in rowKeys)
         [
-          cell(rk, style: VizText.value(p).copyWith(fontSize: AppText.label, fontWeight: FontWeight.w600), right: false),
+          cell(rk, style: VizText.value(p).copyWith(fontSize: context.text.label, fontWeight: context.weight(600)), right: false),
           for (final ck in colKeys)
             () {
               final v = values['$rk\u0000$ck'];
@@ -105,13 +105,13 @@ class PivotTable extends StatelessWidget {
                   bg: heat && v != null ? Color.lerp(Colors.transparent, p.tonal(color, 2.4), t) : null,
                   onTap: onSelect == null || v == null ? null : () => onSelect!({'row': rk, 'column': ck, 'value': v}));
             }(),
-          if (totals && showCols) cell(formatValue(_aggregate(rowAll[rk] ?? const [], how), format), style: num0.copyWith(fontWeight: FontWeight.w700)),
+          if (totals && showCols) cell(formatValue(_aggregate(rowAll[rk] ?? const [], how), format), style: num0.copyWith(fontWeight: context.weight(700))),
         ],
       if (totals && rowKeys.length > 1)
         [
           cell(context.l10n.total, style: head.copyWith(color: p.textPrimary), right: false),
-          for (final ck in colKeys) cell(formatValue(_aggregate(colAll[ck] ?? const [], how), format), style: num0.copyWith(fontWeight: FontWeight.w700)),
-          if (showCols) cell(formatValue(_aggregate(all, how), format), style: num0.copyWith(fontWeight: FontWeight.w700)),
+          for (final ck in colKeys) cell(formatValue(_aggregate(colAll[ck] ?? const [], how), format), style: num0.copyWith(fontWeight: context.weight(700))),
+          if (showCols) cell(formatValue(_aggregate(all, how), format), style: num0.copyWith(fontWeight: context.weight(700))),
         ],
     ];
     final table = Table(
@@ -201,19 +201,19 @@ class Leaderboard extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                         child: Text('${rank + 1}',
-                            style: VizText.value(p).copyWith(fontWeight: FontWeight.w700, color: rank < 3 ? p.onTonal(_medals[rank]) : p.textSecondary)),
+                            style: VizText.value(p).copyWith(fontWeight: context.weight(700), color: rank < 3 ? p.onTonal(_medals[rank]) : p.textSecondary)),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: context.space(10)),
                       KitAvatar(name: name, url: looseStr(r['avatar'] ?? r['image'] ?? r['url']), size: 36),
-                      const SizedBox(width: 12),
+                      SizedBox(width: context.space(12)),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: AppText.body)),
+                          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: context.text.body)),
                           if (r['subtitle'] != null) Text(asText(r['subtitle']), maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.subtitle(p)),
                           if (bar) ...[
-                            const SizedBox(height: 6),
+                            SizedBox(height: context.space(6)),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: context.corners(3),
                               child: LinearProgressIndicator(
                                 value: top <= 0 ? 0 : (v / top).clamp(0, 1),
                                 minHeight: 5,
@@ -224,12 +224,12 @@ class Leaderboard extends StatelessWidget {
                           ],
                         ]),
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: context.space(12)),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                        Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: AppText.body, fontWeight: FontWeight.w700)),
+                        Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: context.text.body, fontWeight: context.weight(700))),
                         if (change != null && change != 0)
                           Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(change > 0 ? AppIcons.chevronUp : AppIcons.chevronDown, size: 18, color: change > 0 ? VizPalette.good : VizPalette.critical),
+                            Icon(change > 0 ? AppIcons.chevronUp : AppIcons.chevronDown, size: context.iconSize(18), color: change > 0 ? VizPalette.good : VizPalette.critical),
                             Text('${change.abs()}', style: VizText.label(p).copyWith(color: change > 0 ? VizPalette.good : VizPalette.critical)),
                           ]),
                       ]),

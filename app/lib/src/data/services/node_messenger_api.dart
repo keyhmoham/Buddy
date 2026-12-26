@@ -2,17 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import '../../domain/models/messenger.dart';
-import '../../domain/models/messenger_find.dart';
-import 'remote_browser.dart' show windowUrl;
 import '../../core/l10n/l10n.dart';
 import '../../core/network/api_client.dart';
-import 'messenger_api.dart';
-import '../../domain/models/reaction_choices.dart';
-import '../../domain/models/messenger_message.dart';
-import '../../domain/models/messenger_login.dart';
-import '../../domain/models/messenger_group.dart';
 import '../../domain/models/gateway_exception.dart';
+import '../../domain/models/messenger.dart';
+import '../../domain/models/messenger_find.dart';
+import '../../domain/models/messenger_group.dart';
+import '../../domain/models/messenger_login.dart';
+import '../../domain/models/messenger_message.dart';
+import '../../domain/models/reaction_choices.dart';
+import 'messenger_api.dart';
+import 'remote_browser.dart' show windowUrl;
 
 /// The messenger features of the Decillion node, as the app uses them.
 ///

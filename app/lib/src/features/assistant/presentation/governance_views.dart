@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 
 /// A project's saved credentials, shown in its settings: names and lengths,
@@ -41,8 +40,8 @@ class _Section extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20, color: scheme.primary),
-                  const SizedBox(width: 10),
+                  Icon(icon, size: context.iconSize(20), color: scheme.primary),
+                  SizedBox(width: context.space(10)),
                 ],
                 Expanded(
                   child: Column(
@@ -50,18 +49,18 @@ class _Section extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
-                          fontSize: AppText.lead,
-                          fontWeight: FontWeight.w700,
+                        style: TextStyle(
+                          fontSize: context.text.lead,
+                          fontWeight: context.weight(700),
                           letterSpacing: -.1,
                         ),
                       ),
                       if (subtitle != null) ...[
-                        const SizedBox(height: 3),
+                        SizedBox(height: context.space(3)),
                         Text(
                           subtitle!,
                           style: TextStyle(
-                            fontSize: AppText.small,
+                            fontSize: context.text.small,
                             height: 1.3,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -73,7 +72,7 @@ class _Section extends StatelessWidget {
                 if (trailing != null) trailing!,
               ],
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             child,
           ],
         ),
@@ -100,22 +99,20 @@ class _Empty extends StatelessWidget {
             height: 56,
             decoration: ShapeDecoration(
               color: ThemeRoles.wellFill(context),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
+              shape: context.style.shape(context.corner(20)),
             ),
             child: Icon(
               icon ?? AppIcons.inbox,
               color: ThemeRoles.wellInk(context),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(12)),
+          Text(title, style: TextStyle(fontWeight: context.weight(700))),
+          SizedBox(height: context.space(4)),
           Text(
             body,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -189,7 +186,7 @@ class _SecretsViewState extends State<SecretsView> {
           context.l10n.namesAndLengthsOnlyNeverValues,
       trailing: TextButton.icon(
         onPressed: _add,
-        icon: const Icon(AppIcons.plus, size: 18),
+        icon: Icon(AppIcons.plus, size: context.iconSize(18)),
         label: Text(context.l10n.add2),
       ),
       child: secrets.isEmpty
@@ -218,7 +215,7 @@ class _SecretsViewState extends State<SecretsView> {
                     }),
                     title: Text(
                       '${s['name']}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: context.weight(700)),
                     ),
                     subtitle: Text(
                       [

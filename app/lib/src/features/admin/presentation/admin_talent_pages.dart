@@ -1,22 +1,25 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_widgets.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_editors.dart';
+import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
-import 'admin_editors.dart';
-import 'admin_format.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 Widget buildTalentPage(AdminPageContentState state) {
     final response = asJsonMap(state.widget.results['users.accounts_list']);
@@ -512,17 +515,17 @@ Future<void> buildCreatePartnerKey(AdminPageContentState state) async {
             AdminText(
               context.l10n.itIsShownOnlyThisOnce,
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             SelectableText(
               secret,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
+              style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
             ),
           ],
         ),
         actions: [
           TextButton.icon(
             onPressed: () => Clipboard.setData(ClipboardData(text: secret)),
-            icon: const Icon(AppIcons.copy, size: 18),
+            icon: Icon(AppIcons.copy, size: context.iconSize(18)),
             label: AdminText(context.l10n.copy),
           ),
           FilledButton(

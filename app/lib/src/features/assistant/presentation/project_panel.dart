@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import 'governance_views.dart';
 import 'responsibilities_view.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../core/utils/json_read.dart';
 
 /// A project's agents settings: what they own (responsibilities), what they
 /// were shown (demonstrations), who holds the computer, where it may
@@ -181,7 +181,7 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
         Text(
           context.l10n.doATaskOnceOnThe,
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         if (recording.isEmpty)
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -206,7 +206,7 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
               label: Text(context.l10n.stopAndDraftASkill),
             ),
           ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         for (final d in demos.where((d) => d['status'] != 'recording'))
           AppCard(
             margin: const EdgeInsets.only(bottom: 8),
@@ -219,11 +219,11 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
                     '${d['title'] ?? ''}'.isEmpty
                         ? context.l10n.demonstration
                         : '${d['title']}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: context.weight(700)),
                   ),
                   Text(
                     '${d['status']}${'${d['error'] ?? ''}'.isEmpty ? '' : ' · ${d['error']}'}',
-                    style: const TextStyle(fontSize: AppText.small),
+                    style: TextStyle(fontSize: context.text.small),
                   ),
                   if ('${d['instructions'] ?? ''}'.isNotEmpty)
                     Padding(
@@ -318,7 +318,7 @@ class _ComputerControlViewState extends State<ComputerControlView> {
           '' => '',
           _ => context.l10n.theAgentsHoldTheComputer,
         }),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: status == 'controlled'

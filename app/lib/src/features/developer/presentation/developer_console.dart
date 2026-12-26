@@ -3,27 +3,27 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
-import 'developer_platform.dart';
 import '../../../design/widgets/soft_card.dart';
-import 'developer_format.dart';
-import 'developer_playground.dart';
-import 'developer_keys.dart';
 import 'developer_computers.dart';
-import 'developer_workflows.dart';
+import 'developer_format.dart';
+import 'developer_keys.dart';
 import 'developer_pages.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
+import 'developer_platform.dart';
+import 'developer_playground.dart';
+import 'developer_workflows.dart';
 
 /// The developer console: the person's organizations and, for the one
 /// picked, its API keys, usage, request logs, models, team, computers,
@@ -249,13 +249,13 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                       child: Text(
                         context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", "${invite['role']}"),
                         style: TextStyle(
-                            fontSize: AppText.label, color: scheme.onSurface),
+                            fontSize: context.text.label, color: scheme.onSurface),
                       ),
                     ),
                     TextButton(
                         onPressed: () => _respond(invite, false),
                         child: Text(context.l10n.decline)),
-                    const SizedBox(width: AppSpacing.xs),
+                    SizedBox(width: context.space(AppSpacing.xs)),
                     FilledButton(
                         onPressed: () => _respond(invite, true),
                         child: Text(context.l10n.join)),
@@ -480,24 +480,24 @@ class _DevNavTile extends StatelessWidget {
             height: 48,
             child: Row(
               children: [
-                const SizedBox(width: 16),
+                SizedBox(width: context.space(16)),
                 Icon(selected ? page.selectedIcon : page.icon,
-                    size: 22, color: color),
-                const SizedBox(width: 12),
+                    size: context.iconSize(22), color: color),
+                SizedBox(width: context.space(12)),
                 Expanded(
                   child: Text(
                     context.l10n.data(page.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: AppText.body,
+                      fontSize: context.text.body,
                       color: selected ? color : scheme.onSurface,
                       fontWeight:
-                          selected ? FontWeight.w700 : FontWeight.w500,
+                          selected ? context.weight(700) : context.weight(500),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: context.space(12)),
               ],
             ),
           ),

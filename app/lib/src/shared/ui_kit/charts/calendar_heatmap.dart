@@ -1,12 +1,15 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
-import 'viz_canvas.dart';
 import 'chart_spec.dart';
 import 'distribution_charts.dart';
+import 'viz_canvas.dart';
 
 /// A calendar heatmap (contribution graph): one cell per day, columns are
 /// weeks, darker for more; month and weekday labels and a less–more scale.
@@ -85,13 +88,13 @@ class CalendarHeatmap extends StatelessWidget {
             ),
           );
         }),
-        const SizedBox(height: 6),
+        SizedBox(height: context.space(6)),
         Row(mainAxisSize: MainAxisSize.min, children: [
           Text(context.l10n.less, style: VizText.label(p)),
-          const SizedBox(width: 6),
+          SizedBox(width: context.space(6)),
           for (final v in [0.0, .25, .5, .75, 1.0])
-            Container(width: 11, height: 11, margin: const EdgeInsets.only(right: 3), decoration: BoxDecoration(color: shade(v * maxV + (v == 0 ? 0 : 1e-9)), borderRadius: BorderRadius.circular(3))),
-          const SizedBox(width: 3),
+            Container(width: 11, height: 11, margin: const EdgeInsets.only(right: 3), decoration: BoxDecoration(color: shade(v * maxV + (v == 0 ? 0 : 1e-9)), borderRadius: context.corners(3))),
+          SizedBox(width: context.space(3)),
           Text(context.l10n.more, style: VizText.label(p)),
         ]),
       ]),

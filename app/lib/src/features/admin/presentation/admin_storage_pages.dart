@@ -1,16 +1,19 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import 'admin_widgets.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_table.dart';
-import 'admin_format.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 Widget buildSandboxesPage(AdminPageContentState state) {
     final response = asJsonMap(state.widget.results['spaces.admin_sandboxes']);
@@ -427,10 +430,10 @@ Future<void> buildAddCategory(AdminPageContentState state, List<String> enabled)
                   hintText: context.l10n.eGRealEstate,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               if (slug(controller.text).isNotEmpty)
                 Chip(
-                  avatar: const Icon(AppIcons.tag, size: 18),
+                  avatar: Icon(AppIcons.tag, size: context.iconSize(18)),
                   label: AdminText(slug(controller.text)),
                 ),
             ],

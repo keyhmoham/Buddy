@@ -1,14 +1,15 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
-import '../tokens/app_text.dart';
 import '../tokens/design_palette.dart';
 import 'glass_surface.dart';
-import 'row_parts.dart';
 import 'page_parts.dart';
+import 'row_parts.dart';
 
 /// An icon on a soft square, where a row has no picture.
 class IconTile extends StatelessWidget {
@@ -66,9 +67,9 @@ class LetterTile extends StatelessWidget {
         text.trim().isEmpty ? '?' : text.trim().characters.first.toUpperCase(),
         style: TextStyle(
           fontSize: size >= 36
-              ? AppText.lead * math.max(1, size / 60)
+              ? context.text.lead * math.max(1, size / 60)
               : size * .42,
-          fontWeight: FontWeight.w700,
+          fontWeight: context.weight(700),
           color: p.onAvatar,
         ),
       ),
@@ -91,7 +92,7 @@ class VerifiedMark extends StatelessWidget {
         height: 14,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
-        child: Icon(AppIcons.check, size: 11, color: p.card),
+        child: Icon(AppIcons.check, size: context.iconSize(11), color: p.card),
       ),
     );
   }
@@ -113,7 +114,7 @@ class PlaceTile extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.inner),
+      borderRadius: context.corners(AppShape.inner),
       onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
@@ -123,7 +124,7 @@ class PlaceTile extends StatelessWidget {
           child: Row(
             children: [
               IconTile(icon, size: 36),
-              const SizedBox(width: 10),
+              SizedBox(width: context.space(10)),
               Expanded(
                 child: Text(
                   label,

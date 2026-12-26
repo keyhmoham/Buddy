@@ -7,10 +7,11 @@ import 'package:http/http.dart' as http;
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/theme_surface.dart';
 import '../../../../data/services/remote_browser.dart';
-import '../../../../domain/models/messenger_login.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/gateway_exception.dart';
+import '../../../../domain/models/messenger_login.dart';
 
 /// The node's sign-in browser as a live window: the person signs in on the network's own page,
 /// shown as a picture that each new frame replaces; a click, a scroll or a key goes to the
@@ -283,9 +284,9 @@ class _RemoteWindowState extends State<RemoteWindow> {
         children: [
           Text(_status != null && _status!.host.isNotEmpty ? '🔒 ${_status!.host}' : context.l10n.signInTo(widget.networkName),
               style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.corners(12),
             child: SizedBox(
               width: _boxW,
               height: boxH,
@@ -307,7 +308,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           Focus(
             onKeyEvent: _key,
             child: TextField(
@@ -324,11 +325,11 @@ class _RemoteWindowState extends State<RemoteWindow> {
               },
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           Text(_error ?? statusLine(_status, widget.networkName), style: text.bodySmall?.copyWith(color: _error != null ? scheme.error : scheme.onSurfaceVariant)),
           if (_detail != null) Padding(padding: const EdgeInsets.only(top: 4), child: SelectableText(_detail!, key: const ValueKey('remote-detail'), style: text.bodySmall?.copyWith(color: scheme.error))),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, runSpacing: 8, children: [
+          SizedBox(height: context.space(8)),
+          Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
             if (!over && _error == null) OutlinedButton(key: const ValueKey('remote-force'), onPressed: () => _send(forceMessage), child: Text(context.l10n.imSignedIn)),
             if (widget.onPaste != null) TextButton(key: const ValueKey('remote-paste'), onPressed: widget.onPaste, child: Text(context.l10n.pasteInstead)),
             TextButton(onPressed: widget.onCancel, child: Text(context.l10n.cancel)),

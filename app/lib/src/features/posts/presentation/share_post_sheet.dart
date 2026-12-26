@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../domain/models/space.dart';
-import '../../../shared/widgets/avatar.dart';
+import '../../../design/widgets/halo_avatar.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../domain/models/feed_post.dart';
-import 'post_actions.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/feed_post.dart';
+import '../../../domain/models/space.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'post_actions.dart';
 import 'share_post_parts.dart';
-import '../../../design/widgets/halo_avatar.dart';
 
 /// Opens the share modal of [post]: the platform's share sheet, a copy of
 /// its text, a repost to the user's public feed or the feed of a space they
@@ -226,7 +225,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                 Expanded(
                   child: Text(
                     context.l10n.sharePost,
-                    style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
                   ),
                 ),
                 IconButton(
@@ -245,7 +244,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                   sliver: SliverList.list(
                     children: [
                       SharePostPreview(post: post),
-                      const SizedBox(height: 14),
+                      SizedBox(height: context.space(14)),
                       Row(
                         children: [
                           Expanded(
@@ -257,7 +256,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: context.space(8)),
                           Expanded(
                             child: QuickAction(
                               icon: AppIcons.copy,
@@ -267,7 +266,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: context.space(16)),
                       TextField(
                         controller: _query,
                         onChanged: (_) => setState(() {}),
@@ -280,16 +279,16 @@ class _SharePostSheetState extends State<SharePostSheet> {
                               : IconButton(
                                   tooltip: context.l10n.clear,
                                   onPressed: () => setState(_query.clear),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.close,
-                                    size: 18,
+                                    size: context.iconSize(18),
                                   ),
                                 ),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: context.space(16)),
                       ShareSectionLabel(context.l10n.repostToAFeed),
-                      const SizedBox(height: 8),
+                      SizedBox(height: context.space(8)),
                     ],
                   ),
                 ),
@@ -299,18 +298,18 @@ class _SharePostSheetState extends State<SharePostSheet> {
                     child: _loading && _spaces.isEmpty
                         ? Skeleton(
                             child: Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
+                              spacing: context.space(8),
+                              runSpacing: context.space(8),
                               children: [
                                 for (var i = 0; i < 6; i++)
-                                  const SizedBox(
+                                  SizedBox(
                                     width: 76,
                                     child: Column(
                                       children: [
-                                        SizedBox(height: 4),
-                                        SkeletonCircle(size: 52),
-                                        SizedBox(height: 8),
-                                        SkeletonLine(width: 48, height: 9),
+                                        SizedBox(height: context.space(4)),
+                                        const SkeletonCircle(size: 52),
+                                        SizedBox(height: context.space(8)),
+                                        const SkeletonLine(width: 48, height: 9),
                                       ],
                                     ),
                                   ),
@@ -318,8 +317,8 @@ class _SharePostSheetState extends State<SharePostSheet> {
                             ),
                           )
                         : Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
+                            spacing: context.space(8),
+                            runSpacing: context.space(8),
                             children: [
                               if (showPublic)
                                 FeedTarget(
@@ -376,8 +375,8 @@ class _SharePostSheetState extends State<SharePostSheet> {
                                                 : s.name.characters.first
                                                     .toUpperCase(),
                                             style: TextStyle(
-                                              fontSize: AppText.heading,
-                                              fontWeight: FontWeight.w700,
+                                              fontSize: context.text.heading,
+                                              fontWeight: context.weight(700),
                                               color:
                                                   ThemeRoles.wellInk(context),
                                             ),
@@ -443,7 +442,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
   }
 
   Widget _bottomBar(ColorScheme scheme) => AnimatedSize(
-    duration: const Duration(milliseconds: 180),
+    duration: context.motion(180),
     alignment: Alignment.bottomCenter,
     child: Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
@@ -467,7 +466,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                 hintText: context.l10n.addAMessageOptional,
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
           ],
           Row(
             children: [
@@ -482,7 +481,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                             '${_chatKeys.length} chat${_chatKeys.length == 1 ? '' : 's'}',
                         ].join(' · '),
                   style: TextStyle(
-                    fontSize: AppText.label,
+                    fontSize: context.text.label,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -495,7 +494,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(AppIcons.send, size: 18),
+                    : Icon(AppIcons.send, size: context.iconSize(18)),
                 label: Text(_selected <= 1 ? context.l10n.share : context.l10n.shareTo(_selected)),
               ),
             ],

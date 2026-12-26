@@ -2,21 +2,20 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
+import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
-import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/app_menu.dart';
-import 'floating_app_bar_layout.dart';
+import '../../design/widgets/avatar_face.dart';
 import '../../design/widgets/chat_parts.dart';
+import '../../design/widgets/halo_avatar.dart';
+import 'floating_app_bar_layout.dart';
 
 /// Icon buttons inside the short pill: the theme's 48px target would force
 /// the bar taller than the avatar. Shape / ink follow the active pack.
 ButtonStyle _barIconStyle(BuildContext context) => context.barIconButtonStyle(
-  iconSize: 18,
+  iconSize: context.iconSize(18),
 );
 
 /// Shared floating top app bar of the workspace and the feed: a long glass
@@ -123,7 +122,7 @@ class WorkspaceHeader extends StatelessWidget {
           maxHeight: FloatingAppBarLayout.height,
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
+          padding: context.insets(EdgeInsets.symmetric(horizontal: compact ? 4 : 8)),
           child: Center(widthFactor: 1, heightFactor: 1, child: child),
         ),
       ),
@@ -164,8 +163,8 @@ class WorkspaceHeader extends StatelessWidget {
       // on phones the Desk / Feed|Chat tabs already cover
       // navigation.
       if (room != null && !compact) ...[
-        const SizedBox(width: 4),
-        const Icon(AppIcons.chevronForward, size: 18),
+        SizedBox(width: context.space(4)),
+        Icon(AppIcons.chevronForward, size: context.iconSize(18)),
         if (onGoHome != null)
           IconButton(
             style: iconStyle,
@@ -178,7 +177,7 @@ class WorkspaceHeader extends StatelessWidget {
             room!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w600),
+            style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600)),
           ),
         ),
       ],
@@ -190,7 +189,7 @@ class WorkspaceHeader extends StatelessWidget {
           onPressed: onOpenAdmin,
           icon: const Icon(AppIcons.layoutDashboard),
         ),
-        const SizedBox(width: 6),
+        SizedBox(width: context.space(6)),
       ],
       if (!compact && onOpenSpaceFeed != null) ...[
         IconButton(
@@ -199,7 +198,7 @@ class WorkspaceHeader extends StatelessWidget {
           onPressed: onOpenSpaceFeed,
           icon: const Icon(AppIcons.feed),
         ),
-        const SizedBox(width: 4),
+        SizedBox(width: context.space(4)),
       ],
       if (onOpenWidgetsLibrary != null)
         IconButton(
@@ -212,7 +211,7 @@ class WorkspaceHeader extends StatelessWidget {
         AppPopupMenuButton<MenuAction>(
           tooltip: MaterialLocalizations.of(context).showMenuTooltip,
           icon: const Icon(AppIcons.more),
-          iconSize: 20,
+          iconSize: context.iconSize(20),
           padding: EdgeInsets.zero,
           onSelected: (a) => a.onTap(),
           itemBuilder: (_) => [
@@ -222,7 +221,7 @@ class WorkspaceHeader extends StatelessWidget {
                 child: Row(
                   children: [
                     a.icon,
-                    const SizedBox(width: 12),
+                    SizedBox(width: context.space(12)),
                     Flexible(child: Text(a.label)),
                   ],
                 ),
@@ -230,7 +229,7 @@ class WorkspaceHeader extends StatelessWidget {
           ],
         ),
       if (!compact && onOpenProfile != null) ...[
-        if (onOpenWidgetsLibrary != null) const SizedBox(width: 4),
+        if (onOpenWidgetsLibrary != null) SizedBox(width: context.space(4)),
         Builder(
           builder: (context) {
             final ar = FloatingAppBarLayout.avatarRadius;
@@ -247,9 +246,9 @@ class WorkspaceHeader extends StatelessWidget {
               onImageError: avatar == null ? null : (_, __) {},
               child: Text(
                 handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
-                style: const TextStyle(
-                  fontSize: AppText.small,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: context.text.small,
+                  fontWeight: context.weight(700),
                   height: 1,
                 ),
               ),
@@ -279,7 +278,7 @@ class WorkspaceHeader extends StatelessWidget {
           maxLines: 1,
           style: TextStyle(
             fontSize: compact ? 13.5 : 14.5,
-            fontWeight: FontWeight.w700,
+            fontWeight: context.weight(700),
             letterSpacing: 1.4,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -410,7 +409,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                       child: const Icon(AppIcons.bell),
                     ),
                   ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 Expanded(
                   child: Text(
                     title,
@@ -458,7 +457,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                           child: Row(
                             children: [
                               a.icon,
-                              const SizedBox(width: 12),
+                              SizedBox(width: context.space(12)),
                               Flexible(child: Text(a.label)),
                             ],
                           ),
@@ -477,10 +476,10 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                         child: HaloRing(
                           pad: 1.5,
                           identity: HaloRingCache.person(accountId),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: context.corners(16),
                           child: AvatarFace(
                             size: 32,
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: context.corners(16),
                             backgroundColor: scheme.primary.withValues(
                               alpha: .18,
                             ),
@@ -488,9 +487,9 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                             onImageError: avatar == null ? null : (_, __) {},
                             child: Text(
                               handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
-                              style: const TextStyle(
-                                fontSize: AppText.small,
-                                fontWeight: FontWeight.w700,
+                              style: TextStyle(
+                                fontSize: context.text.small,
+                                fontWeight: context.weight(700),
                               ),
                             ),
                           ),

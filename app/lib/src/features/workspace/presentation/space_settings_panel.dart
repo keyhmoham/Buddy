@@ -2,26 +2,26 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
-import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/context_extensions.dart';
+import '../../../design/theme/pack_switch.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../core/utils/context_extensions.dart';
-import '../../../domain/models/profile.dart';
-import '../../../domain/models/space.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../shared/widgets/avatar_editor.dart';
-import '../../../shared/widgets/backend_action_ui.dart';
 import '../../../design/widgets/mini_tag.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/profile.dart';
+import '../../../domain/models/space.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/avatar_editor.dart';
+import '../../../shared/widgets/backend_action_ui.dart';
 import '../../conversation/presentation/widgets/new_room_dialog.dart';
-import '../../../design/widgets/app_dialog.dart';
 import 'space_settings_dialogs.dart';
 import 'space_settings_parts.dart';
-import '../../../design/theme/pack_switch.dart';
 
 /// The one settings panel of a workspace (space): profile & visibility,
 /// stats, rooms, members & invites, usage & budget, and — as the very last
@@ -411,14 +411,14 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                 child: Text(context.l10n.workspaceSettings,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: AppText.heading,
+                    style: TextStyle(
+                        fontSize: context.text.heading,
                         letterSpacing: -.3,
-                        fontWeight: FontWeight.w700))),
+                        fontWeight: context.weight(700)))),
             if (_busy)
-              const Padding(
-                  padding: EdgeInsetsDirectional.only(end: 8),
-                  child: SizedBox(
+              Padding(
+                  padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 8)),
+                  child: const SizedBox(
                       width: 18,
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2))),
@@ -429,8 +429,8 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
           ])),
       Expanded(
           child: _loading
-              ? const SkeletonPage(
-                  padding: EdgeInsets.fromLTRB(20, 16, 20, 24), stats: false)
+              ? SkeletonPage(
+                  padding: context.insets(const EdgeInsets.fromLTRB(20, 16, 20, 24)), stats: false)
               : LayoutBuilder(builder: (context, box) {
                   final wide = box.maxWidth >= 720;
                   final general = [
@@ -446,18 +446,18 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _hero(context),
-                            const SizedBox(height: 8),
+                            SizedBox(height: context.space(8)),
                             if (wide)
                               Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Expanded(child: Column(children: general)),
-                                    const SizedBox(width: 20),
+                                    SizedBox(width: context.space(20)),
                                     Expanded(child: Column(children: lists)),
                                   ])
                             else ...[...general, ...lists],
                             _usageGroup(context),
-                            const SizedBox(height: 22),
+                            SizedBox(height: context.space(22)),
                             _dangerZone(context),
                           ]));
                 })),
@@ -472,7 +472,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                 child: OutlinedButton(
                     onPressed: _busy ? null : _discard,
                     child: Text(context.l10n.discard))),
-            const SizedBox(width: 12),
+            SizedBox(width: context.space(12)),
             Expanded(
                 child: FilledButton(
                     onPressed: _busy ? null : _save,
@@ -503,7 +503,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     final colors = Theme.of(context).colorScheme;
     final p = _profile;
     return Column(children: [
-      const SizedBox(height: 8),
+      SizedBox(height: context.space(8)),
       AvatarEditor(
         service: widget.dependencies.service,
         avatar: _space.avatar,
@@ -512,17 +512,17 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
         enabled: _canManage,
         onChanged: _setAvatar,
       ),
-      const SizedBox(height: 14),
+      SizedBox(height: context.space(14)),
       ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
           child: Column(children: [
             TextField(
               controller: _name,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
               decoration: InputDecoration(labelText: context.l10n.workspaceName),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             TextField(
               controller: _desc,
               textAlign: TextAlign.center,
@@ -531,11 +531,11 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
               decoration: InputDecoration(labelText: context.l10n.description),
             ),
           ])),
-      const SizedBox(height: 12),
+      SizedBox(height: context.space(12)),
       Wrap(
           alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
+          spacing: context.space(8),
+          runSpacing: context.space(8),
           children: [
             MiniTag(
                 _public ? 'PUBLIC' : 'PRIVATE',
@@ -550,7 +550,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                   context.l10n.yourRole(context.l10n.dataLoose(_myRole)),
                   AppColors.warningOf(context)),
           ]),
-      const SizedBox(height: 16),
+      SizedBox(height: context.space(16)),
       p == null
           ? const SkeletonBox(height: 64)
           : StatsStrip(items: [
@@ -597,7 +597,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     tooltip: context.l10n.deleteRoom,
                     visualDensity: VisualDensity.compact,
                     onPressed: _busy ? null : () => _deleteRoom(room),
-                    icon: const Icon(AppIcons.trash2, size: 18),
+                    icon: Icon(AppIcons.trash2, size: context.iconSize(18)),
                     color: AppColors.dangerOf(context))
                 : null,
           ),
@@ -661,7 +661,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
           trailing: _canManage
               ? TextButton.icon(
                   onPressed: _busy ? null : _setBudget,
-                  icon: const Icon(AppIcons.filter, size: 17),
+                  icon: Icon(AppIcons.filter, size: context.iconSize(17)),
                   label: Text(context.l10n.setBudget))
               : null,
         ),
@@ -672,7 +672,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _usageBreakdown(context.l10n.perRoomChat, rooms),
-                    const SizedBox(height: 14),
+                    SizedBox(height: context.space(14)),
                     _usageBreakdown(context.l10n.perAgent, agents),
                   ])),
       ],
@@ -683,8 +683,8 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     final colors = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label,
-          style: const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 6),
+          style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700))),
+      SizedBox(height: context.space(6)),
       for (final row in rows)
         if (row is Map)
           Padding(
@@ -694,16 +694,16 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     child: Text(_usageLabel(row),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: AppText.small))),
+                        style: TextStyle(fontSize: context.text.small))),
                 Text(
                   context.l10n.inOut2(_usageTokens(row, true), _usageTokens(row, false)),
                   style:
-                      TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant),
+                      TextStyle(fontSize: context.text.small, color: colors.onSurfaceVariant),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 Text('${row['requests'] ?? 0}×',
                     style: TextStyle(
-                        fontSize: AppText.small, color: colors.onSurfaceVariant)),
+                        fontSize: context.text.small, color: colors.onSurfaceVariant)),
               ])),
     ]);
   }
@@ -728,24 +728,24 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
         color: AppColors.dangerOf(context).withValues(alpha: .06),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.corners(20),
         border: Border.all(color: AppColors.dangerOf(context).withValues(alpha: .35)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Icon(AppIcons.warning,
-              color: AppColors.dangerOf(context), size: 20),
-          const SizedBox(width: 10),
+              color: AppColors.dangerOf(context), size: context.iconSize(20)),
+          SizedBox(width: context.space(10)),
           Text(context.l10n.dangerZone,
-              style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
+              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700))),
         ]),
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         if (_isOwner) ...[
           Text(
             context.l10n.deleteThisWorkspaceForeverAllRooms,
-            style: TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: colors.onSurfaceVariant),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -753,15 +753,15 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     backgroundColor: AppColors.dangerOf(context),
                     foregroundColor: Colors.white),
                 onPressed: _busy ? null : _delete,
-                icon: const Icon(AppIcons.trash2, size: 18),
+                icon: Icon(AppIcons.trash2, size: context.iconSize(18)),
                 label: Text(context.l10n.deleteWorkspace),
               )),
         ] else ...[
           Text(
             context.l10n.leaveThisWorkspaceYouWillLose,
-            style: TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: colors.onSurfaceVariant),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -769,7 +769,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     backgroundColor: AppColors.dangerOf(context),
                     foregroundColor: Colors.white),
                 onPressed: _busy ? null : _leave,
-                icon: const Icon(AppIcons.logOut, size: 18),
+                icon: Icon(AppIcons.logOut, size: context.iconSize(18)),
                 label: Text(context.l10n.leaveWorkspace),
               )),
         ],

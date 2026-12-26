@@ -1,13 +1,13 @@
-import 'app.dart' show loadPlatformHome;
 import '../features/calls/presentation/call_overlay.dart' show loadIncomingCallScreen;
-import '../features/gadgets/presentation/gadgets_panel.dart'
-    show loadGadgetViews;
-import '../features/workspace/presentation/workspace_entry.dart'
-    show loadWorkspace;
 import '../features/chats/presentation/chat_page.dart'
     show loadChatScreens;
+import '../features/gadgets/presentation/gadgets_panel.dart'
+    show loadGadgetViews;
 import '../features/settings/presentation/profile_menu.dart' show loadProfileScreens;
+import '../features/workspace/presentation/workspace_entry.dart'
+    show loadWorkspace;
 import '../shared/theme_slots/theme_slot_host.dart' show loadThemeSurfaces;
+import 'app.dart' show loadPlatformHome;
 
 /// Loads every library the app defers (the workspace desk and its surfaces,
 /// the profile menu's screens including admin, a direct chat's calls

@@ -2,18 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../domain/models/messenger_find.dart';
-import '../../../design/widgets/page_parts.dart';
-import 'explore_search.dart';
 import '../../../core/l10n/inline_text.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../domain/models/messenger_find.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import 'explore_result_rows.dart';
-import '../../../design/widgets/page_tiles.dart';
-import '../../../design/widgets/row_parts.dart';
+import 'explore_search.dart';
 
 /// One answer as the page lists it, from Buddy ([ExploreHit]), from a messenger
 /// ([FoundAt]) or from the messages this device keeps ([KeptMessage]).
@@ -328,7 +329,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     if (waiting) {
       out.add(
         Padding(
-          padding: EdgeInsets.only(top: empty && !_all ? 8 : 12),
+          padding: context.insets(EdgeInsets.only(top: empty && !_all ? 8 : 12)),
           child: SearchNetworksRow(
             query: q,
             search: net!,

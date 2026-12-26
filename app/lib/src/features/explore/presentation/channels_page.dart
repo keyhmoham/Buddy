@@ -2,26 +2,27 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/inline_text.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_find.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/page_app_bar.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/widgets/chat_avatar.dart';
 import '../../messengers/presentation/bridged_summary.dart';
-import '../../messengers/presentation/network_mark.dart';
-import '../../messengers/presentation/row_avatar.dart';
-import '../../../core/l10n/inline_text.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../../shared/widgets/chat_avatar.dart';
+import '../../messengers/presentation/network_mark.dart';
+import '../../messengers/presentation/row_avatar.dart';
 import 'explore_result_rows.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/soft_search_field.dart';
 
 /// The channels and groups of the person's messengers: what is popular, the
 /// feeds, and those they are in.
@@ -117,8 +118,8 @@ class _ChannelsPageState extends State<ChannelsPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppMetrics.gutter,
+            padding: EdgeInsets.symmetric(
+              horizontal: context.metrics.gutter,
             ),
             child: SoftSearchField(
               controller: _query,
@@ -144,10 +145,10 @@ class _ChannelsPageState extends State<ChannelsPage> {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(
-                  AppMetrics.gutter,
+                  context.metrics.gutter,
                   0,
-                  AppMetrics.gutter,
-                  24 + MediaQuery.paddingOf(context).bottom,
+                  context.metrics.gutter,
+                  context.space(24) + MediaQuery.paddingOf(context).bottom,
                 ),
                 children: _body(context),
               ),
@@ -274,7 +275,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
         key: ValueKey('in-${a.id}'),
         leading: WithNetwork(
           network: a.platform,
-          child: ChatAvatar(chat: chat, radius: AppMetrics.avatar / 2),
+          child: ChatAvatar(chat: chat, radius: context.metrics.avatar / 2),
         ),
         title: a.title,
         subtitle: Text(

@@ -1,21 +1,22 @@
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/tokens/design_palette.dart';
-import '../../../../design/widgets/glass_surface.dart';
-import '../../../../core/l10n/inline_text.dart';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../../../../shared/agui/agui.dart';
-import '../../../../shared/app_dependencies.dart';
+
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/customization/props/chat_props.dart';
+import '../../../../design/customization/props/text_props.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
+import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../design/widgets/glass_surface.dart';
 import '../../../../design/widgets/row_parts.dart';
-import '../../../../design/customization/props/chat_props.dart';
-import '../../../../design/theme/style_context.dart';
-import '../../../../design/customization/props/text_props.dart';
+import '../../../../shared/agui/agui.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../../shared/rich_text/rich_post_content.dart';
 
 class WorkingIndicator extends StatefulWidget {
   const WorkingIndicator({
@@ -75,14 +76,14 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
           ),
         SizedBox(height: context.space(context.style(ChatProps.gap))),
         GlassSurface(
-          borderRadius: BorderRadius.circular(AppShape.inner),
+          borderRadius: context.corners(AppShape.inner),
           onTap: widget.onOpen,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
-                Icon(AppIcons.clock, size: 20, color: p.onSoft),
-                const SizedBox(width: 12),
+                Icon(AppIcons.clock, size: context.iconSize(20), color: p.onSoft),
+                SizedBox(width: context.space(12)),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,12 +137,12 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
             shown.caption,
             key: const ValueKey('live-draft'),
             style: TextStyle(
-              fontSize: AppText.body,
+              fontSize: context.text.body,
               height: context.style(TextProps.longLine),
             ),
           ),
         if (shown.pending || shown.surface != null) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: context.space(6)),
           const AgUiSkeleton(),
         ],
       ],
@@ -238,33 +239,33 @@ class LogSection extends StatelessWidget {
                     height: 26,
                     decoration: BoxDecoration(
                       color: ThemeRoles.wellFill(context),
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: context.corners(9),
                     ),
                     child: Icon(
                       AppIcons.terminal,
-                      size: 15,
+                      size: context.iconSize(15),
                       color: ThemeRoles.wellInk(context),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: context.space(10)),
                   Expanded(
                     child: Text(
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.label,
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.text.label,
+                        fontWeight: context.weight(700),
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
                   AnimatedRotation(
                     turns: expanded ? .5 : 0,
-                    duration: const Duration(milliseconds: 200),
+                    duration: context.motion(200),
                     child: Icon(
                       AppIcons.chevronDown,
-                      size: 20,
+                      size: context.iconSize(20),
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -280,7 +281,7 @@ class LogSection extends StatelessWidget {
                   ? Text(
                       context.l10n.noOutput,
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     )
@@ -308,7 +309,7 @@ class FloatingChatPanel extends StatelessWidget {
           decoration: context
               .surfaceDecoration(
                 SurfaceRole.overlay,
-                borderRadius: BorderRadius.circular(30),
+                borderRadius: context.corners(30),
               )
               .copyWith(
             boxShadow: [

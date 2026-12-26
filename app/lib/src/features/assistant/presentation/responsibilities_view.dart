@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/glass_surface.dart';
-import 'assistant_common.dart';
-import '../../../design/widgets/app_dialog.dart';
 import '../../../design/theme/pack_switch.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../shared/app_dependencies.dart';
+import 'assistant_common.dart';
 
 /// Standing responsibilities: an instruction an agent runs, as the person,
 /// when an event from a service, an app, an API or the clock matches. The
@@ -92,13 +92,13 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
             children: [
               if ('${trigger['setup'] ?? ''}'.isNotEmpty)
                 Text('${trigger['setup']}'),
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               _Copy('URL', '${out['url']}'),
               if ('${out['secret'] ?? ''}'.isNotEmpty) ...[
                 _Copy(context.l10n.secret, '${out['secret']}'),
                 Text(
                   context.l10n.theSecretIsShownOnlyNow,
-                  style: const TextStyle(fontSize: AppText.small),
+                  style: TextStyle(fontSize: context.text.small),
                 ),
               ],
             ],
@@ -163,7 +163,7 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
       Text(
         context.l10n.giveAnAgentAnAreaIt,
       ),
-      const SizedBox(height: 8),
+      SizedBox(height: context.space(8)),
       for (final r in rows)
         AppCard(
           margin: const EdgeInsets.only(bottom: 8),
@@ -177,7 +177,7 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
                     Expanded(
                       child: Text(
                         '${r['name']}',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(fontWeight: context.weight(700)),
                       ),
                     ),
                     PackSwitch(
@@ -186,12 +186,12 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
                     ),
                   ],
                 ),
-                Text(_when(r), style: const TextStyle(fontSize: AppText.small)),
-                const SizedBox(height: 4),
+                Text(_when(r), style: TextStyle(fontSize: context.text.small)),
+                SizedBox(height: context.space(4)),
                 Text('${r['instruction']}'),
                 Text(
                   context.l10n.firedTimes("${r['fired'] ?? 0}", '${r['last_result'] ?? ''}'.isEmpty ? '' : ' · ${r['last_result']}'),
-                  style: const TextStyle(fontSize: AppText.small),
+                  style: TextStyle(fontSize: context.text.small),
                 ),
                 Wrap(
                   children: [
@@ -238,9 +238,9 @@ class _Copy extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: AppText.small,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: context.text.small,
+                  fontWeight: context.weight(700),
                 ),
               ),
               SelectableText(
@@ -252,7 +252,7 @@ class _Copy extends StatelessWidget {
         ),
         IconButton(
           tooltip: context.l10n.copy,
-          icon: const Icon(AppIcons.copy, size: 18),
+          icon: Icon(AppIcons.copy, size: context.iconSize(18)),
           onPressed: () => Clipboard.setData(ClipboardData(text: value)),
         ),
       ],
@@ -407,9 +407,9 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
                       value: 'group:${g.key}',
                       child: Text(
                         g.key,
-                        style: const TextStyle(
-                          fontSize: AppText.small,
-                          fontWeight: FontWeight.w700,
+                        style: TextStyle(
+                          fontSize: context.text.small,
+                          fontWeight: context.weight(700),
                         ),
                       ),
                     ),
@@ -433,7 +433,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   '${s['help'] ?? ''}',
-                  style: const TextStyle(fontSize: AppText.small),
+                  style: TextStyle(fontSize: context.text.small),
                 ),
               ),
               for (final f in jsonList(s['fields'])) _field(f),

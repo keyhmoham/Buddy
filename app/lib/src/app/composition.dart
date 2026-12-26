@@ -6,16 +6,16 @@ import '../core/cache/cache_backend.dart';
 import '../core/cache/platform_backend.dart';
 import '../core/cache/read_cache.dart';
 import '../core/network/api_client.dart';
-import '../data/services/bale_pay_gateway.dart';
-import '../data/services/node_messenger_api.dart';
-import '../data/services/session_controller.dart';
-import '../data/repositories/agent_overlay_repository.dart';
-import '../data/repositories/messenger_repository.dart';
-import '../data/services/buddy_service.dart';
-import '../data/messenger_plugins/plugin_host.dart';
 import '../data/local_messenger/composite_messenger_api.dart';
 import '../data/local_messenger/local_aware_agent_api.dart';
 import '../data/local_messenger/local_messenger_hub.dart';
+import '../data/messenger_plugins/plugin_host.dart';
+import '../data/repositories/agent_overlay_repository.dart';
+import '../data/repositories/messenger_repository.dart';
+import '../data/services/bale_pay_gateway.dart';
+import '../data/services/buddy_service.dart';
+import '../data/services/node_messenger_api.dart';
+import '../data/services/session_controller.dart';
 import '../shared/app_dependencies.dart';
 
 /// Base URL of the Decillion node the app is a client of. Override at build time with

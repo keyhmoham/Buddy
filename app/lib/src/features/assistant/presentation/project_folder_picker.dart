@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import 'assistant_common.dart';
-import '../../../design/widgets/app_menu.dart';
-import 'shared_folders_panel.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../shared/app_dependencies.dart';
+import 'assistant_common.dart';
+import 'shared_folders_panel.dart';
 
 /// Picks a folder of the current project's computer to attach: browse the
 /// workspace, then attach. Agents always get read and write access, so there
@@ -124,7 +127,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
                       Directionality.of(context) == TextDirection.rtl
                           ? AppIcons.chevronBack
                           : AppIcons.chevronForward,
-                      size: 18,
+                      size: context.iconSize(18),
                       color: scheme.onSurfaceVariant,
                     ),
                     _crumb(
@@ -188,14 +191,14 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
         onTap: current ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Text(
             label,
             style: TextStyle(
-              fontWeight: current ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: current ? context.weight(700) : context.weight(500),
               color: current ? scheme.onSurface : scheme.primary,
             ),
           ),
@@ -215,10 +218,10 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
             children: [
               Icon(
                 failed ? AppIcons.circleAlert : AppIcons.folderOpen,
-                size: 40,
+                size: context.iconSize(40),
                 color: scheme.onSurfaceVariant,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.space(8)),
               Text(
                 failed ? note : context.l10n.noFoldersInside,
                 textAlign: TextAlign.center,
@@ -246,9 +249,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
                   ? AppIcons.chevronBack
                   : AppIcons.chevronForward,
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            shape: context.style.shape(context.corner(12)),
             onTap: () => _open(path.isEmpty ? d : '$path/$d'),
           ),
       ],

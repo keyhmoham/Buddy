@@ -1,7 +1,8 @@
 import 'dart:async';
+
 import '../../../domain/models/mcp_directory.dart';
-import 'buddy_api.dart';
 import 'agents_api.dart';
+import 'buddy_api.dart';
 
 /// Tools and MCP servers of a space.
 mixin ToolsApi on BuddyApi, AgentsApi {

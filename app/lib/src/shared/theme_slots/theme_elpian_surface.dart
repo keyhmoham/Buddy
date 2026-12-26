@@ -5,17 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
+import '../../data/services/buddy_service.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/customization/props/color_props.dart';
+import '../../design/customization/theme_ui_spec.dart';
+import '../../design/theme/style_context.dart';
+import '../../elpian/elpian.dart';
+import '../elpian/app_frontend_theme.dart';
+import '../elpian/frontend_presentation.dart';
+import '../ui_kit/kit.dart';
 import 'theme_elpian_host.dart';
 import 'theme_elpian_sdk.dart';
 import 'theme_runtime_scope.dart';
-import '../../design/customization/theme_ui_spec.dart';
-import '../../data/services/buddy_service.dart';
-import '../../elpian/elpian.dart';
-import '../elpian/frontend_presentation.dart';
-import '../elpian/app_frontend_theme.dart';
-import '../ui_kit/kit.dart';
-import '../../design/customization/props/color_props.dart';
-import '../../design/customization/app_style.dart';
 
 /// Renders a theme Elpian source: static JSON tree and/or a live QuickJS
 /// program with the full theme host (`Decillion.env` / `Decillion.api` / core API).
@@ -282,9 +283,9 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
     final code = _program;
     final host = _host;
     if (code == null || host == null) {
-      return const Padding(
-        padding: EdgeInsets.all(12),
-        child: Center(child: SizedBox(
+      return Padding(
+        padding: context.insets(const EdgeInsets.all(12)),
+        child: const Center(child: SizedBox(
           width: 22,
           height: 22,
           child: CircularProgressIndicator(strokeWidth: 2),

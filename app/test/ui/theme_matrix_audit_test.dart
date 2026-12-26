@@ -73,16 +73,8 @@ void main() {
         controller: packs,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightWith(
-            settings.accent,
-            pack: pack,
-            paletteId: settings.paletteId,
-          ),
-          darkTheme: AppTheme.darkWith(
-            settings.accent,
-            pack: pack,
-            paletteId: settings.paletteId,
-          ),
+          theme: AppTheme.fromPack(pack, Brightness.light, accent: settings.accent, paletteId: settings.paletteId),
+          darkTheme: AppTheme.fromPack(pack, Brightness.dark, accent: settings.accent, paletteId: settings.paletteId),
           themeMode: settings.themeMode,
           home: child is Scaffold ? child : Scaffold(body: child),
         ),

@@ -1,10 +1,12 @@
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_shape.dart';
 import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/tokens/app_shape.dart';
 import 'workspace_links.dart';
 
 String? proxyPathIn(String body) {
@@ -66,10 +68,10 @@ class ProxyOpenButton extends StatelessWidget {
                     WorkspacePageTarget.screen => AppIcons.externalLink,
                     WorkspacePageTarget.browser => AppIcons.externalLink,
                   },
-                  size: 16,
+                  size: context.iconSize(16),
                   color: scheme.onPrimary,
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
                 Flexible(
                   child: Text(
                     switch (target) {
@@ -80,8 +82,8 @@ class ProxyOpenButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                       color: scheme.onPrimary,
                     ),
                   ),

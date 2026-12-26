@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../data/tools_api.dart';
 import 'mcp_app/mcp_app_frame.dart';
@@ -150,16 +150,16 @@ class _McpAppViewState extends State<McpAppView> {
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(AppIcons.circleAlert, color: scheme.error),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Text(context.l10n.theAppCouldNotOpen,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
+                style: TextStyle(fontWeight: context.weight(700))),
+            SizedBox(height: context.space(4)),
             Text('$_error',
                 textAlign: TextAlign.center,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
-            const SizedBox(height: 12),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+            SizedBox(height: context.space(12)),
             FilledButton.tonal(onPressed: _load, child: Text(context.l10n.retry)),
           ]),
         ),

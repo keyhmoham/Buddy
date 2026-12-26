@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import 'buddy_service.dart';
-import 'federated_sign_in.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/session_store.dart';
+import 'buddy_service.dart';
+import 'federated_sign_in.dart';
 import 'push_notification_service.dart';
 
 /// Holds the current signed-in session and notifies listeners on auth changes.

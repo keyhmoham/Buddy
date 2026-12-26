@@ -3,17 +3,17 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/utils/billing_units.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/billing_units.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
+import '../../design/widgets/app_amount_field.dart';
 import '../../design/widgets/app_form.dart';
 import '../../design/widgets/app_inputs.dart';
-import '../../design/widgets/app_time_fields.dart';
 import '../../design/widgets/app_pairs_editor.dart';
 import '../../design/widgets/app_tags_field.dart';
+import '../../design/widgets/app_time_fields.dart';
 import 'backend_action_fields.dart';
-import '../../design/widgets/app_amount_field.dart';
 
 /// Opens the standard validated action form used by every backend operation.
 /// It shows as a bottom sheet on phones and a dialog elsewhere.
@@ -323,8 +323,8 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         children: [
           AppFieldLabel(label, hint: context.l10n.runsEveryDayAtThisTime),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: context.space(8),
+            runSpacing: context.space(8),
             children: [
               ChoiceChip(
                 selected: time == null,
@@ -332,7 +332,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
                 onSelected: (_) => setState(() => f.value = null),
               ),
               ActionChip(
-                avatar: const Icon(AppIcons.clock, size: 18),
+                avatar: Icon(AppIcons.clock, size: context.iconSize(18)),
                 label: Text(
                   time == null ? context.l10n.pickATime : time.format(context),
                 ),
@@ -387,7 +387,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         controller: f.text,
         minLines: 3,
         maxLines: 10,
-        style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
+        style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
         decoration: InputDecoration(
           labelText: label,
           helperText: f.hint ?? context.l10n.advancedJson,

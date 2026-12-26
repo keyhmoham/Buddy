@@ -1,14 +1,16 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'developer_format.dart';
 import '../../../design/widgets/soft_card.dart';
+import 'developer_format.dart';
 
 void snack(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -154,15 +156,15 @@ class DeveloperCard extends StatelessWidget {
           Row(children: [
             if (icon != null) ...[
               SkyIconBadge(icon: icon!, size: 34),
-              const SizedBox(width: AppSpacing.sm),
+              SizedBox(width: context.space(AppSpacing.sm)),
             ],
             Expanded(
                 child: Text(title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700, letterSpacing: -.2))),
+                        fontWeight: context.weight(700), letterSpacing: -.2))),
             if (trailing != null) trailing!,
           ]),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           child,
         ]),
       ),
@@ -184,15 +186,15 @@ class Figure extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: TextStyle(
-                fontSize: AppText.small,
-                fontWeight: FontWeight.w600,
+                fontSize: context.text.small,
+                fontWeight: context.weight(600),
                 color: scheme.onSurfaceVariant)),
         Text(value,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700, letterSpacing: -.4)),
+                fontWeight: context.weight(700), letterSpacing: -.4)),
         if (hint.isNotEmpty)
           Text(hint,
-              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
       ]),
     );
   }

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/l10n/inline_text.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
-import '../tokens/app_text.dart';
 import '../tokens/design_palette.dart';
-import '../../core/l10n/inline_text.dart';
 import 'glass_surface.dart';
-import 'sky_ui.dart' show SoftMetaChip;
 import 'page_parts.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
+import 'sky_ui.dart' show SoftMetaChip;
 
 /// The picture at the top of a profile.
 const profileAvatarSize = 96.0;
@@ -48,7 +48,7 @@ class ProfileHero extends StatelessWidget {
     return Column(
       children: [
         avatar,
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -68,18 +68,18 @@ class ProfileHero extends StatelessWidget {
               ),
             ),
             if (verified) ...[
-              const SizedBox(width: 5),
+              SizedBox(width: context.space(5)),
               VerifiedMark(
                 key: const ValueKey('profile-verified'),
                 label: inlineText(context, 'Verified', 'تأییدشده'),
               ),
             ],
             if (bot) ...[
-              const SizedBox(width: 5),
+              SizedBox(width: context.space(5)),
               Icon(
                 AppIcons.bot,
                 key: const ValueKey('profile-bot'),
-                size: 20,
+                size: context.iconSize(20),
                 color: p.secondary,
               ),
             ],
@@ -121,7 +121,7 @@ class ProfileActions extends StatelessWidget {
           child: Row(
             children: [
               for (final (i, c) in children.indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
+                if (i > 0) SizedBox(width: context.space(8)),
                 Expanded(child: c),
               ],
             ],
@@ -152,15 +152,15 @@ class ProfileAction extends StatelessWidget {
       child: Opacity(
         opacity: onTap == null ? .45 : 1,
         child: GlassSurface(
-          borderRadius: BorderRadius.circular(AppShape.inner),
+          borderRadius: context.corners(AppShape.inner),
           onTap: onTap,
           child: SizedBox(
             height: 72,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 22, color: ink),
-                const SizedBox(height: 4),
+                Icon(icon, size: context.iconSize(22), color: ink),
+                SizedBox(height: context.space(4)),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Text(
@@ -168,9 +168,9 @@ class ProfileAction extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: AppText.label,
+                      fontSize: context.text.label,
                       height: 1.55,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: context.weight(600),
                       color: ink,
                     ),
                   ),
@@ -197,7 +197,7 @@ class ProfileSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (title.isEmpty)
-              const SizedBox(height: 12)
+              SizedBox(height: context.space(12))
             else
               SectionTitle(title),
             ListCard(children: children),

@@ -2,30 +2,31 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
-import '../../../data/services/federated_sign_in.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../data/services/session_controller.dart';
 import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
-import '../../../design/theme/app_settings.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../themes/data/session_theme_sync.dart';
-import '../../../design/customization/theme_pack_controller.dart';
 import '../../../data/services/buddy_service.dart' show AuthConfig;
-import '../../../shared/widgets/app_brand.dart';
+import '../../../data/services/federated_sign_in.dart';
+import '../../../data/services/session_controller.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/customization/theme_pack_controller.dart';
+import '../../../design/theme/app_settings.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/pet/decillion_look.dart';
-import '../../../shared/links/marketing_links.dart';
-import 'google_sign_in_button.dart';
-import 'sso_sign_in.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'verify_code_dialog.dart';
 import '../../../design/widgets/sky_backdrop.dart';
 import '../../../design/widgets/soft_card.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/links/marketing_links.dart';
+import '../../../shared/pet/decillion_look.dart';
+import '../../../shared/widgets/app_brand.dart';
+import '../../themes/data/session_theme_sync.dart';
+import 'google_sign_in_button.dart';
+import 'sso_sign_in.dart';
+import 'verify_code_dialog.dart';
 
 /// Gates the whole app behind authentication. Shows the auth screen until a
 /// session exists, then the main shell.
@@ -492,7 +493,7 @@ class _AuthScreenState extends State<AuthScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const AppBrand(),
-                      const SizedBox(height: 8),
+                      SizedBox(height: context.space(8)),
                       Text(
                         PlatformMode.active
                             ? (_platform?.name.isNotEmpty == true
@@ -501,11 +502,11 @@ class _AuthScreenState extends State<AuthScreen>
                             : 'Buddy',
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: context.weight(700),
                               letterSpacing: -0.5,
                             ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: context.space(4)),
                       Text(
                         PlatformMode.active
                             ? context.l10n.signInOrCreateYourAccount
@@ -514,11 +515,11 @@ class _AuthScreenState extends State<AuthScreen>
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      const SizedBox(height: 28),
+                      SizedBox(height: context.space(28)),
                       _panel(context),
-                      const SizedBox(height: 12),
+                      SizedBox(height: context.space(12)),
                       if (!PlatformMode.active) const MarketingLinkRow(),
-                      const SizedBox(height: 16),
+                      SizedBox(height: context.space(16)),
                       if (session.isBusy)
                         const SizedBox(
                           height: 20,
@@ -550,7 +551,7 @@ class _AuthScreenState extends State<AuthScreen>
               labels: [appL10n.data('Log in'), appL10n.data('Create account')],
               icons: const [AppIcons.logIn, AppIcons.userRoundPlus],
             ),
-          const SizedBox(height: 20),
+          SizedBox(height: context.space(20)),
           if (!_creating) ...[
             TextField(
               controller: accountController,
@@ -560,7 +561,7 @@ class _AuthScreenState extends State<AuthScreen>
                 prefixIcon: const Icon(AppIcons.person),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
           ] else ...[
             TextField(
               controller: handleController,
@@ -570,7 +571,7 @@ class _AuthScreenState extends State<AuthScreen>
                 prefixIcon: const Icon(AppIcons.at),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             TextField(
               controller: emailController,
               textInputAction: TextInputAction.next,
@@ -580,7 +581,7 @@ class _AuthScreenState extends State<AuthScreen>
                 prefixIcon: const Icon(AppIcons.mail),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             if (_config.inviteOnly) ...[
               TextField(
                 controller: inviteController,
@@ -591,7 +592,7 @@ class _AuthScreenState extends State<AuthScreen>
                   prefixIcon: const Icon(AppIcons.keyRound),
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
             ],
           ],
           TextField(
@@ -607,7 +608,7 @@ class _AuthScreenState extends State<AuthScreen>
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: context.space(20)),
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -636,7 +637,7 @@ class _AuthScreenState extends State<AuthScreen>
               _googleEnabled ||
               _appleEnabled ||
               _ssoProviders.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Row(
               children: [
                 const Expanded(child: Divider()),
@@ -644,14 +645,14 @@ class _AuthScreenState extends State<AuthScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Text(inLanguage('OR', 'یا')),
                 ),
-                Expanded(child: Divider()),
+                const Expanded(child: Divider()),
               ],
             ),
-            const SizedBox(height: 10),
-            if (_providersLoading) ...const [
-              SkeletonField(height: 48),
-              SizedBox(height: 10),
-              SkeletonField(height: 48),
+            SizedBox(height: context.space(10)),
+            if (_providersLoading) ...[
+              const SkeletonField(height: 48),
+              SizedBox(height: context.space(10)),
+              const SkeletonField(height: 48),
             ] else ...[
               if (_googleEnabled)
                 SizedBox(
@@ -662,7 +663,7 @@ class _AuthScreenState extends State<AuthScreen>
                     onPressed: _googleOAuth,
                   ),
                 ),
-              if (_googleEnabled && _appleEnabled) const SizedBox(height: 10),
+              if (_googleEnabled && _appleEnabled) SizedBox(height: context.space(10)),
               if (_appleEnabled)
                 SizedBox(
                   width: double.infinity,
@@ -674,7 +675,7 @@ class _AuthScreenState extends State<AuthScreen>
                   ),
                 ),
               if (_ssoProviders.isNotEmpty) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: context.space(10)),
                 SizedBox(
                   width: double.infinity,
                   height: 48,

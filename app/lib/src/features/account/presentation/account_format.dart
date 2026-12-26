@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_text.dart';
+import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 
 
 
@@ -36,7 +37,7 @@ Widget primary(String a, String b) => Column(
         builder: (context) => Text(
           b,
           style: TextStyle(
-            fontSize: AppText.small,
+            fontSize: context.text.small,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

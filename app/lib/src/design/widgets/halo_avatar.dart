@@ -72,15 +72,10 @@ class _HaloRingPainter extends CustomPainter {
     required this.stroke,
     required this.borderRadius,
     this.solidColor,
-    this.inset,
   });
   final List<Color> colors;
   final double stroke;
 
-  /// Distance from the edge to the ring's centre line; defaults to half the
-  /// stroke (ring on the edge). Larger values leave a transparent margin
-  /// outside the ring.
-  final double? inset;
   final BorderRadius borderRadius;
 
   /// Flat hairline. When set, the sweep gradient is not painted.
@@ -90,7 +85,7 @@ class _HaloRingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (solidColor == null && colors.isEmpty) return;
     if (size.shortestSide <= stroke) return;
-    final inset = this.inset ?? stroke / 2;
+    final inset = stroke / 2;
     final rect = Rect.fromLTWH(
       inset,
       inset,
@@ -119,7 +114,6 @@ class _HaloRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _HaloRingPainter old) =>
       old.stroke != stroke ||
-      old.inset != inset ||
       old.borderRadius != borderRadius ||
       old.solidColor != solidColor ||
       !_sameColors(old.colors, colors);

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/bot.dart';
+import '../../../shared/app_dependencies.dart';
 import 'agents_screen.dart';
 
 /// Chat sheet for talking to an agent (message.ask).
@@ -105,9 +106,9 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                         color: status.withValues(alpha: .28)),
                   ),
                   child: Icon(AppIcons.bot,
-                      size: 20, color: status),
+                      size: context.iconSize(20), color: status),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: context.space(12)),
                 Expanded(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -115,20 +116,20 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                         Text(bot.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: AppText.lead,
+                            style: TextStyle(
+                                fontSize: context.text.lead,
                                 letterSpacing: -.3,
-                                fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 2),
+                                fontWeight: context.weight(700))),
+                        SizedBox(height: context.space(2)),
                         Row(children: [
                           if (bot.status == 'running') ...[
                             LiveDot(color: AppColors.successOf(context), size: 5),
-                            const SizedBox(width: 5),
+                            SizedBox(width: context.space(5)),
                           ],
                           Text(statusLabel(bot.status),
                               style: TextStyle(
-                                  fontSize: AppText.small,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: context.text.small,
+                                  fontWeight: context.weight(600),
                                   color: status)),
                         ]),
                       ]),
@@ -152,8 +153,8 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(AppIcons.messagesSquare,
-                                size: 36, color: scheme.onSurfaceVariant),
-                            const SizedBox(height: 10),
+                                size: context.iconSize(36), color: scheme.onSurfaceVariant),
+                            SizedBox(height: context.space(10)),
                             Text(context.l10n.askAnything(bot.name),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
@@ -180,7 +181,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                               color: isUser
                                   ? ThemeRoles.bubbleFill(context)
                                   : context.surfaceColor(SurfaceRole.inset),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: context.corners(16),
                             ),
                             child: Text(m['body'] ?? ''),
                           ),
@@ -189,9 +190,9 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                     ),
             ),
             if (_sending)
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: SizedBox(
+              Padding(
+                padding: context.insets(const EdgeInsets.all(8)),
+                child: const SizedBox(
                     width: 16,
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2)),
@@ -211,7 +212,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 IconButton.filled(
                     onPressed: _send, icon: const Icon(AppIcons.send)),
               ]),

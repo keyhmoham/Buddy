@@ -6,24 +6,24 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/messenger_api.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/soft_card.dart';
+import '../../../domain/models/gateway_exception.dart';
+import '../../../domain/models/messenger_login.dart';
 import 'login/embedded_login.dart';
 import 'login/embedded_login_view.dart';
 import 'login/login_tutorials.dart';
 import 'login/phone_countries.dart';
 import 'login/phone_field.dart';
 import 'login/remote_window.dart';
-import 'platform_traits.dart';
-import '../../../design/widgets/quiet_list.dart';
-import '../../../domain/models/messenger_login.dart';
 import 'login_flow_parts.dart';
-import '../../../design/widgets/soft_card.dart';
-import '../../../domain/models/gateway_exception.dart';
+import 'platform_traits.dart';
 
 /// Connects an account of [platform]: the gateway hands over the bridge's own
 /// login, one step at a time, and this draws each step. It never knows what a
@@ -190,29 +190,29 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       children: [
         Flexible(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24, compact ? 4 : 24, 24, 24),
+            padding: context.insets(EdgeInsets.fromLTRB(24, compact ? 4 : 24, 24, 24)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
                   PlatformBadge(platform: widget.platform.id, size: 48),
-                  const SizedBox(width: 14),
+                  SizedBox(width: context.space(14)),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       EyebrowLabel(context.l10n.connect),
-                      Text(widget.platform.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.title, height: 1.15, letterSpacing: -.4, fontWeight: FontWeight.w700)),
+                      Text(widget.platform.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.title, height: 1.15, letterSpacing: -.4, fontWeight: context.weight(700))),
                     ]),
                   ),
                   IconButton(tooltip: context.l10n.cancel, onPressed: _cancel, icon: const Icon(AppIcons.close)),
                 ]),
                 if (lead.isNotEmpty && _error == null && step?.type != 'cookies') ...[
-                  const SizedBox(height: 12),
-                  Text(lead, style: TextStyle(fontSize: AppText.body, height: 1.4, color: scheme.onSurfaceVariant)),
+                  SizedBox(height: context.space(12)),
+                  Text(lead, style: TextStyle(fontSize: context.text.body, height: 1.4, color: scheme.onSurfaceVariant)),
                 ],
-                const SizedBox(height: 20),
+                SizedBox(height: context.space(20)),
                 if (_error != null) _errorCard(context),
                 if (_step == null && _error == null && widget.platform.flows.length > 1) _flowPicker(context),
-                if (_step == null && _busy) const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator())),
+                if (_step == null && _busy) Padding(padding: context.insets(const EdgeInsets.all(24)), child: const Center(child: CircularProgressIndicator())),
                 if (_step != null) ...[
                   // The paste screen of a cookies step has its own, longer guide (`CookiePaste`).
                   if (!(_step!.type == 'cookies' && (_pasteInstead || widget.signIn == LoginSignIn.pasteOnly)))
@@ -262,13 +262,13 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
         accent: danger,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(AppIcons.circleAlert, color: danger, size: 20),
-            const SizedBox(width: 10),
-            Expanded(child: Text(e.message, style: const TextStyle(fontSize: AppText.body, height: 1.35, fontWeight: FontWeight.w600))),
+            Icon(AppIcons.circleAlert, color: danger, size: context.iconSize(20)),
+            SizedBox(width: context.space(10)),
+            Expanded(child: Text(e.message, style: TextStyle(fontSize: context.text.body, height: 1.35, fontWeight: context.weight(600)))),
           ]),
           if (e.source == 'bridge' && e.code.isNotEmpty)
-            Padding(padding: const EdgeInsetsDirectional.only(start: 30, top: 4), child: Text(e.code, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
-          const SizedBox(height: 12),
+            Padding(padding: const EdgeInsetsDirectional.only(start: 30, top: 4), child: Text(e.code, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+          SizedBox(height: context.space(12)),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: FilledButton.tonal(
@@ -319,7 +319,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           if (d != null && d.kind == 'code')
             SoftCard(
               child: Row(children: [
-                Expanded(child: SelectableText(d.data, textAlign: TextAlign.center, style: text.headlineMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 4, fontWeight: FontWeight.w700))),
+                Expanded(child: SelectableText(d.data, textAlign: TextAlign.center, style: text.headlineMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 4, fontWeight: context.weight(700)))),
                 IconButton(
                   tooltip: context.l10n.copyTheCode,
                   onPressed: () async {
@@ -330,11 +330,11 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                 ),
               ]),
             ),
-          const SizedBox(height: 20),
+          SizedBox(height: context.space(20)),
           const Center(child: Waiting()),
         ];
       case 'complete':
-        return [Center(child: Padding(padding: const EdgeInsets.all(16), child: Icon(AppIcons.circleCheck, size: 48, color: AppColors.successOf(context))))];
+        return [Center(child: Padding(padding: const EdgeInsets.all(16), child: Icon(AppIcons.circleCheck, size: context.iconSize(48), color: AppColors.successOf(context))))];
       case 'cookies':
         final plan = _pasteInstead || widget.signIn == LoginSignIn.pasteOnly ? const Embeddable.no('chosen') : embedPlan(step.cookies);
         if (plan.ok) return [_signInOnPage(step, plan.plan!, 'cookies')];
@@ -373,7 +373,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(plan.hint, style: const TextStyle(fontSize: AppText.small))),
+      if (plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(plan.hint, style: TextStyle(fontSize: context.text.small))),
       RemoteWindow(
         key: ValueKey('remote-${step.stepId}'),
         networkName: name,

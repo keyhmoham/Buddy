@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_spacing.dart';
 import '../layout/breakpoints.dart';
+import '../theme/style_context.dart';
+import '../tokens/app_spacing.dart';
 import 'page_parts.dart';
 
 /// Shared body chrome for modal panels (My bots, Market, Requests, …).
@@ -39,9 +40,9 @@ class PanelScaffold extends StatelessWidget {
           if (toolbar != null) ...[
             const SizedBox(height: AppSpacing.sm + 2),
             toolbar!,
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: context.space(AppSpacing.sm)),
           ] else
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: context.space(AppSpacing.sm)),
           Expanded(child: body),
         ],
       ),

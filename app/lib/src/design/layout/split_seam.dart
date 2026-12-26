@@ -1,10 +1,12 @@
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../tokens/theme_surface.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/design_palette.dart';
+import '../tokens/theme_surface.dart';
 import 'split_pane.dart';
 
 /// The handle on the line between two panes: a hairline with a grip pill
@@ -129,7 +131,7 @@ class _SeamState extends State<Seam> {
               children: [
                 // The line itself: a hairline at rest, accented when held.
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 120),
+                  duration: context.motion(120),
                   width: _active ? 3 : 1,
                   color: _active
                       ? scheme.primary.withValues(alpha: _dragging ? .9 : .6)
@@ -138,11 +140,11 @@ class _SeamState extends State<Seam> {
                 // The grip, dead center on the line.
                 if (!widget.quiet || _active)
                   AnimatedContainer(
-                  duration: const Duration(milliseconds: 120),
+                  duration: context.motion(120),
                   width: 5,
                   height: 40,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: context.corners(3),
                     color: _active
                         ? scheme.primary
                         : scheme.onSurfaceVariant.withValues(alpha: .38),
@@ -190,7 +192,7 @@ class SeamButton extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: Icon(icon, size: 16, color: scheme.onSurfaceVariant),
+            child: Icon(icon, size: context.iconSize(16), color: scheme.onSurfaceVariant),
           ),
         ),
       ),
@@ -308,7 +310,7 @@ class RevealTab extends StatelessWidget {
                   leading == !rtl
                       ? AppIcons.chevronForward
                       : AppIcons.chevronBack,
-                  size: 18,
+                  size: context.iconSize(18),
                   color: scheme.onSurfaceVariant,
                 ),
               ),

@@ -4,12 +4,12 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_inputs.dart';
+import '../../../../domain/models/messenger.dart';
 
 /// A file the person chose to send.
 class PickedAttachment {
@@ -123,7 +123,7 @@ class _PollFormState extends State<_PollForm> {
                 if (_options.length > 2) IconButton(tooltip: context.l10n.removeOption(i + 1), icon: const Icon(AppIcons.close), onPressed: () => setState(() => _options.removeAt(i).dispose())),
               ]),
             ),
-          if (dup) Text(context.l10n.twoOptionsAreTheSame, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: AppText.small)),
+          if (dup) Text(context.l10n.twoOptionsAreTheSame, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: context.text.small)),
           if (_options.length < _max) TextButton.icon(key: const ValueKey('poll-add'), onPressed: () => setState(() => _options.add(TextEditingController())), icon: const Icon(AppIcons.plus), label: Text(context.l10n.addOption)),
         ]),
         Column(children: [

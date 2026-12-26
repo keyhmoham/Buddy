@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/room_work.dart';
 import '../../../../domain/models/messenger_message.dart';
+import '../../../../domain/models/room_work.dart';
 
 /// A bot's commands as the entries of the composer's "/" list.
 List<PromptCommand> botPromptCommands(BotInfo? bot) => [
@@ -58,7 +58,7 @@ class MessageButtons extends StatelessWidget {
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (var i = 0; i < row.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 4),
+                  if (i > 0) SizedBox(width: context.space(4)),
                   Expanded(child: _ButtonTile(button: row[i], busy: busy == row[i].id, onPress: onPress, fallback: scheme.primary)),
                 ],
               ]),
@@ -82,7 +82,7 @@ class _ButtonTile extends StatelessWidget {
     final enabled = button.actionable && !busy;
     return Material(
       color: color.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.corners(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('btn-${button.id}'),
@@ -97,9 +97,9 @@ class _ButtonTile extends StatelessWidget {
               if (busy)
                 SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: color))
               else if (_iconed(button))
-                Icon(_iconOf(button), size: 14, color: color),
-              if (busy || _iconed(button)) const SizedBox(width: 5),
-              Flexible(child: Text(button.text, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: AppText.label))),
+                Icon(_iconOf(button), size: context.iconSize(14), color: color),
+              if (busy || _iconed(button)) SizedBox(width: context.space(5)),
+              Flexible(child: Text(button.text, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: context.weight(700), fontSize: context.text.label))),
             ]),
           ),
         ),

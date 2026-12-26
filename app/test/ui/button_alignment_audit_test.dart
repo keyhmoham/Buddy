@@ -65,8 +65,8 @@ void main() {
           tester,
         ) async {
           final theme = dark
-              ? AppTheme.darkWith(const Color(0xFF14B8A6), pack: pack)
-              : AppTheme.lightWith(const Color(0xFF14B8A6), pack: pack);
+              ? AppTheme.fromPack(pack, Brightness.dark, accent: const Color(0xFF14B8A6))
+              : AppTheme.fromPack(pack, Brightness.light, accent: const Color(0xFF14B8A6));
           await tester.pumpWidget(
             MaterialApp(
               theme: theme,

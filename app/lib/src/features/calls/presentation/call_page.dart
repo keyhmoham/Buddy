@@ -2,19 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/avatar_face.dart';
+import '../../../design/widgets/halo_avatar.dart';
+import '../../../shared/app_dependencies.dart';
 import 'call_service.dart';
 import 'rtc_session.dart';
-import '../../../design/widgets/halo_avatar.dart';
 
 /// Full-screen call UI: ringing / active / ended with WebRTC media when
 /// [CallService.mediaSupported].
@@ -358,25 +357,25 @@ class _CallPageState extends State<CallPage> {
                                 widget.video
                                     ? AppIcons.video
                                     : AppIcons.phone,
-                                size: 40,
+                                size: context.iconSize(40),
                                 color: ThemeRoles.wellInk(context),
                               ),
                             ),
                           );
                         }),
-                        const SizedBox(height: 20),
+                        SizedBox(height: context.space(20)),
                         Text(widget.peerLabel,
-                            style: const TextStyle(
-                                fontSize: AppText.title, fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 8),
+                            style: TextStyle(
+                                fontSize: context.text.title, fontWeight: context.weight(700))),
+                        SizedBox(height: context.space(8)),
                         Text(_status,
                             style: TextStyle(
                                 color: scheme.onSurfaceVariant)),
                         if (!CallService.mediaSupported) ...[
-                          const SizedBox(height: 12),
+                          SizedBox(height: context.space(12)),
                           Text(context.l10n.mediaRunsOnTheMobileDesktop,
                               style: TextStyle(
-                                  fontSize: AppText.small,
+                                  fontSize: context.text.small,
                                   color: scheme.onSurfaceVariant)),
                         ],
                         const Spacer(),
@@ -404,7 +403,7 @@ class _CallPageState extends State<CallPage> {
                       },
                     ),
                     if (widget.video) ...[
-                      const SizedBox(width: 24),
+                      SizedBox(width: context.space(24)),
                       _RoundAction(
                         color: _cameraOff
                             ? scheme.secondary
@@ -443,7 +442,7 @@ class _CallPageState extends State<CallPage> {
                                 ? null
                                 : () => _run(() => _hangUp(decline: true)),
                           ),
-                          const SizedBox(width: 36),
+                          SizedBox(width: context.space(36)),
                           _RoundAction(
                             color: AppColors.successOf(context),
                             icon: AppIcons.phone,
@@ -512,10 +511,10 @@ class _RoundAction extends StatelessWidget {
             padding: const EdgeInsets.all(18),
           ),
           onPressed: onPressed,
-          child: Icon(icon, size: 28),
+          child: Icon(icon, size: context.iconSize(28)),
         ),
-        const SizedBox(height: 8),
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        SizedBox(height: context.space(8)),
+        Text(label, style: TextStyle(fontWeight: context.weight(600))),
       ],
     );
   }

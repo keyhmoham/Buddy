@@ -7,6 +7,7 @@ import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
 import 'package:buddy/src/features/admin/presentation/admin_tone.dart';
 import 'package:buddy/src/features/admin/presentation/admin_table.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 void main() {
   Future<void> pumpWide(WidgetTester tester, Widget child) async {
@@ -202,7 +203,7 @@ void main() {
     late List<Color> palette;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+        theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
         home: Builder(
           builder: (context) {
             palette = adminPalette(context);

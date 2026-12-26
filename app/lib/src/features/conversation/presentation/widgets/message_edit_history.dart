@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../data/services/buddy_service.dart';
 import '../../../../design/widgets/overlay_panels.dart';
-import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../domain/models/room_message.dart';
+import '../../../../shared/rich_text/rich_post_content.dart';
 
 /// Opens a sheet of the current body and every earlier wording of [message].
 Future<void> showMessageEditHistory(
@@ -90,14 +90,14 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
             children: [
               Text(context.l10n.editHistory,
                   style: TextStyle(
-                      fontSize: AppText.heading,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.heading,
+                      fontWeight: context.weight(700),
                       color: scheme.onSurface)),
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Text(context.l10n.earlierWordingOfThisMessageNewest,
                   style: TextStyle(
-                      fontSize: AppText.label, color: scheme.onSurfaceVariant)),
-              const SizedBox(height: 16),
+                      fontSize: context.text.label, color: scheme.onSurfaceVariant)),
+              SizedBox(height: context.space(16)),
               Expanded(child: _body(scheme)),
             ],
           ),
@@ -118,14 +118,14 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.clock,
-              size: 36, color: scheme.onSurfaceVariant),
-          const SizedBox(height: 10),
+              size: context.iconSize(36), color: scheme.onSurfaceVariant),
+          SizedBox(height: context.space(10)),
           Text(context.l10n.couldNotLoadEditHistory,
               style: TextStyle(
-                  fontSize: AppText.body,
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.text.body,
+                  fontWeight: context.weight(700),
                   color: scheme.onSurface)),
-          const SizedBox(height: 6),
+          SizedBox(height: context.space(6)),
           TextButton(onPressed: _load, child: Text(context.l10n.tryAgain)),
         ]),
       );
@@ -148,7 +148,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
           headers: headers,
         ),
         for (var i = 0; i < history.previous.length; i++) ...[
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           _versionCard(
             scheme: scheme,
             label: i == history.previous.length - 1 ? context.l10n.original : context.l10n.earlier,
@@ -164,7 +164,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
             child: Text(
               context.l10n.noEarlierWordingIsKeptFor,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
           ),
       ],
@@ -180,7 +180,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
     required Map<String, String> headers,
   }) {
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
+      duration: context.motion(180),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: current
@@ -205,13 +205,13 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
                   color: current
                       ? scheme.primary.withValues(alpha: 0.14)
                       : scheme.onSurface.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: context.corners(999),
                 ),
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: AppText.small,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.small,
+                    fontWeight: context.weight(700),
                     letterSpacing: 0.2,
                     color: current ? scheme.primary : scheme.onSurfaceVariant,
                   ),
@@ -220,20 +220,20 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
               const Spacer(),
               Text(_formatWhen(at),
                   style: TextStyle(
-                      fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                      fontSize: context.text.small, color: scheme.onSurfaceVariant)),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           if (body.trim().isEmpty)
             Text('(empty)',
                 style: TextStyle(
-                    fontSize: AppText.body,
+                    fontSize: context.text.body,
                     fontStyle: FontStyle.italic,
                     color: scheme.onSurfaceVariant))
           else
             DefaultTextStyle.merge(
               style: TextStyle(
-                fontSize: AppText.body,
+                fontSize: context.text.body,
                 height: 1.4,
                 color: scheme.onSurface,
               ),

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../shared/widgets/avatar.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/mini_tag.dart';
-import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../shared/widgets/avatar.dart';
 
 class SpaceSettingsGroup extends StatelessWidget {
   const SpaceSettingsGroup({
@@ -45,7 +47,7 @@ class SpaceSettingsGroup extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(empty!,
                           style: TextStyle(
-                              fontSize: AppText.small, color: colors.onSurfaceVariant)))),
+                              fontSize: context.text.small, color: colors.onSurfaceVariant)))),
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0)
                 Divider(
@@ -61,7 +63,7 @@ class SpaceSettingsGroup extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
               child: Text(footer!,
                   style:
-                      TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant))),
+                      TextStyle(fontSize: context.text.small, color: colors.onSurfaceVariant))),
       ]),
     );
   }
@@ -97,9 +99,8 @@ class SpaceSettingsRow extends StatelessWidget {
           height: 32,
           decoration: ShapeDecoration(
               color: ThemeRoles.wellFill(context),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12))),
-          child: Icon(icon, size: 18, color: ThemeRoles.wellInk(context)),
+              shape: context.style.shape(context.corner(12))),
+          child: Icon(icon, size: context.iconSize(18), color: ThemeRoles.wellInk(context)),
         );
     return InkWell(
       onTap: onTap,
@@ -107,26 +108,26 @@ class SpaceSettingsRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(children: [
           lead,
-          const SizedBox(width: 12),
+          SizedBox(width: context.space(12)),
           Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                 Text(title,
                     style: TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: accent ? FontWeight.w700 : FontWeight.w700,
+                        fontSize: context.text.body,
+                        fontWeight: accent ? context.weight(700) : context.weight(700),
                         color: accent ? colors.primary : null)),
                 if (subtitle != null)
                   Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(subtitle!,
                           style: TextStyle(
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               height: 1.3,
                               color: colors.onSurfaceVariant))),
               ])),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+          if (trailing != null) ...[SizedBox(width: context.space(8)), trailing!],
         ]),
       ),
     );
@@ -151,15 +152,15 @@ class StatsStrip extends StatelessWidget {
           Expanded(
               child: Column(children: [
             Text('$value',
-                style: const TextStyle(
-                    fontSize: AppText.heading, letterSpacing: -.4, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 2),
+                style: TextStyle(
+                    fontSize: context.text.heading, letterSpacing: -.4, fontWeight: context.weight(700))),
+            SizedBox(height: context.space(2)),
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: AppText.small,
-                    fontWeight: FontWeight.w600,
+                    fontSize: context.text.small,
+                    fontWeight: context.weight(600),
                     color: colors.onSurfaceVariant)),
           ])),
       ]),
@@ -206,7 +207,7 @@ class MemberTile extends StatelessWidget {
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (isMe) ...[
           MiniTag(context.l10n.you, AppColors.primaryOf(context)),
-          const SizedBox(width: 6),
+          SizedBox(width: context.space(6)),
         ],
         MiniTag(
             switch (_role) {

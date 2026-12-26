@@ -1,11 +1,14 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../../../design/theme/style_context.dart';
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
-import 'viz_canvas.dart';
 import 'chart_spec.dart';
 import 'distribution_charts.dart';
+import 'viz_canvas.dart';
 
 /// Concentric progress rings (activity rings): one ring per row (`value`
 /// of `max`, default 100), with an optional center figure and a legend.
@@ -31,8 +34,8 @@ class RadialBars extends StatelessWidget {
     if (rings.isEmpty) return const NoData();
     final chart = TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
+      duration: context.motion(900),
+      curve: context.motionCurve,
       builder: (context, t, _) => SizedBox.square(
         dimension: size,
         child: CustomPaint(
@@ -40,7 +43,7 @@ class RadialBars extends StatelessWidget {
           child: Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (props['centerLabel'] != null)
-                Text(asText(props['centerLabel']), style: VizText.value(p).copyWith(fontSize: size / 7, fontWeight: FontWeight.w700)),
+                Text(asText(props['centerLabel']), style: VizText.value(p).copyWith(fontSize: size / 7, fontWeight: context.weight(700))),
               if (props['centerCaption'] != null) Text(asText(props['centerCaption']), style: VizText.label(p)),
             ]),
           ),
@@ -53,9 +56,9 @@ class RadialBars extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Swatch(color: r.$4),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Text(r.$1, style: VizText.label(p).copyWith(fontSize: 13)),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Text(format != null ? formatValue(r.$2, format) : '${formatValue(r.$2, null)} / ${formatValue(r.$3, null)}', style: VizText.value(p)),
           ]),
         ),
@@ -64,7 +67,7 @@ class RadialBars extends StatelessWidget {
       title: s(props['title']),
       subtitle: s(props['subtitle']),
       child: asBool(props['legend'], true)
-          ? Wrap(spacing: 20, runSpacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [chart, legend])
+          ? Wrap(spacing: context.space(20), runSpacing: context.space(12), crossAxisAlignment: WrapCrossAlignment.center, children: [chart, legend])
           : chart,
     );
   }

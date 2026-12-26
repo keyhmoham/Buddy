@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../data/services/messenger_api.dart';
+import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
 import 'network_search.dart';
-import '../../../../domain/models/gateway_exception.dart';
 
 /// What the person did to posts and people since they were read, shown at once wherever the same one stands (a list, its own
 /// page) and taken back when the network refuses.

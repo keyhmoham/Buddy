@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../domain/models/bot.dart';
-import '../../../domain/models/space.dart';
+import '../../../core/utils/active_timer.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../domain/models/bot.dart';
+import '../../../domain/models/room_message.dart';
+import '../../../domain/models/space.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/tool_avatar.dart';
-import '../../../core/utils/active_timer.dart';
-import '../../../domain/models/room_message.dart';
 
 /// Owns workspace session data and async loaders (spaces, rooms, bots,
 /// messages). UI (animations, dialogs, BuildContext) stays on the screen.

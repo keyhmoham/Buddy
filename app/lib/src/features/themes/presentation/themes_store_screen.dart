@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../design/customization/default_theme_packs.dart';
+import '../../../design/customization/theme_pack.dart';
+import '../../../design/customization/theme_pack_controller.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/customization/default_theme_packs.dart';
-import '../../../design/customization/theme_pack.dart';
-import '../../../design/customization/theme_pack_controller.dart';
-import '../../../domain/models/bot.dart';
-import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../design/widgets/skeleton.dart';
-import 'theme_studio_screen.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/bot.dart';
+import '../../../shared/app_dependencies.dart';
+import 'theme_studio_screen.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
 class ThemesStoreScreen extends StatefulWidget {
@@ -102,10 +103,10 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
-            AppMetrics.gutter,
+            context.metrics.gutter,
             0,
-            AppMetrics.gutter,
-            24 + MediaQuery.viewPaddingOf(context).bottom,
+            context.metrics.gutter,
+            context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
           ),
           children: [
             _PosterGrid(
@@ -137,9 +138,9 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
               ],
             ),
             if (_loading)
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: SkeletonListTile(),
+              Padding(
+                padding: context.insets(const EdgeInsets.only(top: 12)),
+                child: const SkeletonListTile(),
               )
             else if (_error != null)
               NothingHere(
@@ -222,7 +223,7 @@ class _ThemePoster extends StatelessWidget {
       fontWeight: FontWeight.w700,
     );
     return GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.inner),
+      borderRadius: context.corners(AppShape.inner),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
         child: Column(
@@ -231,7 +232,7 @@ class _ThemePoster extends StatelessWidget {
             Container(
               height: 96,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: context.corners(16),
                 border: Border.all(color: p.divider),
                 gradient: LinearGradient(
                   begin: AlignmentDirectional.topStart,
@@ -242,7 +243,7 @@ class _ThemePoster extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Text(
@@ -282,7 +283,7 @@ class _ThemePoster extends StatelessWidget {
                             onPressed: onApply,
                           ),
                           if (price != null) ...[
-                            const SizedBox(width: 8),
+                            SizedBox(width: context.space(8)),
                             Expanded(
                               child: Text(
                                 price!,

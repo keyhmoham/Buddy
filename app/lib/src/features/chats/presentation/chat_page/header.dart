@@ -136,7 +136,7 @@ mixin _ChatPageHeader on _ChatPageBase {
       IconButton(
         tooltip: context.l10n.voiceCall,
         visualDensity: VisualDensity.compact,
-        icon: const Icon(AppIcons.phone, size: 20),
+        icon: Icon(AppIcons.phone, size: context.iconSize(20)),
         onPressed: () async {
           await _callPage.ensure();
           if (!mounted) return;
@@ -151,7 +151,7 @@ mixin _ChatPageHeader on _ChatPageBase {
       IconButton(
         tooltip: context.l10n.videoCall,
         visualDensity: VisualDensity.compact,
-        icon: const Icon(AppIcons.video, size: 20),
+        icon: Icon(AppIcons.video, size: context.iconSize(20)),
         onPressed: () async {
           await _callPage.ensure();
           if (!mounted) return;

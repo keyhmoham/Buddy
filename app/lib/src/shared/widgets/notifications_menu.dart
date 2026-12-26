@@ -1,24 +1,26 @@
 import 'dart:async';
-import '../../core/utils/active_timer.dart';
+
 import 'package:flutter/material.dart';
 
-import '../app_dependencies.dart';
+import '../../core/l10n/inline_text.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
+import '../../core/utils/active_timer.dart';
 import '../../design/layout/breakpoints.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/design_palette.dart';
-import '../../domain/models/app_notification.dart';
-import '../../core/l10n/inline_text.dart';
-import 'avatar.dart';
-import '../../design/widgets/page_parts.dart';
-import '../../design/widgets/panel_empty.dart';
-import '../../design/widgets/segmented_tab_bar.dart';
-import '../../design/widgets/skeleton.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/docked_panel.dart';
-import '../../design/widgets/row_parts.dart';
+import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/page_tiles.dart';
+import '../../design/widgets/panel_empty.dart';
+import '../../design/widgets/row_parts.dart';
+import '../../design/widgets/segmented_tab_bar.dart';
+import '../../design/widgets/skeleton.dart';
+import '../../domain/models/app_notification.dart';
+import '../app_dependencies.dart';
+import 'avatar.dart';
 
 /// The way to the notifications from the top of a page, with how many are
 /// unread.
@@ -237,7 +239,7 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+    padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -351,8 +353,8 @@ class _InviteRow extends StatelessWidget {
     final when = agoOf(context, DateTime.tryParse('${invite['created_at'] ?? ''}'));
     return AppRow(
       leading: AvatarFace(
-        size: AppMetrics.avatar,
-        borderRadius: BorderRadius.circular(16),
+        size: context.metrics.avatar,
+        borderRadius: context.corners(16),
         backgroundColor: Colors.transparent,
         foregroundImage: image,
         onImageError: image == null ? null : (_, _) {},
@@ -374,7 +376,7 @@ class _InviteRow extends StatelessWidget {
         children: [
           RoundAction(
             icon: AppIcons.close,
-            iconSize: 20,
+            iconSize: context.iconSize(20),
             tooltip: context.l10n.decline,
             onPressed: busy ? null : onDecline,
           ),

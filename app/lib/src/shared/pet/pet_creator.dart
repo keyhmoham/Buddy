@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_spacing.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
@@ -63,8 +63,8 @@ class _PetCreatorState extends State<PetCreator> {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: AppText.label,
-          fontWeight: FontWeight.w500,
+          fontSize: context.text.label,
+          fontWeight: context.weight(500),
           color: scheme.onSurfaceVariant,
         ),
       ),
@@ -99,7 +99,7 @@ class _PetCreatorState extends State<PetCreator> {
                 ),
                 decoration: BoxDecoration(
                   color: on ? hex.withValues(alpha: .08) : null,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: context.corners(14),
                   border: Border.all(
                     color: on ? hex : scheme.outlineVariant,
                     style: BorderStyle.solid,
@@ -109,12 +109,12 @@ class _PetCreatorState extends State<PetCreator> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Pet(size: 40, look: preview, animated: false),
-                    const SizedBox(height: 2),
+                    SizedBox(height: context.space(2)),
                     Text(
                       name,
                       style: TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w500,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(500),
                         color: on ? hex : scheme.onSurface,
                       ),
                     ),
@@ -132,13 +132,13 @@ class _PetCreatorState extends State<PetCreator> {
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.warningOf(context),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: context.corners(999),
                     ),
                     child: Text(
                       l.petAdmin,
                       style: TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                         letterSpacing: .3,
                         color: scheme.onPrimary,
                       ),
@@ -169,7 +169,7 @@ class _PetCreatorState extends State<PetCreator> {
           ),
           decoration: BoxDecoration(
             color: hex.withValues(alpha: .12),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: context.corners(20),
             border: Border.all(color: hex.withValues(alpha: .25)),
           ),
           child: Column(
@@ -184,7 +184,7 @@ class _PetCreatorState extends State<PetCreator> {
               const SizedBox(height: gap),
               Text(
                 l.petGiveTap,
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: gap),
               GestureDetector(
@@ -204,14 +204,14 @@ class _PetCreatorState extends State<PetCreator> {
                     ),
                     decoration: BoxDecoration(
                       color: context.surfaceColor(SurfaceRole.card),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: context.corners(999),
                       border: Border.all(color: hex.withValues(alpha: .33)),
                     ),
                     child: Text(
                       l.petSurprise,
                       style: TextStyle(
-                        fontSize: AppText.label,
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.text.label,
+                        fontWeight: context.weight(700),
                         color: hex,
                       ),
                     ),
@@ -224,8 +224,8 @@ class _PetCreatorState extends State<PetCreator> {
         const SizedBox(height: gap),
         Wrap(
           alignment: WrapAlignment.center,
-          spacing: 6,
-          runSpacing: 6,
+          spacing: context.space(6),
+          runSpacing: context.space(6),
           children: [
             for (final (id, text) in moods)
               Semantics(
@@ -243,7 +243,7 @@ class _PetCreatorState extends State<PetCreator> {
                     ),
                     decoration: BoxDecoration(
                       color: _mood == id ? hex.withValues(alpha: .13) : null,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: context.corners(999),
                       border: Border.all(
                         color: _mood == id ? hex : scheme.outlineVariant,
                       ),
@@ -251,8 +251,8 @@ class _PetCreatorState extends State<PetCreator> {
                     child: Text(
                       text,
                       style: TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w500,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(500),
                         color: _mood == id ? hex : scheme.onSurfaceVariant,
                       ),
                     ),
@@ -263,8 +263,8 @@ class _PetCreatorState extends State<PetCreator> {
         ),
         label(l.petColour),
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: context.space(10),
+          runSpacing: context.space(10),
           children: [
             for (final c in petColors)
               Semantics(

@@ -7,9 +7,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
 import '../../elpian/core/lenient.dart';
 import '../../elpian/widgets/elpian_icon.dart';
-import '../../core/l10n/l10n.dart';
 
 num? asNum(Object? v) {
   if (v is num) return v.isFinite ? v : null;

@@ -1,12 +1,14 @@
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/design_palette.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'space_computer.dart';
-import '../../../design/tokens/design_palette.dart';
 
 /// The colors of a screen: the same in light and dark themes, as a real one.
 abstract final class Screen {
@@ -121,7 +123,7 @@ class ComputerMonitor extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
                 decoration: BoxDecoration(
                   color: Screen.bezel,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: context.corners(16),
                   border: Border.all(color: Screen.bezelEdge),
                   boxShadow: const [
                     BoxShadow(
@@ -134,16 +136,16 @@ class ComputerMonitor extends StatelessWidget {
                 child: Column(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: context.corners(12),
                       child: AspectRatio(
                         aspectRatio: 16 / 10,
                         child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 350),
+                          duration: context.motion(350),
                           child: _screenFor(state),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    SizedBox(height: context.space(4)),
                     ComputerStateLight(state, size: 4),
                   ],
                 ),
@@ -165,7 +167,7 @@ class ComputerMonitor extends StatelessWidget {
                 height: 4,
                 decoration: BoxDecoration(
                   color: Screen.bezelEdge,
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: context.corners(3),
                 ),
               ),
             ],
@@ -242,28 +244,28 @@ class OffScreen extends StatelessWidget {
                           ? AppColors.dangerOf(context).withValues(alpha: .7)
                           : const Color(0x40FFFFFF),
                     ),
-                    SizedBox(height: big ? 10 : 5),
+                    SizedBox(height: big ? context.space(10) : context.space(5)),
                     Text(
                       state.label,
                       style: TextStyle(
                         color: Screen.text,
                         fontSize: big ? 15 : 10,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: context.weight(600),
                         letterSpacing: .2,
                       ),
                     ),
                     if (big) ...[
-                      const SizedBox(height: 4),
+                      SizedBox(height: context.space(4)),
                       Text(
                         state == ComputerState.none
                             ? context.l10n.wakeItToStartItsDesktop
                             : context.l10n.itsFilesAreKeptWhileIt,
-                        style: const TextStyle(
-                          color: Color(0x66E8ECEF),
-                          fontSize: AppText.label,
+                        style: TextStyle(
+                          color: const Color(0x66E8ECEF),
+                          fontSize: context.text.label,
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: context.space(16)),
                       action!,
                     ],
                   ],
@@ -303,13 +305,13 @@ class BusyScreen extends StatelessWidget {
                   backgroundColor: const Color(0x1AFFFFFF),
                 ),
               ),
-              SizedBox(height: big ? 14 : 7),
+              SizedBox(height: big ? context.space(14) : context.space(7)),
               Text(
                 label,
                 style: TextStyle(
                   color: Screen.text,
                   fontSize: big ? 14 : 10,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: context.weight(600),
                 ),
               ),
             ],
@@ -421,7 +423,7 @@ class _DesktopTrouble extends StatelessWidget {
                 size: big ? 34 : 20,
                 color: const Color(0x66FFFFFF),
               ),
-              SizedBox(height: big ? 10 : 5),
+              SizedBox(height: big ? context.space(10) : context.space(5)),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
                 child: Text(
@@ -434,10 +436,10 @@ class _DesktopTrouble extends StatelessWidget {
                 ),
               ),
               if (big) ...[
-                const SizedBox(height: 14),
+                SizedBox(height: context.space(14)),
                 FilledButton.tonalIcon(
                   onPressed: onRetry,
-                  icon: const Icon(AppIcons.refreshCw, size: 18),
+                  icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
                   label: Text(context.l10n.tryAgain),
                 ),
               ],

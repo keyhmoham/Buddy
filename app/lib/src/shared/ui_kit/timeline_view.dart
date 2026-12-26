@@ -1,10 +1,12 @@
 import 'dart:math' as math;
+
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
-import '../../design/tokens/app_text.dart';
+
+import '../../design/theme/style_context.dart';
+import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
-import 'data_widgets.dart';
 
 /// Label → value pairs (a description list), in one or more columns.
 class KeyValueList extends StatelessWidget {
@@ -16,9 +18,9 @@ class KeyValueList extends StatelessWidget {
     final p = VizPalette.of(context);
     final items = <(String, Widget)>[];
     final style = TextStyle(
-        fontSize: AppText.label,
+        fontSize: context.text.label,
         color: p.textPrimary,
-        fontWeight: FontWeight.w500,
+        fontWeight: context.weight(500),
         fontFeatures: const [FontFeature.tabularFigures()]);
     Widget valueOf(Object? v, String? format, String? type) {
       if (type == 'trend')
@@ -75,8 +77,8 @@ class KeyValueList extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(e.$1,
-                    style: TextStyle(fontSize: AppText.small, color: p.textSecondary)),
-                const SizedBox(height: 2),
+                    style: TextStyle(fontSize: context.text.small, color: p.textSecondary)),
+                SizedBox(height: context.space(2)),
                 e.$2,
               ],
             ),
@@ -88,8 +90,8 @@ class KeyValueList extends StatelessWidget {
             child: Row(children: [
               Expanded(
                   child: Text(e.$1,
-                      style: TextStyle(fontSize: AppText.label, color: p.textSecondary))),
-              const SizedBox(width: 12),
+                      style: TextStyle(fontSize: context.text.label, color: p.textSecondary))),
+              SizedBox(width: context.space(12)),
               Flexible(
                   child: Align(alignment: AlignmentDirectional.centerEnd, child: e.$2)),
             ]),
@@ -105,7 +107,7 @@ class KeyValueList extends StatelessWidget {
       final cols = math.max(1, math.min(columns, (box.maxWidth / 140).floor()));
       final w = (box.maxWidth - (cols - 1) * 16) / cols;
       return Wrap(
-        spacing: 16,
+        spacing: context.space(16),
         children: [for (final e in items) SizedBox(width: w, child: entry(e))],
       );
     });
@@ -159,7 +161,7 @@ class TimelineView extends StatelessWidget {
                       ),
                     ]),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: context.space(10)),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 14, top: 2),
@@ -173,8 +175,8 @@ class TimelineView extends StatelessWidget {
                                   asText(field(rows[i], tf) ??
                                       field(rows[i], 'label')),
                                   style: TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w600,
+                                      fontSize: context.text.body,
+                                      fontWeight: context.weight(600),
                                       color: p.textPrimary)),
                             ),
                             if (field(rows[i], timeField) != null)
@@ -182,7 +184,7 @@ class TimelineView extends StatelessWidget {
                                   formatValue(
                                       field(rows[i], timeField), timeFormat),
                                   style:
-                                      VizText.label(p).copyWith(fontSize: AppText.small)),
+                                      VizText.label(p).copyWith(fontSize: context.text.small)),
                           ]),
                           if (field(rows[i], sf) != null ||
                               field(rows[i], 'subtitle') != null)
@@ -192,7 +194,7 @@ class TimelineView extends StatelessWidget {
                                   asText(field(rows[i], sf) ??
                                       field(rows[i], 'subtitle')),
                                   style: TextStyle(
-                                      fontSize: AppText.label, color: p.textSecondary)),
+                                      fontSize: context.text.label, color: p.textSecondary)),
                             ),
                           if (field(rows[i], 'status') != null)
                             Padding(

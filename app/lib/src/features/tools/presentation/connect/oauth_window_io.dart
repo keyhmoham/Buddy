@@ -6,9 +6,10 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/page_app_bar.dart';
 
 /// Where the provider sends the person back. The in-app web view stops at
 /// it before it loads, so it only has to be an address the provider accepts:
@@ -65,7 +66,7 @@ Future<String?> _inBrowser(BuildContext context, String url) async {
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(
             context.l10n.signInInTheBrowserWhen),
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         TextField(
             controller: controller,
             autofocus: true,

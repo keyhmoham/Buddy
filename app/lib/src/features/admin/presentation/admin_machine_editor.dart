@@ -1,18 +1,20 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_inputs.dart';
-import 'admin_widgets.dart';
-import 'admin_model_editors.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
 import '../../../design/widgets/app_amount_field.dart';
-import '../../../core/utils/json_read.dart';
+import '../../../design/widgets/app_inputs.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_model_editors.dart';
+import 'admin_widgets.dart';
 
 class MachineEditor extends StatefulWidget {
   const MachineEditor({
@@ -124,12 +126,12 @@ class _MachineEditorState extends State<MachineEditor> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AdminText(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+          AdminText(label, style: TextStyle(fontWeight: context.weight(700))),
           AdminText(
             context.l10n.reserveBilledCeiling(reserve == null ? appL10n.data('auto') : _size(reserve, unit), _size(billed, unit), max == null ? appL10n.data('auto') : _size(max, unit)),
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           AdminStackedBar(
             legend: false,
             height: 14,
@@ -185,7 +187,7 @@ class _MachineEditorState extends State<MachineEditor> {
                   values['max_cpu'],
                   'vCPU',
                 ),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space(16)),
                 range(
                   'RAM',
                   values['reserve_memory'],
@@ -193,10 +195,10 @@ class _MachineEditorState extends State<MachineEditor> {
                   values['max_memory'],
                   'GB',
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: context.space(14)),
                 Wrap(
-                  spacing: 16,
-                  runSpacing: 6,
+                  spacing: context.space(16),
+                  runSpacing: context.space(6),
                   children: [
                     for (final (label, color) in [
                       ('Idle reserve', AppColors.successOf(context)),
@@ -211,11 +213,11 @@ class _MachineEditorState extends State<MachineEditor> {
                             height: 10,
                             decoration: BoxDecoration(
                               color: color,
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: context.corners(3),
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          AdminText(label, style: const TextStyle(fontSize: AppText.small)),
+                          SizedBox(width: context.space(6)),
+                          AdminText(label, style: TextStyle(fontSize: context.text.small)),
                         ],
                       ),
                   ],
@@ -223,7 +225,7 @@ class _MachineEditorState extends State<MachineEditor> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.billedSize,
             icon: AppIcons.cpu,
@@ -232,7 +234,7 @@ class _MachineEditorState extends State<MachineEditor> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 sizeChips('cpu', 'vCPU', const [.5, 1, 2, 4, 8, 16], 'vCPU'),
-                const SizedBox(height: 20),
+                SizedBox(height: context.space(20)),
                 sizeChips('memory', 'RAM', const [
                   .5,
                   1,
@@ -242,7 +244,7 @@ class _MachineEditorState extends State<MachineEditor> {
                   16,
                   32,
                 ], 'GB'),
-                const SizedBox(height: 20),
+                SizedBox(height: context.space(20)),
                 AppAmountField(
                   label: context.l10n.disk,
                   value: values['disk'] ?? 4,
@@ -259,7 +261,7 @@ class _MachineEditorState extends State<MachineEditor> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.idleReserve,
             icon: AppIcons.moon,
@@ -275,7 +277,7 @@ class _MachineEditorState extends State<MachineEditor> {
                   'vCPU',
                   auto: true,
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: context.space(20)),
                 sizeChips(
                   'reserve_memory',
                   'RAM',
@@ -286,7 +288,7 @@ class _MachineEditorState extends State<MachineEditor> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.ceiling,
             icon: AppIcons.arrowUpToLine,
@@ -301,7 +303,7 @@ class _MachineEditorState extends State<MachineEditor> {
                   'vCPU',
                   auto: true,
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: context.space(20)),
                 sizeChips(
                   'max_memory',
                   'RAM',
@@ -312,7 +314,7 @@ class _MachineEditorState extends State<MachineEditor> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.timeLimits,
             icon: AppIcons.timer,
@@ -338,7 +340,7 @@ class _MachineEditorState extends State<MachineEditor> {
                     if (life < v) values['max_lifetime_min'] = v;
                   }),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: context.space(20)),
                 AppAmountField(
                   label: context.l10n.longestRun,
                   value: values['max_lifetime_min'] ?? 480,
@@ -356,7 +358,7 @@ class _MachineEditorState extends State<MachineEditor> {
                     if (idle > v) values['provider_idle_min'] = v;
                   }),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: context.space(20)),
                 AppAmountField(
                   label: context.l10n.oneCommandMayTake,
                   value: values['command_timeout_sec'] ?? 300,

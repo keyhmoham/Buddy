@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../services/messenger_api.dart';
-import '../../domain/models/messenger.dart';
-import '../repositories/messenger_repository.dart';
-import 'plugin_contract.dart';
-import '../../domain/models/messenger_message.dart';
 import '../../domain/models/gateway_exception.dart';
+import '../../domain/models/messenger.dart';
+import '../../domain/models/messenger_message.dart';
+import '../repositories/messenger_repository.dart';
+import '../services/messenger_api.dart';
+import 'plugin_contract.dart';
 
 /// The messenger plugins, as the app sees them.
 ///

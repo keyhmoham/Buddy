@@ -9,6 +9,7 @@ import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 
 import 'admin_fixtures.dart';
 import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 /// Writes screenshots when ADMIN_SHOTS names a directory.
 final shots = Platform.environment['ADMIN_SHOTS'];
@@ -34,7 +35,7 @@ void main() {
     late Future<Map<String, dynamic>?> result;
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: Builder(
         builder: (context) => Scaffold(
           body: Center(
@@ -253,7 +254,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final calls = <(String, Map<String, dynamic>)>[];
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: Scaffold(
         body: AdminPageContent(
           page: name,

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/settings_kit.dart';
-import 'assistant_common.dart';
-import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/quiet_list.dart';
-import '../../../core/utils/json_read.dart';
+import '../../../design/widgets/settings_kit.dart';
+import '../../../design/widgets/soft_card.dart';
+import '../../../shared/app_dependencies.dart';
+import 'assistant_common.dart';
 
 /// The setup checklist: what the person's assistant depends on, each Ready,
 /// Not checked or Needs setup from the node's real answer, with how to fix
@@ -67,7 +67,7 @@ class SetupPanel extends StatelessWidget {
             title: context.l10n.optional,
             children: [for (final i in optional) _SetupTile(item: i)],
           ),
-        const SizedBox(height: 32),
+        SizedBox(height: context.space(32)),
       ];
       return ListView(children: children);
     },
@@ -94,22 +94,22 @@ class SetupPanel extends StatelessWidget {
               children: [
                 Text(
                   done ? context.l10n.allSet : context.l10n.ofReady(ready, required.length),
-                  style: const TextStyle(
-                    fontSize: AppText.heading,
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    fontSize: context.text.heading,
+                    fontWeight: context.weight(700),
                     letterSpacing: -.4,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: context.space(2)),
                 Text(
                   done
                       ? context.l10n.everythingYourAssistantDependsOnIs
                       : context.l10n.finishTheseSoYourAssistantCan,
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                SizedBox(height: context.space(AppSpacing.md)),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.corners(12),
                   child: LinearProgressIndicator(
                     minHeight: 8,
                     value: required.isEmpty ? 1 : ready / required.length,

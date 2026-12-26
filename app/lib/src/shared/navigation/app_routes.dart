@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
+import '../../domain/models/chat_summary.dart';
 import '../../domain/models/uploaded_file.dart';
 import '../app_dependencies.dart';
-import '../../domain/models/chat_summary.dart';
 
 /// The app's navigator, for what is raised outside any page: the
 /// confirmations of the desktop host agent, a menu whose page has closed.

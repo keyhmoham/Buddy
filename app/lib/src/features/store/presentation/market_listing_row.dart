@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
-import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../domain/models/bot.dart';
-import '../../../design/widgets/page_parts.dart';
+
 import '../../../core/l10n/inline_text.dart';
-import '../../../shared/widgets/bot_avatar.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../domain/models/bot.dart';
+import '../../../shared/widgets/bot_avatar.dart';
 
 /// Something published: a tap tells all about it, Get adds it to a space.
 class ListingRow extends StatelessWidget {
@@ -41,10 +43,10 @@ class ListingRow extends StatelessWidget {
     context,
     Builder(
       builder: (sheet) => Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppMetrics.gutter,
+        padding: EdgeInsets.fromLTRB(
+          context.metrics.gutter,
           4,
-          AppMetrics.gutter,
+          context.metrics.gutter,
           16,
         ),
         child: Column(
@@ -54,7 +56,7 @@ class ListingRow extends StatelessWidget {
             Row(
               children: [
                 _ListingArt(listing: listing, radius: 32),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 Expanded(
                   child: SheetTitle(
                     listing.name,
@@ -77,7 +79,7 @@ class ListingRow extends StatelessWidget {
                   child: Text(listing.description),
                 ),
               ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.space(16)),
             WideButton(
               label: context.l10n.addToASpace,
               icon: AppIcons.plus,
@@ -95,7 +97,7 @@ class ListingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AppRow(
-    leading: _ListingArt(listing: listing, radius: AppMetrics.avatar / 2),
+    leading: _ListingArt(listing: listing, radius: context.metrics.avatar / 2),
     title: listing.name,
     titleDirection: scriptDirectionOf(listing.name),
     subtitle: Text(

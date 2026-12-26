@@ -1,12 +1,15 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
-import 'viz_canvas.dart';
 import 'chart_spec.dart';
 import 'distribution_charts.dart';
+import 'viz_canvas.dart';
 
 class _Word {
   _Word(this.text, this.value, this.row, this.index);
@@ -53,7 +56,7 @@ class WordCloud extends StatelessWidget {
         final t = hi == lo ? 1.0 : math.sqrt((w.value - lo) / (hi - lo));
         w.size = minF + (maxF - minF) * t;
         w.color = colorful ? p.series(i % VizPalette.maxSeries) : Color.lerp(p.textMuted, p.accent, t)!;
-        final m = measureText(w.text, TextStyle(fontSize: w.size, fontWeight: FontWeight.w700));
+        final m = measureText(w.text, TextStyle(fontSize: w.size, fontWeight: context.weight(700)));
         w.rect = Rect.zero;
         for (var k = 0; k < 900; k++) {
           final a = k * 0.35, r = 2.2 * a;

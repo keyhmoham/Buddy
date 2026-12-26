@@ -1,5 +1,5 @@
-import 'network_mark.dart';
 import '../../../domain/models/chat_summary.dart';
+import 'network_mark.dart';
 
 /// The id of the badge for Decillion's own chats (people, agents and rooms that
 /// are not on another messenger).

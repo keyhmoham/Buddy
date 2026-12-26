@@ -4,10 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/theme/theme_chrome.dart';
 import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/theme_chrome.dart';
+import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_connect_dialog.dart';
@@ -45,7 +44,7 @@ class ExternalLink extends StatelessWidget {
           unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
         }
       },
-      child: Text(label, style: TextStyle(fontSize: AppText.small, color: scheme.primary)),
+      child: Text(label, style: TextStyle(fontSize: context.text.small, color: scheme.primary)),
     );
   }
 }
@@ -292,9 +291,9 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     if (_enabled == null && _failed == null) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 16),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+      return Padding(
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
+        child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
       );
     }
     if (_enabled == false || (_enabled == null && _failed != null)) {
@@ -322,7 +321,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
           ),
         ),
         if (filters.length > 1) ...[
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           SegmentedTabBar(
             labels: [for (final f in filters) f.label],
             selectedIndex: filters.indexWhere((f) => f.id == _filter),
@@ -334,11 +333,11 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
             },
           ),
         ],
-        const SizedBox(height: 10),
+        SizedBox(height: context.space(10)),
         if (_loading)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          Padding(
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
+            child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
           )
         else if (_failed != null)
           Row(
@@ -375,10 +374,10 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
             ),
           ),
         if (_message != null) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: context.space(6)),
           Text(_message!, style: TextStyle(color: scheme.error)),
         ],
-        const SizedBox(height: 6),
+        SizedBox(height: context.space(6)),
         // Glama's licence: a visible credit on every screen that shows its data.
         Center(
           child: ExternalLink(url: glamaCredit.url, label: glamaCredit.text),
@@ -394,9 +393,9 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: (warn ? scheme.error : scheme.onSurface).withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: context.corners(20),
       ),
-      child: Text(text, style: TextStyle(fontSize: AppText.small, color: ink)),
+      child: Text(text, style: TextStyle(fontSize: context.text.small, color: ink)),
     );
   }
 
@@ -416,13 +415,13 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(AppIcons.check, size: 16, color: scheme.primary),
-              const SizedBox(width: 4),
+              Icon(AppIcons.check, size: context.iconSize(16), color: scheme.primary),
+              SizedBox(width: context.space(4)),
               Text(
                 context.l10n.added2,
                 style: TextStyle(
                   color: scheme.primary,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: context.weight(700),
                 ),
               ),
             ],
@@ -469,7 +468,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                             c.name.isEmpty ? '?' : c.name[0].toUpperCase(),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        SizedBox(width: context.space(12)),
                         Expanded(
                           child: Row(
                             children: [
@@ -478,18 +477,18 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                                   c.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: AppText.body,
-                                    fontWeight: FontWeight.w700,
+                                  style: TextStyle(
+                                    fontSize: context.text.body,
+                                    fontWeight: context.weight(700),
                                   ),
                                 ),
                               ),
                               if (c.boosted) ...[
-                                const SizedBox(width: 8),
+                                SizedBox(width: context.space(8)),
                                 Text(
                                   context.l10n.promoted,
                                   style: TextStyle(
-                                    fontSize: AppText.small,
+                                    fontSize: context.text.small,
                                     color: scheme.onSurfaceVariant,
                                   ),
                                 ),
@@ -497,27 +496,27 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                             ],
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        SizedBox(width: context.space(8)),
                         action,
                       ],
                     ),
                     if (c.description.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      SizedBox(height: context.space(8)),
                       Text(
                         c.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: AppText.label,
+                          fontSize: context.text.label,
                           height: 1.35,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
                     ],
-                    const SizedBox(height: 10),
+                    SizedBox(height: context.space(10)),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                      spacing: context.space(6),
+                      runSpacing: context.space(6),
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         if (c.toolCount > 0)
@@ -552,15 +551,15 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                   children: [
                     Text(
                       authSentence(c.auth),
-                      style: const TextStyle(fontSize: AppText.label, height: 1.4),
+                      style: TextStyle(fontSize: context.text.label, height: 1.4),
                     ),
                     if (tools.shown.isNotEmpty) ...[
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(10)),
                       Text(
                         context.l10n.whatItCanDo,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(fontWeight: context.weight(700)),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: context.space(4)),
                       for (final t in tools.shown)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 2),
@@ -569,7 +568,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
@@ -578,21 +577,21 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                         Text(
                           context.l10n.andMore(tools.more),
                           style: TextStyle(
-                            fontSize: AppText.small,
+                            fontSize: context.text.small,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
                     ],
-                    const SizedBox(height: 10),
+                    SizedBox(height: context.space(10)),
                     Wrap(
-                      spacing: 14,
-                      runSpacing: 4,
+                      spacing: context.space(14),
+                      runSpacing: context.space(4),
                       children: [
                         if (c.qualityLabel.isNotEmpty)
                           Text(
                             context.l10n.toolQuality(c.qualityLabel),
                             style: TextStyle(
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),

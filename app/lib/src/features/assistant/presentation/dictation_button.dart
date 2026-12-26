@@ -5,9 +5,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:record/record.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 
 /// The composer's microphone. It records 16 kHz mono PCM, sends it as WAV to developer.dictate
@@ -114,13 +115,13 @@ class _DictationButtonState extends State<DictationButton> {
         tooltip: context.l10n.dictate,
         style: style,
         onPressed: _start,
-        icon: const Icon(AppIcons.mic, size: 20),
+        icon: Icon(AppIcons.mic, size: context.iconSize(20)),
       ),
       _State.recording => IconButton(
         tooltip: context.l10n.stopAndWriteItDown,
         style: style,
         onPressed: _stop,
-        icon: Icon(AppIcons.circleStop, size: 20, color: scheme.error),
+        icon: Icon(AppIcons.circleStop, size: context.iconSize(20), color: scheme.error),
       ),
       _State.writing => const SizedBox(
         width: 40,

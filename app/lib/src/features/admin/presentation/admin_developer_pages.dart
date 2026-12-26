@@ -1,17 +1,20 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import 'admin_widgets.dart';
-import 'admin_page_content.dart';
-import 'admin_table.dart';
-import 'admin_editors.dart';
-import 'admin_format.dart';
 import '../../../design/widgets/app_dialog.dart';
 import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_editors.dart';
+import 'admin_format.dart';
+import 'admin_page_content.dart';
+import 'admin_table.dart';
+import 'admin_widgets.dart';
 
 Widget buildDeveloperPage(AdminPageContentState state) {
     final overview = asJsonMap(state.widget.results['developer.admin_orgs']);
@@ -254,7 +257,7 @@ Future<void> buildShowDeveloperOrg(AdminPageContentState state, Map<String, dyna
                     size: 44,
                     icon: AppIcons.building2,
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: context.space(12)),
                   Expanded(
                     child: primaryCell(
                       '${org['name']}',
@@ -268,7 +271,7 @@ Future<void> buildShowDeveloperOrg(AdminPageContentState state, Map<String, dyna
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: context.space(16)),
               AdminGrid(
                 maxColumns: 4,
                 children: [

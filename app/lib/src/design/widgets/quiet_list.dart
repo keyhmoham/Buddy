@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../theme/pack_switch.dart';
+import '../theme/style_context.dart';
 import '../tokens/design_palette.dart';
 import 'page_parts.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
-import '../theme/pack_switch.dart';
 
 /// A row that may carry a second line under its name.
 abstract interface class SubtitledRow {
@@ -30,7 +32,7 @@ class QuietList extends StatelessWidget {
     return _WideIcons(
       wide: wide,
       child: ListCard(
-        inset: inset ?? (wide ? 44 : 36) + AppMetrics.rowGap,
+        inset: inset ?? (wide ? 44 : 36) + context.metrics.rowGap,
         children: children,
       ),
     );
@@ -88,13 +90,13 @@ class QuietTile extends StatelessWidget implements SubtitledRow {
     Widget? lead = icon == null
         ? null
         : danger
-        ? Icon(icon, size: 20, color: p.danger)
+        ? Icon(icon, size: context.iconSize(20), color: p.danger)
         : IconTile(icon, size: line.isEmpty ? 36 : 44, warning: warning);
     if (wide && lead != null) lead = SizedBox(width: 44, child: Center(child: lead));
     final row = AppRow(
       title: label,
       titleColor: danger ? p.danger : null,
-      minHeight: line.isEmpty ? 56 : AppMetrics.row,
+      minHeight: line.isEmpty ? 56 : context.metrics.row,
       leading: lead,
       subtitle: line.isEmpty
           ? null

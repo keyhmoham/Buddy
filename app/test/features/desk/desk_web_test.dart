@@ -10,6 +10,7 @@ import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/features/desk/presentation/web_page_view.dart';
 
 import '../../fake_buddy_service.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 const _page = '/v1/proxy/0000000000000001626f3df602aaad3d/orders';
 
@@ -96,13 +97,13 @@ void main() {
   test('the page loads signed in, in the app theme', () async {
     final service = FakeBuddyService();
     const accent = Color(0xFF8B7BFF);
-    final theme = webPageTheme(AppTheme.darkWith(accent), accent: accent);
+    final theme = webPageTheme(AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent), accent: accent);
     expect(theme['mode'], 'dark');
     expect(theme['accent'], '#8b7bff');
     // The page gets the app's own scheme: its primary is the accent itself.
     expect(
       (theme['scheme'] as Map)['primary'],
-      hex(AppTheme.darkWith(accent).colorScheme.primary),
+      hex(AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent).colorScheme.primary),
     );
     final url = Uri.parse(webPageUrl(service, _page, theme));
     expect(url.path, _page);
@@ -118,7 +119,7 @@ void main() {
     );
     expect(
       scheme['surface'],
-      hex(AppTheme.darkWith(accent).colorScheme.surface),
+      hex(AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent).colorScheme.surface),
     );
     expect(
       () => webPageUrl(service, 'https://evil.example/', theme),

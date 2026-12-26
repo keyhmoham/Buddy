@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -12,11 +11,12 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
-import 'deferred_desk_panel.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
+import 'deferred_desk_panel.dart';
 
 /// What a host can ask of the shell.
 class ChatShellController {

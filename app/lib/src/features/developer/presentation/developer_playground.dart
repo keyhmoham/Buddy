@@ -1,14 +1,16 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
 
 class Models extends Loaded {
   const Models({required super.service});
@@ -57,15 +59,15 @@ class _ModelsState extends LoadedState<Models> {
           decoration: InputDecoration(
               prefixIcon: const Icon(AppIcons.search),
               hintText: context.l10n.searchModels)),
-      const SizedBox(height: 10),
-      Wrap(spacing: 8, runSpacing: 8, children: [
+      SizedBox(height: context.space(10)),
+      Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
         for (final t in ['all', ...types])
           ChoiceChip(
               label: Text(t),
               selected: type == t,
               onSelected: (_) => setState(() => type = t)),
       ]),
-      const SizedBox(height: 10),
+      SizedBox(height: context.space(10)),
       if (shown.isEmpty) empty(context, context.l10n.noModelsMatch),
       for (final m in shown)
         ListTile(
@@ -83,7 +85,7 @@ class _ModelsState extends LoadedState<Models> {
               tooltip: context.l10n.copyModelId,
               onPressed: () =>
                   Clipboard.setData(ClipboardData(text: '${m['id']}')),
-              icon: const Icon(AppIcons.copy, size: 18)),
+              icon: Icon(AppIcons.copy, size: context.iconSize(18))),
         ),
     ]);
   }
@@ -161,14 +163,14 @@ class _PlaygroundState extends LoadedState<Playground> {
               ],
               onChanged: (v) => setState(() => model = v ?? model),
             ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           TextField(
               controller: prompt,
               minLines: 3,
               maxLines: 10,
               decoration: InputDecoration(
                   labelText: context.l10n.message2, border: const OutlineInputBorder())),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           FilledButton.icon(
               onPressed: running || chat.isEmpty ? null : _run,
               icon: running
@@ -178,10 +180,10 @@ class _PlaygroundState extends LoadedState<Playground> {
                       child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(AppIcons.play),
               label: Text(context.l10n.run)),
-          const SizedBox(height: 6),
+          SizedBox(height: context.space(6)),
           Text(context.l10n.chargedToThisOrganizationLikeAny,
               style: TextStyle(
-                  fontSize: AppText.small,
+                  fontSize: context.text.small,
                   color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ]),
       ),
@@ -195,11 +197,11 @@ class _PlaygroundState extends LoadedState<Playground> {
                   style: TextStyle(color: Theme.of(context).colorScheme.error))
             else
               SelectableText('${r['text'] ?? ''}'),
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             Text(
                 context.l10n.inOutMs(count(r['tokensIn']), count(r['tokensOut']), usd(r['cost']), "${r['latencyMs']}"),
                 style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ]),
         ),

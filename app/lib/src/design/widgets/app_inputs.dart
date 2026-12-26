@@ -2,13 +2,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../theme/pack_switch.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_shape.dart';
-import '../tokens/app_text.dart';
 import '../tokens/theme_roles.dart';
 import '../tokens/theme_surface.dart';
 import 'glass_surface.dart';
 import 'segmented_tab_bar.dart';
-import '../theme/pack_switch.dart';
 
 export '../tokens/app_shape.dart';
 
@@ -36,21 +36,21 @@ class AppFieldLabel extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
                   style: TextStyle(
-                      fontSize: AppText.body,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.body,
+                      fontWeight: context.weight(700),
                       color: scheme.onSurface)),
               if (hint != null) ...[
-                const SizedBox(height: 2),
+                SizedBox(height: context.space(2)),
                 Text(hint!,
                     style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         height: 1.3,
                         color: scheme.onSurfaceVariant)),
               ],
             ]),
           ),
           if (trailing != null) ...[
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             // Never more than about half the row: long values shrink with
             // an ellipsis instead of overflowing or squeezing the label.
             ConstrainedBox(
@@ -95,14 +95,14 @@ class AppChoiceField<T> extends StatelessWidget {
     final selected = choices.where((c) => c.value == value).firstOrNull;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       AppFieldLabel(label, hint: hint),
-      Wrap(spacing: 8, runSpacing: 8, children: [
+      Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
         for (final choice in choices)
           ChoiceChip(
             selected: choice.value == value,
             avatar: choice.icon == null
                 ? null
                 : Icon(choice.icon,
-                    size: 18,
+                    size: context.iconSize(18),
                     color: choice.value == value
                         ? scheme.onSecondaryContainer
                         : scheme.onSurfaceVariant),
@@ -112,9 +112,9 @@ class AppChoiceField<T> extends StatelessWidget {
           ),
       ]),
       if (selected?.hint != null) ...[
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Text(selected!.hint!,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
       ],
     ]);
   }
@@ -153,9 +153,9 @@ class AppSegmentedField<T> extends StatelessWidget {
         ),
       ),
       if (selected?.hint != null) ...[
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Text(selected!.hint!,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
       ],
     ]);
   }
@@ -192,26 +192,26 @@ class AppSwitchCard extends StatelessWidget {
                   color: value
                       ? ThemeRoles.selectedInk(context)
                       : scheme.onSurfaceVariant),
-              const SizedBox(width: 14),
+              SizedBox(width: context.space(14)),
             ],
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
-                        style: const TextStyle(
-                            fontSize: AppText.body, fontWeight: FontWeight.w700)),
+                        style: TextStyle(
+                            fontSize: context.text.body, fontWeight: context.weight(700))),
                     if (subtitle != null) ...[
-                      const SizedBox(height: 2),
+                      SizedBox(height: context.space(2)),
                       Text(subtitle!,
                           style: TextStyle(
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               height: 1.3,
                               color: scheme.onSurfaceVariant)),
                     ],
                   ]),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: context.space(10)),
             PackSwitch(
               value: value,
               onChanged: onChanged,
@@ -248,8 +248,8 @@ class AppConfirmCheck extends StatelessWidget {
         controlAffinity: ListTileControlAffinity.leading,
         title: Text(label,
             style: TextStyle(
-                fontSize: AppText.label,
-                fontWeight: FontWeight.w600,
+                fontSize: context.text.label,
+                fontWeight: context.weight(600),
                 color: scheme.onErrorContainer)),
       ),
     );
@@ -268,8 +268,8 @@ class AppMeter extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: value.isFinite ? value.clamp(0.0, 1.0) : 0.0),
-      duration: const Duration(milliseconds: 650),
-      curve: Curves.easeOutCubic,
+      duration: context.motion(650),
+      curve: context.motionCurve,
       builder: (context, v, _) => LayoutBuilder(
         builder: (context, constraints) => Container(
           height: height,

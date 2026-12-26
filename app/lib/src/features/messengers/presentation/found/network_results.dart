@@ -2,24 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../shared/app_dependencies.dart';
+import '../../../../core/l10n/inline_text.dart';
+import '../../../../design/theme/pack_switch.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/design_palette.dart';
-import '../../../../domain/models/messenger_find.dart';
 import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/page_tiles.dart';
+import '../../../../design/widgets/row_parts.dart';
+import '../../../../domain/models/messenger_find.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../chat/media_view.dart' show durationLabel, humanSize;
 import '../network_mark.dart';
 import '../platform_traits.dart';
-import '../../../../core/l10n/inline_text.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
-import '../../../../shared/navigation/app_routes.dart';
-import '../../../../design/widgets/page_tiles.dart';
-import '../../../../design/widgets/row_parts.dart';
-import '../../../../design/theme/pack_switch.dart';
 
 String findKindLabel(BuildContext context, String kind, {bool popular = false}) => switch (kind) {
       FindKinds.people => inlineText(context, 'People', 'افراد'),
@@ -102,7 +102,7 @@ class SourcesSheet extends StatelessWidget {
             return MergeSemantics(
               child: AppRow(
                 key: ValueKey('find-source-${s.key}${own ? '-careful' : ''}'),
-                leading: own ? const IconTile(AppIcons.warning, warning: true) : PlatformBadge(platform: s.platform, size: AppMetrics.avatar),
+                leading: own ? const IconTile(AppIcons.warning, warning: true) : PlatformBadge(platform: s.platform, size: context.metrics.avatar),
                 title: own ? kinds(s, true) : (s.name == net ? net : '$net · ${s.name}'),
                 subtitle: Text(risky ? '${own ? '' : '${kinds(s, true)}. '}${inlineText(context, 'May get your account limited', 'ممکن است حساب شما را محدود کند')}' : kinds(s, false), maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
                 onTap: () => unawaited(set(!on)),
@@ -112,7 +112,7 @@ class SourcesSheet extends StatelessWidget {
           }
 
           return Padding(
-            padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, 16),
+            padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               SheetTitle(inlineText(context, 'Where to search', 'کجا جستجو شود'), text: inlineText(context, 'Your words go to a network only when you press Search.', 'نوشته‌ی شما فقط وقتی جستجو را بزنید به شبکه‌ها می‌رود.')),
               ListCard(children: [
@@ -121,7 +121,7 @@ class SourcesSheet extends StatelessWidget {
                   if (s.offers.any((o) => o.risky)) row(s, risky: true),
                 ],
               ]),
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               WideButton(
                 icon: AppIcons.plus,
                 label: inlineText(context, 'Connect a messenger', 'اتصال پیام‌رسان'),
@@ -158,7 +158,7 @@ RegExp? _wordsOf(String query) {
 TextSpan markedSpan(BuildContext context, String text, String query, {TextStyle? style}) {
   final words = _wordsOf(query);
   if (words == null) return TextSpan(text: text, style: style);
-  final mark = TextStyle(color: context.palette.accentText, fontWeight: FontWeight.w700);
+  final mark = TextStyle(color: context.palette.accentText, fontWeight: context.weight(700));
   final spans = <TextSpan>[];
   var from = 0;
   for (final m in words.allMatches(text)) {
@@ -240,7 +240,7 @@ class _FoundRowState extends State<FoundRow> {
       titleDirection: textDirectionOf(title),
       leading: FoundAvatar(found: widget.found, api: api),
       mark: h.verified || h.suspicious || h.sponsored
-          ? Row(mainAxisSize: MainAxisSize.min, spacing: 5, children: [
+          ? Row(mainAxisSize: MainAxisSize.min, spacing: context.space(5), children: [
               if (h.verified) VerifiedMark(label: inlineText(context, 'Verified', 'تأیید شده')),
               if (h.suspicious) _Tag(h.warning == 'fake' ? inlineText(context, 'Fake', 'جعلی') : inlineText(context, 'Scam', 'کلاهبرداری'), p.danger),
               if (h.sponsored) _Tag(inlineText(context, 'Sponsored', 'تبلیغ'), p.onWarningSoft),
@@ -255,7 +255,7 @@ class _FoundRowState extends State<FoundRow> {
       time: m == null ? '' : foundWhen(context, m.ts),
       end: picture != null
           ? ClipRRect(
-              borderRadius: BorderRadius.circular(AppShape.control),
+              borderRadius: context.corners(AppShape.control),
               child: SizedBox.square(
                 dimension: 56,
                 child: Stack(fit: StackFit.expand, children: [
@@ -293,8 +293,8 @@ class _OnPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 5),
-        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(AppShape.control)),
-        child: Text(text, style: const TextStyle(color: Colors.white, fontSize: AppText.small)),
+        decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(AppShape.control)),
+        child: Text(text, style: TextStyle(color: Colors.white, fontSize: context.text.small)),
       );
 }
 
@@ -305,8 +305,8 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6),
-        decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: BorderRadius.circular(AppShape.control)),
-        child: Text(text, style: TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700, color: color)),
+        decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: context.corners(AppShape.control)),
+        child: Text(text, style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: color)),
       );
 }
 
@@ -336,7 +336,7 @@ class ShowMore extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 6),
           child: busy
-              ? const Padding(padding: EdgeInsets.all(12), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+              ? Padding(padding: context.insets(const EdgeInsets.all(12)), child: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
               : TextButton(onPressed: onTap, child: Text(inlineText(context, 'Show more', 'بیشتر'))),
         ),
       );
@@ -355,12 +355,12 @@ class RowSkeleton extends StatelessWidget {
       child: ListCard(children: [
         for (final w in const [150.0, 110.0, 180.0])
           SizedBox(
-            height: AppMetrics.row,
+            height: context.metrics.row,
             child: Row(children: [
-              const SizedBox(width: 12),
-              Container(width: AppMetrics.avatar, height: AppMetrics.avatar, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(16))),
-              const SizedBox(width: AppMetrics.rowGap),
-              Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [bar(w, 11), const SizedBox(height: 8), bar(w * .7, 9)]),
+              SizedBox(width: context.space(12)),
+              Container(width: context.metrics.avatar, height: context.metrics.avatar, decoration: BoxDecoration(color: c, borderRadius: context.corners(16))),
+              SizedBox(width: context.metrics.rowGap),
+              Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [bar(w, 11), SizedBox(height: context.space(8)), bar(w * .7, 9)]),
             ]),
           ),
       ]),
@@ -390,7 +390,7 @@ class FindFailures extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
               child: Row(children: [
                 PlatformBadge(platform: s.source.platform, size: 22),
-                const SizedBox(width: 10),
+                SizedBox(width: context.space(10)),
                 Expanded(child: Text(why, style: AppRow.subtitleStyle(context))),
                 if (until <= now) TextButton(onPressed: () => onRetry(slots), child: Text(inlineText(context, 'Try again', 'دوباره'))),
               ]),
@@ -425,7 +425,7 @@ class QuotaCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: ListCard(children: [
         AppRow(
-          leading: PlatformBadge(platform: slot.source.platform, size: AppMetrics.avatar),
+          leading: PlatformBadge(platform: slot.source.platform, size: context.metrics.avatar),
           title: inlineText(context, 'All public channels', 'همه‌ی کانال‌های عمومی'),
           subtitle: Text(line, style: AppRow.subtitleStyle(context)),
           end: q.premium || (out && q.stars <= 0)
@@ -472,7 +472,7 @@ class FoundMediaGrid extends StatelessWidget {
       button: true,
       label: '${f.hit.where} ${m.body}'.trim(),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
         child: Material(
           color: scheme.surfaceContainerHighest,
           child: InkWell(
@@ -483,7 +483,7 @@ class FoundMediaGrid extends StatelessWidget {
                 covered: f.hit.sensitive,
                 child: url != null
                     ? FoundPicture(url: url)
-                    : Center(child: Icon(search.media == 'photo' ? AppIcons.image : AppIcons.circlePlay, size: 34, color: scheme.primary)),
+                    : Center(child: Icon(search.media == 'photo' ? AppIcons.image : AppIcons.circlePlay, size: context.iconSize(34), color: scheme.primary)),
               ),
               PositionedDirectional(start: 4, bottom: 4, child: NetworkMark(network: f.source.platform, size: 16)),
               if ((media?.durationMs ?? 0) > 0)

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_fab.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
+import '../../../shared/widgets/bot_avatar.dart';
 import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
-import '../../../design/widgets/app_fab.dart';
 
 class VoiceFab extends StatelessWidget {
   const VoiceFab({
@@ -76,7 +77,7 @@ class AgentVoiceSheet extends StatelessWidget {
                       IconButton(
                         tooltip: context.l10n.close,
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(AppIcons.close, size: 20),
+                        icon: Icon(AppIcons.close, size: context.iconSize(20)),
                       ),
                     ],
                   ),
@@ -102,30 +103,30 @@ class AgentVoiceSheet extends StatelessWidget {
                       ring: false,
                       mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
                     ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: context.space(14)),
                   Text(
                     title,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: context.weight(700),
                         ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: context.space(4)),
                   Text(
                     liveCaptions[state] ?? '',
                     style: TextStyle(color: scheme.onSurfaceVariant),
                   ),
                   if (voice.notice.isNotEmpty) ...[
-                    const SizedBox(height: 10),
+                    SizedBox(height: context.space(10)),
                     Text(
                       voice.notice,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: failed ? scheme.error : scheme.onSurfaceVariant,
-                        fontSize: AppText.label,
+                        fontSize: context.text.label,
                       ),
                     ),
                   ],
-                  const SizedBox(height: 16),
+                  SizedBox(height: context.space(16)),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -133,19 +134,19 @@ class AgentVoiceSheet extends StatelessWidget {
                         children: [
                           if (voice.heard.isNotEmpty)
                             Text(appL10n.youColonText(voice.heard),
-                                style: const TextStyle(fontSize: AppText.body)),
+                                style: TextStyle(fontSize: context.text.body)),
                           if (voice.said.isNotEmpty) ...[
-                            const SizedBox(height: 10),
+                            SizedBox(height: context.space(10)),
                             Text('$title: ${voice.said}',
-                                style: const TextStyle(
-                                    fontSize: AppText.body,
-                                    fontWeight: FontWeight.w600)),
+                                style: TextStyle(
+                                    fontSize: context.text.body,
+                                    fontWeight: context.weight(600))),
                           ],
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: context.space(12)),
                   Row(
                     children: [
                       FilledButton.tonalIcon(

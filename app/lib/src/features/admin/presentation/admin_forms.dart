@@ -4,10 +4,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../shared/widgets/backend_action_ui.dart';
-import 'admin_user_forms.dart';
-import 'admin_mcp_form.dart';
 import 'admin_agent_forms.dart';
+import 'admin_mcp_form.dart';
 import 'admin_payout_form.dart';
+import 'admin_user_forms.dart';
 
 /// Reads backend data a form needs to offer choices (providers, categories).
 typedef AdminLookup = Future<dynamic> Function(

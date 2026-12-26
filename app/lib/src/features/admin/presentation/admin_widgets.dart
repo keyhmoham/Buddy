@@ -3,8 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 
 class AdminEmptyState extends StatelessWidget {
@@ -24,19 +25,18 @@ class AdminEmptyState extends StatelessWidget {
             height: 64,
             decoration: ShapeDecoration(
                 color: ThemeRoles.wellFill(context),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(28))),
+                shape: context.style.shape(context.corner(28))),
             child: Icon(icon ?? AppIcons.inbox,
-                size: 30, color: ThemeRoles.wellInk(context)),
+                size: context.iconSize(30), color: ThemeRoles.wellInk(context)),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           Text(context.l10n.dataLoose(title),
               style:
-                  const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
+                  TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700))),
+          SizedBox(height: context.space(4)),
           Text(context.l10n.dataLoose(body),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
         ]),
       ),
     );
@@ -60,14 +60,14 @@ class AdminKeyValue extends StatelessWidget {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                    color: color, borderRadius: BorderRadius.circular(3))),
+                    color: color, borderRadius: context.corners(3))),
           ],
           Expanded(
               child: Text(context.l10n.dataLoose(label),
                   style: TextStyle(
-                      fontSize: AppText.label,
+                      fontSize: context.text.label,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
-          const SizedBox(width: 16),
+          SizedBox(width: context.space(16)),
           Flexible(
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -78,9 +78,9 @@ class AdminKeyValue extends StatelessWidget {
                 child: SelectableText(value.isEmpty ? '—' : value,
                     textAlign: TextAlign.end,
                     style: TextStyle(
-                        fontSize: AppText.label,
+                        fontSize: context.text.label,
                         fontFamily: mono ? 'monospace' : null,
-                        fontWeight: FontWeight.w600)),
+                        fontWeight: context.weight(600))),
               ),
             ),
           ),

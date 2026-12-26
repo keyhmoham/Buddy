@@ -2,13 +2,12 @@
 /// progress, ratings, key–value lists, timelines and callouts.
 library;
 
-import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
-
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
-import '../../design/tokens/app_text.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/app_shape.dart';
 import 'charts/polar_charts.dart';
 import 'palette.dart';
 import 'values.dart';
@@ -97,12 +96,12 @@ class Pill extends StatelessWidget {
         : p.tonal(color);
     final fg = filled ? VizPalette.onFill(color) : p.onTonal(color);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
+      duration: context.motion(220),
       curve: Curves.easeInOutCubicEmphasized,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: context.corners(999),
         border: outline
             ? Border.all(color: color.withValues(alpha: 0.7))
             : null,
@@ -111,15 +110,15 @@ class Pill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: filled ? fg : color),
-            const SizedBox(width: 4),
+            Icon(icon, size: context.iconSize(14), color: filled ? fg : color),
+            SizedBox(width: context.space(4)),
           ] else if (!filled && dot) ...[
             Container(
               width: 6,
               height: 6,
               decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: context.space(6)),
           ],
           Flexible(
             child: Text(
@@ -127,9 +126,9 @@ class Pill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: p.font(
                 TextStyle(
-                  fontSize: AppText.small,
+                  fontSize: context.text.small,
                   height: 1.3,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: context.weight(600),
                   letterSpacing: 0.1,
                   color: fg,
                 ),
@@ -195,7 +194,7 @@ class KitAvatar extends StatelessWidget {
         style: p.font(
           TextStyle(
             fontSize: size * 0.38,
-            fontWeight: FontWeight.w700,
+            fontWeight: context.weight(700),
             color: p.onTonal(hue),
           ),
         ),
@@ -251,7 +250,7 @@ class StatTile extends StatelessWidget {
       style: p.font(
         TextStyle(
           fontSize: compact ? 12 : 13,
-          fontWeight: FontWeight.w500,
+          fontWeight: context.weight(500),
           letterSpacing: 0.1,
           color: p.textSecondary,
         ),
@@ -280,12 +279,12 @@ class StatTile extends StatelessWidget {
                   color: p.onTonal(accent),
                 ),
               ),
-              SizedBox(width: compact ? 8 : 10),
+              SizedBox(width: compact ? context.space(8) : context.space(10)),
             ],
             if (box.maxWidth.isFinite) Expanded(child: label) else label,
           ],
         ),
-        SizedBox(height: compact ? 4 : 8),
+        SizedBox(height: compact ? context.space(4) : context.space(8)),
         // Big figures shrink to fit rather than lose digits.
         FittedBox(
           fit: BoxFit.scaleDown,
@@ -302,7 +301,7 @@ class StatTile extends StatelessWidget {
                     : 32,
                 height: 1.05,
                 letterSpacing: hero ? -1.2 : (compact ? -0.2 : -0.6),
-                fontWeight: hero ? FontWeight.w700 : FontWeight.w600,
+                fontWeight: hero ? context.weight(700) : context.weight(600),
                 fontFeatures: const [FontFeature.tabularFigures()],
                 color: p.textPrimary,
               ),
@@ -313,10 +312,10 @@ class StatTile extends StatelessWidget {
             props['deltaLabel'] != null ||
             props['caption'] != null)
           Padding(
-            padding: EdgeInsets.only(top: compact ? 4 : 8),
+            padding: context.insets(EdgeInsets.only(top: compact ? 4 : 8)),
             child: Wrap(
-              spacing: 6,
-              runSpacing: 4,
+              spacing: context.space(6),
+              runSpacing: context.space(4),
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (delta != null)
@@ -329,14 +328,14 @@ class StatTile extends StatelessWidget {
                   Text(
                     asText(props['deltaLabel'] ?? props['caption']),
                     overflow: TextOverflow.ellipsis,
-                    style: p.font(TextStyle(fontSize: AppText.small, color: p.textMuted)),
+                    style: p.font(TextStyle(fontSize: context.text.small, color: p.textMuted)),
                   ),
               ],
             ),
           ),
         if (trend.length > 1)
           Padding(
-            padding: EdgeInsets.only(top: compact ? 6 : 10),
+            padding: context.insets(EdgeInsets.only(top: compact ? 6 : 10)),
             child: Sparkline(
               values: [
                 for (final t in trend)
@@ -373,7 +372,7 @@ class _DeltaChip extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 8, 2),
       decoration: BoxDecoration(
         color: p.tonal(color),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: context.corners(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -384,16 +383,16 @@ class _DeltaChip extends StatelessWidget {
                 : down
                 ? AppIcons.arrowDown
                 : AppIcons.minus,
-            size: 14,
+            size: context.iconSize(14),
             color: p.onTonal(color),
           ),
-          const SizedBox(width: 2),
+          SizedBox(width: context.space(2)),
           Text(
             formatValue(delta, f.startsWith('+') ? f : '+$f'),
             style: p.font(
               TextStyle(
-                fontSize: AppText.small,
-                fontWeight: FontWeight.w700,
+                fontSize: context.text.small,
+                fontWeight: context.weight(700),
                 fontFeatures: const [FontFeature.tabularFigures()],
                 color: p.onTonal(color),
               ),
@@ -444,9 +443,9 @@ class Callout extends StatelessWidget {
               color: p.tonal(color, 2.4),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 18, color: ink),
+            child: Icon(icon, size: context.iconSize(18), color: ink),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: context.space(12)),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 5),
@@ -460,23 +459,23 @@ class Callout extends StatelessWidget {
                       asText(props['title']),
                       style: p.font(
                         TextStyle(
-                          fontSize: AppText.body,
+                          fontSize: context.text.body,
                           height: 1.3,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: context.weight(700),
                           color: p.textPrimary,
                         ),
                       ),
                     ),
                   if (props['text'] != null)
                     Padding(
-                      padding: EdgeInsets.only(
+                      padding: context.insets(EdgeInsets.only(
                         top: props['title'] != null ? 4 : 0,
-                      ),
+                      )),
                       child: Text(
                         asText(props['text']),
                         style: p.font(
                           TextStyle(
-                            fontSize: AppText.label,
+                            fontSize: context.text.label,
                             height: 1.4,
                             color: p.textSecondary,
                           ),
@@ -484,7 +483,7 @@ class Callout extends StatelessWidget {
                       ),
                     ),
                   if (children.isNotEmpty) ...[
-                    const SizedBox(height: 10),
+                    SizedBox(height: context.space(10)),
                     ...children,
                   ],
                 ],

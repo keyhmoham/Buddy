@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/messenger_find.dart';
+import '../../../../domain/models/messenger_message.dart';
 import '../chat/media_view.dart' show showImageViewer, showVideoViewer;
 import '../chat/message_text.dart';
 import '../row_avatar.dart';
-import '../../../../core/l10n/inline_text.dart';
 import 'found_sheets.dart';
-import '../../../../domain/models/messenger_message.dart';
 
 /// A post of a network as Buddy draws it: who wrote it, the text with its links, every picture, the video, the web page it
 /// points to and the post it quotes. [main] is the post its page is about: larger, and not a way to itself.
@@ -33,7 +33,7 @@ class FoundPostView extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = post, m = h.message;
     final scheme = Theme.of(context).colorScheme;
-    final quiet = TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant);
+    final quiet = TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant);
     final author = h.author.isEmpty ? null : () => onOpen(_author);
     final note = h.pinned
         ? (AppIcons.pinFilled, inlineText(context, 'Pinned', 'سنجاق‌شده'))
@@ -50,17 +50,17 @@ class FoundPostView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(children: [
-                Icon(note.$1, size: 14, color: scheme.onSurfaceVariant),
-                const SizedBox(width: 6),
-                Expanded(child: Text(note.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(fontWeight: FontWeight.w600))),
+                Icon(note.$1, size: context.iconSize(14), color: scheme.onSurfaceVariant),
+                SizedBox(width: context.space(6)),
+                Expanded(child: Text(note.$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(fontWeight: context.weight(600)))),
               ]),
             ),
           InkWell(
             onTap: author,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.corners(12),
             child: Row(children: [
               RowAvatar(name: h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), size: main ? 44 : 36),
-              const SizedBox(width: 10),
+              SizedBox(width: context.space(10)),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   _NameLine(name: h.title, verified: h.verified, size: main ? 15.5 : 14),
@@ -88,7 +88,7 @@ class _NameLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(children: [
-        Flexible(child: Text(name, textDirection: textDirectionOf(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: FontWeight.w700))),
+        Flexible(child: Text(name, textDirection: textDirectionOf(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: context.weight(700)))),
         if (verified) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Icon(AppIcons.badgeCheck, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: inlineText(context, 'Verified', 'تأیید شده'))),
       ]);
 }
@@ -134,7 +134,7 @@ class FoundPostMedia extends StatelessWidget {
       child: SensitiveCover(
         covered: post.sensitive,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: context.corners(16),
           child: LayoutBuilder(
             builder: (context, box) => post.message?.kind == 'video' && media != null ? _video(context, media, box.maxWidth) : _album(context, all, box.maxWidth),
           ),
@@ -200,7 +200,7 @@ class FoundPostMedia extends StatelessWidget {
 
 BoxDecoration _frame(BuildContext context) => BoxDecoration(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.corners(16),
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .6)),
     );
 
@@ -227,13 +227,13 @@ class _CardView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(title, textDirection: textDirectionOf(title), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w700, height: 1.3)),
-                if (card.text.isNotEmpty) Text(card.text, textDirection: textDirectionOf(card.text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
-                const SizedBox(height: 3),
+                Text(title, textDirection: textDirectionOf(title), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), height: 1.3)),
+                if (card.text.isNotEmpty) Text(card.text, textDirection: textDirectionOf(card.text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+                SizedBox(height: context.space(3)),
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(AppIcons.externalLink, size: 12, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 4),
-                  Flexible(child: Text(host, textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
+                  Icon(AppIcons.externalLink, size: context.iconSize(12), color: scheme.onSurfaceVariant),
+                  SizedBox(width: context.space(4)),
+                  Flexible(child: Text(host, textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
                 ]),
               ]),
             ),
@@ -264,11 +264,11 @@ class _QuoteView extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             RowAvatar(name: q.title, url: q.avatar.isEmpty ? null : api.mediaUrlNow(q.avatar), size: 22),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Flexible(child: _NameLine(name: q.title, verified: q.verified, size: 13)),
-            if (q.message != null) ...[const SizedBox(width: 8), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))],
+            if (q.message != null) ...[SizedBox(width: context.space(8)), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))],
           ]),
-          if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 6, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.label, height: 1.4))),
+          if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 6, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, height: 1.4))),
           FoundPostMedia(post: q, api: api),
         ]),
       ),

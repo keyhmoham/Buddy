@@ -6,13 +6,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../data_widgets.dart' show Pill;
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
-import 'viz_canvas.dart';
 import 'chart_spec.dart';
+import 'viz_canvas.dart';
 
 String? _s(Object? v) => v == null ? null : '$v';
 
@@ -65,26 +66,26 @@ class FunnelChart extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
                     Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: 14))),
-                    const SizedBox(width: 8),
-                    Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
-                    const SizedBox(width: 8),
+                    SizedBox(width: context.space(8)),
+                    Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: 14, fontWeight: context.weight(700))),
+                    SizedBox(width: context.space(8)),
                     Pill(text: formatValue(v / first, 'percent:0'), color: base, dot: false),
                   ]),
-                  const SizedBox(height: 6),
+                  SizedBox(height: context.space(6)),
                   LayoutBuilder(builder: (context, box) {
                     final w = widthIn(box);
                     final t = top <= 0 ? 0.0 : (v / top).clamp(0.0, 1.0);
                     return Center(
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: t),
-                        duration: const Duration(milliseconds: 700),
-                        curve: Curves.easeOutCubic,
+                        duration: context.motion(700),
+                        curve: context.motionCurve,
                         builder: (context, t, _) => Container(
                           width: math.max(12, w * t),
                           height: 28,
                           decoration: BoxDecoration(
                             color: Color.lerp(base, p.tonal(base, 2), n / math.max(1, stages.length - 1) * 0.7),
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: context.corners(14),
                           ),
                         ),
                       ),

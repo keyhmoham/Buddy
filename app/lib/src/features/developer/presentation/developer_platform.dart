@@ -1,19 +1,21 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../../design/widgets/quiet_list.dart';
+import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import 'developer_format.dart';
-import '../../../design/widgets/app_dialog.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
 
 class Platforms extends Loaded {
   const Platforms({super.key, required super.service, required super.org});
@@ -180,7 +182,7 @@ class _PlatformsState extends LoadedState<Platforms> {
         icon: AppIcons.appWindow,
         trailing: FilledButton.icon(
             onPressed: _publishFrontend,
-            icon: const Icon(AppIcons.upload, size: 18),
+            icon: Icon(AppIcons.upload, size: context.iconSize(18)),
             label: Text(context.l10n.publish)),
         child: Text(
             context.l10n.publishAnAppTheAgentsOf,
@@ -220,37 +222,37 @@ class _PlatformsState extends LoadedState<Platforms> {
             tooltip: context.l10n.copyAddress,
             onPressed: () =>
                 Clipboard.setData(ClipboardData(text: '${frontend['url']}')),
-            icon: const Icon(AppIcons.copy, size: 18),
+            icon: Icon(AppIcons.copy, size: context.iconSize(18)),
           ),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        SizedBox(height: context.space(AppSpacing.xs)),
         SelectableText('${frontend['url']}',
             style: TextStyle(
                 fontFamily: 'monospace',
-                fontSize: AppText.label,
+                fontSize: context.text.label,
                 color: scheme.onSurface)),
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: context.space(AppSpacing.sm)),
         Text(context.l10n.inTheLoop, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: AppSpacing.xs),
+        SizedBox(height: context.space(AppSpacing.xs)),
         if (agents.isEmpty && tools.isEmpty)
           Text(context.l10n.thisAppUsesNoAgentsOr,
               style: TextStyle(color: scheme.onSurfaceVariant))
         else
-          Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
+          Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xs), children: [
             for (final a in agents)
               Chip(
-                  avatar: const Icon(AppIcons.bot, size: 16),
+                  avatar: Icon(AppIcons.bot, size: context.iconSize(16)),
                   label: Text('${a['name']}')),
             for (final t in tools)
               Chip(
-                  avatar: const Icon(AppIcons.puzzle, size: 16),
+                  avatar: Icon(AppIcons.puzzle, size: context.iconSize(16)),
                   label: Text('${t['display_name'] ?? t['name']}')),
           ]),
-        const SizedBox(height: AppSpacing.sm),
+        SizedBox(height: context.space(AppSpacing.sm)),
         Text(
             context.l10n.peopleOfThisPlatformReachOnly,
             style: TextStyle(
-                fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.35)),
+                fontSize: context.text.label, color: scheme.onSurfaceVariant, height: 1.35)),
       ]),
     );
   }
@@ -290,7 +292,7 @@ class _PlatformsState extends LoadedState<Platforms> {
               icon: const Icon(AppIcons.refreshCw)),
         FilledButton.icon(
             onPressed: building ? null : () => _buildClient(godot),
-            icon: const Icon(AppIcons.wrench, size: 18),
+            icon: Icon(AppIcons.wrench, size: context.iconSize(18)),
             label: Text(client.isEmpty ? context.l10n.build : context.l10n.buildAgain)),
       ]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -307,9 +309,9 @@ class _PlatformsState extends LoadedState<Platforms> {
               godot
                   ? context.l10n.theNextBuildCarriesTheGodot
                   : context.l10n.offAScene3dShowsItsPlaceholder,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
         ),
-        const SizedBox(height: AppSpacing.xs),
+        SizedBox(height: context.space(AppSpacing.xs)),
         if (client.isNotEmpty) ...[
           QuietTile(
             icon: AppIcons.download,
@@ -322,29 +324,29 @@ class _PlatformsState extends LoadedState<Platforms> {
               IconButton(
                 tooltip: context.l10n.copyDownloadAddress,
                 onPressed: () => Clipboard.setData(ClipboardData(text: link)),
-                icon: const Icon(AppIcons.copy, size: 18),
+                icon: Icon(AppIcons.copy, size: context.iconSize(18)),
               ),
               IconButton(
                 tooltip: context.l10n.download,
                 onPressed: () => launchUrl(Uri.parse(link),
                     mode: LaunchMode.externalApplication),
-                icon: const Icon(AppIcons.externalLink, size: 18),
+                icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
               ),
             ]),
           ),
           SelectableText(link,
               style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: AppText.label,
+                  fontSize: context.text.label,
                   color: scheme.onSurface)),
-          const SizedBox(height: AppSpacing.xs),
+          SizedBox(height: context.space(AppSpacing.xs)),
         ],
         if (building)
           Row(children: [
             const SizedBox.square(
                 dimension: 16,
                 child: CircularProgressIndicator(strokeWidth: 2)),
-            const SizedBox(width: AppSpacing.xs),
+            SizedBox(width: context.space(AppSpacing.xs)),
             Expanded(
                 child: Text(context.l10n.building("${build['version'] ?? ''}", "${build['step'] ?? 'starting'}"))),
           ])
@@ -356,7 +358,7 @@ class _PlatformsState extends LoadedState<Platforms> {
                 maxLines: 8,
                 style: TextStyle(
                     fontFamily: 'monospace',
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: scheme.onSurfaceVariant)),
         ] else if (client.isEmpty)
           Text(context.l10n.notBuiltYet,
@@ -388,14 +390,14 @@ class _PlatformsState extends LoadedState<Platforms> {
       icon: AppIcons.layers,
       trailing: FilledButton.icon(
           onPressed: _create,
-          icon: const Icon(AppIcons.plus, size: 18),
+          icon: Icon(AppIcons.plus, size: context.iconSize(18)),
           label: Text(context.l10n.newPlatform)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
             context.l10n.eachPlatformIsAnIsolatedProduct,
             style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
+        SizedBox(height: context.space(AppSpacing.sm)),
+        Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xs), children: [
           for (final p in platforms)
             ChoiceChip(
                 label: Text('${p['name']}'),
@@ -418,7 +420,7 @@ class _PlatformsState extends LoadedState<Platforms> {
           icon: AppIcons.layers,
           trailing: FilledButton.icon(
               onPressed: _create,
-              icon: const Icon(AppIcons.plus, size: 18),
+              icon: Icon(AppIcons.plus, size: context.iconSize(18)),
               label: Text(context.l10n.create)),
           child: Text(
               context.l10n.createAnIsolatedProductEnvironmentFor,
@@ -437,34 +439,34 @@ class _PlatformsState extends LoadedState<Platforms> {
               style: TextStyle(
                   fontFamily: 'monospace',
                   color: scheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600)),
+                  fontWeight: context.weight(600))),
           IconButton(
               tooltip: context.l10n.rename,
               onPressed: () => _rename(platform),
-              icon: const Icon(AppIcons.pencil, size: 18)),
+              icon: Icon(AppIcons.pencil, size: context.iconSize(18))),
           IconButton(
               tooltip: context.l10n.delete2,
               onPressed: () => _delete(platform),
-              icon: const Icon(AppIcons.trash2, size: 18)),
+              icon: Icon(AppIcons.trash2, size: context.iconSize(18))),
         ]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 24, runSpacing: 16, children: [
+          Wrap(spacing: context.space(24), runSpacing: context.space(16), children: [
             Figure(context.l10n.users, count(data['users'] is num ? data['users'] : users.length)),
             Figure(context.l10n.spaces, count(data['spaces'])),
             Figure(context.l10n.agentsApps, count(data['bots'])),
           ]),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           Text(
               platform['mainAccess'] == true
                   ? context.l10n.bridgedToMainBuddyYourUsers
                   : context.l10n.isolatedOnlyThisPlatformSAccounts,
               style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
-          const SizedBox(height: AppSpacing.xs),
+          SizedBox(height: context.space(AppSpacing.xs)),
           SelectableText(
               context.l10n.authRegisterLoginOauthWithPlatform("${platform['slug']}"),
               style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: AppText.label,
+                  fontSize: context.text.label,
                   color: scheme.onSurface)),
         ]),
       ),
@@ -566,21 +568,21 @@ class _PlatformState extends LoadedState<Platform> {
           Text(
               context.l10n.everyNonAdminProductActionOn,
               style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           SelectableText(
               'POST ${kDeveloperApiBase.isEmpty ? '/v1/platform' : '$kDeveloperApiBase/platform'}/{namespace}/{action}\n'
               'Authorization: Bearer dk_live_…\n'
               'Content-Type: application/json',
               style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: AppText.label,
+                  fontSize: context.text.label,
                   color: scheme.onSurface,
                   height: 1.45)),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           Text(
               context.l10n.actionsAcrossNamespacesNodeAdministrationAdm(count(total), namespaces.length),
               style: TextStyle(
-                  fontSize: AppText.label, color: scheme.onSurfaceVariant)),
+                  fontSize: context.text.label, color: scheme.onSurfaceVariant)),
         ]),
       ),
       TextField(
@@ -589,15 +591,15 @@ class _PlatformState extends LoadedState<Platform> {
           decoration: InputDecoration(
               prefixIcon: const Icon(AppIcons.search),
               hintText: context.l10n.searchNamespaceOrAction)),
-      const SizedBox(height: AppSpacing.sm),
-      Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
+      SizedBox(height: context.space(AppSpacing.sm)),
+      Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xs), children: [
         for (final t in ['all', ...names])
           ChoiceChip(
               label: Text(t),
               selected: ns == t,
               onSelected: (_) => setState(() => ns = t)),
       ]),
-      const SizedBox(height: AppSpacing.md),
+      SizedBox(height: context.space(AppSpacing.md)),
       if (shown.isEmpty) empty(context, context.l10n.noActionsMatch),
       for (final n in shown)
         DeveloperCard(
@@ -605,7 +607,7 @@ class _PlatformState extends LoadedState<Platform> {
           icon: AppIcons.folderOpen,
           trailing: Text('${asJsonMaps(n['actions']).length}',
               style: TextStyle(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: context.weight(700),
                   color: scheme.onSurfaceVariant)),
           child: Column(
             children: [
@@ -625,7 +627,7 @@ class _PlatformState extends LoadedState<Platform> {
                       tooltip: context.l10n.copyPath,
                       onPressed: () => Clipboard.setData(
                           ClipboardData(text: '${a['path']}')),
-                      icon: const Icon(AppIcons.copy, size: 18),
+                      icon: Icon(AppIcons.copy, size: context.iconSize(18)),
                     ),
                   ),
             ],

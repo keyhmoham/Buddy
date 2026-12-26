@@ -4,29 +4,29 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'admin_widgets.dart';
-import 'admin_ops_pages.dart';
 import 'admin_ai_pages.dart';
-import 'admin_health_page.dart';
-import 'admin_prompt_editor.dart';
+import 'admin_cards.dart';
+import 'admin_catalog_pages.dart';
+import 'admin_developer_pages.dart';
 import 'admin_editors.dart';
 import 'admin_finance_pages.dart';
-import 'admin_model_editors.dart';
-import 'admin_people_pages.dart';
-import 'admin_machine_editor.dart';
 import 'admin_format.dart';
-import 'admin_developer_pages.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'admin_talent_pages.dart';
-import 'admin_catalog_pages.dart';
-import 'admin_cards.dart';
+import 'admin_health_page.dart';
+import 'admin_machine_editor.dart';
+import 'admin_model_editors.dart';
+import 'admin_ops_pages.dart';
+import 'admin_people_pages.dart';
+import 'admin_prompt_editor.dart';
 import 'admin_reports_pages.dart';
 import 'admin_storage_pages.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_talent_pages.dart';
+import 'admin_widgets.dart';
 
 typedef AdminAction =
     Future<void> Function(
@@ -196,7 +196,7 @@ class AdminPageContentState extends State<AdminPageContent> {
       onRefresh: widget.onRefresh,
       child: ListView(
         key: PageStorageKey(widget.page),
-        padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 48),
+        padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
         children: [
           if (errors.isNotEmpty)
             Container(
@@ -213,7 +213,7 @@ class AdminPageContentState extends State<AdminPageContent> {
                     AppIcons.cloudOff,
                     color: Theme.of(context).colorScheme.onErrorContainer,
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: context.space(12)),
                   Expanded(
                     child: AdminText(
                       errors
@@ -221,7 +221,7 @@ class AdminPageContentState extends State<AdminPageContent> {
                           .join('\n'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
-                        fontSize: AppText.label,
+                        fontSize: context.text.label,
                       ),
                     ),
                   ),
@@ -483,10 +483,10 @@ class AdminPageContentState extends State<AdminPageContent> {
         AdminText(
           context.l10n.whatEveryAgentOnThisNode,
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: context.space(8),
+          runSpacing: context.space(8),
           children: [
             for (final e in engines.entries)
               ChoiceChip(
@@ -527,10 +527,10 @@ class AdminPageContentState extends State<AdminPageContent> {
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
     child: AdminText(
       text,
-      style: const TextStyle(
-        fontSize: AppText.heading,
+      style: TextStyle(
+        fontSize: context.text.heading,
         letterSpacing: -.2,
-        fontWeight: FontWeight.w700,
+        fontWeight: context.weight(700),
       ),
     ),
   );
@@ -543,7 +543,7 @@ class AdminPageContentState extends State<AdminPageContent> {
   }) => Row(
     children: [
       AdminAvatar(name, size: 34, icon: icon, avatar: avatar),
-      const SizedBox(width: 10),
+      SizedBox(width: context.space(10)),
       Expanded(child: primaryCell(name, secondary)),
     ],
   );
@@ -556,7 +556,7 @@ class AdminPageContentState extends State<AdminPageContent> {
         return Row(
           children: [
             Expanded(child: main),
-            for (final action in actions) ...[const SizedBox(width: 8), action],
+            for (final action in actions) ...[SizedBox(width: context.space(8)), action],
           ],
         );
       }
@@ -564,10 +564,10 @@ class AdminPageContentState extends State<AdminPageContent> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           main,
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: context.space(8),
+            runSpacing: context.space(8),
             alignment: WrapAlignment.end,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: actions,
@@ -589,8 +589,8 @@ class AdminPageContentState extends State<AdminPageContent> {
     builder: (context, constraints) {
       final buttons = Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 4,
-        runSpacing: 4,
+        spacing: context.space(4),
+        runSpacing: context.space(4),
         children: actions,
       );
       final wide = constraints.maxWidth >= 560;
@@ -607,7 +607,7 @@ class AdminPageContentState extends State<AdminPageContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (subtitle != null) subtitle,
-                  const SizedBox(height: 6),
+                  SizedBox(height: context.space(6)),
                   buttons,
                 ],
               ),
@@ -636,7 +636,7 @@ class AdminPageContentState extends State<AdminPageContent> {
 
   TextStyle muted() => TextStyle(
     color: Theme.of(context).colorScheme.onSurfaceVariant,
-    fontSize: AppText.small,
+    fontSize: context.text.small,
     height: 1.35,
   );
 }

@@ -2,24 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/design_palette.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../core/l10n/inline_text.dart';
-import 'today_controller.dart';
+import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
-import '../../../design/widgets/page_tiles.dart';
-import '../../../design/widgets/docked_panel.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../core/utils/json_read.dart';
+import 'today_controller.dart';
 
 /// Opens the day and its tasks: a page on phones, a panel at the side on
 /// wider screens.
@@ -98,7 +99,7 @@ class _TasksPanelState extends State<TasksPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
             child: SegmentedTabBar(
               labels: [for (final f in TodayFilter.values) _name(f)],
               selectedIndex: _day.filter.index,
@@ -111,10 +112,10 @@ class _TasksPanelState extends State<TasksPanel> {
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
-                  AppMetrics.gutter,
+                  context.metrics.gutter,
                   0,
-                  AppMetrics.gutter,
-                  24 + MediaQuery.viewPaddingOf(context).bottom,
+                  context.metrics.gutter,
+                  context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
                 ),
                 children: _parts(),
               ),
@@ -127,11 +128,11 @@ class _TasksPanelState extends State<TasksPanel> {
 
   List<Widget> _parts() {
     if (!_day.loaded) {
-      return const [
-        SizedBox(height: 12),
-        SkeletonListTile(),
-        SkeletonListTile(),
-        SkeletonListTile(),
+      return [
+        SizedBox(height: context.space(12)),
+        const SkeletonListTile(),
+        const SkeletonListTile(),
+        const SkeletonListTile(),
       ];
     }
     if (!_day.available) {
@@ -336,10 +337,10 @@ class TaskRow extends StatelessWidget {
       showAppSheet<void>(
         context,
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppMetrics.gutter,
+          padding: EdgeInsets.fromLTRB(
+            context.metrics.gutter,
             0,
-            AppMetrics.gutter,
+            context.metrics.gutter,
             16,
           ),
           child: Column(
@@ -463,17 +464,17 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
     if (task.isEmpty) return const SizedBox.shrink();
     return Material(
       color: ThemeRoles.selectedFill(context),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.corners(16),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
         child: Row(
           children: [
             Icon(
               AppIcons.lightbulb,
-              size: 18,
+              size: context.iconSize(18),
               color: ThemeRoles.selectedInk(context),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Expanded(
               child: InkWell(
                 onTap:
@@ -494,7 +495,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
             IconButton(
               tooltip: context.l10n.hideLabel,
               onPressed: () => _do('task_hide'),
-              icon: const Icon(AppIcons.close, size: 18),
+              icon: Icon(AppIcons.close, size: context.iconSize(18)),
             ),
           ],
         ),

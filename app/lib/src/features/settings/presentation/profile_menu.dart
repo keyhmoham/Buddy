@@ -2,15 +2,29 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
-import '../../../core/utils/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/layout/breakpoints.dart';
-import '../../../design/tokens/app_icons.dart';
+import '../../../core/utils/deferred_loader.dart';
 import '../../../design/customization/feature_slots.dart';
-import '../../../design/theme/shell_layout_builder.dart';
+import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/theme_ui_spec.dart';
+import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/theme/shell_layout_builder.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/docked_panel.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/settings_kit.dart' show shortAccountId;
+import '../../../design/widgets/sky_ui.dart';
 import '../../../domain/models/bot.dart' show Wallet;
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/theme_slots/theme_slot_host.dart';
+import '../../../shared/widgets/avatar_editor.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart' deferred as admin;
 import '../../developer/presentation/developer_console.dart'
@@ -19,19 +33,6 @@ import 'settings_screen.dart'
     deferred as settings_ui;
 import 'widgets/devices_panel.dart'
     deferred as devices_ui;
-import '../../../shared/widgets/avatar_editor.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/settings_kit.dart' show shortAccountId;
-import '../../../design/widgets/sky_ui.dart';
-import '../../../shared/theme_slots/theme_slot_host.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../../design/widgets/quiet_list.dart';
-import '../../../design/widgets/docked_panel.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
@@ -404,7 +405,7 @@ class ProfileMenuBody extends StatelessWidget {
                   service: dependencies.service,
                   avatar: dependencies.sessionController.avatar,
                   initials: handle.isEmpty ? '?' : handle[0].toUpperCase(),
-                  radius: AppMetrics.avatar / 2,
+                  radius: context.metrics.avatar / 2,
                   subject: context.l10n.profilePicture,
                   enabled: session?.isLoggedIn ?? false,
                   identity: session?.accountId ?? '',
@@ -424,7 +425,7 @@ class ProfileMenuBody extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           QuietList(
             children: [
               for (final id in profileEntriesOf(context))
@@ -436,7 +437,7 @@ class ProfileMenuBody extends StatelessWidget {
                       : ThemeSlotHost(slot: id, child: tile),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           QuietList(
             children: [
               QuietTile(

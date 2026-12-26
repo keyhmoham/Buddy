@@ -1,24 +1,25 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_colors.dart';
-import '../../../design/tokens/design_palette.dart';
-import '../../../design/theme/shell_layout_builder.dart';
-import '../../../design/theme/theme_chrome.dart';
-import '../../../design/customization/theme_ui_spec.dart';
-import '../../../shared/pet/decillion_look.dart';
-import '../../../shared/pet/pet.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../../shared/theme_slots/theme_slot_host.dart';
-import '../../../domain/models/chat_summary.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../design/customization/props/surface_props.dart';
-import '../../../design/customization/props/size_props.dart';
-import '../../../design/customization/props/text_props.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/props/layout_props.dart';
 import '../../../design/customization/props/shape_props.dart';
+import '../../../design/customization/props/size_props.dart';
+import '../../../design/customization/props/surface_props.dart';
+import '../../../design/customization/props/text_props.dart';
+import '../../../design/customization/theme_ui_spec.dart';
+import '../../../design/theme/shell_layout_builder.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/design_palette.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../domain/models/chat_summary.dart';
+import '../../../shared/pet/decillion_look.dart';
+import '../../../shared/pet/pet.dart';
+import '../../../shared/theme_slots/theme_slot_host.dart';
 
 /// The places of the app on a phone: a capsule that floats over the page, or a
 /// bar at its edge, as the theme has it. The chosen place has a soft mark
@@ -129,7 +130,7 @@ class HomeTabBar extends StatelessWidget {
           fit: BoxFit.scaleDown,
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 10,
+            spacing: context.space(10),
             children: [
               if (first) ?assistant,
               pill,
@@ -334,7 +335,7 @@ class _HomeTabButton extends StatelessWidget {
             children: [
               Icon(tab.icon, size: context.iconSize(22), color: color),
               if (named) ...[
-                const SizedBox(height: 2),
+                SizedBox(height: context.space(2)),
                 Text(
                   name,
                   maxLines: 1,
@@ -344,7 +345,7 @@ class _HomeTabButton extends StatelessWidget {
                     height: 1.4,
                     fontWeight: selected
                         ? fontWeight(style(TextProps.titleWeight))
-                        : FontWeight.w500,
+                        : context.weight(500),
                     color: color,
                   ),
                 ),

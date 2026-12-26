@@ -1,7 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/utils/deferred_loader.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../desk/presentation/desk_controller.dart';
 import 'dm_desk_panel.dart' deferred as dm_desk;
 

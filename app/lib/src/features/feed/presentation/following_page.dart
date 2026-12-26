@@ -1,17 +1,19 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/layout/app_layout.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/feed_post.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'search_feed_view_model.dart';
-import '../../../design/layout/app_layout.dart';
 
 /// The Following feed as its own page: posts, load-more, and Post.
 class FollowingPage extends StatefulWidget {
@@ -87,7 +89,7 @@ class _FollowingPageState extends State<FollowingPage> {
           }
           return ListView.builder(
             controller: _scroll,
-            padding: EdgeInsets.fromLTRB(pad, 8, pad, 32),
+            padding: EdgeInsets.fromLTRB(pad, context.space(8), pad, context.space(32)),
             itemCount: posts.length + (widget.model.loadingMore ? 1 : 0),
             itemBuilder: (context, index) {
               if (index >= posts.length) return const SkeletonPost();
@@ -135,21 +137,21 @@ class _EmptyFeed extends StatelessWidget {
             ),
             child: Icon(
               icon,
-              size: 34,
+              size: context.iconSize(34),
               color: scheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           Text(
             message ?? context.l10n.noMatchingResults,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
           ),
           if (hint != '') ...[
-            const SizedBox(height: 4),
+            SizedBox(height: context.space(4)),
             Text(
               hint ?? context.l10n.tryADifferentSearchOrTab,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
           ],
         ],

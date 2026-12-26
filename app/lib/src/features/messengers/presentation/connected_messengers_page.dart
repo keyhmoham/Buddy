@@ -2,25 +2,26 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../data/services/messenger_api.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import '../../../data/services/messenger_api.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../core/l10n/inline_text.dart';
+import '../../../domain/models/gateway_exception.dart';
+import '../../../domain/models/messenger_login.dart';
 import 'ai_messengers_section.dart';
 import 'login_flow_sheet.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
-import '../../../domain/models/messenger_login.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../domain/models/gateway_exception.dart';
 
 /// Which messengers are connected, and how to connect more. The list is the
 /// gateway's, so a network the server does not run is not offered, and one it
@@ -119,7 +120,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
           trailing: again
               ? RowButton(label: inlineText(context, 'Sign in', 'ورود'), onPressed: () => unawaited(_connect(p, local: local)))
               : Builder(
-                  builder: (context) => RoundAction(icon: AppIcons.moreHorizontal, iconSize: 20, tooltip: context.l10n.account, onPressed: () => unawaited(menu(context))),
+                  builder: (context) => RoundAction(icon: AppIcons.moreHorizontal, iconSize: context.iconSize(20), tooltip: context.l10n.account, onPressed: () => unawaited(menu(context))),
                 ),
         );
       },
@@ -239,7 +240,7 @@ class _ConnectedMessengersPageState extends State<ConnectedMessengersPage> {
         actions: [goToAddMessenger(context, _add)],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, AppSpacing.xl),
+        padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, AppSpacing.xl),
         child: MessengersPanel(repo: widget.repo, api: widget.api, agents: widget.agents, addKey: _add),
       ),
     );

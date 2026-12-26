@@ -1,10 +1,10 @@
-import '../../../design/widgets/adaptive_sheet.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../design/layout/breakpoints.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/layout/breakpoints.dart';
+import '../../../design/widgets/adaptive_sheet.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../desk/presentation/desk_controller.dart';
 import 'computer_session.dart';

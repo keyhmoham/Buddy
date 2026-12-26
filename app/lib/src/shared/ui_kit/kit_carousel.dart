@@ -1,11 +1,14 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'values.dart';
-import 'app_widgets.dart';
 
 /// A carousel: slides (the children, or `items: [{image, title, subtitle}]`)
 /// that swipe, peek at their neighbours, autoplay and show dots.
@@ -61,7 +64,7 @@ class _KitCarouselState extends State<KitCarousel> {
             padding: const EdgeInsets.fromLTRB(20, 40, 20, 18),
             decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xB0000000)])),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              if (m['title'] != null) Text(asText(m['title']), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+              if (m['title'] != null) Text(asText(m['title']), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: context.weight(700))),
               if (m['subtitle'] != null) Text(asText(m['subtitle']), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.white70)),
             ]),
           ),
@@ -92,9 +95,9 @@ class _KitCarouselState extends State<KitCarousel> {
                 fire(widget.on, 'change', {'value': i});
               },
               itemBuilder: (context, i) => AnimatedPadding(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: i == _page ? 0 : 10),
+                duration: context.motion(300),
+                curve: context.motionCurve,
+                padding: context.insets(EdgeInsets.symmetric(horizontal: 6, vertical: i == _page ? 0 : 10)),
                 child: ClipRRect(
                   borderRadius: AppShape.borderRadius(context, AppShape.inner),
                   child: widget.children.isNotEmpty ? widget.children[i] : _item(context, items[i]),
@@ -103,16 +106,16 @@ class _KitCarouselState extends State<KitCarousel> {
             ),
           ),
           if (asBool(widget.props['dots'], true) && n > 1) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (var i = 0; i < n; i++)
                 AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  curve: Curves.easeOutCubic,
+                  duration: context.motion(250),
+                  curve: context.motionCurve,
                   width: i == _page ? 20 : 7,
                   height: 7,
                   margin: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(color: i == _page ? s.primary : s.outlineVariant, borderRadius: BorderRadius.circular(4)),
+                  decoration: BoxDecoration(color: i == _page ? s.primary : s.outlineVariant, borderRadius: context.corners(4)),
                 ),
             ]),
           ],

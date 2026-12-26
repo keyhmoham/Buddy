@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/cache/read_cache.dart';
+import '../../../core/l10n/inline_text.dart';
 import '../../../data/services/messenger_api.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/post.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../messengers/presentation/bridged_summary.dart';
-import '../../messengers/presentation/network_mark.dart';
-import '../../../core/l10n/inline_text.dart';
-import '../../messengers/presentation/found/network_search.dart';
-import '../../assistant/presentation/today_controller.dart';
-import '../../../domain/models/chat_summary.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
+import '../../assistant/presentation/today_controller.dart';
+import '../../messengers/presentation/bridged_summary.dart';
+import '../../messengers/presentation/found/network_search.dart';
+import '../../messengers/presentation/network_mark.dart';
 
 /// The tabs of the search. [all] shows the best answers of every kind; each of
 /// the others shows all of its own.

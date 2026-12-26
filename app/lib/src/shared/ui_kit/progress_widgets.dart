@@ -1,7 +1,9 @@
 import 'dart:math' as math;
-import '../../design/tokens/app_icons.dart';
+
 import 'package:flutter/material.dart';
-import '../../design/tokens/app_text.dart';
+
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
 import 'palette.dart';
 import 'values.dart';
 
@@ -61,7 +63,7 @@ class ProgressView extends StatelessWidget {
                     text,
                     style: VizText.value(p).copyWith(
                       fontSize: math.max(10, size / 4.5),
-                      fontWeight: FontWeight.w700,
+                      fontWeight: context.weight(700),
                     ),
                   ),
               ],
@@ -94,8 +96,8 @@ class ProgressView extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: p.font(
                         TextStyle(
-                          fontSize: AppText.label,
-                          fontWeight: FontWeight.w500,
+                          fontSize: context.text.label,
+                          fontWeight: context.weight(500),
                           color: p.textPrimary,
                         ),
                       ),
@@ -106,7 +108,7 @@ class ProgressView extends StatelessWidget {
                     text,
                     style: VizText.value(
                       p,
-                    ).copyWith(fontSize: AppText.label, fontWeight: FontWeight.w700),
+                    ).copyWith(fontSize: context.text.label, fontWeight: context.weight(700)),
                   ),
               ],
             ),
@@ -180,8 +182,8 @@ class _ExpressiveBarState extends State<ExpressiveBar>
     final height = widget.wavy ? widget.thickness * 2.4 : widget.thickness;
     return TweenAnimationBuilder<double>(
       tween: Tween(end: widget.value ?? 0),
-      duration: const Duration(milliseconds: 600),
-      curve: Curves.easeOutCubic,
+      duration: context.motion(600),
+      curve: context.motionCurve,
       builder: (context, t, _) => SizedBox(
         height: height,
         child: RepaintBoundary(

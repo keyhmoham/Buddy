@@ -1,9 +1,10 @@
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/theme_surface.dart';
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
+import '../../../design/tokens/theme_surface.dart';
 import 'space_computer.dart';
 
 class Preparing extends StatelessWidget {
@@ -27,34 +28,34 @@ class Preparing extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: ThemeRoles.wellFill(context),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: context.corners(20),
                 ),
                 child: Icon(
                   AppIcons.rocket,
                   color: ThemeRoles.wellInk(context),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: context.space(16)),
               Text(
                 step,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: AppText.body,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: context.text.body,
+                  fontWeight: context.weight(700),
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Text(
                 detail,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppText.label,
+                  fontSize: context.text.label,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: context.space(18)),
               ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: context.corners(4),
                 child: const LinearProgressIndicator(minHeight: 4),
               ),
             ],
@@ -92,51 +93,51 @@ class Problem extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 36, color: scheme.onSurfaceVariant),
-              const SizedBox(height: 12),
+              Icon(icon, size: context.iconSize(36), color: scheme.onSurfaceVariant),
+              SizedBox(height: context.space(12)),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: AppText.body,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: context.text.body,
+                  fontWeight: context.weight(700),
                 ),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Text(
                 text,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppText.label,
+                  fontSize: context.text.label,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
               if (log.isNotEmpty) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: context.space(12)),
                 Container(
                   width: double.infinity,
                   constraints: const BoxConstraints(maxHeight: 160),
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: context.surfaceColor(SurfaceRole.inset),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.corners(12),
                   ),
                   child: SingleChildScrollView(
                     child: SelectableText(
                       log,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'monospace',
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                       ),
                     ),
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              SizedBox(height: context.space(16)),
               Wrap(
                 alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
+                spacing: context.space(8),
+                runSpacing: context.space(8),
                 children: [
                   if (secondary != null)
                     OutlinedButton(
@@ -182,19 +183,19 @@ class DarkPage extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               else
-                const Icon(
+                Icon(
                   AppIcons.power,
-                  size: 20,
-                  color: Color(0x40FFFFFF),
+                  size: context.iconSize(20),
+                  color: const Color(0x40FFFFFF),
                 ),
-              const SizedBox(height: 6),
+              SizedBox(height: context.space(6)),
               Text(
                 state.changing
                     ? state.label
                     : state == ComputerState.awake
                     ? context.l10n.opensInTheApp
                     : context.l10n.asleepWakesWhenOpened,
-                style: const TextStyle(color: Color(0x99E8ECEF), fontSize: AppText.small),
+                style: TextStyle(color: const Color(0x99E8ECEF), fontSize: context.text.small),
               ),
             ],
           ),

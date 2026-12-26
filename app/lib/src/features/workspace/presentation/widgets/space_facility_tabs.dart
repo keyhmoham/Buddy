@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../../shared/app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/json_read.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_dialog.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../computer/presentation/computer_monitor.dart';
 import '../../../computer/presentation/computer_view.dart';
 import '../../../computer/presentation/space_computer.dart';
-import '../../../../design/widgets/app_dialog.dart';
-import '../../../computer/presentation/computer_monitor.dart';
-import '../../../../core/utils/json_read.dart';
 
 // The space's own facilities, shown as tabs of the workspace's left panel:
 // its computer, the agent team's memory and the published previews. Files,
@@ -116,23 +116,23 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
       padding: const EdgeInsets.only(top: 4, bottom: 8),
       children: [
         ComputerMonitor(computer: _computer, onOpen: _open),
-        const SizedBox(height: 14),
+        SizedBox(height: context.space(14)),
         Row(
           children: [
             ComputerStateLight(state),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Expanded(
               child: Text(
                 loaded ? state.label : context.l10n.connecting,
-                style: const TextStyle(
-                  fontSize: AppText.label,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: context.text.label,
+                  fontWeight: context.weight(700),
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 3),
+        SizedBox(height: context.space(3)),
         Text(
           !loaded
               ? context.l10n.readingTheComputer
@@ -143,30 +143,30 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
               : state.off
               ? context.l10n.itsFilesAreKeptWhileIt
               : context.l10n.thisTakesAFewSeconds,
-          style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+          style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
         ),
         if (_computer.error != null && loaded) ...[
-          const SizedBox(height: 6),
+          SizedBox(height: context.space(6)),
           Row(
             children: [
-              Icon(AppIcons.cloudOff, size: 13, color: scheme.error),
-              const SizedBox(width: 5),
+              Icon(AppIcons.cloudOff, size: context.iconSize(13), color: scheme.error),
+              SizedBox(width: context.space(5)),
               Expanded(
                 child: Text(
                   context.l10n.reconnectingToTheNode,
-                  style: TextStyle(fontSize: AppText.small, color: scheme.error),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.error),
                 ),
               ),
             ],
           ),
         ],
-        const SizedBox(height: 14),
+        SizedBox(height: context.space(14)),
         FilledButton.icon(
           onPressed: _open,
-          icon: const Icon(AppIcons.maximize2, size: 17),
+          icon: Icon(AppIcons.maximize2, size: context.iconSize(17)),
           label: Text(context.l10n.open),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Row(
           children: [
             Expanded(
@@ -180,29 +180,29 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
                   awake
                       ? AppIcons.moon
                       : AppIcons.power,
-                  size: 17,
+                  size: context.iconSize(17),
                 ),
                 label: Text(awake ? context.l10n.sleep : context.l10n.wakeUp),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: busy || state == ComputerState.none
                     ? null
                     : _replace,
-                icon: const Icon(AppIcons.rotateCcw, size: 17),
+                icon: Icon(AppIcons.rotateCcw, size: context.iconSize(17)),
                 label: Text(context.l10n.replace),
               ),
             ),
           ],
         ),
         if (specs.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           Text(
             specs,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ],

@@ -82,9 +82,6 @@ abstract class _ChatListBase extends State<_ChatList> {
   /// widget instance back, and Flutter then skips that row entirely.
   final _rows = <String, ({Object sig, Widget widget})>{};
 
-  /// How many rows a glass-pack card holds so far.
-  int _glassWindow = 60;
-
   ChatSummary _summaryOf(BridgedChat c);
   BuddyService get _service;
   String get _me;

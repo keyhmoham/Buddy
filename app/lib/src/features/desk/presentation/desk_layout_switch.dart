@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/layout/pane_layout.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import 'compact_desk.dart' show compactDeskWidth;
-import '../../../design/layout/pane_layout.dart';
 
 /// Whether a desk too narrow for the free whiteboard (a phone, or a narrow
 /// desk pane) shows it anyway, in place of the widget grid. The person picks
@@ -53,13 +54,13 @@ class DeskLayoutSwitch extends StatelessWidget {
         tooltip: board ? context.l10n.showAsWidgetGrid : context.l10n.showAsWhiteboard,
         onPressed: () => (onChanged ?? DeskBoardMode.set)(!board),
         visualDensity: VisualDensity.compact,
-        iconSize: 20,
+        iconSize: context.iconSize(20),
         style: IconButton.styleFrom(
           foregroundColor: scheme.onSurfaceVariant,
           minimumSize: const Size(40, 40),
         ),
         icon: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 180),
+          duration: context.motion(180),
           child: Icon(
             board ? AppIcons.layoutGrid : AppIcons.signature,
             key: ValueKey(board),

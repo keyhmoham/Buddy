@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
+import '../../../../design/widgets/app_sheet.dart';
 import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_message.dart';
 import '../../../../domain/models/reaction_choices.dart';
 import '../../../../shared/widgets/reaction_picker.dart';
 import 'media_view.dart';
 import 'people_names.dart';
 import 'timeline.dart';
-import '../../../../domain/models/messenger_message.dart';
-import '../../../../design/widgets/app_sheet.dart';
 
 enum MessageActionKind { react, reply, copy, edit, delete, select, askAgent, details }
 
@@ -72,13 +72,13 @@ class _ActionsSheet extends StatelessWidget {
     return SafeArea(
       child: SingleChildScrollView(
         // Above the keyboard while an emoji is searched for.
-        padding: EdgeInsets.only(bottom: AppSpacing.sm + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.only(bottom: context.space(AppSpacing.sm) + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text(previewOf(message), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.label)),
+              child: Text(previewOf(message), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label)),
             ),
           ),
           if (reactions case final choices?)
@@ -107,15 +107,15 @@ Future<void> showMessageDetails(BuildContext context, BridgedMessage m, String p
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(context.l10n.messageDetails, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: AppSpacing.sm),
+            Text(context.l10n.messageDetails, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700))),
+            SizedBox(height: context.space(AppSpacing.sm)),
             _row(context, appL10n.data('From'), m.sender.me ? appL10n.data('You') : senderLabel(m, null, appL10n.data('Unknown'))),
             _row(context, appL10n.data('Sent'), '${dayLabel(m.at)} · ${clock(m.at)}'),
             _row(context, appL10n.data('Network'), platformName),
             if (m.edited) _row(context, appL10n.data('Edited'), appL10n.data('Yes')),
             if (m.media != null && humanSize(m.media!.size).isNotEmpty) _row(context, appL10n.data('Size'), humanSize(m.media!.size)),
             if (m.reactions.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
+              SizedBox(height: context.space(AppSpacing.sm)),
               Text(context.l10n.reactions, style: Theme.of(context).textTheme.labelLarge),
               for (final r in m.reactions) _reactionRow(context, r),
             ],
@@ -146,8 +146,8 @@ Widget _reactionRow(BuildContext context, BridgedReaction r) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(children: [
-      Text(r.key, style: const TextStyle(fontSize: AppText.heading)),
-      const SizedBox(width: AppSpacing.sm),
+      Text(r.key, style: TextStyle(fontSize: context.text.heading)),
+      SizedBox(width: context.space(AppSpacing.sm)),
       Expanded(child: Text(who, style: TextStyle(color: scheme.onSurface))),
     ]),
   );

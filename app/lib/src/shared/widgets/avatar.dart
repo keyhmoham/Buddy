@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
+import '../../design/widgets/avatar_face.dart';
+import '../../design/widgets/halo_avatar.dart';
+import '../../design/widgets/page_tiles.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
-import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/page_tiles.dart';
-import '../../design/widgets/halo_avatar.dart';
 
 export '../../design/widgets/avatar_face.dart';
 

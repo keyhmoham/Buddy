@@ -1,21 +1,21 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/pack_switch.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/navigation/app_routes.dart';
 import 'assistant_common.dart';
 import 'host_agent.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/theme/pack_switch.dart';
 import 'project_folder_picker.dart';
-import '../../../core/utils/json_read.dart';
 
 final _agents = Expando<HostAgent>();
 
@@ -194,12 +194,12 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                         Row(
                           children: [
                             const Icon(AppIcons.folderSymlink),
-                            const SizedBox(width: 10),
+                            SizedBox(width: context.space(10)),
                             Expanded(
                               child: Text(
                                 '${f['name']}',
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
+                                style: TextStyle(
+                                  fontWeight: context.weight(700),
                                 ),
                               ),
                             ),
@@ -224,7 +224,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                         ),
                         Text(
                           context.l10n.projectWorkspacePath('${projectNames[f['space_id']] ?? context.l10n.aProject}', '${f['path']}'),
-                          style: const TextStyle(fontSize: AppText.small),
+                          style: TextStyle(fontSize: context.text.small),
                         ),
                         Row(
                           children: [
@@ -291,7 +291,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                 ),
               ],
             ),
-          const SizedBox(height: 32),
+          SizedBox(height: context.space(32)),
         ],
       );
     },

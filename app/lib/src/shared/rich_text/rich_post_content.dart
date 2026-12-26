@@ -3,21 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/design_palette.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/code_highlight.dart';
-import '../widgets/network_content_image.dart';
 import '../../design/widgets/skeleton.dart';
 import '../media/audio_bubble.dart';
 import '../media/video_bubble.dart';
-import 'rich_post_parser.dart';
-import 'rich_post_cards.dart';
-import 'rich_post_inline.dart';
-import 'rich_post_chart.dart';
+import '../widgets/network_content_image.dart';
 import 'rich_post_blocks.dart';
+import 'rich_post_cards.dart';
+import 'rich_post_chart.dart';
+import 'rich_post_inline.dart';
+import 'rich_post_parser.dart';
 
 /// What a post links to inside the app. The app points [openAccount] at its
 /// profile panel once it has one, so a forwarded post's author opens from
@@ -50,14 +50,14 @@ class _BlockedMedia extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(AppIcons.shield, size: 16, color: scheme.onSurfaceVariant),
-        const SizedBox(width: 6),
+        Icon(AppIcons.shield, size: context.iconSize(16), color: scheme.onSurfaceVariant),
+        SizedBox(width: context.space(6)),
         Flexible(
           child: Text(context.l10n.mediaFromAnotherSiteIsNot,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
         ),
       ]),
     );
@@ -67,7 +67,7 @@ class _BlockedMedia extends StatelessWidget {
 /// The text of a post or a message: the line height is the one of the place it
 /// stands in, so an agent's answer and a bubble each keep their own.
 TextStyle _bodyText(BuildContext context) => TextStyle(
-  fontSize: AppText.body,
+  fontSize: context.text.body,
   height: math.max(1.5, DefaultTextStyle.of(context).style.height ?? 0),
 );
 
@@ -170,10 +170,10 @@ class _BlockView extends StatelessWidget {
       case BlockKind.heading:
         final level = block.level ?? 2;
         final size = level == 1
-            ? AppText.heading
+            ? context.text.heading
             : level == 2
-                ? AppText.lead
-                : AppText.body;
+                ? context.text.lead
+                : context.text.body;
         return Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 4),
           child: Text.rich(
@@ -184,13 +184,13 @@ class _BlockView extends StatelessWidget {
                   fontSize: size),
               style: TextStyle(
                   fontSize: size,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: context.weight(700),
                   color: scheme.onSurface,
                   height: 1.3)),
         );
       case BlockKind.paragraph:
         return Padding(
-          padding: EdgeInsets.only(bottom: last ? 0 : 6),
+          padding: context.insets(EdgeInsets.only(bottom: last ? 0 : 6)),
           child: Text.rich(
               inline(context, _run,
                   onLinkTap: onLinkTap,
@@ -201,7 +201,7 @@ class _BlockView extends StatelessWidget {
       case BlockKind.bulletList:
       case BlockKind.orderedList:
         return Padding(
-          padding: EdgeInsetsDirectional.only(bottom: last ? 0 : 6),
+          padding: context.insetsDirectional(EdgeInsetsDirectional.only(bottom: last ? 0 : 6)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             for (var i = 0; i < block.inline.length; i++)
@@ -243,7 +243,7 @@ class _BlockView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.corners(12),
             border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
           ),
           child: Column(
@@ -269,7 +269,7 @@ class _BlockView extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: CodeHighlight.background(brightness),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.corners(12),
             border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -278,8 +278,8 @@ class _BlockView extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(block.language,
                     style: TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                         color: palette['comment'])),
               ),
             SingleChildScrollView(
@@ -289,7 +289,7 @@ class _BlockView extends StatelessWidget {
                       children: CodeHighlight.spans(
                           block.code ?? '', block.language, palette)),
                   style: TextStyle(
-                      fontSize: AppText.label,
+                      fontSize: context.text.label,
                       fontFamily: 'monospace',
                       height: 1.4,
                       color: palette['root'])),
@@ -340,10 +340,10 @@ class _BlockView extends StatelessWidget {
                                   headers: headers,
                                   resolveUrl: resolveUrl),
                               style: TextStyle(
-                                  fontSize: AppText.label,
+                                  fontSize: context.text.label,
                                   fontWeight: r == 0
-                                      ? FontWeight.w700
-                                      : FontWeight.w500)),
+                                      ? context.weight(700)
+                                      : context.weight(500))),
                         ),
                     ],
                   ),
@@ -442,12 +442,12 @@ Widget mediaFallback(IconData icon, String label) =>
         alignment: Alignment.center,
         color: context.surfaceColor(SurfaceRole.inset),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 30, color: scheme.onSurfaceVariant),
-          const SizedBox(height: 6),
+          Icon(icon, size: context.iconSize(30), color: scheme.onSurfaceVariant),
+          SizedBox(height: context.space(6)),
           Text(label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
         ]),
       );
     });

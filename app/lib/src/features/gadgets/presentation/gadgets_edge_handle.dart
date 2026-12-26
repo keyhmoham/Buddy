@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import 'gadgets_controller.dart';
-import 'gadget_manager.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/edge_bump_painter.dart';
+import 'gadget_manager.dart';
+import 'gadgets_controller.dart';
 
 /// The gadgets handle: a bump centered on the screen's right edge, on every
 /// page of the shell. Tapping it opens the [GadgetManager] — a bottom sheet
@@ -73,7 +75,7 @@ class GadgetsEdgeHandle extends StatelessWidget {
                                       ThemeRoles.selectedInk(context),
                                   child: Icon(
                                     AppIcons.puzzle,
-                                    size: 16,
+                                    size: context.iconSize(16),
                                     color: ThemeRoles.selectedInk(context),
                                   ),
                                 ),

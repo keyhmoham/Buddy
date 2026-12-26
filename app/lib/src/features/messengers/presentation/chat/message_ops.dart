@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../data/repositories/messenger_repository.dart';
-import '../network_mark.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_sheet.dart';
+import '../../../../domain/models/messenger.dart';
+import '../network_mark.dart';
 
 /// Reads a place the person typed: "35.7, 51.4", "geo:35.7,51.4" or a map link that carries the point ("@35.7,51.4", "?q=35.7,51.4",
 /// "ll=…", "mlat=…&mlon=…"). Null when there is none, or it is not on Earth.
@@ -43,7 +44,7 @@ Future<({double lat, double lng, String name})?> askLocation(BuildContext contex
           title: Text(context.l10n.sendLocation),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             TextField(key: const ValueKey('place-point'), controller: c, autofocus: true, decoration: InputDecoration(labelText: context.l10n.locationHint)),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             TextField(key: const ValueKey('place-name'), controller: n, decoration: InputDecoration(labelText: context.l10n.placeName)),
             if (bad) Padding(padding: const EdgeInsets.only(top: 8), child: Text(context.l10n.locationInvalid, style: TextStyle(color: Theme.of(context).colorScheme.error))),
           ]),
@@ -78,7 +79,7 @@ Future<({String name, String phone})?> askContact(BuildContext context) {
       title: Text(context.l10n.sendContact),
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(key: const ValueKey('contact-name'), controller: n, autofocus: true, decoration: InputDecoration(labelText: context.l10n.contactName)),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         TextField(key: const ValueKey('contact-phone'), controller: p, keyboardType: TextInputType.phone, decoration: InputDecoration(labelText: context.l10n.contactPhone)),
       ]),
       actions: [
@@ -156,7 +157,7 @@ Future<int?> pickDisappear(BuildContext context, BridgedCaps caps, int current) 
     context,
     Builder(builder: (context) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.l10n.disappearingMessages, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.l10n.disappearingMessages, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)))),
         for (final s in options)
           ListTile(key: ValueKey('ttl-$s'), title: Text(label(s)), trailing: s == current ? const Icon(AppIcons.check) : null, onTap: () => Navigator.pop(context, s)),
       ]),

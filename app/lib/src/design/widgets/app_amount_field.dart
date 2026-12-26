@@ -1,9 +1,11 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/app_text.dart';
 import '../tokens/theme_roles.dart';
 import 'app_dialog.dart';
 import 'app_inputs.dart';
@@ -116,13 +118,13 @@ class AppAmountField extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: AppText.body,
-                          fontWeight: FontWeight.w700,
+                          fontSize: context.text.body,
+                          fontWeight: context.weight(700),
                           color: ThemeRoles.selectedInk(context))),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
                 Icon(AppIcons.pencil,
-                    size: 15, color: ThemeRoles.selectedInk(context)),
+                    size: context.iconSize(15), color: ThemeRoles.selectedInk(context)),
               ]),
             ),
           ),
@@ -149,8 +151,8 @@ class AppAmountField extends StatelessWidget {
         ),
       ]),
       if (presets.isNotEmpty) ...[
-        const SizedBox(height: 6),
-        Wrap(spacing: 8, runSpacing: 8, children: [
+        SizedBox(height: context.space(6)),
+        Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
           for (final p in presets)
             ChoiceChip(
               selected: (p - value).abs() < step / 2,

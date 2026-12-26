@@ -1,21 +1,21 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../domain/models/bot.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'routine_form_dialog.dart';
+import '../../../domain/models/bot.dart';
+import '../../../shared/app_dependencies.dart';
 import 'routine_card.dart';
+import 'routine_form_dialog.dart';
 import 'routine_time_text.dart';
 
 /// Opens the per-room routines manager as a floating panel (a bottom sheet on
@@ -221,7 +221,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
     final count = _routines.length;
     final hasRoutines = !_loading && _routines.isNotEmpty;
     return Padding(
-      padding: EdgeInsets.fromLTRB(gutter, compact ? 16 : 22, gutter, 0),
+      padding: EdgeInsets.fromLTRB(gutter, compact ? context.space(16) : context.space(22), gutter, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         PanelHeader(
           icon: AppIcons.clock,
@@ -250,7 +250,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                   icon: const Icon(AppIcons.plus)),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: context.space(14)),
         if (hasRoutines) SegmentedTabBar(
           alignment: AlignmentDirectional.centerStart,
           compact: compact,
@@ -266,7 +266,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
             AppIcons.circleAlert,
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Expanded(
           child: _loading
               ? const SkeletonList(
@@ -281,7 +281,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                             setState(() => _loading = true);
                             _load();
                           },
-                          icon: const Icon(AppIcons.refreshCw, size: 18),
+                          icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
                           label: Text(context.l10n.retry)))
                   : _routines.isEmpty
                       ? _Empty(
@@ -291,7 +291,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                               context.l10n.scheduleADelayedOrPeriodicTask,
                           action: FilledButton.icon(
                               onPressed: _create,
-                              icon: const Icon(AppIcons.plus, size: 18),
+                              icon: Icon(AppIcons.plus, size: context.iconSize(18)),
                               label: Text(context.l10n.createFirstRoutine)))
                       : shown.isEmpty
                           ? _Empty(
@@ -308,7 +308,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                                     const EdgeInsets.only(top: 4, bottom: 24),
                                 itemCount: shown.length,
                                 separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 8),
+                                    SizedBox(height: context.space(8)),
                                 itemBuilder: (context, i) => RoutineCard(
                                     routine: shown[i],
                                     now: _now,
@@ -357,28 +357,28 @@ class _NextRunBanner extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(children: [
             Icon(AppIcons.bellRing, color: scheme.primary),
-            const SizedBox(width: 12),
+            SizedBox(width: context.space(12)),
             Expanded(
               child: Text.rich(
                 TextSpan(children: [
                   TextSpan(text: context.l10n.nextRun),
                   TextSpan(
                       text: name.isEmpty ? context.l10n.untitledRoutine : name,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                      style: TextStyle(fontWeight: context.weight(700))),
                 ]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w600),
+                    TextStyle(fontSize: context.text.label, fontWeight: context.weight(600)),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Text(next == null ? '—' : fmtRel(next, now),
                 style: TextStyle(
-                    fontSize: AppText.label,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.label,
+                    fontWeight: context.weight(700),
                     color: scheme.primary)),
-            const SizedBox(width: 4),
+            SizedBox(width: context.space(4)),
             Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
           ]),
         ),
@@ -413,19 +413,19 @@ class _Empty extends StatelessWidget {
                 color: ThemeRoles.wellFill(context),
                 shape: RoundedRectangleBorder(
                     borderRadius: AppShape.borderRadius(context, AppShape.inner))),
-            child: Icon(icon, size: 34, color: ThemeRoles.wellInk(context)),
+            child: Icon(icon, size: context.iconSize(34), color: ThemeRoles.wellInk(context)),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           Text(title,
               textAlign: TextAlign.center,
               style:
-                  const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 6),
+                  TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700))),
+          SizedBox(height: context.space(6)),
           Text(body,
               textAlign: TextAlign.center,
               style: TextStyle(color: scheme.onSurfaceVariant)),
           if (action != null) ...[
-            const SizedBox(height: 18),
+            SizedBox(height: context.space(18)),
             action!,
           ],
         ]),

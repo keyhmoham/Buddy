@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'admin_widgets.dart';
-import '../../../design/widgets/app_amount_field.dart';
 import 'admin_forms.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 /// Creates or edits an agent (or, with a non-agent kind, a tool's name and
 /// rate). The backbone is chosen from the node's configured models.
@@ -199,7 +201,7 @@ class _AgentFormState extends State<AgentForm> {
                                     icon: AppIcons.hub),
                             ],
                           ),
-                          const SizedBox(height: 18),
+                          SizedBox(height: context.space(18)),
                           AppChoiceField<String>(
                             label: context.l10n.model,
                             hint: provider.isEmpty

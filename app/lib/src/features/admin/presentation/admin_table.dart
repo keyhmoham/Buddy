@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
@@ -34,9 +35,9 @@ class AdminSearchField extends StatelessWidget {
             fillColor: context.surfaceColor(SurfaceRole.inset),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-            prefixIcon: const Padding(
-              padding: EdgeInsetsDirectional.only(start: 6),
-              child: Icon(AppIcons.search, size: 21),
+            prefixIcon: Padding(
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6)),
+              child: Icon(AppIcons.search, size: context.iconSize(21)),
             ),
             suffixIcon: controller.text.isEmpty
                 ? null
@@ -46,20 +47,20 @@ class AdminSearchField extends StatelessWidget {
                       controller.clear();
                       onChanged?.call('');
                     },
-                    icon: const Icon(AppIcons.close, size: 18)),
+                    icon: Icon(AppIcons.close, size: context.iconSize(18))),
             border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: context.corners(999),
                 borderSide: BorderSide.none),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: context.corners(999),
                 borderSide: BorderSide.none),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: context.corners(999),
                 borderSide: BorderSide(color: scheme.primary, width: 2)),
           ),
         ),
       ),
-      if (trailing != null) ...[const SizedBox(width: 10), trailing!],
+      if (trailing != null) ...[SizedBox(width: context.space(10)), trailing!],
     ]);
   }
 }
@@ -90,8 +91,8 @@ class AdminFilterChips<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: context.space(8),
+      runSpacing: context.space(8),
       children: [
         for (final option in options)
           ChoiceChip(
@@ -100,7 +101,7 @@ class AdminFilterChips<T> extends StatelessWidget {
             avatar: option.icon == null
                 ? null
                 : Icon(option.icon,
-                    size: 17,
+                    size: context.iconSize(17),
                     color: option.value == selected
                         ? scheme.onSecondaryContainer
                         : scheme.onSurfaceVariant),
@@ -110,7 +111,7 @@ class AdminFilterChips<T> extends StatelessWidget {
                   child: Text(context.l10n.dataLoose(option.label),
                       maxLines: 1, overflow: TextOverflow.ellipsis)),
               if (option.count != null) ...[
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -118,10 +119,10 @@ class AdminFilterChips<T> extends StatelessWidget {
                       color: option.value == selected
                           ? scheme.onSecondaryContainer.withValues(alpha: .14)
                           : context.surfaceColor(SurfaceRole.inset),
-                      borderRadius: BorderRadius.circular(999)),
+                      borderRadius: context.corners(999)),
                   child: Text('${option.count}',
-                      style: const TextStyle(
-                          fontSize: AppText.small, fontWeight: FontWeight.w700)),
+                      style: TextStyle(
+                          fontSize: context.text.small, fontWeight: context.weight(700))),
                 ),
               ],
             ]),
@@ -183,7 +184,7 @@ class AdminDataTable extends StatelessWidget {
             style: TextStyle(
                 color: header ? scheme.onSurfaceVariant : scheme.onSurface,
                 fontSize: header ? 12 : 13,
-                fontWeight: header ? FontWeight.w700 : FontWeight.w500),
+                fontWeight: header ? context.weight(700) : context.weight(500)),
             textAlign: col.align,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -223,8 +224,8 @@ class AdminDataTable extends StatelessWidget {
                 child: Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Icon(AppIcons.inbox,
-                        size: 26, color: scheme.onSurfaceVariant),
-                    const SizedBox(height: 8),
+                        size: context.iconSize(26), color: scheme.onSurfaceVariant),
+                    SizedBox(height: context.space(8)),
                     Text(context.l10n.dataLoose(empty),
                         style: TextStyle(color: scheme.onSurfaceVariant)),
                   ]),

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 
 /// A small chart rendered from a `:::chart {json}` directive. Supports
@@ -55,16 +57,16 @@ class ChartWidget extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: context.surfaceDecoration(
               SurfaceRole.card,
-              borderRadius: BorderRadius.circular(16)),
+              borderRadius: context.corners(16)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Icon(
                   type == 'line'
                       ? AppIcons.chartLine
                       : AppIcons.chartColumn,
-                  size: 16,
+                  size: context.iconSize(16),
                   color: scheme.primary),
-              const SizedBox(width: 6),
+              SizedBox(width: context.space(6)),
               Expanded(
                 child: Text(
                     title.isNotEmpty
@@ -72,11 +74,11 @@ class ChartWidget extends StatelessWidget {
                         : (type == 'line' ? appL10n.data('Line chart') : appL10n.data('Bar chart')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: AppText.label, fontWeight: FontWeight.w600)),
+                    style: TextStyle(
+                        fontSize: context.text.label, fontWeight: context.weight(600))),
               ),
             ]),
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             if (type == 'line')
               SizedBox(
                 height: 88,
@@ -96,11 +98,11 @@ class ChartWidget extends StatelessWidget {
                       child: Text(labels[i],
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: AppText.small)),
+                          style: TextStyle(fontSize: context.text.small)),
                     ),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: context.corners(4),
                         child: LinearProgressIndicator(
                           value: (values[i].abs() / max).clamp(0.02, 1),
                           minHeight: 8,
@@ -109,19 +111,19 @@ class ChartWidget extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: context.space(8)),
                     Text(_chartLabel(values[i]),
-                        style: const TextStyle(
-                            fontSize: AppText.small, fontWeight: FontWeight.w600)),
+                        style: TextStyle(
+                            fontSize: context.text.small, fontWeight: context.weight(600))),
                   ]),
                 ),
             if (type == 'line' && labels.isNotEmpty) ...[
-              const SizedBox(height: 6),
+              SizedBox(height: context.space(6)),
               Text(labels.join('  ·  '),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                      fontSize: context.text.small, color: scheme.onSurfaceVariant)),
             ],
           ]),
         ),

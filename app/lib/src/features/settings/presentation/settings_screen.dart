@@ -4,44 +4,45 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/default_theme_packs.dart';
+import '../../../design/customization/feature_slots.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/app_settings.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/theme/shell_layout_builder.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/customization/default_theme_packs.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/customization/feature_slots.dart';
-import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/links/marketing_links.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
-import '../../posts/presentation/user_profile_sheet.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart';
 import '../../assistant/presentation/assistant.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/connected_messengers_page.dart';
-import '../../../core/l10n/inline_text.dart';
+import '../../posts/presentation/user_profile_sheet.dart';
 import '../../store/presentation/store_pages.dart';
-import '../../../shared/links/marketing_links.dart';
+import 'settings_parts.dart';
 import 'widgets/devices_panel.dart';
 import 'widgets/notify_prefs_panel.dart';
 import 'widgets/privacy_settings_panel.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../../design/widgets/quiet_list.dart';
-import 'settings_parts.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
-import '../../../design/theme/shell_layout_builder.dart';
 
 part 'settings_screen/hub.dart';
 part 'settings_screen/panes.dart';
@@ -212,7 +213,7 @@ class _SettingsScreenState extends _SettingsScreenBase
             key: ValueKey(_pane),
             slivers: [
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, AppMetrics.barTop, pad, 0),
+                padding: EdgeInsets.fromLTRB(pad, context.metrics.barTop, pad, 0),
                 sliver: SliverToBoxAdapter(
                   child: PageTop(
                     title: _titleOf(_pane),
@@ -230,7 +231,7 @@ class _SettingsScreenState extends _SettingsScreenBase
                 ),
               ),
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.xl),
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, context.space(AppSpacing.xl)),
                 sliver: SliverList.list(
                   children: [_paneBody(_pane, split: true)],
                 ),
@@ -248,10 +249,10 @@ class _SettingsScreenState extends _SettingsScreenBase
           SizedBox(
             width: AppLayout.supportingPaneWidth,
             child: paneTop == null
-                ? _buildHub(context, AppMetrics.gutter, isAdmin, split: true)
+                ? _buildHub(context, context.metrics.gutter, isAdmin, split: true)
                 : _hubPane(
                     context,
-                    AppMetrics.gutter,
+                    context.metrics.gutter,
                     isAdmin,
                     paneTop,
                     split: true,

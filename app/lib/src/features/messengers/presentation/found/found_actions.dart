@@ -3,26 +3,26 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../shared/app_dependencies.dart';
+import '../../../../core/l10n/inline_text.dart';
+import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_form.dart' show confirmAppAction;
+import '../../../../design/widgets/app_sheet.dart';
+import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
-import '../../../../data/repositories/messenger_repository.dart';
-import '../../../../design/widgets/app_form.dart' show confirmAppAction;
+import '../../../../domain/models/messenger_message.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../bridged_summary.dart';
 import '../mini_app/mini_app_page.dart';
 import '../network_mark.dart';
-import '../../../../core/l10n/inline_text.dart';
 import 'found_bar.dart';
 import 'found_page.dart';
 import 'found_sheets.dart';
 import 'messenger_links.dart';
 import 'network_search.dart';
-import '../../../../shared/navigation/app_routes.dart';
-import '../../../../domain/models/messenger_message.dart';
-import '../../../../design/widgets/app_sheet.dart';
-import '../../../../domain/models/gateway_exception.dart';
 
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
 /// first, a mini app starts, and everything else a network shows is drawn on a page of Buddy's own.

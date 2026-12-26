@@ -1,24 +1,26 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../core/l10n/inline_text.dart';
-import 'admin_widgets.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_editors.dart';
+import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_table.dart';
-import 'admin_editors.dart';
 import 'admin_tone.dart';
-import '../../../design/widgets/app_menu.dart';
 import 'admin_user_dialog.dart';
-import 'admin_format.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 class ProjectDialog extends StatefulWidget {
   const ProjectDialog({
@@ -200,7 +202,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: context.l10n.project,
           icon: AppIcons.info,
@@ -255,7 +257,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminGrid(
           minTileWidth: 200,
           maxColumns: 5,
@@ -290,7 +292,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
           icon: AppIcons.piggyBank,
           trailing: FilledButton.tonalIcon(
             onPressed: () => _setBudget(id),
-            icon: const Icon(AppIcons.pencil, size: 18),
+            icon: Icon(AppIcons.pencil, size: context.iconSize(18)),
             label: AdminText(context.l10n.setBudget),
           ),
           child: LayoutBuilder(
@@ -317,13 +319,13 @@ class _ProjectDialogState extends State<ProjectDialog> {
               );
               if (constraints.maxWidth < 480) {
                 return Column(
-                  children: [gauge, const SizedBox(height: 12), facts],
+                  children: [gauge, SizedBox(height: context.space(12)), facts],
                 );
               }
               return Row(
                 children: [
                   gauge,
-                  const SizedBox(width: 24),
+                  SizedBox(width: context.space(24)),
                   Expanded(child: facts),
                 ],
               );
@@ -350,9 +352,9 @@ class _ProjectDialogState extends State<ProjectDialog> {
                 '${f['type'] ?? ''}' == 'dir' || f['is_dir'] == true
                     ? AppIcons.folder
                     : AppIcons.file,
-                size: 18,
+                size: context.iconSize(18),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: context.space(8)),
               Expanded(child: AdminText('${f['path'] ?? f['name']}')),
             ],
           ),
@@ -422,7 +424,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
                       : context.l10n.run,
                   if ('${run['actor'] ?? ''}'.isNotEmpty) context.l10n.by("${run['actor']}"),
                 ].join(' · '),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: context.weight(700)),
               ),
               subtitle: AdminText(
                 '${adminDate(run['created_at'])}${took(run)} · ${'${run['prompt'] ?? ''}'.replaceAll('\n', ' ')}',
@@ -436,12 +438,12 @@ class _ProjectDialogState extends State<ProjectDialog> {
                 if ('${run['error'] ?? ''}'.isNotEmpty)
                   AdminKeyValue(context.l10n.error, '${run['error']}'),
                 if (asJsonMaps(run['spans']).isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  SizedBox(height: context.space(6)),
                   AdminText(
                     context.l10n.whereTheTimeWent,
                     style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -451,7 +453,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
                       '${ms(s['ms'])}${'${s['detail'] ?? ''}'.isEmpty ? '' : ' · ${s['detail']}'}',
                     ),
                 ],
-                const SizedBox(height: 6),
+                SizedBox(height: context.space(6)),
                 for (final e in asJsonMaps(run['events']))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
@@ -461,8 +463,8 @@ class _ProjectDialogState extends State<ProjectDialog> {
                         AdminText(
                           '${e['sender'] ?? '—'} · ${e['kind'] == '' || e['kind'] == null ? 'message' : e['kind']} · ${adminDate(e['created_at'])}',
                           style: TextStyle(
-                            fontSize: AppText.small,
-                            fontWeight: FontWeight.w700,
+                            fontSize: context.text.small,
+                            fontWeight: context.weight(700),
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -471,7 +473,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
                           child: SelectableText(
                             '${e['body'] ?? ''}',
                             maxLines: 8,
-                            style: const TextStyle(fontSize: AppText.label),
+                            style: TextStyle(fontSize: context.text.label),
                           ),
                         ),
                       ],
@@ -515,7 +517,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: AdminText(
             context.l10n.theAgentsMemoryIsChargedTo,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ),
         AdminDataTable(
@@ -562,7 +564,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
             Row(
               children: [
                 AdminAvatar(displayName(p), size: 34, avatar: avatarOf(p)),
-                const SizedBox(width: 10),
+                SizedBox(width: context.space(10)),
                 Expanded(
                   child: primaryCell(
                     displayName(p),

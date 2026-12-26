@@ -1,22 +1,22 @@
-import '../../../shared/widgets/notifications_menu.dart';
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/customization/props/layout_props.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/layout/split_pane.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../domain/models/chat_summary.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/notifications_menu.dart';
 import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../workspace/presentation/workspace_entry.dart' as workspace_entry;
 import 'chat_page.dart';
 import 'messenger_panel.dart';
-import '../../../domain/models/chat_summary.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
-import '../../../design/customization/props/layout_props.dart';
-import '../../../design/theme/style_context.dart';
 
 /// Full-page chat destination for the desktop shell.
 ///
@@ -200,10 +200,10 @@ class _ChatPlaceholder extends StatelessWidget {
         children: [
           Icon(
             AppIcons.messagesSquare,
-            size: 36,
+            size: context.iconSize(36),
             color: scheme.onSurfaceVariant,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           Text(
             context.l10n.selectAChat,
             style: Theme.of(context).textTheme.titleMedium,

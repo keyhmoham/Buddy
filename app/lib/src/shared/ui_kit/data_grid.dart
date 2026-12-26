@@ -8,13 +8,13 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
+import 'charts/chart_spec.dart';
 import 'charts/polar_charts.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
-import 'charts/chart_spec.dart';
 
 class GridColumn {
   GridColumn({
@@ -213,7 +213,7 @@ class _DataGridState extends State<DataGrid> {
         : indices;
 
     final header = TextStyle(
-        fontSize: AppText.small, fontWeight: FontWeight.w600, color: p.textSecondary);
+        fontSize: context.text.small, fontWeight: context.weight(600), color: p.textSecondary);
     final body = TextStyle(
         fontSize: dense ? 12.5 : 13.5,
         color: p.textPrimary,
@@ -222,7 +222,7 @@ class _DataGridState extends State<DataGrid> {
     Widget cellBox(GridColumn c, double width, Widget child) => SizedBox(
           width: width,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: dense ? 8 : 12),
+            padding: context.insets(EdgeInsets.symmetric(horizontal: dense ? 8 : 12)),
             child: Align(
               alignment: switch (c.textAlign) {
                 TextAlign.end => AlignmentDirectional.centerEnd,
@@ -277,7 +277,7 @@ class _DataGridState extends State<DataGrid> {
                           _ascending
                               ? AppIcons.arrowUp
                               : AppIcons.arrowDown,
-                          size: 14,
+                          size: context.iconSize(14),
                           color: p.textSecondary),
                   ],
                 ),
@@ -363,7 +363,7 @@ class _DataGridState extends State<DataGrid> {
               child: TextField(
                 decoration: InputDecoration(
                   isDense: true,
-                  prefixIcon: const Icon(AppIcons.search, size: 18),
+                  prefixIcon: Icon(AppIcons.search, size: context.iconSize(18)),
                   hintText: '${props['searchHint'] ?? 'Search'}',
                   border: const OutlineInputBorder(),
                 ),
@@ -382,7 +382,7 @@ class _DataGridState extends State<DataGrid> {
                 children: [
                   Text(
                       context.l10n.ofLabel2(page * pageSize + 1, math.min(total, (page + 1) * pageSize), total),
-                      style: VizText.label(p).copyWith(fontSize: AppText.small)),
+                      style: VizText.label(p).copyWith(fontSize: context.text.small)),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: context.l10n.previous,
@@ -429,7 +429,7 @@ class _DataGridState extends State<DataGrid> {
         return Row(children: [
           Expanded(
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(3),
+              borderRadius: context.corners(3),
               child: LinearProgressIndicator(
                 value: (n / max).clamp(0, 1),
                 minHeight: 6,
@@ -439,9 +439,9 @@ class _DataGridState extends State<DataGrid> {
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: context.space(8)),
           Text(formatValue(n, c.format ?? (max == 1 ? 'percent' : null)),
-              style: style.copyWith(fontSize: AppText.small)),
+              style: style.copyWith(fontSize: context.text.small)),
         ]);
       case 'sparkline':
         return Sparkline(values: [
@@ -452,7 +452,7 @@ class _DataGridState extends State<DataGrid> {
         final url = asText(v);
         if (url.isEmpty) return const SizedBox.shrink();
         return ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: context.corners(4),
           child: Image.network(url,
               width: 28,
               height: 28,
@@ -463,7 +463,7 @@ class _DataGridState extends State<DataGrid> {
       case 'avatar':
         return Row(mainAxisSize: MainAxisSize.min, children: [
           KitAvatar(name: asText(v), size: 24),
-          const SizedBox(width: 8),
+          SizedBox(width: context.space(8)),
           Flexible(
               child: Text(asText(v),
                   overflow: TextOverflow.ellipsis, style: style)),
@@ -471,7 +471,7 @@ class _DataGridState extends State<DataGrid> {
       case 'boolean':
         final b = asBool(v);
         return Icon(b ? AppIcons.circleCheck : AppIcons.circleMinus,
-            size: 18, color: b ? VizPalette.good : p.textMuted);
+            size: context.iconSize(18), color: b ? VizPalette.good : p.textMuted);
       case 'link':
         return Text(formatValue(v, c.format),
             overflow: TextOverflow.ellipsis,

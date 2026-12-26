@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/when.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
+import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../chat/room_adapter.dart';
 import '../network_mark.dart';
 import '../row_avatar.dart';
-import '../../../../core/l10n/inline_text.dart';
 import 'network_search.dart';
-import '../../../../domain/models/gateway_exception.dart';
 
 String _lang(BuildContext context) => Localizations.localeOf(context).languageCode;
 
@@ -96,10 +97,10 @@ class _SensitiveCoverState extends State<SensitiveCover> {
     if (widget.compact) return ColoredBox(color: scheme.surfaceContainerHighest, child: Center(child: Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant)));
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
-      decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: context.corners(16)),
       child: Column(children: [
         Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Text(inlineText(context, 'Marked as sensitive by the network', 'این شبکه آن را حساس علامت زده است'), textAlign: TextAlign.center),
         TextButton(onPressed: () => setState(() => _shown = true), child: Text(inlineText(context, 'Show it', 'نمایش'))),
       ]),
@@ -118,8 +119,8 @@ class FoundCounts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
-    Widget one(IconData i, int n) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: size + 2, color: color), const SizedBox(width: 3), Text(shortCount(context, n), style: TextStyle(fontSize: size, color: color))]);
-    return Wrap(spacing: 12, children: [
+    Widget one(IconData i, int n) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: size + 2, color: color), SizedBox(width: context.space(3)), Text(shortCount(context, n), style: TextStyle(fontSize: size, color: color))]);
+    return Wrap(spacing: context.space(12), children: [
       if (hit.likes > 0) one(AppIcons.heart, hit.likes),
       if (hit.reposts > 0) one(AppIcons.repeat, hit.reposts),
       if (hit.replies > 0) one(AppIcons.chat, hit.replies),
@@ -155,19 +156,19 @@ class FoundPostSheet extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           FoundAvatar(found: found, api: api, radius: 22),
-          const SizedBox(width: 12),
+          SizedBox(width: context.space(12)),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(h.where.isEmpty ? h.title : h.where, textDirection: textDirectionOf(h.where.isEmpty ? h.title : h.where), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body)),
-              Text([if (by.isNotEmpty && by != h.where && by != h.title) by, net, foundWhen(context, m.ts)].where((s) => s.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
+              Text(h.where.isEmpty ? h.title : h.where, textDirection: textDirectionOf(h.where.isEmpty ? h.title : h.where), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.body)),
+              Text([if (by.isNotEmpty && by != h.where && by != h.title) by, net, foundWhen(context, m.ts)].where((s) => s.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
             ]),
           ),
         ]),
-        if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
-        const SizedBox(height: 14),
+        if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        SizedBox(height: context.space(14)),
         SensitiveCover(covered: h.sensitive, child: Align(alignment: AlignmentDirectional.centerStart, child: body)),
         if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 14), child: FoundCounts(hit: h, size: 13)),
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         Row(children: [
           if (onOpenChat != null)
             Expanded(
@@ -185,7 +186,7 @@ class FoundPostSheet extends StatelessWidget {
                 }),
               ),
             ),
-          if (onOpenChat != null && h.url.isNotEmpty) const SizedBox(width: 10),
+          if (onOpenChat != null && h.url.isNotEmpty) SizedBox(width: context.space(10)),
           if (h.url.isNotEmpty) Expanded(child: OutlinedButton(onPressed: () => (onLeave ?? onLink)(context, h.url), child: Text(inlineText(context, 'Open on $net', 'باز کردن در $net'), maxLines: 1, overflow: TextOverflow.ellipsis))),
         ]),
       ]),
@@ -239,11 +240,11 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         FoundAvatar(found: widget.found, api: widget.api, radius: 38),
-        const SizedBox(height: 12),
-        Text(h.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+        SizedBox(height: context.space(12)),
+        Text(h.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: context.weight(700))),
         Text([if (h.handle.isNotEmpty) isolated(h.handle), if (members > 0) membersLine(context, h.kind, members, platform: widget.found.source.platform)].join(' · '), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
         if (about.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(about, textAlign: TextAlign.center)),
-        Padding(padding: const EdgeInsets.only(top: 14), child: Text(_said.isEmpty ? inlineText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
+        Padding(padding: const EdgeInsets.only(top: 14), child: Text(_said.isEmpty ? inlineText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
         if (widget.onJoin != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),

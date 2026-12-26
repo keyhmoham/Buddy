@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/post.dart';
-import '../../../shared/widgets/avatar.dart';
-import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../domain/models/post.dart';
+import '../../../shared/rich_text/rich_post_content.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// The name a comment's author goes by: their display name, else their
 /// @handle — never their account id.
@@ -76,9 +77,9 @@ class CommentTile extends StatelessWidget {
     final name = commentAuthorName(comment);
     void openAuthor() =>
         PostLinks.open(context, comment.authorId, comment.authorHandle);
-    final muted = TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant);
+    final muted = TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant);
     return AnimatedOpacity(
-      duration: const Duration(milliseconds: 160),
+      duration: context.motion(160),
       opacity: busy ? .55 : 1,
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 2),
@@ -96,7 +97,7 @@ class CommentTile extends StatelessWidget {
                 identity: comment.authorId,
               ),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: context.space(10)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,11 +109,11 @@ class CommentTile extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(14, 9, 14, 11),
                       decoration: BoxDecoration(
                         color: context.surfaceColor(SurfaceRole.inset),
-                        borderRadius: const BorderRadiusDirectional.only(
-                          topStart: Radius.circular(6),
-                          topEnd: Radius.circular(20),
-                          bottomStart: Radius.circular(20),
-                          bottomEnd: Radius.circular(20),
+                        borderRadius: BorderRadiusDirectional.only(
+                          topStart: Radius.circular(context.corner(6)),
+                          topEnd: Radius.circular(context.corner(20)),
+                          bottomStart: Radius.circular(context.corner(20)),
+                          bottomEnd: Radius.circular(context.corner(20)),
                         ),
                       ),
                       child: Column(
@@ -123,35 +124,35 @@ class CommentTile extends StatelessWidget {
                               Flexible(
                                 child: InkWell(
                                   onTap: openAuthor,
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: context.corners(6),
                                   child: Text(
                                     name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: AppText.body,
-                                      fontWeight: FontWeight.w700,
+                                    style: TextStyle(
+                                      fontSize: context.text.body,
+                                      fontWeight: context.weight(700),
                                     ),
                                   ),
                                 ),
                               ),
                               if (byPostAuthor) ...[
-                                const SizedBox(width: 6),
+                                SizedBox(width: context.space(6)),
                                 _Badge(context.l10n.author, scheme.primary),
                               ] else if (mine) ...[
-                                const SizedBox(width: 6),
+                                SizedBox(width: context.space(6)),
                                 _Badge(context.l10n.you, scheme.tertiary),
                               ],
-                              const SizedBox(width: 6),
+                              SizedBox(width: context.space(6)),
                               Text(
                                 '· ${_timeAgo(comment.createdAt)}',
                                 style: muted,
                               ),
                             ],
                           ),
-                          const SizedBox(height: 3),
+                          SizedBox(height: context.space(3)),
                           DefaultTextStyle.merge(
-                            style: const TextStyle(fontSize: AppText.body, height: 1.4),
+                            style: TextStyle(fontSize: context.text.body, height: 1.4),
                             child: RichPostContent(
                               comment.body,
                               headers: headers,
@@ -252,24 +253,24 @@ class _TextAction extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(99),
+        borderRadius: context.corners(99),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
+                duration: context.motion(200),
                 transitionBuilder: (child, a) =>
                     ScaleTransition(scale: a, child: child),
-                child: Icon(icon, key: ValueKey(icon), size: 16, color: tint),
+                child: Icon(icon, key: ValueKey(icon), size: context.iconSize(16), color: tint),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: context.space(4)),
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: AppText.small,
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.text.small,
+                  fontWeight: context.weight(700),
                   color: tint,
                 ),
               ),
@@ -291,13 +292,13 @@ class _Badge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(99),
+      borderRadius: context.corners(99),
     ),
     child: Text(
       text,
       style: TextStyle(
-        fontSize: AppText.small,
-        fontWeight: FontWeight.w700,
+        fontSize: context.text.small,
+        fontWeight: context.weight(700),
         color: color,
       ),
     ),

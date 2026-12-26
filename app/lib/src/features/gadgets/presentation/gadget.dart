@@ -1,15 +1,16 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../shared/app_dependencies.dart';
 import '../data/gadgets_api.dart';
 import 'gadgets_controller.dart';
 import 'gadgets_panel.dart';
-import '../../../design/widgets/app_menu.dart';
 
 /// A floating app gadget: the same content stack as an App UI, but
 /// **frameless** (no window chrome, glass pad or title bar) so the screen can
@@ -240,7 +241,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
                                 label: context.l10n.move(widget.gadget.name),
                                 button: true,
                                 child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 120),
+                                  duration: context.motion(120),
                                   width: _dragging ? 48 : 40,
                                   height: 18,
                                   alignment: Alignment.center,
@@ -249,7 +250,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
                                             ? ThemeRoles.selectedFill(context)
                                             : context.surfaceColor(SurfaceRole.inset))
                                         .withValues(alpha: _dragging ? .95 : .72),
-                                    borderRadius: BorderRadius.circular(99),
+                                    borderRadius: context.corners(99),
                                     border: Border.all(
                                       color: (_dragging
                                               ? ThemeRoles.selectedInk(context)
@@ -273,7 +274,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
                                               ? ThemeRoles.selectedInk(context)
                                               : scheme.onSurfaceVariant)
                                           .withValues(alpha: .75),
-                                      borderRadius: BorderRadius.circular(99),
+                                      borderRadius: context.corners(99),
                                     ),
                                   ),
                                 ),

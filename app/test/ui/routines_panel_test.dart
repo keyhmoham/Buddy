@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 final _shots = Platform.environment['ROUTINES_SHOTS'];
 
@@ -90,7 +91,7 @@ void main() {
             locale: fa ? AppLocales.persian : null,
             supportedLocales: AppLocalizations.supportedLocales,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
-            theme: AppTheme.darkWith(const Color(0xFF8B7BFF)).copyWith(
+            theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)).copyWith(
               filledButtonTheme: FilledButtonThemeData(
                 style: FilledButton.styleFrom(
                   textStyle: TextStyle(
@@ -99,9 +100,7 @@ void main() {
                   ),
                 ),
               ),
-              textTheme: AppTheme.darkWith(
-                const Color(0xFF8B7BFF),
-              ).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
+              textTheme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
             ),
             home: Scaffold(
               body: RoutinesPanel(

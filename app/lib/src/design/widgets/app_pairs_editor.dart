@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import 'app_inputs.dart';
 
@@ -71,7 +73,7 @@ class _AppPairsEditorState extends State<AppPairsEditor> {
                     InputDecoration(isDense: true, hintText: widget.keyHint),
               ),
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Expanded(
               child: TextField(
                 controller: rows[i].$2,
@@ -97,7 +99,7 @@ class _AppPairsEditorState extends State<AppPairsEditor> {
       TextButton.icon(
         onPressed: () => setState(
             () => rows.add((TextEditingController(), TextEditingController()))),
-        icon: const Icon(AppIcons.plus, size: 18),
+        icon: Icon(AppIcons.plus, size: context.iconSize(18)),
         label: Text(context.l10n.add(widget.keyHint.toLowerCase())),
       ),
     ]);

@@ -31,6 +31,7 @@ import 'package:buddy/src/features/workspace/presentation/widgets/space_previews
 import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
   if (phone) {
@@ -133,7 +134,7 @@ void main() {
     controller: AppSettingsController(),
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: child is Scaffold ? child : Scaffold(body: child),
     ),
   );

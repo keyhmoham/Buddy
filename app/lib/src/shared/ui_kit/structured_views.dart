@@ -7,8 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
 import 'palette.dart';
 import 'values.dart';
 
@@ -54,23 +54,23 @@ class _TreeViewState extends State<TreeView> {
         child: Container(
           color: _selected == path ? p.hover : null,
           padding: EdgeInsetsDirectional.only(
-              start: 4 + level * 18.0, top: 6, bottom: 6, end: 8),
+              start: context.space(4) + level * 18.0, top: context.space(6), bottom: context.space(6), end: context.space(8)),
           child: Row(children: [
             SizedBox(
               width: 20,
               child: kids.isEmpty
                   ? null
                   : Icon(open ? AppIcons.chevronDown : AppIcons.chevronForward,
-                      size: 18, color: p.textSecondary),
+                      size: context.iconSize(18), color: p.textSecondary),
             ),
             if (icon != null) ...[
-              Icon(icon, size: 16, color: p.textSecondary),
-              const SizedBox(width: 6),
+              Icon(icon, size: context.iconSize(16), color: p.textSecondary),
+              SizedBox(width: context.space(6)),
             ],
             Expanded(
               child: Text(asText(m[labelField] ?? m['name'] ?? m['id']),
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: AppText.label, color: p.textPrimary)),
+                  style: TextStyle(fontSize: context.text.label, color: p.textPrimary)),
             ),
             if (m['value'] != null)
               Text(formatValue(m['value'], format), style: VizText.value(p)),
@@ -113,7 +113,7 @@ class _JsonViewState extends State<JsonView> {
     final p = VizPalette.of(context);
     final mono = TextStyle(
         fontFamily: 'monospace',
-        fontSize: AppText.label,
+        fontSize: context.text.label,
         color: p.textPrimary,
         height: 1.45);
     final rows = <Widget>[];
@@ -152,7 +152,7 @@ class _JsonViewState extends State<JsonView> {
             // Inside a horizontal scroll: rows size to their content.
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(open ? AppIcons.chevronDown : AppIcons.chevronForward,
-                  size: 16, color: p.textSecondary),
+                  size: context.iconSize(16), color: p.textSecondary),
               Text.rich(TextSpan(children: [
                 keySpan,
                 TextSpan(
@@ -186,7 +186,7 @@ class _JsonViewState extends State<JsonView> {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: p.hover,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -215,7 +215,7 @@ class CodeBlock extends StatelessWidget {
     final numbers = asBool(props['lineNumbers']);
     final mono = TextStyle(
         fontFamily: 'monospace',
-        fontSize: AppText.label,
+        fontSize: context.text.label,
         height: 1.5,
         color: p.textPrimary);
     Widget body = SingleChildScrollView(
@@ -247,7 +247,7 @@ class CodeBlock extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: p.dark ? const Color(0xFF151514) : const Color(0xFFF5F4F1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
         border: Border.all(color: p.grid),
       ),
       child: Column(
@@ -261,11 +261,11 @@ class CodeBlock extends StatelessWidget {
             child: Row(children: [
               Expanded(
                 child: Text(language ?? '',
-                    style: VizText.label(p).copyWith(fontSize: AppText.small)),
+                    style: VizText.label(p).copyWith(fontSize: context.text.small)),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,
-                iconSize: 16,
+                iconSize: context.iconSize(16),
                 tooltip: context.l10n.copy,
                 icon: const Icon(AppIcons.copy),
                 onPressed: () => Clipboard.setData(ClipboardData(text: code)),

@@ -3,14 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
+import '../../../design/customization/props/shape_props.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/glass_surface.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/customization/props/shape_props.dart';
 
 /// The corners of a button of the dock that is [size] large.
 BorderRadius _dockWellRadius(BuildContext context, double size) =>
@@ -39,7 +39,7 @@ class DeskDock extends StatelessWidget {
       borderRadius: BorderRadius.circular(context.style(ShapeProps.bar)),
       child: Padding(
           padding:
-              EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: 8),
+              context.insets(EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: 8)),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -81,8 +81,8 @@ class DeskDock extends StatelessWidget {
                     onClose: () => controller.closeTool(tool),
                   ),
                 AnimatedSize(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
+                  duration: context.motion(260),
+                  curve: context.motionCurve,
                   child: focus == null
                       ? const SizedBox.shrink()
                       : Padding(
@@ -141,7 +141,7 @@ class _DockButtonState extends State<_DockButton> {
           onTap: widget.onTap,
           child: AnimatedScale(
             scale: _hover ? 1.12 : 1,
-            duration: const Duration(milliseconds: 260),
+            duration: context.motion(260),
             curve: Curves.easeOutBack,
             child: Badge(
               isLabelVisible: widget.badge > 0,
@@ -149,7 +149,7 @@ class _DockButtonState extends State<_DockButton> {
               backgroundColor: scheme.tertiary,
               textColor: scheme.onTertiary,
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 320),
+                duration: context.motion(320),
                 curve: Curves.easeOutBack,
                 width: s,
                 height: s,
@@ -253,18 +253,18 @@ class _DockToolState extends State<_DockTool> {
             onLongPressStart: (d) => _menu(d.globalPosition),
             onSecondaryTapDown: (d) => _menu(d.globalPosition),
             child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 260),
+              duration: context.motion(260),
               opacity: widget.dimmed && !_hover ? .55 : 1,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   AnimatedSlide(
                     offset: Offset(0, lifted ? -.08 : 0),
-                    duration: const Duration(milliseconds: 260),
+                    duration: context.motion(260),
                     curve: Curves.easeOutBack,
                     child: AnimatedScale(
                       scale: _hover ? 1.18 : 1,
-                      duration: const Duration(milliseconds: 300),
+                      duration: context.motion(300),
                       curve: Curves.easeOutBack,
                       child: Stack(
                         clipBehavior: Clip.none,
@@ -280,7 +280,7 @@ class _DockToolState extends State<_DockTool> {
                             right: -4,
                             child: AnimatedScale(
                               scale: _hover ? 1 : 0,
-                              duration: const Duration(milliseconds: 180),
+                              duration: context.motion(180),
                               curve: Curves.easeOutBack,
                               child: Material(
                                 color: scheme.inverseSurface,
@@ -297,7 +297,7 @@ class _DockToolState extends State<_DockTool> {
                                   child: Padding(
                                     padding: const EdgeInsets.all(2),
                                     child: Icon(AppIcons.close,
-                                        size: 13,
+                                        size: context.iconSize(13),
                                         color: scheme.onInverseSurface),
                                   ),
                                 ),
@@ -308,17 +308,17 @@ class _DockToolState extends State<_DockTool> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: context.space(4)),
                   // One dot per window (up to three); a pill when shown alone.
                   AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
+                    duration: context.motion(300),
                     curve: Curves.easeOutBack,
                     width: widget.selected
                         ? 18
                         : (widget.count.clamp(1, 3) * 6.0 + 2),
                     height: 4,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: context.corners(2),
                       color: widget.selected ? scheme.primary : null,
                     ),
                     child: widget.selected

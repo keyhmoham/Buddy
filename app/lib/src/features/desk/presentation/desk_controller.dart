@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/active_timer.dart';
 import '../data/desk_api.dart';
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
-import '../../../core/utils/active_timer.dart';
 
 /// The desk of the room on screen: what the node keeps (windows, pins) kept
 /// in step by polling, changed optimistically by the person using it, plus

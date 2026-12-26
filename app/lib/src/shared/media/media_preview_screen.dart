@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../domain/models/uploaded_file.dart';
 import '../widgets/network_content_image.dart';
@@ -110,8 +110,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                   url: _url,
                   headers: widget.headers,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(AppIcons.imageOff,
-                      color: Colors.white54, size: 64)),
+                  errorBuilder: (_, __, ___) => Icon(AppIcons.imageOff,
+                      color: Colors.white54, size: context.iconSize(64))),
         ),
       );
     }
@@ -121,9 +121,9 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(AppIcons.video,
-                color: Colors.white54, size: 64),
-            const SizedBox(height: 12),
+            Icon(AppIcons.video,
+                color: Colors.white54, size: context.iconSize(64)),
+            SizedBox(height: context.space(12)),
             Text('${file.name} · ${file.humanSize}',
                 style: const TextStyle(color: Colors.white70)),
           ],
@@ -137,7 +137,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                 v.value.aspectRatio <= 0 ? 16 / 9 : v.value.aspectRatio,
             child: VideoPlayer(v),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -147,7 +147,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                       ? AppIcons.circlePause
                       : AppIcons.circlePlay,
                   color: Colors.white,
-                  size: 52,
+                  size: context.iconSize(52),
                 ),
                 onPressed: () {
                   setState(() {
@@ -159,10 +159,10 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                   });
                 },
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               IconButton(
-                icon: const Icon(AppIcons.rotateCcw,
-                    color: Colors.white, size: 34),
+                icon: Icon(AppIcons.rotateCcw,
+                    color: Colors.white, size: context.iconSize(34)),
                 onPressed: () => v.seekTo(Duration.zero),
               ),
             ],
@@ -180,10 +180,10 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(file.isVoice ? AppIcons.mic : AppIcons.music,
-              color: AppColors.primaryOf(context), size: 40),
-          const SizedBox(height: 8),
-          Text(file.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 12),
+              color: AppColors.primaryOf(context), size: context.iconSize(40)),
+          SizedBox(height: context.space(8)),
+          Text(file.name, style: TextStyle(fontWeight: context.weight(700))),
+          SizedBox(height: context.space(12)),
           AudioBubble(
             url: _url,
             headers: widget.headers,
@@ -203,15 +203,15 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(AppIcons.file,
-            color: AppColors.primaryOf(context), size: 40),
-        const SizedBox(height: 8),
+            color: AppColors.primaryOf(context), size: context.iconSize(40)),
+        SizedBox(height: context.space(8)),
         Text(file.name,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
+            style: TextStyle(fontWeight: context.weight(700))),
+        SizedBox(height: context.space(4)),
         Text('${file.mime} · ${file.humanSize}',
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.small)),
-        const SizedBox(height: 16),
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.small)),
+        SizedBox(height: context.space(16)),
         FilledButton.icon(
           onPressed: () => _download(context),
           icon: const Icon(AppIcons.download),

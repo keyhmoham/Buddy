@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../data/workspace_files.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../data/workspace_files.dart';
 
 /// Makes a change to the workspace's files. It does not wake the computer:
 /// only when the node says the change needs it (a very large file, or what

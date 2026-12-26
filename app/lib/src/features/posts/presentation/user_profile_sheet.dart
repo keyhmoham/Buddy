@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
+import '../../../design/widgets/app_form.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/profile_parts.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/post.dart';
-import 'feed_post_card.dart';
-import '../../../design/widgets/app_form.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar_editor.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/profile_parts.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/panel_empty.dart';
-import '../../../design/widgets/skeleton.dart';
 import '../domain/feed_post_mapper.dart';
-import '../../../design/widgets/row_parts.dart';
+import 'feed_post_card.dart';
 
 /// The signed-in person's profile in the settings: who they are, what they
 /// have, a field that publishes a post, and their posts.
@@ -209,7 +210,7 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         ListCard(
           children: [
             Padding(
@@ -240,9 +241,9 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         GlassSurface(
-          borderRadius: BorderRadius.circular(AppShape.inner),
+          borderRadius: context.corners(AppShape.inner),
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
             child: Row(
@@ -261,7 +262,7 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 RowButton(
                   label: context.l10n.publish,
                   busy: _publishing,

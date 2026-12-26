@@ -1,10 +1,3 @@
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/tokens/design_palette.dart';
-import '../../../../design/widgets/chat_parts.dart';
-import '../../../../design/widgets/page_parts.dart';
-import '../../../../core/l10n/inline_text.dart';
-import 'link_preview_card.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -13,60 +6,66 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
-import '../../../../shared/agui/agui.dart';
-import '../../../../shared/app_dependencies.dart';
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/active_timer.dart';
-import '../../../../design/tokens/app_colors.dart';
-import '../../../../design/tokens/app_shape.dart';
+import '../../../../design/customization/props/chat_props.dart';
+import '../../../../design/customization/props/layout_props.dart';
+import '../../../../design/customization/props/shape_props.dart';
+import '../../../../design/customization/props/text_props.dart';
 import '../../../../design/theme/telegram_chat_style.dart';
 import '../../../../design/theme/theme_chrome.dart';
+import '../../../../design/tokens/app_colors.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/tokens/app_shape.dart';
+import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../domain/models/bot.dart';
-import '../../../../domain/models/uploaded_file.dart';
-import '../../../../shared/widgets/avatar.dart';
-import '../../../../shared/widgets/bot_avatar.dart';
+import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/app_menu.dart';
+import '../../../../design/widgets/chat_parts.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../assistant/presentation/assistant.dart';
-import '../../../routines/presentation/routines_panel.dart';
+import '../../../../domain/models/bot.dart';
+import '../../../../domain/models/mcp_directory.dart';
+import '../../../../domain/models/reaction_choices.dart';
+import '../../../../domain/models/room_message.dart';
+import '../../../../domain/models/room_work.dart';
+import '../../../../domain/models/uploaded_file.dart';
+import '../../../../shared/agui/agui.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/rich_text/post_editor.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../shared/widgets/avatar.dart';
+import '../../../../shared/widgets/bot_avatar.dart';
+import '../../../../shared/widgets/reaction_picker.dart';
+import '../../../assistant/presentation/assistant.dart';
+import '../../../assistant/presentation/project_folder_picker.dart';
+import '../../../routines/presentation/routines_panel.dart';
 import '../../../tools/presentation/connect/mcp_login_card.dart';
-import '../../../../domain/models/mcp_directory.dart';
 import '../../../voice/voice_model.dart';
 import '../../../voice/voice_recorder.dart';
 import '../../../voice/voice_recorder_bar.dart';
-import '../../../../domain/models/room_work.dart';
 import '../room_chat_actions.dart';
 import '../room_chat_scroll.dart';
 import '../room_work_controller.dart';
 import 'attachment_bubble.dart';
 import 'body_framing.dart';
 import 'forward_message_sheet.dart';
+import 'link_preview_card.dart';
 import 'message_edit_history.dart';
+import 'room_chat_chrome.dart';
+import 'room_chat_drafts.dart';
+import 'room_chat_proxy_button.dart';
+import 'room_chat_scroll.dart';
+import 'room_chat_states.dart';
+import 'room_chat_wallpaper.dart';
+import 'room_chat_working.dart';
 import 'room_threads.dart';
 import 'room_work_view.dart';
 import 'workspace_links.dart';
-import '../../../../domain/models/reaction_choices.dart';
-import '../../../../shared/widgets/reaction_picker.dart';
-import '../../../../shared/navigation/app_routes.dart';
-import 'room_chat_chrome.dart';
-import 'room_chat_proxy_button.dart';
-import 'room_chat_scroll.dart';
-import 'room_chat_working.dart';
-import '../../../../design/widgets/page_tiles.dart';
-import '../../../../design/widgets/app_menu.dart';
-import 'room_chat_states.dart';
-import 'room_chat_wallpaper.dart';
-import '../../../assistant/presentation/project_folder_picker.dart';
-import '../../../../design/widgets/app_dialog.dart';
-import '../../../../domain/models/room_message.dart';
-import 'room_chat_drafts.dart';
-import '../../../../design/customization/props/text_props.dart';
-import '../../../../design/customization/props/chat_props.dart';
-import '../../../../design/customization/props/shape_props.dart';
-import '../../../../design/customization/props/layout_props.dart';
 
 part 'room_chat/agent_work.dart';
 part 'room_chat/attaching.dart';
@@ -497,18 +496,18 @@ class RoomChatState extends _RoomChatBase
                     // between the floating bar and the composer.
                     ? Padding(
                         padding: EdgeInsets.fromLTRB(
-                          12,
+                          context.space(12),
                           widget.topContentInset + ChatMetrics.gap,
-                          12,
-                          bottomPad - 10,
+                          context.space(12),
+                          bottomPad - context.space(10),
                         ),
                         child: _emptyState(),
                       )
                     : _messageList(
                         padding: EdgeInsets.fromLTRB(
-                          12,
+                          context.space(12),
                           widget.topContentInset + ChatMetrics.gap,
-                          12,
+                          context.space(12),
                           bottomPad,
                         ),
                         children: _messageChildren(

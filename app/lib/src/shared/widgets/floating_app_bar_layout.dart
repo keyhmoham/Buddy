@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../design/customization/app_style.dart';
 import '../../design/customization/feature_slots.dart';
 import '../../design/customization/theme_ui_spec.dart';
-import '../../design/customization/app_style.dart';
 
 /// Layout numbers for the floating glass [WorkspaceHeader] so every host
 /// page can reserve matching top space. Pass [compact] from the same

@@ -1,21 +1,23 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/post.dart';
-import '../../../domain/models/uploaded_file.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/post.dart';
+import '../../../domain/models/uploaded_file.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import 'workspace_profile.dart';
-import '../../../domain/models/chat_summary.dart';
 import 'workspace_search_cards.dart';
 
 /// The Explore panel's key: where its search, sections and results are (for
@@ -126,18 +128,18 @@ class _SearchPanelState extends State<SearchPanel>
         : global;
     final selected = _local ? localSection : globalSection;
     return Padding(
-      padding: EdgeInsets.fromLTRB(
+      padding: context.insets(EdgeInsets.fromLTRB(
         compact ? 14 : 24,
         18,
         compact ? 14 : 24,
         12,
-      ),
+      )),
       child: Column(
         children: [
           Row(
             children: [
-              const Icon(AppIcons.search, size: 30),
-              const SizedBox(width: 12),
+              Icon(AppIcons.search, size: context.iconSize(30)),
+              SizedBox(width: context.space(12)),
               Expanded(
                 child: Text(
                   widget.feed
@@ -145,9 +147,9 @@ class _SearchPanelState extends State<SearchPanel>
                       : compact
                       ? context.l10n.discover
                       : context.l10n.searchDiscover,
-                  style: const TextStyle(
-                    fontSize: AppText.title,
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    fontSize: context.text.title,
+                    fontWeight: context.weight(700),
                   ),
                 ),
               ),
@@ -157,7 +159,7 @@ class _SearchPanelState extends State<SearchPanel>
               ),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: context.space(18)),
           TextField(
             controller: searchField,
             autofocus: true,
@@ -169,7 +171,7 @@ class _SearchPanelState extends State<SearchPanel>
                   : context.l10n.searchAllOfBuddy,
             ),
           ),
-          const SizedBox(height: 9),
+          SizedBox(height: context.space(9)),
           _SearchSectionNav(
             sections: sections,
             selected: selected,
@@ -183,7 +185,7 @@ class _SearchPanelState extends State<SearchPanel>
           ),
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 240),
+              duration: context.motion(240),
               child: _SearchResults(
                 key: ValueKey('${tabs.index}-$selected-$query'),
                 section: sections[selected],
@@ -199,7 +201,7 @@ class _SearchPanelState extends State<SearchPanel>
           ),
           // Outside a space there is nothing to scope the search to.
           if (!widget.feed) ...[
-            const SizedBox(height: 9),
+            SizedBox(height: context.space(9)),
             SegmentedTabBar(
               controller: tabs,
               compact: compact,
@@ -743,20 +745,20 @@ class _SearchResultsState extends State<_SearchResults> {
                 height: 38,
                 decoration: BoxDecoration(
                   color: context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.corners(12),
                 ),
-                child: Icon(sectionIcon(section), size: 19),
+                child: Icon(sectionIcon(section), size: context.iconSize(19)),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: context.space(10)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       context.l10n.data(section),
-                      style: const TextStyle(
-                        fontSize: AppText.heading,
-                        fontWeight: FontWeight.w700,
+                      style: TextStyle(
+                        fontSize: context.text.heading,
+                        fontWeight: context.weight(700),
                       ),
                     ),
                     Text(
@@ -765,17 +767,17 @@ class _SearchResultsState extends State<_SearchResults> {
                           : widget.global
                           ? context.l10n.discoverAcrossThePlatform
                           : context.l10n.resultsFromWorkspace(widget.workspace),
-                      style: const TextStyle(fontSize: AppText.small),
+                      style: TextStyle(fontSize: context.text.small),
                     ),
                   ],
                 ),
               ),
               if (count != null)
                 Chip(
-                  avatar: const Icon(AppIcons.spark, size: 13),
+                  avatar: Icon(AppIcons.spark, size: context.iconSize(13)),
                   label: Text(
                     context.l10n.countFound(count),
-                    style: const TextStyle(fontSize: AppText.small),
+                    style: TextStyle(fontSize: context.text.small),
                   ),
                 ),
             ],
@@ -827,13 +829,13 @@ class _SearchResultsState extends State<_SearchResults> {
                   final last = identical(rows.last, hit);
                   final r = Radius.circular(AppShape.innerOf(context) - 2);
                   return Container(
-                    margin: EdgeInsets.only(bottom: last ? 10 : 0),
-                    padding: EdgeInsets.fromLTRB(
+                    margin: context.insets(EdgeInsets.only(bottom: last ? 10 : 0)),
+                    padding: context.insets(EdgeInsets.fromLTRB(
                       8,
                       first ? 8 : 0,
                       8,
                       last ? 8 : 0,
-                    ),
+                    )),
                     decoration: BoxDecoration(
                       color: context.surfaceColor(SurfaceRole.card),
                       borderRadius: BorderRadius.vertical(

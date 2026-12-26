@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import 'admin_widgets.dart';
 
@@ -18,7 +19,7 @@ class Padded extends StatelessWidget {
   Widget build(BuildContext context) {
     final gutter = MediaQuery.sizeOf(context).width < 600 ? 16.0 : 28.0;
     return ListView(
-      padding: EdgeInsets.fromLTRB(gutter, 8, gutter, 48),
+      padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 820),
@@ -129,17 +130,17 @@ Widget copyable(BuildContext context, String label, String value) {
                   AdminText(
                     label,
                     style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: context.space(4)),
                   SelectableText(
                     text,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'monospace',
-                      fontSize: AppText.small,
+                      fontSize: context.text.small,
                       height: 1.35,
                     ),
                   ),
@@ -156,7 +157,7 @@ Widget copyable(BuildContext context, String label, String value) {
                     SnackBar(content: AdminText(context.l10n.copied)),
                   );
                 },
-                icon: const Icon(AppIcons.copy, size: 18),
+                icon: Icon(AppIcons.copy, size: context.iconSize(18)),
               ),
           ],
         ),

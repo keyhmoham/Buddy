@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../services/messenger_api.dart';
-import '../../domain/models/messenger.dart';
 import '../../core/utils/active_timer.dart';
-import '../../domain/models/reaction_choices.dart';
-import '../../domain/models/messenger_message.dart';
-import '../../domain/models/messenger_login.dart';
-import '../../domain/models/messenger_group.dart';
 import '../../domain/models/gateway_exception.dart';
+import '../../domain/models/messenger.dart';
+import '../../domain/models/messenger_group.dart';
+import '../../domain/models/messenger_login.dart';
+import '../../domain/models/messenger_message.dart';
+import '../../domain/models/reaction_choices.dart';
+import '../services/messenger_api.dart';
 
 part 'messenger_repository/chat_list.dart';
 part 'messenger_repository/conversation.dart';

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../core/utils/deferred_loader.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/deferred_loader.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/theme_surface.dart';
 
 /// Builds [builder] after [loader]'s deferred library has loaded.
@@ -66,7 +67,7 @@ class _DeferredDestinationState extends State<DeferredDestination> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(context.l10n.couldNotOpenThisArea('$_error')),
-                    const SizedBox(height: 12),
+                    SizedBox(height: context.space(12)),
                     FilledButton(onPressed: _load, child: Text(context.l10n.retry)),
                   ],
                 ),

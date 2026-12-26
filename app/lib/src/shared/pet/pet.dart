@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design/theme/app_settings.dart';
+import '../../design/theme/style_context.dart';
 import 'pet_look.dart';
 import 'pet_painters.dart';
 
@@ -394,7 +395,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
                             child: Text(
                               text,
                               style: TextStyle(
-                                fontWeight: FontWeight.w700,
+                                fontWeight: context.weight(700),
                                 fontSize: u * 0.26,
                                 height: 1.1,
                                 color: body,
@@ -749,7 +750,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
             angle: 6 * math.pi / 180,
             child: CustomPaint(
               size: Size(u * 0.4, u * 0.4),
-              painter: TrianglePainter(_witch),
+              painter: const TrianglePainter(_witch),
             ),
           ),
         ),
@@ -768,7 +769,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
             angle: -6 * math.pi / 180,
             child: CustomPaint(
               size: Size(u * 0.34, u * 0.36),
-              painter: TrianglePainter(_party),
+              painter: const TrianglePainter(_party),
             ),
           ),
         ),

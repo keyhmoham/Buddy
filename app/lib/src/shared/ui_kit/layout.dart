@@ -3,13 +3,13 @@
 library;
 
 import 'dart:math' as math;
-import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
-import '../../design/tokens/theme_roles.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/app_shape.dart';
+import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'palette.dart';
 import 'values.dart';
@@ -94,9 +94,9 @@ class KitSection extends StatelessWidget {
                   borderRadius: AppShape.borderRadius(context, 12),
                 ),
                 child: Icon(icon,
-                    size: 20, color: ThemeRoles.wellInk(context)),
+                    size: context.iconSize(20), color: ThemeRoles.wellInk(context)),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
             ],
             Expanded(
               child: Column(
@@ -105,16 +105,16 @@ class KitSection extends StatelessWidget {
                 children: [
                   Text(asText(props['title']),
                       style: p.font(TextStyle(
-                          fontSize: AppText.heading,
+                          fontSize: context.text.heading,
                           height: 1.25,
                           letterSpacing: -0.1,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: context.weight(700),
                           color: p.textPrimary))),
                   if (props['subtitle'] != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(asText(props['subtitle']),
-                          style: VizText.subtitle(p).copyWith(fontSize: AppText.label)),
+                          style: VizText.subtitle(p).copyWith(fontSize: context.text.label)),
                     ),
                 ],
               ),
@@ -122,7 +122,7 @@ class KitSection extends StatelessWidget {
             if (props['trailing'] != null)
               Text(asText(props['trailing']),
                   style: VizText.subtitle(p)
-                      .copyWith(fontWeight: FontWeight.w600)),
+                      .copyWith(fontWeight: context.weight(600))),
           ]),
         SizedBox(height: asSize(props['gap'], 12)),
         ...children,
@@ -151,7 +151,7 @@ class _ExpandableState extends State<Expandable> {
     final icon = iconFor(widget.props['icon']);
     final radius = BorderRadius.circular(_open ? 24 : 20);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
+      duration: context.motion(300),
       curve: Curves.easeInOutCubicEmphasized,
       decoration: BoxDecoration(
         color: _open
@@ -170,8 +170,8 @@ class _ExpandableState extends State<Expandable> {
               padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
               child: Row(children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20, color: p.scheme.primary),
-                  const SizedBox(width: 12),
+                  Icon(icon, size: context.iconSize(20), color: p.scheme.primary),
+                  SizedBox(width: context.space(12)),
                 ],
                 Expanded(
                   child: Column(
@@ -180,8 +180,8 @@ class _ExpandableState extends State<Expandable> {
                     children: [
                       Text(asText(widget.props['title']),
                           style: p.font(TextStyle(
-                              fontSize: AppText.body,
-                              fontWeight: FontWeight.w600,
+                              fontSize: context.text.body,
+                              fontWeight: context.weight(600),
                               color: p.textPrimary))),
                       if (widget.props['subtitle'] != null)
                         Text(asText(widget.props['subtitle']),
@@ -191,7 +191,7 @@ class _ExpandableState extends State<Expandable> {
                 ),
                 AnimatedRotation(
                   turns: _open ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 300),
+                  duration: context.motion(300),
                   curve: Curves.easeInOutCubicEmphasized,
                   child: Container(
                     width: 32,
@@ -210,7 +210,7 @@ class _ExpandableState extends State<Expandable> {
             ),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 320),
+            duration: context.motion(320),
             curve: Curves.easeInOutCubicEmphasized,
             alignment: Alignment.topCenter,
             child: _open

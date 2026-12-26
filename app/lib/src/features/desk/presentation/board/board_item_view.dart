@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../design/theme/style_context.dart';
 import '../../domain/desk_board.dart';
 import 'board_painter.dart';
 import 'board_palette.dart';
@@ -122,7 +123,7 @@ class _BoardItemViewState extends State<BoardItemView> {
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: ink.soft,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: context.corners(6),
             border: Border(top: BorderSide(color: ink.strong, width: 4)),
             boxShadow: [
               BoxShadow(
@@ -156,15 +157,15 @@ class _BoardItemViewState extends State<BoardItemView> {
               padding: EdgeInsets.symmetric(
                 horizontal: item.shape == 'ellipse' || item.shape == 'diamond'
                     ? item.rect.width * .16
-                    : 10,
-                vertical: 6,
+                    : context.space(10),
+                vertical: context.space(6),
               ),
               child: _words(
                 TextStyle(
                   fontSize: size,
                   height: 1.25,
                   color: solid ? ink.onStrong : ink.text == const Color(0xFFF1F1F4) ? ink.text : scheme.onSurface,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: context.weight(500),
                 ),
                 TextAlign.center,
               ),

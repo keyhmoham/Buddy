@@ -1,10 +1,11 @@
-import '../../../design/tokens/app_text.dart';
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../data/messenger_plugins/plugin_contract.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../data/messenger_plugins/plugin_contract.dart';
 
 class Notice extends StatelessWidget {
   const Notice({required this.icon, required this.text});
@@ -18,9 +19,9 @@ class Notice extends StatelessWidget {
       color: s.secondaryContainer,
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
       child: Row(children: [
-        Icon(icon, size: 18, color: s.onSecondaryContainer),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(child: Text(text, style: TextStyle(color: s.onSecondaryContainer, fontSize: AppText.label))),
+        Icon(icon, size: context.iconSize(18), color: s.onSecondaryContainer),
+        SizedBox(width: context.space(AppSpacing.xs)),
+        Expanded(child: Text(text, style: TextStyle(color: s.onSecondaryContainer, fontSize: context.text.label))),
       ]),
     );
   }
@@ -37,8 +38,8 @@ class DayChip extends StatelessWidget {
       child: Center(
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(999)),
-          child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: AppText.small, fontWeight: FontWeight.w600)),
+          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(999)),
+          child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: context.text.small, fontWeight: context.weight(600))),
         ),
       ),
     );
@@ -56,7 +57,7 @@ class UnreadDivider extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md),
       child: Row(children: [
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: AppText.small, fontWeight: FontWeight.w700))),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)))),
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
       ]),
     );
@@ -92,10 +93,10 @@ class AttachSheet extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.l10n.sendTo(platformName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: AppSpacing.sm),
+          Text(context.l10n.sendTo(platformName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700))),
+          SizedBox(height: context.space(AppSpacing.sm)),
           if (tiles.isEmpty) Text(context.l10n.thisChatTakesTextOnly, style: TextStyle(color: scheme.onSurfaceVariant)),
-          Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
+          Wrap(spacing: context.space(AppSpacing.sm), runSpacing: context.space(AppSpacing.sm), children: [
             for (final t in tiles)
               SizedBox(
                 width: 96,
@@ -109,11 +110,11 @@ class AttachSheet extends StatelessWidget {
                       Container(
                         width: 56,
                         height: 56,
-                        decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(20)),
+                        decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: context.corners(20)),
                         child: Icon(t.$2, color: scheme.onPrimaryContainer),
                       ),
-                      const SizedBox(height: 6),
-                      Text(t.$3, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: AppText.label)),
+                      SizedBox(height: context.space(6)),
+                      Text(t.$3, textAlign: TextAlign.center, maxLines: 2, style: TextStyle(fontSize: context.text.label)),
                     ]),
                   ),
                 ),

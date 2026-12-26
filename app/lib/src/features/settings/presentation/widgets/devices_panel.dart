@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/device_meta.dart';
 import '../../../../core/network/session_store.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
+import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_card.dart';
-import '../../../../design/widgets/quiet_list.dart';
+import '../../../../shared/app_dependencies.dart';
 
 /// Settings → Active sessions: every place this account is signed in.
 Future<void> showDevicesPanel(
@@ -195,13 +195,13 @@ class _DevicesPanelState extends State<DevicesPanel> {
           ),
         if (!widget.embedded) ...[
           SectionLabel(context.l10n.signedIn2(_sessions.length)),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
         ],
         if (_loading)
           widget.embedded
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24),
-                  child: Center(child: CircularProgressIndicator()),
+              ? Padding(
+                  padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
+                  child: const Center(child: CircularProgressIndicator()),
                 )
               : const SkeletonList(itemCount: 3)
         else if (_sessions.isEmpty)
@@ -230,7 +230,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
             ),
           ),
         if (others > 0) ...[
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: context.space(AppSpacing.md)),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton(
@@ -309,7 +309,7 @@ class _DeviceRow extends StatelessWidget {
       ),
       title: Text(
         session.title,
-        style: const TextStyle(fontWeight: FontWeight.w700),
+        style: TextStyle(fontWeight: context.weight(700)),
       ),
       subtitle: Text(session.subtitle),
       trailing: session.current
@@ -319,8 +319,8 @@ class _DeviceRow extends StatelessWidget {
               backgroundColor: scheme.primaryContainer,
               labelStyle: TextStyle(
                 color: scheme.onPrimaryContainer,
-                fontWeight: FontWeight.w600,
-                fontSize: AppText.small,
+                fontWeight: context.weight(600),
+                fontSize: context.text.small,
               ),
               side: BorderSide.none,
             )

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'card_frame.dart';
@@ -145,7 +146,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
               filled: true,
               fillColor: context.surfaceColor(SurfaceRole.inset),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.corners(12),
               ),
               labelText: '${p['name'] ?? 'Secret'}',
               suffixIcon: IconButton(
@@ -160,7 +161,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
             context.l10n.theAgentNeverSeesItIt,
           ),
           Wrap(
-            spacing: 8,
+            spacing: context.space(8),
             children: [
               FilledButton(
                 onPressed: busy ? null : _send,
@@ -281,18 +282,18 @@ class _AgUiHandoverState extends State<AgUiHandover> {
               filled: true,
               fillColor: context.surfaceColor(SurfaceRole.inset),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.corners(12),
               ),
               hintText: context.l10n.whatYouDidOptional,
             ),
           ),
           Wrap(
-            spacing: 8,
-            runSpacing: 6,
+            spacing: context.space(8),
+            runSpacing: context.space(6),
             children: [
               FilledButton.icon(
                 onPressed: busy ? null : () => _run('control_release'),
-                icon: const Icon(AppIcons.bot, size: 18),
+                icon: Icon(AppIcons.bot, size: context.iconSize(18)),
                 label: Text(context.l10n.handBackToTheAgents),
               ),
               if (a.onOpenComputer != null)
@@ -309,7 +310,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(
               onPressed: busy ? null : () => _run('control_take'),
-              icon: const Icon(AppIcons.mouse, size: 18),
+              icon: Icon(AppIcons.mouse, size: context.iconSize(18)),
               label: Text(context.l10n.takeControl),
             ),
           ),
@@ -380,7 +381,7 @@ class _AgUiSuggestionState extends State<AgUiSuggestion> {
               : const SizedBox.shrink()
         else if (a != null)
           Wrap(
-            spacing: 8,
+            spacing: context.space(8),
             children: [
               FilledButton(
                 onPressed: busy ? null : () => _run('task_start'),

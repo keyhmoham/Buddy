@@ -5,8 +5,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
 import '../elpian/frontend_presentation.dart';
 
 String _s(Object? v) => v == null ? '' : '$v';
@@ -200,15 +200,15 @@ class _Small extends StatelessWidget {
         crossAxisAlignment: align,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (icon != null) Icon(icon, color: accent, size: 22),
+          if (icon != null) Icon(icon, color: accent, size: context.iconSize(22)),
           if (hero != null && hero.hasValue) ...[
-            if (icon != null) const SizedBox(height: 4),
+            if (icon != null) SizedBox(height: context.space(4)),
             Text(hero.shown,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: AppText.lead,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.lead,
+                    fontWeight: context.weight(700),
                     color: accent)),
           ] else if (s.title.isNotEmpty)
             Text(s.title,
@@ -216,7 +216,7 @@ class _Small extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: centered ? TextAlign.center : TextAlign.start,
                 style:
-                    const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700)),
+                    TextStyle(fontSize: context.text.small, fontWeight: context.weight(700))),
         ],
       ),
     );
@@ -241,8 +241,8 @@ class _Medium extends StatelessWidget {
         children: [
           Row(children: [
             if (icon != null) ...[
-              Icon(icon, size: 18, color: accent),
-              const SizedBox(width: 8),
+              Icon(icon, size: context.iconSize(18), color: accent),
+              SizedBox(width: context.space(8)),
             ],
             Expanded(
               child: Text(
@@ -252,63 +252,63 @@ class _Medium extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
+                    TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
               ),
             ),
           ]),
           if (hero != null && hero.hasValue) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Text(hero.shown,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: AppText.heading,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.heading,
+                    fontWeight: context.weight(700),
                     color: accent,
                     height: 1.1)),
             if (hero.delta != null)
               Text(
                 hero.delta! >= 0 ? '+${hero.delta}' : '${hero.delta}',
                 style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: hero.delta! >= 0
                         ? scheme.primary
                         : scheme.error,
-                    fontWeight: FontWeight.w600),
+                    fontWeight: context.weight(600)),
               ),
           ],
           if (s.caption.isNotEmpty) ...[
-            const SizedBox(height: 4),
+            SizedBox(height: context.space(4)),
             Text(s.caption,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: AppText.small, color: scheme.onSurfaceVariant, height: 1.3)),
+                    fontSize: context.text.small, color: scheme.onSurfaceVariant, height: 1.3)),
           ],
           if (s.metrics.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Wrap(
-              spacing: 10,
-              runSpacing: 4,
+              spacing: context.space(10),
+              runSpacing: context.space(4),
               children: [
                 for (final m in s.metrics.take(4))
                   Text('${m.label}: ${_s(m.value)}',
                       style: TextStyle(
-                          fontSize: AppText.small,
+                          fontSize: context.text.small,
                           color: scheme.onSurfaceVariant,
-                          fontWeight: FontWeight.w600)),
+                          fontWeight: context.weight(600))),
               ],
             ),
           ],
           if (s.chips.isNotEmpty) ...[
             const Spacer(),
             Wrap(
-              spacing: 6,
+              spacing: context.space(6),
               children: [
                 for (final c in s.chips.take(3))
                   Chip(
                     visualDensity: VisualDensity.compact,
-                    label: Text(c.text, style: const TextStyle(fontSize: AppText.small)),
+                    label: Text(c.text, style: TextStyle(fontSize: context.text.small)),
                     padding: EdgeInsets.zero,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),

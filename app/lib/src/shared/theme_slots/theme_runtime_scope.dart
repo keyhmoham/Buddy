@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../app_dependencies.dart';
 import '../../data/services/buddy_service.dart';
+import '../app_dependencies.dart';
 
 /// Provides [AppDependencies] / [BuddyService] to theme Elpian panels so
 /// pack-declared UI islands can call the signed-in person's core API.

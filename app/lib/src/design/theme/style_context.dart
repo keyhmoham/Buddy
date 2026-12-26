@@ -38,6 +38,15 @@ extension StyleContext on BuildContext {
   /// [corner] on all four sides.
   BorderRadius corners(double radius) => BorderRadius.circular(corner(radius));
 
+  /// Text as heavy as [weight] in the design: 700 is a title, 600 a name, 500
+  /// a tab.
+  FontWeight weight(int weight) => switch (weight) {
+    >= 700 => fontWeight(style(TextProps.titleWeight) + weight - 700),
+    600 => fontWeight(style(TextProps.strongWeight)),
+    500 => fontWeight(style(TextProps.mediumWeight)),
+    _ => FontWeight.values[weight ~/ 100 - 1],
+  };
+
   /// A movement of [milliseconds] in the design; none for a person who asked
   /// the device for less movement.
   Duration motion(int milliseconds) =>

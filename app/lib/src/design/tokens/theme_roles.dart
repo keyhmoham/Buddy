@@ -1,6 +1,6 @@
-import '../customization/prop.dart';
 import 'package:flutter/material.dart';
 
+import '../customization/prop.dart';
 import '../customization/props/color_props.dart';
 import '../theme/style_context.dart';
 import 'app_colors.dart';

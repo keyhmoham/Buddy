@@ -1,17 +1,19 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
-import 'developer_format.dart';
-import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_menu.dart';
+import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
 
 class DeveloperOverview extends Loaded {
   const DeveloperOverview(
@@ -107,22 +109,22 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
                   child: SelectableText(kDeveloperApiBase,
                       style: TextStyle(
                           fontFamily: 'monospace',
-                          fontSize: AppText.label,
+                          fontSize: context.text.label,
                           color: Theme.of(context).colorScheme.onSurface))),
               IconButton(
                   tooltip: context.l10n.copyBaseUrl,
                   onPressed: () => Clipboard.setData(
                       const ClipboardData(text: kDeveloperApiBase)),
-                  icon: const Icon(AppIcons.copy, size: 18)),
+                  icon: Icon(AppIcons.copy, size: context.iconSize(18))),
             ]),
-            const SizedBox(height: AppSpacing.xs),
+            SizedBox(height: context.space(AppSpacing.xs)),
           ],
           Text(
               context.l10n.modelsOpenAiCompatibleCalls(kDeveloperApiBase.isEmpty ? context.l10n.onYourNodesDeveloperHost : ''),
               style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                   height: 1.35)),
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           Text(
               context.l10n.platformPostV1PlatformNamespaceAction,
               style: TextStyle(
@@ -133,15 +135,15 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
       DeveloperCard(
         title: context.l10n.money,
         icon: AppIcons.wallet,
-        trailing: Wrap(spacing: 8, children: [
+        trailing: Wrap(spacing: context.space(8), children: [
           if (!widget.personal)
             FilledButton.tonalIcon(
                 onPressed: _fund,
-                icon: const Icon(AppIcons.plus, size: 18),
+                icon: Icon(AppIcons.plus, size: context.iconSize(18)),
                 label: Text(context.l10n.addFunds)),
           OutlinedButton(onPressed: _cap, child: Text(context.l10n.monthlyCap)),
         ]),
-        child: Wrap(spacing: 24, runSpacing: 16, children: [
+        child: Wrap(spacing: context.space(24), runSpacing: context.space(16), children: [
           Figure(context.l10n.balance, usd(wallet['balance']),
               hint: widget.personal ? context.l10n.yourOwnWallet : context.l10n.thisOrganization),
           Figure(context.l10n.thisMonth2, usd(settings['spentMonth']),
@@ -162,14 +164,14 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
                 title: Text('${e['description']}'),
                 subtitle: Text(developerDate(e['at'])),
                 trailing: Text(usd(e['amount']),
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
+                    style: TextStyle(fontWeight: context.weight(700))),
               ),
           ]),
         ),
       if (!widget.personal && owner)
         DeveloperCard(
           title: context.l10n.organization,
-          child: Wrap(spacing: 8, children: [
+          child: Wrap(spacing: context.space(8), children: [
             OutlinedButton(onPressed: _rename, child: Text(context.l10n.rename)),
             OutlinedButton(
                 onPressed: _delete, child: Text(context.l10n.deleteOrganization)),
@@ -205,7 +207,7 @@ class _UsageState extends LoadedState<Usage> {
                     subtitle: Text(
                         context.l10n.requestsTokens(count(r['requests']), count(r['tokens']))),
                     trailing: Text(usd(r['spend']),
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                        style: TextStyle(fontWeight: context.weight(700))),
                   ),
               ]),
       );
@@ -216,7 +218,7 @@ class _UsageState extends LoadedState<Usage> {
     final points = asJsonMaps(data['days']);
     final top = points.fold<double>(0, (m, p) => asJsonNum(p['spend']) > m ? asJsonNum(p['spend']) : m);
     return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
-      Wrap(spacing: 8, children: [
+      Wrap(spacing: context.space(8), children: [
         for (final d in const [7, 30, 90])
           ChoiceChip(
               label: Text('$d days'),
@@ -226,11 +228,11 @@ class _UsageState extends LoadedState<Usage> {
                 reload();
               }),
       ]),
-      const SizedBox(height: 12),
+      SizedBox(height: context.space(12)),
       DeveloperCard(
         title: context.l10n.lastDays(days),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Wrap(spacing: 24, runSpacing: 16, children: [
+          Wrap(spacing: context.space(24), runSpacing: context.space(16), children: [
             Figure(context.l10n.spend, usd(total['spend'])),
             Figure(context.l10n.requests, count(total['requests']),
                 hint: '${count(total['errors'])} failed'),
@@ -239,7 +241,7 @@ class _UsageState extends LoadedState<Usage> {
                 hint: context.l10n.inOut),
           ]),
           if (points.isNotEmpty) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: context.space(16)),
             SizedBox(
               height: 80,
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -304,7 +306,7 @@ class _LogsState extends LoadedState<Logs> {
                 '${context.l10n.logKeyLine('${l['keyName']}', developerDate(l['at']))}\n'
                 '${'${l['error'] ?? ''}'.isEmpty ? '' : '${context.l10n.logErrorLine('${l['error']}')}\n'}'
                 '\n${context.l10n.logRequestTitle}\n${pretty(l['request'])}\n\n${context.l10n.logResponseTitle}\n${pretty(l['response'])}',
-                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small)),
+                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small)),
           ),
         ),
         actions: [
@@ -331,7 +333,7 @@ class _LogsState extends LoadedState<Logs> {
                 hintText: context.l10n.searchPathModelOrKey),
           ),
         ),
-        const SizedBox(width: 8),
+        SizedBox(width: context.space(8)),
         DropdownButton<String>(
           value: status,
           onChanged: (v) {
@@ -345,7 +347,7 @@ class _LogsState extends LoadedState<Logs> {
           ],
         ),
       ]),
-      const SizedBox(height: 12),
+      SizedBox(height: context.space(12)),
       if (logs.isEmpty) empty(context, context.l10n.noRequestsYet),
       for (final l in logs)
         ListTile(
@@ -396,7 +398,7 @@ class _StorageState extends LoadedState<Storage> {
     return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
       DeveloperCard(
         title: context.l10n.storage,
-        child: Wrap(spacing: 24, runSpacing: 16, children: [
+        child: Wrap(spacing: context.space(24), runSpacing: context.space(16), children: [
           Figure(context.l10n.stored, bytes(info['usedBytes']),
               hint: '${count(info['files'])} files'),
           Figure(context.l10n.aMonth, usd(info['perMonth']),
@@ -493,7 +495,7 @@ class _TeamState extends LoadedState<Team> {
         trailing: manage
             ? FilledButton.icon(
                 onPressed: _invite,
-                icon: const Icon(AppIcons.userRoundPlus, size: 18),
+                icon: Icon(AppIcons.userRoundPlus, size: context.iconSize(18)),
                 label: Text(context.l10n.invite))
             : null,
         child: Column(children: [

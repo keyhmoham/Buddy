@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../palette.dart';
 
@@ -56,7 +57,7 @@ class ChartFrame extends StatelessWidget {
         if ((title ?? '').isNotEmpty ||
             (subtitle ?? '').isNotEmpty ||
             legend.isNotEmpty)
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
         child,
       ],
     );
@@ -71,18 +72,18 @@ class Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = VizPalette.of(context);
     return Wrap(
-      spacing: 14,
-      runSpacing: 6,
+      spacing: context.space(14),
+      runSpacing: context.space(6),
       children: [
         for (final item in items)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Swatch(color: item.color, line: item.line),
-              const SizedBox(width: 6),
+              SizedBox(width: context.space(6)),
               Text(item.label, style: VizText.label(p).copyWith(fontSize: 12)),
               if (item.value != null) ...[
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
                 Text(item.value!, style: VizText.value(p)),
               ],
             ],
@@ -123,7 +124,7 @@ class ChartTooltip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: p.dark ? const Color(0xFF262624) : Colors.white,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: context.corners(8),
           border: Border.all(color: p.grid),
           boxShadow: const [
             BoxShadow(
@@ -139,7 +140,7 @@ class ChartTooltip extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(header!,
                     style: VizText.label(p)
-                        .copyWith(fontSize: 12, fontWeight: FontWeight.w600)),
+                        .copyWith(fontSize: 12, fontWeight: context.weight(600))),
               ),
             for (final item in items)
               Padding(
@@ -148,13 +149,13 @@ class ChartTooltip extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Swatch(color: item.color, line: item.line),
-                    const SizedBox(width: 6),
+                    SizedBox(width: context.space(6)),
                     Flexible(
                       child: Text(item.label,
                           overflow: TextOverflow.ellipsis,
                           style: VizText.label(p).copyWith(fontSize: 12)),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: context.space(12)),
                     Text(item.value ?? '', style: VizText.value(p)),
                   ],
                 ),
@@ -265,8 +266,8 @@ class ChartFallback extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(AppIcons.chartColumn,
-                  size: 16, color: p.scheme.onSurfaceVariant),
-              const SizedBox(width: 6),
+                  size: context.iconSize(16), color: p.scheme.onSurfaceVariant),
+              SizedBox(width: context.space(6)),
               Flexible(
                 child: Text("This chart couldn't be drawn",
                     style: VizText.subtitle(p)),

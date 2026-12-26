@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/utils/deferred_loader.dart';
 import '../../../domain/models/bot.dart';
-import '../../store/presentation/store_pages.dart' deferred as pages;
+import '../../../shared/app_dependencies.dart';
 import '../../store/presentation/market_screen.dart' deferred as market;
+import '../../store/presentation/store_pages.dart' deferred as pages;
 import '../../themes/presentation/themes_store_screen.dart' deferred as themes;
 
 /// Explore's way into the Store. The Store's screens stay out of the first

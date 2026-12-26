@@ -5,17 +5,17 @@ import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show AssetBundle, AssetManifest, rootBundle;
 
+import '../../core/storage/secure_kv.dart';
 import '../services/node_messenger_api.dart';
 import 'broker.dart' show namespacedKv;
 import 'device_net.dart';
 import 'engine.dart';
-import 'protocol.dart';
 import 'node_browser_net.dart';
+import 'protocol.dart';
 import 'relay_net.dart';
 import 'room_sync.dart';
 import 'runtime_source.dart';
 import 'sandbox.dart';
-import '../../core/storage/secure_kv.dart';
 
 
 /// Hex Ed25519 public keys that may sign a plugin delivered after the app was built (none: only the plugins inside the app run).

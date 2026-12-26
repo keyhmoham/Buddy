@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
@@ -22,17 +23,17 @@ class DocumentPageView extends StatelessWidget {
         builder: (context, box) {
           final narrow = box.maxWidth < 520;
           return SingleChildScrollView(
-            padding: EdgeInsets.all(narrow ? 10 : 28),
+            padding: context.insets(EdgeInsets.all(narrow ? 10 : 28)),
             child: Center(
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 780),
-                padding: EdgeInsets.symmetric(
+                padding: context.insets(EdgeInsets.symmetric(
                   horizontal: narrow ? 20 : 64,
                   vertical: narrow ? 24 : 56,
-                ),
+                )),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: context.corners(4),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x33000000),
@@ -42,9 +43,9 @@ class DocumentPageView extends StatelessWidget {
                   ],
                 ),
                 child: DefaultTextStyle(
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'serif',
-                    fontSize: AppText.body,
+                    fontSize: context.text.body,
                     height: 1.6,
                     color: _ink,
                   ),
@@ -210,8 +211,8 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
     ]);
     final columns = rows.isEmpty ? 0 : rows.first.length;
     final header = TextStyle(
-      fontSize: AppText.small,
-      fontWeight: FontWeight.w700,
+      fontSize: context.text.small,
+      fontWeight: context.weight(700),
       color: scheme.onSurfaceVariant,
     );
     Widget cell(String text, {TextStyle? style, Color? fill}) => Container(
@@ -222,7 +223,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
         text,
         maxLines: 3,
         overflow: TextOverflow.ellipsis,
-        style: style ?? const TextStyle(fontSize: AppText.small),
+        style: style ?? TextStyle(fontSize: context.text.small),
       ),
     );
     return Column(
@@ -260,11 +261,11 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
                                 cell(
                                   v,
                                   style: TextStyle(
-                                    fontSize: AppText.small,
+                                    fontSize: context.text.small,
                                     fontFeatures: const [
                                       FontFeature.tabularFigures(),
                                     ],
-                                    fontWeight: i == 0 ? FontWeight.w700 : null,
+                                    fontWeight: i == 0 ? context.weight(700) : null,
                                   ),
                                 ),
                             ],
@@ -280,8 +281,8 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 6,
-              runSpacing: 4,
+              spacing: context.space(6),
+              runSpacing: context.space(4),
               children: [
                 for (final (i, s) in widget.sheets.indexed)
                   ChoiceChip(
@@ -296,7 +297,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
                     child: Text(
                       context.l10n.firstOfRows(_maxRows, sheet.rows.length),
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -326,7 +327,7 @@ class SlidesView extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.all(18),
         itemCount: slides.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 18),
+        separatorBuilder: (_, __) => SizedBox(height: context.space(18)),
         itemBuilder: (context, i) {
           final s = slides[i];
           return Column(
@@ -334,16 +335,16 @@ class SlidesView extends StatelessWidget {
             children: [
               Text(
                 context.l10n.slide(i + 1),
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: context.space(6)),
               AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: context.corners(12),
                     boxShadow: const [
                       BoxShadow(
                         color: Color(0x33000000),
@@ -363,23 +364,23 @@ class SlidesView extends StatelessWidget {
                           if (s.paragraphs.isNotEmpty)
                             Text(
                               s.paragraphs.first,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 30,
                                 height: 1.2,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF1F2328),
+                                fontWeight: context.weight(700),
+                                color: const Color(0xFF1F2328),
                               ),
                             ),
-                          const SizedBox(height: 16),
+                          SizedBox(height: context.space(16)),
                           for (final p in s.paragraphs.skip(1))
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Text(
                                 '•  $p',
-                                style: const TextStyle(
-                                  fontSize: AppText.heading,
+                                style: TextStyle(
+                                  fontSize: context.text.heading,
                                   height: 1.35,
-                                  color: Color(0xFF3B4048),
+                                  color: const Color(0xFF3B4048),
                                 ),
                               ),
                             ),
@@ -427,18 +428,18 @@ class ArchiveListView extends StatelessWidget {
             it.isDirectory
                 ? AppIcons.folder
                 : AppIcons.file,
-            size: 18,
+            size: context.iconSize(18),
           ),
           title: Text(
             it.name,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small),
+            style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
           ),
           trailing: it.isDirectory
               ? null
               : Text(
                   size(it.size),
                   style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

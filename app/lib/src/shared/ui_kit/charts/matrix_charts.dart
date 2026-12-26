@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
@@ -184,7 +185,7 @@ class _HeatmapState extends State<Heatmap> {
               );
             }),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           _ScaleLegend(
             from: diverging ? -maxAbs : lo,
             to: diverging ? maxAbs : hi,
@@ -281,18 +282,18 @@ class _ScaleLegend extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(formatValue(from, format), style: VizText.label(p)),
-        const SizedBox(width: 6),
+        SizedBox(width: context.space(6)),
         Container(
           width: 120,
           height: 8,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: context.corners(4),
             gradient: LinearGradient(colors: [
               for (var i = 0; i <= 8; i++) colorOf(from + (to - from) * i / 8)
             ]),
           ),
         ),
-        const SizedBox(width: 6),
+        SizedBox(width: context.space(6)),
         Text(formatValue(to, format), style: VizText.label(p)),
       ],
     );

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/theme_roles.dart';
+import '../../../../design/widgets/halo_avatar.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../../design/widgets/halo_avatar.dart';
 
 /// Compact Orbit-style row of agents, people and tools already loaded for a
 /// workspace — avatars in a short overlapping strip.
@@ -67,11 +66,11 @@ class OrbitStrip extends StatelessWidget {
             ),
           if (extra > 0)
             Padding(
-              padding: EdgeInsetsDirectional.only(start: shown.isEmpty ? 0 : 4),
+              padding: context.insetsDirectional(EdgeInsetsDirectional.only(start: shown.isEmpty ? 0 : 4)),
               child: Text('+$extra',
                   style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                       color: scheme.onSurfaceVariant)),
             ),
         ],
@@ -150,7 +149,7 @@ class _OrbitAvatar extends StatelessWidget {
             : Text(initial,
                 style: TextStyle(
                     fontSize: size * .4,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: context.weight(700),
                     color: ThemeRoles.wellInk(context))),
       ),
     );

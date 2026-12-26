@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../standards/rule.dart';
+import '../tokens/design_palette.dart';
 import 'color_codec.dart';
 import 'props/props.dart';
 import 'theme_changes.dart';
 import 'theme_pack_v1.dart';
 import 'theme_palette.dart';
 import 'theme_resolver.dart';
-import '../standards/rule.dart';
-import '../tokens/design_palette.dart';
 import 'theme_ui_spec.dart';
 
 export 'color_codec.dart';

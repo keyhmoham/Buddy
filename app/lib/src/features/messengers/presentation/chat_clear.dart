@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../domain/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
+import '../../../domain/models/messenger.dart';
 
 /// "Clear this chat" for a chat of a messenger: says what it will do on that network (the node knows: [BridgedChat.clearMode]),
 /// asks, clears, and says what really happened, which can be less than promised (a network that refused falls back to hiding).

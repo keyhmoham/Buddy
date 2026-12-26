@@ -4,8 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
+import '../../../design/customization/props/shape_props.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../domain/desk_models.dart';
 import 'card_window.dart';
@@ -13,7 +14,6 @@ import 'desk_controller.dart';
 import 'desk_dock.dart';
 import 'pinned_desk.dart';
 import 'tool_avatar.dart';
-import '../../../design/customization/props/shape_props.dart';
 
 /// The desk of a room: tools' frontends float on it as card windows that
 /// people and agents open, move, resize and close; it pans and scrolls when
@@ -511,7 +511,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                 right: 0,
                 child: Center(
                   child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 260),
+                    duration: context.motion(260),
                     child: focus == null
                         ? const SizedBox.shrink()
                         : _FocusBanner(
@@ -546,11 +546,11 @@ class _FloatingDeskState extends State<FloatingDesk>
                     ignoring: !c.pinnedOpen,
                     child: AnimatedSlide(
                       offset: Offset(0, c.pinnedOpen ? 0 : .08),
-                      duration: const Duration(milliseconds: 380),
-                      curve: Curves.easeOutCubic,
+                      duration: context.motion(380),
+                      curve: context.motionCurve,
                       child: AnimatedOpacity(
                         opacity: c.pinnedOpen ? 1 : 0,
-                        duration: const Duration(milliseconds: 260),
+                        duration: context.motion(260),
                         child: c.pinnedOpen || c.state.pins.isNotEmpty
                             ? PinnedDesk(
                                 controller: c,
@@ -568,7 +568,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                   child: Chip(
                     avatar: Icon(
                       AppIcons.cloudOff,
-                      size: 16,
+                      size: context.iconSize(16),
                       color: scheme.error,
                     ),
                     label: Text(context.l10n.deskUnavailable),
@@ -718,15 +718,15 @@ class _FocusBanner extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ToolAvatar(tool: tool, name: name, size: 26, selected: true),
-              const SizedBox(width: 8),
+              SizedBox(width: context.space(8)),
               Text(
                 context.l10n.only(name),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   color: scheme.onSecondaryContainer,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: context.weight(700),
                 ),
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: context.space(6)),
               TextButton(onPressed: onShowAll, child: Text(context.l10n.showAll)),
             ],
           ),
@@ -777,7 +777,7 @@ class _ScrollThumb extends StatelessWidget {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: color,
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: context.corners(2),
                       ),
                     ),
                   ),
@@ -806,7 +806,7 @@ class _ScrollThumb extends StatelessWidget {
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: color,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: context.corners(2),
                     ),
                   ),
                 ),

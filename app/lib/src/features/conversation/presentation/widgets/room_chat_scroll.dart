@@ -1,5 +1,7 @@
-import '../../../../design/widgets/chat_parts.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/widgets/chat_parts.dart';
 
 /// Marks the message a search led to: a tint that fades.
 class Flash extends StatelessWidget {
@@ -9,13 +11,13 @@ class Flash extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
     tween: Tween(begin: .28, end: 0),
-    duration: const Duration(milliseconds: 2200),
+    duration: context.motion(2200),
     curve: Curves.easeInCubic,
     child: child,
     builder: (context, a, child) => DecoratedBox(
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primary.withValues(alpha: a),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.corners(16),
       ),
       child: child,
     ),

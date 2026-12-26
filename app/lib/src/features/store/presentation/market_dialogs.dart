@@ -1,22 +1,25 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/bot.dart';
-import '../../../domain/models/space.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../shared/widgets/bot_avatar.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
-import '../../../design/widgets/app_amount_field.dart';
+import '../../../domain/models/space.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/bot_avatar.dart';
 
 /// A workspace or a direct-chat space the caller can add a listing into.
 class _SpaceChoice {
@@ -111,7 +114,7 @@ class _AddToDialogState extends State<_AddToDialog> {
                   child: Text(
                     context.l10n.addToASpace,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: context.weight(700),
                       letterSpacing: -.3,
                     ),
                   ),
@@ -132,7 +135,7 @@ class _AddToDialogState extends State<_AddToDialog> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             Expanded(child: _body(scheme)),
           ],
         ),
@@ -163,13 +166,13 @@ class _AddToDialogState extends State<_AddToDialog> {
       children: [
         if (_workspaces.isNotEmpty) ...[
           SectionTitle(context.l10n.workspaces),
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(4)),
           for (final space in _workspaces) _choiceTile(space, scheme),
         ],
         if (_directs.isNotEmpty) ...[
-          if (_workspaces.isNotEmpty) const SizedBox(height: 12),
+          if (_workspaces.isNotEmpty) SizedBox(height: context.space(12)),
           SectionTitle(context.l10n.directChats),
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(4)),
           for (final chat in _directs) _choiceTile(chat, scheme),
         ],
       ],
@@ -187,7 +190,7 @@ class _AddToDialogState extends State<_AddToDialog> {
         choice.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontWeight: FontWeight.w700),
+        style: TextStyle(fontWeight: context.weight(700)),
       ),
       subtitle: Text(choice.direct ? context.l10n.directChat : context.l10n.workspace),
       onTap: () => Navigator.pop(context, choice),
@@ -338,7 +341,7 @@ class _PublishDialogState extends State<PublishDialog> {
                       ),
                       title: Text(
                         b.name,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(fontWeight: context.weight(700)),
                       ),
                       subtitle: Text('${b.kindLabel} · ${b.status}'),
                       trailing: _selected?.id == b.id

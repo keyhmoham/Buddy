@@ -1,12 +1,14 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../customization/props/shape_props.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_surfaces.dart';
 import '../tokens/theme_surface.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart';
-import '../customization/props/shape_props.dart';
-import '../theme/style_context.dart';
 
 /// Panels and dialogs appear in place. The animation arguments are unused.
 Widget desktopFloatingPanelTransition(
@@ -131,20 +133,20 @@ class _AlertDialogPane extends StatelessWidget {
         const EdgeInsets.only(left: 24, top: 24, right: 24);
     final titlePadding =
         dialog.titlePadding ??
-        EdgeInsets.fromLTRB(
+        context.insets(EdgeInsets.fromLTRB(
           24,
           dialog.icon == null ? 24 : 0,
           24,
           dialog.content == null && dialog.actions == null ? 20 : 0,
-        );
+        ));
     final contentPadding =
         dialog.contentPadding ??
-        EdgeInsets.fromLTRB(
+        context.insets(EdgeInsets.fromLTRB(
           24,
           dialog.title == null && dialog.icon == null ? 20 : 16,
           24,
           dialog.actions == null ? 20 : 0,
-        );
+        ));
     final actionsPadding =
         dialog.actionsPadding ?? const EdgeInsets.fromLTRB(24, 16, 24, 16);
     final children = <Widget>[

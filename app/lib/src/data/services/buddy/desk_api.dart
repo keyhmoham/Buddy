@@ -1,9 +1,10 @@
 import 'dart:async';
-import '../../../domain/models/widget_dsl.dart';
+
 import '../../../domain/models/room_message.dart';
-import 'buddy_api.dart';
-import 'agents_api.dart';
+import '../../../domain/models/widget_dsl.dart';
 import '../buddy_service.dart';
+import 'agents_api.dart';
+import 'buddy_api.dart';
 
 /// The desk of a room.
 mixin DeskApi on BuddyApi, AgentsApi {

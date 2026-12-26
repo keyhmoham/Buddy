@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/halo_ring_cache.dart';
+import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
-import '../../design/theme/halo_ring_cache.dart';
-import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/theme_surface.dart';
-import '../widgets/avatar.dart';
-import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/halo_avatar.dart';
-import 'rich_post_inline.dart';
-import 'rich_post_content.dart';
+import '../../design/widgets/page_parts.dart';
+import '../widgets/avatar.dart';
 import 'rich_post_blocks.dart';
+import 'rich_post_content.dart';
+import 'rich_post_inline.dart';
 
 class CalloutCard extends StatelessWidget {
   const CalloutCard({
@@ -42,14 +42,14 @@ class CalloutCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
         border: BorderDirectional(start: BorderSide(color: color, width: 3)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: TextStyle(
-                fontSize: AppText.small,
-                fontWeight: FontWeight.w700,
+                fontSize: context.text.small,
+                fontWeight: context.weight(700),
                 letterSpacing: 0.4,
                 color: color)),
         for (final line in lines)
@@ -84,7 +84,7 @@ class InfoCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
           color: color.withValues(alpha: .08),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: context.corners(16),
           border: Border.all(color: color.withValues(alpha: .35))),
       child: Row(children: [
         Container(
@@ -93,19 +93,19 @@ class InfoCard extends StatelessWidget {
           decoration: BoxDecoration(
               color: color.withValues(alpha: .16),
               borderRadius: AppShape.borderRadius(context, 12)),
-          child: Icon(icon, size: 20, color: color),
+          child: Icon(icon, size: context.iconSize(20), color: color),
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: context.space(10)),
         Expanded(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: SectionTitle.styleOf(context, color: color)),
-            const SizedBox(height: 2),
+            SizedBox(height: context.space(2)),
             Text(card.target,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    fontSize: AppText.body, fontWeight: FontWeight.w600)),
+                style: TextStyle(
+                    fontSize: context.text.body, fontWeight: context.weight(600))),
           ]),
         ),
         Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
@@ -144,7 +144,7 @@ class ForwardedPost extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.corners(16),
         border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -157,7 +157,7 @@ class ForwardedPost extends StatelessWidget {
               ? null
               : () => PostLinks.open(context, authorId, handle),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         RichPostContent(body,
             headers: headers,
             resolveUrl: resolveUrl,
@@ -221,15 +221,15 @@ class ForwardedTag extends StatelessWidget {
                     onImageError: picture == null ? null : (_, __) {},
                     child: Text(initial,
                         style: TextStyle(
-                            fontSize: AppText.small,
-                            fontWeight: FontWeight.w700,
+                            fontSize: context.text.small,
+                            fontWeight: context.weight(700),
                             color: scheme.primary)),
                   ),
                 );
               }),
-              const SizedBox(width: 6),
-              Icon(AppIcons.forwardTo, size: 14, color: scheme.primary),
-              const SizedBox(width: 4),
+              SizedBox(width: context.space(6)),
+              Icon(AppIcons.forwardTo, size: context.iconSize(14), color: scheme.primary),
+              SizedBox(width: context.space(4)),
               Expanded(
                 child: Text.rich(
                   TextSpan(children: [
@@ -240,11 +240,11 @@ class ForwardedTag extends StatelessWidget {
                         text: name,
                         style: TextStyle(
                             color: scheme.primary,
-                            fontWeight: FontWeight.w700)),
+                            fontWeight: context.weight(700))),
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: AppText.label),
+                  style: TextStyle(fontSize: context.text.label),
                 ),
               ),
             ]),

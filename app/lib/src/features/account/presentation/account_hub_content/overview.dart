@@ -125,7 +125,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
 
     Widget action(IconData icon, String label, VoidCallback? onTap, {required bool primary, Key? key}) {
       final child = Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
-      final i = Icon(icon, size: 18);
+      final i = Icon(icon, size: context.iconSize(18));
       return primary
           ? FilledButton.icon(key: key, onPressed: onTap, icon: i, label: child)
           : FilledButton.tonalIcon(key: key, onPressed: onTap, icon: i, label: child);
@@ -151,19 +151,19 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
     Widget stat(IconData icon, String label, dynamic v) => Expanded(
       child: Column(
         children: [
-          Icon(icon, size: 16, color: scheme.onSurfaceVariant),
-          const SizedBox(height: 4),
+          Icon(icon, size: context.iconSize(16), color: scheme.onSurfaceVariant),
+          SizedBox(height: context.space(4)),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               v == null ? '—' : groupDigits(ledgerToCredits(asJsonNum(v)).floor()),
-              style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700)),
             ),
           ),
-          const SizedBox(height: 2),
+          SizedBox(height: context.space(2)),
           Text(
             label,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -199,9 +199,9 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                       children: [
                         TextSpan(
                           text: balance == null ? '—' : groupDigits(whole),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 38,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: context.weight(700),
                             letterSpacing: -1,
                           ),
                         ),
@@ -209,8 +209,8 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                           TextSpan(
                             text: fraction,
                             style: TextStyle(
-                              fontSize: AppText.heading,
-                              fontWeight: FontWeight.w700,
+                              fontSize: context.text.heading,
+                              fontWeight: context.weight(700),
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
@@ -220,12 +220,12 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              SizedBox(width: context.space(6)),
               Text(
                 context.l10n.data(whole == 1 && fraction.isEmpty ? 'credit' : 'credits'),
                 style: TextStyle(
-                  fontSize: AppText.body,
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.text.body,
+                  fontWeight: context.weight(700),
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -235,7 +235,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             balance == null ? '' : '≈ ${usd(balance)}',
             style: TextStyle(color: scheme.onSurfaceVariant),
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: context.space(AppSpacing.md)),
           // Side by side where there is room; stacked, full width, on a narrow phone.
           LayoutBuilder(
             builder: (context, box) {
@@ -247,7 +247,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     payWithBale,
-                    const SizedBox(height: AppSpacing.sm),
+                    SizedBox(height: context.space(AppSpacing.sm)),
                     addCredits,
                   ],
                 );
@@ -255,18 +255,18 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
               return Row(
                 children: [
                   Expanded(child: payWithBale),
-                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(child: addCredits),
                 ],
               );
             },
           ),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: context.space(AppSpacing.md)),
           Container(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2),
             decoration: BoxDecoration(
               color: scheme.surface.withValues(alpha: .55),
-              borderRadius: BorderRadius.circular(AppShape.inner),
+              borderRadius: context.corners(AppShape.inner),
               border: Border.fromBorderSide(
                 context.style.line(ShapeProps.cardLine),
               ),
@@ -326,19 +326,19 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                       );
                     },
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           '${asJsonMap(invite['space'])['name'] ?? invite['space_name'] ?? 'Project invitation'}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: context.weight(700)),
                         ),
                         Text(
                           context.l10n.invitedByWhoOnDate('${invite['inviter_handle'] ?? asJsonMap(invite['inviter'])['handle'] ?? context.l10n.aTeammate}', '${accountDate(invite['created_at'])}'),
                           style: TextStyle(
-                            fontSize: AppText.small,
+                            fontSize: context.text.small,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -348,7 +348,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                     ),
                   ),
                   Wrap(
-                    spacing: 8,
+                    spacing: context.space(8),
                     children: [
                       OutlinedButton(
                         onPressed: () => widget.onAction(
@@ -408,12 +408,12 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         AdminSectionCard(
           title: context.l10n.profileAndPassword,
           child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: context.space(8),
+            runSpacing: context.space(8),
             children: [
               OutlinedButton.icon(
                 onPressed: () => widget.onAction('auth', 'profile_update', {
@@ -421,7 +421,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                   'handle': me['handle'],
                   'email': me['email'],
                 }),
-                icon: const Icon(AppIcons.person, size: 17),
+                icon: Icon(AppIcons.person, size: context.iconSize(17)),
                 label: Text(context.l10n.editIdentity),
               ),
               OutlinedButton.icon(
@@ -430,20 +430,20 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
                   'profile_update',
                   const {'_mode': 'password'},
                 ),
-                icon: const Icon(AppIcons.rectangleEllipsis, size: 17),
+                icon: Icon(AppIcons.rectangleEllipsis, size: context.iconSize(17)),
                 label: Text(context.l10n.changePassword),
               ),
             ],
           ),
         ),
         if (widget.notificationsSupported) ...[
-          const SizedBox(height: 18),
+          SizedBox(height: context.space(18)),
           AdminSectionCard(
             title: context.l10n.notifications,
             subtitle:
                 context.l10n.keepProjectInvitationsDirectMessagesAnd,
             child: Wrap(
-              spacing: 8,
+              spacing: context.space(8),
               children: [
                 FilledButton.tonal(
                   onPressed: () => widget.onNotifications(true),
@@ -457,7 +457,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             ),
           ),
         ],
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         AdminSectionCard(
           title: context.l10n.dangerZone,
           subtitle:

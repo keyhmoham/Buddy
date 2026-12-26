@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_spacing.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../domain/models/reaction_choices.dart';
 import 'emoji_catalog.dart';
@@ -116,7 +116,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
                   onTap: () => setState(() => _category = i),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                    child: Icon(_icons[i], size: 20, color: i == _category && _query.isEmpty ? scheme.primary : scheme.onSurfaceVariant),
+                    child: Icon(_icons[i], size: context.iconSize(20), color: i == _category && _query.isEmpty ? scheme.primary : scheme.onSurfaceVariant),
                   ),
                 ),
               ),
@@ -149,7 +149,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
           margin: const EdgeInsets.all(2),
           alignment: Alignment.center,
           decoration: BoxDecoration(shape: BoxShape.circle, color: picked ? Theme.of(context).colorScheme.primary.withValues(alpha: .2) : context.surfaceColor(SurfaceRole.inset)),
-          child: FittedBox(fit: BoxFit.scaleDown, child: Text(_shown(e), style: const TextStyle(fontSize: AppText.title))),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(_shown(e), style: TextStyle(fontSize: context.text.title))),
         ),
       ),
     );

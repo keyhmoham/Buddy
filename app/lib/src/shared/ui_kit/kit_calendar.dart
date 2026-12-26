@@ -1,13 +1,16 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
+import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'palette.dart';
 import 'values.dart';
-import 'app_widgets.dart';
 
 /// A month calendar: days with event dots, today ringed, the selected day
 /// filled, prev/next month; the selected day's events listed below.
@@ -101,8 +104,8 @@ class _KitCalendarState extends State<KitCalendar> {
                           fire(widget.on, 'select', {'date': k, 'events': evs});
                         },
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
+                          duration: context.motion(220),
+                          curve: context.motionCurve,
                           width: cell - 6,
                           height: cell - 6,
                           decoration: BoxDecoration(
@@ -113,7 +116,7 @@ class _KitCalendarState extends State<KitCalendar> {
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text('$day',
                                 style: theme.textTheme.bodyMedium?.copyWith(
-                                    fontWeight: sel || isToday ? FontWeight.w700 : FontWeight.w400,
+                                    fontWeight: sel || isToday ? context.weight(700) : FontWeight.w400,
                                     color: sel ? s.onPrimary : (isToday ? s.primary : s.onSurface))),
                             if (evs.isNotEmpty)
                               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -140,25 +143,25 @@ class _KitCalendarState extends State<KitCalendar> {
       Row(mainAxisSize: MainAxisSize.min, children: [
         Flexible(
           child: Text('${appL10n.data(monthNames[_month.month - 1])} ${_month.year}',
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(fontWeight: context.weight(700))),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: context.space(12)),
         IconButton.filledTonal(onPressed: () => _go(-1), icon: const Icon(AppIcons.chevronBack), tooltip: context.l10n.previousMonth),
-        const SizedBox(width: 4),
+        SizedBox(width: context.space(4)),
         IconButton.filledTonal(onPressed: () => _go(1), icon: const Icon(AppIcons.chevronForward), tooltip: context.l10n.nextMonth),
       ]),
-      const SizedBox(height: 8),
+      SizedBox(height: context.space(8)),
       grid,
       if (asBool(widget.props['showEvents'], true) && listed.isNotEmpty) ...[
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         for (final e in listed)
           Container(
             margin: const EdgeInsets.only(bottom: 6),
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
             decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 4, height: 32, decoration: BoxDecoration(color: colorOf(e), borderRadius: BorderRadius.circular(2))),
-              const SizedBox(width: 12),
+              Container(width: 4, height: 32, decoration: BoxDecoration(color: colorOf(e), borderRadius: context.corners(2))),
+              SizedBox(width: context.space(12)),
               Flexible(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Text(asText(e['title'] ?? e['label']), style: theme.textTheme.titleSmall),

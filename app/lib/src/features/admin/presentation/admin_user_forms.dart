@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_password_field.dart';
 import '../../../design/widgets/app_time_fields.dart';
-import '../../../design/widgets/app_amount_field.dart';
 import 'admin_forms.dart';
-import '../../../core/utils/json_read.dart';
 
 class ConfirmForm extends StatefulWidget {
   const ConfirmForm({
@@ -147,7 +149,7 @@ class _UserFormState extends State<UserForm> {
                   controller: first,
                   onChanged: (_) => setState(() {}),
                   decoration: InputDecoration(labelText: context.l10n.firstName))),
-          const SizedBox(width: 12),
+          SizedBox(width: context.space(12)),
           Expanded(
               child: TextFormField(
                   controller: last,
@@ -163,7 +165,7 @@ class _UserFormState extends State<UserForm> {
             validator: (v) =>
                 (v ?? '').trim().isEmpty ? context.l10n.aUsernameIsRequired : null,
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           TextFormField(
             controller: email,
             keyboardType: TextInputType.emailAddress,
@@ -212,7 +214,7 @@ class _UserFormState extends State<UserForm> {
             onChanged: (v) => setState(() => hireable = v),
           ),
           if (hireable) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             AppSegmentedField<String>(
               label: context.l10n.talentReview,
               value: market,

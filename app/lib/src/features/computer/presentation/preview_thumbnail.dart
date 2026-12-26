@@ -1,13 +1,14 @@
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/theme_surface.dart';
 import 'package:flutter/material.dart';
-import '../../../design/tokens/app_shape.dart';
+
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/tokens/theme_surface.dart';
 import '../../desk/presentation/web/web_page_frame.dart';
 import '../../desk/presentation/web_page_view.dart';
-import 'space_computer.dart';
-import 'preview_view.dart';
 import 'preview_states.dart';
+import 'preview_view.dart';
+import 'space_computer.dart';
 
 /// A preview drawn as a small browser window: the page live (looked at,
 /// not used) while the computer is awake, a dark screen while it sleeps.
@@ -51,7 +52,7 @@ class PreviewThumbnail extends StatelessWidget {
                 dot(const Color(0xFFFF5F57)),
                 dot(const Color(0xFFFEBC2E)),
                 dot(const Color(0xFF28C840)),
-                const SizedBox(width: 4),
+                SizedBox(width: context.space(4)),
                 Expanded(
                   child: Container(
                     height: 12,
@@ -59,12 +60,12 @@ class PreviewThumbnail extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     decoration: BoxDecoration(
                       color: context.surfaceColor(SurfaceRole.insetSoft),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: context.corners(6),
                     ),
                     child: Text(
                       ':${preview.port}',
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         height: 1,
                         color: scheme.onSurfaceVariant,
                       ),

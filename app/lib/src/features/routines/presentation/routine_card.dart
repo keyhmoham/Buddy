@@ -1,14 +1,16 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'routine_time_text.dart';
 import '../../../design/widgets/app_menu.dart';
+import 'routine_time_text.dart';
 
 String statusOf(Map<String, dynamic> r) => r['status'] as String? ?? 'active';
 
@@ -81,19 +83,19 @@ class RoutineCard extends StatelessWidget {
                 .clamp(0.0, 1.0)
             : null;
 
-    final meta = TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant);
+    final meta = TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant);
     Widget metaItem(IconData i, String text, {bool emphasize = false}) =>
         Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(i,
-              size: 15,
+              size: context.iconSize(15),
               color: emphasize ? scheme.primary : scheme.onSurfaceVariant),
-          const SizedBox(width: 5),
+          SizedBox(width: context.space(5)),
           Flexible(
             child: Text(text,
                 overflow: TextOverflow.ellipsis,
                 style: emphasize
                     ? meta.copyWith(
-                        color: scheme.primary, fontWeight: FontWeight.w700)
+                        color: scheme.primary, fontWeight: context.weight(700))
                     : meta),
           ),
         ]);
@@ -116,9 +118,9 @@ class RoutineCard extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppShape.controlOf(context)))),
               child: Icon(periodic ? AppIcons.repeat : AppIcons.timer,
-                  size: 22, color: ThemeRoles.wellInk(context)),
+                  size: context.iconSize(22), color: ThemeRoles.wellInk(context)),
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: context.space(14)),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,24 +130,24 @@ class RoutineCard extends StatelessWidget {
                         child: Text(name.isEmpty ? context.l10n.untitledRoutine : name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: AppText.body, fontWeight: FontWeight.w700)),
+                            style: TextStyle(
+                                fontSize: context.text.body, fontWeight: context.weight(700))),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: context.space(8)),
                       _StatusPill(label: label, color: color, icon: icon),
                     ]),
                     if (task.isNotEmpty) ...[
-                      const SizedBox(height: 6),
+                      SizedBox(height: context.space(6)),
                       Text(task,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: AppText.body,
+                              fontSize: context.text.body,
                               height: 1.4,
                               color: scheme.onSurfaceVariant)),
                     ],
-                    const SizedBox(height: 10),
-                    Wrap(spacing: 14, runSpacing: 6, children: [
+                    SizedBox(height: context.space(10)),
+                    Wrap(spacing: context.space(14), runSpacing: context.space(6), children: [
                       metaItem(
                           periodic ? AppIcons.repeat : AppIcons.timer,
                           periodic
@@ -165,17 +167,17 @@ class RoutineCard extends StatelessWidget {
                             AppIcons.history, context.l10n.last(fmtRel(last, now))),
                     ]),
                     if (progress != null) ...[
-                      const SizedBox(height: 12),
+                      SizedBox(height: context.space(12)),
                       LinearProgressIndicator(
                         value: progress,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: context.corners(999),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: context.space(4)),
                       Text(context.l10n.untilNextRun((progress * 100).round()),
-                          style: meta.copyWith(fontSize: AppText.small)),
+                          style: meta.copyWith(fontSize: context.text.small)),
                     ],
                     if (lastResult.isNotEmpty) ...[
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(10)),
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(
@@ -193,11 +195,11 @@ class RoutineCard extends StatelessWidget {
                                   status == 'failed'
                                       ? AppIcons.circleAlert
                                       : AppIcons.receiptText,
-                                  size: 16,
+                                  size: context.iconSize(16),
                                   color: status == 'failed'
                                       ? AppColors.dangerOf(context)
                                       : scheme.onSurfaceVariant),
-                              const SizedBox(width: 8),
+                              SizedBox(width: context.space(8)),
                               Expanded(
                                   child: Text(lastResult,
                                       maxLines: 2,
@@ -274,13 +276,13 @@ class _StatusPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
             color: color.withValues(alpha: .15),
-            borderRadius: BorderRadius.circular(999)),
+            borderRadius: context.corners(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 12, color: color),
-          const SizedBox(width: 4),
+          Icon(icon, size: context.iconSize(12), color: color),
+          SizedBox(width: context.space(4)),
           Text(label,
               style: TextStyle(
-                  fontSize: AppText.small, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: context.text.small, fontWeight: context.weight(700), color: color)),
         ]),
       );
 }

@@ -1,18 +1,20 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../domain/models/post.dart';
 import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../posts/presentation/feed_post_card.dart';
+import '../../../domain/models/post.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/post_editor.dart';
 import '../../posts/domain/feed_post_mapper.dart';
+import '../../posts/presentation/feed_post_card.dart';
 import 'workspace_wallpaper.dart';
-import '../../../design/widgets/row_parts.dart';
 
 class SocialFeed extends StatefulWidget {
   const SocialFeed({
@@ -203,16 +205,16 @@ class _SocialFeedState extends State<SocialFeed> {
               children: [
                 Text(
                   workspace == 'Home' ? context.l10n.universalFeed : '$workspace feed',
-                  style: const TextStyle(
-                    fontSize: AppText.lead,
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    fontSize: context.text.lead,
+                    fontWeight: context.weight(700),
                   ),
                 ),
                 Text(
                   workspace == 'Home'
                       ? context.l10n.publicPlatformPosts
                       : context.l10n.postsFromThisWorkspace,
-                  style: const TextStyle(fontSize: AppText.small),
+                  style: TextStyle(fontSize: context.text.small),
                 ),
               ],
             ),
@@ -231,7 +233,7 @@ class _SocialFeedState extends State<SocialFeed> {
             child: Text(
               context.l10n.noPostsInThisWorkspaceYet,
               style: TextStyle(
-                fontSize: AppText.small,
+                fontSize: context.text.small,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -276,10 +278,10 @@ class _SocialFeedState extends State<SocialFeed> {
       },
       child: widget.flat
           ? ListView(
-              padding: EdgeInsets.fromLTRB(12, widget.topContentInset, 12, 24),
+              padding: EdgeInsets.fromLTRB(context.space(12), widget.topContentInset, context.space(12), context.space(24)),
               // In the app's own design the bar above already names the space.
               children: [
-                const SizedBox(height: 8),
+                SizedBox(height: context.space(8)),
                 ...postWidgets,
               ],
             )
@@ -312,13 +314,13 @@ class _SocialFeedState extends State<SocialFeed> {
                   ? context.l10n.publishing
                   : context.l10n.writeAPostForThisWorkspace,
               minHeight: 56,
-              leading: Icon(AppIcons.notebookPen, size: 22, color: p.onSoft),
+              leading: Icon(AppIcons.notebookPen, size: context.iconSize(22), color: p.onSoft),
               end: _publishing
                   ? const SizedBox.square(
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Icon(AppIcons.plus, size: 22, color: p.icon),
+                  : Icon(AppIcons.plus, size: context.iconSize(22), color: p.icon),
             ),
           ],
         ),

@@ -16,6 +16,7 @@ import 'package:buddy/src/shared/widgets/backend_action_ui.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 /// Opens each form outside the admin console at phone and desktop sizes,
 /// fails on layout errors, and writes screenshots when UI_SHOTS is set.
@@ -156,7 +157,7 @@ void main() {
               controller: AppSettingsController(),
               child: MaterialApp(
                 debugShowCheckedModeBanner: false,
-                theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+                theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
                 home: Scaffold(
                   body: Center(
                     child: form.value.$1(

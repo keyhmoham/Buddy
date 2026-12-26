@@ -3,10 +3,10 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
-import '../../domain/models/bale_pay.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/network/session_store.dart';
 import '../../core/network/signing.dart';
+import '../../domain/models/bale_pay.dart';
 import '../../domain/models/gateway_exception.dart';
 
 /// What the app asks of the payments gateway: selling Decillion credits through a Bale bot

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../domain/models/llm_provider.dart';
-import '../../../shared/pet/pet_creator.dart';
-import '../../../shared/pet/pet_look.dart';
+import '../../../design/widgets/app_amount_field.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../design/widgets/app_amount_field.dart';
+import '../../../domain/models/llm_provider.dart';
+import '../../../shared/pet/pet_creator.dart';
+import '../../../shared/pet/pet_look.dart';
 
 /// Result of the structured agent creation form (tools have their own form:
 /// features/tools/presentation/tool_create_form.dart). Sent to the backend which
@@ -357,8 +357,8 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AppFieldLabel(context.l10n.capabilities),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: context.space(8),
+            runSpacing: context.space(8),
             children: [
               for (final (label, icon) in [
                 ..._capabilityPool,
@@ -368,7 +368,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
                     (c, AppIcons.puzzle),
               ])
                 FilterChip(
-                  avatar: Icon(icon, size: 17),
+                  avatar: Icon(icon, size: context.iconSize(17)),
                   label: Text(context.l10n.data(label)),
                   selected: capabilities.contains(label),
                   onSelected: (sel) => setState(() {
@@ -389,7 +389,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
   List<Widget> _llmFields(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     if (catalogLoading) {
-      return const [SkeletonField(), SizedBox(height: 12), SkeletonField()];
+      return [const SkeletonField(), SizedBox(height: context.space(12)), const SkeletonField()];
     }
     if (catalog.isEmpty) {
       return [
@@ -403,7 +403,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
             catalogError != null
                 ? context.l10n.couldNotLoadLlmModels('$catalogError')
                 : context.l10n.noLlmProviderIsConfiguredOn,
-            style: const TextStyle(fontSize: AppText.label),
+            style: TextStyle(fontSize: context.text.label),
           ),
         ),
       ];
@@ -454,7 +454,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
                 AppChoice(n, '$n vCPU'),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: context.space(18)),
           AppChoiceField<int>(
             label: context.l10n.memory,
             value: memory,
@@ -465,7 +465,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
                 AppChoice(mb, _mb(mb)),
             ],
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: context.space(18)),
           AppChoiceField<int>(
             label: context.l10n.disk,
             value: disk,
@@ -494,7 +494,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
         minLines: maxLines > 1 ? 2 : 1,
         maxLines: maxLines,
         style: mono
-            ? const TextStyle(fontFamily: 'monospace', fontSize: AppText.label)
+            ? TextStyle(fontFamily: 'monospace', fontSize: context.text.label)
             : null,
         decoration: InputDecoration(
           labelText: label,

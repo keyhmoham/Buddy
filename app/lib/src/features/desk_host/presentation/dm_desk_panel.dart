@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/elpian/frontend_presentation.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
+import '../../computer/presentation/computer_session.dart';
 import '../../computer/presentation/preview_view.dart';
+import '../../conversation/presentation/widgets/shared_file_viewer.dart';
 import '../../desk/domain/desk_models.dart';
 import '../../desk/presentation/compact_desk.dart';
-import '../../../shared/ui_kit/compact_summary.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
 import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/presentation/floating_desk.dart';
 import '../../desk/presentation/free_desk.dart';
-import '../../../shared/elpian/frontend_presentation.dart';
 import '../../files/presentation/file_viewer.dart';
-import '../../conversation/presentation/widgets/shared_file_viewer.dart';
 import '../../tools/data/tools_api.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../tools/presentation/mcp_app_view.dart';
-import '../../tools/presentation/tool_frontend_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
-import '../../computer/presentation/computer_session.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
+import '../../tools/presentation/tool_frontend_view.dart';
 
 /// Desk surface for a direct chat (per-participant layout from the node).
 class DmDeskPanel extends StatelessWidget {
@@ -112,17 +112,17 @@ class DmDeskPanel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(AppIcons.miniApps, size: 40, color: scheme.primary),
-            const SizedBox(height: 12),
+            Icon(AppIcons.miniApps, size: context.iconSize(40), color: scheme.primary),
+            SizedBox(height: context.space(12)),
             Text(
               '$title desk',
-              style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: context.space(6)),
             Text(
               context.l10n.appResultsAndYourComputerOpen,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
           ],
         ),

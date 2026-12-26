@@ -4,10 +4,10 @@ import 'dart:io';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import 'assistant_common.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../shared/app_dependencies.dart';
+import 'assistant_common.dart';
 
 /// Asks the person on this device before a change to their computer.
 typedef HostConfirm = Future<bool> Function(String tool, String summary);

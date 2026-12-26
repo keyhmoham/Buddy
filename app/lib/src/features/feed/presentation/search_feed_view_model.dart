@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/space.dart';
-import '../../../domain/models/feed_post.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 
 class SearchFeedViewModel extends ChangeNotifier {

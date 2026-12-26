@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
@@ -74,17 +75,17 @@ class AgUiOption extends StatelessWidget {
                     if (picked) ...[
                       Icon(
                         AppIcons.check,
-                        size: 16,
+                        size: context.iconSize(16),
                         color: scheme.onPrimary,
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: context.space(6)),
                     ],
                     Flexible(
                       child: Text(
                         label,
                         style: TextStyle(
                           fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: context.weight(600),
                           color: picked ? scheme.onPrimary : scheme.onSurface,
                         ),
                       ),
@@ -118,8 +119,8 @@ class AgUiChoices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: context.space(8),
+      runSpacing: context.space(8),
       children: [
         for (final o in options)
           AgUiOption(
@@ -277,7 +278,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
                   onSubmitted: _send,
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: context.space(8)),
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _ctrl,
                 builder: (_, value, __) => IconButton.filled(
@@ -285,7 +286,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
                   onPressed: value.text.trim().isEmpty
                       ? null
                       : () => _send(_ctrl.text),
-                  icon: const Icon(AppIcons.send, size: 18),
+                  icon: Icon(AppIcons.send, size: context.iconSize(18)),
                 ),
               ),
             ],
@@ -399,8 +400,8 @@ class _AgUiConfirmState extends State<AgUiConfirm> {
           AgUiAnswered(text: _picked!)
         else
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: context.space(8),
+            runSpacing: context.space(8),
             children: [
               FilledButton(
                 onPressed: widget.onReply == null
@@ -607,15 +608,15 @@ class _AgUiFormState extends State<AgUiForm> {
                 ),
                 style: TextStyle(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: context.weight(600),
                   color: scheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 6),
+              SizedBox(height: context.space(6)),
               if (f.type == 'select')
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: context.space(8),
+                  runSpacing: context.space(8),
                   children: [
                     for (final o in f.options)
                       AgUiOption(

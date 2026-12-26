@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/pack_switch.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_widgets.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_editors.dart';
+import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
-import 'admin_editors.dart';
-import 'admin_format.dart';
-import '../../../design/theme/pack_switch.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 Widget buildLiveChip(AdminPageContentState state, String period) => FilterChip(
     selected: state.live,
@@ -135,14 +137,14 @@ Widget buildNodePage(AdminPageContentState state) {
             ];
             if (narrow) {
               return Column(
-                children: [charts[0], const SizedBox(height: 12), charts[1]],
+                children: [charts[0], SizedBox(height: context.space(12)), charts[1]],
               );
             }
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: charts[0]),
-                const SizedBox(width: 12),
+                SizedBox(width: context.space(12)),
                 Expanded(child: charts[1]),
               ],
             );

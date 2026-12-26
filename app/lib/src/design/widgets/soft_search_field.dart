@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../core/l10n/l10n.dart';
-import '../tokens/app_icons.dart';
-import '../tokens/app_text.dart';
-import '../tokens/design_palette.dart';
 import '../theme/theme_chrome.dart';
+import '../tokens/app_icons.dart';
+import '../tokens/design_palette.dart';
 
 /// Stadium search / filter field matching the workspace switcher.
 class SoftSearchField extends StatelessWidget {
@@ -50,7 +50,7 @@ class SoftSearchField extends StatelessWidget {
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         style: TextStyle(
-          fontSize: dense ? AppText.label : AppText.body,
+          fontSize: dense ? context.text.label : context.text.body,
           height: 1.4,
           color: p.ink,
         ),
@@ -61,7 +61,7 @@ class SoftSearchField extends StatelessWidget {
           dense: dense,
           prefixIcon: Padding(
             padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
-            child: Icon(AppIcons.search, size: 20, color: p.muted),
+            child: Icon(AppIcons.search, size: context.iconSize(20), color: p.muted),
           ),
           suffixIcon: trailing,
         ),

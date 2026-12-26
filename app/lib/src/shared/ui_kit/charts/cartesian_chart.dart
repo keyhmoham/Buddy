@@ -8,9 +8,9 @@ import 'package:flutter/material.dart';
 
 import '../palette.dart';
 import '../values.dart';
+import 'cartesian_painter.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
-import 'cartesian_painter.dart';
 
 class CartesianChart extends StatefulWidget {
   const CartesianChart({super.key, required this.spec, this.onSelect});

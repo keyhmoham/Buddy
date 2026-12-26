@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../elpian/elpian.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/ui_kit/compact_summary.dart';
-import '../../../shared/elpian/frontend_presentation.dart';
-import 'connect/mcp_connect_dialog.dart';
-import '../data/tools_api.dart';
 import '../../../domain/models/tool_models.dart';
+import '../../../elpian/elpian.dart';
+import '../../../shared/elpian/app_frontend_theme.dart';
+import '../../../shared/elpian/frontend_presentation.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
+import '../../../shared/ui_kit/kit.dart' show kitEngine;
+import '../data/tools_api.dart';
+import 'connect/mcp_connect_dialog.dart';
 import 'runtime/tool_frontend_host.dart';
 import 'runtime/tool_media.dart';
-import '../../../shared/ui_kit/kit.dart' show kitEngine;
-import '../../../shared/elpian/app_frontend_theme.dart';
 
 /// A tool's frontend, in a space: a static frontend runs its program on the
 /// Elpian VM (bytecode) or QuickJS (source) with [ToolFrontendHost] as its
@@ -167,9 +167,9 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
     final scheme = Theme.of(context).colorScheme;
     if (_loading) {
       if (compact) {
-        return const Padding(
-            padding: EdgeInsets.all(12),
-            child: SkeletonParagraph(lines: 2, lineHeight: 10));
+        return Padding(
+            padding: context.insets(const EdgeInsets.all(12)),
+            child: const SkeletonParagraph(lines: 2, lineHeight: 10));
       }
       return const SkeletonPage(stats: false, rows: 3);
     }
@@ -186,18 +186,18 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
           child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(AppIcons.unlink, size: 40, color: scheme.primary),
-                const SizedBox(height: 12),
+                Icon(AppIcons.unlink, size: context.iconSize(40), color: scheme.primary),
+                SizedBox(height: context.space(12)),
                 Text(context.l10n.connectYourAccount2(account),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: AppText.lead, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
+                    style: TextStyle(
+                        fontSize: context.text.lead, fontWeight: context.weight(700))),
+                SizedBox(height: context.space(6)),
                 Text(
                     context.l10n.everyoneInThisSpaceUsesIt,
                     textAlign: TextAlign.center,
                     style: TextStyle(color: scheme.onSurfaceVariant)),
-                const SizedBox(height: 14),
+                SizedBox(height: context.space(14)),
                 FilledButton.icon(
                     onPressed: _connect,
                     icon: const Icon(AppIcons.logIn),
@@ -313,14 +313,14 @@ class _FrontendError extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.circleAlert, color: scheme.error),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           Text(context.l10n.couldNotOpenTheApp,
-              style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
+              style: TextStyle(fontWeight: context.weight(700))),
+          SizedBox(height: context.space(4)),
           Text('$error',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
-          const SizedBox(height: 12),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+          SizedBox(height: context.space(12)),
           FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.retry)),
         ]),
       ),

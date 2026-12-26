@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/theme_roles.dart';
+import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'values.dart';
-import 'app_widgets.dart';
 
 /// A live countdown to `to` (a date/time) or for `seconds`: days, hours,
 /// minutes and seconds on tonal tiles. `done` fires when it reaches zero.
@@ -71,18 +74,18 @@ class _KitCountdownState extends State<KitCountdown> {
       if (widget.props['showSeconds'] != false) (left.inSeconds % 60, 'sec'),
     ];
     final numStyle = (hero ? theme.textTheme.displayMedium : (compact ? theme.textTheme.titleLarge : theme.textTheme.headlineMedium))!
-        .copyWith(fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()], color: ThemeRoles.wellInk(context));
+        .copyWith(fontWeight: context.weight(700), fontFeatures: const [FontFeature.tabularFigures()], color: ThemeRoles.wellInk(context));
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       if (widget.props['label'] != null) ...[
         Text(asText(widget.props['label']), style: theme.textTheme.labelLarge?.copyWith(color: s.onSurfaceVariant)),
-        const SizedBox(height: 6),
+        SizedBox(height: context.space(6)),
       ],
       Row(mainAxisSize: MainAxisSize.min, children: [
         for (final (i, part) in parts.indexed) ...[
-          if (i > 0) SizedBox(width: compact ? 6 : 8),
+          if (i > 0) SizedBox(width: compact ? context.space(6) : context.space(8)),
           Container(
             constraints: BoxConstraints(minWidth: hero ? 96 : (compact ? 48 : 68)),
-            padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: compact ? 6 : 10),
+            padding: context.insets(EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: compact ? 6 : 10)),
             decoration: BoxDecoration(color: ThemeRoles.wellFill(context), borderRadius: BorderRadius.circular(compact ? 12 : 20)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(part.$1.toString().padLeft(2, '0'), style: numStyle),
@@ -136,7 +139,7 @@ class _KitClockState extends State<KitClock> {
       final h = h24 ? now.hour : (now.hour % 12 == 0 ? 12 : now.hour % 12);
       return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Text.rich(TextSpan(children: [
-          TextSpan(text: '${two(h)}:${two(now.minute)}', style: theme.textTheme.displayMedium?.copyWith(fontWeight: FontWeight.w700, fontFeatures: const [FontFeature.tabularFigures()])),
+          TextSpan(text: '${two(h)}:${two(now.minute)}', style: theme.textTheme.displayMedium?.copyWith(fontWeight: context.weight(700), fontFeatures: const [FontFeature.tabularFigures()])),
           if (seconds) TextSpan(text: ':${two(now.second)}', style: theme.textTheme.headlineSmall?.copyWith(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()])),
           if (!h24) TextSpan(text: now.hour < 12 ? ' AM' : ' PM', style: theme.textTheme.titleMedium?.copyWith(color: s.onSurfaceVariant)),
         ])),
@@ -147,7 +150,7 @@ class _KitClockState extends State<KitClock> {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       SizedBox.square(dimension: size, child: CustomPaint(painter: _ClockPainter(now, s, seconds))),
       if (label != null) ...[
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         Text(label, style: theme.textTheme.titleSmall),
         Text('${two(now.hour)}:${two(now.minute)}', style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
       ],

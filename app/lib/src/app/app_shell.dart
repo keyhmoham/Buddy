@@ -1,38 +1,36 @@
-import 'dart:math' as math;
-
-import '../features/chats/presentation/chat_page.dart';
-import '../shared/widgets/notifications_menu.dart';
-import '../features/desk/presentation/widgets_library.dart';
-import '../shared/pet/decillion_look.dart';
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../shared/app_dependencies.dart';
 import '../core/l10n/l10n.dart';
+import '../design/customization/feature_slots.dart';
+import '../design/customization/props/color_props.dart';
+import '../design/customization/props/layout_props.dart';
+import '../design/customization/props/shape_props.dart';
 import '../design/layout/app_layout.dart';
 import '../design/layout/breakpoints.dart';
-import '../design/customization/feature_slots.dart';
-import '../shared/theme_slots/theme_slot_host.dart';
+import '../design/theme/place_accent.dart';
+import '../design/theme/shapes.dart';
+import '../design/theme/style_context.dart';
 import '../design/tokens/app_icons.dart';
-import '../design/tokens/app_text.dart';
 import '../design/tokens/design_palette.dart';
 import '../design/tokens/theme_surface.dart';
 import '../design/widgets/page_parts.dart';
-import '../features/settings/presentation/profile_menu.dart';
 import '../features/assistant/presentation/assistant.dart';
-import '../features/gadgets/presentation/gadgets_controller.dart';
-import '../features/workspace/presentation/workspace_entry.dart' as workspace_entry;
+import '../features/chats/presentation/chat_page.dart';
 import '../features/chats/presentation/chats_page.dart';
-import '../shared/rich_text/rich_post_content.dart';
+import '../features/desk/presentation/widgets_library.dart';
 import '../features/feed/presentation/search_feed_screen.dart';
-import '../design/customization/props/color_props.dart';
-import '../design/customization/props/shape_props.dart';
-import '../design/theme/place_accent.dart';
-import '../design/customization/props/layout_props.dart';
-import '../design/theme/style_context.dart';
-import '../design/theme/shapes.dart';
+import '../features/gadgets/presentation/gadgets_controller.dart';
+import '../features/settings/presentation/profile_menu.dart';
+import '../features/workspace/presentation/workspace_entry.dart' as workspace_entry;
+import '../shared/app_dependencies.dart';
+import '../shared/pet/decillion_look.dart';
+import '../shared/rich_text/rich_post_content.dart';
+import '../shared/theme_slots/theme_slot_host.dart';
+import '../shared/widgets/notifications_menu.dart';
 
 enum _ShellDestination { chats, explore, you }
 
@@ -501,7 +499,7 @@ class AppRail extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(top: 16, bottom: 16),
             child: Column(
-              spacing: 14,
+              spacing: context.space(14),
               children: [
                 Tooltip(
                   message: appL10n.data('Assistant'),
@@ -570,7 +568,7 @@ class _RailItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                duration: context.motion(200),
                 width: 56,
                 height: 32,
                 decoration: ShapeDecoration(
@@ -579,16 +577,16 @@ class _RailItem extends StatelessWidget {
                     math.min(16, context.style(ShapeProps.tabs)),
                   ),
                 ),
-                child: Icon(destination.icon, size: 22, color: ink),
+                child: Icon(destination.icon, size: context.iconSize(22), color: ink),
               ),
-              const SizedBox(height: 3),
+              SizedBox(height: context.space(3)),
               Text(
                 destination.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: AppText.small,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: context.text.small,
+                  fontWeight: selected ? context.weight(700) : context.weight(500),
                   color: ink,
                 ),
               ),

@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import '../customization/props/props.dart';
 import '../layout/breakpoints.dart';
 import '../theme/theme_chrome.dart';
-import '../tokens/app_text.dart';
 import '../tokens/theme_surface.dart';
 import 'page_parts.dart' show countLabel;
 
@@ -212,7 +211,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
                           children: [
                             if (showIcons && icons.length > i) ...[
                               Icon(icons[i], size: context.iconSize(17)),
-                              const SizedBox(width: 7),
+                              SizedBox(width: context.space(7)),
                             ],
                             if (counts != null &&
                                 counts.length > i &&
@@ -354,7 +353,7 @@ class _FilledTabsState extends State<_FilledTabs> {
             widget.onTap?.call(i);
           },
           child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
+            duration: context.motion(180),
             height: widget.height,
             padding: const EdgeInsets.symmetric(horizontal: 7),
             alignment: Alignment.center,
@@ -513,7 +512,7 @@ class _CountedLabel extends StatelessWidget {
         TextSpan(text: '$label '),
         TextSpan(
           text: countLabel(context, count),
-          style: const TextStyle(fontSize: AppText.small),
+          style: TextStyle(fontSize: context.text.small),
         ),
       ],
     ),

@@ -2,10 +2,10 @@ import 'dart:typed_data';
 
 import '../../domain/models/messenger.dart';
 import '../../domain/models/messenger_find.dart';
-import '../../domain/models/reaction_choices.dart';
-import '../../domain/models/messenger_message.dart';
-import '../../domain/models/messenger_login.dart';
 import '../../domain/models/messenger_group.dart';
+import '../../domain/models/messenger_login.dart';
+import '../../domain/models/messenger_message.dart';
+import '../../domain/models/reaction_choices.dart';
 
 /// What the app asks of the person's messengers (WhatsApp, Telegram, Signal, Discord, Slack, …).
 ///

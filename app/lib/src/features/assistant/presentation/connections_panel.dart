@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/settings_kit.dart';
-import 'assistant_common.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../design/widgets/quiet_list.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/settings_kit.dart';
+import '../../../shared/app_dependencies.dart';
+import 'assistant_common.dart';
 
 /// Where the person reaches their assistant and what it does on its own:
 /// Slack, Teams and SMS, background research and the morning brief. Accounts
@@ -72,7 +72,7 @@ class ConnectionsPanel extends StatelessWidget {
         ),
         if (channels['missing'] != true) _channels(context, channels, reload),
         if (settings.isNotEmpty) _proactive(context, settings, reload),
-        const SizedBox(height: 32),
+        SizedBox(height: context.space(32)),
       ];
       return ListView(children: children);
     },
@@ -303,19 +303,19 @@ class ConnectionsPanel extends StatelessWidget {
             Text(
               context.l10n.sendThisToTheBuddyApp(available.map((k) => _channelNames[k]).join(', '), "${out['expires_in_minutes'] ?? 10}"),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             SelectableText(
               '${out['send']}',
-              style: const TextStyle(
-                fontSize: AppText.heading,
-                fontWeight: FontWeight.w700,
+              style: TextStyle(
+                fontSize: context.text.heading,
+                fontWeight: context.weight(700),
                 letterSpacing: 1,
               ),
             ),
             if ('${out['url'] ?? ''}'.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               Text(context.l10n.orForTelegramOpenThisLink),
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               SelectableText('${out['url']}'),
             ],
           ],
@@ -372,7 +372,7 @@ class ConnectionsPanel extends StatelessWidget {
         ),
         if (s['research'] == true)
           Wrap(
-            spacing: 6,
+            spacing: context.space(6),
             children: [
               for (final h in const [3, 6, 12, 24])
                 ChoiceChip(
@@ -387,7 +387,7 @@ class ConnectionsPanel extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               context.l10n.lastLook("${s['last_result']}"),
-              style: const TextStyle(fontSize: AppText.small),
+              style: TextStyle(fontSize: context.text.small),
             ),
           ),
       ],

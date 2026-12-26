@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../shared/agui/agui.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../data/services/buddy_service.dart';
-import '../../files/presentation/html_preview/html_preview.dart';
-import '../../conversation/presentation/widgets/workspace_links.dart';
-import '../../../shared/rich_text/rich_post_content.dart';
-import '../../tools/presentation/connect/mcp_login_card.dart';
 import '../../../domain/models/mcp_directory.dart' show LoginCard;
+import '../../../shared/agui/agui.dart';
+import '../../../shared/rich_text/rich_post_content.dart';
+import '../../conversation/presentation/widgets/workspace_links.dart';
+import '../../files/presentation/html_preview/html_preview.dart';
+import '../../tools/presentation/connect/mcp_login_card.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import 'reply_blocks.dart';
 
@@ -134,7 +134,7 @@ class AgentReplyView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (var i = 0; i < children.length; i++) Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.xs), child: children[i]),
+        for (var i = 0; i < children.length; i++) Padding(padding: context.insets(EdgeInsets.only(top: i == 0 ? 0 : AppSpacing.xs)), child: children[i]),
       ],
     );
     final s = host.service;
@@ -173,21 +173,21 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
     return Container(
       decoration: context.surfaceDecoration(
         SurfaceRole.inset,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 0),
           child: Row(children: [
-            Icon(AppIcons.globe, size: 18, color: scheme.primary),
-            const SizedBox(width: 8),
-            Expanded(child: Text(context.l10n.webPage, style: const TextStyle(fontWeight: FontWeight.w700))),
+            Icon(AppIcons.globe, size: context.iconSize(18), color: scheme.primary),
+            SizedBox(width: context.space(8)),
+            Expanded(child: Text(context.l10n.webPage, style: TextStyle(fontWeight: context.weight(700)))),
             if (htmlPreviewSupported)
               TextButton.icon(
                 key: const ValueKey('web-run'),
                 onPressed: () => setState(() => _run = !_run),
-                icon: Icon(_run ? AppIcons.code : AppIcons.play, size: 18),
+                icon: Icon(_run ? AppIcons.code : AppIcons.play, size: context.iconSize(18)),
                 label: Text(_run ? context.l10n.showCode : context.l10n.runPage),
               ),
           ]),
@@ -199,7 +199,7 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
         if (_run)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: Text(context.l10n.runsWithNoNetworkLinksOpen, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+            child: Text(context.l10n.runsWithNoNetworkLinksOpen, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
           ),
       ]),
     );
@@ -225,7 +225,7 @@ class AgentElpianBlock extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minHeight: 120, maxHeight: 420),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
         border: Border.all(color: scheme.outlineVariant.withValues(alpha: .6)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -259,7 +259,7 @@ class AgentFiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final service = host.service;
     if (service == null || ids.isEmpty) return const SizedBox.shrink();
-    return Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: [
+    return Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xxs), children: [
       for (final id in ids.take(12)) _FileChip(key: ValueKey('file-$id'), id: id, host: host),
     ]);
   }
@@ -291,7 +291,7 @@ class _FileChipState extends State<_FileChip> {
     return FutureBuilder<String>(
       future: _name,
       builder: (context, snap) => ActionChip(
-        avatar: const Icon(AppIcons.file, size: 16),
+        avatar: Icon(AppIcons.file, size: context.iconSize(16)),
         label: Text(snap.data ?? context.l10n.file2, overflow: TextOverflow.ellipsis),
         onPressed: () => unawaited(widget.host.openLink(context, 'attachment://${widget.id}')),
       ),

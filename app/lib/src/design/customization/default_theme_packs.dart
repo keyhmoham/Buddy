@@ -110,6 +110,34 @@ abstract final class DefaultThemePacks {
     ],
   );
 
+  /// The accents of Isfahan's tiles, which every theme here offers.
+  static const tileAccents = [
+    ThemePaletteOption(
+      id: 'lapis',
+      label: 'Lapis',
+      accent: Color(0xFF23409A),
+      accentDark: Color(0xFF9DB0F2),
+    ),
+    ThemePaletteOption(
+      id: 'firoozeh',
+      label: 'Firoozeh',
+      accent: Color(0xFF0B6B66),
+      accentDark: Color(0xFF5CC6BE),
+    ),
+    ThemePaletteOption(
+      id: 'saffron',
+      label: 'Saffron',
+      accent: Color(0xFF7E5000),
+      accentDark: Color(0xFFF0B24A),
+    ),
+    ThemePaletteOption(
+      id: 'anar',
+      label: 'Anar',
+      accent: Color(0xFFB0362C),
+      accentDark: Color(0xFFF08A7E),
+    ),
+  ];
+
   /// Isfahan tilework: limestone paper by day, night blue by night, thin
   /// edges, numbers in a fixed width and buttons in the colour of ink.
   static ThemePack get kashi => _pack(
@@ -169,30 +197,6 @@ abstract final class DefaultThemePacks {
       ],
     ),
     palettes: const [
-      ThemePaletteOption(
-        id: 'lapis',
-        label: 'Lapis',
-        accent: Color(0xFF23409A),
-        accentDark: Color(0xFF9DB0F2),
-      ),
-      ThemePaletteOption(
-        id: 'firoozeh',
-        label: 'Firoozeh',
-        accent: Color(0xFF0B6B66),
-        accentDark: Color(0xFF5CC6BE),
-      ),
-      ThemePaletteOption(
-        id: 'saffron',
-        label: 'Saffron',
-        accent: Color(0xFF7E5000),
-        accentDark: Color(0xFFF0B24A),
-      ),
-      ThemePaletteOption(
-        id: 'anar',
-        label: 'Anar',
-        accent: Color(0xFFB0362C),
-        accentDark: Color(0xFFF08A7E),
-      ),
       ThemePaletteOption(
         id: 'ink',
         label: 'Ink',
@@ -495,7 +499,10 @@ abstract final class DefaultThemePacks {
       builtin: true,
     ),
     changes: changes,
-    palettes: palettes,
+    // Kashi is made of the tiles, so there they come first.
+    palettes: id == kashiId
+        ? [...tileAccents, ...palettes]
+        : [...palettes, ...tileAccents],
   );
 
   static ThemePaletteOption _accent(

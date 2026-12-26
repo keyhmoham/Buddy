@@ -1,22 +1,25 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/bot.dart';
+import '../../../domain/models/messenger_group.dart';
+import '../../../domain/models/messenger_login.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/page_app_bar.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
-import '../../../core/l10n/inline_text.dart';
-import '../../../domain/models/messenger_login.dart';
-import '../../../design/widgets/soft_search_field.dart';
-import '../../../domain/models/messenger_group.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../design/widgets/page_tiles.dart';
 
 /// Picks who to start a direct chat with: a person or agent found by @handle,
 /// or one of the account's own agents. Pops with the chosen account id.
@@ -162,7 +165,7 @@ class _NewChatPageState extends State<NewChatPage> {
         _PickRow(
           leading: AvatarPicture(
             avatar: r.avatar,
-            size: AppMetrics.avatar,
+            size: context.metrics.avatar,
             fallback: LetterTile(r.handle),
           ),
           title: '@${r.handle}',
@@ -189,7 +192,7 @@ class _NewChatPageState extends State<NewChatPage> {
       if (raw.length >= 3 && !pastedId)
         for (final p in _networks)
           _PickRow(
-            leading: NetworkMark(network: p.id, size: AppMetrics.avatar),
+            leading: NetworkMark(network: p.id, size: context.metrics.avatar),
             title: raw,
             subtitle: t(
               'Open on ${context.l10n.data(p.name)}',
@@ -199,7 +202,7 @@ class _NewChatPageState extends State<NewChatPage> {
           ),
     ];
     Widget agent(Bot b) => _PickRow(
-      leading: BotAvatar(bot: b, radius: AppMetrics.avatar / 2, ring: false),
+      leading: BotAvatar(bot: b, radius: context.metrics.avatar / 2, ring: false),
       title: b.name,
       subtitle: context.l10n.agent,
       onTap: () => pick(_accountOf(b)),
@@ -219,7 +222,7 @@ class _NewChatPageState extends State<NewChatPage> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
             child: SoftSearchField(
               controller: _query,
               autofocus: true,
@@ -239,10 +242,10 @@ class _NewChatPageState extends State<NewChatPage> {
           Expanded(
             child: ListView(
               padding: EdgeInsets.fromLTRB(
-                AppMetrics.gutter,
+                context.metrics.gutter,
                 0,
-                AppMetrics.gutter,
-                24 + MediaQuery.paddingOf(context).bottom,
+                context.metrics.gutter,
+                context.space(24) + MediaQuery.paddingOf(context).bottom,
               ),
               children: [
                 if (people.isNotEmpty) ...[

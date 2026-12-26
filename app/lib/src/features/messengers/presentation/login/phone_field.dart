@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import 'phone_countries.dart';
 import '../../../../design/widgets/app_menu.dart';
+import 'phone_countries.dart';
 
 /// A phone number box with a country menu beside it (flag, name, calling code). The person types the national
 /// number; the code is added by [composePhone] when the form is sent, not here.
@@ -30,7 +30,7 @@ class PhoneNumberField extends StatelessWidget {
       Builder(
         builder: (anchor) => InkWell(
           key: const ValueKey('phone-country'),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: context.corners(12),
           onTap: () async {
             final picked = await showAppPicker<PhoneCountry>(
               context: context,
@@ -46,18 +46,18 @@ class PhoneNumberField extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: context.corners(12),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(country.flag, style: const TextStyle(fontSize: AppText.heading)),
-              const SizedBox(width: 6),
-              Text(country.dialLabel, style: const TextStyle(fontSize: AppText.body)),
+              Text(country.flag, style: TextStyle(fontSize: context.text.heading)),
+              SizedBox(width: context.space(6)),
+              Text(country.dialLabel, style: TextStyle(fontSize: context.text.body)),
               const Icon(AppIcons.chevronDown),
             ]),
           ),
         ),
       ),
-      const SizedBox(width: 8),
+      SizedBox(width: context.space(8)),
       Expanded(
         child: TextFormField(
           controller: controller,
@@ -96,7 +96,7 @@ class _CountryListState extends State<_CountryList> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           child: TextField(
             autofocus: false,
-            decoration: InputDecoration(prefixIcon: Icon(AppIcons.search), hintText: appL10n.data('Search')),
+            decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: appL10n.data('Search')),
             onChanged: (v) => setState(() => _q = v),
           ),
         ),
@@ -108,7 +108,7 @@ class _CountryListState extends State<_CountryList> {
               return ListTile(
                 key: ValueKey('country-${c.iso}'),
                 dense: true,
-                leading: Text(c.flag, style: const TextStyle(fontSize: AppText.title)),
+                leading: Text(c.flag, style: TextStyle(fontSize: context.text.title)),
                 title: Text(c.name),
                 trailing: Text(c.dialLabel),
                 selected: c == widget.selected,

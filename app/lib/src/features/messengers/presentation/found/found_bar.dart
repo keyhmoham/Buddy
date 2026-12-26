@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
+import '../../../../design/widgets/app_sheet.dart';
+import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../network_mark.dart';
-import '../../../../core/l10n/inline_text.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
-import '../../../../design/widgets/app_sheet.dart';
-import '../../../../domain/models/gateway_exception.dart';
 
 /// What the person can do with a post, with its counts: answer, repost or quote, like, and delete one of their own.
 class FoundPostBar extends StatelessWidget {
@@ -48,13 +48,13 @@ class FoundPostBar extends StatelessWidget {
         label: label,
         child: InkWell(
           key: ValueKey('found-$act-${found.hit.id}'),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: context.corners(20),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(icon, size: 19, color: c)),
-              if (n > 0) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: ExcludeSemantics(child: Text(shortCount(context, n), style: TextStyle(fontSize: AppText.label, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: c)))),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(icon, size: context.iconSize(19), color: c)),
+              if (n > 0) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: ExcludeSemantics(child: Text(shortCount(context, n), style: TextStyle(fontSize: context.text.label, fontWeight: on ? context.weight(700) : FontWeight.w400, color: c)))),
             ]),
           ),
         ),
@@ -148,9 +148,9 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text(widget.quote ? inlineText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : inlineText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-        if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
-        const SizedBox(height: 12),
+        Text(widget.quote ? inlineText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : inlineText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700))),
+        if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        SizedBox(height: context.space(12)),
         TextField(
           key: const ValueKey('found-reply-text'),
           controller: _text,
@@ -160,12 +160,12 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
           textDirection: text.isEmpty ? null : textDirectionOf(text),
           decoration: InputDecoration(hintText: inlineText(context, 'Write here', 'اینجا بنویسید')),
         ),
-        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(fontSize: AppText.label, color: scheme.error))),
-        const SizedBox(height: 12),
+        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(fontSize: context.text.label, color: scheme.error))),
+        SizedBox(height: context.space(12)),
         Row(children: [
-          Expanded(child: Text(inlineText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
-          Text(countOf(context, left), style: TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w600, color: left < 0 ? scheme.error : scheme.onSurfaceVariant)),
-          const SizedBox(width: 12),
+          Expanded(child: Text(inlineText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+          Text(countOf(context, left), style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600), color: left < 0 ? scheme.error : scheme.onSurfaceVariant)),
+          SizedBox(width: context.space(12)),
           FilledButton(
             key: const ValueKey('found-reply-send'),
             onPressed: _busy || text.isEmpty || left < 0 ? null : _send,

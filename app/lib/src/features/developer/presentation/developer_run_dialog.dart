@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
+
+import '../../../core/utils/json_read.dart';
 import '../../../data/services/buddy_service.dart';
-import 'developer_workflows.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_spacing.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import '../../../core/utils/json_read.dart';
+import 'developer_workflows.dart';
 
 /// One run: its steps, outputs and log, followed while it is going.
 class RunDialog extends StatefulWidget {
@@ -95,8 +97,8 @@ class _RunDialogState extends State<RunDialog> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(statusIcon(st), size: 18, color: statusColor(context, st)),
-            const SizedBox(width: AppSpacing.xs),
+            Icon(statusIcon(st), size: context.iconSize(18), color: statusColor(context, st)),
+            SizedBox(width: context.space(AppSpacing.xs)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,9 +108,9 @@ class _RunDialogState extends State<RunDialog> {
                       children: [
                         TextSpan(
                           text: '${s['path']}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'monospace',
-                            fontWeight: FontWeight.w600,
+                            fontWeight: context.weight(600),
                           ),
                         ),
                         TextSpan(
@@ -118,20 +120,20 @@ class _RunDialogState extends State<RunDialog> {
                         ),
                       ],
                     ),
-                    style: const TextStyle(fontSize: AppText.label),
+                    style: TextStyle(fontSize: context.text.label),
                   ),
                   if ('${s['reason'] ?? ''}'.isNotEmpty)
                     Text(
                       '${s['reason']}',
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                   if (err.isNotEmpty)
                     SelectableText(
                       err,
-                      style: TextStyle(fontSize: AppText.label, color: scheme.error),
+                      style: TextStyle(fontSize: context.text.label, color: scheme.error),
                     ),
                 ],
               ),
@@ -139,7 +141,7 @@ class _RunDialogState extends State<RunDialog> {
             if (s['duration_ms'] is num && (s['duration_ms'] as num) > 0)
               Text(
                 '${((s['duration_ms'] as num) / 1000).toStringAsFixed(1)}s',
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
           ],
         ),
@@ -150,7 +152,7 @@ class _RunDialogState extends State<RunDialog> {
       title: Row(
         children: [
           Icon(statusIcon(status), color: statusColor(context, status)),
-          const SizedBox(width: AppSpacing.sm),
+          SizedBox(width: context.space(AppSpacing.sm)),
           Expanded(child: Text('${_run['name']} · $status')),
           if (active(status))
             const SizedBox(
@@ -168,19 +170,19 @@ class _RunDialogState extends State<RunDialog> {
             Text(
               '${_run['mode'] == 'plan' ? 'Plan' : 'Run'} ${_run['id']} · started ${developerDate(_run['started_at'])}'
               '${counts.isEmpty ? '' : ' · ${counts['created'] ?? 0} created, ${counts['updated'] ?? 0} updated, ${counts['unchanged'] ?? 0} unchanged'}',
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
             if (error.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
+              SizedBox(height: context.space(AppSpacing.sm)),
               SelectableText(error, style: TextStyle(color: scheme.error)),
             ],
-            const SizedBox(height: AppSpacing.sm),
+            SizedBox(height: context.space(AppSpacing.sm)),
             Text('Steps', style: Theme.of(context).textTheme.titleSmall),
             if (steps.isEmpty)
               empty(context, active(status) ? 'Starting…' : 'No steps ran.'),
             for (final s in steps) stepTile(s),
             if (rollback.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
+              SizedBox(height: context.space(AppSpacing.sm)),
               Text(
                 'Rolled back',
                 style: Theme.of(context).textTheme.titleSmall,
@@ -188,12 +190,12 @@ class _RunDialogState extends State<RunDialog> {
               for (final s in rollback) stepTile(s),
             ],
             if (outputs.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
+              SizedBox(height: context.space(AppSpacing.sm)),
               Text('Outputs', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               SelectableText(
                 const JsonEncoder.withIndent('  ').convert(outputs),
-                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
+                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
               ),
             ],
             if (events.isNotEmpty)
@@ -211,7 +213,7 @@ class _RunDialogState extends State<RunDialog> {
                         '${e['level']}  ${'${e['path'] ?? ''}'.isEmpty ? '' : '${e['path']}  '}${e['message']}',
                         style: TextStyle(
                           fontFamily: 'monospace',
-                          fontSize: AppText.small,
+                          fontSize: context.text.small,
                           color: e['level'] == 'error'
                               ? scheme.error
                               : scheme.onSurface,

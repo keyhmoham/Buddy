@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../fake_buddy_service.dart';
 import '../admin/admin_fixtures.dart' show loadFonts;
 import 'package:buddy/src/design/widgets/quiet_list.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 final _shots = Platform.environment['UI_SHOTS'];
 
@@ -206,7 +207,7 @@ void main() {
         controller: AppSettingsController(),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightWith(const Color(0xFF6750A4)),
+          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
           home: SettingsScreen(dependencies: d),
         ),
       ),
@@ -268,7 +269,7 @@ void main() {
         controller: AppSettingsController(),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightWith(const Color(0xFF6750A4)),
+          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
           home: SettingsScreen(dependencies: d),
         ),
       ),

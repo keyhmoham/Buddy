@@ -3,14 +3,14 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/uploaded_file.dart';
-import '../../../shared/widgets/network_content_image.dart';
-import '../../../shared/media/play_badge.dart';
 import '../../../shared/media/media_preview_screen.dart';
+import '../../../shared/media/play_badge.dart';
+import '../../../shared/widgets/network_content_image.dart';
 import '../../conversation/presentation/widgets/shared_file_viewer.dart';
 
 /// A post's images, GIFs and videos: one fills the width, more sit in a
@@ -115,10 +115,10 @@ class PostMediaGrid extends StatelessWidget {
                 color: Colors.black54,
                 child: Center(
                     child: Text('+$more',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Colors.white,
-                            fontSize: AppText.heading,
-                            fontWeight: FontWeight.w700)))),
+                            fontSize: context.text.heading,
+                            fontWeight: context.weight(700))))),
         ]),
       ),
     );
@@ -132,12 +132,12 @@ class _Label extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
       decoration: BoxDecoration(
-          color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+          color: Colors.black54, borderRadius: context.corners(6)),
       child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
           child: Text(text,
-              style: const TextStyle(
+              style: TextStyle(
                   color: Colors.white,
-                  fontSize: AppText.small,
-                  fontWeight: FontWeight.w700))));
+                  fontSize: context.text.small,
+                  fontWeight: context.weight(700)))));
 }

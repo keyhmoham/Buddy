@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../domain/models/bot.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_time_fields.dart';
+import '../../../domain/models/bot.dart';
 import 'routine_time_text.dart';
 
 class RoutineFormDialog extends StatefulWidget {
@@ -139,12 +141,12 @@ class _RoutineFormDialogState extends State<RoutineFormDialog> {
           ),
           child: Row(children: [
             Icon(AppIcons.clock,
-                size: 18, color: ThemeRoles.wellInk(context)),
-            const SizedBox(width: 10),
+                size: context.iconSize(18), color: ThemeRoles.wellInk(context)),
+            SizedBox(width: context.space(10)),
             Expanded(
               child: Text(context.l10n.runs(_preview),
                   style: TextStyle(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: context.weight(700),
                       color: ThemeRoles.wellInk(context))),
             ),
           ]),

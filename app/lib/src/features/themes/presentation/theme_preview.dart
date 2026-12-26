@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/customization/props/chat_props.dart';
+import '../../../design/customization/props/text_props.dart';
 import '../../../design/customization/theme_pack.dart';
 import '../../../design/theme/app_theme.dart';
 import '../../../design/theme/pack_switch.dart';
@@ -14,8 +16,6 @@ import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/soft_search_field.dart';
-import '../../../design/customization/props/text_props.dart';
-import '../../../design/customization/props/chat_props.dart';
 
 /// A small page and a small chat in the look of [pack], built from the same
 /// parts as the pages of the app.

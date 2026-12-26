@@ -4,8 +4,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../../design/tokens/app_text.dart';
 import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/shapes.dart';
+import '../../../../design/theme/style_context.dart';
 
 final _urlRe = RegExp(r'''\bhttps?://[^\s<>"'`]+''', caseSensitive: false);
 final _pictureRe = RegExp(r'\.(png|jpe?g|gif|webp|svg|bmp|avif|mp4|webm|mov)$', caseSensitive: false);
@@ -124,10 +125,7 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
             constraints: const BoxConstraints(maxWidth: 320),
             child: Material(
               color: c.withValues(alpha: .10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: c.withValues(alpha: .25)),
-              ),
+              shape: context.style.shape(context.corner(12), side: BorderSide(color: c.withValues(alpha: .25))),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () {
@@ -140,9 +138,9 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      if (p.site.isNotEmpty) Text(p.site, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.small, color: c.withValues(alpha: .7))),
-                      if (p.title.isNotEmpty) Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700, color: c)),
-                      if (p.description.isNotEmpty) Text(p.description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: c.withValues(alpha: .8))),
+                      if (p.site.isNotEmpty) Text(p.site, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, color: c.withValues(alpha: .7))),
+                      if (p.title.isNotEmpty) Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: c)),
+                      if (p.description.isNotEmpty) Text(p.description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: c.withValues(alpha: .8))),
                     ]),
                   ),
                 ]),

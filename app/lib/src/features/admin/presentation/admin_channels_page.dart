@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../assistant/presentation/assistant_common.dart';
-import 'admin_widgets.dart';
-import 'admin_trust_parts.dart';
 import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_trust_parts.dart';
+import 'admin_widgets.dart';
 
 class ChannelsAdmin extends AdminSettingsForm {
   const ChannelsAdmin(super.deps);
@@ -88,12 +90,12 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
         AdminText(
           context.l10n.peopleLinkTheirTelegramSlackTeams,
           style: TextStyle(
-            fontSize: AppText.label,
+            fontSize: context.text.label,
             height: 1.35,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: 'Telegram',
           icon: AppIcons.send,
@@ -106,7 +108,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
                 : context.l10n.setDecillionTelegramBotTokenDecillion,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         for (final p in _providers.entries) ...[
           AdminSectionCard(
             title: p.value.$1,
@@ -126,7 +128,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
                   value: enabled[p.key] ?? false,
                   onChanged: (v) => setState(() => enabled[p.key] = v),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: context.space(14)),
                 for (final f in p.value.$3)
                   adminField(
                     _c(p.key, f.$1),
@@ -177,14 +179,14 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
                         }
                       });
                     },
-                    icon: const Icon(AppIcons.save, size: 18),
+                    icon: Icon(AppIcons.save, size: context.iconSize(18)),
                     label: AdminText(context.l10n.save2(p.value.$1)),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
         ],
       ],
     );
@@ -240,43 +242,41 @@ class _BrokersAdminState extends AdminSettingsFormState<BrokersAdmin> {
                               height: 40,
                               decoration: ShapeDecoration(
                                 color: ThemeRoles.wellFill(context),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
+                                shape: context.style.shape(context.corner(16)),
                               ),
                               child: Icon(
                                 AppIcons.hub,
                                 color: ThemeRoles.selectedInk(context),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            SizedBox(width: context.space(12)),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   AdminText(
                                     '${b['name']}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: AppText.body,
+                                    style: TextStyle(
+                                      fontWeight: context.weight(700),
+                                      fontSize: context.text.body,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  SizedBox(height: context.space(2)),
                                   AdminText(
                                     '${b['site']}',
                                     style: TextStyle(
-                                      fontSize: AppText.small,
+                                      fontSize: context.text.small,
                                       color: Theme.of(context)
                                           .colorScheme
                                           .primary,
-                                      fontWeight: FontWeight.w600,
+                                      fontWeight: context.weight(600),
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  SizedBox(height: context.space(6)),
                                   AdminText(
                                     '${b['description']}',
                                     style: TextStyle(
-                                      fontSize: AppText.label,
+                                      fontSize: context.text.label,
                                       height: 1.35,
                                       color: Theme.of(context)
                                           .colorScheme
@@ -284,11 +284,11 @@ class _BrokersAdminState extends AdminSettingsFormState<BrokersAdmin> {
                                     ),
                                   ),
                                   if ('${b['docs'] ?? ''}'.isNotEmpty) ...[
-                                    const SizedBox(height: 4),
+                                    SizedBox(height: context.space(4)),
                                     AdminText(
                                       'Docs: ${b['docs']}',
                                       style: TextStyle(
-                                        fontSize: AppText.small,
+                                        fontSize: context.text.small,
                                         color: Theme.of(context)
                                             .colorScheme
                                             .onSurfaceVariant,
@@ -298,7 +298,7 @@ class _BrokersAdminState extends AdminSettingsFormState<BrokersAdmin> {
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: context.space(8)),
                             FilledButton.tonal(
                               onPressed: () => _add(b),
                               child: AdminText(context.l10n.add2),

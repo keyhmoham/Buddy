@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/sky_ui.dart';
-import 'admin_widgets.dart';
 import 'admin_screen.dart';
 import 'admin_sections.dart';
+import 'admin_widgets.dart';
 
 /// The console's sections as a Material 3 navigation drawer: section
 /// headings with pill-shaped destinations that fill in when selected.
@@ -99,32 +100,32 @@ class _NavTile extends StatelessWidget {
               height: 48,
               child: Row(
                 children: [
-                  const SizedBox(width: 16),
+                  SizedBox(width: context.space(16)),
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
+                    duration: context.motion(180),
                     child: Icon(
                       selected ? page.selectedIcon : page.icon,
                       key: ValueKey(selected),
-                      size: 22,
+                      size: context.iconSize(22),
                       color: color,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: context.space(12)),
                   Expanded(
                     child: AdminText(
                       context.l10n.data(page.label),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.body,
+                        fontSize: context.text.body,
                         color: selected ? color : scheme.onSurface,
                         fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
+                            ? context.weight(700)
+                            : context.weight(500),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: context.space(12)),
                 ],
               ),
             ),

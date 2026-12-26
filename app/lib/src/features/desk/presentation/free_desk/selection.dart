@@ -139,7 +139,7 @@ mixin _FreeDeskSelection on _FreeDeskBase {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   border: Border.all(color: scheme.primary, width: 1.5),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: context.corners(4),
                 ),
               ),
             ),
@@ -321,7 +321,7 @@ mixin _FreeDeskSelection on _FreeDeskBase {
               decoration: BoxDecoration(
                 color: scheme.surface,
                 shape: round ? BoxShape.circle : BoxShape.rectangle,
-                borderRadius: round ? null : BorderRadius.circular(3),
+                borderRadius: round ? null : context.corners(3),
                 border: Border.all(color: scheme.primary, width: 2),
               ),
             ),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
 import 'markup_document.dart';
 import 'rich_post_content.dart';
 
@@ -97,10 +98,10 @@ class TableEditor extends StatelessWidget {
                                   child: TextField(
                                     controller: cell,
                                     style: TextStyle(
-                                      fontSize: AppText.label,
+                                      fontSize: context.text.label,
                                       fontWeight: r == 0
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
+                                          ? context.weight(700)
+                                          : context.weight(500),
                                     ),
                                     decoration: InputDecoration(
                                       isDense: true,
@@ -119,7 +120,7 @@ class TableEditor extends StatelessWidget {
                                       message: context.l10n.removeColumn,
                                       child: Icon(
                                         AppIcons.close,
-                                        size: 14,
+                                        size: context.iconSize(14),
                                         color: scheme.outline,
                                       ),
                                     ),
@@ -134,7 +135,7 @@ class TableEditor extends StatelessWidget {
                               : IconButton(
                                   tooltip: context.l10n.removeRow,
                                   visualDensity: VisualDensity.compact,
-                                  iconSize: 16,
+                                  iconSize: context.iconSize(16),
                                   onPressed: () => _removeRow(r),
                                   icon: Icon(
                                     AppIcons.circleMinus,
@@ -149,18 +150,18 @@ class TableEditor extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: context.space(6)),
         Wrap(
-          spacing: 4,
+          spacing: context.space(4),
           children: [
             TextButton.icon(
               onPressed: _addRow,
-              icon: const Icon(AppIcons.rows3, size: 18),
+              icon: Icon(AppIcons.rows3, size: context.iconSize(18)),
               label: Text(context.l10n.addRow),
             ),
             TextButton.icon(
               onPressed: _addColumn,
-              icon: const Icon(AppIcons.columns3, size: 18),
+              icon: Icon(AppIcons.columns3, size: context.iconSize(18)),
               label: Text(context.l10n.addColumn),
             ),
           ],
@@ -212,7 +213,7 @@ class ChartEditor extends StatelessWidget {
                     decoration: dense.copyWith(labelText: context.l10n.label),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 Expanded(
                   flex: 2,
                   child: TextField(
@@ -237,7 +238,7 @@ class ChartEditor extends StatelessWidget {
                 IconButton(
                   tooltip: context.l10n.removePoint,
                   visualDensity: VisualDensity.compact,
-                  iconSize: 18,
+                  iconSize: context.iconSize(18),
                   onPressed: block.points.length <= 1 ? null : () => _remove(i),
                   icon: Icon(
                     AppIcons.circleMinus,
@@ -249,10 +250,10 @@ class ChartEditor extends StatelessWidget {
           ),
         TextButton.icon(
           onPressed: _add,
-          icon: const Icon(AppIcons.plus, size: 18),
+          icon: Icon(AppIcons.plus, size: context.iconSize(18)),
           label: Text(context.l10n.addPoint),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: context.space(4)),
         RichPostContent(block.toMarkup()),
       ],
     );
@@ -278,13 +279,13 @@ class MediaEditor extends StatelessWidget {
           keyboardType: TextInputType.url,
           decoration: InputDecoration(
             isDense: true,
-            prefixIcon: Icon(block.kind.icon, size: 18),
+            prefixIcon: Icon(block.kind.icon, size: context.iconSize(18)),
             labelText: '${block.kind.label} address',
             hintText: 'https://…',
             errorText: url.isEmpty || valid ? null : context.l10n.enterAFullWebAddress,
             suffixIcon: IconButton(
               tooltip: context.l10n.paste,
-              icon: const Icon(AppIcons.clipboardPaste, size: 18),
+              icon: Icon(AppIcons.clipboardPaste, size: context.iconSize(18)),
               onPressed: () async {
                 final data = await Clipboard.getData(Clipboard.kTextPlain);
                 final text = data?.text?.trim() ?? '';
@@ -293,14 +294,14 @@ class MediaEditor extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         if (valid)
           RichPostContent(block.toMarkup())
         else
           Text(
             context.l10n.pasteAWebAddressOnPublish,
             style: TextStyle(
-              fontSize: AppText.small,
+              fontSize: context.text.small,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -332,12 +333,12 @@ class CardEditor extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: context.space(6),
+          runSpacing: context.space(6),
           children: [
             for (final (kind, label, icon) in designCardKinds)
               ChoiceChip(
-                avatar: Icon(icon, size: 16),
+                avatar: Icon(icon, size: context.iconSize(16)),
                 label: Text(context.l10n.data(label)),
                 selected: block.cardKind == kind,
                 showCheckmark: false,
@@ -348,7 +349,7 @@ class CardEditor extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.space(8)),
         TextField(
           controller: block.target,
           autofocus: autofocus,
@@ -359,7 +360,7 @@ class CardEditor extends StatelessWidget {
           ),
         ),
         if (block.target.text.trim().isNotEmpty) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           RichPostContent(block.toMarkup()),
         ],
       ],

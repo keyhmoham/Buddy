@@ -21,16 +21,8 @@ void main() {
       test('${pack.meta.name} ${dark ? 'dark' : 'light'} text is readable', () {
         final palette = pack.defaultPalette;
         final theme = dark
-            ? AppTheme.darkWith(
-                palette.accent,
-                pack: pack,
-                paletteId: palette.id,
-              )
-            : AppTheme.lightWith(
-                palette.accent,
-                pack: pack,
-                paletteId: palette.id,
-              );
+            ? AppTheme.fromPack(pack, Brightness.dark, accent: palette.accent, paletteId: palette.id)
+            : AppTheme.fromPack(pack, Brightness.light, accent: palette.accent, paletteId: palette.id);
         final scheme = theme.colorScheme;
         // High contrast promises AAA for text; every other pack AA.
         final aaa = pack.id == DefaultThemePacks.contrastId;

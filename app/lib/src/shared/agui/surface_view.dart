@@ -2,18 +2,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../rich_text/rich_post_content.dart';
-import '../ui_kit/kit.dart';
+import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/glass_surface.dart';
+import '../rich_text/rich_post_content.dart';
+import '../ui_kit/charts/chart_spec.dart';
+import '../ui_kit/kit.dart';
+import '../ui_kit/timeline_view.dart';
 import 'card_frame.dart';
 import 'governance_cards.dart';
 import 'hitl.dart';
 import 'surface.dart';
 import 'theme_card.dart';
-import '../ui_kit/charts/chart_spec.dart';
-import '../../design/widgets/app_sheet.dart';
-import '../ui_kit/timeline_view.dart';
 
 /// Renders an [AgUiSurface] in chat (or compact desk) by reusing the App UI
 /// kit builders — one component vocabulary, no parallel widget set.
@@ -30,8 +31,8 @@ class AgUiPartError extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(AppIcons.circleAlert,
-              size: 14, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 6),
+              size: context.iconSize(14), color: scheme.onSurfaceVariant),
+          SizedBox(width: context.space(6)),
           Flexible(
             child: Text(
               "This part couldn't be shown",
@@ -114,7 +115,7 @@ class AgUiSurfaceView extends StatelessWidget {
               child: Text(
                 title,
                 style: TextStyle(
-                  fontWeight: FontWeight.w700,
+                  fontWeight: context.weight(700),
                   fontSize: 14,
                   color: scheme.onSurface,
                 ),
@@ -127,9 +128,9 @@ class AgUiSurfaceView extends StatelessWidget {
     final embedded = inBottomSheet || AppSheetScope.inSheetOf(context);
     return GlassSurface(
       embedded: embedded,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.corners(16),
       child: Padding(
-        padding: EdgeInsets.all(compact ? 12 : 16),
+        padding: context.insets(EdgeInsets.all(compact ? 12 : 16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -140,7 +141,7 @@ class AgUiSurfaceView extends StatelessWidget {
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: context.weight(700),
                     fontSize: 14,
                     color: scheme.onSurface,
                   ),
@@ -211,7 +212,7 @@ class AgUiSurfaceView extends StatelessWidget {
                     child: Text(
                       '${props['title']}'.toUpperCase(),
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: context.weight(700),
                         fontSize: 11.5,
                         letterSpacing: .7,
                         color: scheme.onSurfaceVariant,
@@ -271,8 +272,8 @@ class AgUiSurfaceView extends StatelessWidget {
                     if ('${props['title'] ?? ''}'.isNotEmpty)
                       Text(
                         '${props['title']}',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
+                        style: TextStyle(
+                          fontWeight: context.weight(700),
                           fontSize: 14.5,
                           height: 1.3,
                         ),
@@ -561,10 +562,10 @@ class AgUiSurfaceView extends StatelessWidget {
         final muted = props['style'] == 'muted' || props['tone'] == 'muted';
         final bold = props['weight'] == 'bold' || props['bold'] == true;
         final (double size, FontWeight weight) = switch (variant) {
-          'title' || 'h1' || 'large' => (18, FontWeight.w700),
-          'heading' || 'subtitle' || 'h2' || 'medium' => (15, FontWeight.w700),
+          'title' || 'h1' || 'large' => (18, context.weight(700)),
+          'heading' || 'subtitle' || 'h2' || 'medium' => (15, context.weight(700)),
           'caption' || 'small' => (12, FontWeight.w400),
-          _ => (13.5, bold ? FontWeight.w700 : FontWeight.w400),
+          _ => (13.5, bold ? context.weight(700) : FontWeight.w400),
         };
         final toned = props['tone'] != null && props['tone'] != 'muted'
             ? agUiToneColor(context, agUiToneOf(props['tone']))

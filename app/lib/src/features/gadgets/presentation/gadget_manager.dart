@@ -3,16 +3,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../shared/app_dependencies.dart';
 import '../data/gadgets_api.dart';
+import 'gadget_tile.dart';
 import 'gadgets_controller.dart';
 import 'gadgets_panel.dart';
-import 'gadget_tile.dart';
-import '../../../design/widgets/app_menu.dart';
 
 /// Opens the gadget manager from [anchor] (the edge handle): a frosted
 /// bottom sheet on compact widths, a floating panel beside the handle on
@@ -189,25 +188,25 @@ class _GadgetManagerState extends State<GadgetManager> {
                 height: 40,
                 decoration: context.iconWellDecoration(size: 40),
                 child: Icon(AppIcons.puzzle,
-                    size: 20, color: scheme.primary),
+                    size: context.iconSize(20), color: scheme.primary),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(context.l10n.gadgets,
-                        style: const TextStyle(
-                            fontSize: AppText.heading,
-                            fontWeight: FontWeight.w700,
+                        style: TextStyle(
+                            fontSize: context.text.heading,
+                            fontWeight: context.weight(700),
                             letterSpacing: -.2)),
-                    const SizedBox(height: 2),
+                    SizedBox(height: context.space(2)),
                     Text(
                       all.isEmpty
                           ? context.l10n.madeForYouInCreatorMode
                           : context.l10n.onScreenMinimised(open, docked),
                       style: TextStyle(
-                          fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                          fontSize: context.text.small, color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -216,12 +215,12 @@ class _GadgetManagerState extends State<GadgetManager> {
                 IconButton(
                   tooltip: context.l10n.minimiseAll,
                   onPressed: _minimiseAll,
-                  icon: const Icon(AppIcons.minimize2, size: 19),
+                  icon: Icon(AppIcons.minimize2, size: context.iconSize(19)),
                 ),
               _c.loading
-                  ? const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: SizedBox(
+                  ? Padding(
+                      padding: context.insets(const EdgeInsets.all(12)),
+                      child: const SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2)),
@@ -229,7 +228,7 @@ class _GadgetManagerState extends State<GadgetManager> {
                   : IconButton(
                       tooltip: context.l10n.refresh,
                       onPressed: () => unawaited(_c.refresh(force: true)),
-                      icon: const Icon(AppIcons.refreshCw, size: 20),
+                      icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
                     ),
             ]),
           ),
@@ -259,7 +258,7 @@ class _GadgetManagerState extends State<GadgetManager> {
             child: ListView(
               shrinkWrap: true,
               padding: EdgeInsets.fromLTRB(
-                  12, 4, 12, 16 + MediaQuery.paddingOf(context).bottom),
+                  context.space(12), context.space(4), context.space(12), context.space(16) + MediaQuery.paddingOf(context).bottom),
               children: children,
             ),
           ),

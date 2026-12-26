@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/adaptive_sheet.dart';
 import 'mini_app_frame.dart';
@@ -72,7 +73,7 @@ class _MiniAppHandle extends StatelessWidget {
           child: Container(
             width: 36,
             height: 4,
-            decoration: BoxDecoration(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .4), borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .4), borderRadius: context.corners(2)),
           ),
         ),
       );
@@ -391,7 +392,7 @@ class _Failed extends StatelessWidget {
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
+            SizedBox(height: context.space(16)),
             FilledButton(onPressed: onRetry, child: Text(context.l10n.retry)),
             TextButton(onPressed: onBrowser, child: Text(context.l10n.openInBrowser)),
           ]),

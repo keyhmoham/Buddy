@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_text.dart';
+import '../theme/style_context.dart';
 import '../tokens/design_palette.dart';
 import 'page_parts.dart';
 
@@ -65,18 +65,18 @@ class PageAppBar extends AppBar {
           title: Builder(
             builder: (context) => Padding(
               // Without an arrow the title starts on the page's edge line.
-              padding: EdgeInsetsDirectional.only(
+              padding: context.insetsDirectional(EdgeInsetsDirectional.only(
                     start: leading == null && !Navigator.of(context).canPop()
                         ? 12
                         : 0,
-                  ) +
+                  )) +
                   _drop(flush),
               child: DefaultTextStyle.merge(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontSize: AppText.heading,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.heading,
+                      fontWeight: context.weight(700),
                       letterSpacing: 0,
                       color: context.palette.ink,
                     ),

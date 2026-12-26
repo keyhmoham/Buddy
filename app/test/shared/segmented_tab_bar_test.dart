@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, double screen, List<String> labels,
@@ -14,7 +15,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
-      theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: Scaffold(
         body: Padding(
           padding: const EdgeInsets.all(16),
@@ -86,7 +87,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(
-        theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+        theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
         home: Scaffold(
           body: Directionality(
             textDirection: direction,

@@ -65,7 +65,7 @@ class SkyFab extends StatelessWidget {
             children: [
               if (icon != null) ...[
                 Icon(icon, size: context.iconSize(18)),
-                SizedBox(width: mini ? 6 : 8),
+                SizedBox(width: mini ? context.space(6) : context.space(8)),
               ],
               Text(label!),
             ],

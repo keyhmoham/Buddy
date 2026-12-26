@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/page_parts.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
 import 'admin_ai_email_pages.dart';
 import 'admin_forms.dart';
+import 'admin_navigation.dart';
 import 'admin_page_content.dart';
+import 'admin_sections.dart';
 import 'admin_trust_pages.dart';
 import 'admin_widgets.dart';
 import 'llm_providers_tab.dart';
-import 'admin_navigation.dart';
-import 'admin_sections.dart';
 
 typedef JsonMap = Map<String, dynamic>;
 
@@ -576,9 +577,9 @@ class AdminScreenState extends State<AdminScreen> {
                     ? AppIcons.circleAlert
                     : AppIcons.circleCheck,
                 color: error ? scheme.errorContainer : scheme.inversePrimary,
-                size: 20,
+                size: context.iconSize(20),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               Expanded(child: AdminText(message)),
             ],
           ),
@@ -762,17 +763,15 @@ class AdminScreenState extends State<AdminScreen> {
                     height: 52,
                     decoration: ShapeDecoration(
                       color: ThemeRoles.wellFill(context),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
+                      shape: context.style.shape(context.corner(20)),
                     ),
                     child: Icon(
                       current.selectedIcon,
                       color: ThemeRoles.selectedInk(context),
-                      size: 26,
+                      size: context.iconSize(26),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: context.space(16)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -785,11 +784,11 @@ class AdminScreenState extends State<AdminScreen> {
                           context.l10n.data(current.label),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 30,
                             height: 1.15,
                             letterSpacing: -.6,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: context.weight(700),
                           ),
                         ),
                         AdminText(
@@ -797,7 +796,7 @@ class AdminScreenState extends State<AdminScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: AppText.label,
+                            fontSize: context.text.label,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -805,7 +804,7 @@ class AdminScreenState extends State<AdminScreen> {
                     ),
                   ),
                   ...actions,
-                  const SizedBox(width: 4),
+                  SizedBox(width: context.space(4)),
                   IconButton.filledTonal(
                     tooltip: context.l10n.closeAdminConsole,
                     onPressed: () => Navigator.pop(context),
@@ -815,10 +814,10 @@ class AdminScreenState extends State<AdminScreen> {
               ),
             )
           else
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 280),
+              duration: context.motion(280),
               switchInCurve: Curves.easeOutCubic,
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
@@ -836,9 +835,9 @@ class AdminScreenState extends State<AdminScreen> {
                     ? current.custom!(widget.dependencies)
                     : current.providers
                     ? Padding(
-                        padding: EdgeInsets.symmetric(
+                        padding: context.insets(EdgeInsets.symmetric(
                           horizontal: width < 600 ? 16 : 28,
-                        ),
+                        )),
                         child: LlmProvidersTab(
                           service: widget.dependencies.service,
                         ),
@@ -887,9 +886,9 @@ class AdminScreenState extends State<AdminScreen> {
                   context.l10n.data(current.label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: AppText.heading,
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    fontSize: context.text.heading,
+                    fontWeight: context.weight(700),
                     letterSpacing: -.3,
                   ),
                 ),
@@ -898,7 +897,7 @@ class AdminScreenState extends State<AdminScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

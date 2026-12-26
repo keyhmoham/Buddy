@@ -1,15 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+
 import '../../../core/cache/blob_cache.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/api_client.dart';
 import '../../../domain/models/uploaded_file.dart';
+import 'accounts_api.dart';
 import 'buddy_api.dart';
 import 'spaces_api.dart';
-import 'accounts_api.dart';
 
 /// Files, attachments and avatars.
 mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {

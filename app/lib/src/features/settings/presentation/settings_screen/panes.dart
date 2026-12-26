@@ -51,7 +51,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
       onRefresh: _refresh.refreshAll,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.xxl),
+        padding: EdgeInsets.fromLTRB(side, 0, side, context.space(AppSpacing.xxl)),
         child: _paneBody(pane, split: false),
       ),
     ),
@@ -156,7 +156,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           Row(
             children: [
               for (final (i, p) in shown.indexed) ...[
-                if (i > 0) const SizedBox(width: 8),
+                if (i > 0) SizedBox(width: context.space(8)),
                 Expanded(
                   child: ThemeCard(
                     pack: p,
@@ -174,7 +174,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ),
           SectionTitle(inlineText(context, 'Colour', 'رنگ')),
           GlassSurface(
-            borderRadius: BorderRadius.circular(AppShape.inner),
+            borderRadius: context.corners(AppShape.inner),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               // As many in a line as fit, each line in the same places.
@@ -188,7 +188,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 spacing: perLine < 2
                     ? 0
                     : ((box.maxWidth - perLine * 44) / (perLine - 1) - .01),
-                runSpacing: 12,
+                runSpacing: context.space(12),
                 children: [
                   for (final option in colours)
                     AccentChoice(

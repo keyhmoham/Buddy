@@ -1,11 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/library_presence.dart';
 import 'workspace_library_cards.dart';
 
@@ -125,7 +127,7 @@ class _LibraryFilesListState extends State<LibraryFilesList> {
             context.l10n.noFilesInThisWorkspaceYet,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: AppText.small,
+              fontSize: context.text.small,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -142,7 +144,7 @@ class _LibraryFilesListState extends State<LibraryFilesList> {
       child: ListView.separated(
         padding: EdgeInsets.zero,
         itemCount: _files.length + (_hasMore || _loadingMore ? 1 : 0),
-        separatorBuilder: (_, __) => const SizedBox(height: 7),
+        separatorBuilder: (_, __) => SizedBox(height: context.space(7)),
         itemBuilder: (context, index) {
           if (index >= _files.length) {
             return const SkeletonListTile();

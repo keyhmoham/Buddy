@@ -1,9 +1,10 @@
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/tokens/design_palette.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
+import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/tokens/theme_roles.dart';
 
 /// The conversation could not be read: why, and a way to ask again.
@@ -22,23 +23,23 @@ class MessagesFailed extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(AppIcons.cloudOff, size: 36, color: scheme.onSurfaceVariant),
-            const SizedBox(height: 14),
+            Icon(AppIcons.cloudOff, size: context.iconSize(36), color: scheme.onSurfaceVariant),
+            SizedBox(height: context.space(14)),
             Text(
               context.l10n.messagesCouldNotLoad,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
             ),
             if (reason.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Text(
                 reason,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
               ),
             ],
             if (onRetry != null) ...[
-              const SizedBox(height: 14),
+              SizedBox(height: context.space(14)),
               FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
             ],
           ],
@@ -69,20 +70,20 @@ class NoMessages extends StatelessWidget {
               ),
               child: Icon(
                 AppIcons.messagesSquare,
-                size: 30,
+                size: context.iconSize(30),
                 color: ThemeRoles.wellInk(context),
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             Text(
               context.l10n.noMessagesYet,
-              style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: context.space(4)),
             Text(
               context.l10n.sayHelloOrMentionAnAgent,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -107,8 +108,8 @@ class EditedLabel extends StatelessWidget {
           TextSpan(
             text: context.l10n.edited,
             style: TextStyle(
-              fontSize: AppText.small,
-              fontWeight: FontWeight.w700,
+              fontSize: context.text.small,
+              fontWeight: context.weight(700),
               color: color,
               decoration: onTap == null ? null : TextDecoration.underline,
               decorationColor: color.withValues(alpha: .5),
@@ -116,7 +117,7 @@ class EditedLabel extends StatelessWidget {
           ),
           TextSpan(
             text: ' · \u202A$time\u202C',
-            style: TextStyle(fontSize: AppText.small, color: color),
+            style: TextStyle(fontSize: context.text.small, color: color),
           ),
         ],
       ),
@@ -126,7 +127,7 @@ class EditedLabel extends StatelessWidget {
       message: context.l10n.viewEditHistory,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: context.corners(6),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
           child: label,
@@ -147,14 +148,14 @@ class AiTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 5),
       decoration: BoxDecoration(
         color: p.soft,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: context.corners(6),
       ),
       child: Text(
         'AI',
         style: TextStyle(
-          fontSize: AppText.small,
+          fontSize: context.text.small,
           height: 1.55,
-          fontWeight: FontWeight.w600,
+          fontWeight: context.weight(600),
           color: p.onSoft,
         ),
       ),

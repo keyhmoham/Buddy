@@ -3,31 +3,31 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/when.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
+import '../../../design/widgets/glass_surface.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/post.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/glass_surface.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../../assistant/presentation/tasks_panel.dart';
-import '../../workspace/presentation/workspace_entry.dart' as entry;
-import 'channels_page.dart';
-import 'explore_market.dart' as market;
-import 'explore_search.dart';
-import '../../../core/l10n/inline_text.dart';
+import '../../assistant/presentation/today_controller.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
-import '../../assistant/presentation/today_controller.dart';
-import '../../../design/widgets/page_tiles.dart';
-import '../../../design/widgets/row_parts.dart';
+import '../../workspace/presentation/workspace_entry.dart' as entry;
+import 'channels_page.dart';
+import 'explore_market.dart' as market;
+import 'explore_search.dart';
 
 /// Explore at rest: the day, the places to go, what is popular in the person's
 /// messengers and what those they follow wrote.
@@ -207,7 +207,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
       key: ValueKey('followed-${p.id}'),
       leading: AvatarPicture(
         avatar: p.authorAvatar,
-        size: AppMetrics.avatar,
+        size: context.metrics.avatar,
         fallback: LetterTile(name),
       ),
       title: name,
@@ -237,12 +237,12 @@ class _Tiles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-    spacing: 8,
+    spacing: context.space(8),
     children: [
       for (var i = 0; i < children.length; i += 2)
         IntrinsicHeight(
           child: Row(
-            spacing: 8,
+            spacing: context.space(8),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(child: children[i]),
@@ -292,7 +292,7 @@ class TodayCard extends StatelessWidget {
         padding: const EdgeInsets.only(top: 12),
         child: GlassSurface(
           key: const ValueKey('home-assistant'),
-          borderRadius: BorderRadius.circular(AppShape.inner),
+          borderRadius: context.corners(AppShape.inner),
           onTap: () async {
             await showTasksPanel(context, dependencies);
             await controller.load();
@@ -302,7 +302,7 @@ class TodayCard extends StatelessWidget {
             child: Row(
               children: [
                 TodayRing(done: controller.done, total: controller.total),
-                const SizedBox(width: AppMetrics.rowGap),
+                SizedBox(width: context.metrics.rowGap),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +313,7 @@ class TodayCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: AppRow.titleStyle(context),
                       ),
-                      const SizedBox(height: 1),
+                      SizedBox(height: context.space(1)),
                       Text(
                         _next(context),
                         maxLines: 1,
@@ -323,7 +323,7 @@ class TodayCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(width: AppMetrics.rowGap),
+                SizedBox(width: context.metrics.rowGap),
                 const RowArrow(),
               ],
             ),
@@ -409,8 +409,8 @@ class TodayRing extends StatelessWidget {
                 child: Text(
                   localDigits(context, '$done/$total'),
                   style: TextStyle(
-                    fontSize: AppText.label,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.label,
+                    fontWeight: context.weight(700),
                     color: p.ink,
                   ),
                 ),

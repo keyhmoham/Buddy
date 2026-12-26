@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../standards/rule.dart';
 import 'design_styles.dart';
+import 'feature_slots.dart';
 import 'props/props.dart';
 import 'theme_changes.dart';
-import 'feature_slots.dart';
 
 /// The changes in a theme written before themes were lists of changes.
 ///

@@ -34,8 +34,8 @@ void main() {
   });
 
   for (final (name, theme) in [
-    ('dark', AppTheme.darkWith(Colors.teal, pack: glassPack)),
-    ('light', AppTheme.lightWith(Colors.teal, pack: glassPack)),
+    ('dark', AppTheme.fromPack(glassPack, Brightness.dark, accent: Colors.teal)),
+    ('light', AppTheme.fromPack(glassPack, Brightness.light, accent: Colors.teal)),
   ]) {
     test('$name theme gives every modal surface the same colour and scrim', () {
       // The pack's tokens set the overlay opacity (Sky: its own per mode).
@@ -144,7 +144,7 @@ void main() {
     late Color fg;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.lightWith(Colors.teal, pack: DefaultThemePacks.paper),
+        theme: AppTheme.fromPack(DefaultThemePacks.paper, Brightness.light, accent: Colors.teal),
         home: Builder(
           builder: (context) {
             bg = AppFab.backgroundOf(context);
@@ -154,7 +154,7 @@ void main() {
         ),
       ),
     );
-    final scheme = AppTheme.lightWith(Colors.teal, pack: DefaultThemePacks.paper).colorScheme;
+    final scheme = AppTheme.fromPack(DefaultThemePacks.paper, Brightness.light, accent: Colors.teal).colorScheme;
     expect(bg, scheme.primaryContainer);
     expect(fg, scheme.onPrimaryContainer);
   });
@@ -162,7 +162,7 @@ void main() {
   testWidgets('FloatingActionButton inherits primary-container fill', (
     tester,
   ) async {
-    final theme = AppTheme.lightWith(Colors.teal, pack: DefaultThemePacks.paper);
+    final theme = AppTheme.fromPack(DefaultThemePacks.paper, Brightness.light, accent: Colors.teal);
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
@@ -193,7 +193,7 @@ void main() {
   testWidgets('SkyFab paints primary-container capsule with label', (
     tester,
   ) async {
-    final theme = AppTheme.lightWith(Colors.teal, pack: DefaultThemePacks.paper);
+    final theme = AppTheme.fromPack(DefaultThemePacks.paper, Brightness.light, accent: Colors.teal);
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,

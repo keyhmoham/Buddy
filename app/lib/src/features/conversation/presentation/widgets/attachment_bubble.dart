@@ -3,18 +3,18 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/uploaded_file.dart';
-import '../../../../shared/widgets/network_content_image.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/download_helper.dart';
 import '../../../../shared/media/media_preview_screen.dart';
-import 'shared_file_viewer.dart';
 import '../../../../shared/media/video_bubble.dart';
+import '../../../../shared/widgets/network_content_image.dart';
+import 'shared_file_viewer.dart';
 
 /// Renders a single attached file inside a chat bubble, adapting to its type:
 /// images/gifs inline preview, videos/audio inline players (with graceful
@@ -85,7 +85,7 @@ class AttachmentBubble extends StatelessWidget {
             borderRadius: AppShape.borderRadius(context, 12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.folderSymlink, color: scheme.primary),
-          const SizedBox(width: 10),
+          SizedBox(width: context.space(10)),
           Flexible(
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,13 +94,13 @@ class AttachmentBubble extends StatelessWidget {
                   Text(file.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700)),
+                      style: TextStyle(fontWeight: context.weight(700))),
                   if (file.detail.isNotEmpty)
                     Text(file.detail,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                            fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                 ]),
           ),
         ]),
@@ -181,25 +181,25 @@ class AttachmentBubble extends StatelessWidget {
         color: mine
             ? scheme.onPrimaryContainer.withValues(alpha: .08)
             : context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.corners(16),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(AppIcons.music, size: 14, color: fg),
-            const SizedBox(width: 5),
+            Icon(AppIcons.music, size: context.iconSize(14), color: fg),
+            SizedBox(width: context.space(5)),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth - 40),
               child: Text(file.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: AppText.small, fontWeight: FontWeight.w700, color: fg)),
+                      fontSize: context.text.small, fontWeight: context.weight(700), color: fg)),
             ),
           ]),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           player,
         ],
       ),
@@ -210,7 +210,7 @@ class AttachmentBubble extends StatelessWidget {
   Widget _link(BuildContext context, ColorScheme scheme) {
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.corners(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _open(context),
@@ -230,7 +230,7 @@ class AttachmentBubble extends StatelessWidget {
                   ]),
                 ),
                 child: Icon(AppIcons.globe,
-                    size: 30, color: scheme.onPrimaryContainer),
+                    size: context.iconSize(30), color: scheme.onPrimaryContainer),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
@@ -243,17 +243,17 @@ class AttachmentBubble extends StatelessWidget {
                         Text(file.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: AppText.small)),
-                        const SizedBox(height: 2),
+                            style: TextStyle(
+                                fontWeight: context.weight(700), fontSize: context.text.small)),
+                        SizedBox(height: context.space(2)),
                         Text(context.l10n.link(file.humanSize),
                             style: TextStyle(
-                                fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                                fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                       ],
                     ),
                   ),
                   Icon(AppIcons.externalLink,
-                      size: 18, color: scheme.onSurfaceVariant),
+                      size: context.iconSize(18), color: scheme.onSurfaceVariant),
                 ]),
               ),
             ],
@@ -268,7 +268,7 @@ class AttachmentBubble extends StatelessWidget {
     if (compact) return _compactImage(context, scheme);
     final child = Column(mainAxisSize: MainAxisSize.min, children: [
       ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: context.corners(12),
         child: SizedBox(
           width: maxWidth,
           child: AspectRatio(
@@ -298,29 +298,29 @@ class AttachmentBubble extends StatelessWidget {
                         const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: Colors.black54,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: context.corners(6),
                     ),
-                    child: const Text('GIF',
+                    child: Text('GIF',
                         style: TextStyle(
                             color: Colors.white,
-                            fontSize: AppText.small,
-                            fontWeight: FontWeight.w700)),
+                            fontSize: context.text.small,
+                            fontWeight: context.weight(700))),
                   ),
                 ),
             ]),
           ),
         ),
       ),
-      const SizedBox(height: 5),
+      SizedBox(height: context.space(5)),
       Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(file.isGif ? AppIcons.clapperboard : AppIcons.image,
-            size: 13, color: scheme.onSurfaceVariant),
-        const SizedBox(width: 4),
+            size: context.iconSize(13), color: scheme.onSurfaceVariant),
+        SizedBox(width: context.space(4)),
         Flexible(
           child: Text(
             file.isGif ? context.l10n.gif(file.humanSize) : file.name,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ),
       ]),
@@ -374,8 +374,8 @@ class AttachmentBubble extends StatelessWidget {
                     top: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
-                      child: const Text('GIF', style: TextStyle(color: Colors.white, fontSize: AppText.small, fontWeight: FontWeight.w700)),
+                      decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(6)),
+                      child: Text('GIF', style: TextStyle(color: Colors.white, fontSize: context.text.small, fontWeight: context.weight(700))),
                     ),
                   ),
                 if (overlay != null) PositionedDirectional(end: 7, bottom: 6, child: overlay!),
@@ -412,11 +412,11 @@ class AttachmentBubble extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: scheme.primary, size: 22),
-            const SizedBox(width: 8),
-            Text(label, style: const TextStyle(fontSize: AppText.small)),
-            const SizedBox(width: 6),
-            const Icon(AppIcons.externalLink, size: 15),
+            Icon(icon, color: scheme.primary, size: context.iconSize(22)),
+            SizedBox(width: context.space(8)),
+            Text(label, style: TextStyle(fontSize: context.text.small)),
+            SizedBox(width: context.space(6)),
+            Icon(AppIcons.externalLink, size: context.iconSize(15)),
           ]),
         ),
       ),
@@ -440,15 +440,15 @@ class AttachmentBubble extends StatelessWidget {
               height: 46,
               decoration: BoxDecoration(
                 color: color.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.corners(12),
                 border: Border.all(color: color.withValues(alpha: .4)),
               ),
               alignment: Alignment.center,
               child: Text(ext,
                   style: TextStyle(
-                      color: color, fontWeight: FontWeight.w700, fontSize: AppText.small)),
+                      color: color, fontWeight: context.weight(700), fontSize: context.text.small)),
             ),
-            const SizedBox(width: 10),
+            SizedBox(width: context.space(10)),
             Flexible(
                 child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth - 70),
@@ -459,24 +459,24 @@ class AttachmentBubble extends StatelessWidget {
                   Text(file.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: AppText.small)),
-                  const SizedBox(height: 2),
+                      style: TextStyle(
+                          fontWeight: context.weight(700), fontSize: context.text.small)),
+                  SizedBox(height: context.space(2)),
                   Text(context.l10n.tapToOpen(file.humanSize),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                          fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                 ],
               ),
             )),
-            const SizedBox(width: 4),
+            SizedBox(width: context.space(4)),
             IconButton(
               tooltip: context.l10n.download,
               visualDensity: VisualDensity.compact,
               onPressed: () => _downloadAndOpen(context),
               icon: Icon(AppIcons.download,
-                  color: scheme.onSurfaceVariant, size: 20),
+                  color: scheme.onSurfaceVariant, size: context.iconSize(20)),
             ),
           ]),
         ),

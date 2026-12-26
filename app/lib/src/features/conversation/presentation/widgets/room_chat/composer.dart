@@ -41,10 +41,10 @@ mixin _RoomChatComposer on _RoomChatBase {
         children: [
           Icon(
             editing != null ? AppIcons.pencil : AppIcons.reply,
-            size: 18,
+            size: context.iconSize(18),
             color: scheme.primary,
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: context.space(8)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,8 +52,8 @@ mixin _RoomChatComposer on _RoomChatBase {
                 Text(
                   editing != null ? context.l10n.editMessage : context.l10n.replyTo(who),
                   style: TextStyle(
-                    fontSize: AppText.small,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.small,
+                    fontWeight: context.weight(700),
                     color: scheme.primary,
                   ),
                 ),
@@ -62,7 +62,7 @@ mixin _RoomChatComposer on _RoomChatBase {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: AppText.small,
+                    fontSize: context.text.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -77,7 +77,7 @@ mixin _RoomChatComposer on _RoomChatBase {
               _editing = null;
               _replyTo = null;
             }),
-            icon: const Icon(AppIcons.close, size: 18),
+            icon: Icon(AppIcons.close, size: context.iconSize(18)),
           ),
         ],
       ),
@@ -121,12 +121,12 @@ mixin _RoomChatComposer on _RoomChatBase {
         ),
         child: Row(
           children: [
-            Icon(AppIcons.blocked, size: 18, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 10),
+            Icon(AppIcons.blocked, size: context.iconSize(18), color: scheme.onSurfaceVariant),
+            SizedBox(width: context.space(10)),
             Expanded(
               child: Text(
                 notice,
-                style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
               ),
             ),
           ],
@@ -148,10 +148,10 @@ mixin _RoomChatComposer on _RoomChatBase {
     Widget shelled(Widget child) => ChatIsland(solid: true, child: child);
     final box = shelled(
       Padding(
-        padding: EdgeInsets.symmetric(
+        padding: context.insets(EdgeInsets.symmetric(
           horizontal: 8,
           vertical: hasChrome ? 6 : 0,
-        ),
+        )),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -161,8 +161,8 @@ mixin _RoomChatComposer on _RoomChatBase {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
+                    spacing: context.space(6),
+                    runSpacing: context.space(6),
                     children: [for (final d in _drafts) _draftChip(d)],
                   ),
                 ),
@@ -173,20 +173,20 @@ mixin _RoomChatComposer on _RoomChatBase {
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: context.space(6),
+                    runSpacing: context.space(4),
                     children: [
                       for (final id in _mentions)
                         InputChip(
                           visualDensity: VisualDensity.compact,
                           shape: const StadiumBorder(),
-                          avatar: const Icon(
+                          avatar: Icon(
                             AppIcons.bot,
-                            size: 16,
+                            size: context.iconSize(16),
                           ),
                           label: Text(
                             '@${_mentionNames[id] ?? id}',
-                            style: const TextStyle(fontSize: AppText.small),
+                            style: TextStyle(fontSize: context.text.small),
                           ),
                           onDeleted: () => _removeMention(id),
                         ),
@@ -281,7 +281,7 @@ mixin _RoomChatComposer on _RoomChatBase {
       minLines: 1,
       maxLines: 5,
       textInputAction: TextInputAction.send,
-      style: const TextStyle(fontSize: AppText.body),
+      style: TextStyle(fontSize: context.text.body),
       decoration: InputDecoration(
         hintText: (_work?.questions.isNotEmpty ?? false)
             ? context.l10n.answer2(_work!.questions.first.agent)
@@ -297,7 +297,7 @@ mixin _RoomChatComposer on _RoomChatBase {
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
         hintStyle: TextStyle(
-          fontSize: AppText.body,
+          fontSize: context.text.body,
           fontWeight: FontWeight.w400,
           color: muted,
         ),
@@ -326,7 +326,7 @@ mixin _RoomChatComposer on _RoomChatBase {
           foregroundColor: scheme.onError,
         ),
         onPressed: (_work?.stopping ?? false) ? null : _stopWork,
-        icon: Icon(AppIcons.squareFilled, size: 18, color: scheme.onError),
+        icon: Icon(AppIcons.squareFilled, size: context.iconSize(18), color: scheme.onError),
       );
     } else {
       send = IconButton.filled(
@@ -339,7 +339,7 @@ mixin _RoomChatComposer on _RoomChatBase {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Icon(AppIcons.send, size: 20),
+            : Icon(AppIcons.send, size: context.iconSize(20)),
       );
       if (widget.sendMenu.isNotEmpty && _editing == null) {
         // The button's own tooltip would take the long press: the tooltip is kept, but only shown by hovering.
@@ -357,7 +357,7 @@ mixin _RoomChatComposer on _RoomChatBase {
             tooltip: context.l10n.recordAVoiceMessage,
             style: _composerIconStyle(foregroundColor: muted),
             onPressed: _sending ? null : () => unawaited(_startVoiceMessage()),
-            icon: const Icon(AppIcons.mic, size: 22),
+            icon: Icon(AppIcons.mic, size: context.iconSize(22)),
           )
         : deps == null || _sending || _editing != null
         ? null
@@ -378,7 +378,7 @@ mixin _RoomChatComposer on _RoomChatBase {
             tooltip: _kbOpen ? context.l10n.botKeyboardHide : context.l10n.botKeyboardShow,
             style: _composerIconStyle(foregroundColor: muted),
             onPressed: _toggleBotKeyboard,
-            icon: Icon(_kbOpen ? AppIcons.keyboard : AppIcons.layoutGrid, size: 22),
+            icon: Icon(_kbOpen ? AppIcons.keyboard : AppIcons.layoutGrid, size: context.iconSize(22)),
           ),
         ?mic,
         send,
@@ -395,7 +395,7 @@ mixin _RoomChatComposer on _RoomChatBase {
       tooltip: tooltip,
       style: _composerIconStyle(foregroundColor: ctx.palette.muted),
       onPressed: onTap == null ? null : () => onTap(ctx),
-      icon: Icon(icon, size: 22),
+      icon: Icon(icon, size: context.iconSize(22)),
     ),
   );
 }

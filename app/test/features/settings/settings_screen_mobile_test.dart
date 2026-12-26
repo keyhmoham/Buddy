@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
 import '../admin/admin_fixtures.dart' show loadFonts;
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 /// Set UI_SHOTS to a directory to write screenshots of the phone layout.
 final _shots = Platform.environment['UI_SHOTS'];
@@ -47,7 +48,7 @@ void main() {
         controller: AppSettingsController(),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: dark ? AppTheme.darkWith(accent) : AppTheme.lightWith(accent),
+          theme: dark ? AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: accent) : AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: accent),
           home: SettingsScreen(dependencies: deps()),
         ),
       ),

@@ -3,20 +3,19 @@ import 'package:flutter/services.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
+import '../../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../plugins/chat_kit.dart';
-import '../../../../data/messenger_plugins/plugin_contract.dart';
 import 'media_view.dart';
 import 'message_text.dart';
 import 'timeline.dart';
-import '../../../../domain/models/messenger_message.dart';
 
 /// One message of a bridged chat, drawn with the app's own chat bubble (so every theme
 /// pack gives it its shape, fill and border).
@@ -87,17 +86,17 @@ class BridgedBubble extends StatelessWidget {
         onLongPress: onLongPress,
         onSecondaryTap: onLongPress,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
+          duration: context.motion(180),
           decoration: BoxDecoration(
             color: selected ? scheme.primary.withValues(alpha: .14) : (highlighted ? scheme.tertiary.withValues(alpha: .18) : Colors.transparent),
             borderRadius: BorderRadius.circular(AppSpacing.sm),
           ),
-          padding: EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.sm, top: entry.first ? AppSpacing.xxs + 2 : 1, bottom: entry.last ? AppSpacing.xxs + 2 : 1),
+          padding: context.insetsDirectional(EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.sm, top: entry.first ? AppSpacing.xxs + 2 : 1, bottom: entry.last ? AppSpacing.xxs + 2 : 1)),
           child: Row(
             mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (selecting) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: Icon(selected ? AppIcons.circleCheck : AppIcons.circle, size: 20, color: selected ? scheme.primary : scheme.outline)),
+              if (selecting) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: Icon(selected ? AppIcons.circleCheck : AppIcons.circle, size: context.iconSize(20), color: selected ? scheme.primary : scheme.outline)),
               if (showAvatar) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: _SenderAvatar(sender: m.sender, api: api, visible: entry.last)),
               Flexible(
                 child: ConstrainedBox(
@@ -132,14 +131,14 @@ class BridgedBubble extends StatelessWidget {
     if (!mine && group && entry.first) {
       children.add(Padding(
         padding: const EdgeInsets.only(bottom: 2),
-        child: Text(m.sender.name.isEmpty ? context.l10n.someone : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: senderColor(scheme, m.sender.id), fontWeight: FontWeight.w700, fontSize: AppText.label)),
+        child: Text(m.sender.name.isEmpty ? context.l10n.someone : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: senderColor(scheme, m.sender.id), fontWeight: context.weight(700), fontSize: context.text.label)),
       ));
     }
     if (m.replyTo.isNotEmpty && !m.redacted) children.add(_quote(context, fg));
     if (m.redacted) {
       children.add(Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(AppIcons.blocked, size: 14, color: fg.withValues(alpha: .6)),
-        const SizedBox(width: 6),
+        Icon(AppIcons.blocked, size: context.iconSize(14), color: fg.withValues(alpha: .6)),
+        SizedBox(width: context.space(6)),
         Flexible(child: Text(context.l10n.thisMessageWasDeleted, style: text.copyWith(fontStyle: FontStyle.italic, color: fg.withValues(alpha: .6)))),
       ]));
     } else {
@@ -147,7 +146,7 @@ class BridgedBubble extends StatelessWidget {
         children.add(_node(n));
       }
       if (hasMedia) {
-        children.add(Padding(padding: EdgeInsets.only(bottom: caption || slots?.body != null ? 4 : 0), child: MessageMediaView(message: m, api: api, foreground: fg, hint: slots?.media)));
+        children.add(Padding(padding: context.insets(EdgeInsets.only(bottom: caption || slots?.body != null ? 4 : 0)), child: MessageMediaView(message: m, api: api, foreground: fg, hint: slots?.media)));
       }
       if (slots?.body != null) {
         children.add(_node(slots!.body!));
@@ -160,7 +159,7 @@ class BridgedBubble extends StatelessWidget {
         ));
       }
       if (m.location.isNotEmpty && slots?.body == null) {
-        children.add(Padding(padding: const EdgeInsets.only(top: 2), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(AppIcons.mapPin, size: 16, color: fg), const SizedBox(width: 4), Flexible(child: Text(m.location, style: text))])));
+        children.add(Padding(padding: const EdgeInsets.only(top: 2), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(AppIcons.mapPin, size: context.iconSize(16), color: fg), SizedBox(width: context.space(4)), Flexible(child: Text(m.location, style: text))])));
       }
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) {
         children.add(_node(n));
@@ -215,8 +214,8 @@ class BridgedBubble extends StatelessWidget {
             border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(target == null ? context.l10n.earlierMessage : (target.sender.me ? appL10n.data('You') : target.sender.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: AppText.small)),
-            Text(target == null ? context.l10n.notLoaded : previewOf(target), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: .75), fontSize: AppText.label)),
+            Text(target == null ? context.l10n.earlierMessage : (target.sender.me ? appL10n.data('You') : target.sender.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.primary, fontWeight: context.weight(700), fontSize: context.text.small)),
+            Text(target == null ? context.l10n.notLoaded : previewOf(target), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: .75), fontSize: context.text.label)),
           ]),
         ),
       ),
@@ -224,7 +223,7 @@ class BridgedBubble extends StatelessWidget {
   }
 
   Widget _footer(BuildContext context, Color fg) {
-    final style = TextStyle(color: fg.withValues(alpha: .6), fontSize: AppText.small);
+    final style = TextStyle(color: fg.withValues(alpha: .6), fontSize: context.text.small);
     // The time itself always reads 12:05, whatever the app's direction is.
     final dir = scriptDirectionOf(m.body) ?? Directionality.of(context);
     return Padding(
@@ -243,24 +242,24 @@ class BridgedBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: const EdgeInsets.only(top: 3),
-      child: Wrap(spacing: 4, runSpacing: 4, children: [
+      child: Wrap(spacing: context.space(4), runSpacing: context.space(4), children: [
         for (final r in m.reactions)
           Semantics(
             label: '${r.key} ${r.count}${r.mine ? ', you reacted' : ''}',
             button: true,
             child: InkWell(
               key: ValueKey('reaction-${m.id}-${r.key}'),
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: context.corners(999),
               onTap: onReact == null || !chat.caps.reaction ? null : () => onReact!(r.key),
               onLongPress: onWho == null ? null : () => onWho!(r),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: r.mine ? scheme.primary.withValues(alpha: .18) : context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: context.corners(999),
                   border: Border.all(color: r.mine ? scheme.primary.withValues(alpha: .7) : scheme.outlineVariant.withValues(alpha: .5)),
                 ),
-                child: Text(r.count > 1 ? '${r.key} ${r.count}' : r.key, style: TextStyle(fontSize: AppText.label, color: scheme.onSurface, fontWeight: r.mine ? FontWeight.w700 : FontWeight.w500)),
+                child: Text(r.count > 1 ? '${r.key} ${r.count}' : r.key, style: TextStyle(fontSize: context.text.label, color: scheme.onSurface, fontWeight: r.mine ? context.weight(700) : context.weight(500))),
               ),
             ),
           ),

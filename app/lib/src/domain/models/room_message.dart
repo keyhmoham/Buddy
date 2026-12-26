@@ -1,6 +1,7 @@
 import 'dart:convert';
-import 'uploaded_file.dart';
+
 import 'chat_summary.dart';
+import 'uploaded_file.dart';
 
 /// A conversation thread of a room (`spaces.thread_list`): its own message
 /// history and its own context for the room's agents. The room itself is its

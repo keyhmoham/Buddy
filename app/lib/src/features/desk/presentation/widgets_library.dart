@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
-import '../../../design/tokens/app_icons.dart';
 import '../../../design/theme/theme_chrome.dart';
-import '../../../domain/models/space.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/space.dart';
+import '../../../shared/app_dependencies.dart';
 import '../data/desk_api.dart';
 import '../domain/desk_models.dart';
 import 'tool_avatar.dart';
@@ -179,12 +179,12 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(
+            padding: context.insetsDirectional(EdgeInsetsDirectional.fromSTEB(
               compact ? 12 : 20,
               compact ? 8 : 16,
               8,
               0,
-            ),
+            )),
             child: PanelHeader(
               icon: AppIcons.miniApps,
               title: context.l10n.widgetsWindows,
@@ -302,7 +302,7 @@ class _SpacePinsGrid extends StatelessWidget {
               ),
               TextButton.icon(
                 onPressed: onOpenSpace,
-                icon: const Icon(AppIcons.externalLink, size: 16),
+                icon: Icon(AppIcons.externalLink, size: context.iconSize(16)),
                 label: Text(context.l10n.openWorkspace),
               ),
             ],
@@ -363,18 +363,18 @@ class _PinCard extends StatelessWidget {
                   size: 40,
                 ),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               Text(
                 item.label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                      fontWeight: context.weight(700),
                       height: 1.2,
                     ),
               ),
               if (detail.isNotEmpty) ...[
-                const SizedBox(height: 4),
+                SizedBox(height: context.space(4)),
                 Text(
                   detail,
                   maxLines: 2,
@@ -389,7 +389,7 @@ class _PinCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerStart,
                 child: Icon(
                   AppIcons.pinFilled,
-                  size: 16,
+                  size: context.iconSize(16),
                   color: scheme.primary.withValues(alpha: .85),
                 ),
               ),

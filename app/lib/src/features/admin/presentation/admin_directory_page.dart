@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../assistant/presentation/assistant_common.dart';
-import 'admin_widgets.dart';
-import '../../../design/widgets/app_dialog.dart';
-import 'admin_trust_parts.dart';
 import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_trust_parts.dart';
+import 'admin_widgets.dart';
 
 class DirectoryAdmin extends AdminSettingsForm {
   const DirectoryAdmin(super.deps);
@@ -116,7 +118,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
               context.l10n.yourIdentityProviderCreatesUpdatesAnd,
           trailing: OutlinedButton.icon(
             onPressed: _newToken,
-            icon: const Icon(AppIcons.keyRound, size: 18),
+            icon: Icon(AppIcons.keyRound, size: context.iconSize(18)),
             label: AdminText(context.l10n.newToken),
           ),
           child: Column(
@@ -137,7 +139,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: context.l10n.organizations,
           icon: AppIcons.building2,
@@ -145,7 +147,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
               context.l10n.peopleArePlacedInTheirOrganization,
           trailing: TextButton.icon(
             onPressed: _org,
-            icon: const Icon(AppIcons.plus, size: 18),
+            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
             label: AdminText(context.l10n.add2),
           ),
           child: orgs.isEmpty
@@ -166,7 +168,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                         ),
                         title: AdminText(
                           '${o['name']}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: context.weight(700)),
                         ),
                         subtitle: AdminText(jsonStrings(o['domains']).join(', ')),
                         onTap: () => _org(o),
@@ -184,7 +186,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                   ],
                 ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: context.l10n.workloadIdentitySpiffe,
           icon: AppIcons.fingerprintPattern,
@@ -209,7 +211,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                 value: spiffeRequired,
                 onChanged: (v) => setState(() => spiffeRequired = v),
               ),
-              const SizedBox(height: 14),
+              SizedBox(height: context.space(14)),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.icon(
@@ -220,14 +222,14 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                     'spiffe_audience': audience.text.trim(),
                     'spiffe_required': spiffeRequired,
                   }, 'Saved'),
-                  icon: const Icon(AppIcons.save, size: 18),
+                  icon: Icon(AppIcons.save, size: context.iconSize(18)),
                   label: AdminText(context.l10n.saveDirectorySettings),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.space(16)),
         AdminSectionCard(
           title: context.l10n.peopleFromTheDirectory,
           icon: AppIcons.people,
@@ -252,7 +254,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                         ),
                         title: AdminText(
                           '${p['user_name']}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: context.weight(700)),
                         ),
                         subtitle: AdminText(
                           [

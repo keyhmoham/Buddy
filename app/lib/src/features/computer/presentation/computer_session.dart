@@ -1,12 +1,14 @@
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/buddy_service.dart';
-import 'space_computer.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
 import 'computer_monitor.dart';
+import 'space_computer.dart';
 
 /// The computer's desktop, live and driven: in a desk card window, a
 /// bottom sheet (with [onClose]) or full screen. While it is shown the
@@ -111,7 +113,7 @@ class _ComputerSessionState extends State<ComputerSession> {
         state: state,
         action: FilledButton.icon(
           onPressed: _wake,
-          icon: const Icon(AppIcons.power, size: 18),
+          icon: Icon(AppIcons.power, size: context.iconSize(18)),
           label: Text(context.l10n.wakeUp),
         ),
       );
@@ -130,7 +132,7 @@ class _ComputerSessionState extends State<ComputerSession> {
           ),
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
+              duration: context.motion(300),
               child: KeyedSubtree(
                 key: ValueKey(state == ComputerState.awake),
                 child: screen,
@@ -170,7 +172,7 @@ class _SessionBar extends StatelessWidget {
     );
     return Container(
       height: showTitle ? 52 : 38,
-      padding: EdgeInsetsDirectional.only(start: showTitle ? 16 : 12, end: 4),
+      padding: context.insetsDirectional(EdgeInsetsDirectional.only(start: showTitle ? 16 : 12, end: 4)),
       decoration: const BoxDecoration(
         color: Screen.bezel,
         border: Border(bottom: BorderSide(color: Screen.bezelEdge)),
@@ -178,33 +180,33 @@ class _SessionBar extends StatelessWidget {
       child: Row(
         children: [
           if (showTitle) ...[
-            const Icon(AppIcons.monitor, size: 18, color: fg),
-            const SizedBox(width: 10),
+            Icon(AppIcons.monitor, size: context.iconSize(18), color: fg),
+            SizedBox(width: context.space(10)),
             Text(
               context.l10n.computer,
-              style: const TextStyle(
+              style: TextStyle(
                 color: fg,
-                fontSize: AppText.body,
-                fontWeight: FontWeight.w700,
+                fontSize: context.text.body,
+                fontWeight: context.weight(700),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: context.space(12)),
           ],
           ComputerStateLight(state, size: 7),
-          const SizedBox(width: 7),
+          SizedBox(width: context.space(7)),
           Flexible(
             child: Text(
               state.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xB3E8ECEF), fontSize: AppText.small),
+              style: TextStyle(color: const Color(0xB3E8ECEF), fontSize: context.text.small),
             ),
           ),
           const Spacer(),
           IconButton(
             tooltip: context.l10n.reconnect,
             style: button,
-            iconSize: 18,
+            iconSize: context.iconSize(18),
             onPressed: onReconnect,
             icon: const Icon(AppIcons.refreshCw),
           ),
@@ -212,7 +214,7 @@ class _SessionBar extends StatelessWidget {
             IconButton(
               tooltip: context.l10n.fullScreen,
               style: button,
-              iconSize: 18,
+              iconSize: context.iconSize(18),
               onPressed: onFullScreen,
               icon: const Icon(AppIcons.maximize),
             ),
@@ -220,7 +222,7 @@ class _SessionBar extends StatelessWidget {
             IconButton(
               tooltip: context.l10n.close,
               style: button,
-              iconSize: 18,
+              iconSize: context.iconSize(18),
               onPressed: onClose,
               icon: const Icon(AppIcons.close),
             ),

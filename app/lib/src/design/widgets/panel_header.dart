@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/theme_surface.dart';
@@ -50,10 +51,10 @@ class PanelHeader extends StatelessWidget {
       final actionRow = [
         for (final a in actions) ...[
           a,
-          if (a != actions.last) const SizedBox(width: AppSpacing.xs),
+          if (a != actions.last) SizedBox(width: context.space(AppSpacing.xs)),
         ],
         if (box.maxWidth >= 560 && onClose != null) ...[
-          if (actions.isNotEmpty) const SizedBox(width: AppSpacing.xs),
+          if (actions.isNotEmpty) SizedBox(width: context.space(AppSpacing.xs)),
           IconButton(
             tooltip: context.l10n.close,
             onPressed: onClose,
@@ -81,12 +82,12 @@ class PanelHeader extends StatelessWidget {
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         heading,
         if (actions.isNotEmpty && !inlineActions) ...[
-          const SizedBox(height: AppSpacing.sm),
+          SizedBox(height: context.space(AppSpacing.sm)),
           Align(
             alignment: AlignmentDirectional.centerEnd,
             child: Wrap(
-                spacing: AppSpacing.xs,
-                runSpacing: AppSpacing.xs,
+                spacing: context.space(AppSpacing.xs),
+                runSpacing: context.space(AppSpacing.xs),
                 children: actions),
           ),
         ],

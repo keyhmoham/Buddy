@@ -2,23 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
-import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../domain/models/bot.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/page_app_bar.dart';
-import '../../agents/presentation/agents_screen.dart';
 import '../../../core/l10n/inline_text.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../shared/widgets/bot_avatar.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../design/widgets/soft_search_field.dart';
+import '../../../domain/models/bot.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/bot_avatar.dart';
+import '../../agents/presentation/agents_screen.dart';
 import 'market_dialogs.dart';
 import 'market_listing_row.dart';
-import '../../../design/widgets/soft_search_field.dart';
-import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/row_parts.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
@@ -265,7 +266,7 @@ class _MarketScreenState extends State<MarketScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+            padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -283,7 +284,7 @@ class _MarketScreenState extends State<MarketScreen> {
                       ? null
                       : RoundAction(
                           icon: AppIcons.close,
-                          iconSize: 20,
+                          iconSize: context.iconSize(20),
                           tooltip: l.clear,
                           onPressed: () {
                             search.clear();
@@ -291,7 +292,7 @@ class _MarketScreenState extends State<MarketScreen> {
                           },
                         ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: context.space(4)),
                 SegmentedTabBar(
                   labels: [
                     l.all,
@@ -314,10 +315,10 @@ class _MarketScreenState extends State<MarketScreen> {
   Widget _body(BuildContext context) {
     final l = context.l10n;
     final padding = EdgeInsets.fromLTRB(
-      AppMetrics.gutter,
+      context.metrics.gutter,
       0,
-      AppMetrics.gutter,
-      24 + MediaQuery.viewPaddingOf(context).bottom,
+      context.metrics.gutter,
+      context.space(24) + MediaQuery.viewPaddingOf(context).bottom,
     );
     if (_tab == MarketTab.bots) {
       return AgentsScreen(
@@ -441,7 +442,7 @@ class _MarketScreenState extends State<MarketScreen> {
             children: [
               for (final b in mine.take(_few))
                 AppRow(
-                  leading: BotAvatar(bot: b, radius: AppMetrics.avatar / 2),
+                  leading: BotAvatar(bot: b, radius: context.metrics.avatar / 2),
                   title: b.name,
                   titleDirection: scriptDirectionOf(b.name),
                   subtitle: Text(
@@ -485,7 +486,7 @@ class _MarketScreenState extends State<MarketScreen> {
                 setState(() => _category = i == 0 ? null : categories[i - 1]),
           ),
         ),
-      SizedBox(height: categories.length > 1 ? 4 : 8),
+      SizedBox(height: categories.length > 1 ? context.space(4) : context.space(8)),
       if (shown.isEmpty) _nothing(feed) else _listings(shown),
       if (feed.loadMoreFailed)
         Center(
@@ -498,9 +499,9 @@ class _MarketScreenState extends State<MarketScreen> {
           ),
         )
       else if (feed.hasMore)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: SkeletonListTile(),
+        Padding(
+          padding: context.insets(const EdgeInsets.only(top: 8)),
+          child: const SkeletonListTile(),
         ),
     ];
   }

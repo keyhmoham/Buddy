@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../design/tokens/app_icons.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import 'preview_view.dart';
 

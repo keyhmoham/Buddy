@@ -1,18 +1,19 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../shared/app_dependencies.dart';
+
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/theme/theme_chrome.dart';
 import '../../../../core/utils/context_extensions.dart';
-import '../../../../domain/models/bot.dart';
-import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../../design/widgets/skeleton.dart';
-import '../../../../shared/rich_text/rich_post_content.dart';
-import '../../../../design/widgets/app_dialog.dart';
 import '../../../../core/utils/json_read.dart';
+import '../../../../design/theme/theme_chrome.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/widgets/app_dialog.dart';
+import '../../../../design/widgets/skeleton.dart';
+import '../../../../domain/models/bot.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../shared/widgets/bot_avatar.dart';
 
 /// The agent team's memory: the shared AGENTS.md every agent reads, and
 /// each agent's own notes. Written as Markdown, read back rendered.
@@ -167,13 +168,13 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
             agent == null
                 ? context.l10n.whatEveryAgentHereKnowsConventions
                 : context.l10n.whatKeepsForItself(agent.name),
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
           if (widget.agents.isNotEmpty) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: context.space(6),
+              runSpacing: context.space(6),
               children: [
                 _WhoseChip(
                   label: context.l10n.shared,
@@ -194,7 +195,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
               ],
             ),
           ],
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
@@ -216,19 +217,19 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                       children: [
                         Icon(
                           AppIcons.fileText,
-                          size: 15,
+                          size: context.iconSize(15),
                           color: scheme.onSurfaceVariant,
                         ),
-                        const SizedBox(width: 6),
+                        SizedBox(width: context.space(6)),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'AGENTS.md',
                                 style: TextStyle(
-                                  fontSize: AppText.small,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: context.text.small,
+                                  fontWeight: context.weight(700),
                                 ),
                               ),
                               Text(
@@ -240,7 +241,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                                     ? context.l10n.unsavedChanges
                                     : context.l10n.saved,
                                 style: TextStyle(
-                                  fontSize: AppText.small,
+                                  fontSize: context.text.small,
                                   color: _dirty
                                       ? scheme.primary
                                       : scheme.onSurfaceVariant,
@@ -252,7 +253,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                         IconButton(
                           tooltip: _preview ? context.l10n.edit : context.l10n.preview,
                           visualDensity: VisualDensity.compact,
-                          iconSize: 18,
+                          iconSize: context.iconSize(18),
                           isSelected: _preview,
                           onPressed: _loading
                               ? null
@@ -269,9 +270,9 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                   ),
                   Expanded(
                     child: _loading
-                        ? const Padding(
-                            padding: EdgeInsets.all(16),
-                            child: SkeletonParagraph(lines: 8),
+                        ? Padding(
+                            padding: context.insets(const EdgeInsets.all(16)),
+                            child: const SkeletonParagraph(lines: 8),
                           )
                         : _preview
                         ? (_text.text.trim().isEmpty
@@ -279,7 +280,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                                   child: Text(
                                     context.l10n.nothingWrittenYet,
                                     style: TextStyle(
-                                      fontSize: AppText.small,
+                                      fontSize: context.text.small,
                                       color: scheme.onSurfaceVariant,
                                     ),
                                   ),
@@ -293,9 +294,9 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                             expands: true,
                             maxLines: null,
                             textAlignVertical: TextAlignVertical.top,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'monospace',
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               height: 1.5,
                             ),
                             decoration: InputDecoration(
@@ -313,7 +314,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           Row(
             children: [
               if (_dirty) ...[
@@ -321,7 +322,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                   onPressed: _saving ? null : _discard,
                   child: Text(context.l10n.discard),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
               ],
               Expanded(
                 child: FilledButton.icon(
@@ -334,7 +335,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                         )
                       : Icon(
                           _dirty ? AppIcons.save : AppIcons.check,
-                          size: 17,
+                          size: context.iconSize(17),
                         ),
                   label: Text(_dirty ? context.l10n.save : context.l10n.saved),
                 ),
@@ -370,9 +371,9 @@ class _WhoseChip extends StatelessWidget {
       onSelected: (_) => onTap(),
       showCheckmark: false,
       visualDensity: VisualDensity.compact,
-      labelStyle: const TextStyle(fontSize: AppText.small),
+      labelStyle: TextStyle(fontSize: context.text.small),
       avatar: icon != null
-          ? Icon(icon, size: 16)
+          ? Icon(icon, size: context.iconSize(16))
           : bot != null
               ? BotAvatar(bot: bot!, radius: 10)
               : null,

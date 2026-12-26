@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../theme/style_context.dart';
 import 'pane_layout.dart';
 import 'split_seam.dart';
 
@@ -217,7 +219,7 @@ class SplitPaneState extends State<SplitPane> {
                 child: IgnorePointer(
                   ignoring: quiet,
                   child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 120),
+                    duration: context.motion(120),
                     opacity: quiet ? 0 : 1,
                     child: Center(
                       child: MouseRegion(

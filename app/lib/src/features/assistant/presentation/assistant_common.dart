@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../core/utils/json_read.dart';
+import '../../../shared/app_dependencies.dart';
 
 /// Shared plumbing for the assistant's panels: JSON helpers, a loader that
 /// shows errors in place, and calls that report failures in a snack bar.
@@ -177,17 +177,17 @@ class PanelSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body),
+            style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.body),
           ),
           if (subtitle != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 subtitle!,
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
             ),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           ...children,
         ],
       ),

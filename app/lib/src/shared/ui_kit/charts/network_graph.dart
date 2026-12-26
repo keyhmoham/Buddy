@@ -7,6 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../design/theme/style_context.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
@@ -237,7 +238,7 @@ class _NetworkGraphState extends State<NetworkGraph> {
       child: SizedBox(
         height: height,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: context.corners(8),
           child: LayoutBuilder(builder: (context, box) {
             final size = Size(box.maxWidth, height);
             Offset place(_GNode n) => Offset(

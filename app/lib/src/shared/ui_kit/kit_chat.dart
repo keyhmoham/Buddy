@@ -1,16 +1,19 @@
 import 'dart:math' as math;
+
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
+
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
+import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'text_views.dart';
 import 'values.dart';
-import 'app_widgets.dart';
 
 /// A chat thread: the person's messages on the right (primary container),
 /// others on the left with avatars, consecutive messages grouped, system
@@ -67,18 +70,18 @@ class KitChat extends StatelessWidget {
               );
               final meta = (!nextSame && (m['time'] != null || (!mine && m['name'] != null)))
                   ? Padding(
-                      padding: EdgeInsetsDirectional.only(top: 3, start: mine ? 0 : (avatars ? 40 : 4), end: 4),
+                      padding: EdgeInsetsDirectional.only(top: context.space(3), start: mine ? 0 : (avatars ? context.space(40) : context.space(4)), end: context.space(4)),
                       child: Text([if (!mine && m['name'] != null) asText(m['name']), if (m['time'] != null) asText(m['time'])].join(' · '),
                           style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
                     )
                   : null;
               return Padding(
-                padding: EdgeInsets.only(top: prevSame ? 2 : 10),
+                padding: context.insets(EdgeInsets.only(top: prevSame ? 2 : 10)),
                 child: Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
                   Row(mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.end, children: [
                     if (!mine && avatars) ...[
-                      nextSame ? const SizedBox(width: 32) : KitAvatar(name: asText(m['name'] ?? role), url: looseStr(m['avatar']), size: 32),
-                      const SizedBox(width: 8),
+                      nextSame ? SizedBox(width: context.space(32)) : KitAvatar(name: asText(m['name'] ?? role), url: looseStr(m['avatar']), size: 32),
+                      SizedBox(width: context.space(8)),
                     ],
                     bubble,
                   ]),
@@ -88,14 +91,14 @@ class KitChat extends StatelessWidget {
             }(),
           if (asBool(props['typing']))
             Padding(
-              padding: EdgeInsetsDirectional.only(top: 10, start: avatars ? 40 : 0),
+              padding: context.insetsDirectional(EdgeInsetsDirectional.only(top: 10, start: avatars ? 40 : 0)),
               child: Align(alignment: AlignmentDirectional.centerStart, child: _Typing(color: s.onSurfaceVariant, bg: context.surfaceColor(SurfaceRole.inset))),
             ),
           if (asList(props['suggestions']).isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
+            SizedBox(height: context.space(12)),
+            Wrap(spacing: context.space(8), runSpacing: context.space(8), alignment: WrapAlignment.end, children: [
               for (final t in asList(props['suggestions']))
-                ActionChip(label: Text(asText(t)), avatar: const Icon(AppIcons.spark, size: 16), onPressed: () => fire(on, 'select', {'text': asText(t)})),
+                ActionChip(label: Text(asText(t)), avatar: Icon(AppIcons.spark, size: context.iconSize(16)), onPressed: () => fire(on, 'select', {'text': asText(t)})),
             ]),
           ],
         ]),

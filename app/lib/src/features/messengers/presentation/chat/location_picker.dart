@@ -8,9 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/map/geocoder.dart';
 import '../../../../core/map/map_config.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
 import 'device_location.dart';
 
 export '../../../../core/map/geocoder.dart' show MapPlace;
@@ -349,13 +349,13 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                       ),
                       decoration: BoxDecoration(
                         color: scheme.surface.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: context.corners(12),
                       ),
                       child: Text(
                         kMapAttribution,
                         textDirection: TextDirection.ltr,
                         style: TextStyle(
-                          fontSize: AppText.small,
+                          fontSize: context.text.small,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -367,11 +367,11 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                   child: IgnorePointer(
                     child: Center(
                       child: Padding(
-                        padding: EdgeInsets.only(bottom: _moving ? 78 : 48),
+                        padding: context.insets(EdgeInsets.only(bottom: _moving ? 78 : 48)),
                         child: Icon(
                           AppIcons.mapPin,
                           key: const ValueKey('map-pin'),
-                          size: 48,
+                          size: context.iconSize(48),
                           color: scheme.primary,
                           shadows: const [
                             Shadow(blurRadius: 6, color: Colors.black38),
@@ -398,14 +398,14 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                             ? _closeSearch()
                             : Navigator.maybePop(context),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: context.space(8)),
                       Expanded(
                         child: Container(
                           height: 48,
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
                             color: scheme.surface.withValues(alpha: 0.94),
-                            borderRadius: BorderRadius.circular(28),
+                            borderRadius: context.corners(28),
                             boxShadow: const [
                               BoxShadow(blurRadius: 8, color: Colors.black26),
                             ],
@@ -434,16 +434,16 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                                     alignment: AlignmentDirectional.centerStart,
                                     child: Text(
                                       l10n.locTitle,
-                                      style: const TextStyle(
-                                        fontSize: AppText.lead,
-                                        fontWeight: FontWeight.w700,
+                                      style: TextStyle(
+                                        fontSize: context.text.lead,
+                                        fontWeight: context.weight(700),
                                       ),
                                     ),
                                   ),
                                 ),
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: context.space(8)),
                       _round(
                         context,
                         key: const ValueKey('place-search-button'),
@@ -527,7 +527,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     return Material(
       color: scheme.surface,
       elevation: 8,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(context.corner(20))),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(top: false, child: child),
     );
@@ -557,7 +557,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           _row(
             context,
             key: const ValueKey('place-send-selected'),
@@ -590,15 +590,15 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                 children: [
                   Icon(
                     AppIcons.link,
-                    size: 16,
+                    size: context.iconSize(16),
                     color: scheme.onSurfaceVariant,
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: context.space(6)),
                   Expanded(
                     child: Text(
                       l10n.locAsLink,
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -607,7 +607,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
               ),
             )
           else
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
         ],
       ),
     );
@@ -652,7 +652,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                           : Colors.white,
                     ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            SizedBox(width: context.space(AppSpacing.sm)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -660,20 +660,20 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: AppText.lead,
-                      fontWeight: FontWeight.w600,
+                      fontSize: context.text.lead,
+                      fontWeight: context.weight(600),
                       color: onTap == null
                           ? scheme.onSurfaceVariant
                           : scheme.onSurface,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: context.space(2)),
                   Text(
                     subtitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: AppText.label,
+                      fontSize: context.text.label,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),

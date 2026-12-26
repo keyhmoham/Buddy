@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../domain/models/bot.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/status_tag.dart';
-import 'connect/mcp_connect_dialog.dart';
-import '../data/tools_api.dart';
+import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
+import '../../../shared/app_dependencies.dart';
+import '../data/tools_api.dart';
+import 'connect/mcp_connect_dialog.dart';
 import 'tool_frontend_view.dart';
 
 /// A tool opened full screen in a space: its frontend and what its backend is.
@@ -91,7 +92,7 @@ class _ToolScreenState extends State<ToolScreen> {
           if (info != null) ...[
             StatusTag(info.mode.label,
                 Theme.of(context).colorScheme.primary),
-            const SizedBox(width: 6),
+            SizedBox(width: context.space(6)),
             if (info.hasFrontend)
               StatusTag(info.frontendMode.label,
                   Theme.of(context).colorScheme.tertiary),
@@ -105,7 +106,7 @@ class _ToolScreenState extends State<ToolScreen> {
                   _connected! ? AppIcons.link : AppIcons.unlink),
               onPressed: _connect,
             ),
-          const SizedBox(width: 8),
+          SizedBox(width: context.space(8)),
         ],
       ),
       body: ToolFrontendView(

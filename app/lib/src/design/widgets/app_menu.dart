@@ -1,17 +1,18 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+
 import '../../core/l10n/l10n.dart';
-import '../tokens/app_icons.dart';
-import '../tokens/app_shape.dart';
-import '../tokens/app_text.dart';
 import '../customization/props/props.dart';
 import '../theme/style_context.dart';
-import '../tokens/design_palette.dart';
+import '../tokens/app_icons.dart';
+import '../tokens/app_shape.dart';
 import '../tokens/app_surfaces.dart';
-import 'glass_surface.dart';
+import '../tokens/design_palette.dart';
 import 'app_dialog.dart';
 import 'app_sheet.dart';
+import 'glass_surface.dart';
 import 'overlay_panels.dart';
 
 /// Opens a compact picker or action list: a bottom sheet on phones and, on
@@ -203,12 +204,12 @@ PopupMenuItem<T> menuItem<T>(
       final ink = danger ? context.palette.danger : context.palette.ink;
       return Row(
         children: [
-          Icon(icon, size: 20, color: ink),
-          const SizedBox(width: 12),
+          Icon(icon, size: context.iconSize(20), color: ink),
+          SizedBox(width: context.space(12)),
           Flexible(
             child: Text(
               label,
-              style: TextStyle(fontSize: AppText.body, color: ink),
+              style: TextStyle(fontSize: context.text.body, color: ink),
             ),
           ),
         ],

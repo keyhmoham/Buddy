@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../domain/models/bot.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../messengers/presentation/row_avatar.dart';
-import '../../../core/l10n/inline_text.dart';
-import '../../../shared/widgets/chat_avatar.dart';
-import '../../../domain/models/chat_summary.dart';
 import '../../../design/widgets/row_parts.dart';
-import 'chat_list_entries.dart';
+import '../../../domain/models/bot.dart';
+import '../../../domain/models/chat_summary.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
+import '../../../shared/widgets/chat_avatar.dart';
+import '../../messengers/presentation/row_avatar.dart';
+import 'chat_list_entries.dart';
 
 /// One project in the chat list. Tap, long-press, or right-click spreads its
 /// rooms underneath, the way a Telegram forum shows its topics in the list.
@@ -48,7 +50,7 @@ class SpaceChatTile extends StatelessWidget {
         title: space.name,
         leading: ChatAvatar(
           chat: space.latest,
-          radius: AppMetrics.avatar / 2,
+          radius: context.metrics.avatar / 2,
           asSpace: true,
         ),
         mark: Row(
@@ -57,11 +59,11 @@ class SpaceChatTile extends StatelessWidget {
             Semantics(
               label: expanded ? context.l10n.hideRooms : context.l10n.showRooms,
               child: AnimatedRotation(
-                duration: const Duration(milliseconds: 220),
+                duration: context.motion(220),
                 turns: expanded ? .5 : 0,
                 child: Icon(
                   AppIcons.chevronDown,
-                  size: 16,
+                  size: context.iconSize(16),
                   color: context.palette.muted,
                 ),
               ),
@@ -94,7 +96,7 @@ class _RowMarks extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(end: 4),
       child: Semantics(
         label: label,
-        child: Icon(icon, size: 14, color: context.palette.muted),
+        child: Icon(icon, size: context.iconSize(14), color: context.palette.muted),
       ),
     );
     return Row(
@@ -195,9 +197,7 @@ class ChatTile extends StatelessWidget {
       debugChatTileBuilds++;
       return true;
     }());
-    final size = topic ? 36.0 : AppMetrics.avatar;
-    final agentRow =
-        chat.direct && !chat.isBuddy && (chat.peer?.isAgent ?? false);
+    final size = topic ? 36.0 : context.metrics.avatar;
     return GestureDetector(
       behavior: HitTestBehavior.deferToChild,
       onLongPressStart: (d) => onMenu(d.globalPosition, context),
@@ -205,7 +205,7 @@ class ChatTile extends StatelessWidget {
       child: AppRow(
         onTap: onTap,
         title: chat.title,
-        minHeight: topic ? 56 : AppMetrics.row,
+        minHeight: topic ? 56 : context.metrics.row,
         leading: WithNetwork(
           network: chat.isBridged ? chat.network : '',
           size: size,
@@ -216,7 +216,7 @@ class ChatTile extends StatelessWidget {
                 label: context.l10n.blocked,
                 child: Icon(
                   AppIcons.blocked,
-                  size: 14,
+                  size: context.iconSize(14),
                   color: context.palette.muted,
                 ),
               )

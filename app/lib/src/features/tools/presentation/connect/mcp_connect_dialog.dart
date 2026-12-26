@@ -3,14 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../data/services/buddy_service.dart';
+import '../../../../design/widgets/app_dialog.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_sign_in.dart';
-import '../../../../design/widgets/app_dialog.dart';
 
 /// Asks the person to connect their own account to the tool [botId] in the
 /// project [spaceId]: sign in with the provider (OAuth), with an OAuth client
@@ -299,14 +299,14 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                 context.l10n.eachPersonConnectsTheirOwnAccount(widget.name),
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: context.space(16)),
               if (!_tokenMode) ...[
                 if (redirect != null) ...[
                   Text(
                     context.l10n.thisProviderNeedsAnOauthClient,
                     style: TextStyle(color: scheme.onSurface),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: context.space(8)),
                   Container(
                     padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
                     decoration: BoxDecoration(
@@ -318,9 +318,9 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                         Expanded(
                           child: SelectableText(
                             redirect,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'monospace',
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                             ),
                           ),
                         ),
@@ -328,12 +328,12 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                           tooltip: context.l10n.copyRedirectAddress,
                           onPressed: () =>
                               Clipboard.setData(ClipboardData(text: redirect)),
-                          icon: const Icon(AppIcons.copy, size: 18),
+                          icon: Icon(AppIcons.copy, size: context.iconSize(18)),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  SizedBox(height: context.space(12)),
                   TextField(
                     controller: _clientId,
                     decoration: InputDecoration(
@@ -341,7 +341,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                       border: const OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: context.space(10)),
                   TextField(
                     controller: _clientSecret,
                     obscureText: true,
@@ -350,7 +350,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                       border: const OutlineInputBorder(),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  SizedBox(height: context.space(14)),
                 ],
                 SizedBox(
                   width: double.infinity,
@@ -366,7 +366,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                     label: Text(context.l10n.signInWith(widget.name)),
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: context.space(8)),
                 Center(
                   child: TextButton(
                     onPressed: _busy
@@ -390,7 +390,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                             : context.l10n.thisAppHasNoSignIn,
                         style: TextStyle(color: scheme.onSurface),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(10)),
                       if (fields.username) ...[
                         TextField(
                           controller: _username,
@@ -400,7 +400,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                             border: const OutlineInputBorder(),
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        SizedBox(height: context.space(10)),
                       ],
                       TextField(
                         controller: _token,
@@ -415,7 +415,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                         ),
                       ),
                       if (fields.header) ...[
-                        const SizedBox(height: 10),
+                        SizedBox(height: context.space(10)),
                         TextField(
                           controller: _header,
                           decoration: InputDecoration(
@@ -428,7 +428,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                     ],
                   );
                 }),
-                const SizedBox(height: 12),
+                SizedBox(height: context.space(12)),
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
@@ -450,7 +450,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                   ),
               ],
               if (_error != null) ...[
-                const SizedBox(height: 8),
+                SizedBox(height: context.space(8)),
                 Text(_error!, style: TextStyle(color: scheme.error)),
               ],
             ],

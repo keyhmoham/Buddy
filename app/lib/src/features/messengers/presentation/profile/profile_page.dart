@@ -4,27 +4,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/local_messenger/room_sync.dart' show isLocalChat;
+import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../domain/models/messenger.dart';
-import '../../../../data/repositories/messenger_repository.dart';
-import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/page_app_bar.dart';
-import '../../../../core/l10n/inline_text.dart';
-import '../groups/group_info_page.dart';
-import '../../../../data/local_messenger/room_sync.dart' show isLocalChat;
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/row_parts.dart';
+import '../../../../domain/models/gateway_exception.dart';
+import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_group.dart';
+import '../../../../domain/models/messenger_login.dart';
+import '../../../../domain/models/messenger_message.dart';
 import '../chat_search_screen.dart';
+import '../groups/group_info_page.dart';
 import '../row_avatar.dart';
 import 'profile_widgets.dart';
 import 'shared_media.dart';
-import '../../../../domain/models/messenger_login.dart';
-import '../../../../domain/models/messenger_message.dart';
-import '../../../../domain/models/messenger_group.dart';
-import '../../../../design/widgets/app_menu.dart';
-import '../../../../design/widgets/row_parts.dart';
-import '../../../../domain/models/gateway_exception.dart';
 
 /// Opens the profile of a chat (a person, group or channel), or of one participant [userId] seen in it.
 /// [onMessage] opens the direct chat that "Message" made; without it the page just closes after making it.
@@ -192,7 +192,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         TextButton(onPressed: _load, child: Text(context.l10n.tryAgain)),
                       ]),
               )
-            : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, AppSpacing.xl), children: _body(context, p))),
+            : RefreshIndicator(onRefresh: _load, child: ListView(padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, AppSpacing.xl), children: _body(context, p))),
       ),
     );
   }

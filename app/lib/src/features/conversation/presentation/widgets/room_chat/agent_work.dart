@@ -250,7 +250,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
       return [
         PopupMenuButton<VoidCallback>(
           tooltip: context.l10n.roomActions,
-          icon: const Icon(AppIcons.moreHorizontal, size: 20),
+          icon: Icon(AppIcons.moreHorizontal, size: context.iconSize(20)),
           onSelected: (run) => run(),
           itemBuilder: (_) => [
             if (threads)
@@ -259,7 +259,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
                 child: ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(AppIcons.messagesSquare, size: 18),
+                  leading: Icon(AppIcons.messagesSquare, size: context.iconSize(18)),
                   title: Text(threadsLabel),
                 ),
               ),
@@ -269,7 +269,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
               child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(AppIcons.history, size: 18),
+                leading: Icon(AppIcons.history, size: context.iconSize(18)),
                 title: Text(context.l10n.work),
               ),
             ),
@@ -279,7 +279,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
               child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(AppIcons.clock, size: 18),
+                leading: Icon(AppIcons.clock, size: context.iconSize(18)),
                 title: Text(context.l10n.routines),
               ),
             ),
@@ -294,23 +294,23 @@ mixin _RoomChatAgentWork on _RoomChatBase {
           visualDensity: VisualDensity.compact,
           isSelected: widget.threadTitle.isNotEmpty,
           onPressed: openThreads,
-          icon: const Icon(AppIcons.messagesSquare, size: 18),
-          selectedIcon: const Icon(AppIcons.messagesSquare, size: 18),
+          icon: Icon(AppIcons.messagesSquare, size: context.iconSize(18)),
+          selectedIcon: Icon(AppIcons.messagesSquare, size: context.iconSize(18)),
         ),
-        const SizedBox(width: 4),
+        SizedBox(width: context.space(4)),
       ],
       IconButton.filledTonal(
         tooltip: context.l10n.work,
         visualDensity: VisualDensity.compact,
         onPressed: openWork,
-        icon: const Icon(AppIcons.history, size: 18),
+        icon: Icon(AppIcons.history, size: context.iconSize(18)),
       ),
-      const SizedBox(width: 4),
+      SizedBox(width: context.space(4)),
       IconButton.filledTonal(
         tooltip: context.l10n.routines,
         visualDensity: VisualDensity.compact,
         onPressed: openRoutines,
-        icon: const Icon(AppIcons.clock, size: 18),
+        icon: Icon(AppIcons.clock, size: context.iconSize(18)),
       ),
     ];
   }

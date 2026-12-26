@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
@@ -103,9 +104,9 @@ class AgUiCard extends StatelessWidget {
                   color: color.withValues(alpha: .14),
                   borderRadius: AppShape.borderRadius(context, 10),
                 ),
-                child: Icon(icon, size: 18, color: color),
+                child: Icon(icon, size: context.iconSize(18), color: color),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: context.space(10)),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(top: 1),
@@ -116,7 +117,7 @@ class AgUiCard extends StatelessWidget {
                       Text(
                         title,
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: context.weight(700),
                           fontSize: 14.5,
                           height: 1.3,
                           color: scheme.onSurface,
@@ -139,7 +140,7 @@ class AgUiCard extends StatelessWidget {
                 ),
               ),
               if (status.isNotEmpty) ...[
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
@@ -147,13 +148,13 @@ class AgUiCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: context.corners(999),
                   ),
                   child: Text(
                     status,
                     style: TextStyle(
                       fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: context.weight(700),
                       color: statusColor,
                     ),
                   ),
@@ -161,9 +162,9 @@ class AgUiCard extends StatelessWidget {
               ],
             ],
           ),
-          if (children.isNotEmpty) const SizedBox(height: 10),
+          if (children.isNotEmpty) SizedBox(height: context.space(10)),
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
+            if (i > 0) SizedBox(height: context.space(8)),
             children[i],
           ],
         ],
@@ -205,8 +206,8 @@ class AgUiAnswered extends StatelessWidget {
       liveRegion: true,
       child: Row(
         children: [
-          Icon(AppIcons.circleCheck, size: 16, color: scheme.primary),
-          const SizedBox(width: 6),
+          Icon(AppIcons.circleCheck, size: context.iconSize(16), color: scheme.primary),
+          SizedBox(width: context.space(6)),
           Expanded(
             child: Text.rich(
               TextSpan(
@@ -220,7 +221,7 @@ class AgUiAnswered extends StatelessWidget {
                     TextSpan(
                       text: text,
                       style: TextStyle(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: context.weight(700),
                         color: scheme.onSurface,
                       ),
                     ),
@@ -268,7 +269,7 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
         height: 10,
         decoration: BoxDecoration(
           color: scheme.outlineVariant,
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: context.corners(5),
         ),
       ),
     );
@@ -289,9 +290,9 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
             mainAxisSize: MainAxisSize.min,
             children: [
               bar(.42),
-              const SizedBox(height: 8),
+              SizedBox(height: context.space(8)),
               bar(.88),
-              const SizedBox(height: 8),
+              SizedBox(height: context.space(8)),
               bar(.64),
             ],
           ),

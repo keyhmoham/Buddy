@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../design/layout/breakpoints.dart';
-import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
-import '../../design/tokens/theme_surface.dart';
 import '../../data/services/buddy_service.dart';
+import '../../design/layout/breakpoints.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/docked_panel.dart';
 
@@ -96,8 +96,8 @@ class _ReportDialogState extends State<_ReportDialog> {
               widget.chat
                   ? context.l10n.theNodeSAdminsWillSee
                   : context.l10n.theNodeSAdminsWillSee2,
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
-          const SizedBox(height: 8),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
+          SizedBox(height: context.space(8)),
           RadioGroup<String>(
               groupValue: _reason,
               onChanged: (v) => setState(() => _reason = v),
@@ -109,7 +109,7 @@ class _ReportDialogState extends State<_ReportDialog> {
                       contentPadding: EdgeInsets.zero,
                       title: Text(context.l10n.data(label)))
               ])),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           TextField(
               controller: _note,
               maxLength: 1000,
@@ -139,7 +139,7 @@ class _ReportDialogState extends State<_ReportDialog> {
               children: [
                 Row(children: [
                   Icon(AppIcons.flag, color: scheme.onSurfaceVariant),
-                  const SizedBox(width: 10),
+                  SizedBox(width: context.space(10)),
                   Expanded(
                     child: Text(
                       widget.chat ? context.l10n.reportThisChat : context.l10n.reportThisMessage,
@@ -147,9 +147,9 @@ class _ReportDialogState extends State<_ReportDialog> {
                     ),
                   ),
                 ]),
-                const SizedBox(height: 16),
+                SizedBox(height: context.space(16)),
                 Expanded(child: SingleChildScrollView(child: form)),
-                const SizedBox(height: 12),
+                SizedBox(height: context.space(12)),
                 Row(mainAxisAlignment: MainAxisAlignment.end, children: actions),
               ],
             ),

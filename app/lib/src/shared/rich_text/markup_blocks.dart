@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
-import 'markup_document.dart';
 import '../../design/widgets/app_menu.dart';
 import 'markup_block_editors.dart';
+import 'markup_document.dart';
 import 'markup_text_controller.dart';
 
 /// One block of the designer: its kind, its own editor and its actions.
@@ -49,7 +50,7 @@ class BlockCard extends StatelessWidget {
           if (has) onFocus(null);
         },
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
+          duration: context.motion(160),
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.insetSoft),
             borderRadius: AppShape.borderRadius(context, 16),
@@ -74,23 +75,23 @@ class BlockCard extends StatelessWidget {
                         padding: const EdgeInsets.all(6),
                         child: Icon(
                           AppIcons.gripVertical,
-                          size: 18,
+                          size: context.iconSize(18),
                           color: scheme.outline,
                         ),
                       ),
                     ),
                   ),
-                  Icon(block.kind.icon, size: 16, color: scheme.primary),
-                  const SizedBox(width: 6),
+                  Icon(block.kind.icon, size: context.iconSize(16), color: scheme.primary),
+                  SizedBox(width: context.space(6)),
                   Text(
                     block.kind.label,
                     style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: context.space(8)),
                   Expanded(child: _headerControls(context, scheme)),
                   _BlockMenu(
                     first: first,
@@ -124,12 +125,12 @@ class BlockCard extends StatelessWidget {
     ) => Align(
       alignment: AlignmentDirectional.centerStart,
       child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
+        spacing: context.space(4),
+        runSpacing: context.space(4),
         children: [
           for (final (value, label) in options)
             ChoiceChip(
-              label: Text(label, style: const TextStyle(fontSize: AppText.small)),
+              label: Text(label, style: TextStyle(fontSize: context.text.small)),
               selected: value == selected,
               showCheckmark: false,
               visualDensity: VisualDensity.compact,
@@ -174,7 +175,7 @@ class BlockCard extends StatelessWidget {
             isDense: true,
             underline: const SizedBox.shrink(),
             borderRadius: AppShape.borderRadius(context, 12),
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurface),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurface),
             items: [
               for (final l in designCodeLanguages)
                 DropdownMenuItem(
@@ -223,7 +224,7 @@ class BlockCard extends StatelessWidget {
         textInputAction: action,
         onSubmitted: onSubmitted,
         textCapitalization: TextCapitalization.sentences,
-        style: style ?? const TextStyle(fontSize: AppText.body, height: 1.45),
+        style: style ?? TextStyle(fontSize: context.text.body, height: 1.45),
         decoration: plain(hint),
       ),
     );
@@ -246,7 +247,7 @@ class BlockCard extends StatelessWidget {
               2 => 19.0,
               _ => 16.5,
             },
-            fontWeight: FontWeight.w700,
+            fontWeight: context.weight(700),
             height: 1.25,
           ),
         );
@@ -261,7 +262,7 @@ class BlockCard extends StatelessWidget {
             hint: context.l10n.aQuoteWorthSharing,
             autofocus: autofocus,
             style: TextStyle(
-              fontSize: AppText.body,
+              fontSize: context.text.body,
               height: 1.45,
               fontStyle: FontStyle.italic,
               color: scheme.onSurfaceVariant,
@@ -282,7 +283,7 @@ class BlockCard extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: context.corners(12),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Focus(
@@ -294,9 +295,9 @@ class BlockCard extends StatelessWidget {
               autofocus: autofocus,
               minLines: 3,
               maxLines: 14,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'monospace',
-                fontSize: AppText.label,
+                fontSize: context.text.label,
                 height: 1.45,
               ),
               decoration: plain(
@@ -364,7 +365,7 @@ class _BlockMenu extends StatelessWidget {
       child: ListTile(
         dense: true,
         contentPadding: EdgeInsets.zero,
-        leading: Icon(icon, size: 20, color: color),
+        leading: Icon(icon, size: context.iconSize(20), color: color),
         title: Text(label, style: TextStyle(color: color)),
       ),
     );
@@ -385,13 +386,13 @@ class _BlockMenu extends StatelessWidget {
         IconButton(
           tooltip: context.l10n.removeBlock,
           visualDensity: VisualDensity.compact,
-          iconSize: 18,
+          iconSize: context.iconSize(18),
           onPressed: onRemove,
           icon: Icon(AppIcons.trash2, color: scheme.outline),
         ),
         AppPopupMenuButton<VoidCallback>(
           tooltip: context.l10n.blockActions,
-          icon: Icon(AppIcons.more, size: 18, color: scheme.outline),
+          icon: Icon(AppIcons.more, size: context.iconSize(18), color: scheme.outline),
           onSelected: (on) => on(),
           itemBuilder: (_) => [
             item(
@@ -512,8 +513,8 @@ class _ListEditorState extends State<_ListEditor> {
                   numbered ? '${i + 1}.' : '•',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: AppText.body,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.body,
+                    fontWeight: context.weight(700),
                     color: scheme.primary,
                   ),
                 ),
@@ -551,7 +552,7 @@ class _ListEditorState extends State<_ListEditor> {
                     textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.sentences,
                     onSubmitted: (_) => _addAfter(i),
-                    style: const TextStyle(fontSize: AppText.body, height: 1.4),
+                    style: TextStyle(fontSize: context.text.body, height: 1.4),
                     decoration: widget.decoration(context.l10n.listItem),
                   ),
                 ),
@@ -559,7 +560,7 @@ class _ListEditorState extends State<_ListEditor> {
               IconButton(
                 tooltip: context.l10n.removeItem,
                 visualDensity: VisualDensity.compact,
-                iconSize: 16,
+                iconSize: context.iconSize(16),
                 onPressed: () => _remove(i),
                 icon: Icon(AppIcons.close, color: scheme.outline),
               ),
@@ -569,7 +570,7 @@ class _ListEditorState extends State<_ListEditor> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: () => _addAfter(items.length - 1),
-            icon: const Icon(AppIcons.plus, size: 18),
+            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
             label: Text(context.l10n.addItem),
           ),
         ),

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
+import '../domain/models/chat_summary.dart';
 import '../domain/models/uploaded_file.dart';
 import '../features/chats/presentation/chat_page.dart' as chats;
 import '../features/conversation/presentation/widgets/shared_file_viewer.dart'
@@ -10,7 +11,6 @@ import '../features/settings/presentation/profile_menu.dart' as settings;
 import '../features/workspace/presentation/workspace_entry.dart' as workspace;
 import '../shared/app_dependencies.dart';
 import '../shared/navigation/app_routes.dart';
-import '../domain/models/chat_summary.dart';
 
 /// Every page that one feature opens in another (see [AppRoutes]).
 class AppRouter extends AppRoutes {

@@ -1,7 +1,8 @@
 import 'dart:convert' show jsonEncode;
+
 import '../../core/l10n/l10n.dart';
-import 'rich_post_parser.dart';
 import 'rich_post_blocks.dart';
+import 'rich_post_parser.dart';
 
 /// The `:::post` directive that shares a feed post into a chat: it carries
 /// the post's id, its author ([authorId], [name], [handle], [avatar]) and its

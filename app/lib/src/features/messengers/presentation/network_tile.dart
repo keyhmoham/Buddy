@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/page_parts.dart';
-import 'platform_traits.dart';
 import '../../../design/widgets/row_parts.dart';
+import 'platform_traits.dart';
 
 /// A row for a messenger or one of its accounts, with the messenger's round
 /// logo where other rows have an icon.
@@ -42,7 +42,7 @@ class NetworkTile extends StatelessWidget {
     return Opacity(
       opacity: dimmed ? .5 : 1,
       child: AppRow(
-        leading: PlatformBadge(platform: network, size: AppMetrics.avatar),
+        leading: PlatformBadge(platform: network, size: context.metrics.avatar),
         title: title,
         subtitle: line.isEmpty && state.isEmpty
             ? null

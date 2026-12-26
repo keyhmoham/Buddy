@@ -555,10 +555,7 @@ void main() {
   });
 
   test('accent overlay keeps pack radii', () {
-    final theme = AppTheme.lightWith(
-      Colors.teal,
-      pack: DefaultThemePacks.compact,
-    );
+    final theme = AppTheme.fromPack(DefaultThemePacks.compact, Brightness.light, accent: Colors.teal);
     final tokens = theme.extension<BuddyTokens>()!;
     expect(tokens.radiusCard, 16);
     expect(theme.colorScheme.primary, isNot(equals(Colors.transparent)));

@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/design_palette.dart';
 import 'app_inputs.dart' show AppChoice;
-import 'page_parts.dart';
-import 'glass_surface.dart';
-import 'panel_empty.dart';
-import 'sky_ui.dart';
-import 'quiet_list.dart';
-import 'page_tiles.dart';
 import 'app_menu.dart';
+import 'glass_surface.dart';
+import 'page_parts.dart';
+import 'page_tiles.dart';
+import 'panel_empty.dart';
+import 'quiet_list.dart';
 import 'row_parts.dart';
+import 'sky_ui.dart';
 
 /// The settings vocabulary: captioned groups of rows, picker rows that open
 /// a sheet, key/value rows, empty and error states, and one pull-to-refresh
@@ -108,7 +109,7 @@ class SettingsCard extends StatelessWidget {
     trailing: captionTrailing,
     footer: footer,
     child: GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.inner),
+      borderRadius: context.corners(AppShape.inner),
       child: Padding(padding: padding, child: child),
     ),
   );
@@ -130,7 +131,7 @@ class _Captioned extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (caption == null)
-        const SizedBox(height: 12)
+        SizedBox(height: context.space(12))
       else
         SettingsCaption(caption!, trailing: trailing),
       child,
@@ -161,7 +162,7 @@ class SettingsInfoRow extends StatelessWidget {
       child: Row(
         children: [
           Text(label, style: AppRow.titleStyle(context)),
-          const SizedBox(width: AppMetrics.rowGap),
+          SizedBox(width: context.metrics.rowGap),
           Expanded(
             child: trailing != null
                 ? Align(
@@ -229,7 +230,7 @@ class SettingsChoiceRow<T> extends StatelessWidget {
               style: AppRow.subtitleStyle(context),
             ),
           ),
-          const SizedBox(width: 6),
+          SizedBox(width: context.space(6)),
           const RowArrow(),
         ],
       ),
@@ -270,7 +271,7 @@ Future<T?> showSettingsChoice<T>(
                   trailing: c.value == value
                       ? Icon(
                           AppIcons.check,
-                          size: 20,
+                          size: context.iconSize(20),
                           color: context.palette.accentText,
                         )
                       : const SizedBox.shrink(),
@@ -313,9 +314,9 @@ class SettingsLoading extends StatelessWidget {
   const SettingsLoading({super.key});
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-    child: Center(
+  Widget build(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xl)),
+    child: const Center(
       child: SizedBox(
         width: 24,
         height: 24,

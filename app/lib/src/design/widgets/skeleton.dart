@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_shape.dart';
 
 /// Shimmering placeholders shown in place of content that is still loading.
@@ -245,7 +246,7 @@ class SkeletonListTile extends StatelessWidget {
                 children: [
                   const SkeletonLine(widthFactor: .55, height: 13),
                   for (var i = 1; i < lines; i++) ...[
-                    const SizedBox(height: 8),
+                    SizedBox(height: context.space(8)),
                     SkeletonLine(widthFactor: i.isOdd ? .85 : .4, height: 10),
                   ],
                 ],
@@ -281,10 +282,10 @@ class SkeletonCard extends StatelessWidget {
           children: [
             if (mediaHeight > 0) ...[
               SkeletonBox(height: mediaHeight, width: double.infinity),
-              const SizedBox(height: 14),
+              SizedBox(height: context.space(14)),
             ],
             const SkeletonLine(widthFactor: .6, height: 14),
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             const SkeletonParagraph(lines: 2, lineHeight: 10),
           ],
         ),
@@ -307,10 +308,10 @@ class SkeletonPost extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SkeletonListTile(padding: EdgeInsets.zero),
-              const SizedBox(height: 14),
+              SizedBox(height: context.space(14)),
               const SkeletonParagraph(lines: 3),
               if (media) ...[
-                const SizedBox(height: 14),
+                SizedBox(height: context.space(14)),
                 const SkeletonBox(
                     height: 160, width: double.infinity, radius: AppShape.inner),
               ],
@@ -420,7 +421,7 @@ class SkeletonMessage extends StatelessWidget {
               if (mine) const SizedBox(width: 48),
               if (!mine) ...[
                 const SkeletonCircle(size: 30),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
               ],
               Flexible(
                 child: FractionallySizedBox(
@@ -509,22 +510,22 @@ class SkeletonPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SkeletonLine(width: 180, height: 18),
-              const SizedBox(height: 10),
+              SizedBox(height: context.space(10)),
               const SkeletonLine(widthFactor: .7, height: 11),
               if (stats) ...[
-                const SizedBox(height: 22),
-                const Row(children: [
-                  Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
-                  SizedBox(width: 12),
-                  Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
-                  SizedBox(width: 12),
-                  Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
+                SizedBox(height: context.space(22)),
+                Row(children: [
+                  const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
+                  SizedBox(width: context.space(12)),
+                  const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
+                  SizedBox(width: context.space(12)),
+                  const Expanded(child: SkeletonBox(height: 78, radius: AppShape.inner)),
                 ]),
               ],
-              const SizedBox(height: 22),
+              SizedBox(height: context.space(22)),
               for (var i = 0; i < rows; i++) ...[
-                if (i > 0) const SizedBox(height: 4),
-                const SkeletonListTile(padding: EdgeInsets.symmetric(vertical: 10)),
+                if (i > 0) SizedBox(height: context.space(4)),
+                SkeletonListTile(padding: context.insets(const EdgeInsets.symmetric(vertical: 10))),
               ],
             ],
           ),

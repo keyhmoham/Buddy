@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_roles.dart';
-import '../../../../data/services/buddy_service.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/app_dialog.dart';
-import '../../../../domain/models/room_message.dart';
 import '../../../../design/widgets/app_menu.dart';
+import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../domain/models/room_message.dart';
 
 /// Opens the room's conversation threads and returns the one picked (the
 /// main thread, another thread, or a new one), or null when dismissed.
@@ -173,18 +173,18 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(context.l10n.threads,
-                          style: const TextStyle(
-                              fontSize: AppText.heading, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
+                          style: TextStyle(
+                              fontSize: context.text.heading, fontWeight: context.weight(700))),
+                      SizedBox(height: context.space(2)),
                       Text(
                           context.l10n.eachThreadHasItsOwnHistory,
                           style: TextStyle(
-                              fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                              fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                     ]),
               ),
               FilledButton.tonalIcon(
                 onPressed: _busy || _loading ? null : _create,
-                icon: const Icon(AppIcons.messageSquarePlus, size: 18),
+                icon: Icon(AppIcons.messageSquarePlus, size: context.iconSize(18)),
                 label: Text(context.l10n.newThread),
               ),
             ]),
@@ -193,13 +193,13 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
               child: Text(_error!,
-                  style: TextStyle(fontSize: AppText.small, color: scheme.error)),
+                  style: TextStyle(fontSize: context.text.small, color: scheme.error)),
             ),
           Flexible(
             child: _loading
-                ? const Padding(
-                    padding: EdgeInsets.all(32),
-                    child: Center(child: CircularProgressIndicator()))
+                ? Padding(
+                    padding: context.insets(const EdgeInsets.all(32)),
+                    child: const Center(child: CircularProgressIndicator()))
                 : ListView(
                     shrinkWrap: true,
                     padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
@@ -217,7 +217,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                           child: Text(
                               context.l10n.noOtherThreadsYetOpenOne,
                               style: TextStyle(
-                                  fontSize: AppText.small,
+                                  fontSize: context.text.small,
                                   color: scheme.onSurfaceVariant)),
                         ),
                     ],
@@ -240,7 +240,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
       title: Text(t.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w700)),
+          style: TextStyle(fontWeight: context.weight(700))),
       subtitle: Text(
           preview.isNotEmpty ? preview : (subtitle ?? appL10n.data('No messages yet')),
           maxLines: 1,

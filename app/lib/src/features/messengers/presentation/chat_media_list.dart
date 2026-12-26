@@ -4,16 +4,17 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../data/services/messenger_api.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../domain/models/messenger.dart';
-import '../../../core/l10n/inline_text.dart';
-import 'chat/media_view.dart';
-import '../../../domain/models/messenger_message.dart';
 import '../../../domain/models/gateway_exception.dart';
+import '../../../domain/models/messenger.dart';
+import '../../../domain/models/messenger_message.dart';
+import 'chat/media_view.dart';
 
 /// One drawer tab's worth of what a chat has shared: the node's kinds that belong to the tab (for example audio then voice),
 /// read page by page in that order. Nothing is stored: the node reads the chat's history from its network each time.
@@ -190,7 +191,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
             sliver: SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 128, mainAxisSpacing: 6, crossAxisSpacing: 6),
               itemCount: _items.length,
-              itemBuilder: (c, i) => ClipRRect(borderRadius: BorderRadius.circular(AppShape.control), child: LibraryTile(item: _items[i], api: widget.api, chat: widget.chat)),
+              itemBuilder: (c, i) => ClipRRect(borderRadius: context.corners(AppShape.control), child: LibraryTile(item: _items[i], api: widget.api, chat: widget.chat)),
             ),
           ),
           SliverToBoxAdapter(child: footer),
@@ -287,7 +288,7 @@ class LibraryTile extends StatelessWidget {
             ? Center(
                 child: Icon(
                   AppIcons.circlePlay,
-                  size: 34,
+                  size: context.iconSize(34),
                   color: scheme.onSurfaceVariant,
                 ),
               )

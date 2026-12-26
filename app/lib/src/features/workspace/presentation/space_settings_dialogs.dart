@@ -1,11 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../shared/widgets/avatar.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// Result of the invite dialog.
 class AccountInvite {
@@ -73,7 +75,7 @@ class _InviteDialogState extends State<InviteDialog> {
                 labelText: context.l10n.searchByHandle,
                 prefixIcon: const Icon(AppIcons.search)),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           if (_searching)
             const SkeletonList(itemCount: 2, padding: EdgeInsets.zero)
           else if (_results.isNotEmpty)
@@ -87,7 +89,7 @@ class _InviteDialogState extends State<InviteDialog> {
                       groupValue: _inviteeId,
                       onChanged: (v) => setState(() => _inviteeId = v),
                       title: Text('@${user['handle']}',
-                          style: const TextStyle(fontSize: AppText.label)),
+                          style: TextStyle(fontSize: context.text.label)),
                       secondary: AppAvatar(
                           '${user['handle'] ?? '?'}'.isEmpty
                               ? '?'
@@ -98,16 +100,16 @@ class _InviteDialogState extends State<InviteDialog> {
                           identity: '${user['id'] ?? ''}'),
                     ),
                 ])),
-          const SizedBox(height: 6),
+          SizedBox(height: context.space(6)),
           Wrap(
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: context.space(8),
+            runSpacing: context.space(8),
             children: [
-              Text(appL10n.data('Role: '), style: TextStyle(fontSize: AppText.small)),
+              Text(appL10n.data('Role: '), style: TextStyle(fontSize: context.text.small)),
               for (final role in const ['member', 'admin', 'guest'])
                 ChoiceChip(
-                  label: Text(role, style: const TextStyle(fontSize: AppText.small)),
+                  label: Text(role, style: TextStyle(fontSize: context.text.small)),
                   selected: _role == role,
                   onSelected: (_) => setState(() => _role = role),
                 ),

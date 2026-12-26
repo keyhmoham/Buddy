@@ -1,29 +1,31 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
-import '../../../shared/app_dependencies.dart';
+
+import '../../../core/l10n/inline_text.dart' show inlineText;
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/theme/theme_chrome.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/profile_parts.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/profile.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/profile_parts.dart';
-import '../../../design/widgets/overlay_panels.dart';
-import '../../../design/widgets/panel_empty.dart';
-import '../../../design/widgets/skeleton.dart';
-import '../../../core/l10n/inline_text.dart' show inlineText;
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../../design/widgets/page_tiles.dart';
 import 'workspace_format.dart';
-import '../../../design/widgets/row_parts.dart';
 import 'workspace_profile_details.dart';
 
 /// Opens the profile of the account [accountId] (known as [handle]): who
@@ -616,10 +618,10 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
     final about = _about;
     final deps = widget.dependencies;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        AppMetrics.gutter,
+      padding: EdgeInsets.fromLTRB(
+        context.metrics.gutter,
         8,
-        AppMetrics.gutter,
+        context.metrics.gutter,
         28,
       ),
       children: [
@@ -675,13 +677,13 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
             ),
           ),
         if (_loading)
-          const Padding(
-            padding: EdgeInsets.only(top: 16),
-            child: SkeletonBox(height: 72, radius: AppShape.inner),
+          Padding(
+            padding: context.insets(const EdgeInsets.only(top: 16)),
+            child: const SkeletonBox(height: 72, radius: AppShape.inner),
           )
         else ...[
           if (stats.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             ListCard(children: [FactsRow(stats)]),
           ],
           ProfileSection(
@@ -738,7 +740,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
         fallback: widget.section == 'Users'
             ? LetterTile(_name, size: size)
             : Center(
-                child: Icon(icon, size: 40, color: context.palette.onAvatar),
+                child: Icon(icon, size: context.iconSize(40), color: context.palette.onAvatar),
               ),
       ),
     );
@@ -761,7 +763,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
           final list = snap.data ?? const <AccountSummary>[];
           final done = snap.connectionState == ConnectionState.done;
           return ListView(
-            padding: const EdgeInsets.all(AppMetrics.gutter),
+            padding: EdgeInsets.all(context.metrics.gutter),
             children: [
               Row(
                 children: [
@@ -792,9 +794,9 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
                           builder: (context) {
                             final picture = Avatars.of(account.avatar);
                             return AvatarFace(
-                              size: AppMetrics.avatar,
+                              size: context.metrics.avatar,
                               borderRadius: context.avatarBorderRadius(
-                                AppMetrics.avatar,
+                                context.metrics.avatar,
                               ),
                               backgroundColor: Colors.transparent,
                               foregroundImage: picture,

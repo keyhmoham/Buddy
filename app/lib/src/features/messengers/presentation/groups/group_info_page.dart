@@ -3,36 +3,36 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/cache/read_cache.dart';
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/widgets/page_parts.dart';
-import '../../../../core/l10n/inline_text.dart';
-import '../../../../domain/models/messenger.dart';
-import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../design/widgets/app_inputs.dart';
+import '../../../../design/widgets/app_sheet.dart';
 import '../../../../design/widgets/page_app_bar.dart';
-import '../../../../design/widgets/sky_ui.dart';
-import '../chat/attachments.dart';
-import 'new_group_page.dart' show AvatarPicker, pickGroupPicture;
-import 'people_picker.dart';
-import '../profile/profile_page.dart';
+import '../../../../design/widgets/page_parts.dart';
+import '../../../../design/widgets/quiet_list.dart';
+import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/settings_kit.dart';
+import '../../../../design/widgets/sky_ui.dart';
+import '../../../../design/widgets/soft_search_field.dart';
+import '../../../../domain/models/gateway_exception.dart';
+import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_group.dart';
+import '../../../../domain/models/messenger_login.dart';
+import '../../../../domain/models/messenger_message.dart';
+import '../chat/attachments.dart';
 import '../chat_search_screen.dart';
+import '../profile/profile_page.dart';
 import '../profile/profile_widgets.dart';
 import '../profile/shared_media.dart';
 import '../row_avatar.dart';
-import '../../../../domain/models/messenger_login.dart';
-import '../../../../design/widgets/soft_search_field.dart';
-import '../../../../design/widgets/quiet_list.dart';
-import '../../../../domain/models/messenger_message.dart';
-import '../../../../domain/models/messenger_group.dart';
-import '../../../../design/widgets/row_parts.dart';
-import '../../../../design/widgets/app_sheet.dart';
-import '../../../../domain/models/gateway_exception.dart';
+import 'new_group_page.dart' show AvatarPicker, pickGroupPicture;
+import 'people_picker.dart';
 
 /// What the group page returns when the person left the group, so the chat under it closes too.
 const leftGroup = 'left';
@@ -235,7 +235,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       context,
       SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.lead)))),
+          Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(m.name, style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.lead)))),
           if (m.canSetRole)
             ListTile(
               key: const ValueKey('member-role'),
@@ -303,7 +303,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               )
             : RefreshIndicator(
                 onRefresh: _load,
-                child: ListView(padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, AppSpacing.xl), children: [
+                child: ListView(padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, AppSpacing.xl), children: [
                   _header(context, g, chat),
                   if (_searchable(g)) _memberSearch(context),
                   if (_members(g).isNotEmpty) ListCard(children: [for (final m in _members(g)) _memberTile(context, g, m)]),
@@ -344,7 +344,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       note = g.partial ? inlineText(context, 'Only ${g.members.length} members are listed here. Search to find the others.', 'اینجا فقط ${g.members.length} عضو دیده می‌شود. برای یافتن بقیه جستجو کنید.') : '';
     }
     return [
-      if (_finding) const Padding(padding: EdgeInsets.all(AppSpacing.md), child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
+      if (_finding) Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), child: const Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
       if (note.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
@@ -487,7 +487,7 @@ class _EditFormState extends State<_EditForm> {
               },
               child: CircleAvatar(radius: 30, foregroundImage: _picture == null ? null : MemoryImage(_picture!.bytes), onForegroundImageError: _picture == null ? null : (_, __) {}, child: const Icon(AppIcons.camera)),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            SizedBox(width: context.space(AppSpacing.sm)),
             Text(_picture == null ? context.l10n.changePicture : context.l10n.newPictureChosen),
           ]),
         if (can.rename) Column(crossAxisAlignment: CrossAxisAlignment.start, children: [AppFieldLabel(context.l10n.name), TextField(key: const ValueKey('edit-name'), controller: _name, textCapitalization: TextCapitalization.sentences)]),

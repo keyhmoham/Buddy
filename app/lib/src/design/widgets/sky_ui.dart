@@ -3,11 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../tokens/app_icons.dart';
-import '../tokens/app_text.dart';
 import '../standards/contrast.dart';
-import '../tokens/design_palette.dart';
 import '../theme/theme_chrome.dart';
+import '../tokens/app_icons.dart';
+import '../tokens/design_palette.dart';
 import '../tokens/theme_roles.dart';
 import 'page_parts.dart';
 import 'row_parts.dart';
@@ -25,9 +24,9 @@ class EyebrowLabel extends StatelessWidget {
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     style: TextStyle(
-      fontSize: AppText.label,
+      fontSize: context.text.label,
       height: 1.55,
-      fontWeight: FontWeight.w600,
+      fontWeight: context.weight(600),
       color: color ?? context.palette.secondary,
     ),
   );
@@ -120,9 +119,9 @@ class SkySectionHeader extends StatelessWidget {
             ],
           ),
         ),
-        for (final a in actions) ...[const SizedBox(width: 4), a],
+        for (final a in actions) ...[SizedBox(width: context.space(4)), a],
         if (onClose != null) ...[
-          const SizedBox(width: 4),
+          SizedBox(width: context.space(4)),
           RoundAction(
             icon: AppIcons.close,
             tooltip: context.l10n.close,
@@ -156,7 +155,7 @@ class StaggerIn extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 280 + delay),
-      curve: Curves.easeOutCubic,
+      curve: context.motionCurve,
       builder: (context, t, child) {
         return Transform.translate(
           offset: Offset(0, (1 - t) * 8),
@@ -210,8 +209,8 @@ class SoftMetaChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: ink),
-            const SizedBox(width: 4),
+            Icon(icon, size: context.iconSize(12), color: ink),
+            SizedBox(width: context.space(4)),
           ],
           Flexible(
             child: Text(
@@ -219,9 +218,9 @@ class SoftMetaChip extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: AppText.small,
+                fontSize: context.text.small,
                 height: 1.5,
-                fontWeight: FontWeight.w600,
+                fontWeight: context.weight(600),
                 color: ink,
               ),
             ),

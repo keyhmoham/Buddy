@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
 import '../../../design/layout/breakpoints.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../shared/widgets/avatar.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/room_message.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// Opens the questions people and agents asked the caller and are waiting on
 /// (the message namespace's asks), to answer them one by one.
@@ -120,7 +120,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
                   : ListView.separated(
                       padding: const EdgeInsets.only(bottom: 28),
                       itemCount: _requests.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      separatorBuilder: (_, __) => SizedBox(height: context.space(8)),
                       itemBuilder: (context, i) => _PacketCard(
                         packet: _requests[i],
                         incoming: _requests[i].toId == me,
@@ -196,12 +196,12 @@ class _PacketCard extends StatelessWidget {
                       incoming
                           ? AppIcons.arrowDownLeft
                           : AppIcons.arrowUpRight,
-                      size: 12,
+                      size: context.iconSize(12),
                       color: incoming ? AppColors.cyanOf(context) : scheme.primary),
                 ),
               ),
             ]),
-            const SizedBox(width: 14),
+            SizedBox(width: context.space(14)),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -211,23 +211,23 @@ class _PacketCard extends StatelessWidget {
                         child: Text('${incoming ? 'From' : 'To'} @$name',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: AppText.body, fontWeight: FontWeight.w700)),
+                            style: TextStyle(
+                                fontSize: context.text.body, fontWeight: context.weight(700))),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: context.space(8)),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
                             color: color.withValues(alpha: .15),
-                            borderRadius: BorderRadius.circular(999)),
+                            borderRadius: context.corners(999)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Icon(icon, size: 12, color: color),
-                          const SizedBox(width: 4),
+                          Icon(icon, size: context.iconSize(12), color: color),
+                          SizedBox(width: context.space(4)),
                           Text(label,
                               style: TextStyle(
-                                  fontSize: AppText.small,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: context.text.small,
+                                  fontWeight: context.weight(700),
                                   color: color)),
                         ]),
                       ),
@@ -236,21 +236,21 @@ class _PacketCard extends StatelessWidget {
                         Text(
                             clockOf(context, time),
                             style: TextStyle(
-                                fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                                fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                     ]),
-                    const SizedBox(height: 6),
+                    SizedBox(height: context.space(6)),
                     Text(packet.body.isEmpty ? context.l10n.noText : packet.body,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: AppText.body,
+                            fontSize: context.text.body,
                             height: 1.4,
                             color: scheme.onSurfaceVariant)),
                     if (onAnswer != null) ...[
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(10)),
                       FilledButton.tonalIcon(
                           onPressed: onAnswer,
-                          icon: const Icon(AppIcons.reply, size: 18),
+                          icon: Icon(AppIcons.reply, size: context.iconSize(18)),
                           label: Text(context.l10n.answer3)),
                     ],
                   ]),
@@ -295,7 +295,7 @@ class _ReplyFormState extends State<_ReplyForm> {
           decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.control),
           child: Text(widget.ask.body,
               style: TextStyle(
-                  fontSize: AppText.body,
+                  fontSize: context.text.body,
                   height: 1.4,
                   color: scheme.onSurfaceVariant)),
         ),

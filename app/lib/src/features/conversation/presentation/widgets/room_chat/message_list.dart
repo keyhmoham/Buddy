@@ -22,7 +22,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const SizedBox(height: 18),
+            : SizedBox(height: context.space(18)),
       ),
     );
   }
@@ -58,7 +58,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
     bool withHeader = false,
   }) {
     return [
-      if (withHeader) ...[_chatHeader(), const SizedBox(height: 10)],
+      if (withHeader) ...[_chatHeader(), SizedBox(height: context.space(10))],
       if (widget.hasMore || widget.loadingOlder) _olderLoading(),
       if (messages.isEmpty && working == null && widget.typing.isEmpty)
         (widget.loading
@@ -138,7 +138,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
       child: Text(
         who,
         style: TextStyle(
-          fontSize: AppText.label,
+          fontSize: context.text.label,
           color: scheme.onSurfaceVariant,
         ),
       ),
@@ -156,7 +156,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
           children: [
             if (widget.leading != null) ...[
               widget.leading!,
-              const SizedBox(width: 4),
+              SizedBox(width: context.space(4)),
             ],
             widget.avatar ??
                 Container(
@@ -172,13 +172,13 @@ mixin _RoomChatMessageList on _RoomChatBase {
                   child: Text(
                     widget.room.isEmpty ? 'R' : widget.room[0].toUpperCase(),
                     style: TextStyle(
-                      fontSize: AppText.lead,
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.text.lead,
+                      fontWeight: context.weight(700),
                       color: ThemeRoles.selectedInk(context),
                     ),
                   ),
                 ),
-            const SizedBox(width: 12),
+            SizedBox(width: context.space(12)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,20 +187,20 @@ mixin _RoomChatMessageList on _RoomChatBase {
                     widget.room,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppText.lead,
-                      fontWeight: FontWeight.w700,
+                    style: TextStyle(
+                      fontSize: context.text.lead,
+                      fontWeight: context.weight(700),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: context.space(2)),
                   if (widget.threadTitle.isNotEmpty)
                     Text(
                       context.l10n.thread(widget.threadTitle),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                         color: scheme.primary,
                       ),
                     )
@@ -211,7 +211,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),

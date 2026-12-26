@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/theme/theme_chrome.dart';
 
 class AppBrand extends StatelessWidget {
   const AppBrand({super.key, this.compact = false});
@@ -29,7 +29,7 @@ class AppBrand extends StatelessWidget {
           color: scheme.onPrimary,
         ),
       ),
-      const SizedBox(width: 10),
+      SizedBox(width: context.space(10)),
       Flexible(
           child: Text('buddy',
               maxLines: 1,
@@ -37,7 +37,7 @@ class AppBrand extends StatelessWidget {
               softWrap: false,
               style: TextStyle(
                   fontSize: compact ? 17 : 21,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: context.weight(700),
                   letterSpacing: -.6,
                   color: scheme.onSurface))),
     ]);

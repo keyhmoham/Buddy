@@ -1,5 +1,5 @@
-import '../services/node_messenger_api.dart';
 import '../repositories/agent_overlay_repository.dart';
+import '../services/node_messenger_api.dart';
 
 /// Agent questions about a chat that lives on this device.
 ///

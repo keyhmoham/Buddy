@@ -77,7 +77,7 @@ mixin _RoomChatWriting on _RoomChatBase {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   context.l10n.mentionAnAgent,
-                  style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),
                 ),
               ),
               Expanded(
@@ -89,10 +89,10 @@ mixin _RoomChatWriting on _RoomChatBase {
                     final already = _mentions.contains(b.id);
                     return ListTile(
                       leading: BotAvatar(bot: b, radius: 14),
-                      title: Text(b.name, style: const TextStyle(fontSize: AppText.label)),
+                      title: Text(b.name, style: TextStyle(fontSize: context.text.label)),
                       subtitle: Text(
                         b.kind,
-                        style: const TextStyle(fontSize: AppText.small),
+                        style: TextStyle(fontSize: context.text.small),
                       ),
                       trailing: Icon(
                         already
@@ -165,7 +165,7 @@ mixin _RoomChatWriting on _RoomChatBase {
       builder: (context) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (final (icon, label, value) in widget.sendMenu) ListTile(leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, value)),
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
         ]),
       ),
     );

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../data/gadgets_api.dart';
 import 'gadgets_controller.dart';
-import '../../../design/widgets/app_menu.dart';
 
 class GadgetSectionLabel extends StatelessWidget {
   const GadgetSectionLabel(
@@ -26,16 +26,16 @@ class GadgetSectionLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
       child: Row(children: [
-        Icon(icon, size: 14, color: scheme.primary),
-        const SizedBox(width: 6),
+        Icon(icon, size: context.iconSize(14), color: scheme.primary),
+        SizedBox(width: context.space(6)),
         Text(label, style: SectionTitle.styleOf(context)),
-        const SizedBox(width: 8),
+        SizedBox(width: context.space(8)),
         Expanded(
           child: Text(hint,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style:
-                  TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                  TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
         ),
       ]),
     );
@@ -135,10 +135,10 @@ class GadgetTile extends StatelessWidget {
                     gadget.appWide
                         ? AppIcons.puzzle
                         : AppIcons.miniApps,
-                    size: 20,
+                    size: context.iconSize(20),
                     color: scheme.primary),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,18 +146,18 @@ class GadgetTile extends StatelessWidget {
                     Text(gadget.name.isEmpty ? context.l10n.untitledGadget : gadget.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: AppText.body)),
+                        style: TextStyle(
+                            fontWeight: context.weight(700), fontSize: context.text.body)),
                     if (gadget.description.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      SizedBox(height: context.space(2)),
                       Text(gadget.description,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                              fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                     ],
-                    const SizedBox(height: 6),
-                    Wrap(spacing: 6, runSpacing: 4, children: [
+                    SizedBox(height: context.space(6)),
+                    Wrap(spacing: context.space(6), runSpacing: context.space(4), children: [
                       _Meta(label: status, color: tone, dot: onScreen),
                       _Meta(label: _where, color: scheme.onSurfaceVariant),
                       if (gadget.web)
@@ -170,12 +170,12 @@ class GadgetTile extends StatelessWidget {
                 tooltip: primaryTip,
                 visualDensity: VisualDensity.compact,
                 onPressed: onPrimary,
-                icon: Icon(primaryIcon, size: 18),
+                icon: Icon(primaryIcon, size: context.iconSize(18)),
               ),
               if (menu.isNotEmpty)
                 AppPopupMenuButton<String>(
                   tooltip: context.l10n.more,
-                  icon: const Icon(AppIcons.more, size: 20),
+                  icon: Icon(AppIcons.more, size: context.iconSize(20)),
                   itemBuilder: (_) => menu,
                   onSelected: (v) {
                     switch (v) {
@@ -189,7 +189,7 @@ class GadgetTile extends StatelessWidget {
                   },
                 )
               else
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
             ]),
           ),
         ),
@@ -207,8 +207,8 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(children: [
-        Icon(icon, size: 18, color: color),
-        const SizedBox(width: 10),
+        Icon(icon, size: context.iconSize(18), color: color),
+        SizedBox(width: context.space(10)),
         Text(label, style: TextStyle(color: color)),
       ]);
 }
@@ -226,12 +226,12 @@ class _Meta extends StatelessWidget {
         decoration: context.metaChipDecoration(accent: color),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (dot) ...[
-            Icon(AppIcons.circle, size: 6, color: color),
-            const SizedBox(width: 5),
+            Icon(AppIcons.circle, size: context.iconSize(6), color: color),
+            SizedBox(width: context.space(5)),
           ],
           Text(label,
               style: TextStyle(
-                  fontSize: AppText.small, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: context.text.small, fontWeight: context.weight(700), color: color)),
         ]),
       );
 }
@@ -255,17 +255,17 @@ class Notice extends StatelessWidget {
           width: 52,
           height: 52,
           decoration: context.iconWellDecoration(size: 52),
-          child: Icon(icon, size: 24, color: scheme.primary),
+          child: Icon(icon, size: context.iconSize(24), color: scheme.primary),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.space(12)),
         Text(title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body)),
-        const SizedBox(height: 6),
+            style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.body)),
+        SizedBox(height: context.space(6)),
         Text(body,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
-        if (action != null) ...[const SizedBox(height: 12), action!],
+            style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant)),
+        if (action != null) ...[SizedBox(height: context.space(12)), action!],
       ]),
     );
   }

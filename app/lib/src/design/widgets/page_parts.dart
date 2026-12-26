@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
-import '../tokens/app_text.dart';
 import '../tokens/design_palette.dart';
 import 'glass_surface.dart';
 import 'page_tiles.dart';
@@ -53,9 +52,9 @@ class PageTop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppMetrics.barBottom),
+    padding: EdgeInsets.only(bottom: context.metrics.barBottom),
     child: SizedBox(
-      height: AppMetrics.bar,
+      height: context.metrics.bar,
       child: Row(
         children: [
           Expanded(
@@ -66,14 +65,14 @@ class PageTop extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontSize: AppText.title,
+                  fontSize: context.text.title,
                   color: context.palette.ink,
                 ),
               ),
             ),
           ),
           for (final (i, a) in actions.indexed) ...[
-            if (i > 0) const SizedBox(width: 4),
+            if (i > 0) SizedBox(width: context.space(4)),
             a,
           ],
         ],
@@ -114,8 +113,8 @@ class RoundAction extends StatelessWidget {
       tooltip: tooltip,
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        fixedSize: const Size.square(AppMetrics.tap),
-        minimumSize: const Size.square(AppMetrics.tap),
+        fixedSize: Size.square(context.metrics.tap),
+        minimumSize: Size.square(context.metrics.tap),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         shape: context.style.shape(context.style(ShapeProps.button)),
@@ -177,8 +176,8 @@ class SectionTitle extends StatelessWidget {
 
   /// How a section is named wherever it stands: never in capitals.
   static TextStyle styleOf(BuildContext context, {Color? color}) => TextStyle(
-    fontSize: AppText.label,
-    fontWeight: FontWeight.w600,
+    fontSize: context.text.label,
+    fontWeight: context.weight(600),
     height: 1.55,
     color: color ?? context.palette.secondary,
   );
@@ -329,7 +328,7 @@ class ChoiceChips extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: labels.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => SizedBox(width: context.space(8)),
         itemBuilder: (context, i) {
           final on = i == selected;
           return Semantics(
@@ -361,8 +360,8 @@ class ChoiceChips extends StatelessWidget {
                     child: Text(
                       labels[i],
                       style: TextStyle(
-                        fontSize: AppText.label,
-                        fontWeight: on ? FontWeight.w700 : FontWeight.w400,
+                        fontSize: context.text.label,
+                        fontWeight: on ? context.weight(700) : FontWeight.w400,
                         color: on ? p.onSoft : p.ink,
                       ),
                     ),
@@ -393,7 +392,7 @@ class SheetTitle extends StatelessWidget {
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
         if (text.isNotEmpty) ...[
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(4)),
           Text(text, style: AppRow.subtitleStyle(context)),
         ],
       ],
@@ -432,14 +431,14 @@ class WideButton extends StatelessWidget {
       ),
       textStyle: Theme.of(
         context,
-      ).textTheme.labelLarge?.copyWith(fontSize: AppText.body),
+      ).textTheme.labelLarge?.copyWith(fontSize: context.text.body),
     );
     return icon == null
         ? TextButton(onPressed: onPressed, style: style, child: Text(label))
         : TextButton.icon(
             onPressed: onPressed,
             style: style,
-            icon: Icon(icon!, size: 20),
+            icon: Icon(icon!, size: context.iconSize(20)),
             label: Text(label),
           );
   }
@@ -467,14 +466,14 @@ class NothingHere extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(24, 56, 24, 20),
           child: Column(
             children: [
-              IconTile(icon, size: 64, iconSize: 28),
-              const SizedBox(height: 14),
+              IconTile(icon, size: 64, iconSize: context.iconSize(28)),
+              SizedBox(height: context.space(14)),
               Text(
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: AppText.heading,
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.text.heading,
+                  fontWeight: context.weight(700),
                   height: 1.5,
                   color: p.ink,
                 ),

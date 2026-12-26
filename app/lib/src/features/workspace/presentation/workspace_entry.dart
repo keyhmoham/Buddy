@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/utils/deferred_loader.dart';
 import '../../../domain/models/post.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/deferred_destination.dart';
 import 'workspace_screen.dart' deferred as workspace;
 

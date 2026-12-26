@@ -8,9 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'app_widgets.dart' show KitOn;
 import 'palette.dart';
@@ -150,8 +150,8 @@ class _KitMarkdownState extends State<KitMarkdown> {
           3 => theme.textTheme.titleMedium,
           _ => theme.textTheme.titleSmall,
         })!
-            .copyWith(fontWeight: level <= 2 ? FontWeight.w700 : FontWeight.w700, color: s.onSurface, height: 1.3);
-        blocks.add(Padding(padding: EdgeInsets.only(top: blocks.isEmpty ? 0 : (level <= 2 ? 10 : 4)), child: rich(h.group(2)!, style)));
+            .copyWith(fontWeight: level <= 2 ? context.weight(700) : context.weight(700), color: s.onSurface, height: 1.3);
+        blocks.add(Padding(padding: EdgeInsets.only(top: blocks.isEmpty ? 0 : (level <= 2 ? context.space(10) : context.space(4))), child: rich(h.group(2)!, style)));
         continue;
       }
       if (RegExp(r'^\s*([-*_])(\s*\1){2,}\s*$').hasMatch(line)) {
@@ -199,7 +199,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
               border: TableBorder(horizontalInside: BorderSide(color: s.outlineVariant.withValues(alpha: .6))),
               children: [
                 TableRow(decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)), children: [
-                  for (final c in head) Padding(padding: const EdgeInsets.all(10), child: rich(c, body.copyWith(fontWeight: FontWeight.w700))),
+                  for (final c in head) Padding(padding: const EdgeInsets.all(10), child: rich(c, body.copyWith(fontWeight: context.weight(700)))),
                 ]),
                 for (final r in rows)
                   TableRow(children: [
@@ -227,7 +227,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
           final task = m.group(3);
           final done = task != null && task.toLowerCase().contains('x');
           final bullet = task != null
-              ? Icon(done ? AppIcons.squareCheck : AppIcons.square, size: 18, color: done ? s.primary : s.onSurfaceVariant)
+              ? Icon(done ? AppIcons.squareCheck : AppIcons.square, size: context.iconSize(18), color: done ? s.primary : s.onSurfaceVariant)
               : (RegExp(r'^\d').hasMatch(marker)
                   ? Text('${marker.replaceAll(')', '.')} ', style: body.copyWith(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]))
                   : Padding(
@@ -235,7 +235,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
                       child: Container(width: 6, height: 6, decoration: BoxDecoration(color: depth == 0 ? s.primary : s.onSurfaceVariant, shape: depth == 0 ? BoxShape.circle : BoxShape.rectangle)),
                     ));
           items.add(Padding(
-            padding: EdgeInsetsDirectional.only(start: 18.0 * depth, top: 2, bottom: 2),
+            padding: EdgeInsetsDirectional.only(start: 18.0 * depth, top: context.space(2), bottom: context.space(2)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SizedBox(width: 22, child: Align(alignment: AlignmentDirectional.topStart, child: bullet)),
               Expanded(child: rich(m.group(4)!, done ? body.copyWith(decoration: TextDecoration.lineThrough, color: s.onSurfaceVariant) : body)),
@@ -256,7 +256,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
     flush();
     return LayoutBuilder(builder: (context, box) {
       final col = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        for (var k = 0; k < blocks.length; k++) Padding(padding: EdgeInsets.only(top: k == 0 ? 0 : (dense ? 6 : 10)), child: blocks[k]),
+        for (var k = 0; k < blocks.length; k++) Padding(padding: EdgeInsets.only(top: k == 0 ? 0 : (dense ? context.space(6) : context.space(10))), child: blocks[k]),
       ]);
       return box.maxWidth.isFinite ? col : SizedBox(width: 480, child: col);
     });
@@ -330,7 +330,7 @@ class _KitLogViewState extends State<KitLogView> {
             TextSpan(children: [
               if (numbers) TextSpan(text: '${(i + 1).toString().padLeft(4)}  ', style: mono.copyWith(color: p.textMuted)),
               if (showTime && l.$1 != null) TextSpan(text: '${l.$1}  ', style: mono.copyWith(color: p.textMuted)),
-              if (l.$2 != null) TextSpan(text: '${l.$2!.toUpperCase().padRight(5)} ', style: mono.copyWith(color: levelColor(l.$2), fontWeight: FontWeight.w700)),
+              if (l.$2 != null) TextSpan(text: '${l.$2!.toUpperCase().padRight(5)} ', style: mono.copyWith(color: levelColor(l.$2), fontWeight: context.weight(700))),
               if (l.$4 != null) TextSpan(text: '${l.$4}: ', style: mono.copyWith(color: s.tertiary)),
               TextSpan(text: l.$3),
             ]),
@@ -350,8 +350,8 @@ class _KitLogViewState extends State<KitLogView> {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             color: context.surfaceColor(SurfaceRole.inset),
             child: Row(children: [
-              Icon(AppIcons.terminal, size: 16, color: s.onSurfaceVariant),
-              const SizedBox(width: 8),
+              Icon(AppIcons.terminal, size: context.iconSize(16), color: s.onSurfaceVariant),
+              SizedBox(width: context.space(8)),
               Expanded(child: Text(asText(widget.props['title']), style: theme.textTheme.labelLarge)),
               Text('${shown.length} lines', style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
             ]),
@@ -488,7 +488,7 @@ class _KitDiffViewState extends State<KitDiffView> {
       }
       i = j;
     }
-    final mono = TextStyle(fontFamily: 'monospace', fontSize: AppText.label, height: 1.5, color: s.onSurface);
+    final mono = TextStyle(fontFamily: 'monospace', fontSize: context.text.label, height: 1.5, color: s.onSurface);
     final addBg = VizPalette.good.withValues(alpha: p.dark ? .18 : .12), delBg = VizPalette.critical.withValues(alpha: p.dark ? .18 : .1);
     String no(int? n) => (n == null ? '' : '$n').padLeft(4);
     final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
@@ -499,7 +499,7 @@ class _KitDiffViewState extends State<KitDiffView> {
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(text: '${no(r.oldNo)} ${no(r.newNo)} ', style: mono.copyWith(color: p.textMuted)),
-                TextSpan(text: r.kind == ' ' ? '  ' : '${r.kind} ', style: mono.copyWith(color: r.kind == '+' ? VizPalette.good : (r.kind == '-' ? VizPalette.critical : null), fontWeight: FontWeight.w700)),
+                TextSpan(text: r.kind == ' ' ? '  ' : '${r.kind} ', style: mono.copyWith(color: r.kind == '+' ? VizPalette.good : (r.kind == '-' ? VizPalette.critical : null), fontWeight: context.weight(700))),
                 TextSpan(text: r.text),
               ]),
               style: mono,
@@ -513,8 +513,8 @@ class _KitDiffViewState extends State<KitDiffView> {
               color: context.surfaceColor(SurfaceRole.inset),
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
               child: Row(children: [
-                Icon(AppIcons.chevronsUpDown, size: 16, color: s.primary),
-                const SizedBox(width: 8),
+                Icon(AppIcons.chevronsUpDown, size: context.iconSize(16), color: s.primary),
+                SizedBox(width: context.space(8)),
                 Text(context.l10n.unchangedLines(count), style: theme.textTheme.labelMedium?.copyWith(color: s.primary)),
               ]),
             ),
@@ -528,12 +528,12 @@ class _KitDiffViewState extends State<KitDiffView> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           color: context.surfaceColor(SurfaceRole.inset),
           child: Row(children: [
-            Icon(AppIcons.fileDiff, size: 16, color: s.onSurfaceVariant),
-            const SizedBox(width: 8),
+            Icon(AppIcons.fileDiff, size: context.iconSize(16), color: s.onSurfaceVariant),
+            SizedBox(width: context.space(8)),
             Expanded(child: Text(asText(widget.props['title'] ?? widget.props['file'] ?? 'Changes'), overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(fontFamily: 'monospace'))),
-            Text('+$adds', style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.good, fontWeight: FontWeight.w700)),
-            const SizedBox(width: 8),
-            Text('−$dels', style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.critical, fontWeight: FontWeight.w700)),
+            Text('+$adds', style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.good, fontWeight: context.weight(700))),
+            SizedBox(width: context.space(8)),
+            Text('−$dels', style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.critical, fontWeight: context.weight(700))),
           ]),
         ),
         ConstrainedBox(
@@ -582,7 +582,7 @@ class KitQrCode extends StatelessWidget {
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         tile,
         if (props['label'] != null) ...[
-          const SizedBox(height: 8),
+          SizedBox(height: context.space(8)),
           Text(asText(props['label']), style: theme.textTheme.labelLarge),
         ],
       ]),

@@ -3,53 +3,54 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../../design/tokens/app_icons.dart';
-import '../../../shared/app_dependencies.dart';
-import '../../../core/utils/deferred_loader.dart';
-import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/inline_text.dart';
-import '../../../shared/library_presence.dart';
-import '../../../design/layout/app_layout.dart';
-import '../../../design/layout/feature_visibility.dart';
-import '../../../design/layout/breakpoints.dart';
-import '../../../design/layout/split_pane.dart';
-import '../../../domain/models/bot.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/active_timer.dart';
+import '../../../core/utils/deferred_loader.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../shared/widgets/bot_avatar.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/layout/app_layout.dart';
+import '../../../design/layout/breakpoints.dart';
+import '../../../design/layout/feature_visibility.dart';
+import '../../../design/layout/split_pane.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../domain/models/bot.dart';
+import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/room_message.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/library_presence.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
-import '../../messengers/presentation/bridged_chat_view.dart';
+import '../../../shared/widgets/bot_avatar.dart';
+import '../../../shared/widgets/chat_avatar.dart';
+import '../../../shared/widgets/report_dialog.dart';
 import '../../calls/presentation/call_page.dart' deferred as call_page;
+import '../../conversation/presentation/widgets/room_chat.dart';
+import '../../conversation/presentation/widgets/room_chat_chrome.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
+import '../../desk_host/presentation/deferred_desk_panel.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
-import '../../workspace/presentation/workspace_entry.dart' as entry;
-import '../../conversation/presentation/widgets/room_chat.dart';
+import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import '../../voice/live/live_voice_backend.dart';
 import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
-import '../../../shared/widgets/report_dialog.dart';
-import 'widgets/brain_status.dart';
-import '../../../core/utils/active_timer.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../desk_host/presentation/deferred_desk_panel.dart';
-import '../../../shared/widgets/chat_avatar.dart';
-import 'agent_voice_sheet.dart';
-import '../../conversation/presentation/widgets/room_chat_chrome.dart';
-import '../../workspace/presentation/workspace_library_flyout.dart';
-import '../../../design/widgets/app_menu.dart';
+import '../../workspace/presentation/workspace_entry.dart' as entry;
 import '../../workspace/presentation/workspace_library.dart';
-import '../../../design/widgets/app_dialog.dart';
-import '../../../domain/models/chat_summary.dart';
-import '../../../domain/models/room_message.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
+import '../../workspace/presentation/workspace_library_flyout.dart';
+import 'agent_voice_sheet.dart';
+import 'widgets/brain_status.dart';
 
 part 'chat_page/agents.dart';
 part 'chat_page/conversation.dart';
@@ -360,7 +361,7 @@ class _ChatPageState extends _ChatPageBase
                     onPressed: _openLibrary,
                   ),
                 ..._callActions(),
-                const SizedBox(width: 2),
+                SizedBox(width: context.space(2)),
                 _menu(),
               ],
         bare: true,

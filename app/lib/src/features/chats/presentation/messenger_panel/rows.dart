@@ -82,7 +82,7 @@ mixin _ChatListRows on _ChatListBase {
       return Column(
         children: [
           for (var i = 0; i < 6; i++) ...[
-            if (i > 0) const SizedBox(height: 4),
+            if (i > 0) SizedBox(height: context.space(4)),
             const SkeletonListTile(),
           ],
         ],
@@ -151,7 +151,7 @@ mixin _ChatListRows on _ChatListBase {
               color: scheme.primary,
             ),
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: context.space(10)),
           Expanded(
             child: Text(
               label,
@@ -181,8 +181,8 @@ mixin _ChatListRows on _ChatListBase {
     final space = entry as SpaceEntry;
     final open = _openSpaces.contains(space.spaceId);
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
+      duration: context.motion(220),
+      curve: context.motionCurve,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: context.palette.ask.withValues(alpha: open ? .6 : 0),
@@ -200,8 +200,8 @@ mixin _ChatListRows on _ChatListBase {
             onToggle: () => _toggleSpace(space.spaceId),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
+            duration: context.motion(220),
+            curve: context.motionCurve,
             alignment: Alignment.topCenter,
             child: open
                 ? SpaceRooms(

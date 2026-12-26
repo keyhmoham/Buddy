@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/pack_switch.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../domain/models/llm_provider.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/status_tag.dart';
-import 'admin_widgets.dart';
-import '../../../design/widgets/app_dialog.dart';
+import '../../../domain/models/llm_provider.dart';
 import 'admin_cards.dart';
-import '../../../design/theme/pack_switch.dart';
+import 'admin_widgets.dart';
 
 /// Admin panel section managing the node's LLM providers: API keys (owned by
 /// the admin's account), the models agents can choose as their backbone and the
@@ -162,29 +162,29 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
               hint:
                   missing > 0 ? context.l10n.agentsCannotUseThese : context.l10n.everyKeyIsSet),
         ]),
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         LayoutBuilder(builder: (context, constraints) {
           final text = AdminText(
             context.l10n.agentsRunOnTheseProvidersToken,
-            style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
           );
           final add = FilledButton.icon(
             onPressed: () => _edit(),
-            icon: const Icon(AppIcons.plus, size: 18),
+            icon: Icon(AppIcons.plus, size: context.iconSize(18)),
             label: AdminText(context.l10n.addProvider),
           );
           if (constraints.maxWidth < 560) {
             return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [text, const SizedBox(height: 10), add]);
+                children: [text, SizedBox(height: context.space(10)), add]);
           }
           return Row(children: [
             Expanded(child: text),
-            const SizedBox(width: 12),
+            SizedBox(width: context.space(12)),
             add,
           ]);
         }),
-        const SizedBox(height: 14),
+        SizedBox(height: context.space(14)),
         if (_providers.isEmpty)
           AdminEmptyState(context.l10n.noProvidersYet,
               context.l10n.agentsNeedAnEnabledProviderWith,
@@ -206,7 +206,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             AdminAvatar(p.name, size: 44, icon: AppIcons.hub),
-            const SizedBox(width: 12),
+            SizedBox(width: context.space(12)),
             Expanded(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -214,11 +214,11 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
                     AdminText(p.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: AppText.lead, fontWeight: FontWeight.w700)),
+                        style: TextStyle(
+                            fontSize: context.text.lead, fontWeight: context.weight(700))),
                     AdminText(p.kind,
                         style: TextStyle(
-                            fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                            fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                   ]),
             ),
             if (p.isDefault) StatusTag(context.l10n.defaultLabel, AppColors.primaryOf(context)),
@@ -227,44 +227,44 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
               onChanged: (v) => _quick(p, enabled: v),
             ),
           ]),
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           AdminKeyValue(context.l10n.endpoint,
               p.baseUrl.isEmpty ? 'Default for the kind' : p.baseUrl),
           Row(children: [
             Expanded(
                 child: AdminText(context.l10n.apiKey,
                     style: TextStyle(
-                        fontSize: AppText.label, color: scheme.onSurfaceVariant))),
+                        fontSize: context.text.label, color: scheme.onSurfaceVariant))),
             AdminStatusPill(p.hasKey ? 'ok' : 'error'),
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             AdminText(
                 p.hasKey
                     ? (p.keyPreview.isEmpty ? 'Set' : p.keyPreview)
                     : context.l10n.missing,
                 style: TextStyle(
-                    fontSize: AppText.label,
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.text.label,
+                    fontWeight: context.weight(700),
                     color: p.hasKey ? scheme.onSurface : AppColors.dangerOf(context))),
           ]),
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(4)),
           AdminKeyValue(context.l10n.models, '${p.models.length}'),
-          const SizedBox(height: 4),
+          SizedBox(height: context.space(4)),
           Row(children: [
             if (!p.isDefault)
               TextButton.icon(
                   onPressed:
                       p.enabled ? () => _quick(p, isDefault: true) : null,
-                  icon: const Icon(AppIcons.star, size: 18),
+                  icon: Icon(AppIcons.star, size: context.iconSize(18)),
                   label: AdminText(context.l10n.makeDefault)),
             const Spacer(),
             IconButton(
                 tooltip: context.l10n.edit,
                 onPressed: () => _edit(p),
-                icon: const Icon(AppIcons.pencil, size: 20)),
+                icon: Icon(AppIcons.pencil, size: context.iconSize(20))),
             IconButton(
                 tooltip: context.l10n.delete2,
                 onPressed: () => _delete(p),
-                icon: const Icon(AppIcons.trash2, size: 20)),
+                icon: Icon(AppIcons.trash2, size: context.iconSize(20))),
           ]),
         ]),
       ),
@@ -456,17 +456,17 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                 child:
                     Icon(AppIcons.hub, color: ThemeRoles.selectedInk(context)),
               ),
-              const SizedBox(width: 14),
+              SizedBox(width: context.space(14)),
               Expanded(
                 child: AdminText(editing ? context.l10n.editLlmProvider : context.l10n.addLlmProvider,
-                    style: const TextStyle(
-                        fontSize: AppText.heading, fontWeight: FontWeight.w700)),
+                    style: TextStyle(
+                        fontSize: context.text.heading, fontWeight: context.weight(700))),
               ),
               IconButton(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(AppIcons.close)),
             ]),
-            const SizedBox(height: 12),
+            SizedBox(height: context.space(12)),
             Flexible(
               child: SingleChildScrollView(
                 child: Column(
@@ -483,12 +483,12 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                             AppChoice(kind, kind, icon: AppIcons.hub),
                         ],
                       ),
-                      const SizedBox(height: 18),
+                      SizedBox(height: context.space(18)),
                       _field(context.l10n.displayName, name),
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(10)),
                       _field(context.l10n.baseUrlOpenaiCompatible, baseUrl,
                           hint: 'https://…/v1'),
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(10)),
                       _field(
                         context.l10n.apiKey,
                         apiKey,
@@ -497,8 +497,8 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                             ? context.l10n.leaveEmptyToKeep(widget.provider!.keyPreview)
                             : context.l10n.pasteTheProviderApiKey,
                       ),
-                      const SizedBox(height: 6),
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(6)),
+                      SizedBox(height: context.space(10)),
                       AppSwitchCard(
                         icon: AppIcons.power,
                         title: context.l10n.enabled,
@@ -506,7 +506,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                         value: enabled,
                         onChanged: (v) => setState(() => enabled = v),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: context.space(10)),
                       AppSwitchCard(
                         icon: AppIcons.starFilled,
                         title: context.l10n.defaultProvider,
@@ -515,7 +515,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                         value: isDefault,
                         onChanged: (v) => setState(() => isDefault = v),
                       ),
-                      const SizedBox(height: 18),
+                      SizedBox(height: context.space(18)),
                       _label(context.l10n.modelsAndTokenPricesCreditsPer),
                       for (var i = 0; i < rows.length; i++)
                         Padding(
@@ -528,7 +528,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                                   flex: 2,
                                   child: _field(context.l10n.inputPrice, rows[i].input,
                                       number: true)),
-                              const SizedBox(width: 8),
+                              SizedBox(width: context.space(8)),
                               Expanded(
                                   flex: 2,
                                   child: _field(context.l10n.outputPrice, rows[i].output,
@@ -540,21 +540,21 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                                     : () => setState(() {
                                           rows.removeAt(i).dispose();
                                         }),
-                                icon: const Icon(AppIcons.circleMinus,
-                                    size: 18),
+                                icon: Icon(AppIcons.circleMinus,
+                                    size: context.iconSize(18)),
                               ),
                             ];
                             // On phones the id gets its own line.
                             if (box.maxWidth < 440) {
                               return Column(children: [
                                 id,
-                                const SizedBox(height: 8),
+                                SizedBox(height: context.space(8)),
                                 Row(children: prices),
                               ]);
                             }
                             return Row(children: [
                               Expanded(flex: 3, child: id),
-                              const SizedBox(width: 8),
+                              SizedBox(width: context.space(8)),
                               ...prices,
                             ]);
                           }),
@@ -564,18 +564,18 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                         child: TextButton.icon(
                           onPressed: () =>
                               setState(() => rows.add(_ModelRow())),
-                          icon: const Icon(AppIcons.plus, size: 18),
+                          icon: Icon(AppIcons.plus, size: context.iconSize(18)),
                           label: AdminText(context.l10n.addModel),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: context.space(8)),
                       _label(context.l10n.imageGenerationOptional),
                       Row(children: [
                         Expanded(
                             flex: 3,
                             child: _field(context.l10n.imageModel, imageModel,
                                 hint: context.l10n.eGGptImage1)),
-                        const SizedBox(width: 8),
+                        SizedBox(width: context.space(8)),
                         Expanded(
                             flex: 2,
                             child: _field(context.l10n.creditsImage, imagePrice,
@@ -584,12 +584,12 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                     ]),
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: [
               TextButton(
                   onPressed: () => Navigator.pop(context),
                   child: AdminText(context.l10n.cancel)),
-              const SizedBox(width: 8),
+              SizedBox(width: context.space(8)),
               FilledButton.icon(
                 onPressed: saving ? null : _save,
                 icon: saving
@@ -597,7 +597,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(AppIcons.check, size: 18),
+                    : Icon(AppIcons.check, size: context.iconSize(18)),
                 label: AdminText(context.l10n.save),
               ),
             ]),
@@ -610,7 +610,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
   Widget _label(String text) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: AdminText(text,
-          style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700)));
+          style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700))));
 
   Widget _field(String label, TextEditingController c,
           {String? hint, bool obscure = false, bool number = false}) =>

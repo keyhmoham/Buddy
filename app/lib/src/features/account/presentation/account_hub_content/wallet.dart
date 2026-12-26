@@ -51,7 +51,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                   subtitle: context.l10n.expires2(accountDate(g['expires_at'])),
                   trailing: Text(
                     signedCredits(g['amount']),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: context.weight(700)),
                   ),
                 ),
             ],
@@ -100,7 +100,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                       trailing: Text(
                         signedCredits(e['amount']),
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: context.weight(700),
                           color: asJsonNum(e['amount']) >= 0
                               ? AppColors.successOf(context)
                               : scheme.onSurface,
@@ -121,7 +121,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                       '${accountDate(p['created_at'])} · ${p['status'] ?? 'credited'}',
                   trailing: Text(
                     credits(p['amount'] ?? p['credits']),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: context.weight(700)),
                   ),
                 ),
             ],
@@ -158,7 +158,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                       context.l10n.agentModels(credits(p['agent_time']), credits(p['llm'])),
                   trailing: Text(
                     credits(p['spent']),
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: context.weight(700)),
                   ),
                   onTap: () => widget.onAction('usage', 'summary', {
                     'space': p['space_id'],
@@ -193,8 +193,8 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: context.space(10),
+          runSpacing: context.space(10),
           children: [
             SizedBox(
               width: 168,
@@ -233,7 +233,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
           ],
         ),
         if (active.isNotEmpty) ...[
-          const SizedBox(height: 18),
+          SizedBox(height: context.space(18)),
           AdminSectionCard(
             title: context.l10n.creditsThatExpire,
             icon: AppIcons.hourglass,
@@ -250,9 +250,9 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
             ),
           ),
         ],
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         _creditRequests(),
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         Row(
           children: [
             Expanded(child: EyebrowLabel(context.l10n.walletActivity)),
@@ -260,20 +260,20 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
               FilledButton.icon(
                 key: const Key('wallet-bale-pay-wide'),
                 onPressed: widget.onBalePay,
-                icon: const Icon(AppIcons.banknote, size: 17),
+                icon: Icon(AppIcons.banknote, size: context.iconSize(17)),
                 label: Text(context.l10n.buyWithBale),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: context.space(8)),
             ],
             FilledButton.icon(
               onPressed: () =>
                   widget.onAction('finance', 'purchase_confirm', const {}),
-              icon: const Icon(AppIcons.creditCard, size: 17),
+              icon: Icon(AppIcons.creditCard, size: context.iconSize(17)),
               label: Text(context.l10n.addCredits),
             ),
           ],
         ),
-        const SizedBox(height: 9),
+        SizedBox(height: context.space(9)),
         AdminDataTable(
           empty: context.l10n.noWalletActivityYet2,
           columns: [
@@ -301,7 +301,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
           ],
         ),
         if (purchases.isNotEmpty) ...[
-          const SizedBox(height: 18),
+          SizedBox(height: context.space(18)),
           SoftCard(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.sm,
@@ -313,7 +313,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 EyebrowLabel(context.l10n.purchases),
-                const SizedBox(height: AppSpacing.sm),
+                SizedBox(height: context.space(AppSpacing.sm)),
                 QuietList(
                   children: [
                     for (final p in purchases)
@@ -328,8 +328,8 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                           children: [
                             Text(
                               credits(p['amount'] ?? p['credits']),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                              style: TextStyle(
+                                fontWeight: context.weight(700),
                               ),
                             ),
                             AdminStatusPill('${p['status'] ?? 'credited'}'),
@@ -344,9 +344,9 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         ],
         // Usage is melted into the wallet so spend and balance live together.
         if (widget.results.containsKey('usage.projects')) ...[
-          const SizedBox(height: 28),
+          SizedBox(height: context.space(28)),
           EyebrowLabel(context.l10n.usage),
-          const SizedBox(height: 12),
+          SizedBox(height: context.space(12)),
           _usage(),
         ],
       ],
@@ -361,8 +361,8 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: context.space(10),
+          runSpacing: context.space(10),
           children: [
             SizedBox(
               width: 168,
@@ -391,7 +391,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         AdminDataTable(
           empty: context.l10n.noProjectUsageYet2,
           columns: [
@@ -456,7 +456,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
                   ? null
                   : () =>
                         widget.onAction('finance', 'credit_request', const {}),
-              icon: const Icon(AppIcons.handHeart, size: 17),
+              icon: Icon(AppIcons.handHeart, size: context.iconSize(17)),
               label: Text(
                 pending.isNotEmpty ? context.l10n.requestPending : context.l10n.applyForCredits,
               ),

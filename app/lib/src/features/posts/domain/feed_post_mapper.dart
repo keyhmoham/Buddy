@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/counts.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../domain/models/post.dart';
 import '../../../domain/models/feed_post.dart';
-import '../../../core/utils/counts.dart';
+import '../../../domain/models/post.dart';
 
 /// A server post as the feed's card shows it; [workspace] names the space
 /// it was posted in.

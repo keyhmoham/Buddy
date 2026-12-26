@@ -80,7 +80,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
                 title: Text(label),
                 onTap: () => Navigator.pop(context, value),
               ),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
           ],
         ),
       ),
@@ -173,7 +173,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
       builder: (context) => SafeArea(
         child: Padding(
           // Above the keyboard while searching.
-          padding: EdgeInsets.fromLTRB(12, 12, 12, 20 + MediaQuery.viewInsetsOf(context).bottom),
+          padding: EdgeInsets.fromLTRB(context.space(12), context.space(12), context.space(12), context.space(20) + MediaQuery.viewInsetsOf(context).bottom),
           child: ReactionPicker(
             choices: choices,
             mine: mine,
@@ -265,8 +265,8 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     return Padding(
       padding: const EdgeInsets.only(top: 4),
       child: Wrap(
-        spacing: 4,
-        runSpacing: 4,
+        spacing: context.space(4),
+        runSpacing: context.space(4),
         children: [
           for (final e in counts.entries)
             Container(
@@ -277,7 +277,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
               ),
               child: Text(
                 e.value > 1 ? '${e.key} ${e.value}' : e.key,
-                style: const TextStyle(fontSize: AppText.label, height: 1.55),
+                style: TextStyle(fontSize: context.text.label, height: 1.55),
               ),
             ),
         ],

@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../shared/rich_text/rich_post_content.dart';
-import '../../../../shared/widgets/chat_avatar.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/room_message.dart';
+import '../../../../shared/app_dependencies.dart';
+import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../shared/widgets/chat_avatar.dart';
 
 /// Opens a picker of the caller's chats and project rooms to forward
 /// [message] into. Returns how many destinations received it.
@@ -205,13 +205,13 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(context.l10n.forwardTo,
-                          style: const TextStyle(
-                              fontSize: AppText.heading, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
+                          style: TextStyle(
+                              fontSize: context.text.heading, fontWeight: context.weight(700))),
+                      SizedBox(height: context.space(2)),
                       Text(
                         context.l10n.directChatsAndProjectRoomsYou,
                         style: TextStyle(
-                            fontSize: AppText.label, color: scheme.onSurfaceVariant),
+                            fontSize: context.text.label, color: scheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -240,7 +240,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 isDense: true,
-                prefixIcon: const Icon(AppIcons.search, size: 20),
+                prefixIcon: Icon(AppIcons.search, size: context.iconSize(20)),
                 hintText: context.l10n.searchChats,
                 filled: true,
                 fillColor: context.surfaceColor(SurfaceRole.inset),
@@ -253,9 +253,9 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
           ),
           Expanded(
             child: _loading
-                ? const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Column(children: [
+                ? Padding(
+                    padding: context.insets(const EdgeInsets.all(16)),
+                    child: const Column(children: [
                       SkeletonListTile(),
                       SkeletonListTile(),
                       SkeletonListTile(),
@@ -269,12 +269,12 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(AppIcons.cloudOff,
-                                  size: 36, color: scheme.onSurfaceVariant),
-                              const SizedBox(height: 10),
+                                  size: context.iconSize(36), color: scheme.onSurfaceVariant),
+                              SizedBox(height: context.space(10)),
                               Text(context.l10n.chatsCouldNotBeLoaded,
                                   style:
-                                      const TextStyle(fontWeight: FontWeight.w700)),
-                              const SizedBox(height: 8),
+                                      TextStyle(fontWeight: context.weight(700))),
+                              SizedBox(height: context.space(8)),
                               TextButton(
                                   onPressed: () {
                                     setState(() {
@@ -298,7 +298,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                                     : context.l10n.noChatMatches(_query.text.trim()),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    fontSize: AppText.body,
+                                    fontSize: context.text.body,
                                     color: scheme.onSurfaceVariant),
                               ),
                             ),
@@ -353,7 +353,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                   hintText: context.l10n.addAMessageOptional,
                 ),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: context.space(10)),
             ],
             Row(
               children: [
@@ -363,7 +363,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                         ? context.l10n.pickOneOrMoreChats
                         : '${_selected.length} selected',
                     style: TextStyle(
-                        fontSize: AppText.label, color: scheme.onSurfaceVariant),
+                        fontSize: context.text.label, color: scheme.onSurfaceVariant),
                   ),
                 ),
                 FilledButton.icon(
@@ -374,7 +374,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(AppIcons.forwardTo, size: 18),
+                      : Icon(AppIcons.forwardTo, size: context.iconSize(18)),
                   label: Text(_sending ? context.l10n.sending : context.l10n.forward),
                 ),
               ],
@@ -414,30 +414,30 @@ class _Preview extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(AppIcons.forwardTo, size: 16, color: scheme.primary),
-              const SizedBox(width: 6),
+              Icon(AppIcons.forwardTo, size: context.iconSize(16), color: scheme.primary),
+              SizedBox(width: context.space(6)),
               Expanded(
                 child: Text(context.l10n.from(who),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                         color: scheme.primary)),
               ),
               if (files > 0)
                 Text(
                   files == 1 ? context.l10n.n1File : '$files files',
                   style: TextStyle(
-                      fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                      fontSize: context.text.small, color: scheme.onSurfaceVariant),
                 ),
             ],
           ),
           if (body.isNotEmpty) ...[
-            const SizedBox(height: 6),
+            SizedBox(height: context.space(6)),
             DefaultTextStyle.merge(
               style: TextStyle(
-                  fontSize: AppText.label, height: 1.35, color: scheme.onSurface),
+                  fontSize: context.text.label, height: 1.35, color: scheme.onSurface),
               child: RichPostContent(body,
                   headers: headers, resolveUrl: resolveUrl),
             ),
@@ -446,7 +446,7 @@ class _Preview extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(context.l10n.attachment,
                   style: TextStyle(
-                      fontSize: AppText.label,
+                      fontSize: context.text.label,
                       fontStyle: FontStyle.italic,
                       color: scheme.onSurfaceVariant)),
             ),
@@ -485,7 +485,7 @@ class _ChatRow extends StatelessWidget {
       color: selected
           ? ThemeRoles.selectedFill(context)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: context.corners(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -497,7 +497,7 @@ class _ChatRow extends StatelessWidget {
                 chat: chat,
                 radius: 20,
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -505,17 +505,17 @@ class _ChatRow extends StatelessWidget {
                     Text(chat.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                        style: TextStyle(fontWeight: context.weight(700))),
                     Text(subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+                            fontSize: context.text.small, color: scheme.onSurfaceVariant)),
                   ],
                 ),
               ),
               AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
+                duration: context.motion(160),
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
@@ -528,7 +528,7 @@ class _ChatRow extends StatelessWidget {
                 ),
                 child: selected
                     ? Icon(AppIcons.check,
-                        size: 14, color: scheme.onPrimary)
+                        size: context.iconSize(14), color: scheme.onPrimary)
                     : null,
               ),
             ],

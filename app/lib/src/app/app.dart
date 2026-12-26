@@ -3,24 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import '../shared/app_dependencies.dart';
-import '../core/utils/deferred_loader.dart';
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
+import '../core/utils/deferred_loader.dart';
+import '../design/customization/theme_changes.dart';
+import '../design/customization/theme_pack_controller.dart';
+import '../design/layout/pane_layout.dart';
 import '../design/theme/app_settings.dart';
 import '../design/theme/app_theme.dart';
 import '../design/theme/halo_ring_cache.dart';
-import '../features/themes/data/session_theme_sync.dart';
-import '../design/customization/theme_pack_controller.dart';
-import '../shared/theme_slots/theme_runtime_scope.dart';
 import '../features/auth/presentation/auth_screen.dart';
 import '../features/calls/presentation/call_overlay.dart';
 import '../features/gadgets/presentation/gadgets_overlay.dart';
+import '../features/themes/data/session_theme_sync.dart';
+import '../shared/app_dependencies.dart';
+import '../shared/navigation/app_routes.dart';
+import '../shared/theme_slots/theme_runtime_scope.dart';
 import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
-import '../shared/navigation/app_routes.dart';
-import '../design/layout/pane_layout.dart';
-import '../design/customization/theme_changes.dart';
 
 /// A platform's own home (its published frontend), loaded on first use.
 final _platformHome = DeferredLoader(() => platform.loadLibrary());

@@ -31,7 +31,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
     final narrow = _narrow;
     final reset = InkWell(
       key: const ValueKey('board-zoom-reset'),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: context.corners(12),
       onTap: () => _glideTo(Offset(0, widget.topInset), 1),
       child: Tooltip(
         message: context.l10n.resetZoom,
@@ -97,7 +97,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
             child: Center(
               child: ActionChip(
                 key: const ValueKey('board-new-offscreen'),
-                avatar: const Icon(AppIcons.spark, size: 16),
+                avatar: Icon(AppIcons.spark, size: context.iconSize(16)),
                 label: Text(
                   narrow
                       ? context.l10n.newOutOfViewShow
@@ -184,7 +184,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
       tooltip: context.l10n.appsOnThisBoard,
       icon: Icon(
         AppIcons.miniApps,
-        size: 20,
+        size: context.iconSize(20),
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
       onSelected: (v) {
@@ -211,9 +211,9 @@ mixin _FreeDeskBars on _FreeDeskBase {
                   c.isMinimized(w.id)
                       ? AppIcons.appWindow
                       : AppIcons.appWindow,
-                  size: 18,
+                  size: context.iconSize(18),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: context.space(10)),
                 Flexible(
                   child: Text(
                     w.label.isEmpty ? context.l10n.window : w.label,
@@ -229,8 +229,8 @@ mixin _FreeDeskBars on _FreeDeskBase {
             value: p,
             child: Row(
               children: [
-                const Icon(AppIcons.pin, size: 18),
-                const SizedBox(width: 10),
+                Icon(AppIcons.pin, size: context.iconSize(18)),
+                SizedBox(width: context.space(10)),
                 Flexible(
                   child: Text(
                     context.l10n.openNamed(p.label.isEmpty ? context.l10n.pinnedApp : p.label),

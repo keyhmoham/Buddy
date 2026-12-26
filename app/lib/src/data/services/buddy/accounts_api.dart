@@ -1,9 +1,10 @@
 import 'dart:async';
+
 import '../../../core/platform/platform_mode.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/profile.dart';
-import 'buddy_api.dart';
 import '../buddy_service.dart';
+import 'buddy_api.dart';
 
 /// The person: profile, wallet, preferences and what they follow.
 mixin AccountsApi on BuddyApi {

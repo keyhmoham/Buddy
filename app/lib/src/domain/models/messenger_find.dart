@@ -3,8 +3,8 @@
 library;
 
 import 'messenger.dart';
-import 'messenger_message.dart';
 import 'messenger_group.dart';
+import 'messenger_message.dart';
 
 int _int(Object? v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 String _str(Object? v) => v is String ? v : (v == null ? '' : '$v');

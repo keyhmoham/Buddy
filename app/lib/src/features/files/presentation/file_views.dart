@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:pdfrx/pdfrx.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
@@ -84,25 +85,25 @@ class _ZoomableState extends State<Zoomable> {
           bottom: 10,
           child: Material(
             color: context.surfaceColor(SurfaceRole.overlay),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: context.corners(16),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
                   tooltip: context.l10n.zoomOut,
                   onPressed: () => _zoom(1 / 1.4),
-                  icon: const Icon(AppIcons.zoomOut, size: 19),
+                  icon: Icon(AppIcons.zoomOut, size: context.iconSize(19)),
                 ),
                 IconButton(
                   tooltip: context.l10n.fit,
                   onPressed: () =>
                       setState(() => _transform.value = Matrix4.identity()),
-                  icon: const Icon(AppIcons.expand, size: 19),
+                  icon: Icon(AppIcons.expand, size: context.iconSize(19)),
                 ),
                 IconButton(
                   tooltip: context.l10n.zoomIn,
                   onPressed: () => _zoom(1.4),
-                  icon: const Icon(AppIcons.zoomIn, size: 19),
+                  icon: Icon(AppIcons.zoomIn, size: context.iconSize(19)),
                 ),
               ],
             ),
@@ -182,7 +183,7 @@ class _PdfViewState extends State<PdfView> {
             child: Center(
               child: Material(
                 color: context.surfaceColor(SurfaceRole.overlay),
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: context.corners(20),
                 elevation: 2,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -196,9 +197,9 @@ class _PdfViewState extends State<PdfView> {
                     ),
                     Text(
                       '$_page / $_pages',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: [FontFeature.tabularFigures()],
+                      style: TextStyle(
+                        fontWeight: context.weight(700),
+                        fontFeatures: [const FontFeature.tabularFigures()],
                       ),
                     ),
                     IconButton(
@@ -208,16 +209,16 @@ class _PdfViewState extends State<PdfView> {
                           : () => _controller.goToPage(pageNumber: _page + 1),
                       icon: const Icon(AppIcons.chevronForward),
                     ),
-                    const SizedBox(width: 4),
+                    SizedBox(width: context.space(4)),
                     IconButton(
                       tooltip: context.l10n.zoomOut,
                       onPressed: () => _controller.zoomDown(),
-                      icon: const Icon(AppIcons.zoomOut, size: 19),
+                      icon: Icon(AppIcons.zoomOut, size: context.iconSize(19)),
                     ),
                     IconButton(
                       tooltip: context.l10n.zoomIn,
                       onPressed: () => _controller.zoomUp(),
-                      icon: const Icon(AppIcons.zoomIn, size: 19),
+                      icon: Icon(AppIcons.zoomIn, size: context.iconSize(19)),
                     ),
                   ],
                 ),
@@ -266,16 +267,16 @@ class _FontPreviewState extends State<FontPreview> {
     if (_failed) return HexView(widget.bytes);
     final family = _family;
     if (family == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: SkeletonParagraph(lines: 4, lineHeight: 24),
+      return Padding(
+        padding: context.insets(const EdgeInsets.all(24)),
+        child: const SkeletonParagraph(lines: 4, lineHeight: 24),
       );
     }
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
         Text(widget.name, style: TextStyle(fontFamily: family, fontSize: 34)),
-        const SizedBox(height: 18),
+        SizedBox(height: context.space(18)),
         for (final size in const [12.0, 18.0, 24.0, 36.0, 54.0])
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
@@ -286,7 +287,7 @@ class _FontPreviewState extends State<FontPreview> {
           ),
         Text(
           context.l10n.abcdefghijklmnopqrstuvwxyzAbcdefghijklmnopqr,
-          style: TextStyle(fontFamily: family, fontSize: AppText.heading, height: 1.5),
+          style: TextStyle(fontFamily: family, fontSize: context.text.heading, height: 1.5),
         ),
       ],
     );
@@ -314,7 +315,7 @@ class HexView extends StatelessWidget {
             bytes.length > _limit
                 ? context.l10n.binaryFileSizeTruncated(formatBytes(bytes.length), formatBytes(_limit))
                 : context.l10n.binaryFileSize(formatBytes(bytes.length)),
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ),
         Expanded(
@@ -347,7 +348,7 @@ class HexView extends StatelessWidget {
                   ],
                 ),
                 softWrap: false,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small),
+                style: TextStyle(fontFamily: 'monospace', fontSize: context.text.small),
               );
             },
           ),
@@ -377,26 +378,26 @@ class FileMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 40, color: scheme.outline),
-            const SizedBox(height: 10),
+            Icon(icon, size: context.iconSize(40), color: scheme.outline),
+            SizedBox(height: context.space(10)),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              style: TextStyle(fontWeight: context.weight(700)),
             ),
             if (detail.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               Text(
                 detail,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
             ],
             if (onRetry != null) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               OutlinedButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(AppIcons.refreshCw, size: 18),
+                icon: Icon(AppIcons.refreshCw, size: context.iconSize(18)),
                 label: Text(context.l10n.tryAgain),
               ),
             ],

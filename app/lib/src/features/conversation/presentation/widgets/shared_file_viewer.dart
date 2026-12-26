@@ -3,23 +3,23 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/file_ids.dart';
+import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../domain/models/uploaded_file.dart';
-import '../../../../data/services/buddy_service.dart';
+import '../../../../design/widgets/app_sheet.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../computer/presentation/computer_view.dart' show computerSheetBreakpoint;
-import '../../../desk/presentation/desk_controller.dart';
+import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/files/file_types.dart';
-import '../../../files/presentation/file_viewer.dart';
-import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/download_helper.dart';
-import '../../../../core/utils/file_ids.dart';
-import '../../../../design/widgets/app_sheet.dart';
+import '../../../../shared/media/media_players.dart';
+import '../../../computer/presentation/computer_view.dart' show computerSheetBreakpoint;
+import '../../../desk/presentation/desk_controller.dart';
+import '../../../files/presentation/file_viewer.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide
@@ -126,7 +126,7 @@ class SharedFileViewer extends StatelessWidget {
               tooltip: context.l10n.download,
               visualDensity: VisualDensity.compact,
               onPressed: () => _save(context),
-              icon: const Icon(AppIcons.download, size: 19),
+              icon: Icon(AppIcons.download, size: context.iconSize(19)),
             ),
           ],
         ),
@@ -154,7 +154,7 @@ class SharedFileViewer extends StatelessWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       color: type.color.withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: context.corners(12),
                     ),
                     child: Icon(
                       file.isVideo
@@ -162,11 +162,11 @@ class SharedFileViewer extends StatelessWidget {
                           : file.isPlayableAudio
                           ? AppIcons.audioLines
                           : type.icon,
-                      size: 19,
+                      size: context.iconSize(19),
                       color: type.color,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: context.space(10)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,16 +175,16 @@ class SharedFileViewer extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: AppText.body,
-                            fontWeight: FontWeight.w700,
+                          style: TextStyle(
+                            fontSize: context.text.body,
+                            fontWeight: context.weight(700),
                           ),
                         ),
                         if (file.size > 0)
                           Text(
                             file.humanSize,
                             style: TextStyle(
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
@@ -195,7 +195,7 @@ class SharedFileViewer extends StatelessWidget {
                     IconButton(
                       tooltip: context.l10n.download,
                       onPressed: () => _save(context),
-                      icon: const Icon(AppIcons.download, size: 20),
+                      icon: Icon(AppIcons.download, size: context.iconSize(20)),
                     ),
                   if (onClose != null)
                     IconButton(
@@ -226,10 +226,10 @@ class SharedFileViewer extends StatelessWidget {
               url,
               headers: headers,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => const Icon(
+              errorBuilder: (_, __, ___) => Icon(
                 AppIcons.imageOff,
                 color: Colors.white54,
-                size: 56,
+                size: context.iconSize(56),
               ),
             ),
           ),
@@ -251,15 +251,15 @@ class SharedFileViewer extends StatelessWidget {
               Icon(
                 file.isVoice ? AppIcons.mic : AppIcons.music,
                 color: scheme.primary,
-                size: 40,
+                size: context.iconSize(40),
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: context.space(10)),
               Text(
                 name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: context.weight(700)),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: context.space(16)),
               AudioBubble(
                 url: url,
                 headers: headers,
@@ -278,16 +278,16 @@ class SharedFileViewer extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(FileType.of(file.name).icon, color: scheme.primary, size: 44),
-          const SizedBox(height: 10),
-          Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
+          Icon(FileType.of(file.name).icon, color: scheme.primary, size: context.iconSize(44)),
+          SizedBox(height: context.space(10)),
+          Text(name, style: TextStyle(fontWeight: context.weight(700))),
+          SizedBox(height: context.space(4)),
           Text(
             [file.mime, file.humanSize].where((s) => s.isNotEmpty).join(' · '),
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
           if (download != null) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: context.space(16)),
             FilledButton.icon(
               onPressed: () => _save(context),
               icon: const Icon(AppIcons.download),
@@ -337,9 +337,9 @@ class _SharedFileWindowState extends State<SharedFileWindow> {
       }
       final file = snap.data;
       if (file == null) {
-        return const Padding(
-          padding: EdgeInsets.all(24),
-          child: SkeletonParagraph(lines: 8),
+        return Padding(
+          padding: context.insets(const EdgeInsets.all(24)),
+          child: const SkeletonParagraph(lines: 8),
         );
       }
       return SharedFileViewer(

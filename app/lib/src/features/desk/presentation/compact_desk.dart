@@ -5,19 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../elpian/core/media.dart';
-import '../domain/desk_models.dart';
-import 'desk_controller.dart';
-import 'desk_dock.dart';
 import '../../../shared/elpian/frontend_presentation.dart'
     show CompactHint, FrontendDisplay, FrontendPresentation;
+import '../domain/desk_models.dart';
+import 'compact_board.dart';
+import 'compact_widget_tile.dart';
+import 'desk_controller.dart';
+import 'desk_dock.dart';
 import 'pinned_desk.dart';
 import 'tool_avatar.dart';
-import '../../../design/widgets/app_sheet.dart';
-import 'compact_widget_tile.dart';
-import '../../../design/widgets/app_menu.dart';
-import 'compact_board.dart';
 
 /// Below this width the desk is a [CompactDesk]; at and above it, the
 /// floating card windows of the desktop.
@@ -389,8 +390,8 @@ class CompactDeskState extends State<CompactDesk> {
                     ? const AlwaysScrollableScrollPhysics()
                     : const NeverScrollableScrollPhysics(),
                 padding: EdgeInsets.only(
-                  top: widget.topInset + 12,
-                  bottom: DeskGeometry.bottomReserve - 40,
+                  top: widget.topInset + context.space(12),
+                  bottom: DeskGeometry.bottomReserve - context.space(40),
                 ),
                 child: SizedBox(
                   key: _board,
@@ -434,7 +435,7 @@ class CompactDeskState extends State<CompactDesk> {
                 Expanded(
                   child: Center(child: DeskDock(controller: c, compact: true)),
                 ),
-                for (final w in ends) ...[const SizedBox(width: 8), w],
+                for (final w in ends) ...[SizedBox(width: context.space(8)), w],
               ],
             ),
           ),
@@ -445,11 +446,11 @@ class CompactDeskState extends State<CompactDesk> {
             ignoring: !c.pinnedOpen,
             child: AnimatedSlide(
               offset: Offset(0, c.pinnedOpen ? 0 : .08),
-              duration: const Duration(milliseconds: 380),
-              curve: Curves.easeOutCubic,
+              duration: context.motion(380),
+              curve: context.motionCurve,
               child: AnimatedOpacity(
                 opacity: c.pinnedOpen ? 1 : 0,
-                duration: const Duration(milliseconds: 260),
+                duration: context.motion(260),
                 child: c.pinnedOpen || c.state.pins.isNotEmpty
                     ? PinnedDesk(controller: c, preview: widget.pinPreview)
                     : const SizedBox.shrink(),
@@ -464,7 +465,7 @@ class CompactDeskState extends State<CompactDesk> {
             child: Chip(
               avatar: Icon(
                 AppIcons.cloudOff,
-                size: 16,
+                size: context.iconSize(16),
                 color: scheme.error,
               ),
               label: Text(context.l10n.deskUnavailable),
@@ -496,7 +497,7 @@ class CompactDeskState extends State<CompactDesk> {
         },
         child: AnimatedScale(
           scale: dragging ? 1.06 : 1,
-          duration: const Duration(milliseconds: 160),
+          duration: context.motion(160),
           child: CompactWidgetTile(
             window: w,
             shape: shape,

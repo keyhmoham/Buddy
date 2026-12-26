@@ -8,12 +8,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
-import 'viz_canvas.dart';
 import 'chart_spec.dart';
+import 'viz_canvas.dart';
 
 String? s(Object? v) => v == null ? null : '$v';
 
@@ -161,7 +162,7 @@ class BulletChart extends StatelessWidget {
         children: [
           for (final it in items) ...[
             _bullet(p, it, s(it['format'] ?? props['format'])),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
           ],
         ]..removeLast(),
       ),
@@ -195,7 +196,7 @@ class BulletChart extends StatelessWidget {
             width: w,
             child: Stack(clipBehavior: Clip.none, children: [
               // Ranges, darkest first so lighter bands sit on top of their start.
-              Positioned.fill(child: Container(decoration: BoxDecoration(color: p.neutral, borderRadius: BorderRadius.circular(11)))),
+              Positioned.fill(child: Container(decoration: BoxDecoration(color: p.neutral, borderRadius: context.corners(11)))),
               for (var k = ranges.length - 1; k >= 0; k--)
                 Positioned(
                   left: 0,
@@ -205,7 +206,7 @@ class BulletChart extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       color: Color.lerp(p.neutral, p.textMuted, 0.18 + 0.16 * (ranges.length - 1 - k)),
-                      borderRadius: BorderRadius.circular(11),
+                      borderRadius: context.corners(11),
                     ),
                   ),
                 ),
@@ -215,9 +216,9 @@ class BulletChart extends StatelessWidget {
                 bottom: 6,
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0, end: x(value)),
-                  duration: const Duration(milliseconds: 700),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, v, _) => Container(width: v, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(5))),
+                  duration: context.motion(700),
+                  curve: context.motionCurve,
+                  builder: (context, v, _) => Container(width: v, decoration: BoxDecoration(color: color, borderRadius: context.corners(5))),
                 ),
               ),
               if (target != null)
@@ -225,7 +226,7 @@ class BulletChart extends StatelessWidget {
                   left: x(target) - 2,
                   top: -3,
                   bottom: -3,
-                  child: Container(width: 4, decoration: BoxDecoration(color: p.textPrimary, borderRadius: BorderRadius.circular(2))),
+                  child: Container(width: 4, decoration: BoxDecoration(color: p.textPrimary, borderRadius: context.corners(2))),
                 ),
             ]),
           );
@@ -269,7 +270,7 @@ class SegmentedBar extends StatelessWidget {
             height: thickness,
             child: Row(children: [
               for (final (n, part) in parts.indexed) ...[
-                if (n > 0) const SizedBox(width: 3),
+                if (n > 0) SizedBox(width: context.space(3)),
                 GestureDetector(
                   onTap: onSelect == null ? null : () => onSelect!({'index': part.$1, 'row': rows[part.$1], 'label': part.$2, 'value': part.$3}),
                   child: Tooltip(
@@ -291,14 +292,14 @@ class SegmentedBar extends StatelessWidget {
           );
         }),
         if (asBool(props['legend'], true)) ...[
-          const SizedBox(height: 10),
-          Wrap(spacing: 16, runSpacing: 6, children: [
+          SizedBox(height: context.space(10)),
+          Wrap(spacing: context.space(16), runSpacing: context.space(6), children: [
             for (final part in parts)
               Row(mainAxisSize: MainAxisSize.min, children: [
                 Swatch(color: part.$4),
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
                 Text(part.$2, style: VizText.label(p).copyWith(fontSize: 12)),
-                const SizedBox(width: 6),
+                SizedBox(width: context.space(6)),
                 Text(asBool(props['showPercent'], true) ? formatValue(part.$3 / total, 'percent:0') : formatValue(part.$3, format), style: VizText.value(p)),
               ]),
           ]),

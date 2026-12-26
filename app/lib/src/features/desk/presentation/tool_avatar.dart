@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../shared/widgets/avatar.dart';
 import '../../../design/widgets/halo_avatar.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// A tool's mark: an icon that fits its name, on a tonal well whose hue is
 /// derived from the **active pack palette** (stable per tool id).
@@ -99,7 +99,7 @@ class ToolAvatar extends StatelessWidget {
         : Color.alphaBlend(accent.withValues(alpha: .16), ambient.surface);
     final ink = selected ? ambient.onPrimary : accent;
     final mark = AnimatedContainer(
-      duration: const Duration(milliseconds: 320),
+      duration: context.motion(320),
       curve: Curves.easeOutBack,
       width: size,
       height: size,

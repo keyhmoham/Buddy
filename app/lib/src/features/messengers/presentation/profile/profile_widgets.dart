@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/l10n/inline_text.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/profile_parts.dart';
-import '../../../../core/l10n/inline_text.dart';
 import '../../../../domain/models/messenger_group.dart';
 
 export '../../../../design/widgets/profile_parts.dart';

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../layout/breakpoints.dart';
 import '../customization/props/props.dart';
+import '../layout/breakpoints.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/theme_surface.dart';
-import 'glass_surface.dart';
 import 'app_dialog.dart';
 import 'app_sheet.dart';
 import 'docked_panel.dart';
+import 'glass_surface.dart';
 
 /// Opens [child] as a bottom sheet on compact widths and as an animated
 /// theme-styled [Dialog] bounded by [maxWidth] x [maxHeight] elsewhere.

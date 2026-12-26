@@ -2,15 +2,15 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/design_palette.dart';
+import '../../data/services/buddy_service.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
-import '../../data/services/buddy_service.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/design_palette.dart';
+import '../../design/widgets/app_menu.dart';
 import '../../design/widgets/avatar_face.dart';
 import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/quiet_list.dart';
-import '../../design/widgets/app_menu.dart';
 
 /// The largest picture taken as an avatar.
 const int maxAvatarBytes = 5 * 1024 * 1024;
@@ -216,7 +216,7 @@ class _AvatarEditorState extends State<AvatarEditor> {
             color: widget.color == null
                 ? context.palette.onAvatar
                 : (widget.filled ? scheme.onPrimary : color),
-            fontWeight: FontWeight.w600,
+            fontWeight: context.weight(600),
             fontSize: (radius * .75).clamp(12, 36).toDouble(),
           ),
         ),

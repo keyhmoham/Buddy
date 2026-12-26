@@ -5,12 +5,12 @@ import 'package:video_player/video_player.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/network/cached_image.dart';
-import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
-import '../../domain/models/uploaded_file.dart';
-import 'play_badge.dart';
-import '../navigation/app_routes.dart';
 import '../../core/utils/file_ids.dart';
+import '../../design/theme/style_context.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../domain/models/uploaded_file.dart';
+import '../navigation/app_routes.dart';
+import 'play_badge.dart';
 
 /// A video as a card: its first frame (where the platform can show it) under
 /// a play button, its length and name. Tapping it opens the player — a card
@@ -162,15 +162,15 @@ class _VideoBubbleState extends State<VideoBubble> {
                     right: 10,
                     bottom: 8,
                     child: Row(children: [
-                      const Icon(AppIcons.video,
-                          size: 14, color: Colors.white70),
-                      const SizedBox(width: 5),
+                      Icon(AppIcons.video,
+                          size: context.iconSize(14), color: Colors.white70),
+                      SizedBox(width: context.space(5)),
                       Expanded(
                         child: Text(caption,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: Colors.white70, fontSize: AppText.small)),
+                            style: TextStyle(
+                                color: Colors.white70, fontSize: context.text.small)),
                       ),
                       if (length.isNotEmpty)
                         Container(
@@ -178,11 +178,11 @@ class _VideoBubbleState extends State<VideoBubble> {
                               horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: Colors.black54,
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: context.corners(6),
                           ),
                           child: Text(length,
-                              style: const TextStyle(
-                                  color: Colors.white, fontSize: AppText.small)),
+                              style: TextStyle(
+                                  color: Colors.white, fontSize: context.text.small)),
                         ),
                     ]),
                   ),

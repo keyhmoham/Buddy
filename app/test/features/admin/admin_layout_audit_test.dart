@@ -9,6 +9,7 @@ import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 
 import 'admin_fixtures.dart';
 import 'package:buddy/src/features/admin/presentation/admin_table.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 const pages = [
   'Overview',
@@ -68,7 +69,7 @@ void main() {
     try {
       await tester.pumpWidget(MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+        theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
         home: AdminScreen(
             dependencies: AppDependencies.withService(AdminFakeService(data))),
       ));

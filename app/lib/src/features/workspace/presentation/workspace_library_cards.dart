@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/bot.dart';
-import '../../../shared/widgets/bot_avatar.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../domain/models/bot.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/bot_avatar.dart';
 import 'workspace_screen.dart';
 
 class LibraryRoomCard extends StatelessWidget {
@@ -57,21 +57,21 @@ class LibraryRoomCard extends StatelessWidget {
                 ),
                 child: Center(
                   child: hall
-                      ? const Icon(
+                      ? Icon(
                           AppIcons.feed,
                           color: Colors.white,
-                          size: 19,
+                          size: context.iconSize(19),
                         )
                       : Text(
                           name.characters.first.toUpperCase(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.w700,
+                            fontWeight: context.weight(700),
                           ),
                         ),
                 ),
               ),
-              const SizedBox(width: 9),
+              SizedBox(width: context.space(9)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,12 +80,12 @@ class LibraryRoomCard extends StatelessWidget {
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                      style: TextStyle(
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: context.space(3)),
                     Row(
                       children: [
                         Container(
@@ -96,7 +96,7 @@ class LibraryRoomCard extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                         ),
-                        const SizedBox(width: 5),
+                        SizedBox(width: context.space(5)),
                         Expanded(
                           child: Text(
                             hall
@@ -105,7 +105,7 @@ class LibraryRoomCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                               color: Theme.of(
                                 context,
                               ).colorScheme.onSurfaceVariant,
@@ -127,7 +127,7 @@ class LibraryRoomCard extends StatelessWidget {
                   dependencies,
                   spaceId,
                 ),
-                icon: const Icon(AppIcons.info, size: 17),
+                icon: Icon(AppIcons.info, size: context.iconSize(17)),
               ),
             ],
           ),
@@ -179,9 +179,9 @@ class LibraryListCard extends StatelessWidget {
                 color: context.surfaceColor(SurfaceRole.inset),
                 borderRadius: well,
               ),
-              child: Icon(icon, size: 17),
+              child: Icon(icon, size: context.iconSize(17)),
             ),
-            const SizedBox(width: 9),
+            SizedBox(width: context.space(9)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,12 +190,12 @@ class LibraryListCard extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                    style: TextStyle(
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: context.space(2)),
                   Text(
                     subtitle ??
                         (kind == 1
@@ -208,7 +208,7 @@ class LibraryListCard extends StatelessWidget {
                             ? '${2 + index * 3} pages · edited today'
                             : appL10n.data('Saved in this workspace')),
                     style: TextStyle(
-                      fontSize: AppText.small,
+                      fontSize: context.text.small,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -218,7 +218,7 @@ class LibraryListCard extends StatelessWidget {
             IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: () {},
-              icon: const Icon(AppIcons.moreHorizontal, size: 17),
+              icon: Icon(AppIcons.moreHorizontal, size: context.iconSize(17)),
             ),
           ],
         ),
@@ -262,7 +262,7 @@ class LibraryBotCard extends StatelessWidget {
                 bot: bot,
                 radius: 18,
               ),
-              const SizedBox(width: 9),
+              SizedBox(width: context.space(9)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,16 +271,16 @@ class LibraryBotCard extends StatelessWidget {
                       bot.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                      style: TextStyle(
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: context.space(3)),
                     Text(
                       '${bot.kind} · ${bot.vmType} · ${bot.status}',
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -292,7 +292,7 @@ class LibraryBotCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   tooltip: context.l10n.removeFromWorkspace,
                   onPressed: onRemove,
-                  icon: const Icon(AppIcons.close, size: 17),
+                  icon: Icon(AppIcons.close, size: context.iconSize(17)),
                 ),
             ],
           ),
@@ -334,26 +334,26 @@ class AddAppTile extends StatelessWidget {
                 ),
                 child: Icon(
                   AppIcons.link,
-                  size: 19,
+                  size: context.iconSize(19),
                   color: scheme.primary,
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: context.space(10)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       context.l10n.addAnApp,
-                      style: const TextStyle(
-                        fontSize: AppText.small,
-                        fontWeight: FontWeight.w700,
+                      style: TextStyle(
+                        fontSize: context.text.small,
+                        fontWeight: context.weight(700),
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: context.space(2)),
                     Text(
                       context.l10n.mcpServerWithSignIn,
-                      style: const TextStyle(fontSize: AppText.small),
+                      style: TextStyle(fontSize: context.text.small),
                     ),
                   ],
                 ),
@@ -412,9 +412,9 @@ class AddBotTile extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   context.l10n.add3(label),
-                  style: const TextStyle(
-                    fontSize: AppText.lead,
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    fontSize: context.text.lead,
+                    fontWeight: context.weight(700),
                   ),
                 ),
               ),
@@ -429,10 +429,10 @@ class AddBotTile extends StatelessWidget {
                         bot: b,
                         radius: 16,
                       ),
-                      title: Text(b.name, style: const TextStyle(fontSize: AppText.label)),
+                      title: Text(b.name, style: TextStyle(fontSize: context.text.label)),
                       subtitle: Text(
                         '${b.kind} · ${b.vmType}',
-                        style: const TextStyle(fontSize: AppText.small),
+                        style: TextStyle(fontSize: context.text.small),
                       ),
                       trailing: const Icon(AppIcons.plus),
                       onTap: () => Navigator.pop(context, b),
@@ -473,19 +473,19 @@ class AddBotTile extends StatelessWidget {
                   borderRadius: well,
                 ),
                 child:
-                    Icon(icon, size: 19, color: AppColors.primaryOf(context)),
+                    Icon(icon, size: context.iconSize(19), color: AppColors.primaryOf(context)),
               ),
-              const SizedBox(width: 9),
+              SizedBox(width: context.space(9)),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
-                    fontSize: AppText.small,
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    fontSize: context.text.small,
+                    fontWeight: context.weight(700),
                   ),
                 ),
               ),
-              const Icon(AppIcons.plus, size: 18),
+              Icon(AppIcons.plus, size: context.iconSize(18)),
             ],
           ),
         ),
@@ -552,9 +552,9 @@ class LibraryToolCard extends StatelessWidget {
                   ).colorScheme.primary.withValues(alpha: .14),
                   borderRadius: well,
                 ),
-                child: Icon(icon, size: 19, color: AppColors.primaryOf(context)),
+                child: Icon(icon, size: context.iconSize(19), color: AppColors.primaryOf(context)),
               ),
-            const SizedBox(width: 9),
+            SizedBox(width: context.space(9)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -563,12 +563,12 @@ class LibraryToolCard extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
+                    style: TextStyle(
+                      fontSize: context.text.small,
+                      fontWeight: context.weight(700),
                     ),
                   ),
-                  const SizedBox(height: 3),
+                  SizedBox(height: context.space(3)),
                   Row(
                     children: [
                       Container(
@@ -581,14 +581,14 @@ class LibraryToolCard extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 5),
+                      SizedBox(width: context.space(5)),
                       Expanded(
                         child: Text(
                           subtitle ?? context.l10n.connected,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: AppText.small,
+                            fontSize: context.text.small,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -609,7 +609,7 @@ class LibraryToolCard extends StatelessWidget {
                 onPressed: onConnect,
                 icon: Icon(
                   connected ? AppIcons.refreshCw : AppIcons.logIn,
-                  size: 17,
+                  size: context.iconSize(17),
                   color: connected ? null : AppColors.warningOf(context),
                 ),
               ),
@@ -618,7 +618,7 @@ class LibraryToolCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 tooltip: context.l10n.removeFromWorkspace,
                 onPressed: onRemove,
-                icon: const Icon(AppIcons.close, size: 17),
+                icon: Icon(AppIcons.close, size: context.iconSize(17)),
               ),
           ],
         ),

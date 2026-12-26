@@ -1,21 +1,22 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../shared/app_dependencies.dart';
+
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/theme/theme_chrome.dart';
 import '../../../../core/utils/context_extensions.dart';
+import '../../../../core/utils/json_read.dart';
 import '../../../../data/services/buddy_service.dart';
-import '../../../../design/widgets/panel_empty.dart';
-import '../../../../design/widgets/skeleton.dart';
-import '../../../computer/presentation/preview_view.dart';
-import '../../../computer/presentation/space_computer.dart';
+import '../../../../design/theme/theme_chrome.dart';
+import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_menu.dart';
+import '../../../../design/widgets/panel_empty.dart';
+import '../../../../design/widgets/skeleton.dart';
+import '../../../../shared/app_dependencies.dart';
 import '../../../computer/presentation/preview_thumbnail.dart';
-import '../../../../core/utils/json_read.dart';
+import '../../../computer/presentation/preview_view.dart';
+import '../../../computer/presentation/space_computer.dart';
 
 /// The pages the space's computer serves through the node's gateway, each
 /// shown as a small browser window: live while the computer is awake, dark
@@ -153,10 +154,10 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
       children: [
         FilledButton.tonalIcon(
           onPressed: _publish,
-          icon: const Icon(AppIcons.link, size: 17),
+          icon: Icon(AppIcons.link, size: context.iconSize(17)),
           label: Text(context.l10n.publishAPort),
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: context.space(10)),
         Expanded(
           child: _loading
               ? const SkeletonList(
@@ -168,7 +169,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
                   child: _previews.isEmpty
                       ? ListView(
                           children: [
-                            const SizedBox(height: 24),
+                            SizedBox(height: context.space(24)),
                             PanelEmpty(
                               compact: true,
                               icon: AppIcons.appWindow,
@@ -182,7 +183,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
                           padding: const EdgeInsets.only(bottom: 8),
                           itemCount: _previews.length,
                           separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
+                              SizedBox(height: context.space(10)),
                           itemBuilder: (context, i) => _PreviewCard(
                             service: widget.dependencies.service,
                             preview: _previews[i],
@@ -233,10 +234,10 @@ class _PreviewCard extends StatelessWidget {
                 preview: preview,
                 state: state,
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: context.space(8)),
               Row(
                 children: [
-                  const SizedBox(width: 4),
+                  SizedBox(width: context.space(4)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,15 +246,15 @@ class _PreviewCard extends StatelessWidget {
                           preview.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: AppText.label,
-                            fontWeight: FontWeight.w700,
+                          style: TextStyle(
+                            fontSize: context.text.label,
+                            fontWeight: context.weight(700),
                           ),
                         ),
                         Text(
                           context.l10n.port(preview.port),
                           style: TextStyle(
-                            fontSize: AppText.small,
+                            fontSize: context.text.small,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -270,7 +271,7 @@ class _PreviewCard extends StatelessWidget {
                   ),
                   AppPopupMenuButton<String>(
                     tooltip: context.l10n.more,
-                    iconSize: 19,
+                    iconSize: context.iconSize(19),
                     padding: EdgeInsets.zero,
                     onSelected: (v) => switch (v) {
                       'copy' => copyPreviewLink(context, service, preview.page),
@@ -378,9 +379,9 @@ class _PublishDialogState extends State<_PublishDialog> {
         children: [
           Text(
             context.l10n.givesWhatAnAppServesOn,
-            style: const TextStyle(fontSize: AppText.label),
+            style: TextStyle(fontSize: context.text.label),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: context.space(14)),
           TextField(
             controller: _port,
             autofocus: true,
@@ -392,7 +393,7 @@ class _PublishDialogState extends State<_PublishDialog> {
             ),
             onSubmitted: (_) => _submit(),
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: context.space(10)),
           TextField(
             controller: _name,
             decoration: InputDecoration(
@@ -402,11 +403,11 @@ class _PublishDialogState extends State<_PublishDialog> {
             onSubmitted: (_) => _submit(),
           ),
           if (_error != null) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             Text(
               _error!,
               style: TextStyle(
-                fontSize: AppText.small,
+                fontSize: context.text.small,
                 color: Theme.of(context).colorScheme.error,
               ),
             ),

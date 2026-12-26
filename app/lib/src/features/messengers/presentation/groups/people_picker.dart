@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/widgets/app_form.dart';
+import '../../../../domain/models/gateway_exception.dart';
+import '../../../../domain/models/messenger_group.dart';
+import '../../../../domain/models/messenger_login.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../chat/message_bubble.dart' show senderColor;
-import '../../../../domain/models/messenger_login.dart';
-import '../../../../domain/models/messenger_group.dart';
-import '../../../../domain/models/gateway_exception.dart';
 
 /// Who a person adds to a group: people of one network, found through that network's bridge.
 /// A person is found by typing who they are (a phone number, a username: what the network
@@ -149,20 +149,20 @@ class _PeoplePickerState extends State<PeoplePicker> {
                 decoration: InputDecoration(hintText: hint.isEmpty ? context.l10n.namePhoneNumberOrUsername : hint, prefixIcon: const Icon(AppIcons.search)),
               ),
             ),
-            const SizedBox(width: AppSpacing.xs),
+            SizedBox(width: context.space(AppSpacing.xs)),
             FilledButton.tonal(key: const ValueKey('people-find'), onPressed: q.isEmpty || _finding ? null : _find, child: _finding ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.find)),
           ]),
-          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: Text(_error, key: const ValueKey('people-error'), style: TextStyle(color: scheme.error, fontSize: AppText.label))),
+          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: Text(_error, key: const ValueKey('people-error'), style: TextStyle(color: scheme.error, fontSize: context.text.label))),
         ]),
         if (_picked.isNotEmpty)
-          Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
+          Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xs), children: [
             for (final p in _picked.values) InputChip(key: ValueKey('picked-${p.id}'), label: Text(p.label), onDeleted: () => _toggle(p)),
           ]),
         if (_found.isNotEmpty) _section(context, context.l10n.found, _found),
-        if (_loading) const Center(child: Padding(padding: EdgeInsets.all(AppSpacing.sm), child: CircularProgressIndicator(strokeWidth: 2))),
+        if (_loading) Center(child: Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.sm)), child: const CircularProgressIndicator(strokeWidth: 2))),
         if (shownContacts.isNotEmpty) _section(context, context.l10n.contacts, shownContacts.take(60).toList()),
         if (!_loading && _contacts.isEmpty && _found.isEmpty && _error.isEmpty)
-          Text(context.l10n.typeWhoToAddAndPress, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.label)),
+          Text(context.l10n.typeWhoToAddAndPress, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label)),
       ],
     );
   }
@@ -170,7 +170,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
   Widget _section(BuildContext context, String title, List<PersonRef> people) {
     final scheme = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700, fontSize: AppText.label))),
+      Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: context.weight(700), fontSize: context.text.label))),
       for (final p in people)
         CheckboxListTile(
           key: ValueKey('person-${p.id}'),

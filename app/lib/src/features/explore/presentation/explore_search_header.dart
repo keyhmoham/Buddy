@@ -1,16 +1,18 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
+import '../../../core/l10n/inline_text.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
-import '../../../core/l10n/inline_text.dart';
+import '../../../design/widgets/soft_search_field.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import 'explore_search.dart';
-import '../../../design/widgets/app_sheet.dart';
-import '../../../design/widgets/soft_search_field.dart';
 
 /// What stays at the top of Explore: the field, and while something is being
 /// searched the filter, Cancel, and the tabs under them.
@@ -100,7 +102,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
         Row(
           children: [
             Expanded(child: field),
-            const SizedBox(width: 2),
+            SizedBox(width: context.space(2)),
             if (net != null && net.sources.isNotEmpty) ...[
               RoundAction(
                 icon: AppIcons.filter,
@@ -120,7 +122,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
                   ),
                 ),
               ),
-              const SizedBox(width: 2),
+              SizedBox(width: context.space(2)),
             ],
             TextButton(
               onPressed: _cancel,
@@ -130,15 +132,15 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
                 minimumSize: const Size(44, 44),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  fontSize: AppText.body,
-                  fontWeight: FontWeight.w600,
+                  fontSize: context.text.body,
+                  fontWeight: context.weight(600),
                 ),
               ),
               child: Text(inlineText(context, 'Cancel', 'انصراف')),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: context.space(4)),
         SegmentedTabBar(
           key: const ValueKey('explore-scopes'),
           labels: [
@@ -183,7 +185,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       trailing: c.query.isNotEmpty
           ? RoundAction(
               icon: AppIcons.close,
-              iconSize: 20,
+              iconSize: context.iconSize(20),
               tooltip: inlineText(context, 'Clear', 'پاک کردن'),
               onPressed: () {
                 c.setQuery('');

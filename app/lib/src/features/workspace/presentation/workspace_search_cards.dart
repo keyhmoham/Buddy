@@ -1,28 +1,29 @@
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/widgets/halo_avatar.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
-import '../../../data/services/buddy_service.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/files/file_types.dart';
+import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../shared/files/file_types.dart';
 import '../../conversation/presentation/widgets/attachment_bubble.dart';
-import '../../posts/presentation/feed_post_card.dart';
-import '../../../shared/rich_text/rich_post_content.dart';
 import '../../posts/domain/feed_post_mapper.dart';
-import 'workspace_profile.dart';
-import 'workspace_format.dart';
-import '../../../design/widgets/halo_avatar.dart';
+import '../../posts/presentation/feed_post_card.dart';
 import 'workspace_explore.dart';
+import 'workspace_format.dart';
+import 'workspace_profile.dart';
 
 /// A post found by search, in full as the feed shows it; liking it here
 /// likes it.
@@ -124,18 +125,18 @@ class SearchMediaCard extends StatelessWidget {
                         : file.isImage
                         ? AppIcons.image
                         : type.icon,
-                    size: 16,
+                    size: context.iconSize(16),
                     color: type.color,
                   ),
-                  const SizedBox(width: 6),
+                  SizedBox(width: context.space(6)),
                   Expanded(
                     child: Text(
                       file.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppText.label,
-                        fontWeight: FontWeight.w700,
+                      style: TextStyle(
+                        fontSize: context.text.label,
+                        fontWeight: context.weight(700),
                       ),
                     ),
                   ),
@@ -146,13 +147,13 @@ class SearchMediaCard extends StatelessWidget {
                       if (when.isNotEmpty) when,
                     ].join(' · '),
                     style: TextStyle(
-                      fontSize: AppText.small,
+                      fontSize: context.text.small,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              SizedBox(height: context.space(10)),
               AttachmentBubble(
                 file: file,
                 headers: service.authHeaders(),
@@ -209,7 +210,7 @@ class SearchResultCard extends StatelessWidget {
     final open = _open(context);
     return Material(
       color: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: context.style.shape(context.corner(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: open,
@@ -243,12 +244,12 @@ class SearchResultCard extends StatelessWidget {
                           child: Icon(
                             sectionIcon(section),
                             color: color,
-                            size: 18,
+                            size: context.iconSize(18),
                           ),
                         ),
                       );
                     }),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,18 +258,18 @@ class SearchResultCard extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: FontWeight.w700,
+                      style: TextStyle(
+                        fontSize: context.text.body,
+                        fontWeight: context.weight(700),
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: context.space(2)),
                     Text(
                       subtitle ?? _description(),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.small,
+                        fontSize: context.text.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -278,7 +279,7 @@ class SearchResultCard extends StatelessWidget {
               if (open != null)
                 Icon(
                   AppIcons.chevronForward,
-                  size: 20,
+                  size: context.iconSize(20),
                   color: scheme.onSurfaceVariant,
                 ),
             ],
@@ -328,11 +329,11 @@ class PostPreview extends StatelessWidget {
           child: Row(
             children: [
               Icon(AppIcons.newspaper, color: scheme.primary),
-              const SizedBox(width: 10),
+              SizedBox(width: context.space(10)),
               Expanded(
                 child: Text(
                   context.l10n.post,
-                  style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: context.text.heading, fontWeight: context.weight(700)),
                 ),
               ),
               IconButton(
@@ -347,7 +348,7 @@ class PostPreview extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
             child: DefaultTextStyle.merge(
-              style: const TextStyle(fontSize: AppText.body, height: 1.45),
+              style: TextStyle(fontSize: context.text.body, height: 1.45),
               child: RichPostContent(
                 post.body,
                 headers: dependencies?.service.authHeaders() ?? const {},

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 void main() {
   testWidgets('the Messengers shortcut opens that page alone, with a Back that leaves it, on a wide screen too', (tester) async {
@@ -24,7 +25,7 @@ void main() {
       AppSettingsScope(
         controller: AppSettingsController(),
         child: MaterialApp(
-          theme: AppTheme.lightWith(const Color(0xFF8B7BFF)),
+          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
@@ -60,7 +61,7 @@ void main() {
       AppSettingsScope(
         controller: AppSettingsController(),
         child: MaterialApp(
-          theme: AppTheme.lightWith(const Color(0xFF8B7BFF)),
+          theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(onPressed: () => openMessengerSettings(context, d), child: const Text('open')),

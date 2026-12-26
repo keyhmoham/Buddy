@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../domain/desk_models.dart';
 import 'tool_avatar.dart';
@@ -174,7 +174,7 @@ class _CardWindowState extends State<CardWindow>
                         : null,
                     child: Row(children: [
                       ToolAvatar(tool: w.tool, name: w.name, size: 34),
-                      const SizedBox(width: 10),
+                      SizedBox(width: context.space(10)),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +186,7 @@ class _CardWindowState extends State<CardWindow>
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w700)),
+                                    ?.copyWith(fontWeight: context.weight(700))),
                             if (subtitle.isNotEmpty)
                               Text(subtitle,
                                   maxLines: 1,
@@ -296,7 +296,7 @@ class _CardWindowState extends State<CardWindow>
           scale: Tween(begin: .9, end: 1.0).animate(appear),
           child: AnimatedScale(
             scale: _dragging ? 1.015 : 1,
-            duration: const Duration(milliseconds: 160),
+            duration: context.motion(160),
             child: card,
           ),
         ),
@@ -376,9 +376,9 @@ class _WindowChromeButtonState extends State<WindowChromeButton> {
                           ? scheme.error.withValues(alpha: .14)
                           : scheme.primary.withValues(alpha: .10))
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: context.corners(12),
               ),
-              child: Icon(widget.icon, size: 18, color: fg),
+              child: Icon(widget.icon, size: context.iconSize(18), color: fg),
             ),
           ),
         ),

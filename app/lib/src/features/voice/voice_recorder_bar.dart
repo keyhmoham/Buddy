@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/widgets/audio_waveform.dart';
 import 'voice_model.dart';
 import 'voice_recorder.dart';
@@ -163,15 +163,15 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                           shape: BoxShape.circle,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: context.space(8)),
                       Text(
                         formatVoiceClock(elapsed),
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: context.weight(700),
                           color: scheme.onSurface,
                         ),
                       ),
-                      const SizedBox(width: 8),
+                      SizedBox(width: context.space(8)),
                       Expanded(
                         child: AudioWaveform(
                           seed: 'live',
@@ -210,13 +210,13 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                                   : file.waveform,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          SizedBox(width: context.space(8)),
                           Text(
                             formatVoiceClock(file.durationMs),
                             style: TextStyle(
-                              fontWeight: FontWeight.w600,
+                              fontWeight: context.weight(600),
                               color: scheme.onSurfaceVariant,
-                              fontSize: AppText.small,
+                              fontSize: context.text.small,
                             ),
                           ),
                         ],
@@ -236,7 +236,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                 borderRadius: AppShape.borderRadius(context, 20),
               ),
             ),
-            icon: const Icon(AppIcons.send, size: 20),
+            icon: Icon(AppIcons.send, size: context.iconSize(20)),
           ),
         ],
       ),

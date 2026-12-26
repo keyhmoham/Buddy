@@ -4,8 +4,8 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
@@ -369,7 +369,7 @@ class _ToolFormState extends State<_ToolForm> {
         _field(context.l10n.image, image, hint: 'registry/image:tag'),
         Row(children: [
           Expanded(child: _field(context.l10n.port2, port)),
-          const SizedBox(width: 12),
+          SizedBox(width: context.space(12)),
           Expanded(flex: 2, child: _field(context.l10n.mcpPath, path)),
         ]),
       ] else
@@ -417,14 +417,14 @@ class _ToolFormState extends State<_ToolForm> {
           borderRadius: AppShape.borderRadius(context, 12),
         ),
         child: Row(children: [
-          Icon(AppIcons.server, size: 18, color: scheme.onSurfaceVariant),
-          const SizedBox(width: 10),
+          Icon(AppIcons.server, size: context.iconSize(18), color: scheme.onSurfaceVariant),
+          SizedBox(width: context.space(10)),
           Expanded(
             child: Text(
               docker
                   ? context.l10n.toRunItElsewhereOrFrom(where, t.image, t.port, t.path)
                   : context.l10n.toRunItElsewhereCreateA(where),
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
             ),
           ),
         ]),
@@ -485,7 +485,7 @@ class _ToolFormState extends State<_ToolForm> {
             ),
             OutlinedButton.icon(
               onPressed: _uploadBytecode,
-              icon: const Icon(AppIcons.brain, size: 18),
+              icon: Icon(AppIcons.brain, size: context.iconSize(18)),
               label: Text(bytecodeName.isEmpty
                   ? context.l10n.uploadCompiledBytecodeBcOptional
                   : 'Bytecode: $bytecodeName'),
@@ -499,7 +499,7 @@ class _ToolFormState extends State<_ToolForm> {
                       tooltip: context.l10n.useTheDashboardExampleChartsA,
                       onPressed: () => setState(() => frontendSource.text =
                           ToolTemplates.jsDashboardFrontend),
-                      icon: const Icon(AppIcons.chartNoAxesCombined, size: 20),
+                      icon: Icon(AppIcons.chartNoAxesCombined, size: context.iconSize(20)),
                     )
                   : null),
         ];
@@ -515,7 +515,7 @@ class _ToolFormState extends State<_ToolForm> {
               if (example != null) example,
               TextButton.icon(
                 onPressed: onUpload,
-                icon: const Icon(AppIcons.fileUp, size: 18),
+                icon: Icon(AppIcons.fileUp, size: context.iconSize(18)),
                 label: Text(context.l10n.upload),
               ),
             ])),
@@ -523,7 +523,7 @@ class _ToolFormState extends State<_ToolForm> {
           controller: controller,
           minLines: 6,
           maxLines: 14,
-          style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
+          style: TextStyle(fontFamily: 'monospace', fontSize: context.text.label),
         ),
       ]);
 
@@ -551,7 +551,7 @@ class _Section extends StatelessWidget {
         padding: const EdgeInsets.only(top: 6),
         child: Row(children: [
           Text(title, style: SectionTitle.styleOf(context)),
-          const SizedBox(width: 10),
+          SizedBox(width: context.space(10)),
           const Expanded(child: Divider()),
         ]),
       );

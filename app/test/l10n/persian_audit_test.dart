@@ -45,6 +45,7 @@ import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:buddy/src/design/customization/feature_slots.dart';
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,
 /// plus words that only appear in fixture data.
@@ -202,7 +203,7 @@ void main() {
       locale: AppLocales.persian,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      theme: AppTheme.darkWith(const Color(0xFF8B7BFF)),
+      theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
       home: child is Scaffold ? child : Scaffold(body: child),
     ),
   );

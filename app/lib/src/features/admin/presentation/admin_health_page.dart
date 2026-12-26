@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_inputs.dart';
-import 'admin_widgets.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_tone.dart';
-import 'admin_format.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../core/utils/json_read.dart';
+import 'admin_widgets.dart';
 
 Widget buildHealthPage(AdminPageContentState state) {
     final report = asJsonMap(state.widget.results['admin.health']);
@@ -143,25 +144,25 @@ Widget buildHealthPage(AdminPageContentState state) {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(adminToneIcon(tone), color: color, size: 22),
-                            const SizedBox(width: 12),
+                            Icon(adminToneIcon(tone), color: color, size: context.iconSize(22)),
+                            SizedBox(width: context.space(12)),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   AdminText(
                                     '${c['label'] ?? c['name'] ?? c['id']}',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                    style: TextStyle(
+                                      fontWeight: context.weight(700),
                                     ),
                                   ),
                                   if (detail.isNotEmpty) ...[
-                                    const SizedBox(height: 3),
+                                    SizedBox(height: context.space(3)),
                                     AdminText(detail, style: state.muted()),
                                   ],
                                   if (fix.isNotEmpty &&
                                       tone != AdminTone.ok) ...[
-                                    const SizedBox(height: 8),
+                                    SizedBox(height: context.space(8)),
                                     Container(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
@@ -169,25 +170,25 @@ Widget buildHealthPage(AdminPageContentState state) {
                                       ),
                                       decoration: BoxDecoration(
                                         color: ThemeRoles.selectedFill(context),
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: context.corners(12),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Icon(
                                             AppIcons.wrench,
-                                            size: 16,
+                                            size: context.iconSize(16),
                                             color: ThemeRoles.selectedInk(context),
                                           ),
-                                          const SizedBox(width: 6),
+                                          SizedBox(width: context.space(6)),
                                           Flexible(
                                             child: AdminText(
                                               'Fix: $fix',
                                               style: TextStyle(
-                                                fontSize: AppText.small,
+                                                fontSize: context.text.small,
                                                 color:
                                                     ThemeRoles.selectedInk(context),
-                                                fontWeight: FontWeight.w600,
+                                                fontWeight: context.weight(600),
                                               ),
                                             ),
                                           ),

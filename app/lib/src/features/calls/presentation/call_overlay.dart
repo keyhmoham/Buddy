@@ -2,22 +2,21 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
-import '../../../core/utils/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/deferred_loader.dart';
+import '../../../design/customization/theme_ui_spec.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/widgets/avatar_face.dart';
+import '../../../design/widgets/halo_avatar.dart';
+import '../../../shared/app_dependencies.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import 'call_page.dart' deferred as call_page;
 import 'call_service.dart';
-import '../../../design/widgets/halo_avatar.dart';
 
 /// The call screen, loaded when a call is first answered.
 final _callPage = DeferredLoader(() => call_page.loadLibrary());
@@ -187,7 +186,7 @@ class _CallOverlayState extends State<CallOverlay> {
                           ),
                         );
                       }),
-                      const SizedBox(width: 12),
+                      SizedBox(width: context.space(12)),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,14 +195,14 @@ class _CallOverlayState extends State<CallOverlay> {
                             Text(_peerLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700, fontSize: AppText.body)),
+                                style: TextStyle(
+                                    fontWeight: context.weight(700), fontSize: context.text.body)),
                             Text(
                               video
                                   ? context.l10n.incomingVideoCall
                                   : context.l10n.incomingVoiceCall,
                               style: TextStyle(
-                                  fontSize: AppText.small,
+                                  fontSize: context.text.small,
                                   color: scheme.onSurfaceVariant),
                             ),
                           ],
@@ -218,7 +217,7 @@ class _CallOverlayState extends State<CallOverlay> {
                         ),
                         icon: const Icon(AppIcons.phoneOff),
                       ),
-                      const SizedBox(width: 6),
+                      SizedBox(width: context.space(6)),
                       IconButton(
                         tooltip: context.l10n.accept,
                         onPressed: _opening ? null : _accept,

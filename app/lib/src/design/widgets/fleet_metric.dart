@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_text.dart';
+import '../theme/style_context.dart';
 import 'sky_ui.dart';
 import 'soft_card.dart';
 
@@ -33,21 +33,21 @@ class FleetMetric extends StatelessWidget {
           label,
           color: scheme.onSurfaceVariant,
         ),
-        const SizedBox(height: 3),
+        SizedBox(height: context.space(3)),
         Row(children: [
           Flexible(
             child: Text(value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: AppText.heading,
+                    fontSize: context.text.heading,
                     height: 1.1,
                     letterSpacing: -.4,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: context.weight(700),
                     color: live ? accent : scheme.onSurface)),
           ),
           if (live) ...[
-            const SizedBox(width: 8),
+            SizedBox(width: context.space(8)),
             Container(
               width: 7,
               height: 7,
@@ -59,13 +59,13 @@ class FleetMetric extends StatelessWidget {
           ],
         ]),
         if (hint != null && hint!.isNotEmpty) ...[
-          const SizedBox(height: 3),
+          SizedBox(height: context.space(3)),
           Text(hint!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: AppText.small,
-                  fontWeight: FontWeight.w600,
+                  fontSize: context.text.small,
+                  fontWeight: context.weight(600),
                   color: scheme.onSurfaceVariant)),
         ],
       ]),

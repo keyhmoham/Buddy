@@ -3,14 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
-import '../../../../design/tokens/theme_roles.dart';
-import '../../../../domain/models/bot.dart';
 import '../../../../data/services/buddy_service.dart';
+import '../../../../design/theme/shapes.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/widgets/app_form.dart';
-import '../../../../shared/widgets/bot_avatar.dart';
 import '../../../../design/widgets/skeleton.dart';
+import '../../../../domain/models/bot.dart';
+import '../../../../shared/widgets/bot_avatar.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_directory_view.dart';
 import 'mcp_sign_in.dart';
@@ -238,7 +239,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Flexible(
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, compact ? 4 : 24, 24, 8),
+          padding: context.insets(EdgeInsets.fromLTRB(24, compact ? 4 : 24, 24, 8)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -247,27 +248,26 @@ class _AddAppDialogState extends State<AddAppDialog> {
                 height: 40,
                 decoration: ShapeDecoration(
                   color: ThemeRoles.wellFill(context),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                  shape: context.style.shape(context.corner(16)),
                 ),
                 child: Icon(AppIcons.puzzle,
-                    color: ThemeRoles.wellInk(context), size: 22),
+                    color: ThemeRoles.wellInk(context), size: context.iconSize(22)),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: context.space(12)),
               Expanded(
                 child: Text(context.l10n.addAnApp,
-                    style: const TextStyle(
-                        fontSize: AppText.heading,
+                    style: TextStyle(
+                        fontSize: context.text.heading,
                         height: 1.15,
                         letterSpacing: -.3,
-                        fontWeight: FontWeight.w700)),
+                        fontWeight: context.weight(700))),
               ),
             ]),
-            const SizedBox(height: 8),
+            SizedBox(height: context.space(8)),
             Text(context.l10n.appsGiveThisSpaceSAgents,
                 style: TextStyle(
-                    fontSize: AppText.label, height: 1.4, color: scheme.onSurfaceVariant)),
-            const SizedBox(height: 14),
+                    fontSize: context.text.label, height: 1.4, color: scheme.onSurfaceVariant)),
+            SizedBox(height: context.space(14)),
             McpDirectoryView(
               service: widget.service,
               spaceId: widget.spaceId,
@@ -279,8 +279,8 @@ class _AddAppDialogState extends State<AddAppDialog> {
             ),
             const Divider(height: 28),
             Text(context.l10n.onThisNode,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 6),
+                style: TextStyle(fontWeight: context.weight(700))),
+            SizedBox(height: context.space(6)),
             if (_loading)
               const SkeletonList(itemCount: 3, padding: EdgeInsets.zero)
             else if (_catalog.isEmpty)
@@ -312,8 +312,8 @@ class _AddAppDialogState extends State<AddAppDialog> {
                 ),
             const Divider(height: 28),
             Text(context.l10n.orConnectAnMcpServerBy,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 10),
+                style: TextStyle(fontWeight: context.weight(700))),
+            SizedBox(height: context.space(10)),
             TextField(
                 controller: _name,
                 enabled: !busy,
@@ -321,7 +321,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
                     labelText: context.l10n.name,
                     hintText: 'GitHub',
                     border: const OutlineInputBorder())),
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             TextField(
                 controller: _url,
                 enabled: !busy,
@@ -331,7 +331,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
                     labelText: context.l10n.serverAddress,
                     hintText: 'https://example.com/mcp',
                     border: const OutlineInputBorder())),
-            const SizedBox(height: 10),
+            SizedBox(height: context.space(10)),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: FilledButton.icon(
@@ -345,12 +345,12 @@ class _AddAppDialogState extends State<AddAppDialog> {
                   label: Text(context.l10n.addServer)),
             ),
             if (_step != null) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: context.space(8)),
               Text(_step!,
                   style: TextStyle(color: scheme.onSurfaceVariant)),
             ],
             if (_error != null) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: context.space(8)),
               Text(_error!, style: TextStyle(color: scheme.error)),
             ],
           ]),

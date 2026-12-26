@@ -1,14 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
+
 import '../../../core/l10n/l10n.dart';
 import '../../../domain/models/bot.dart';
-import '../../../domain/models/uploaded_file.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/room_message.dart';
+import '../../../domain/models/uploaded_file.dart';
 import 'buddy_api.dart';
-import 'spaces_api.dart';
 import 'files_api.dart';
+import 'spaces_api.dart';
 
 /// Chats, room threads and the messages in them.
 mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {

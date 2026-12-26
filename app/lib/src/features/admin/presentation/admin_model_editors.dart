@@ -1,18 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
-import '../../../core/utils/billing_units.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/app_inputs.dart';
-import 'admin_widgets.dart';
-import 'admin_tone.dart';
-import 'admin_format.dart';
-import 'admin_charts.dart';
-import 'admin_cards.dart';
-import '../../../design/widgets/app_amount_field.dart';
+import '../../../core/utils/billing_units.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/widgets/app_amount_field.dart';
+import '../../../design/widgets/app_inputs.dart';
+import 'admin_cards.dart';
+import 'admin_charts.dart';
+import 'admin_format.dart';
+import 'admin_tone.dart';
+import 'admin_widgets.dart';
 
 class ModelEditorDialog extends StatefulWidget {
   const ModelEditorDialog({
@@ -242,9 +244,9 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                 Expanded(
                   child: AdminText(
                     editing ? context.l10n.editModel : context.l10n.addModel,
-                    style: const TextStyle(
-                      fontSize: AppText.title,
-                      fontWeight: FontWeight.w700,
+                    style: TextStyle(
+                      fontSize: context.text.title,
+                      fontWeight: context.weight(700),
                     ),
                   ),
                 ),
@@ -256,18 +258,18 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
               ],
             ),
             if ('${previous['source'] ?? ''}'.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              SizedBox(height: context.space(4)),
               AdminText(
                 previous['markup'] is num
                     ? context.l10n.importedFromAtItsPriceTyping("${previous['source']}", compactDecimal(asJsonNum(previous['markup'])))
                     : context.l10n.importedFrom("${previous['source']}"),
                 style: TextStyle(
-                  fontSize: AppText.small,
+                  fontSize: context.text.small,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
-            const SizedBox(height: 18),
+            SizedBox(height: context.space(18)),
             DropdownButtonFormField<String>(
               initialValue: providerId,
               isExpanded: true,
@@ -289,7 +291,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                   ? null
                   : (value) => setState(() => providerId = value!),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             TextField(
               controller: id,
               decoration: InputDecoration(
@@ -299,7 +301,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                 border: const OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             TextField(
               controller: name,
               decoration: InputDecoration(
@@ -308,7 +310,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                 border: const OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: context.space(18)),
             AppChoiceField<String>(
               label: context.l10n.whatThisModelIsFor,
               value: purpose,
@@ -322,14 +324,14 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                   ),
               ],
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: context.space(18)),
             if (tokenPriced.contains(purpose))
               Row(
                 children: [
                   Expanded(
                     child: _priceField(input, context.l10n.input1mTokens, '2.50'),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: context.space(12)),
                   Expanded(
                     child: _priceField(output, context.l10n.output1mTokens, '10.00'),
                   ),
@@ -338,10 +340,10 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
             for (final (_, quoted, _)
                 in unitFields[purpose] ??
                     const <(String, String, double)>[]) ...[
-              const SizedBox(height: 12),
+              SizedBox(height: context.space(12)),
               _priceField(units[quoted]!, quoted, '0.04'),
             ],
-            const SizedBox(height: 14),
+            SizedBox(height: context.space(14)),
             AppSwitchCard(
               icon: AppIcons.eyeOff,
               title: disabled ? context.l10n.disabled : context.l10n.offered,
@@ -351,7 +353,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
               value: disabled,
               onChanged: (v) => setState(() => disabled = v),
             ),
-            const SizedBox(height: 22),
+            SizedBox(height: context.space(22)),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -359,7 +361,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                   onPressed: saving ? null : () => Navigator.pop(context),
                   child: AdminText(context.l10n.cancel),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: context.space(8)),
                 FilledButton.icon(
                   onPressed: saving ? null : save,
                   icon: saving
@@ -368,7 +370,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(AppIcons.save, size: 18),
+                      : Icon(AppIcons.save, size: context.iconSize(18)),
                   label: AdminText(saving ? context.l10n.saving : context.l10n.save),
                 ),
               ],
@@ -429,7 +431,7 @@ class _ImportVercelDialogState extends State<ImportVercelDialog> {
           AdminText(
             context.l10n.bringsVercelAiGatewaySModels,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           if (widget.providers.length > 1) ...[
             AppChoiceField<String>(
               label: context.l10n.into,
@@ -444,7 +446,7 @@ class _ImportVercelDialogState extends State<ImportVercelDialog> {
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.space(16)),
           ],
           TextField(
             controller: markup,
@@ -491,7 +493,7 @@ class SaveBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 220),
+      duration: context.motion(220),
       child: !dirty
           ? const SizedBox(width: double.infinity, key: ValueKey('clean'))
           : Container(
@@ -500,18 +502,18 @@ class SaveBar extends StatelessWidget {
               padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 8, 8),
               decoration: BoxDecoration(
                 color: scheme.inverseSurface,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: context.corners(999),
               ),
               child: Row(
                 children: [
                   Icon(AppIcons.notebookPen, color: scheme.onInverseSurface),
-                  const SizedBox(width: 10),
+                  SizedBox(width: context.space(10)),
                   Expanded(
                     child: AdminText(
                       message,
                       style: TextStyle(
                         color: scheme.onInverseSurface,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: context.weight(600),
                       ),
                     ),
                   ),
@@ -522,7 +524,7 @@ class SaveBar extends StatelessWidget {
                     ),
                     child: AdminText(context.l10n.reset),
                   ),
-                  const SizedBox(width: 4),
+                  SizedBox(width: context.space(4)),
                   FilledButton.icon(
                     onPressed: busy ? null : onSave,
                     icon: busy
@@ -531,7 +533,7 @@ class SaveBar extends StatelessWidget {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(AppIcons.save, size: 18),
+                        : Icon(AppIcons.save, size: context.iconSize(18)),
                     label: AdminText(busy ? context.l10n.saving : context.l10n.save),
                   ),
                 ],
@@ -696,18 +698,18 @@ class _PricingEditorState extends State<PricingEditor> {
               children: [
                 AdminText(
                   '\$${hourly.fold<double>(0, (sum, s) => sum + s.value).toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 34,
                     letterSpacing: -.8,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: context.weight(700),
                   ),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: context.space(12)),
                 AdminStackedBar(slices: hourly, height: 18),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.baseRates,
             icon: AppIcons.tag,
@@ -720,14 +722,14 @@ class _PricingEditorState extends State<PricingEditor> {
                   context.l10n.whileAnAgentWorks,
                   AppIcons.bot,
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: context.space(22)),
                 rate(
                   'sandbox.per_minute',
                   context.l10n.projectComputer,
                   context.l10n.whileTheComputerIsAwake,
                   AppIcons.monitor,
                 ),
-                const SizedBox(height: 22),
+                SizedBox(height: context.space(22)),
                 rate(
                   'tool.per_minute',
                   context.l10n.apps,
@@ -737,7 +739,7 @@ class _PricingEditorState extends State<PricingEditor> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.developerStorage,
             icon: AppIcons.cloud,
@@ -756,7 +758,7 @@ class _PricingEditorState extends State<PricingEditor> {
               onChanged: (v) => setState(() => values['storage_gb_month'] = v),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AdminSectionCard(
             title: context.l10n.modelTokens,
             icon: AppIcons.brain,
@@ -765,12 +767,12 @@ class _PricingEditorState extends State<PricingEditor> {
               alignment: AlignmentDirectional.centerStart,
               child: FilledButton.tonalIcon(
                 onPressed: widget.onModels,
-                icon: const Icon(AppIcons.externalLink, size: 18),
+                icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),
                 label: AdminText(context.l10n.editModelPrices),
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: context.space(16)),
           AppSwitchCard(
             icon: AppIcons.filter,
             title: context.l10n.perResourceRates,
@@ -780,7 +782,7 @@ class _PricingEditorState extends State<PricingEditor> {
             onChanged: (v) => setState(() => advanced = v),
           ),
           if (advanced) ...[
-            const SizedBox(height: 16),
+            SizedBox(height: context.space(16)),
             AdminSectionCard(
               title: context.l10n.projectComputer,
               icon: AppIcons.monitor,
@@ -788,14 +790,14 @@ class _PricingEditorState extends State<PricingEditor> {
               child: Column(
                 children: [
                   resource('sandbox.cpu_per_min', 'vCPU', 'vCPU'),
-                  const SizedBox(height: 20),
+                  SizedBox(height: context.space(20)),
                   resource('sandbox.memory_per_gb_min', 'RAM', 'GB'),
-                  const SizedBox(height: 20),
+                  SizedBox(height: context.space(20)),
                   resource('sandbox.disk_per_gb_min', context.l10n.disk, 'GB'),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: context.space(16)),
             AdminSectionCard(
               title: context.l10n.apps,
               icon: AppIcons.wrench,
@@ -803,9 +805,9 @@ class _PricingEditorState extends State<PricingEditor> {
               child: Column(
                 children: [
                   resource('tool.cpu_per_min', 'vCPU', 'vCPU'),
-                  const SizedBox(height: 20),
+                  SizedBox(height: context.space(20)),
                   resource('tool.memory_per_gb_min', 'RAM', 'GB'),
-                  const SizedBox(height: 20),
+                  SizedBox(height: context.space(20)),
                   resource('tool.disk_per_gb_min', context.l10n.disk, 'GB'),
                 ],
               ),

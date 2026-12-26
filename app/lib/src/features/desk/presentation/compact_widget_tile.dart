@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
+import 'compact_board.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
-import '../../../design/widgets/soft_card.dart';
-import 'compact_board.dart';
-import '../../../design/theme/theme_chrome.dart';
 
 /// One widget on the board: the window's compact frontend in its shape,
 /// named by its tool, with a menu.
@@ -55,14 +56,14 @@ class CompactWidgetTile extends StatelessWidget {
       children: [
         ToolAvatar(tool: window.tool, name: window.name, size: small ? 22 : 26),
         if (!small) ...[
-          const SizedBox(width: 8),
+          SizedBox(width: context.space(8)),
           Expanded(
             child: Text(
               window.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w700,
+                fontWeight: context.weight(700),
                 color: scheme.onSurfaceVariant,
               ),
             ),
@@ -76,7 +77,7 @@ class CompactWidgetTile extends StatelessWidget {
             child: IconButton(
               tooltip: context.l10n.appOptions,
               padding: EdgeInsets.zero,
-              iconSize: 18,
+              iconSize: context.iconSize(18),
               onPressed: onMenu,
               icon: Icon(
                 AppIcons.moreHorizontal,
@@ -91,7 +92,7 @@ class CompactWidgetTile extends StatelessWidget {
       button: true,
       label: context.l10n.appTapToOpenLongPress(window.label),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
+        duration: context.motion(260),
         decoration: ShapeDecoration(
           shape: border is OutlinedBorder
               ? border.copyWith(
@@ -123,9 +124,9 @@ class CompactWidgetTile extends StatelessWidget {
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               inset,
-              round || pill ? 14 : 10,
-              round || pill ? inset : 8,
-              round ? 14 : inset - 2,
+              round || pill ? context.space(14) : context.space(10),
+              round || pill ? inset : context.space(8),
+              round ? context.space(14) : inset - context.space(2),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,7 +151,7 @@ class CompactWidgetTile extends StatelessWidget {
                               child: IconButton(
                                 tooltip: context.l10n.appOptions,
                                 padding: EdgeInsets.zero,
-                                iconSize: 16,
+                                iconSize: context.iconSize(16),
                                 onPressed: onMenu,
                                 icon: const Icon(AppIcons.moreHorizontal),
                               ),
@@ -161,12 +162,12 @@ class CompactWidgetTile extends StatelessWidget {
                   )
                 else
                   SizedBox(height: 26, child: header),
-                const SizedBox(height: AppSpacing.xs),
+                SizedBox(height: context.space(AppSpacing.xs)),
                 Expanded(
                   // A glance: taps open the widget, they do not reach in.
                   child: IgnorePointer(
                     child: Padding(
-                      padding: EdgeInsetsDirectional.only(end: round ? 0 : 6),
+                      padding: context.insetsDirectional(EdgeInsetsDirectional.only(end: round ? 0 : 6)),
                       child: child,
                     ),
                   ),
@@ -226,7 +227,7 @@ class WindowSheet extends StatelessWidget {
               child: Row(
                 children: [
                   ToolAvatar(tool: w.tool, name: w.name, size: 34),
-                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -236,7 +237,7 @@ class WindowSheet extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
+                              ?.copyWith(fontWeight: context.weight(700)),
                         ),
                         if (subtitle.isNotEmpty)
                           Text(
@@ -349,10 +350,10 @@ class _WidgetMenuState extends State<WidgetMenu> {
     );
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.md + 4,
-        4,
-        AppSpacing.md + 4,
-        AppSpacing.md + MediaQuery.paddingOf(context).bottom,
+        context.space(AppSpacing.md) + context.space(4),
+        context.space(4),
+        context.space(AppSpacing.md) + context.space(4),
+        context.space(AppSpacing.md) + MediaQuery.paddingOf(context).bottom,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxH),
@@ -369,7 +370,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                     name: widget.window.name,
                     size: 40,
                   ),
-                  const SizedBox(width: AppSpacing.sm),
+                  SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,7 +380,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: context.weight(700),
                           ),
                         ),
                         Text(
@@ -397,7 +398,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            SizedBox(height: context.space(AppSpacing.md)),
             Flexible(
               child: SingleChildScrollView(
                 child: Column(
@@ -412,7 +413,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                       value: _size,
                       onChanged: (v) => _set(size: v),
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(height: context.space(AppSpacing.md)),
                     label(context.l10n.shape),
                     SizedBox(
                       height: 76,
@@ -432,8 +433,8 @@ class _WidgetMenuState extends State<WidgetMenu> {
                               customBorder: boardShape(s),
                               onTap: () => _set(shape: s),
                               child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                curve: Curves.easeOutCubic,
+                                duration: context.motion(180),
+                                curve: context.motionCurve,
                                 width: s == 'pill' ? 76 : 64,
                                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
                                 decoration: ThemeChrome.cardDecoration(
@@ -455,15 +456,15 @@ class _WidgetMenuState extends State<WidgetMenu> {
                                         shape: boardShape(s),
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
+                                    SizedBox(height: context.space(6)),
                                     Text(
                                       context.l10n.data(_shapeLabels[s]!),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: text.labelSmall?.copyWith(
                                         fontWeight: selected
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
+                                            ? context.weight(700)
+                                            : context.weight(500),
                                         color: selected
                                             ? scheme.onPrimaryContainer
                                             : scheme.onSurfaceVariant,
@@ -490,7 +491,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                       Navigator.of(context).pop();
                       widget.onOpen();
                     },
-                    icon: const Icon(AppIcons.maximize2, size: 18),
+                    icon: Icon(AppIcons.maximize2, size: context.iconSize(18)),
                     label: Text(context.l10n.open),
                   ),
                 ),
@@ -505,7 +506,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                     widget.pinned ? AppIcons.pinFilled : AppIcons.pin,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xs),
+                SizedBox(width: context.space(AppSpacing.xs)),
                 IconButton.filledTonal(
                   tooltip: context.l10n.deleteWindow,
                   style: IconButton.styleFrom(

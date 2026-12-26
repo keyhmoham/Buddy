@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'src/app/app.dart';
 import 'src/app/composition.dart';
 import 'src/app/router.dart';
-import 'src/shared/navigation/app_routes.dart';
-import 'src/design/tokens/app_icons.dart';
 import 'src/core/platform/native_text_menu.dart';
+import 'src/design/tokens/app_icons.dart';
+import 'src/shared/navigation/app_routes.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,13 +35,13 @@ class _BuildFailed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
+    return const Directionality(
       textDirection: TextDirection.ltr,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: EdgeInsets.symmetric(vertical: 4),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          children: const [
+          children: [
             Icon(AppIcons.circleAlert, size: 14, color: Color(0xFF8A8A8A)),
             SizedBox(width: 6),
             Flexible(

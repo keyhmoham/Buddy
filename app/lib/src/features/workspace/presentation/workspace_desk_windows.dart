@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/files/file_types.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/floating_desk.dart';
-import '../../../shared/files/file_types.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import 'workspace_desk.dart';
-import '../../../design/theme/place_accent.dart';
-import '../../../design/customization/props/color_props.dart';
 
 /// A pinned result shown with a tool's app: the app runs once the pin is
 /// opened, not in the preview.
@@ -27,15 +27,15 @@ class WebPinPreview extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(AppIcons.globe, color: scheme.primary, size: 32),
-          const SizedBox(height: 8),
+          Icon(AppIcons.globe, color: scheme.primary, size: context.iconSize(32)),
+          SizedBox(height: context.space(8)),
           Text(
             title.isEmpty ? context.l10n.webPage : title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(fontWeight: context.weight(700)),
           ),
           Text(
             context.l10n.anInteractivePageOfTheSpace,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -63,20 +63,20 @@ class FilePreview extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(type.icon, color: type.color, size: 32),
-              const SizedBox(height: 8),
+              Icon(type.icon, color: type.color, size: context.iconSize(32)),
+              SizedBox(height: context.space(8)),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 220),
                 child: Text(
                   name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: TextStyle(fontWeight: context.weight(700)),
                 ),
               ),
               Text(
                 folder,
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -97,15 +97,15 @@ class AppPinPreview extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(AppIcons.miniApps, color: scheme.primary, size: 32),
-          const SizedBox(height: 8),
+          Icon(AppIcons.miniApps, color: scheme.primary, size: context.iconSize(32)),
+          SizedBox(height: context.space(8)),
           Text(
             name.isEmpty ? context.l10n.thisApp : name,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(fontWeight: context.weight(700)),
           ),
           Text(
             context.l10n.opensWithItsOwnInterface,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ),

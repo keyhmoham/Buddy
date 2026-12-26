@@ -1,35 +1,37 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
+
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/bot.dart';
+import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/post.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../design/widgets/page_parts.dart';
+import '../../../shared/widgets/chat_avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../../assistant/presentation/tasks_panel.dart';
-import '../../messengers/presentation/row_avatar.dart';
-import '../../workspace/presentation/workspace_entry.dart' as entry;
-import 'explore_market.dart' as store;
-import 'explore_search.dart';
-import '../../../core/l10n/inline_text.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../../shared/widgets/chat_avatar.dart';
-import '../../../design/widgets/app_sheet.dart';
+import '../../messengers/presentation/row_avatar.dart';
+import '../../workspace/presentation/workspace_entry.dart' as entry;
+import 'explore_market.dart' as store;
 import 'explore_results.dart';
-import '../../../design/widgets/row_parts.dart';
-import '../../../domain/models/chat_summary.dart';
-import '../../../design/widgets/page_tiles.dart';
+import 'explore_search.dart';
 
 class ExploreSection {
   const ExploreSection(this.title, this.answers, {this.tab, this.kinds = const []});
@@ -56,19 +58,19 @@ class AskRow extends StatelessWidget {
       padding: const EdgeInsets.only(top: 4),
       child: Material(
         color: p.ask,
-        borderRadius: BorderRadius.circular(AppShape.control),
+        borderRadius: context.corners(AppShape.control),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('explore-ask-row'),
           onTap: () => onAsk(query),
           child: SizedBox(
-            height: AppMetrics.field,
+            height: context.metrics.field,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 children: [
-                  Icon(AppIcons.spark, size: 20, color: p.onSoft),
-                  const SizedBox(width: 10),
+                  Icon(AppIcons.spark, size: context.iconSize(20), color: p.onSoft),
+                  SizedBox(width: context.space(10)),
                   Expanded(
                     child: Text(
                       inlineText(
@@ -79,13 +81,13 @@ class AskRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: FontWeight.w600,
+                        fontSize: context.text.body,
+                        fontWeight: context.weight(600),
                         color: p.onSoft,
                       ),
                     ),
                   ),
-                  Icon(AppIcons.chevronForward, size: 16, color: p.onSoft),
+                  Icon(AppIcons.chevronForward, size: context.iconSize(16), color: p.onSoft),
                 ],
               ),
             ),

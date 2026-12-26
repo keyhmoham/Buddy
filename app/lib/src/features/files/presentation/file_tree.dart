@@ -4,18 +4,18 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../data/workspace_files.dart';
 import '../../../shared/files/file_types.dart';
+import '../data/workspace_files.dart';
 import 'file_actions.dart';
 import 'file_viewer.dart' show formatBytes;
-import '../../../design/widgets/app_menu.dart';
 
 /// The largest file uploaded from here.
 const _uploadLimit = 48 << 20;
@@ -347,21 +347,21 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       children: [
         Row(
           children: [
-            Icon(AppIcons.server, size: 14, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 6),
+            Icon(AppIcons.server, size: context.iconSize(14), color: scheme.onSurfaceVariant),
+            SizedBox(width: context.space(6)),
             Expanded(
               child: Text(
                 '/workspace',
                 style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: AppText.small,
+                  fontSize: context.text.small,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
             ),
             AppPopupMenuButton<VoidCallback>(
               tooltip: context.l10n.newLabel2,
-              icon: const Icon(AppIcons.plus, size: 18),
+              icon: Icon(AppIcons.plus, size: context.iconSize(18)),
               style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
               onSelected: (action) => action(),
               itemBuilder: (_) => _folderItems(WorkspaceFiles.root),
@@ -372,26 +372,26 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
               onPressed: _expanded.isEmpty
                   ? null
                   : () => setState(() => _expanded.clear()),
-              icon: const Icon(AppIcons.chevronsDownUp, size: 17),
+              icon: Icon(AppIcons.chevronsDownUp, size: context.iconSize(17)),
             ),
             IconButton(
               tooltip: context.l10n.refreshFiles,
               visualDensity: VisualDensity.compact,
               onPressed: _refresh,
-              icon: const Icon(AppIcons.refreshCw, size: 17),
+              icon: Icon(AppIcons.refreshCw, size: context.iconSize(17)),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: context.space(4)),
         Expanded(
           child: rootEntries == null && rootError == null
-              ? const SkeletonList(
+              ? SkeletonList(
                   itemCount: 8,
                   spacing: 0,
                   item: SkeletonListTile(
                     leadingSize: 18,
                     lines: 1,
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
                   ),
                 )
               : rootError != null && rootEntries == null
@@ -426,7 +426,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
     final e = row.entry;
     if (e == null) {
       return Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(indent + 22, 6, 8, 6),
+        padding: EdgeInsetsDirectional.fromSTEB(indent + context.space(22), context.space(6), context.space(8), context.space(6)),
         child: row.loading
             ? const Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -435,7 +435,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
             : Text(
                 row.message,
                 style: TextStyle(
-                  fontSize: AppText.small,
+                  fontSize: context.text.small,
                   fontStyle: FontStyle.italic,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -450,7 +450,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       onTap: () => e.isDirectory ? _toggle(e) : widget.onOpen(e),
       onMenu: (at) => _menu(e, at),
       builder: (hovered, menuButton) => Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(indent, 5, hovered ? 2 : 8, 5),
+        padding: EdgeInsetsDirectional.fromSTEB(indent, context.space(5), hovered ? context.space(2) : context.space(8), context.space(5)),
         child: Row(
           children: [
             SizedBox(
@@ -458,32 +458,32 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
               child: e.isDirectory
                   ? AnimatedRotation(
                       turns: open ? .25 : 0,
-                      duration: const Duration(milliseconds: 160),
+                      duration: context.motion(160),
                       child: Icon(
                         AppIcons.chevronForward,
-                        size: 17,
+                        size: context.iconSize(17),
                         color: scheme.onSurfaceVariant,
                       ),
                     )
                   : null,
             ),
-            const SizedBox(width: 2),
+            SizedBox(width: context.space(2)),
             Icon(
               e.isDirectory
                   ? (open ? AppIcons.folderOpen : AppIcons.folder)
                   : type.icon,
-              size: 17,
+              size: context.iconSize(17),
               color: e.isDirectory ? FileType.folder : type.color,
             ),
-            const SizedBox(width: 7),
+            SizedBox(width: context.space(7)),
             Expanded(
               child: Text(
                 e.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: AppText.small,
-                  fontWeight: e.isDirectory ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: context.text.small,
+                  fontWeight: e.isDirectory ? context.weight(700) : context.weight(500),
                   color: selected ? scheme.onPrimaryContainer : null,
                 ),
               ),
@@ -493,7 +493,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
             else if (!e.isDirectory && e.size > 0)
               Text(
                 formatBytes(e.size),
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
               ),
           ],
         ),
@@ -531,7 +531,7 @@ class _HoverRowState extends State<_HoverRow> {
         child: IconButton(
           tooltip: context.l10n.more,
           padding: EdgeInsets.zero,
-          iconSize: 16,
+          iconSize: context.iconSize(16),
           onPressed: () {
             final box = button.findRenderObject()! as RenderBox;
             widget.onMenu(box.localToGlobal(box.size.bottomLeft(Offset.zero)));
@@ -593,20 +593,20 @@ class _Note extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 28, color: scheme.onSurfaceVariant),
-            const SizedBox(height: 8),
+            Icon(icon, size: context.iconSize(28), color: scheme.onSurfaceVariant),
+            SizedBox(height: context.space(8)),
             Text(
               text,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
             ),
             if (onRetry != null)
               TextButton(onPressed: onRetry, child: Text(context.l10n.tryAgain)),
             if (action != null) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: context.space(8)),
               FilledButton.tonalIcon(
                 onPressed: action!.$2,
-                icon: const Icon(AppIcons.filePlus, size: 17),
+                icon: Icon(AppIcons.filePlus, size: context.iconSize(17)),
                 label: Text(action!.$1),
               ),
             ],
