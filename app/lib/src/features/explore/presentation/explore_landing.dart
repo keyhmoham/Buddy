@@ -108,7 +108,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
   Widget build(BuildContext context) {
     final deps = widget.dependencies;
     final c = widget.search;
-    String t(String en, String fa) => exploreText(context, en, fa);
+    String t(String en, String fa) => inlineText(context, en, fa);
     final popular = c.popular;
     final channels = <FoundAt>[
       if (popular != null)
@@ -200,7 +200,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
   );
 
   Widget _postRow(SocialPost p) {
-    final name = postAuthor(p, exploreText(context, 'Post', 'پست'));
+    final name = postAuthor(p, inlineText(context, 'Post', 'پست'));
     return AppRow(
       key: ValueKey('followed-${p.id}'),
       leading: AvatarPicture(
@@ -274,14 +274,14 @@ class TodayCard extends StatelessWidget {
       }
       final n = localDigits(context, '${controller.needsYou}');
       final title = controller.needsYou > 0
-          ? exploreText(
+          ? inlineText(
               context,
               controller.needsYou == 1
                   ? '1 task is waiting for you'
                   : '$n tasks are waiting for you',
               '$n کار منتظر شماست',
             )
-          : exploreText(
+          : inlineText(
               context,
               'Nothing is waiting for you',
               'کاری منتظر شما نیست',
@@ -340,7 +340,7 @@ class TodayCard extends StatelessWidget {
       final at = DateTime.tryParse('${e['start']}')?.toLocal();
       if (at == null || at.isBefore(now)) continue;
       final time = clockOf(context, at);
-      return exploreText(
+      return inlineText(
         context,
         '${e['summary']}, at $time',
         '${isolated('${e['summary']}')}، ساعت $time',
@@ -358,12 +358,12 @@ class TodayCard extends StatelessWidget {
     }
     final working = localDigits(context, '${controller.working}');
     return controller.working > 0
-        ? exploreText(
+        ? inlineText(
             context,
             '$working in progress',
             '$working کار در حال انجام',
           )
-        : exploreText(
+        : inlineText(
             context,
             'Your day and your tasks',
             'برنامه‌ی روز و کارهای شما',
@@ -386,7 +386,7 @@ class TodayRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Semantics(
-      label: exploreText(
+      label: inlineText(
         context,
         '$done of $total tasks done',
         '${localDigits(context, '$done')} از ${localDigits(context, '$total')} کار انجام شده',

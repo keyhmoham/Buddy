@@ -13,13 +13,14 @@ import '../../../design/widgets/sky_ui.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/row_avatar.dart';
-import '../../chats/presentation/chat_page.dart';
 import 'explore_results.dart' show SearchNetworksRow;
 import '../../../core/l10n/inline_text.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/widgets/chat_avatar.dart';
 
 /// The channels and groups of the person's messengers: what is popular, the
 /// feeds, and those they are in.
@@ -88,7 +89,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
 
   @override
   Widget build(BuildContext context) {
-    String t(String en, String fa) => exploreText(context, en, fa);
+    String t(String en, String fa) => inlineText(context, en, fa);
     return Scaffold(
       appBar: PageAppBar(
         title: Text(t('Channels', 'کانال‌ها')),
@@ -157,7 +158,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
   }
 
   List<Widget> _body(BuildContext context) {
-    String t(String en, String fa) => exploreText(context, en, fa);
+    String t(String en, String fa) => inlineText(context, en, fa);
     final q = _query.text.trim();
     final rooms = <FoundAt>[], joined = <FoundAt>[];
     for (final f in _search.hitsOf(_rooms)) {
@@ -289,7 +290,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
           style: AppRow.subtitleStyle(context),
         ),
         end: const RowArrow(),
-        onTap: () => unawaited(showChat(context, widget.dependencies, chat)),
+        onTap: () => unawaited(AppRoutes.current.openChat(context, widget.dependencies, chat)),
       );
     }
     final f = a as FoundAt;

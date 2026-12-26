@@ -36,7 +36,6 @@ import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../assistant/presentation/assistant.dart';
 import '../../../routines/presentation/routines_panel.dart';
-import '../../../workspace/presentation/workspace_entry.dart' as entry;
 import '../../../../shared/rich_text/post_editor.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../tools/presentation/connect/mcp_login_card.dart';
@@ -57,6 +56,7 @@ import 'room_work_view.dart';
 import 'workspace_links.dart';
 import '../../../../domain/models/reaction_choices.dart';
 import '../../../../shared/widgets/reaction_picker.dart';
+import '../../../../shared/navigation/app_routes.dart';
 
 /// Lets a host header open the same work and routines panels as the room
 /// header. [RoomChat] fills the callbacks while it builds.
@@ -1441,8 +1441,8 @@ class _RoomChatState extends State<RoomChat> {
     return (m) {
       final agent = _agentBotOf(m);
       unawaited(agent != null
-          ? entry.showExploreEntity(context, deps, section: 'Agents', title: agent.name, id: agent.id)
-          : entry.showAccountProfile(context, deps, accountId: m.senderId, handle: _senderOf(m).name));
+          ? AppRoutes.current.openEntityProfile(context, deps, section: 'Agents', title: agent.name, id: agent.id)
+          : AppRoutes.current.openAccountProfile(context, deps, accountId: m.senderId, handle: _senderOf(m).name));
     };
   }
 
@@ -2843,7 +2843,7 @@ class _RoomChatState extends State<RoomChat> {
         hintText: (_work?.questions.isNotEmpty ?? false)
             ? context.l10n.answer2(_work!.questions.first.agent)
             : widget.hint.isEmpty
-            ? exploreText(
+            ? inlineText(
                 context,
                 'Message ${widget.room}',
                 'پیام به ${widget.room}',
@@ -3964,7 +3964,7 @@ class _WorkingIndicatorState extends State<_WorkingIndicator>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        exploreText(
+                        inlineText(
                           context,
                           'Working: ${what.isEmpty ? widget.agent : what}',
                           'در حال کار: ${what.isEmpty ? widget.agent : what}',

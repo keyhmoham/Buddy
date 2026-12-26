@@ -11,7 +11,7 @@ import '../core/platform/platform_mode.dart';
 import '../design/theme/app_settings.dart';
 import '../design/theme/app_theme.dart';
 import '../design/theme/halo_ring_cache.dart';
-import 'session_theme_sync.dart';
+import '../features/themes/data/session_theme_sync.dart';
 import '../design/customization/theme_pack_controller.dart';
 import '../shared/theme_slots/theme_runtime_scope.dart';
 import '../features/auth/presentation/auth_screen.dart';
@@ -19,6 +19,7 @@ import '../features/calls/presentation/call_overlay.dart';
 import '../features/gadgets/presentation/gadgets_overlay.dart';
 import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
+import '../shared/navigation/app_routes.dart';
 
 /// A platform's own home (its published frontend), loaded on first use.
 final _platformHome = DeferredLoader(() => platform.loadLibrary());
@@ -30,10 +31,6 @@ class BuddyApp extends StatefulWidget {
   const BuddyApp({super.key, required this.dependencies});
 
   final AppDependencies dependencies;
-
-  /// The app's navigator, for prompts raised outside any screen (the
-  /// desktop host agent's confirmations).
-  static final navigatorKey = GlobalKey<NavigatorState>();
 
   @override
   State<BuddyApp> createState() => _BuddyAppState();
@@ -120,7 +117,7 @@ class _BuddyAppState extends State<BuddyApp> {
       child: ThemePackScope(
         controller: themePacks,
         child: MaterialApp(
-          navigatorKey: BuddyApp.navigatorKey,
+          navigatorKey: appNavigatorKey,
           debugShowCheckedModeBanner: false,
           title: PlatformMode.active ? PlatformMode.slug : 'Buddy',
           theme: AppTheme.lightWith(
@@ -161,7 +158,7 @@ class _BuddyAppState extends State<BuddyApp> {
                       dependencies: widget.dependencies,
                       child: GadgetsOverlay(
                         dependencies: widget.dependencies,
-                        navigatorKey: BuddyApp.navigatorKey,
+                        navigatorKey: appNavigatorKey,
                         child: child ?? const SizedBox.shrink(),
                       ),
                     ),

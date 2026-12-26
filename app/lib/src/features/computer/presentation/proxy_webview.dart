@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../design/tokens/app_icons.dart';
-import '../../data/services/buddy_service.dart';
-import '../../design/widgets/page_app_bar.dart';
-import '../../features/computer/presentation/preview_view.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../data/services/buddy_service.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import 'preview_view.dart';
 
 /// A web page of the space (a sandbox preview behind the gateway) full
 /// screen, where no desk is on screen (the messenger); in the same view the

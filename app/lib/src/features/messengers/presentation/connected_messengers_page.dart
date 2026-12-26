@@ -110,12 +110,12 @@ class _MessengersPanelState extends State<MessengersPanel> {
           key: ValueKey('${local ? 'device-' : ''}login-${p.id}-${l.id}'),
           network: p.id,
           title: p.name,
-          state: l.needsAttention ? exploreText(context, 'Sign in again', 'ورود دوباره لازم است') : loginStateLabel(l),
+          state: l.needsAttention ? inlineText(context, 'Sign in again', 'ورود دوباره لازم است') : loginStateLabel(l),
           alert: l.needsAttention,
           subtitle: local && l.needsAttention && p.error.isNotEmpty ? p.error : name,
           onTap: () => unawaited(menu(context)),
           trailing: again
-              ? RowButton(label: exploreText(context, 'Sign in', 'ورود'), onPressed: () => unawaited(_connect(p, local: local)))
+              ? RowButton(label: inlineText(context, 'Sign in', 'ورود'), onPressed: () => unawaited(_connect(p, local: local)))
               : Builder(
                   builder: (context) => RoundAction(icon: AppIcons.moreHorizontal, iconSize: 20, tooltip: context.l10n.account, onPressed: () => unawaited(menu(context))),
                 ),
@@ -161,7 +161,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
       SettingsGroup(
         key: widget.addKey,
         caption: context.l10n.add2,
-        footer: connected.isEmpty ? context.l10n.onceConnectedAMessengerSChats : exploreText(context, 'Disconnecting deletes nothing from the messenger.', 'قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.'),
+        footer: connected.isEmpty ? context.l10n.onceConnectedAMessengerSChats : inlineText(context, 'Disconnecting deletes nothing from the messenger.', 'قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.'),
         children: [
           if (connectable.isEmpty)
             SettingsEmpty(icon: AppIcons.messagesSquare, title: context.l10n.nothingToConnectYet, message: context.l10n.noMessengerIsTurnedOnOn)

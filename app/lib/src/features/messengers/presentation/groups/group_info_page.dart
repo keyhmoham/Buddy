@@ -319,7 +319,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
           key: const ValueKey('member-search'),
           controller: _find,
           textInputAction: TextInputAction.search,
-          hintText: exploreText(context, 'Search members', 'جستجوی اعضا'),
+          hintText: inlineText(context, 'Search members', 'جستجوی اعضا'),
           onChanged: _findChanged,
           onSubmitted: (_) => unawaited(_findMembers()),
         ),
@@ -332,9 +332,9 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     if (_findError.isNotEmpty) {
       note = _findError;
     } else if (searching) {
-      note = _finding || _members(g).isNotEmpty || _more(g) && !_asked ? '' : exploreText(context, 'No member with that name.', 'عضوی با این نام نیست.');
+      note = _finding || _members(g).isNotEmpty || _more(g) && !_asked ? '' : inlineText(context, 'No member with that name.', 'عضوی با این نام نیست.');
     } else {
-      note = g.partial ? exploreText(context, 'Only ${g.members.length} members are listed here. Search to find the others.', 'اینجا فقط ${g.members.length} عضو دیده می‌شود. برای یافتن بقیه جستجو کنید.') : '';
+      note = g.partial ? inlineText(context, 'Only ${g.members.length} members are listed here. Search to find the others.', 'اینجا فقط ${g.members.length} عضو دیده می‌شود. برای یافتن بقیه جستجو کنید.') : '';
     }
     return [
       if (_finding) const Padding(padding: EdgeInsets.all(AppSpacing.md), child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
@@ -349,10 +349,10 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
             key: const ValueKey('members-more'),
             onPressed: () => unawaited(_findMembers()),
             child: Text(!_asked
-                ? exploreText(context, 'Search all members', 'جستجو در همه‌ی اعضا')
+                ? inlineText(context, 'Search all members', 'جستجو در همه‌ی اعضا')
                 : _findError.isNotEmpty
                     ? context.l10n.tryAgain
-                    : exploreText(context, 'Show more', 'بیشتر')),
+                    : inlineText(context, 'Show more', 'بیشتر')),
           ),
         ),
     ];
@@ -363,8 +363,8 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     final joined = g.members.where((m) => !m.pending).length;
     final count = p != null && p.members > 0 ? p.members : joined;
     final channel = (p?.rich ?? false) && p!.isChannel;
-    final noun = channel ? exploreText(context, count == 1 ? 'subscriber' : 'subscribers', 'مشترک') : exploreText(context, count == 1 ? 'member' : 'members', 'عضو');
-    final online = p != null && p.online > 0 ? exploreText(context, ', ${p.online} online', '، ${p.online} آنلاین') : '';
+    final noun = channel ? inlineText(context, count == 1 ? 'subscriber' : 'subscribers', 'مشترک') : inlineText(context, count == 1 ? 'member' : 'members', 'عضو');
+    final online = p != null && p.online > 0 ? inlineText(context, ', ${p.online} online', '، ${p.online} آنلاین') : '';
     final url = widget.api.mediaUrlNow(p?.avatar.isNotEmpty == true ? p!.avatar : g.avatar) ?? widget.api.mediaUrlNow(chat?.avatar ?? '');
     final rich = p?.rich ?? false;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -378,12 +378,12 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       ),
       ProfileActions(children: [
         if (chat != null)
-          ProfileAction(key: const ValueKey('profile-search'), icon: AppIcons.search, label: exploreText(context, 'Search', 'جستجو'), onTap: () => unawaited(_searchChat(chat))),
+          ProfileAction(key: const ValueKey('profile-search'), icon: AppIcons.search, label: inlineText(context, 'Search', 'جستجو'), onTap: () => unawaited(_searchChat(chat))),
         if (chat != null)
           ProfileAction(
             key: const ValueKey('profile-mute'),
             icon: chat.muted ? AppIcons.bell : AppIcons.bellOff,
-            label: chat.muted ? exploreText(context, 'Unmute', 'صدادار') : exploreText(context, 'Mute', 'بی‌صدا'),
+            label: chat.muted ? inlineText(context, 'Unmute', 'صدادار') : inlineText(context, 'Mute', 'بی‌صدا'),
             onTap: () => unawaited(widget.repo.setChatPrefs(chat.id, muted: !chat.muted)),
           ),
         if (g.can.edit) ProfileAction(key: const ValueKey('edit-group'), icon: AppIcons.pencil, label: context.l10n.edit, onTap: _busy ? null : () => _edit(g)),
@@ -391,14 +391,14 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       ]),
       if (g.topic.isNotEmpty && !rich) Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 0), child: Text(g.topic, key: const ValueKey('group-topic-text'), textAlign: TextAlign.center)),
       if (chat != null) SharedMedia(api: widget.api, chat: chat),
-      if (rich) ProfileSection(title: exploreText(context, 'About', 'درباره'), children: profileInfoRows(context, p!, openUrl: (u) => unawaited(openProfileUrl(context, u)))),
+      if (rich) ProfileSection(title: inlineText(context, 'About', 'درباره'), children: profileInfoRows(context, p!, openUrl: (u) => unawaited(openProfileUrl(context, u)))),
       if (!rich && p != null)
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
-          child: Text(exploreText(context, '$_network shares only the name, picture and topic of a group here.', '$_network فقط نام، تصویر و موضوع گروه را می‌دهد.'),
+          child: Text(inlineText(context, '$_network shares only the name, picture and topic of a group here.', '$_network فقط نام، تصویر و موضوع گروه را می‌دهد.'),
               key: const ValueKey('profile-thin'), textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
         ),
-      if (g.members.isNotEmpty) SectionTitle(exploreText(context, 'Members', 'اعضا')),
+      if (g.members.isNotEmpty) SectionTitle(inlineText(context, 'Members', 'اعضا')),
     ]);
   }
 
@@ -409,7 +409,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     return AppRow(
       key: ValueKey('member-${m.id}'),
       leading: RowAvatar(name: m.name, url: m.avatar.isEmpty ? null : widget.api.mediaUrlNow(m.avatar)),
-      title: m.me ? exploreText(context, '${m.name} (you)', '${m.name} (شما)') : m.name,
+      title: m.me ? inlineText(context, '${m.name} (you)', '${m.name} (شما)') : m.name,
       subtitle: m.pending ? Text(context.l10n.invited, style: AppRow.subtitleStyle(context)) : null,
       mark: m.admin ? SoftMetaChip(label: context.l10n.admin) : null,
       end: actions ? RoundAction(key: ValueKey('member-menu-${m.id}'), tooltip: context.l10n.more, icon: AppIcons.moreHorizontal, onPressed: _busy ? null : () => _memberMenu(g, m)) : null,

@@ -298,7 +298,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
       final chat = await deps.service.openDirect(peer);
       if (!mounted) return;
       Navigator.pop(context);
-      await showChat(host, deps, chat);
+      await AppRoutes.current.openChat(host, deps, chat);
     } catch (e) {
       if (mounted) _snack(context.l10n.couldNotStartChat(e));
     } finally {
@@ -497,15 +497,15 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
   (String, bool)? get _action {
     final u = _user;
     if (u != null)
-      return u.amFollowing ? (exploreText(context, 'Following', 'دنبال می‌کنید'), true) : (exploreText(context, 'Follow', 'دنبال کردن'), false);
+      return u.amFollowing ? (inlineText(context, 'Following', 'دنبال می‌کنید'), true) : (inlineText(context, 'Follow', 'دنبال کردن'), false);
     final b = _bot;
     if (b != null)
-      return _inSpace ? (exploreText(context, 'Added', 'افزوده شد'), true) : (exploreText(context, 'Add to workspace', 'افزودن به فضا'), false);
+      return _inSpace ? (inlineText(context, 'Added', 'افزوده شد'), true) : (inlineText(context, 'Add to workspace', 'افزودن به فضا'), false);
     final s = _space;
     if (s != null)
-      return s.amMember ? (exploreText(context, 'Joined', 'عضو هستید'), true) : (exploreText(context, 'Join workspace', 'پیوستن به فضا'), false);
+      return s.amMember ? (inlineText(context, 'Joined', 'عضو هستید'), true) : (inlineText(context, 'Join workspace', 'پیوستن به فضا'), false);
     final r = _room;
-    if (r != null) return r.amMember ? (exploreText(context, 'Joined', 'عضو هستید'), true) : (exploreText(context, 'Join room', 'پیوستن به اتاق'), false);
+    if (r != null) return r.amMember ? (inlineText(context, 'Joined', 'عضو هستید'), true) : (inlineText(context, 'Join room', 'پیوستن به اتاق'), false);
     return null;
   }
 
@@ -617,7 +617,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
               ProfileAction(
                 key: const ValueKey('profile-message'),
                 icon: AppIcons.chat,
-                label: exploreText(context, 'Message', 'پیام'),
+                label: inlineText(context, 'Message', 'پیام'),
                 onTap: _busy ? null : _message,
               ),
             if (action != null)
@@ -659,11 +659,11 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
             ListCard(children: [_FactsRow(stats)]),
           ],
           ProfileSection(
-            title: exploreText(context, 'About', 'درباره'),
+            title: inlineText(context, 'About', 'درباره'),
             children: [
               if (about.isNotEmpty)
                 ProfileRow(
-                  label: exploreText(context, 'In their own words', 'معرفی'),
+                  label: inlineText(context, 'In their own words', 'معرفی'),
                   value: about,
                 ),
             ],
@@ -940,7 +940,7 @@ class _BotProfileDetail extends StatelessWidget {
             if (costPerMinute != null)
               row(
                 AppIcons.wallet,
-                exploreText(context, 'Cost per minute', 'هزینه‌ی هر دقیقه'),
+                inlineText(context, 'Cost per minute', 'هزینه‌ی هر دقیقه'),
                 '$costPerMinute',
               ),
           ],

@@ -7,7 +7,7 @@ import '../../../../design/widgets/overlay_panels.dart';
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../desk/presentation/web/web_page_frame.dart';
 import 'attachment_bubble.dart';
-import '../../../../shared/media/proxy_webview.dart';
+import '../../../computer/presentation/proxy_webview.dart';
 
 /// Resolve server report links through the current signed-in workspace client.
 /// Never attach credentials to an arbitrary external URL from model output.

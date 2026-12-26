@@ -6,9 +6,7 @@ import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
 import 'package:buddy/src/design/customization/theme_pack_controller.dart';
-import 'package:buddy/src/data/repositories/market_repository.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/data/repositories/room_repository.dart';
 import 'package:flutter/material.dart';
 
 import '../../fake_buddy_service.dart';
@@ -45,8 +43,6 @@ AppDependencies fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, Fak
   final d = AppDependencies(
     sessionController: SessionController(service),
     service: service,
-    marketRepository: MarketRepository(service),
-    roomRepository: RoomRepository(service),
     messengerApi: api,
     messengers: MessengerRepository(api, pollEvery: const Duration(hours: 1), messagePollEvery: const Duration(hours: 1)),
     agentApi: agents ?? FakeAgentApi(),

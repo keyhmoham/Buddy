@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
-import '../../data/local_messenger/protocol.dart';
+import 'secure_kv_store.dart';
 
 /// The web build has no keychain. What it can do, and no more: values are AES-GCM encrypted with a
 /// **non-extractable** key that lives in IndexedDB, and only the ciphertext goes to localStorage. Script

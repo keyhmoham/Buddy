@@ -16,36 +16,20 @@ import 'network_search.dart';
 
 String _lang(BuildContext context) => Localizations.localeOf(context).languageCode;
 
-/// 12.4K, or ۱۲٫۴ هزار.
-/// "3.6K", "48K", "1.2M": a tenth only while the number is under ten.
-String shortCount(BuildContext context, int n) {
-  for (final unit in const [1000000000, 1000000, 1000]) {
-    if (n >= unit * 10) {
-      n = (n / unit).round() * unit;
-      break;
-    }
-    if (n >= unit) break;
-  }
-  return intl.NumberFormat.compact(locale: _lang(context)).format(n);
-}
-
 String countOf(BuildContext context, int n) => intl.NumberFormat.decimalPattern(_lang(context)).format(n);
 
 String foundWhen(BuildContext context, int ts) => whenOf(context, DateTime.fromMillisecondsSinceEpoch(ts));
-
-/// A name or text as it reads by itself, whatever the page's direction (a Persian page shows "#flutter", not "flutter#").
-String isolated(String s) => s.isEmpty ? s : '\u2068$s\u2069';
 
 TextDirection textDirectionOf(String s) => intl.Bidi.detectRtlDirectionality(s) ? TextDirection.rtl : TextDirection.ltr;
 
 String membersLine(BuildContext context, String kind, int n, {String platform = 'telegram'}) {
   final c = shortCount(context, n);
   return switch (kind) {
-    FindKinds.channels when platform == 'telegram' || platform == 'whatsapp' => exploreText(context, '$c subscribers', '$c دنبال‌کننده'),
-    FindKinds.people => exploreText(context, '$c followers', '$c دنبال‌کننده'),
-    FindKinds.apps || FindKinds.bots => exploreText(context, '$c users', '$c کاربر'),
-    FindKinds.feeds => exploreText(context, '$c likes', '$c پسند'),
-    _ => exploreText(context, '$c members', '$c عضو'),
+    FindKinds.channels when platform == 'telegram' || platform == 'whatsapp' => inlineText(context, '$c subscribers', '$c دنبال‌کننده'),
+    FindKinds.people => inlineText(context, '$c followers', '$c دنبال‌کننده'),
+    FindKinds.apps || FindKinds.bots => inlineText(context, '$c users', '$c کاربر'),
+    FindKinds.feeds => inlineText(context, '$c likes', '$c پسند'),
+    _ => inlineText(context, '$c members', '$c عضو'),
   };
 }
 
@@ -116,8 +100,8 @@ class _SensitiveCoverState extends State<SensitiveCover> {
       child: Column(children: [
         Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant),
         const SizedBox(height: 8),
-        Text(exploreText(context, 'Marked as sensitive by the network', 'این شبکه آن را حساس علامت زده است'), textAlign: TextAlign.center),
-        TextButton(onPressed: () => setState(() => _shown = true), child: Text(exploreText(context, 'Show it', 'نمایش'))),
+        Text(inlineText(context, 'Marked as sensitive by the network', 'این شبکه آن را حساس علامت زده است'), textAlign: TextAlign.center),
+        TextButton(onPressed: () => setState(() => _shown = true), child: Text(inlineText(context, 'Show it', 'نمایش'))),
       ]),
     );
   }
@@ -164,7 +148,7 @@ class FoundPostSheet extends StatelessWidget {
     final m = h.message!;
     final scheme = Theme.of(context).colorScheme;
     final net = networkName(found.source.platform);
-    final by = m.sender.me ? exploreText(context, 'You', 'شما') : m.sender.name;
+    final by = m.sender.me ? inlineText(context, 'You', 'شما') : m.sender.name;
     final body = bridgedBody(context, m, scheme.onSurface, api: api, onOpenLink: (u) => onLink(context, '$u'));
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
@@ -195,14 +179,14 @@ class FoundPostSheet extends StatelessWidget {
                   onOpenChat!(root);
                 },
                 child: Text(switch (h.open) {
-                  'start' => exploreText(context, 'Message', 'پیام دادن'),
-                  'peek' => exploreText(context, 'See the channel', 'دیدن کانال'),
-                  _ => exploreText(context, 'Open the chat', 'باز کردن گفتگو'),
+                  'start' => inlineText(context, 'Message', 'پیام دادن'),
+                  'peek' => inlineText(context, 'See the channel', 'دیدن کانال'),
+                  _ => inlineText(context, 'Open the chat', 'باز کردن گفتگو'),
                 }),
               ),
             ),
           if (onOpenChat != null && h.url.isNotEmpty) const SizedBox(width: 10),
-          if (h.url.isNotEmpty) Expanded(child: OutlinedButton(onPressed: () => (onLeave ?? onLink)(context, h.url), child: Text(exploreText(context, 'Open on $net', 'باز کردن در $net'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+          if (h.url.isNotEmpty) Expanded(child: OutlinedButton(onPressed: () => (onLeave ?? onLink)(context, h.url), child: Text(inlineText(context, 'Open on $net', 'باز کردن در $net'), maxLines: 1, overflow: TextOverflow.ellipsis))),
         ]),
       ]),
     );
@@ -236,7 +220,7 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
       if (id.isNotEmpty) {
         Navigator.of(context).pop(id);
       } else {
-        setState(() => _said = exploreText(context, 'Joined. It opens in the network’s own app.', 'عضو شدید. در برنامه‌ی خود شبکه باز می‌شود.'));
+        setState(() => _said = inlineText(context, 'Joined. It opens in the network’s own app.', 'عضو شدید. در برنامه‌ی خود شبکه باز می‌شود.'));
       }
     } on GatewayException catch (e) {
       if (mounted) setState(() => _said = e.message);
@@ -259,7 +243,7 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
         Text(h.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
         Text([if (h.handle.isNotEmpty) isolated(h.handle), if (members > 0) membersLine(context, h.kind, members, platform: widget.found.source.platform)].join(' · '), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
         if (about.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(about, textAlign: TextAlign.center)),
-        Padding(padding: const EdgeInsets.only(top: 14), child: Text(_said.isEmpty ? exploreText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
+        Padding(padding: const EdgeInsets.only(top: 14), child: Text(_said.isEmpty ? inlineText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
         if (widget.onJoin != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),
@@ -267,7 +251,7 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _busy ? null : _join,
-                child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(exploreText(context, 'Join', 'عضویت')),
+                child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(inlineText(context, 'Join', 'عضویت')),
               ),
             ),
           ),

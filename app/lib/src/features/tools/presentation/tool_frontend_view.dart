@@ -5,7 +5,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../elpian/elpian.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../desk/presentation/compact_summary.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
 import 'connect/mcp_connect_dialog.dart';
 import '../data/tools_api.dart';

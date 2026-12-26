@@ -9,8 +9,6 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/post.dart';
 import 'feed_post_card.dart';
-import 'search_feed_view_model.dart'
-    show feedPostFromServer;
 import '../../../design/widgets/app_form.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -18,6 +16,7 @@ import '../../../design/widgets/profile_parts.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../domain/feed_post_mapper.dart';
 
 /// The signed-in person's profile in the settings: who they are, what they
 /// have, a field that publishes a post, and their posts.

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:buddy/src/core/network/cached_image_io.dart';
 import 'package:flutter/widgets.dart';

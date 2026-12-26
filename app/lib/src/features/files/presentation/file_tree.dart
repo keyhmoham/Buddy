@@ -13,7 +13,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../data/workspace_files.dart';
-import '../../../domain/models/file_types.dart';
+import '../../../shared/files/file_types.dart';
 import 'file_actions.dart';
 import 'file_viewer.dart' show formatBytes;
 

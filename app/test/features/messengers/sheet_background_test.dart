@@ -14,7 +14,7 @@ void main() {
   test('no bottom sheet is opened bare: every one goes through the shared helper', () {
     final bare = <String>[];
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
-      if (!f.path.endsWith('.dart') || f.path.endsWith('shared/widgets/adaptive_sheet.dart')) continue;
+      if (!f.path.endsWith('.dart') || f.path.endsWith('design/widgets/adaptive_sheet.dart')) continue;
       if (RegExp(r'showModalBottomSheet|showBottomSheet\(').hasMatch(f.readAsStringSync())) bare.add(f.path);
     }
     expect(bare, isEmpty, reason: 'a bare sheet has no background; use showAppSheet');

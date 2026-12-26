@@ -5,7 +5,6 @@ import 'package:buddy/src/core/map/geocoder.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/contact_picker.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/room_adapter.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/location_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';

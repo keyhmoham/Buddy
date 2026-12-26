@@ -1,5 +1,5 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/app/composition.dart';
 
 void main() {
   // The tests run on the VM, not the web: there is no page origin to be "same" as.

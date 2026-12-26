@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/l10n/l10n.dart';
 
 /// Owns the native/provider SDK sessions and emits identity tokens that the
 /// Buddy backend exchanges for a platform session.

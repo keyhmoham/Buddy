@@ -10,7 +10,6 @@ import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/theme/theme_chrome.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../design/widgets/page_parts.dart';
-import '../../../settings/presentation/profile_menu.dart' show openMessengerSettings;
 import '../chat/media_view.dart' show durationLabel, humanSize;
 import '../network_mark.dart';
 import '../platform_traits.dart';
@@ -18,31 +17,32 @@ import '../../../../core/l10n/inline_text.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
+import '../../../../shared/navigation/app_routes.dart';
 
 String findKindLabel(BuildContext context, String kind, {bool popular = false}) => switch (kind) {
-      FindKinds.people => exploreText(context, 'People', 'افراد'),
-      FindKinds.channels => popular ? exploreText(context, 'Popular channels', 'کانال‌های محبوب') : exploreText(context, 'Channels', 'کانال‌ها'),
-      FindKinds.groups => exploreText(context, 'Groups', 'گروه‌ها'),
-      FindKinds.servers => popular ? exploreText(context, 'Popular servers', 'سرورهای محبوب') : exploreText(context, 'Servers', 'سرورها'),
-      FindKinds.joined => exploreText(context, 'Your servers', 'سرورهای شما'),
-      FindKinds.bots => exploreText(context, 'Bots', 'ربات‌ها'),
-      FindKinds.apps => popular ? exploreText(context, 'Popular mini apps', 'مینی‌اپ‌های محبوب') : exploreText(context, 'Mini apps', 'مینی‌اپ‌ها'),
-      FindKinds.feeds => popular ? exploreText(context, 'Popular feeds', 'فیدهای محبوب') : exploreText(context, 'Feeds', 'فیدها'),
-      FindKinds.packs => exploreText(context, 'Starter packs', 'بسته‌های آغازین'),
-      FindKinds.posts => exploreText(context, 'Public posts', 'پست‌های عمومی'),
-      FindKinds.messages => exploreText(context, 'Messages', 'پیام‌ها'),
-      FindKinds.media => exploreText(context, 'Media', 'رسانه'),
+      FindKinds.people => inlineText(context, 'People', 'افراد'),
+      FindKinds.channels => popular ? inlineText(context, 'Popular channels', 'کانال‌های محبوب') : inlineText(context, 'Channels', 'کانال‌ها'),
+      FindKinds.groups => inlineText(context, 'Groups', 'گروه‌ها'),
+      FindKinds.servers => popular ? inlineText(context, 'Popular servers', 'سرورهای محبوب') : inlineText(context, 'Servers', 'سرورها'),
+      FindKinds.joined => inlineText(context, 'Your servers', 'سرورهای شما'),
+      FindKinds.bots => inlineText(context, 'Bots', 'ربات‌ها'),
+      FindKinds.apps => popular ? inlineText(context, 'Popular mini apps', 'مینی‌اپ‌های محبوب') : inlineText(context, 'Mini apps', 'مینی‌اپ‌ها'),
+      FindKinds.feeds => popular ? inlineText(context, 'Popular feeds', 'فیدهای محبوب') : inlineText(context, 'Feeds', 'فیدها'),
+      FindKinds.packs => inlineText(context, 'Starter packs', 'بسته‌های آغازین'),
+      FindKinds.posts => inlineText(context, 'Public posts', 'پست‌های عمومی'),
+      FindKinds.messages => inlineText(context, 'Messages', 'پیام‌ها'),
+      FindKinds.media => inlineText(context, 'Media', 'رسانه'),
       _ => kind,
     };
 
 String mediaKindLabel(BuildContext context, String m) => switch (m) {
-      'photo' => exploreText(context, 'Photos', 'عکس'),
-      'video' => exploreText(context, 'Videos', 'ویدیو'),
-      'gif' => exploreText(context, 'GIFs', 'گیف'),
-      'file' => exploreText(context, 'Files', 'فایل'),
-      'link' => exploreText(context, 'Links', 'پیوند'),
-      'music' => exploreText(context, 'Music', 'موسیقی'),
-      'voice' => exploreText(context, 'Voice', 'صدا'),
+      'photo' => inlineText(context, 'Photos', 'عکس'),
+      'video' => inlineText(context, 'Videos', 'ویدیو'),
+      'gif' => inlineText(context, 'GIFs', 'گیف'),
+      'file' => inlineText(context, 'Files', 'فایل'),
+      'link' => inlineText(context, 'Links', 'پیوند'),
+      'music' => inlineText(context, 'Music', 'موسیقی'),
+      'voice' => inlineText(context, 'Voice', 'صدا'),
       _ => m,
     };
 
@@ -52,7 +52,7 @@ String networkOf(FindSource s) => networkName(s.platform);
 String sourcesLine(BuildContext context, List<FindSource> on) {
   final names = [for (final s in on.take(2)) s.login.isNotEmpty && s.name.isNotEmpty ? s.name : networkName(s.platform)];
   final more = on.length - names.length;
-  return more > 0 ? exploreText(context, '${names.join(', ')} and $more more', '${names.map(isolated).join('، ')} و ${countOf(context, more)} شبکه‌ی دیگر') : names.map(isolated).join(exploreText(context, ' and ', ' و '));
+  return more > 0 ? inlineText(context, '${names.join(', ')} and $more more', '${names.map(isolated).join('، ')} و ${countOf(context, more)} شبکه‌ی دیگر') : names.map(isolated).join(inlineText(context, ' and ', ' و '));
 }
 
 /// Asks before a search the network may hold against the account.
@@ -63,11 +63,11 @@ Future<bool> _agreeToRisk(BuildContext context, FindSource s) async =>
         final net = networkName(s.platform);
         return AlertDialog(
           icon: const Icon(AppIcons.shield),
-          title: Text(exploreText(c, 'Search $net from here?', 'از اینجا در $net جستجو شود؟')),
-          content: Text(exploreText(c, '$net does not allow other apps to search with your account, and may limit or suspend it. Turn this on only if you accept that.', '$net اجازه نمی‌دهد برنامه‌های دیگر با حساب شما جستجو کنند و ممکن است حساب را محدود یا مسدود کند. فقط اگر این را می‌پذیرید روشن کنید.')),
+          title: Text(inlineText(c, 'Search $net from here?', 'از اینجا در $net جستجو شود؟')),
+          content: Text(inlineText(c, '$net does not allow other apps to search with your account, and may limit or suspend it. Turn this on only if you accept that.', '$net اجازه نمی‌دهد برنامه‌های دیگر با حساب شما جستجو کنند و ممکن است حساب را محدود یا مسدود کند. فقط اگر این را می‌پذیرید روشن کنید.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(exploreText(c, 'Leave it off', 'خاموش بماند'))),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(exploreText(c, 'Turn on', 'روشن شود'))),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(inlineText(c, 'Leave it off', 'خاموش بماند'))),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(inlineText(c, 'Turn on', 'روشن شود'))),
           ],
         );
       },
@@ -84,7 +84,7 @@ class SourcesSheet extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: search,
         builder: (context, _) {
-          String kinds(FindSource s, bool risky) => [for (final o in s.offers) if (o.risky == risky) findKindLabel(context, o.kind)].join(exploreText(context, ', ', '، '));
+          String kinds(FindSource s, bool risky) => [for (final o in s.offers) if (o.risky == risky) findKindLabel(context, o.kind)].join(inlineText(context, ', ', '، '));
           final quiet = AppRow.subtitleStyle(context);
           Widget row(FindSource s, {required bool risky}) {
             final on = risky ? search.isCareful(s) && search.isOn(s) : search.isOn(s);
@@ -102,7 +102,7 @@ class SourcesSheet extends StatelessWidget {
                 key: ValueKey('find-source-${s.key}${own ? '-careful' : ''}'),
                 leading: own ? const IconTile(AppIcons.warning, warning: true) : PlatformBadge(platform: s.platform, size: AppMetrics.avatar),
                 title: own ? kinds(s, true) : (s.name == net ? net : '$net · ${s.name}'),
-                subtitle: Text(risky ? '${own ? '' : '${kinds(s, true)}. '}${exploreText(context, 'May get your account limited', 'ممکن است حساب شما را محدود کند')}' : kinds(s, false), maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
+                subtitle: Text(risky ? '${own ? '' : '${kinds(s, true)}. '}${inlineText(context, 'May get your account limited', 'ممکن است حساب شما را محدود کند')}' : kinds(s, false), maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
                 onTap: () => unawaited(set(!on)),
                 end: PackSwitch(value: on, onChanged: (v) => unawaited(set(v))),
               ),
@@ -112,7 +112,7 @@ class SourcesSheet extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              SheetTitle(exploreText(context, 'Where to search', 'کجا جستجو شود'), text: exploreText(context, 'Your words go to a network only when you press Search.', 'نوشته‌ی شما فقط وقتی جستجو را بزنید به شبکه‌ها می‌رود.')),
+              SheetTitle(inlineText(context, 'Where to search', 'کجا جستجو شود'), text: inlineText(context, 'Your words go to a network only when you press Search.', 'نوشته‌ی شما فقط وقتی جستجو را بزنید به شبکه‌ها می‌رود.')),
               ListCard(children: [
                 for (final s in search.sources) ...[
                   if (!s.onlyRisky) row(s, risky: false),
@@ -122,11 +122,11 @@ class SourcesSheet extends StatelessWidget {
               const SizedBox(height: 12),
               WideButton(
                 icon: AppIcons.plus,
-                label: exploreText(context, 'Connect a messenger', 'اتصال پیام‌رسان'),
+                label: inlineText(context, 'Connect a messenger', 'اتصال پیام‌رسان'),
                 onPressed: () {
                   final root = Navigator.of(context, rootNavigator: true).context;
                   Navigator.of(context).pop();
-                  unawaited(openMessengerSettings(root, dependencies));
+                  unawaited(AppRoutes.current.openMessengerSettings(root, dependencies));
                 },
               ),
             ]),
@@ -214,7 +214,7 @@ class _FoundRowState extends State<FoundRow> {
     final p = context.palette;
     final quiet = AppRow.subtitleStyle(context);
     final title = m != null && h.where.isNotEmpty ? h.where : h.title;
-    final by = m == null || m.sender.name.isEmpty || m.sender.name == title ? '' : (m.sender.me ? exploreText(context, 'You', 'شما') : m.sender.name);
+    final by = m == null || m.sender.name.isEmpty || m.sender.name == title ? '' : (m.sender.me ? inlineText(context, 'You', 'شما') : m.sender.name);
     final facts = [
       if (h.handle.isNotEmpty && m == null && h.kind == FindKinds.people) isolated(h.handle),
       if (h.members > 0) membersLine(context, h.kind, h.members, platform: widget.found.source.platform),
@@ -239,9 +239,9 @@ class _FoundRowState extends State<FoundRow> {
       leading: FoundAvatar(found: widget.found, api: api),
       mark: h.verified || h.suspicious || h.sponsored
           ? Row(mainAxisSize: MainAxisSize.min, spacing: 5, children: [
-              if (h.verified) VerifiedMark(label: exploreText(context, 'Verified', 'تأیید شده')),
-              if (h.suspicious) _Tag(h.warning == 'fake' ? exploreText(context, 'Fake', 'جعلی') : exploreText(context, 'Scam', 'کلاهبرداری'), p.danger),
-              if (h.sponsored) _Tag(exploreText(context, 'Sponsored', 'تبلیغ'), p.onWarningSoft),
+              if (h.verified) VerifiedMark(label: inlineText(context, 'Verified', 'تأیید شده')),
+              if (h.suspicious) _Tag(h.warning == 'fake' ? inlineText(context, 'Fake', 'جعلی') : inlineText(context, 'Scam', 'کلاهبرداری'), p.danger),
+              if (h.sponsored) _Tag(inlineText(context, 'Sponsored', 'تبلیغ'), p.onWarningSoft),
             ])
           : null,
       subtitle: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -274,12 +274,12 @@ class _FoundRowState extends State<FoundRow> {
     if (h.message != null) return null;
     RowButton button(String label, Future<void> Function() act) => RowButton(label: label, busy: _acting, onPressed: () => unawaited(_do(act)));
     if (_search.deeds.isIn(f)) return const RowArrow();
-    if (FoundActions.canJoin(f)) return button(exploreText(context, 'Join', 'عضویت'), () => widget.actions.join(context, f));
+    if (FoundActions.canJoin(f)) return button(inlineText(context, 'Join', 'عضویت'), () => widget.actions.join(context, f));
     if (h.can.contains(FoundActs.follow) && f.source.login.isNotEmpty) {
-      return button(_search.deeds.did(f, FoundActs.follow) ? exploreText(context, 'Following', 'دنبال می‌کنید') : exploreText(context, 'Follow', 'دنبال کردن'), () => widget.actions.act(context, f, FoundActs.follow));
+      return button(_search.deeds.did(f, FoundActs.follow) ? inlineText(context, 'Following', 'دنبال می‌کنید') : inlineText(context, 'Follow', 'دنبال کردن'), () => widget.actions.act(context, f, FoundActs.follow));
     }
-    if (h.open == 'app') return button(exploreText(context, 'Launch', 'اجرا'), () async => widget.onTap());
-    if (h.open == 'start') return button(exploreText(context, 'Message', 'پیام'), () async => widget.onTap());
+    if (h.open == 'app') return button(inlineText(context, 'Launch', 'اجرا'), () async => widget.onTap());
+    if (h.open == 'start') return button(inlineText(context, 'Message', 'پیام'), () async => widget.onTap());
     return null;
   }
 }
@@ -318,7 +318,7 @@ class RecentNote extends StatelessWidget {
         key: const ValueKey('find-recent-note'),
         padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
         child: Text(
-          exploreText(context, 'In ${networks.join(', ')} only recent messages were searched. For older ones, open a chat and choose Search in its menu.',
+          inlineText(context, 'In ${networks.join(', ')} only recent messages were searched. For older ones, open a chat and choose Search in its menu.',
               'در ${networks.map(isolated).join('، ')} فقط پیام‌های تازه جستجو شد. برای پیام‌های قدیمی‌تر، گفتگو را باز کنید و از منوی آن «جستجو» را بزنید.'),
           style: AppRow.subtitleStyle(context),
         ),
@@ -335,7 +335,7 @@ class ShowMore extends StatelessWidget {
           padding: const EdgeInsets.only(top: 6),
           child: busy
               ? const Padding(padding: EdgeInsets.all(12), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-              : TextButton(onPressed: onTap, child: Text(exploreText(context, 'Show more', 'بیشتر'))),
+              : TextButton(onPressed: onTap, child: Text(inlineText(context, 'Show more', 'بیشتر'))),
         ),
       );
 }
@@ -383,14 +383,14 @@ class FindFailures extends StatelessWidget {
             final s = slots.first;
             final net = networkName(s.source.platform);
             final until = slots.map((x) => x.waitUntil).reduce((a, b) => a > b ? a : b);
-            final why = until > now ? exploreText(context, '$net asked to wait until ${foundWhen(context, until)}.', '$net خواسته تا ${foundWhen(context, until)} صبر کنید.') : (s.error.trim().isEmpty ? exploreText(context, '$net did not answer.', '$net پاسخ نداد.') : '$net: ${s.error}');
+            final why = until > now ? inlineText(context, '$net asked to wait until ${foundWhen(context, until)}.', '$net خواسته تا ${foundWhen(context, until)} صبر کنید.') : (s.error.trim().isEmpty ? inlineText(context, '$net did not answer.', '$net پاسخ نداد.') : '$net: ${s.error}');
             return Padding(
               padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
               child: Row(children: [
                 PlatformBadge(platform: s.source.platform, size: 22),
                 const SizedBox(width: 10),
                 Expanded(child: Text(why, style: AppRow.subtitleStyle(context))),
-                if (until <= now) TextButton(onPressed: () => onRetry(slots), child: Text(exploreText(context, 'Try again', 'دوباره'))),
+                if (until <= now) TextButton(onPressed: () => onRetry(slots), child: Text(inlineText(context, 'Try again', 'دوباره'))),
               ]),
             );
           }),
@@ -412,25 +412,25 @@ class QuotaCard extends StatelessWidget {
     final out = !q.premium && q.left <= 0;
     final String line;
     if (q.premium) {
-      line = exploreText(context, '$net does this search for its Premium accounts only. A #hashtag works for everyone.', '$net این جستجو را فقط برای حساب‌های پریمیوم انجام می‌دهد. #هشتگ برای همه کار می‌کند.');
+      line = inlineText(context, '$net does this search for its Premium accounts only. A #hashtag works for everyone.', '$net این جستجو را فقط برای حساب‌های پریمیوم انجام می‌دهد. #هشتگ برای همه کار می‌کند.');
     } else if (out) {
       final when = foundWhen(context, q.resetAt);
-      line = exploreText(context, 'Today’s free searches are used up.${when.isEmpty ? '' : ' More at $when.'} A #hashtag is always free.', 'جستجوهای رایگان امروز تمام شد.${when.isEmpty ? '' : ' از $when دوباره.'} #هشتگ همیشه رایگان است.');
+      line = inlineText(context, 'Today’s free searches are used up.${when.isEmpty ? '' : ' More at $when.'} A #hashtag is always free.', 'جستجوهای رایگان امروز تمام شد.${when.isEmpty ? '' : ' از $when دوباره.'} #هشتگ همیشه رایگان است.');
     } else {
-      line = exploreText(context, '${countOf(context, q.left)} of ${countOf(context, q.total)} free searches left today', '${countOf(context, q.left)} از ${countOf(context, q.total)} جستجوی رایگان امروز مانده');
+      line = inlineText(context, '${countOf(context, q.left)} of ${countOf(context, q.total)} free searches left today', '${countOf(context, q.left)} از ${countOf(context, q.total)} جستجوی رایگان امروز مانده');
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: ListCard(children: [
         AppRow(
           leading: PlatformBadge(platform: slot.source.platform, size: AppMetrics.avatar),
-          title: exploreText(context, 'All public channels', 'همه‌ی کانال‌های عمومی'),
+          title: inlineText(context, 'All public channels', 'همه‌ی کانال‌های عمومی'),
           subtitle: Text(line, style: AppRow.subtitleStyle(context)),
           end: q.premium || (out && q.stars <= 0)
               ? null
               : RowButton(
                   key: const ValueKey('find-spend'),
-                  label: out ? '★ ${countOf(context, q.stars)}' : exploreText(context, 'Search', 'جستجو'),
+                  label: out ? '★ ${countOf(context, q.stars)}' : inlineText(context, 'Search', 'جستجو'),
                   onPressed: () async {
                     if (!out) return onSpend(0);
                     if (await confirmStars(context, slot)) onSpend(q.stars);

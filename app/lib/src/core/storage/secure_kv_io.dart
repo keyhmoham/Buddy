@@ -1,6 +1,6 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../data/local_messenger/protocol.dart';
+import 'secure_kv_store.dart';
 
 /// The system keychain (iOS Keychain, Android Keystore-backed storage), readable only after the first
 /// unlock and never backed up to another device. A long value is split in pieces: a keychain item is

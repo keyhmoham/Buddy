@@ -21,7 +21,6 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/spark_painter.dart';
 import '../../../core/l10n/inline_text.dart';
-import '../../messengers/presentation/found/found_sheets.dart';
 import '../../../domain/models/feed_post.dart';
 import 'comments_sheet.dart';
 import 'post_actions.dart';
@@ -29,8 +28,8 @@ import '../../../shared/rich_text/post_editor.dart';
 import 'post_media_grid.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/rich_text/rich_post_parser.dart';
-import 'search_feed_view_model.dart' show compactCount;
 import 'share_post_sheet.dart';
+import '../../../core/utils/counts.dart';
 
 /// A post as the feed shows it: its author (or, for a shared post, who
 /// shared it with a "Forwarded from" tag naming the original author), its
@@ -230,7 +229,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                                         ? localDigits(context, post.time)
                                         : agoOf(context, post.at),
                                     if (post.edited)
-                                      exploreText(
+                                      inlineText(
                                           context, 'edited', 'ویرایش شده'),
                                   ].join(' · '),
                               maxLines: 1,

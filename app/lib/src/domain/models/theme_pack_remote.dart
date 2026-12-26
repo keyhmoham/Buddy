@@ -1,5 +1,3 @@
-import '../../../design/customization/theme_pack.dart';
-
 class CreatedTheme {
   const CreatedTheme({
     required this.themeId,
@@ -22,6 +20,4 @@ class ActiveThemePack {
   final String themeId;
   final String listingId;
   final String packJson;
-
-  ThemePack get pack => ThemePack.decode(packJson);
 }

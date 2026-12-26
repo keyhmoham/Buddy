@@ -40,6 +40,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart';
+import 'package:buddy/src/shared/navigation/app_routes.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,
 /// plus words that only appear in fixture data.
@@ -441,7 +442,7 @@ void main() {
       await t.tap(find.text('general').first);
     },
     'messenger': (t) async {
-      final nav = BuddyApp.navigatorKey.currentContext!;
+      final nav = appNavigatorKey.currentContext!;
       final d = t.widget<BuddyApp>(find.byType(BuddyApp)).dependencies;
       unawaited(showMessenger(nav, d));
     },

@@ -5,8 +5,6 @@ import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/session_controller.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/core/platform/platform_mode.dart';
-import 'package:buddy/src/data/repositories/market_repository.dart';
-import 'package:buddy/src/data/repositories/room_repository.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/app/platform_home.dart';
 import 'package:buddy/src/features/tools/presentation/elpian_app/elpian_app_view.dart';
@@ -139,8 +137,6 @@ void main() {
       final deps = AppDependencies(
         sessionController: SessionController(service),
         service: service,
-        marketRepository: MarketRepository(service),
-        roomRepository: RoomRepository(service),
       );
       await tester.pumpWidget(MaterialApp(home: PlatformHome(dependencies: deps)));
       await tester.pump();

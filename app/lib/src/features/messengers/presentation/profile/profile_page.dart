@@ -158,7 +158,7 @@ class _ProfilePageState extends State<ProfilePage> {
         onPressed: () async {
           final picked = await showButtonMenu<String>(context, [
             if (chat != null) menuItem('pin', chat.pinned ? AppIcons.pinFilled : AppIcons.pin, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat),
-            if (handle.isNotEmpty) menuItem('copy', AppIcons.copy, exploreText(context, 'Copy username', 'کپی نام کاربری')),
+            if (handle.isNotEmpty) menuItem('copy', AppIcons.copy, inlineText(context, 'Copy username', 'کپی نام کاربری')),
           ]);
           if (!mounted) return;
           if (picked == 'pin') await _pin(chat!);
@@ -200,7 +200,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final rows = profileInfoRows(context, p, openUrl: (u) => unawaited(openProfileUrl(context, u)));
     final own = widget.userId.isEmpty;
     final handle = p.username.isEmpty ? '' : '\u200E@${p.username}';
-    final state = status.isNotEmpty ? status : (p.bot ? exploreText(context, 'bot', 'ربات') : '');
+    final state = status.isNotEmpty ? status : (p.bot ? inlineText(context, 'bot', 'ربات') : '');
     return [
       ProfileHero(
         avatar: ProfileAvatar(name: p.name, id: own ? widget.chatId : widget.userId, url: url, network: p.platform),
@@ -213,21 +213,21 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       ProfileActions(children: [
         if (own)
-          ProfileAction(key: const ValueKey('profile-message'), icon: AppIcons.chat, label: exploreText(context, 'Message', 'پیام'), onTap: () => Navigator.of(context).pop())
+          ProfileAction(key: const ValueKey('profile-message'), icon: AppIcons.chat, label: inlineText(context, 'Message', 'پیام'), onTap: () => Navigator.of(context).pop())
         else if (p.canMessage)
-          ProfileAction(key: const ValueKey('profile-message'), icon: AppIcons.chat, label: exploreText(context, 'Message', 'پیام'), onTap: _busy ? null : () => _message(p)),
+          ProfileAction(key: const ValueKey('profile-message'), icon: AppIcons.chat, label: inlineText(context, 'Message', 'پیام'), onTap: _busy ? null : () => _message(p)),
         if (chat != null && own) ...[
-          ProfileAction(key: const ValueKey('profile-search'), icon: AppIcons.search, label: exploreText(context, 'Search', 'جستجو'), onTap: () => _search(chat)),
-          ProfileAction(key: const ValueKey('profile-mute'), icon: chat.muted ? AppIcons.bell : AppIcons.bellOff, label: chat.muted ? exploreText(context, 'Unmute', 'صدادار') : exploreText(context, 'Mute', 'بی‌صدا'), onTap: () => _mute(chat)),
+          ProfileAction(key: const ValueKey('profile-search'), icon: AppIcons.search, label: inlineText(context, 'Search', 'جستجو'), onTap: () => _search(chat)),
+          ProfileAction(key: const ValueKey('profile-mute'), icon: chat.muted ? AppIcons.bell : AppIcons.bellOff, label: chat.muted ? inlineText(context, 'Unmute', 'صدادار') : inlineText(context, 'Mute', 'بی‌صدا'), onTap: () => _mute(chat)),
         ],
       ]),
       if (chat != null && own) SharedMedia(api: widget.api, chat: chat),
-      ProfileSection(title: rows.isEmpty ? '' : exploreText(context, 'About', 'درباره'), children: rows),
+      ProfileSection(title: rows.isEmpty ? '' : inlineText(context, 'About', 'درباره'), children: rows),
       if (!p.rich)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
           child: Text(
-            exploreText(context, '$network shares only a name here. Nothing more is known about this person.', '$network فقط نام را می‌دهد. اطلاعات بیشتری در دسترس نیست.'),
+            inlineText(context, '$network shares only a name here. Nothing more is known about this person.', '$network فقط نام را می‌دهد. اطلاعات بیشتری در دسترس نیست.'),
             key: const ValueKey('profile-thin'),
             textAlign: TextAlign.center,
             style: AppRow.subtitleStyle(context),

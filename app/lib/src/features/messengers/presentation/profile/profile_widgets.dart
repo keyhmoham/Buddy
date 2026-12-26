@@ -11,7 +11,7 @@ export '../../../../design/widgets/profile_parts.dart';
 /// What a profile says about whether someone is around, in words, or '' when the network did not say.
 String presenceText(BuildContext context, BridgedPresence? p, {DateTime? now}) {
   if (p == null || !p.known) return '';
-  if (p.online) return exploreText(context, 'online', 'آنلاین');
+  if (p.online) return inlineText(context, 'online', 'آنلاین');
   final seen = p.lastSeen;
   if (seen != null) {
     final n = now ?? DateTime.now();
@@ -21,25 +21,25 @@ String presenceText(BuildContext context, BridgedPresence? p, {DateTime? now}) {
     final time = DateFormat.Hm(locale).format(seen);
     final String when;
     if (day == today) {
-      when = exploreText(context, 'today at $time', 'امروز $time');
+      when = inlineText(context, 'today at $time', 'امروز $time');
     } else if (day == today.subtract(const Duration(days: 1))) {
-      when = exploreText(context, 'yesterday at $time', 'دیروز $time');
+      when = inlineText(context, 'yesterday at $time', 'دیروز $time');
     } else {
       when = DateFormat.yMMMd(locale).format(seen);
     }
-    return exploreText(context, 'last seen $when', 'آخرین بازدید $when');
+    return inlineText(context, 'last seen $when', 'آخرین بازدید $when');
   }
   return switch (p.approx) {
-    'recently' => exploreText(context, 'last seen recently', 'آخرین بازدید: به‌تازگی'),
-    'last_week' => exploreText(context, 'last seen within a week', 'آخرین بازدید: در هفته‌ی گذشته'),
-    'last_month' => exploreText(context, 'last seen within a month', 'آخرین بازدید: در ماه گذشته'),
+    'recently' => inlineText(context, 'last seen recently', 'آخرین بازدید: به‌تازگی'),
+    'last_week' => inlineText(context, 'last seen within a week', 'آخرین بازدید: در هفته‌ی گذشته'),
+    'last_month' => inlineText(context, 'last seen within a month', 'آخرین بازدید: در ماه گذشته'),
     _ => '',
   };
 }
 
 /// A span of seconds as the words a person says it in ("30 seconds", "1 hour", "7 days").
 String spanText(BuildContext context, int seconds) {
-  String n(int v, String one, String many, String fa) => exploreText(context, '$v ${v == 1 ? one : many}', '$v $fa');
+  String n(int v, String one, String many, String fa) => inlineText(context, '$v ${v == 1 ? one : many}', '$v $fa');
   if (seconds % 86400 == 0) return n(seconds ~/ 86400, 'day', 'days', 'روز');
   if (seconds % 3600 == 0) return n(seconds ~/ 3600, 'hour', 'hours', 'ساعت');
   if (seconds % 60 == 0) return n(seconds ~/ 60, 'minute', 'minutes', 'دقیقه');
@@ -47,19 +47,19 @@ String spanText(BuildContext context, int seconds) {
 }
 
 String warningText(BuildContext context, String w) => switch (w) {
-      'scam' => exploreText(context, 'Scam', 'کلاهبرداری'),
-      'fake' => exploreText(context, 'Fake account', 'حساب جعلی'),
-      'restricted' => exploreText(context, 'Restricted', 'محدود‌شده'),
-      'deleted' => exploreText(context, 'Deleted account', 'حساب حذف‌شده'),
-      'deactivated' => exploreText(context, 'Deactivated account', 'حساب غیرفعال'),
-      'archived' => exploreText(context, 'Archived', 'بایگانی‌شده'),
+      'scam' => inlineText(context, 'Scam', 'کلاهبرداری'),
+      'fake' => inlineText(context, 'Fake account', 'حساب جعلی'),
+      'restricted' => inlineText(context, 'Restricted', 'محدود‌شده'),
+      'deleted' => inlineText(context, 'Deleted account', 'حساب حذف‌شده'),
+      'deactivated' => inlineText(context, 'Deactivated account', 'حساب غیرفعال'),
+      'archived' => inlineText(context, 'Archived', 'بایگانی‌شده'),
       _ => w,
     };
 
 /// The info rows every profile shares: about, handle, phone, email, birthday, links, extra fields and the counts.
 /// Rows for what the network did not say are not drawn.
 List<Widget> profileInfoRows(BuildContext context, BridgedProfile p, {required void Function(String url) openUrl}) {
-  String t(String en, String fa) => exploreText(context, en, fa);
+  String t(String en, String fa) => inlineText(context, en, fa);
   final person = p.isPerson;
   final rows = <Widget>[
     if (p.about.isNotEmpty) ProfileRow(key: const ValueKey('profile-about'), label: person ? t('Bio', 'درباره') : t('Description', 'توضیحات'), value: p.about, icon: AppIcons.info),

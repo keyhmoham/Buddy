@@ -2220,7 +2220,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        heading(exploreText(context, 'Runs', 'اجراها')),
+        heading(inlineText(context, 'Runs', 'اجراها')),
         if (runs.isEmpty)
           AdminEmptyState(
             context.l10n.noRuns,
@@ -2331,7 +2331,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
               ],
           ],
         ),
-        heading(exploreText(context, 'Memory', 'حافظه')),
+        heading(inlineText(context, 'Memory', 'حافظه')),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: AdminText(

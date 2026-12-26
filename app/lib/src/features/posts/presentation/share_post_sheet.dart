@@ -15,10 +15,10 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
-import '../../chats/presentation/chat_page.dart' show ChatAvatar;
 import '../../../domain/models/feed_post.dart';
 import 'post_actions.dart';
 import '../../../shared/rich_text/rich_post_parser.dart';
+import '../../../shared/widgets/chat_avatar.dart';
 
 /// Opens the share modal of [post]: the platform's share sheet, a copy of
 /// its text, a repost to the user's public feed or the feed of a space they

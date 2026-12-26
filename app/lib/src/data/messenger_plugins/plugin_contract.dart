@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import '../../../domain/models/messenger.dart';
+import '../../domain/models/messenger.dart';
 
 /// What a messenger plugin may hand the app, and the checks every value passes before
 /// the app uses it. A plugin is a third party's code in a sandbox: what it returns is

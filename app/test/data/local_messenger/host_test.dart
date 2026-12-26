@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -10,6 +9,7 @@ import 'package:buddy/src/data/local_messenger/rpc.dart';
 import 'package:buddy/src/data/local_messenger/sandbox_html.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/core/storage/secure_kv_store.dart';
 
 class MemKv implements SecureKV {
   final map = <String, String>{};

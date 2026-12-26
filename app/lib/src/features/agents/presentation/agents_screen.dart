@@ -427,7 +427,7 @@ class AgentsScreenState extends State<AgentsScreen> {
           if (_error != null)
             NothingHere(
               icon: AppIcons.warning,
-              title: exploreText(
+              title: inlineText(
                 context,
                 'Your bots did not load',
                 'ربات‌های شما بارگیری نشد',
@@ -441,7 +441,7 @@ class AgentsScreenState extends State<AgentsScreen> {
             words.isNotEmpty
                 ? NothingHere(
                     icon: AppIcons.search,
-                    title: exploreText(
+                    title: inlineText(
                       context,
                       'Nothing found',
                       'چیزی پیدا نشد',
@@ -449,7 +449,7 @@ class AgentsScreenState extends State<AgentsScreen> {
                   )
                 : NothingHere(
                     icon: AppIcons.bot,
-                    title: exploreText(
+                    title: inlineText(
                       context,
                       'No bots of yours yet',
                       'هنوز رباتی نساخته‌اید',
@@ -457,7 +457,7 @@ class AgentsScreenState extends State<AgentsScreen> {
                     text: l.spinUpAnAssistantWithIts,
                     below: Center(
                       child: RowButton(
-                        label: exploreText(context, 'New agent', 'عامل تازه'),
+                        label: inlineText(context, 'New agent', 'عامل تازه'),
                         onPressed: () => create('agent'),
                       ),
                     ),

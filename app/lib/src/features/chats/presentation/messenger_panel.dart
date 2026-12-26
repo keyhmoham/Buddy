@@ -39,12 +39,12 @@ import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../../core/l10n/inline_text.dart';
-import '../../messengers/presentation/found/found_sheets.dart';
 import '../../../shared/rich_text/rich_post_parser.dart'
     show markupPreview;
 import 'chat_page.dart';
 import 'requests_panel.dart';
 import '../../../core/utils/active_timer.dart';
+import '../../../shared/widgets/chat_avatar.dart';
 
 /// Opens the messenger: a bottom sheet on phones, a full-height sheet stuck
 /// to the trailing edge on wider screens.
@@ -1636,7 +1636,7 @@ class _Status extends StatelessWidget {
     if (working || typing) {
       return Text(
         working
-            ? exploreText(context, 'Working…', 'در حال کار…')
+            ? inlineText(context, 'Working…', 'در حال کار…')
             : context.l10n.typing2,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -1672,7 +1672,7 @@ class _RowMarks extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (muted)
-          mark(AppIcons.bellOff, exploreText(context, 'Muted', 'بی‌صدا')),
+          mark(AppIcons.bellOff, inlineText(context, 'Muted', 'بی‌صدا')),
         if (pinned) mark(AppIcons.pin, context.l10n.pinned),
       ],
     );
@@ -2115,7 +2115,7 @@ class _NewChatPageState extends State<_NewChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    String t(String en, String fa) => exploreText(context, en, fa);
+    String t(String en, String fa) => inlineText(context, en, fa);
     void pick(Object? who) => Navigator.of(context).pop(who);
     final raw = _query.text.trim();
     final pastedId = RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(raw);

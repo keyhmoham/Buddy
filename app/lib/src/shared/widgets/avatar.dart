@@ -6,11 +6,11 @@ import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
-import 'avatar_face.dart';
+import '../../design/widgets/avatar_face.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/sky_ui.dart';
 
-export 'avatar_face.dart';
+export '../../design/widgets/avatar_face.dart';
 
 /// Turns an avatar reference (a stored picture's id, its content path or a
 /// web address) into the picture to show. The app points [resolve] at its

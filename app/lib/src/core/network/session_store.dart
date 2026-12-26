@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n.dart';
-import '../l10n/l10n.dart';
 
 /// A signed-in device session: bearer token plus this device's Ed25519
 /// signing key. Each device gets its own key and server-side metadata.

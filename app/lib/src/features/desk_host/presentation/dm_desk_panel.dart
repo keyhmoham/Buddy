@@ -9,7 +9,7 @@ import '../../computer/presentation/computer_view.dart';
 import '../../computer/presentation/preview_view.dart';
 import '../../desk/domain/desk_models.dart';
 import '../../desk/presentation/compact_desk.dart';
-import '../../desk/presentation/compact_summary.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
 import '../../desk/presentation/desk_report_view.dart';

@@ -27,6 +27,7 @@ import 'package:buddy/src/app/app_shell.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
+import 'package:buddy/src/shared/navigation/app_routes.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
   if (phone) {
@@ -306,7 +307,7 @@ void main() {
       }
 
       Future<void> openMessages() async {
-        final nav = BuddyApp.navigatorKey.currentContext!;
+        final nav = appNavigatorKey.currentContext!;
         final deps = tester
             .widget<BuddyApp>(find.byType(BuddyApp))
             .dependencies;

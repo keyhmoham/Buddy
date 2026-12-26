@@ -107,7 +107,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
             autofocus: true,
             dense: true,
             textInputAction: TextInputAction.search,
-            hintText: exploreText(context, 'Search in this chat', 'جستجو در این گفتگو'),
+            hintText: inlineText(context, 'Search in this chat', 'جستجو در این گفتگو'),
             onChanged: _typed,
             onSubmitted: (_) => unawaited(_search()),
           ),
@@ -153,21 +153,21 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
     final note = _error.isNotEmpty
         ? _error
         : !asked
-            ? (empty ? exploreText(context, 'Nothing in the messages shown so far.', 'در پیام‌هایی که تا اینجا آمده چیزی نیست.') : exploreText(context, 'From the messages shown so far.', 'از پیام‌هایی که تا اینجا آمده.'))
+            ? (empty ? inlineText(context, 'Nothing in the messages shown so far.', 'در پیام‌هایی که تا اینجا آمده چیزی نیست.') : inlineText(context, 'From the messages shown so far.', 'از پیام‌هایی که تا اینجا آمده.'))
             : _next.isNotEmpty && _until > 0
-                ? exploreText(context, 'Looked back to ${foundWhen(context, _until)}.', 'تا ${foundWhen(context, _until)} جستجو شد.')
+                ? inlineText(context, 'Looked back to ${foundWhen(context, _until)}.', 'تا ${foundWhen(context, _until)} جستجو شد.')
                 : empty
-                    ? exploreText(context, 'No messages with “$q”.', 'پیامی با «$q» نیست.')
+                    ? inlineText(context, 'No messages with “$q”.', 'پیامی با «$q» نیست.')
                     : '';
     final action = _error.isNotEmpty
         ? context.l10n.tryAgain
         : !asked
-            ? exploreText(context, 'Search the whole chat', 'جستجو در همه‌ی گفتگو')
+            ? inlineText(context, 'Search the whole chat', 'جستجو در همه‌ی گفتگو')
             : _next.isEmpty
                 ? ''
                 : _until > 0
-                    ? exploreText(context, 'Search older messages', 'جستجو در پیام‌های قدیمی‌تر')
-                    : exploreText(context, 'Show more', 'بیشتر');
+                    ? inlineText(context, 'Search older messages', 'جستجو در پیام‌های قدیمی‌تر')
+                    : inlineText(context, 'Show more', 'بیشتر');
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
       child: Column(children: [

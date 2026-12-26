@@ -75,8 +75,8 @@ class _SharedMediaState extends State<SharedMedia> {
 
   @override
   Widget build(BuildContext context) {
-    final media = exploreText(context, 'Media', 'رسانه');
-    final links = exploreText(context, 'Links', 'پیوندها');
+    final media = inlineText(context, 'Media', 'رسانه');
+    final links = inlineText(context, 'Links', 'پیوندها');
     final count = _links.counts['links'] ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +84,7 @@ class _SharedMediaState extends State<SharedMedia> {
         if (_media.isNotEmpty) ...[
           SectionTitle(
             media,
-            more: exploreText(context, 'More', 'بیشتر'),
+            more: inlineText(context, 'More', 'بیشتر'),
             onMore: () => _open(media, const ['media', 'gif']),
           ),
           Row(
@@ -120,14 +120,14 @@ class _SharedMediaState extends State<SharedMedia> {
                 key: const ValueKey('profile-links'),
                 leading: const IconTile(AppIcons.link),
                 title: count > 0
-                    ? exploreText(
+                    ? inlineText(
                         context,
                         count == 1 ? '1 link' : '$count links',
                         '${persianDigits('$count')} پیوند',
                       )
                     : links,
                 subtitle: Text(
-                  exploreText(context, 'In this chat', 'در این گفتگو'),
+                  inlineText(context, 'In this chat', 'در این گفتگو'),
                   style: AppRow.subtitleStyle(context),
                 ),
                 end: const RowArrow(),

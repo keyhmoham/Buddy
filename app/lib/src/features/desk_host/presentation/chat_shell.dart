@@ -16,7 +16,7 @@ import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
 import '../../workspace/presentation/workspace_screen.dart';
-import '../../chats/presentation/chat_page.dart' show DeferredDmDeskPanel;
+import 'deferred_desk_panel.dart';
 
 /// What a host can ask of the shell.
 class ChatShellController {

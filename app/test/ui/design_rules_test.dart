@@ -17,7 +17,6 @@ void main() {
     'lib/src/shared/agui/',
     'lib/src/shared/ui_kit/',
     'lib/src/features/tools/presentation/elpian_app/',
-    'lib/src/data/services/mock_buddy_service.dart',
   ];
 
   final sources = {
@@ -86,8 +85,7 @@ void main() {
           // Drawings, not surfaces.
           'shared/pet/pet_creator.dart',
           // The parts themselves: bubbles, tiles and what lies inside them.
-          'rooms/presentation/widgets/room_chat.dart',
-          'shared/widgets/design/page_parts.dart',
+          'conversation/presentation/widgets/room_chat.dart',
         ],
       ),
       isEmpty,
@@ -117,7 +115,7 @@ void main() {
         RegExp(r'\b(?:text|title|label)\.toUpperCase\(\)'),
         (_) => true,
         // The Kashi theme writes the kind of a post in capitals.
-        except: const ['search_feed/presentation/feed_post_card.dart'],
+        except: const ['posts/presentation/feed_post_card.dart'],
       ),
       isEmpty,
       reason: 'use SectionTitle, or its style',
@@ -145,7 +143,6 @@ void main() {
       find(
         RegExp(r'\bshowModalBottomSheet\b'),
         (_) => true,
-        except: const ['shared/widgets/adaptive_sheet.dart'],
       ),
       isEmpty,
       reason: 'use showAppSheet: a sheet on a phone, a panel on a desktop',

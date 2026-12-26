@@ -11,7 +11,7 @@ import '../../../design/tokens/app_text.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../shared/widgets/avatar_face.dart';
+import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/sky_ui.dart';
 import 'call_service.dart';
 import 'rtc_session.dart';

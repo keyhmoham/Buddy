@@ -1,5 +1,5 @@
 import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/features/messengers/plugins/chat_kit.dart';
+import 'package:buddy/src/features/messengers/presentation/plugins/chat_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

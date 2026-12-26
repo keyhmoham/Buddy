@@ -6,7 +6,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../files/presentation/html_preview/html_preview.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../domain/desk_models.dart';
-import 'compact_summary.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
 
 /// An AG-UI window. On the phone board it is a summary that opens the

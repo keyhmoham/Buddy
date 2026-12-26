@@ -1,5 +1,4 @@
 import '../../../../design/tokens/app_text.dart';
-import '../../../chats/presentation/chat_page.dart' show ChatAvatar;
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/widgets/page_parts.dart';
@@ -23,13 +22,14 @@ import '../../../../data/repositories/messenger_repository.dart';
 import '../../../assistant/presentation/assistant_common.dart' show askText;
 import '../../../conversation/presentation/room_chat_actions.dart';
 import '../../../conversation/presentation/widgets/body_framing.dart';
-import '../../plugins/chat_kit.dart';
-import '../../plugins/plugin_contract.dart';
+import '../plugins/chat_kit.dart';
+import '../../../../data/messenger_plugins/plugin_contract.dart';
 import 'bot_widgets.dart';
 import 'message_ops.dart';
 import 'media_view.dart';
 import 'message_text.dart';
 import 'timeline.dart';
+import '../../../../shared/widgets/chat_avatar.dart';
 
 /// The account id [RoomChat] is told is the signed-in person: every message the network says is
 /// the person's own is given this sender.
@@ -380,7 +380,7 @@ double _framedMediaWidth(BuildContext context, BridgedMessage m, BodyFraming fra
 String bridgedStatusLine(BuildContext context, BridgedChat chat, String network, [BridgedPresence? presence]) {
   if (chat.kind != 'dm' && chat.members > 0) {
     final n = localDigits(context, '${chat.members}');
-    return exploreText(context, '$n members · $network', '$n عضو · $network');
+    return inlineText(context, '$n members · $network', '$n عضو · $network');
   }
   final around = presenceText(context, presence);
   return around.isEmpty ? network : localDigits(context, around);

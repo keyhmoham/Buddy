@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/cached_image.dart';
 import '../../../shared/widgets/avatar.dart' show decodedAt;
-import '../../../shared/widgets/avatar_face.dart';
+import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/page_parts.dart';
 import 'network_mark.dart';
 

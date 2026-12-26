@@ -335,7 +335,7 @@ Future<void> installThemeListingAndApply(
     final active = await dependencies.service.fetchActiveTheme();
     if (active != null) {
       await packs.syncFromServer(
-        next: active.pack,
+        next: ThemePack.decode(active.packJson),
         listing: listing.id,
         botId: listing.botId,
       );

@@ -5,10 +5,8 @@ import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/session_controller.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/data/repositories/market_repository.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/data/repositories/room_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/desk/presentation/free_desk.dart';
 import 'package:buddy/src/features/desk/presentation/desk_layout_switch.dart';
@@ -52,8 +50,6 @@ AppDependencies _deps(_Node node, FakeMessengerApi api) {
   final d = AppDependencies(
     sessionController: SessionController(service),
     service: service,
-    marketRepository: MarketRepository(service),
-    roomRepository: RoomRepository(service),
     messengerApi: api,
     messengers: MessengerRepository(api, pollEvery: const Duration(hours: 1), messagePollEvery: const Duration(hours: 1)),
     agentApi: DecillionAgentApi(service),

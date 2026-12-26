@@ -44,9 +44,10 @@ import '../../explore/presentation/explore_results.dart';
 import '../../chats/presentation/chat_page.dart';
 import '../../chats/presentation/messenger_panel.dart';
 import '../../../domain/models/feed_post.dart';
-import 'feed_post_card.dart';
+import '../../posts/presentation/feed_post_card.dart';
 import '../../../shared/rich_text/post_editor.dart';
 import 'search_feed_view_model.dart';
+import '../../../shared/navigation/app_routes.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill

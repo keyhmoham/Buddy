@@ -20,7 +20,6 @@ import '../../assistant/presentation/assistant_common.dart';
 import '../../assistant/presentation/tasks_panel.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../workspace/presentation/workspace_entry.dart' as entry;
-import '../../chats/presentation/chat_page.dart';
 import 'explore_market.dart' as store;
 import 'explore_search.dart';
 import '../../../core/l10n/inline_text.dart';
@@ -28,6 +27,8 @@ import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/widgets/chat_avatar.dart';
 
 /// One answer as the page lists it, from Buddy ([ExploreHit]), from a messenger
 /// ([FoundAt]) or from the messages this device keeps ([KeptMessage]).
@@ -178,7 +179,7 @@ class _ExploreResultsState extends State<ExploreResults> {
   );
 
   List<_Section> _sections(BuildContext context) {
-    String t(String en, String fa) => exploreText(context, en, fa);
+    String t(String en, String fa) => inlineText(context, en, fa);
     final popular = c.query.trim().isEmpty;
     if (_all) {
       final chats = _chats(), messages = _messages();
@@ -367,7 +368,7 @@ class _ExploreResultsState extends State<ExploreResults> {
   }
 
   Widget _nothing(BuildContext context, String q) {
-    String t(String en, String fa) => exploreText(context, en, fa);
+    String t(String en, String fa) => inlineText(context, en, fa);
     if (c.failed) {
       return NothingHere(
         icon: AppIcons.warning,
@@ -434,8 +435,8 @@ class _ExploreResultsState extends State<ExploreResults> {
   };
 
   static String _filterLabel(BuildContext context, String f) => switch (f) {
-    ExploreSearchController.allChats => exploreText(context, 'All', 'همه'),
-    FindKinds.messages => exploreText(context, 'Messages', 'پیام‌ها'),
+    ExploreSearchController.allChats => inlineText(context, 'All', 'همه'),
+    FindKinds.messages => inlineText(context, 'Messages', 'پیام‌ها'),
     _ => mediaKindLabel(context, f),
   };
 
@@ -452,8 +453,8 @@ class _ExploreResultsState extends State<ExploreResults> {
       padding: const EdgeInsets.only(top: 4),
       child: ChoiceChips(
         labels: [
-          exploreText(context, 'Latest', 'تازه‌ترین'),
-          exploreText(context, 'Top', 'برترین‌ها'),
+          inlineText(context, 'Latest', 'تازه‌ترین'),
+          inlineText(context, 'Top', 'برترین‌ها'),
         ],
         selected: net!.sort == 'top' ? 1 : 0,
         onSelected: (i) => net!.setSort(orders[i]),
@@ -499,7 +500,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     return [
       SectionTitle(
         s.title,
-        more: exploreText(context, 'More', 'بیشتر'),
+        more: inlineText(context, 'More', 'بیشتر'),
         onMore: _all && more && s.tab != null ? () => c.setScope(s.tab!) : null,
       ),
       for (final x in offers)
@@ -585,7 +586,7 @@ class _AskRow extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      exploreText(
+                      inlineText(
                         context,
                         'Ask Buddy: “${isolated(query)}”',
                         'از بادی بپرسید: «${isolated(query)}»',
@@ -633,14 +634,14 @@ class SearchNetworksRow extends StatelessWidget {
         AppRow(
           key: const ValueKey('explore-search-networks'),
           leading: const IconTile(AppIcons.search),
-          title: exploreText(
+          title: inlineText(
             context,
             'Search your messengers for “${isolated(query)}”',
             'جستجوی «${isolated(query)}» در پیام‌رسان‌ها',
           ),
           subtitle: Text(
             on.isEmpty
-                ? exploreText(
+                ? inlineText(
                     context,
                     'None is chosen. Tap to choose.',
                     'هیچ‌کدام انتخاب نشده. برای انتخاب بزنید.',
@@ -683,7 +684,7 @@ class _KeptRow extends StatelessWidget {
     if (chat == null) return const SizedBox.shrink();
     final m = kept.message;
     final by = m.sender.me
-        ? exploreText(context, 'You', 'شما')
+        ? inlineText(context, 'You', 'شما')
         : (chat.kind == 'dm' ? '' : m.sender.name);
     final text = m.body.isEmpty
         ? (m.media?.name ?? '')
@@ -762,7 +763,7 @@ class _HitRowState extends State<_HitRow> {
     final p = hit.payload;
     switch (hit.kind) {
       case HitKind.chats:
-        if (p is ChatSummary) await showChat(context, dependencies, p);
+        if (p is ChatSummary) await AppRoutes.current.openChat(context, dependencies, p);
       case HitKind.posts:
         if (p is SocialPost) {
           await entry.showExplorePost(context, dependencies, p);
@@ -822,12 +823,12 @@ class _HitRowState extends State<_HitRow> {
   }
 
   String? _action(BuildContext context) => switch (hit.kind) {
-    HitKind.agents || HitKind.apps when !_installed => exploreText(
+    HitKind.agents || HitKind.apps when !_installed => inlineText(
       context,
       'Get',
       'دریافت',
     ),
-    HitKind.themes => exploreText(context, 'Apply', 'اعمال'),
+    HitKind.themes => inlineText(context, 'Apply', 'اعمال'),
     HitKind.tasks when _suggested => context.l10n.start,
     _ => null,
   };

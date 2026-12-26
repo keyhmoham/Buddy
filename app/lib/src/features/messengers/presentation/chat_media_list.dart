@@ -158,7 +158,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               child: Text(_error!, maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
             ),
-          TextButton(onPressed: () => unawaited(_load()), child: Text(exploreText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره'))),
+          TextButton(onPressed: () => unawaited(_load()), child: Text(inlineText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره'))),
         ],
       );
 
@@ -168,7 +168,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
       return Center(child: _error == null ? const CircularProgressIndicator(strokeWidth: 2) : _errorView(context));
     }
     if (_items.isEmpty) {
-      return Center(child: Text(exploreText(context, 'Nothing here yet', 'هنوز چیزی نیست')));
+      return Center(child: Text(inlineText(context, 'Nothing here yet', 'هنوز چیزی نیست')));
     }
     final more = _current != null;
     // The next chunk is asked for by itself; the button is only for a chunk that failed.

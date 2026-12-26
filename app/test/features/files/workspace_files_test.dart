@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
@@ -16,7 +15,7 @@ import 'package:buddy/src/features/desk/domain/desk_models.dart';
 import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/features/files/data/workspace_files.dart';
 import 'package:buddy/src/features/files/domain/documents.dart';
-import 'package:buddy/src/domain/models/file_types.dart';
+import 'package:buddy/src/shared/files/file_types.dart';
 import 'package:buddy/src/features/files/presentation/code_view.dart';
 import 'package:buddy/src/features/files/presentation/document_views.dart';
 import 'package:buddy/src/features/files/presentation/file_tree.dart';

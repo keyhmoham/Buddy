@@ -9,12 +9,13 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_text.dart';
 import '../../domain/models/uploaded_file.dart';
 import 'play_badge.dart';
-import '../../features/conversation/presentation/widgets/shared_file_viewer.dart';
+import '../navigation/app_routes.dart';
+import '../../core/utils/file_ids.dart';
 
 /// A video as a card: its first frame (where the platform can show it) under
 /// a play button, its length and name. Tapping it opens the player — a card
 /// window on the desk beside a room's chat on wide screens, else a bottom
-/// sheet (see [openSharedFile]).
+/// sheet (see [AppRoutes.openSharedFile]).
 class VideoBubble extends StatefulWidget {
   const VideoBubble({
     super.key,
@@ -117,7 +118,7 @@ class _VideoBubbleState extends State<VideoBubble> {
             child: Material(
               color: Colors.black,
               child: InkWell(
-                onTap: () => openSharedFile(context,
+                onTap: () => AppRoutes.current.openSharedFile(context,
                     file: file,
                     url: widget.url,
                     headers: widget.headers,

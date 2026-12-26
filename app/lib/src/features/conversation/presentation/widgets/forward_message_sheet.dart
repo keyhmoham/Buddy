@@ -10,8 +10,8 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/space.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../chats/presentation/chat_page.dart' show ChatAvatar;
 import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../shared/widgets/chat_avatar.dart';
 
 /// Opens a picker of the caller's chats and project rooms to forward
 /// [message] into. Returns how many destinations received it.

@@ -4,7 +4,6 @@
 import 'package:buddy/src/shared/agui/agui.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/shared/ui_kit/kit.dart';
-import 'package:buddy/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

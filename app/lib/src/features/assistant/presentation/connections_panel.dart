@@ -4,7 +4,6 @@ import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/app_inputs.dart' show AppChoice;
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/settings_kit.dart';

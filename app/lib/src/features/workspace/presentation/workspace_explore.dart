@@ -500,7 +500,7 @@ class _SearchResultsState extends State<_SearchResults> {
     final deps = widget.dependencies;
     final payload = hit.payload;
     if (payload is ChatSummary && deps != null) {
-      return () => showChat(context, deps, payload);
+      return () => AppRoutes.current.openChat(context, deps, payload);
     }
     if (payload is SocialPost) {
       return () => showFloatingPanel(

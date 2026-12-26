@@ -5,9 +5,9 @@ library;
 
 import 'package:flutter/material.dart';
 
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../shared/elpian/frontend_presentation.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/app_text.dart';
+import '../elpian/frontend_presentation.dart';
 
 String _s(Object? v) => v == null ? '' : '$v';
 List<Object?> _list(Object? v) => v is List ? v : const [];

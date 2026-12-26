@@ -69,7 +69,7 @@ class ProfileHero extends StatelessWidget {
               const SizedBox(width: 5),
               VerifiedMark(
                 key: const ValueKey('profile-verified'),
-                label: exploreText(context, 'Verified', 'تأییدشده'),
+                label: inlineText(context, 'Verified', 'تأییدشده'),
               ),
             ],
             if (bot) ...[
@@ -226,7 +226,7 @@ class ProfileRow extends StatelessWidget {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(exploreText(context, 'Copied', 'کپی شد')),
+        content: Text(inlineText(context, 'Copied', 'کپی شد')),
         duration: const Duration(seconds: 1),
       ),
     );

@@ -14,7 +14,6 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../agents/presentation/agents_screen.dart';
 import '../../../core/l10n/inline_text.dart';
-import '../../messengers/presentation/found/found_sheets.dart' show isolated, shortCount;
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../shared/widgets/bot_avatar.dart';
@@ -241,7 +240,7 @@ class _MarketScreenState extends State<MarketScreen> {
     return Scaffold(
       appBar: PageAppBar(
         title: Text(
-          exploreText(context, 'Agents & apps', 'عامل‌ها و برنامه‌ها'),
+          inlineText(context, 'Agents & apps', 'عامل‌ها و برنامه‌ها'),
         ),
         actions: [
           Builder(
@@ -251,8 +250,8 @@ class _MarketScreenState extends State<MarketScreen> {
               primary: true,
               onPressed: () async {
                 final picked = await showButtonMenu<String>(context, [
-                  menuItem('agent', AppIcons.bot, exploreText(context, 'New agent', 'عامل تازه')),
-                  menuItem('tool', AppIcons.miniApps, exploreText(context, 'New app', 'برنامه‌ی تازه')),
+                  menuItem('agent', AppIcons.bot, inlineText(context, 'New agent', 'عامل تازه')),
+                  menuItem('tool', AppIcons.miniApps, inlineText(context, 'New app', 'برنامه‌ی تازه')),
                   menuItem('publish', AppIcons.megaphone, l.publish),
                 ]);
                 if (picked != null && mounted) await _add(picked);
@@ -271,7 +270,7 @@ class _MarketScreenState extends State<MarketScreen> {
               children: [
                 SoftSearchField(
                   controller: search,
-                  hintText: exploreText(
+                  hintText: inlineText(
                     context,
                     'Search agents and apps',
                     'جستجوی عامل‌ها و برنامه‌ها',
@@ -297,7 +296,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     l.all,
                     l.agents,
                     l.apps,
-                    exploreText(context, 'Bots', 'ربات‌ها'),
+                    inlineText(context, 'Bots', 'ربات‌ها'),
                   ],
                   selectedIndex: _tab.index,
                   onTap: (i) => _pick(MarketTab.values[i]),
@@ -340,7 +339,7 @@ class _MarketScreenState extends State<MarketScreen> {
         children: [
           NothingHere(
             icon: AppIcons.warning,
-            title: exploreText(
+            title: inlineText(
               context,
               'The Store did not load',
               'فروشگاه بارگیری نشد',
@@ -390,7 +389,7 @@ class _MarketScreenState extends State<MarketScreen> {
   /// The first tab: some of each, and the person's own.
   List<Widget> _everything() {
     final l = context.l10n;
-    final more = exploreText(context, 'More', 'بیشتر');
+    final more = inlineText(context, 'More', 'بیشتر');
     final words = _query.toLowerCase();
     final mine = [
       for (final b in _mine)
@@ -407,7 +406,7 @@ class _MarketScreenState extends State<MarketScreen> {
       ].take(_few);
       if (mixed.isNotEmpty) {
         parts
-          ..add(SectionTitle(exploreText(context, 'Recommended', 'پیشنهادی')))
+          ..add(SectionTitle(inlineText(context, 'Recommended', 'پیشنهادی')))
           ..add(_listings(mixed));
       }
     } else {
@@ -431,7 +430,7 @@ class _MarketScreenState extends State<MarketScreen> {
       parts
         ..add(
           SectionTitle(
-            exploreText(context, 'Installed', 'نصب شده'),
+            inlineText(context, 'Installed', 'نصب شده'),
             more: more,
             onMore: mine.length > _few ? () => _pick(MarketTab.bots) : null,
           ),
@@ -508,7 +507,7 @@ class _MarketScreenState extends State<MarketScreen> {
   Widget _nothing(_Feed? feed) => _query.isNotEmpty
       ? NothingHere(
           icon: AppIcons.search,
-          title: exploreText(context, 'Nothing found', 'چیزی پیدا نشد'),
+          title: inlineText(context, 'Nothing found', 'چیزی پیدا نشد'),
         )
       : NothingHere(
           icon: feed == _apps ? AppIcons.miniApps : AppIcons.bot,
@@ -528,7 +527,7 @@ class _ListingRow extends StatelessWidget {
 
   String _kind(BuildContext context) => context.l10n.data(listing.kindLabel);
 
-  String _installs(BuildContext context) => exploreText(
+  String _installs(BuildContext context) => inlineText(
     context,
     '${shortCount(context, listing.installs)} ${listing.installs == 1 ? 'install' : 'installs'}',
     '${shortCount(context, listing.installs)} نصب',
@@ -615,7 +614,7 @@ class _ListingRow extends StatelessWidget {
       style: AppRow.subtitleStyle(context),
     ),
     end: RowButton(
-      label: exploreText(context, 'Get', 'دریافت'),
+      label: inlineText(context, 'Get', 'دریافت'),
       onPressed: onGet,
     ),
     onTap: () => _showAll(context),

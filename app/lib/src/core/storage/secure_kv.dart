@@ -4,3 +4,4 @@
 library;
 
 export 'secure_kv_io.dart' if (dart.library.js_interop) 'secure_kv_web.dart';
+export 'secure_kv_store.dart';

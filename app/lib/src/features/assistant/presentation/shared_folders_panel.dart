@@ -1,7 +1,6 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
-import '../../../app/app.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -13,6 +12,7 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import 'assistant_common.dart';
 import 'host_agent.dart';
+import '../../../shared/navigation/app_routes.dart';
 
 final _agents = Expando<HostAgent>();
 
@@ -23,7 +23,7 @@ HostAgent hostAgentFor(AppDependencies deps) =>
 /// Every command and write is confirmed on the desktop itself, on top of
 /// the node's own policy.
 Future<bool> _confirmOnDesktop(String tool, String summary) async {
-  final context = BuddyApp.navigatorKey.currentContext;
+  final context = appNavigatorKey.currentContext;
   if (context == null) return false;
   final ok = await showAppDialog<bool>(
     context: context,

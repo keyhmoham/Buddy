@@ -33,8 +33,8 @@ import 'chat/timeline.dart';
 import 'groups/group_info_page.dart';
 import 'chat_clear.dart';
 import 'profile/profile_page.dart';
-import '../plugins/plugin_contract.dart';
-import '../plugins/plugin_host.dart';
+import '../../../data/messenger_plugins/plugin_contract.dart';
+import '../../../data/messenger_plugins/plugin_host.dart';
 
 /// One chat of a connected messenger.
 ///

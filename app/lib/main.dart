@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 
 import 'src/app/app.dart';
-import 'src/shared/app_dependencies.dart';
+import 'src/app/composition.dart';
+import 'src/app/router.dart';
+import 'src/shared/navigation/app_routes.dart';
 import 'src/design/tokens/app_icons.dart';
 import 'src/core/platform/native_text_menu.dart';
 
@@ -23,7 +25,8 @@ void main() {
     unawaited(BrowserContextMenu.disableContextMenu());
     installNativeTextMenu();
   }
-  runApp(BuddyApp(dependencies: AppDependencies.create()));
+  AppRoutes.current = const AppRouter();
+  runApp(BuddyApp(dependencies: createAppDependencies()));
 }
 
 /// Stands where a widget could not be built (release builds only).

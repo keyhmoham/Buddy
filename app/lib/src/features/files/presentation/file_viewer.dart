@@ -15,7 +15,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../data/workspace_files.dart';
 import '../domain/documents.dart';
-import '../../../domain/models/file_types.dart';
+import '../../../shared/files/file_types.dart';
 import 'code_view.dart';
 import 'document_views.dart';
 import 'file_actions.dart';

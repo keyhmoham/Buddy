@@ -36,9 +36,9 @@ class FoundPostView extends StatelessWidget {
     final quiet = TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant);
     final author = h.author.isEmpty ? null : () => onOpen(_author);
     final note = h.pinned
-        ? (AppIcons.pinFilled, exploreText(context, 'Pinned', 'سنجاق‌شده'))
+        ? (AppIcons.pinFilled, inlineText(context, 'Pinned', 'سنجاق‌شده'))
         : h.by.isNotEmpty
-            ? (AppIcons.repeat, exploreText(context, 'Reposted by ${isolated(h.by)}', 'بازنشر ${isolated(h.by)}'))
+            ? (AppIcons.repeat, inlineText(context, 'Reposted by ${isolated(h.by)}', 'بازنشر ${isolated(h.by)}'))
             : null;
     final text = m == null ? '' : m.body.trim();
     return InkWell(
@@ -89,7 +89,7 @@ class _NameLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Flexible(child: Text(name, textDirection: textDirectionOf(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: FontWeight.w700))),
-        if (verified) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Icon(AppIcons.badgeCheck, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
+        if (verified) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Icon(AppIcons.badgeCheck, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: inlineText(context, 'Verified', 'تأیید شده'))),
       ]);
 }
 
@@ -156,7 +156,7 @@ class FoundPostMedia extends StatelessWidget {
 
   Widget _video(BuildContext context, BridgedMedia m, double width) => Semantics(
         button: true,
-        label: exploreText(context, 'Play the video', 'پخش ویدیو'),
+        label: inlineText(context, 'Play the video', 'پخش ویدیو'),
         child: GestureDetector(
           key: const ValueKey('found-video'),
           onTap: () => showVideoViewer(context, api.mediaUrlNow(m.url) ?? ''),

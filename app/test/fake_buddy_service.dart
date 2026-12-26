@@ -2,16 +2,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/design/tokens/app_colors.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/profile.dart';
 import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
-import 'package:buddy/src/domain/models/market_quote.dart';
-import 'package:buddy/src/domain/models/message.dart';
-import 'package:buddy/src/domain/models/room.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
 import 'package:buddy/src/domain/models/widget_dsl.dart';
 
@@ -418,24 +414,6 @@ class FakeBuddyService extends BuddyService {
       }
     }
   }
-
-  @override
-  Future<List<MarketQuote>> fetchMarketQuotes() async => const [
-    MarketQuote(
-      symbol: 'HELP',
-      price: '42 installs',
-      change: 1.8,
-      color: AppColors.warning,
-    ),
-  ];
-
-  @override
-  Future<List<Room>> fetchRooms() async => const [
-    Room(name: 'general', members: 'Home', status: 'online'),
-  ];
-
-  @override
-  Future<List<Message>> fetchMessages(String roomId) async => const [];
 
   @override
   Future<

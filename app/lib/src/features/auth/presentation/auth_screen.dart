@@ -11,7 +11,7 @@ import '../../../core/platform/platform_mode.dart';
 import '../../../design/theme/app_settings.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../app/session_theme_sync.dart';
+import '../../themes/data/session_theme_sync.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../data/services/buddy_service.dart' show AuthConfig;
 import '../../../shared/widgets/app_brand.dart';

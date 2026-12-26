@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../design/theme/theme_chrome.dart';
+import '../theme/theme_chrome.dart';
 
 /// Pack-shaped avatar face (fill + optional photo + label/icon).
 ///

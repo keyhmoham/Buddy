@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../../app/app.dart' show BuddyApp;
 import '../../../shared/app_dependencies.dart';
 import '../../../core/utils/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
@@ -26,6 +25,7 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/settings_kit.dart' show shortAccountId;
 import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
+import '../../../shared/navigation/app_routes.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
@@ -264,7 +264,7 @@ class _DesktopAccountMenu extends StatelessWidget {
 /// Prefer the app navigator — You-tab builder contexts can be deactivated
 /// while a deferred library loads (theme sync rebuilds the shell).
 BuildContext? _navContext(BuildContext fallback) {
-  final nav = BuddyApp.navigatorKey.currentContext;
+  final nav = appNavigatorKey.currentContext;
   if (nav != null && nav.mounted) return nav;
   return fallback.mounted ? fallback : null;
 }

@@ -28,12 +28,12 @@ import '../../assistant/presentation/today_controller.dart';
 enum ExploreScope { all, chats, people, channels, posts, apps }
 
 String exploreScopeLabel(BuildContext context, ExploreScope s) => switch (s) {
-  ExploreScope.all => exploreText(context, 'All', 'همه'),
-  ExploreScope.chats => exploreText(context, 'Chats', 'گفتگوها'),
-  ExploreScope.people => exploreText(context, 'People', 'افراد'),
-  ExploreScope.channels => exploreText(context, 'Channels', 'کانال‌ها'),
-  ExploreScope.posts => exploreText(context, 'Posts', 'پست‌ها'),
-  ExploreScope.apps => exploreText(context, 'Apps', 'برنامه‌ها'),
+  ExploreScope.all => inlineText(context, 'All', 'همه'),
+  ExploreScope.chats => inlineText(context, 'Chats', 'گفتگوها'),
+  ExploreScope.people => inlineText(context, 'People', 'افراد'),
+  ExploreScope.channels => inlineText(context, 'Channels', 'کانال‌ها'),
+  ExploreScope.posts => inlineText(context, 'Posts', 'پست‌ها'),
+  ExploreScope.apps => inlineText(context, 'Apps', 'برنامه‌ها'),
 };
 
 /// What Buddy itself has answers of.
@@ -571,7 +571,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
             if (net != null && net.sources.isNotEmpty) ...[
               RoundAction(
                 icon: AppIcons.filter,
-                tooltip: exploreText(
+                tooltip: inlineText(
                   context,
                   'Where to search',
                   'کجا جستجو شود',
@@ -601,7 +601,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: Text(exploreText(context, 'Cancel', 'انصراف')),
+              child: Text(inlineText(context, 'Cancel', 'انصراف')),
             ),
           ],
         ),
@@ -642,7 +642,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       textInputAction: TextInputAction.search,
       onChanged: c.setQuery,
       onSubmitted: (_) => c.submit(),
-      hintText: exploreText(
+      hintText: inlineText(
         context,
         'Search or ask Buddy',
         'جستجو یا پرسش از بادی',
@@ -651,7 +651,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
           ? RoundAction(
               icon: AppIcons.close,
               iconSize: 20,
-              tooltip: exploreText(context, 'Clear', 'پاک کردن'),
+              tooltip: inlineText(context, 'Clear', 'پاک کردن'),
               onPressed: () {
                 c.setQuery('');
                 _field.clear();

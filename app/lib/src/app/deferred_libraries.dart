@@ -2,8 +2,6 @@ import 'app.dart' show loadPlatformHome;
 import '../features/calls/presentation/call_overlay.dart' show loadIncomingCallScreen;
 import '../features/gadgets/presentation/gadgets_panel.dart'
     show loadGadgetViews;
-import '../features/workspace/presentation/desk_surface_entry.dart'
-    show loadDeskSurfaces;
 import '../features/workspace/presentation/workspace_entry.dart'
     show loadWorkspace;
 import '../features/chats/presentation/chat_page.dart'
@@ -20,7 +18,6 @@ import '../shared/theme_slots/theme_slot_host.dart' show loadThemeSurfaces;
 Future<void> loadDeferredLibraries() async {
   await Future.wait([
     loadWorkspace(),
-    loadDeskSurfaces(),
     loadProfileScreens(),
     loadChatScreens(),
     loadIncomingCallScreen(),

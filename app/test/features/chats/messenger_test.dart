@@ -7,7 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:buddy/src/app/app.dart';
 import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/bot.dart';
@@ -18,6 +17,7 @@ import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:buddy/src/features/feed/presentation/search_feed_screen.dart';
 
 import '../../fake_buddy_service.dart';
+import 'package:buddy/src/shared/navigation/app_routes.dart';
 
 Future<void> openAtlas(WidgetTester tester) async {
   await tester.tap(
@@ -132,7 +132,7 @@ void main() {
       BuddyApp(dependencies: AppDependencies.withService(service)),
     );
     await tester.pumpAndSettle();
-    final nav = BuddyApp.navigatorKey.currentContext!;
+    final nav = appNavigatorKey.currentContext!;
     final deps = tester.widget<BuddyApp>(find.byType(BuddyApp)).dependencies;
     unawaited(showMessenger(nav, deps));
     await tester.pumpAndSettle();

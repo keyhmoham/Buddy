@@ -21,7 +21,7 @@ import '../../design/tokens/theme_surface.dart';
 import '../../design/customization/theme_ui_spec.dart';
 import '../../domain/models/space.dart';
 import '../../core/l10n/inline_text.dart';
-import 'avatar_face.dart';
+import '../../design/widgets/avatar_face.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/glass_surface.dart';
 import '../../design/widgets/overlay_panels.dart';
@@ -1163,7 +1163,7 @@ class _DockedHere extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        exploreText(context, 'Now', 'اکنون'),
+                        inlineText(context, 'Now', 'اکنون'),
                         style: SectionTitle.styleOf(context, color: accent),
                       ),
                       const SizedBox(height: 2),

@@ -39,7 +39,6 @@ import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/glow_painter.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_empty.dart';
-import '../../settings/presentation/profile_menu.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
@@ -51,33 +50,30 @@ import '../../../shared/library_presence.dart';
 import '../../computer/presentation/preview_view.dart';
 import '../../desk/domain/desk_models.dart';
 import '../../desk/presentation/compact_desk.dart';
-import '../../desk/presentation/compact_summary.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
 import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/presentation/floating_desk.dart';
 import '../../desk/presentation/free_desk.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
-import '../../../domain/models/file_types.dart';
+import '../../../shared/files/file_types.dart';
 import '../../files/presentation/file_tree.dart';
 import '../../files/presentation/file_viewer.dart';
 import '../../gadgets/presentation/gadgets_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
-import '../../../core/l10n/inline_text.dart' show exploreText;
-import '../../chats/presentation/chat_page.dart';
+import '../../../core/l10n/inline_text.dart' show inlineText;
 import '../../../shared/widgets/report_dialog.dart';
 import '../../conversation/presentation/widgets/attachment_bubble.dart';
 import '../../conversation/presentation/widgets/new_room_dialog.dart';
 import '../../conversation/presentation/widgets/orbit_strip.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
 import '../../conversation/presentation/widgets/shared_file_viewer.dart';
-import '../../feed/presentation/feed_post_card.dart';
+import '../../posts/presentation/feed_post_card.dart';
 import '../../../shared/rich_text/post_editor.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/rich_text/rich_post_parser.dart'
     show markupPreview;
-import '../../feed/presentation/search_feed_view_model.dart'
-    show feedPostFromServer;
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import '../../tools/data/tools_api.dart';
@@ -91,6 +87,8 @@ import '../../tools/presentation/runtime/tool_media.dart';
 import 'space_settings_panel.dart';
 import 'widgets/space_facility_tabs.dart';
 import 'workspace_controller.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../posts/domain/feed_post_mapper.dart';
 
 part 'workspace_desk.dart';
 part 'workspace_explore.dart';
@@ -859,7 +857,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
       subtitle: [
         if (subtitle.isNotEmpty) subtitle,
         if (members > 0)
-          exploreText(
+          inlineText(
             context,
             '$members ${members == 1 ? 'member' : 'members'}',
             '${localDigits(context, '$members')} عضو',
@@ -927,7 +925,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
                 : null,
             onOpenProfile: compact
                 ? null
-                : (anchor) => showProfileMenu(
+                : (anchor) => AppRoutes.current.openProfileMenu(
                     context,
                     widget.dependencies,
                     anchor: anchor,

@@ -6,7 +6,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../shared/widgets/avatar_face.dart';
+import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import 'assistant_common.dart';

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/l10n/l10n.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../domain/models/messenger.dart';

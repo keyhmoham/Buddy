@@ -7,7 +7,6 @@ import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/customization/assistant_theme.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/customization/theme_pack.dart';
 import 'package:buddy/src/design/customization/theme_pack_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -19,9 +19,8 @@ import '../../../design/customization/theme_pack.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/app_inputs.dart' show AppChoice;
 import '../../../design/widgets/app_inputs.dart';
-import '../../../shared/widgets/avatar_face.dart';
+import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
@@ -29,7 +28,7 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
-import '../../feed/presentation/user_profile_sheet.dart';
+import '../../posts/presentation/user_profile_sheet.dart';
 import '../../account/presentation/account_panel.dart';
 import '../../admin/presentation/admin_screen.dart';
 import '../../assistant/presentation/assistant.dart';
@@ -38,10 +37,10 @@ import '../../messengers/presentation/connected_messengers_page.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../store/presentation/store_pages.dart';
 import '../../../shared/links/marketing_links.dart';
-import '../../chats/presentation/chat_page.dart' show showChat;
 import 'widgets/devices_panel.dart';
 import 'widgets/notify_prefs_panel.dart';
 import 'widgets/privacy_settings_panel.dart';
+import '../../../shared/navigation/app_routes.dart';
 
 enum _SettingsPane {
   account,
@@ -486,7 +485,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final from = int.parse(hours[0][1]!), to = int.parse(hours[1][1]!);
     return localDigits(
       context,
-      exploreText(context, 'Quiet from $from to $to', 'آرام از $from تا $to'),
+      inlineText(context, 'Quiet from $from to $to', 'آرام از $from تا $to'),
     );
   }
 
@@ -501,7 +500,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (n == 0) return context.l10n.whatsappTelegramSignalAndMore;
     return localDigits(
       context,
-      exploreText(
+      inlineText(
         context,
         n == 1 ? '1 account connected' : '$n accounts connected',
         '$n حساب متصل',
@@ -617,7 +616,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _SettingsPane.agents,
               context.l10n.agentsActions,
               AppIcons.bot,
-              exploreText(
+              inlineText(
                 context,
                 'Confirmations and limits',
                 'تأییدها و محدودیت‌ها',
@@ -627,7 +626,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               QuietTile(
                 icon: AppIcons.code,
                 label: context.l10n.developerApi,
-                subtitle: exploreText(
+                subtitle: inlineText(
                   context,
                   'Keys and usage',
                   'کلیدها و مصرف',
@@ -834,7 +833,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           paletteId: settings.paletteId,
           accent: settings.accent,
         );
-        final more = exploreText(context, 'More', 'بیشتر');
+        final more = inlineText(context, 'More', 'بیشتر');
         // The theme in use is always among the ones shown.
         final all = DefaultThemePacks.all;
         final shown = [
@@ -865,7 +864,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onChanged: settings.setThemeMode,
           ),
           SectionTitle(
-            exploreText(context, 'Theme', 'پوسته'),
+            inlineText(context, 'Theme', 'پوسته'),
             more: more,
             onMore: deps == null ? null : () => showThemesPage(context, deps),
           ),
@@ -888,7 +887,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ],
           ),
-          SectionTitle(exploreText(context, 'Colour', 'رنگ')),
+          SectionTitle(inlineText(context, 'Colour', 'رنگ')),
           GlassSurface(
             borderRadius: BorderRadius.circular(AppShape.inner),
             child: Padding(
@@ -995,7 +994,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             addKey: _addMessenger,
             onOpenChat: deps == null
                 ? null
-                : (chat) => showChat(context, deps, summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '')),
+                : (chat) => AppRoutes.current.openChat(context, deps, summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '')),
           ),
         ];
 

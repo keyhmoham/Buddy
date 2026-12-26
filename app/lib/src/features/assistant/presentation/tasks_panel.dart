@@ -59,7 +59,7 @@ class _TasksPanelState extends State<TasksPanel> {
       'proactive',
       'research_now',
       const {},
-      exploreText(
+      inlineText(
         context,
         'Looking. What is found comes to your assistant’s chat.',
         'در حال بررسی. هرچه پیدا شود در گفتگوی دستیار می‌آید.',
@@ -69,10 +69,10 @@ class _TasksPanelState extends State<TasksPanel> {
   }
 
   String _name(TodayFilter f) => switch (f) {
-    TodayFilter.needsYou => exploreText(context, 'Needs you', 'منتظر شما'),
-    TodayFilter.working => exploreText(context, 'Working', 'در حال انجام'),
-    TodayFilter.suggested => exploreText(context, 'Suggested', 'پیشنهاد'),
-    TodayFilter.done => exploreText(context, 'Done', 'انجام شده'),
+    TodayFilter.needsYou => inlineText(context, 'Needs you', 'منتظر شما'),
+    TodayFilter.working => inlineText(context, 'Working', 'در حال انجام'),
+    TodayFilter.suggested => inlineText(context, 'Suggested', 'پیشنهاد'),
+    TodayFilter.done => inlineText(context, 'Done', 'انجام شده'),
   };
 
   @override
@@ -134,7 +134,7 @@ class _TasksPanelState extends State<TasksPanel> {
       return [
         NothingHere(
           icon: AppIcons.warning,
-          title: exploreText(
+          title: inlineText(
             context,
             'Your day did not load',
             'برنامه‌ی روز بارگیری نشد',
@@ -153,7 +153,7 @@ class _TasksPanelState extends State<TasksPanel> {
     final parts = [
       if (plan.isNotEmpty) ...[
         SectionTitle(
-          exploreText(context, 'Today’s plan', 'برنامه‌ی روز'),
+          inlineText(context, 'Today’s plan', 'برنامه‌ی روز'),
         ),
         ListCard(children: plan),
       ],
@@ -234,7 +234,7 @@ class _TasksPanelState extends State<TasksPanel> {
     final at = DateTime.tryParse('${event['start']}');
     if (at == null) return '';
     final time = clockOf(context, at);
-    return exploreText(context, 'At $time', 'ساعت $time');
+    return inlineText(context, 'At $time', 'ساعت $time');
   }
 }
 
@@ -309,21 +309,21 @@ class TaskRow extends StatelessWidget {
   }
 
   String _state(BuildContext context) => switch (_status) {
-    'needs_input' => exploreText(
+    'needs_input' => inlineText(
       context,
       'Waits for your answer',
       'منتظر پاسخ شما',
     ),
-    'ready_for_review' => exploreText(
+    'ready_for_review' => inlineText(
       context,
       'Ready for you to look at',
       'آماده‌ی بازبینی شما',
     ),
-    'failed' => exploreText(context, 'It did not work out', 'انجام نشد'),
-    'working' => exploreText(context, 'In progress', 'در حال انجام'),
-    'suggested' => exploreText(context, 'Suggested', 'پیشنهاد'),
-    'resolved' => exploreText(context, 'Done', 'انجام شده'),
-    _ => exploreText(context, 'Task', 'کار'),
+    'failed' => inlineText(context, 'It did not work out', 'انجام نشد'),
+    'working' => inlineText(context, 'In progress', 'در حال انجام'),
+    'suggested' => inlineText(context, 'Suggested', 'پیشنهاد'),
+    'resolved' => inlineText(context, 'Done', 'انجام شده'),
+    _ => inlineText(context, 'Task', 'کار'),
   };
 
   void _showAll(BuildContext context) {

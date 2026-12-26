@@ -4,7 +4,7 @@ import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_chat_page.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/attachments.dart';
-import 'package:buddy/src/features/messengers/plugins/plugin_host.dart';
+import 'package:buddy/src/data/messenger_plugins/plugin_host.dart';
 import 'package:buddy/src/design/widgets/overlay_panels.dart' show AppPopupMenuButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

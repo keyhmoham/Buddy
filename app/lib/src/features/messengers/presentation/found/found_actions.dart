@@ -11,17 +11,16 @@ import '../../../../domain/models/messenger_find.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../design/widgets/app_form.dart' show confirmAppAction;
 import '../../../../design/widgets/overlay_panels.dart';
-import '../../../settings/presentation/profile_menu.dart' show openMessengerSettings;
 import '../bridged_summary.dart';
 import '../mini_app/mini_app_page.dart';
 import '../network_mark.dart';
-import '../../../chats/presentation/chat_page.dart';
 import '../../../../core/l10n/inline_text.dart';
 import 'found_bar.dart';
 import 'found_page.dart';
 import 'found_sheets.dart';
 import 'messenger_links.dart';
 import 'network_search.dart';
+import '../../../../shared/navigation/app_routes.dart';
 
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
 /// first, a mini app starts, and everything else a network shows is drawn on a page of Buddy's own.
@@ -87,7 +86,7 @@ class FoundActions {
       }
       search.deeds.joined(f);
       if (context.mounted) {
-        say(context, id.isEmpty ? exploreText(context, 'Joined. It opens in the network’s own app.', 'عضو شدید. در برنامه‌ی خود شبکه باز می‌شود.') : exploreText(context, 'Joined. It is in your chats now.', 'عضو شدید. حالا در گفتگوهای شماست.'));
+        say(context, id.isEmpty ? inlineText(context, 'Joined. It opens in the network’s own app.', 'عضو شدید. در برنامه‌ی خود شبکه باز می‌شود.') : inlineText(context, 'Joined. It is in your chats now.', 'عضو شدید. حالا در گفتگوهای شماست.'));
       }
       await _repo.refreshChats();
     } on GatewayException catch (e) {
@@ -148,9 +147,9 @@ class FoundActions {
       final sure = await confirmAppAction(
         context,
         icon: AppIcons.trash2,
-        title: exploreText(context, 'Delete this post?', 'این پست حذف شود؟'),
-        message: exploreText(context, 'It is deleted on ${networkName(f.source.platform)} too, and cannot be brought back.', 'از ${networkName(f.source.platform)} هم حذف می‌شود و برنمی‌گردد.'),
-        action: exploreText(context, 'Delete', 'حذف'),
+        title: inlineText(context, 'Delete this post?', 'این پست حذف شود؟'),
+        message: inlineText(context, 'It is deleted on ${networkName(f.source.platform)} too, and cannot be brought back.', 'از ${networkName(f.source.platform)} هم حذف می‌شود و برنمی‌گردد.'),
+        action: inlineText(context, 'Delete', 'حذف'),
         destructive: true,
       );
       if (!sure) return;
@@ -165,7 +164,7 @@ class FoundActions {
     final mine = await showAppSheet<Found>(context, FoundReplySheet(found: f, api: _repo.api, quote: quote, onSend: (t) => _finder.replyToFound(f.source.platform, f.source.login, f.hit.id, t, quote: quote)));
     if (mine == null) return null;
     if (!quote) search.deeds.replied(f);
-    if (context.mounted) say(context, quote ? exploreText(context, 'Posted.', 'منتشر شد.') : exploreText(context, 'Reply posted.', 'پاسخ منتشر شد.'));
+    if (context.mounted) say(context, quote ? inlineText(context, 'Posted.', 'منتشر شد.') : inlineText(context, 'Reply posted.', 'پاسخ منتشر شد.'));
     return mine;
   }
 
@@ -174,15 +173,15 @@ class FoundActions {
     if (f.source.login.isNotEmpty) return true;
     final net = networkName(f.source.platform);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(exploreText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.')),
-      action: SnackBarAction(label: exploreText(context, 'Connect', 'اتصال'), onPressed: () => context.mounted ? unawaited(openMessengerSettings(context, dependencies)) : null),
+      content: Text(inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.')),
+      action: SnackBarAction(label: inlineText(context, 'Connect', 'اتصال'), onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context, dependencies)) : null),
     ));
     return false;
   }
 
   /// A chat with the person of a page. Without an account on their network, connecting one comes first.
   Future<void> write(BuildContext context, FoundAt f) async {
-    if (f.source.login.isEmpty) return openMessengerSettings(context, dependencies);
+    if (f.source.login.isEmpty) return AppRoutes.current.openMessengerSettings(context, dependencies);
     try {
       final id = await _finder.startFound(f.source.platform, f.source.login, f.hit.id);
       if (context.mounted) await _openChat(context, id);
@@ -203,7 +202,7 @@ class FoundActions {
     try {
       if (context.mounted) await _openChat(context, id);
     } on GatewayException {
-      if (context.mounted) say(context, exploreText(context, 'Sent. The chat shows in a moment.', 'فرستاده شد. گفتگو کمی بعد نشان داده می‌شود.'));
+      if (context.mounted) say(context, inlineText(context, 'Sent. The chat shows in a moment.', 'فرستاده شد. گفتگو کمی بعد نشان داده می‌شود.'));
     }
     return true;
   }
@@ -212,7 +211,7 @@ class FoundActions {
   Future<void> leave(BuildContext context, String url) async {
     final u = Uri.tryParse(url);
     final ok = u != null && (u.scheme == 'https' || u.scheme == 'http') && await launchUrl(u, mode: LaunchMode.externalApplication).catchError((Object _) => false);
-    if (!ok && context.mounted) say(context, exploreText(context, 'Could not open that link.', 'این پیوند باز نشد.'));
+    if (!ok && context.mounted) say(context, inlineText(context, 'Could not open that link.', 'این پیوند باز نشد.'));
   }
 
   /// A chat of the person. One the list has not brought yet is read by itself.
@@ -226,7 +225,7 @@ class FoundActions {
     if (chat == null) {
       chat = await _repo.api.chat(id);
       if (chat == null) {
-        if (context.mounted) say(context, exploreText(context, 'That chat is not here yet. Try again in a moment.', 'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
+        if (context.mounted) say(context, inlineText(context, 'That chat is not here yet. Try again in a moment.', 'این گفتگو هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
         return;
       }
       _repo.visit(Visit(chat));
@@ -236,7 +235,7 @@ class FoundActions {
     await _show(context, chat);
   }
 
-  Future<void> _show(BuildContext context, BridgedChat chat) => showChat(context, dependencies, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrlNow(chat.avatar) ?? ''));
+  Future<void> _show(BuildContext context, BridgedChat chat) => AppRoutes.current.openChat(context, dependencies, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrlNow(chat.avatar) ?? ''));
 
   /// Shows a public chat with a Join button where the composer goes.
   Future<void> _look(BuildContext context, FoundAt f, {String message = ''}) async {
@@ -290,11 +289,11 @@ class FoundActions {
         context: context,
         builder: (c) => AlertDialog(
           icon: const Icon(AppIcons.shieldAlert),
-          title: Text(h.warning == 'fake' ? exploreText(c, 'Marked as fake', 'با برچسب جعلی') : exploreText(c, 'Marked as a scam', 'با برچسب کلاهبرداری')),
-          content: Text(exploreText(c, 'The network warns people about “${h.title}”. Do not send it money or codes.', 'این شبکه درباره‌ی «${h.title}» هشدار داده است. برای آن پول یا کد نفرستید.')),
+          title: Text(h.warning == 'fake' ? inlineText(c, 'Marked as fake', 'با برچسب جعلی') : inlineText(c, 'Marked as a scam', 'با برچسب کلاهبرداری')),
+          content: Text(inlineText(c, 'The network warns people about “${h.title}”. Do not send it money or codes.', 'این شبکه درباره‌ی «${h.title}» هشدار داده است. برای آن پول یا کد نفرستید.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(exploreText(c, 'Go back', 'بازگشت'))),
-            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(exploreText(c, 'Open anyway', 'با این حال باز شود'))),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(inlineText(c, 'Go back', 'بازگشت'))),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: Text(inlineText(c, 'Open anyway', 'با این حال باز شود'))),
           ],
         ),
       ) ??
@@ -333,11 +332,11 @@ Future<bool> confirmStars(BuildContext context, FindSlot slot) async =>
         final net = networkName(slot.source.platform);
         return AlertDialog(
           icon: const Icon(AppIcons.starFilled),
-          title: Text(exploreText(c, 'Pay $n Stars for this search?', 'برای این جستجو $n استار پرداخت شود؟')),
-          content: Text(exploreText(c, 'Your free searches for today are used up. $net takes $n Stars from your own balance there, for “${slot.query}” only.', 'جستجوهای رایگان امروز تمام شده است. $net برای «${slot.query}» یک بار $n استار از موجودی خودتان کم می‌کند.')),
+          title: Text(inlineText(c, 'Pay $n Stars for this search?', 'برای این جستجو $n استار پرداخت شود؟')),
+          content: Text(inlineText(c, 'Your free searches for today are used up. $net takes $n Stars from your own balance there, for “${slot.query}” only.', 'جستجوهای رایگان امروز تمام شده است. $net برای «${slot.query}» یک بار $n استار از موجودی خودتان کم می‌کند.')),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(exploreText(c, 'Cancel', 'انصراف'))),
-            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(exploreText(c, 'Pay $n Stars', 'پرداخت $n استار'))),
+            TextButton(onPressed: () => Navigator.pop(c, false), child: Text(inlineText(c, 'Cancel', 'انصراف'))),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(inlineText(c, 'Pay $n Stars', 'پرداخت $n استار'))),
           ],
         );
       },

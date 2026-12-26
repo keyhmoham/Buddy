@@ -13,16 +13,12 @@ import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../computer/presentation/computer_view.dart' show computerSheetBreakpoint;
 import '../../../desk/presentation/desk_controller.dart';
-import '../../../../domain/models/file_types.dart';
+import '../../../../shared/files/file_types.dart';
 import '../../../files/presentation/file_viewer.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/download_helper.dart';
-
-/// The stored file a content URL streams (`…/v1/files/<id>/content`), or ''.
-String sharedFileIdOf(String url) =>
-    RegExp(r'/v1/files/([0-9a-fA-F]{32})/content').firstMatch(url)?.group(1) ??
-    '';
+import '../../../../core/utils/file_ids.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide

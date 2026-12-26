@@ -11,10 +11,6 @@ import '../../core/network/api_client.dart';
 import '../../core/network/device_meta.dart';
 import '../../core/network/session_store.dart';
 import '../../core/platform/platform_mode.dart';
-import '../../design/tokens/app_colors.dart';
-import '../../domain/models/market_quote.dart';
-import '../../domain/models/message.dart';
-import '../../domain/models/room.dart';
 import '../../domain/models/room_work.dart';
 import '../../domain/models/mcp_directory.dart';
 import '../../domain/models/widget_dsl.dart';
@@ -24,12 +20,11 @@ import '../../domain/models/llm_provider.dart';
 import '../../domain/models/post.dart';
 import '../../domain/models/profile.dart';
 import '../../domain/models/space.dart';
-import '../../features/themes/data/theme_pack_remote.dart';
+import '../../domain/models/theme_pack_remote.dart';
 import '../../domain/models/uploaded_file.dart';
 import 'backend_capabilities.dart';
-import 'backend_service.dart';
 
-export '../../features/themes/data/theme_pack_remote.dart';
+export '../../domain/models/theme_pack_remote.dart';
 
 /// Contract keys for the per-bot entity store. These are set at runtime and
 /// mirror the backend bot contract, so new entity types can be added without
@@ -49,7 +44,7 @@ abstract final class BotEntityKeys {
 /// The real, server-backed implementation of [BuddyService]. All calls go
 /// through the signed Buddy gateway, so every action runs with the signed
 /// in user's identity — including app backend asks.
-class BuddyService implements BackendService {
+class BuddyService {
   BuddyService(this.client);
 
   final BuddyApiClient client;
@@ -3027,76 +3022,6 @@ class BuddyService implements BackendService {
 
   Future<Map<String, dynamic>> emailPreview(String key) =>
       actionMap('settings', 'email_preview', body: {'key': key});
-
-  // ── BackendService home/market helpers ───────────────────────────────
-
-  @override
-  Future<List<MarketQuote>> fetchMarketQuotes() async {
-    try {
-      final listings = await fetchMarket(limit: 6);
-      const colors = [
-        AppColors.warning,
-        AppColors.primary,
-        AppColors.success,
-        AppColors.danger,
-        Color(0xFF8497FF),
-        AppColors.cyan,
-      ];
-      return [
-        for (var i = 0; i < listings.length; i++)
-          MarketQuote(
-            symbol: listings[i].name.length > 4
-                ? listings[i].name.substring(0, 4).toUpperCase()
-                : listings[i].name.toUpperCase(),
-            price: '${listings[i].installs} installs',
-            change: (listings[i].installs % 10) * 0.4,
-            color: colors[i % colors.length],
-          ),
-      ];
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  @override
-  Future<List<Room>> fetchRooms() async {
-    try {
-      final spaces = await fetchSpaces();
-      final rooms = <Room>[];
-      for (final sp in spaces.take(3)) {
-        final list = await fetchRoomsForSpace(sp.id);
-        for (final r in list.take(3)) {
-          rooms.add(Room(
-            name: r.name,
-            members: '${sp.name}',
-            status: 'online',
-          ));
-        }
-      }
-      return rooms;
-    } catch (_) {
-      return const [];
-    }
-  }
-
-  @override
-  Future<List<Message>> fetchMessages(String roomId) async {
-    try {
-      final packets = await fetchPackets();
-      return [
-        for (final p in packets.take(40))
-          if (p.body.trim().isNotEmpty)
-            Message(
-              author:
-                  p.fromId.length > 6 ? '@${p.fromId.substring(0, 6)}' : 'user',
-              body: p.body,
-              sentAt: p.repliedAt?.toIso8601String() ?? 'now',
-            ),
-      ];
-    } catch (_) {
-      return const [];
-    }
-  }
 }
 
 /// How a node takes new people and signs them in (`auth.config`).

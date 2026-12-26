@@ -202,9 +202,9 @@ class RoomWorkPanel extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     color: scheme.onSurfaceVariant)))),
-                  if (now.isNotEmpty) heading(exploreText(context, 'Now', 'اکنون')),
+                  if (now.isNotEmpty) heading(inlineText(context, 'Now', 'اکنون')),
                   for (final r in now) _run(context, r),
-                  if (done.isNotEmpty) heading(exploreText(context, 'Earlier', 'پیش از این')),
+                  if (done.isNotEmpty) heading(inlineText(context, 'Earlier', 'پیش از این')),
                   for (final e in done) _entry(context, e),
                 ]),
           );

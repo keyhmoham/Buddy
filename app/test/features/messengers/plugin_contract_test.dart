@@ -1,4 +1,4 @@
-import 'package:buddy/src/features/messengers/plugins/plugin_contract.dart';
+import 'package:buddy/src/data/messenger_plugins/plugin_contract.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

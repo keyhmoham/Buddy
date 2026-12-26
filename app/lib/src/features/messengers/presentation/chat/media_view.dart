@@ -16,7 +16,7 @@ import '../../../../domain/models/messenger.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/video_bubble.dart';
-import '../../plugins/plugin_contract.dart';
+import '../../../../data/messenger_plugins/plugin_contract.dart';
 import 'animated_media.dart';
 
 bool get _audioSupported {

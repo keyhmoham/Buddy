@@ -9,7 +9,6 @@ import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/shared/widgets/avatar.dart';
 import 'package:buddy/src/shared/widgets/avatar_editor.dart';
-import 'package:buddy/src/shared/widgets/avatar_face.dart';
 
 const fileId = '00000000000000010000000000000001';
 

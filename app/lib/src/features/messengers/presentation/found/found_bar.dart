@@ -65,10 +65,10 @@ class FoundPostBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(children: [
-        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.reply, AppIcons.chat, exploreText(context, 'Reply', 'پاسخ'), can.contains(FoundActs.reply) ? () => unawaited(_reply(context)) : () => FoundActions.say(context, exploreText(context, 'Its author limits who can reply.', 'نویسنده پاسخ دادن را محدود کرده است.'))))),
-        if (can.contains(FoundActs.repost)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.repost, AppIcons.repeat, exploreText(context, 'Repost', 'بازنشر'), () => unawaited(_repost(context, reposted)), on: reposted))),
-        if (can.contains(FoundActs.like)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.like, liked ? AppIcons.heartFilled : AppIcons.heart, exploreText(context, 'Like', 'پسندیدن'), () => unawaited(actions.act(context, found, FoundActs.like)), on: liked, color: scheme.error))),
-        if (can.contains(FoundActs.delete)) one(FoundActs.delete, AppIcons.trash2, exploreText(context, 'Delete', 'حذف'), () => unawaited(actions.act(context, found, FoundActs.delete))),
+        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.reply, AppIcons.chat, inlineText(context, 'Reply', 'پاسخ'), can.contains(FoundActs.reply) ? () => unawaited(_reply(context)) : () => FoundActions.say(context, inlineText(context, 'Its author limits who can reply.', 'نویسنده پاسخ دادن را محدود کرده است.'))))),
+        if (can.contains(FoundActs.repost)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.repost, AppIcons.repeat, inlineText(context, 'Repost', 'بازنشر'), () => unawaited(_repost(context, reposted)), on: reposted))),
+        if (can.contains(FoundActs.like)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.like, liked ? AppIcons.heartFilled : AppIcons.heart, inlineText(context, 'Like', 'پسندیدن'), () => unawaited(actions.act(context, found, FoundActs.like)), on: liked, color: scheme.error))),
+        if (can.contains(FoundActs.delete)) one(FoundActs.delete, AppIcons.trash2, inlineText(context, 'Delete', 'حذف'), () => unawaited(actions.act(context, found, FoundActs.delete))),
       ]),
     );
   }
@@ -81,8 +81,8 @@ class _RepostSheet extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(AppIcons.repeat), title: Text(exploreText(context, 'Repost', 'بازنشر')), onTap: () => Navigator.of(context).pop(FoundActs.repost)),
-          ListTile(leading: const Icon(AppIcons.quote), title: Text(exploreText(context, 'Quote with your own words', 'نقل با نوشته‌ی خودتان')), onTap: () => Navigator.of(context).pop(FoundActs.quote)),
+          ListTile(leading: const Icon(AppIcons.repeat), title: Text(inlineText(context, 'Repost', 'بازنشر')), onTap: () => Navigator.of(context).pop(FoundActs.repost)),
+          ListTile(leading: const Icon(AppIcons.quote), title: Text(inlineText(context, 'Quote with your own words', 'نقل با نوشته‌ی خودتان')), onTap: () => Navigator.of(context).pop(FoundActs.quote)),
         ]),
       );
 }
@@ -148,7 +148,7 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text(widget.quote ? exploreText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : exploreText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        Text(widget.quote ? inlineText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : inlineText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
         if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
         const SizedBox(height: 12),
         TextField(
@@ -158,18 +158,18 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
           minLines: 3,
           maxLines: 8,
           textDirection: text.isEmpty ? null : textDirectionOf(text),
-          decoration: InputDecoration(hintText: exploreText(context, 'Write here', 'اینجا بنویسید')),
+          decoration: InputDecoration(hintText: inlineText(context, 'Write here', 'اینجا بنویسید')),
         ),
         if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(fontSize: AppText.label, color: scheme.error))),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: Text(exploreText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
+          Expanded(child: Text(inlineText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
           Text(countOf(context, left), style: TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w600, color: left < 0 ? scheme.error : scheme.onSurfaceVariant)),
           const SizedBox(width: 12),
           FilledButton(
             key: const ValueKey('found-reply-send'),
             onPressed: _busy || text.isEmpty || left < 0 ? null : _send,
-            child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.quote ? exploreText(context, 'Post', 'انتشار') : exploreText(context, 'Reply', 'پاسخ')),
+            child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.quote ? inlineText(context, 'Post', 'انتشار') : inlineText(context, 'Reply', 'پاسخ')),
           ),
         ]),
       ]),

@@ -18,7 +18,7 @@ import '../theme/liquid_glass_style.dart';
 import '../theme/theme_chrome.dart';
 import '../customization/theme_pack.dart';
 import '../tokens/theme_roles.dart';
-import '../../shared/widgets/avatar_face.dart';
+import 'avatar_face.dart';
 import 'page_parts.dart';
 import 'liquid_glass.dart';
 

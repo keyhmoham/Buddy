@@ -48,8 +48,8 @@ import 'found/found_sheets.dart';
 import 'found/messenger_links.dart';
 import 'found/network_search.dart';
 import 'profile/profile_page.dart';
-import '../plugins/plugin_contract.dart';
-import '../plugins/plugin_host.dart';
+import '../../../data/messenger_plugins/plugin_contract.dart';
+import '../../../data/messenger_plugins/plugin_host.dart';
 import 'chat_clear.dart';
 import 'chat_media_list.dart';
 import 'chat_search_screen.dart';
@@ -216,7 +216,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       WidgetsBinding.instance.scheduleFrame();
       return;
     }
-    final note = exploreText(context, 'This message is too far back to scroll to, or was deleted since.', 'این پیام خیلی قدیمی‌تر از آن است که بتوان به آن رفت، یا پس از آن حذف شده است.');
+    final note = inlineText(context, 'This message is too far back to scroll to, or was deleted since.', 'این پیام خیلی قدیمی‌تر از آن است که بتوان به آن رفت، یا پس از آن حذف شده است.');
     final chat = _chat;
     if (chat == null || (m.body.isEmpty && m.media == null)) return _snack(note);
     await showAppSheet<void>(
@@ -671,7 +671,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         _snack(e.message);
         return;
       }
-      if (chat == null) return _snack(exploreText(context, 'The chat was made, but is not here yet. Try again in a moment.', 'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
+      if (chat == null) return _snack(inlineText(context, 'The chat was made, but is not here yet. Try again in a moment.', 'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
       widget.repo.visit(Visit(chat));
     }
     if (!mounted) return;
@@ -876,7 +876,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       roomId: agent?.roomId ?? '',
       actions: _join != null ? [
         // A chat that is only looked at has no menu.
-        IconButton(key: const ValueKey('search-chat'), tooltip: exploreText(context, 'Search', 'جستجو'), visualDensity: VisualDensity.compact, onPressed: () => unawaited(_searchChat()), icon: const Icon(AppIcons.search)),
+        IconButton(key: const ValueKey('search-chat'), tooltip: inlineText(context, 'Search', 'جستجو'), visualDensity: VisualDensity.compact, onPressed: () => unawaited(_searchChat()), icon: const Icon(AppIcons.search)),
       ] : [
         if (_chrome.showWork) IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(AppIcons.history)),
         if (_chrome.showRoutines) IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(AppIcons.clock)),
@@ -912,7 +912,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         showListHeader: false,
         topContentInset: topInset,
         twoPeople: chat.kind == 'dm',
-        hint: chat.kind == 'dm' ? exploreText(context, 'Message', 'پیام') : exploreText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),
+        hint: chat.kind == 'dm' ? inlineText(context, 'Message', 'پیام') : inlineText(context, 'Message ${chat.title}', 'پیام به ${chat.title}'),
         subtitle: _platformName,
         hasMore: repo.hasOlder(chat.id),
         loading: msgs.isEmpty && repo.isOpening(chat.id),
@@ -983,7 +983,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         itemBuilder: (context) {
           Widget row(IconData icon, String text) => ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
           return [
-            PopupMenuItem(value: 'search', child: row(AppIcons.search, exploreText(context, 'Search', 'جستجو'))),
+            PopupMenuItem(value: 'search', child: row(AppIcons.search, inlineText(context, 'Search', 'جستجو'))),
             PopupMenuItem(value: 'pin', child: row(chat.pinned ? AppIcons.pinFilled : AppIcons.pin, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
             PopupMenuItem(value: 'mute', child: row(chat.muted ? AppIcons.bellRing : AppIcons.bellOff, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
             PopupMenuItem(value: 'clear', child: row(AppIcons.trash2, context.l10n.clearChatHere)),
@@ -1011,7 +1011,7 @@ class _JoinBar extends StatelessWidget {
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(50)),
           child: busy
               ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(kind == 'channel' ? exploreText(context, 'Join channel', 'عضویت در کانال') : exploreText(context, 'Join group', 'عضویت در گروه')),
+              : Text(kind == 'channel' ? inlineText(context, 'Join channel', 'عضویت در کانال') : inlineText(context, 'Join group', 'عضویت در گروه')),
         ),
       );
 }

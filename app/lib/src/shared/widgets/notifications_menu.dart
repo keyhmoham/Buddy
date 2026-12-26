@@ -11,7 +11,6 @@ import '../../design/tokens/design_palette.dart';
 import '../../domain/models/app_notification.dart';
 import '../../core/l10n/inline_text.dart';
 import 'avatar.dart';
-import 'avatar_face.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/overlay_panels.dart';
 import '../../design/widgets/panel_empty.dart';
@@ -356,11 +355,11 @@ class _InviteRow extends StatelessWidget {
         onImageError: image == null ? null : (_, _) {},
         child: LetterTile(name),
       ),
-      title: exploreText(context, 'Invited to $name', 'دعوت به $name'),
+      title: inlineText(context, 'Invited to $name', 'دعوت به $name'),
       titleLines: 2,
       subtitle: Text(
         [
-          if (from.isNotEmpty) exploreText(context, 'From $from', 'از طرف $from'),
+          if (from.isNotEmpty) inlineText(context, 'From $from', 'از طرف $from'),
           if (when.isNotEmpty) when,
         ].join(' · '),
         maxLines: 1,

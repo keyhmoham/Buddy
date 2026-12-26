@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/semantics.dart' show SemanticsRole;
 
 import '../layout/breakpoints.dart';
 import '../tokens/app_surfaces.dart';

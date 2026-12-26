@@ -193,7 +193,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
           if (url.isNotEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: IconButton(tooltip: exploreText(context, 'Open on $net', 'باز کردن در $net'), onPressed: () => unawaited(widget.actions.leave(context, url)), icon: const Icon(AppIcons.externalLink, size: 21)),
+              child: IconButton(tooltip: inlineText(context, 'Open on $net', 'باز کردن در $net'), onPressed: () => unawaited(widget.actions.leave(context, url)), icon: const Icon(AppIcons.externalLink, size: 21)),
             ),
         ],
       ),
@@ -217,29 +217,29 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
   }
 
   String _title(BuildContext context) => switch (_about.kind) {
-        FindKinds.posts => exploreText(context, 'Post', 'پست'),
-        FindKinds.people => exploreText(context, 'Profile', 'نمایه'),
-        FindKinds.feeds => exploreText(context, 'Feed', 'فید'),
-        FindKinds.packs => exploreText(context, 'Starter pack', 'بسته‌ی آغازین'),
-        FindKinds.lists => exploreText(context, 'List', 'فهرست'),
-        FindKinds.servers || FindKinds.joined => exploreText(context, 'Server', 'سرور'),
-        FindKinds.apps || FindKinds.bots => exploreText(context, 'App', 'برنامه'),
-        FindKinds.tag => exploreText(context, 'Hashtag', 'هشتگ'),
+        FindKinds.posts => inlineText(context, 'Post', 'پست'),
+        FindKinds.people => inlineText(context, 'Profile', 'نمایه'),
+        FindKinds.feeds => inlineText(context, 'Feed', 'فید'),
+        FindKinds.packs => inlineText(context, 'Starter pack', 'بسته‌ی آغازین'),
+        FindKinds.lists => inlineText(context, 'List', 'فهرست'),
+        FindKinds.servers || FindKinds.joined => inlineText(context, 'Server', 'سرور'),
+        FindKinds.apps || FindKinds.bots => inlineText(context, 'App', 'برنامه'),
+        FindKinds.tag => inlineText(context, 'Hashtag', 'هشتگ'),
         _ => networkName(_source.platform),
       };
 
   static String _tabLabel(BuildContext context, String t) => switch (t) {
-        'posts' => exploreText(context, 'Posts', 'پست‌ها'),
-        'replies' => exploreText(context, 'Replies', 'پاسخ‌ها'),
-        'media' => exploreText(context, 'Media', 'رسانه'),
-        'videos' => exploreText(context, 'Videos', 'ویدیو'),
-        'feeds' => exploreText(context, 'Feeds', 'فیدها'),
-        'packs' => exploreText(context, 'Starter packs', 'بسته‌های آغازین'),
-        'people' => exploreText(context, 'People', 'افراد'),
-        'top' => exploreText(context, 'Top', 'برترین'),
-        'latest' => exploreText(context, 'Latest', 'تازه‌ترین'),
-        'channels' => exploreText(context, 'Channels', 'کانال‌ها'),
-        'threads' => exploreText(context, 'Threads', 'رشته‌ها'),
+        'posts' => inlineText(context, 'Posts', 'پست‌ها'),
+        'replies' => inlineText(context, 'Replies', 'پاسخ‌ها'),
+        'media' => inlineText(context, 'Media', 'رسانه'),
+        'videos' => inlineText(context, 'Videos', 'ویدیو'),
+        'feeds' => inlineText(context, 'Feeds', 'فیدها'),
+        'packs' => inlineText(context, 'Starter packs', 'بسته‌های آغازین'),
+        'people' => inlineText(context, 'People', 'افراد'),
+        'top' => inlineText(context, 'Top', 'برترین'),
+        'latest' => inlineText(context, 'Latest', 'تازه‌ترین'),
+        'channels' => inlineText(context, 'Channels', 'کانال‌ها'),
+        'threads' => inlineText(context, 'Threads', 'رشته‌ها'),
         _ => t,
       };
 
@@ -251,7 +251,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final f in p?.above ?? const <Found>[]) _Box(child: FoundPostView(post: f, api: _api, onOpen: _open, onLink: _link, bar: _bar)),
         _Box(key: _mainKey, child: FoundPostView(post: _about, api: _api, onOpen: _open, onLink: _link, bar: _bar, main: true)),
-        if (_list.hits.isNotEmpty) _Label(exploreText(context, 'Replies', 'پاسخ‌ها')),
+        if (_list.hits.isNotEmpty) _Label(inlineText(context, 'Replies', 'پاسخ‌ها')),
       ]);
     }
     if (p == null && !_known) return const SizedBox.shrink();
@@ -274,14 +274,14 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Flexible(child: Text(a.title, textDirection: textDirectionOf(a.title), maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: AppText.heading))),
-                      if (a.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 5), child: Icon(AppIcons.badgeCheck, size: 17, color: scheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
+                      if (a.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 5), child: Icon(AppIcons.badgeCheck, size: 17, color: scheme.primary, semanticLabel: inlineText(context, 'Verified', 'تأیید شده'))),
                     ]),
                     if (a.handle.isNotEmpty)
                       a.author.isEmpty
                           ? Text(isolated('@${a.handle.replaceFirst('@', '')}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet)
                           : InkWell(
                               onTap: () => unawaited(_open(Found(kind: FindKinds.people, id: a.author, title: '', open: 'page'))),
-                              child: Text(exploreText(context, 'by ${isolated('@${a.handle}')}', 'از ${isolated('@${a.handle}')}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(color: scheme.primary, fontWeight: FontWeight.w600)),
+                              child: Text(inlineText(context, 'by ${isolated('@${a.handle}')}', 'از ${isolated('@${a.handle}')}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(color: scheme.primary, fontWeight: FontWeight.w600)),
                             ),
                   ]),
                 ),
@@ -299,13 +299,13 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                           key: const ValueKey('found-page-message'),
                           onPressed: _busy ? null : _write,
                           icon: const Icon(AppIcons.chat, size: 18),
-                          label: Text(_source.login.isEmpty ? exploreText(context, 'Connect ${networkName(_source.platform)} to message', 'برای پیام دادن ${networkName(_source.platform)} را وصل کنید') : exploreText(context, 'Message', 'پیام دادن')),
+                          label: Text(_source.login.isEmpty ? inlineText(context, 'Connect ${networkName(_source.platform)} to message', 'برای پیام دادن ${networkName(_source.platform)} را وصل کنید') : inlineText(context, 'Message', 'پیام دادن')),
                         ),
                 ),
               if (p != null && p.act.isNotEmpty && p.actUrl.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 14),
-                  child: FilledButton(key: const ValueKey('found-page-act'), onPressed: () => unawaited(widget.actions.leave(context, p.actUrl)), child: Text(p.act == 'install' ? exploreText(context, 'Add it on Discord', 'افزودن در دیسکورد') : exploreText(context, 'Join on Discord', 'عضویت در دیسکورد'))),
+                  child: FilledButton(key: const ValueKey('found-page-act'), onPressed: () => unawaited(widget.actions.leave(context, p.actUrl)), child: Text(p.act == 'install' ? inlineText(context, 'Add it on Discord', 'افزودن در دیسکورد') : inlineText(context, 'Join on Discord', 'عضویت در دیسکورد'))),
                 ),
               if (p != null && _why(context, p).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_why(context, p), style: TextStyle(fontSize: AppText.small, height: 1.45, color: scheme.onSurfaceVariant))),
             ]),
@@ -318,9 +318,9 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
 
   /// Why the page stops where it does, in words the person can check.
   String _why(BuildContext context, FoundPage p) {
-    if (p.note == 'server_closed') return exploreText(context, 'Discord shows a server’s messages only to its members, and lets only its own app join. Once you are in, its channels open here, under “Your servers”.', 'دیسکورد پیام‌های سرور را فقط به اعضا نشان می‌دهد و عضویت فقط در برنامه‌ی خودش ممکن است. پس از عضویت، کانال‌هایش همین‌جا در «سرورهای شما» باز می‌شود.');
-    if (p.note == 'profile_closed') return exploreText(context, 'LinkedIn lets no other app show profiles or posts, so only the name and picture are here.', 'لینکدین اجازه نمی‌دهد برنامه‌ی دیگری نمایه یا پست‌ها را نشان دهد؛ برای همین فقط نام و عکس اینجاست.');
-    if (p.act == 'install') return exploreText(context, 'Discord asks for your permission on its own page before an app is added.', 'دیسکورد پیش از افزودن برنامه، در صفحه‌ی خودش از شما اجازه می‌گیرد.');
+    if (p.note == 'server_closed') return inlineText(context, 'Discord shows a server’s messages only to its members, and lets only its own app join. Once you are in, its channels open here, under “Your servers”.', 'دیسکورد پیام‌های سرور را فقط به اعضا نشان می‌دهد و عضویت فقط در برنامه‌ی خودش ممکن است. پس از عضویت، کانال‌هایش همین‌جا در «سرورهای شما» باز می‌شود.');
+    if (p.note == 'profile_closed') return inlineText(context, 'LinkedIn lets no other app show profiles or posts, so only the name and picture are here.', 'لینکدین اجازه نمی‌دهد برنامه‌ی دیگری نمایه یا پست‌ها را نشان دهد؛ برای همین فقط نام و عکس اینجاست.');
+    if (p.act == 'install') return inlineText(context, 'Discord asks for your permission on its own page before an app is added.', 'دیسکورد پیش از افزودن برنامه، در صفحه‌ی خودش از شما اجازه می‌گیرد.');
     return '';
   }
 
@@ -332,7 +332,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     if (_whole || (about.length < 500 && '\n'.allMatches(about).length < 9)) return text;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       SizedBox(height: 170, child: SingleChildScrollView(physics: const NeverScrollableScrollPhysics(), child: text)),
-      TextButton(key: const ValueKey('found-page-whole'), onPressed: () => setState(() => _whole = true), child: Text(exploreText(context, 'Read all', 'خواندن همه'))),
+      TextButton(key: const ValueKey('found-page-whole'), onPressed: () => setState(() => _whole = true), child: Text(inlineText(context, 'Read all', 'خواندن همه'))),
     ]);
   }
 
@@ -345,21 +345,21 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     return [
       for (final (key, v) in p?.facts ?? const <(String, int)>[])
         if (key == 'joined')
-          one('', exploreText(context, 'Joined ${intl.DateFormat.yMMMM('en').format(DateTime.fromMillisecondsSinceEpoch(v))}', 'عضو از ${intl.DateFormat.yMMMM('fa').format(DateTime.fromMillisecondsSinceEpoch(v))}'))
+          one('', inlineText(context, 'Joined ${intl.DateFormat.yMMMM('en').format(DateTime.fromMillisecondsSinceEpoch(v))}', 'عضو از ${intl.DateFormat.yMMMM('fa').format(DateTime.fromMillisecondsSinceEpoch(v))}'))
         else if (_factLabel(context, key) case final String label)
           one(shortCount(context, v), label),
     ];
   }
 
   static String? _factLabel(BuildContext context, String key) => switch (key) {
-        'followers' => exploreText(context, 'followers', 'دنبال‌کننده'),
-        'following' => exploreText(context, 'following', 'دنبال‌شده'),
-        'posts' => exploreText(context, 'posts', 'پست'),
-        'likes' => exploreText(context, 'likes', 'پسند'),
-        'members' => exploreText(context, 'members', 'عضو'),
-        'online' => exploreText(context, 'online', 'آنلاین'),
-        'servers' => exploreText(context, 'servers', 'سرور'),
-        'used' => exploreText(context, 'joined with it', 'نفر با آن پیوسته‌اند'),
+        'followers' => inlineText(context, 'followers', 'دنبال‌کننده'),
+        'following' => inlineText(context, 'following', 'دنبال‌شده'),
+        'posts' => inlineText(context, 'posts', 'پست'),
+        'likes' => inlineText(context, 'likes', 'پسند'),
+        'members' => inlineText(context, 'members', 'عضو'),
+        'online' => inlineText(context, 'online', 'آنلاین'),
+        'servers' => inlineText(context, 'servers', 'سرور'),
+        'used' => inlineText(context, 'joined with it', 'نفر با آن پیوسته‌اند'),
         _ => null,
       };
 
@@ -381,7 +381,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
           ),
         ),
       if (p.commands.isNotEmpty) ...[
-        _Label(exploreText(context, 'What it can do', 'چه کارهایی می‌کند')),
+        _Label(inlineText(context, 'What it can do', 'چه کارهایی می‌کند')),
         _Box(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -416,8 +416,8 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
   }
 
   static String _linkLabel(BuildContext context, String l) => switch (l) {
-        'Terms of service' => exploreText(context, l, 'شرایط استفاده'),
-        'Privacy policy' => exploreText(context, l, 'حریم خصوصی'),
+        'Terms of service' => inlineText(context, l, 'شرایط استفاده'),
+        'Privacy policy' => inlineText(context, l, 'حریم خصوصی'),
         _ => l,
       };
 
@@ -456,13 +456,13 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
           Icon(AppIcons.cloudOff, color: scheme.onSurfaceVariant),
           const SizedBox(height: 8),
           Text(error, textAlign: TextAlign.center),
-          TextButton(onPressed: () => unawaited(_error.isNotEmpty ? _load() : _more()), child: Text(exploreText(context, 'Try again', 'دوباره'))),
+          TextButton(onPressed: () => unawaited(_error.isNotEmpty ? _load() : _more()), child: Text(inlineText(context, 'Try again', 'دوباره'))),
         ]),
       );
     }
     if (_page == null || l.loading) return const Padding(padding: EdgeInsets.all(28), child: Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2.4))));
     if (l.hits.isEmpty && l.asked && _tab.isNotEmpty) {
-      return Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Text(_isPost ? exploreText(context, 'No replies yet.', 'هنوز پاسخی نیست.') : exploreText(context, 'Nothing here yet.', 'هنوز چیزی اینجا نیست.'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)));
+      return Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Text(_isPost ? inlineText(context, 'No replies yet.', 'هنوز پاسخی نیست.') : inlineText(context, 'Nothing here yet.', 'هنوز چیزی اینجا نیست.'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)));
     }
     return const SizedBox.shrink();
   }
@@ -479,7 +479,7 @@ class _HeadAct extends StatelessWidget {
   Widget build(BuildContext context) {
     final on = actions.search.deeds.did(found, act);
     final follow = act == FoundActs.follow;
-    final label = follow ? (on ? exploreText(context, 'Following', 'دنبال می‌کنید') : exploreText(context, 'Follow', 'دنبال کردن')) : (on ? exploreText(context, 'Liked', 'پسندیده‌اید') : exploreText(context, 'Like', 'پسندیدن'));
+    final label = follow ? (on ? inlineText(context, 'Following', 'دنبال می‌کنید') : inlineText(context, 'Follow', 'دنبال کردن')) : (on ? inlineText(context, 'Liked', 'پسندیده‌اید') : inlineText(context, 'Like', 'پسندیدن'));
     final icon = Icon(on ? (follow ? AppIcons.check : AppIcons.heartFilled) : (follow ? AppIcons.userRoundPlus : AppIcons.heart), size: 18);
     void tap() => unawaited(actions.act(context, found, act));
     return SizedBox(
@@ -554,13 +554,13 @@ class _FirstMessageState extends State<_FirstMessage> {
             controller: _text,
             minLines: 1,
             maxLines: 5,
-            decoration: InputDecoration(hintText: exploreText(context, 'Write a first message', 'نخستین پیام را بنویسید')),
+            decoration: InputDecoration(hintText: inlineText(context, 'Write a first message', 'نخستین پیام را بنویسید')),
           ),
         ),
         const SizedBox(width: 8),
         IconButton.filled(
           key: const ValueKey('found-first-send'),
-          tooltip: exploreText(context, 'Send', 'فرستادن'),
+          tooltip: inlineText(context, 'Send', 'فرستادن'),
           onPressed: _busy ? null : _send,
           icon: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(AppIcons.arrowUp),
         ),

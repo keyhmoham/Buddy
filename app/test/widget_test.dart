@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:buddy/src/app/app_shell.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
