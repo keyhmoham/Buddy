@@ -691,6 +691,8 @@ Future<T?> showAppMenu<T>({
       ),
       child: FloatingPanelSurface(
         elevation: 4,
+        // A menu is a card over the page, not a page of its own.
+        color: context.flatDesign ? context.palette.card : null,
         child: Material(
           type: MaterialType.transparency,
           child: ConstrainedBox(
@@ -970,7 +972,15 @@ class _AnchoredPickerLayout extends SingleChildLayoutDelegate {
 /// The frosted glass surface every floating panel sits on, matching sheets
 /// and dialogs.
 class FloatingPanelSurface extends StatelessWidget {
-  const FloatingPanelSurface({super.key, required this.child, this.elevation});
+  const FloatingPanelSurface({
+    super.key,
+    required this.child,
+    this.elevation,
+    this.color,
+  });
+
+  /// The fill; the page's own when null.
+  final Color? color;
   final Widget child;
   final double? elevation;
 
@@ -994,6 +1004,7 @@ class FloatingPanelSurface extends StatelessWidget {
               ? radius
               : BorderRadius.circular(AppShape.cardOf(context)),
           border: false,
+          color: color,
           child: child,
         ),
       ),

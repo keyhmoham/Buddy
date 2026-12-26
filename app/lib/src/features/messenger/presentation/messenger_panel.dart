@@ -9,11 +9,9 @@ import '../../../core/l10n/when.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/liquid_glass_style.dart';
 import '../../../core/theme/theme_chrome.dart';
-import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/messenger.dart'
@@ -25,6 +23,7 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/liquid_glass.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
@@ -2077,12 +2076,13 @@ class _NewChatPageState extends State<_NewChatPage> {
     return [for (final l in all) ...l];
   }
 
+  /// The account a chat with an agent is opened with.
+  static String _accountOf(Bot b) => b.accountId.isNotEmpty ? b.accountId : b.id;
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    final gutter = compact ? 16.0 : 26.0;
+    String t(String en, String fa) => exploreText(context, en, fa);
+    void pick(Object? who) => Navigator.of(context).pop(who);
     final raw = _query.text.trim();
     final pastedId = RegExp(r'^[0-9a-fA-F]{32}$').hasMatch(raw);
     final agents = raw.isEmpty
@@ -2090,242 +2090,154 @@ class _NewChatPageState extends State<_NewChatPage> {
         : _agents
               .where((b) => b.name.toLowerCase().contains(raw.toLowerCase()))
               .toList();
-    // The chat list stays transparent so the rail's glass shows through.
-    // This page slides over that list, so its fill has to be opaque or the
-    // chats stay visible until people and agents arrive.
-    final background = Color.alphaBlend(
-      AppSurfaces.tint(scheme).withValues(alpha: AppSurfaces.tintAlpha(scheme)),
-      theme.scaffoldBackgroundColor,
-    );
-    final topPad = compact ? 12.0 : 18.0;
-    return Scaffold(
-      backgroundColor: background,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(gutter, topPad, gutter, 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    tooltip: context.l10n.backToChats,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(AppIcons.chevronBack),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      context.l10n.newChat,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _query,
-                autofocus: true,
-                onChanged: (v) {
-                  setState(() {});
-                  _search(v);
-                },
-                decoration: InputDecoration(
-                  hintText: context.l10n.searchPeopleAndAgentsByHandle,
-                  prefixIcon: const Icon(AppIcons.userRoundSearch),
-                  suffixIcon: _searching
-                      ? const Padding(
-                          padding: EdgeInsets.all(14),
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  children: [
-                    if (pastedId)
-                      _PickTile(
-                        icon: AppIcons.hash,
-                        title: context.l10n.account2(raw),
-                        subtitle: context.l10n.startAChatWithThisAccount,
-                        onTap: () => Navigator.of(context).pop(raw),
-                      ),
-                    for (final r in _results)
-                      _PickTile(
-                        icon: AppIcons.person,
-                        title: '@${r.handle}',
-                        avatar: r.avatar,
-                        subtitle: context.l10n.person,
-                        onTap: () => Navigator.of(context).pop(r.id),
-                      ),
-                    for (final n in _network)
-                      _PickTile(
-                        icon: AppIcons.chat,
-                        title: n.who.label,
-                        avatar:
-                            widget.dependencies.messengerApi?.mediaUrlNow(
-                              n.who.avatar,
-                            ) ??
-                            '',
-                        subtitle: n.platform.name,
-                        onTap: () => Navigator.of(context).pop(
-                          NewChatPick(
-                            n.platform,
-                            n.platform.logins.first.id,
-                            n.who.id,
-                          ),
-                        ),
-                      ),
-                    // What was typed can be a number or a name the network knows, though it is in nobody's list.
-                    if (raw.length >= 3 && !pastedId)
-                      for (final p in _networks)
-                        _PickTile(
-                          icon: AppIcons.send,
-                          title: raw,
-                          subtitle: context.l10n.data(p.name),
-                          onTap: () => Navigator.of(
-                            context,
-                          ).pop(NewChatPick(p, p.logins.first.id, raw)),
-                        ),
-                    for (final b in _foundAgents)
-                      _PickTile(
-                        icon: AppIcons.bot,
-                        title: b.name,
-                        bot: b,
-                        userId:
-                            widget
-                                .dependencies
-                                .sessionController
-                                .session
-                                ?.accountId ??
-                            '',
-                        subtitle: context.l10n.agent,
-                        onTap: () => Navigator.of(
-                          context,
-                        ).pop(b.accountId.isNotEmpty ? b.accountId : b.id),
-                      ),
-                    if (agents.isNotEmpty) ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(6, 14, 6, 6),
-                        child: Text(
-                          context.l10n.yourAgents,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: .8,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      for (final b in agents)
-                        _PickTile(
-                          icon: AppIcons.bot,
-                          title: b.name,
-                          bot: b,
-                          userId:
-                              widget
-                                  .dependencies
-                                  .sessionController
-                                  .session
-                                  ?.accountId ??
-                              '',
-                          subtitle: context.l10n.agent,
-                          onTap: () => Navigator.of(
-                            context,
-                          ).pop(b.accountId.isNotEmpty ? b.accountId : b.id),
-                        ),
-                    ],
-                    if (raw.isNotEmpty &&
-                        !_searching &&
-                        _results.isEmpty &&
-                        _foundAgents.isEmpty &&
-                        _network.isEmpty &&
-                        _networks.isEmpty &&
-                        !pastedId)
-                      Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          context.l10n.nobodyFoundFor(raw),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: scheme.onSurfaceVariant),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
+    final people = [
+      if (pastedId)
+        _PickRow(
+          leading: const IconTile(AppIcons.hash),
+          title: context.l10n.account2(raw),
+          subtitle: context.l10n.startAChatWithThisAccount,
+          onTap: () => pick(raw),
+        ),
+      for (final r in _results)
+        _PickRow(
+          leading: AvatarPicture(
+            avatar: r.avatar,
+            size: AppMetrics.avatar,
+            fallback: LetterTile(r.handle),
+          ),
+          title: '@${r.handle}',
+          subtitle: context.l10n.person,
+          onTap: () => pick(r.id),
+        ),
+      for (final n in _network)
+        _PickRow(
+          leading: RowAvatar(
+            name: n.who.label,
+            url: widget.dependencies.messengerApi?.mediaUrlNow(n.who.avatar),
+            network: n.platform.id,
+          ),
+          title: n.who.label,
+          subtitle: n.platform.name,
+          onTap: () => pick(
+            NewChatPick(n.platform, n.platform.logins.first.id, n.who.id),
           ),
         ),
+    ];
+    // What was typed can be a number or a name the network knows, though it is
+    // in nobody's list.
+    final byName = [
+      if (raw.length >= 3 && !pastedId)
+        for (final p in _networks)
+          _PickRow(
+            leading: NetworkMark(network: p.id, size: AppMetrics.avatar),
+            title: raw,
+            subtitle: t(
+              'Open on ${context.l10n.data(p.name)}',
+              'باز کردن در ${context.l10n.data(p.name)}',
+            ),
+            onTap: () => pick(NewChatPick(p, p.logins.first.id, raw)),
+          ),
+    ];
+    Widget agent(Bot b) => _PickRow(
+      leading: BotAvatar(bot: b, radius: AppMetrics.avatar / 2, ring: false),
+      title: b.name,
+      subtitle: context.l10n.agent,
+      onTap: () => pick(_accountOf(b)),
+    );
+    final nothing =
+        raw.isNotEmpty &&
+        !_searching &&
+        people.isEmpty &&
+        byName.isEmpty &&
+        _foundAgents.isEmpty &&
+        agents.isEmpty;
+    return Scaffold(
+      appBar: PageAppBar(
+        title: Text(context.l10n.newChat),
+        leading: BackButton(onPressed: () => Navigator.of(context).pop()),
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+            child: SoftSearchField(
+              controller: _query,
+              autofocus: true,
+              hintText: context.l10n.searchPeopleAndAgentsByHandle,
+              onChanged: (v) {
+                setState(() {});
+                _search(v);
+              },
+              trailing: _searching
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : null,
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                AppMetrics.gutter,
+                0,
+                AppMetrics.gutter,
+                24 + MediaQuery.paddingOf(context).bottom,
+              ),
+              children: [
+                if (people.isNotEmpty) ...[
+                  SectionTitle(t('People', 'افراد')),
+                  ListCard(children: people),
+                ],
+                if (byName.isNotEmpty) ...[
+                  SectionTitle(
+                    t('By this name or number', 'با همین نام یا شماره'),
+                  ),
+                  ListCard(children: byName),
+                ],
+                if (_foundAgents.isNotEmpty) ...[
+                  SectionTitle(t('Agents', 'عامل‌ها')),
+                  ListCard(children: [..._foundAgents.map(agent)]),
+                ],
+                if (agents.isNotEmpty) ...[
+                  SectionTitle(context.l10n.yourAgents),
+                  ListCard(children: [...agents.map(agent)]),
+                ],
+                if (nothing)
+                  NothingHere(
+                    icon: AppIcons.userRoundSearch,
+                    title: context.l10n.nobodyFoundFor(raw),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _PickTile extends StatelessWidget {
-  const _PickTile({
-    required this.icon,
+class _PickRow extends StatelessWidget {
+  const _PickRow({
+    required this.leading,
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.avatar = '',
-    this.bot,
-    this.userId = '',
   });
-  final IconData icon;
-
-  /// The picture shown over [icon], when there is one.
-  final String avatar;
-
-  /// When set (an agent), shows its creature, picture or initials.
-  final Bot? bot;
-  final String userId;
-  final String title;
-  final String subtitle;
+  final Widget leading;
+  final String title, subtitle;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-    ),
-    leading: bot != null
-        ? BotAvatar(bot: bot!, radius: 20)
-        : Builder(
-            builder: (context) {
-              const radius = 20.0;
-              final size = radius * 2;
-              final corners = context.avatarBorderRadius(size);
-              final picture = Avatars.of(avatar);
-              return HaloRing(
-                borderRadius: corners,
-                child: AvatarFace(
-                  size: size,
-                  borderRadius: corners,
-                  backgroundColor: ThemeRoles.wellFill(context),
-                  foregroundImage: picture,
-                  onImageError: picture == null ? null : (_, __) {},
-                  child: Icon(icon, color: ThemeRoles.wellInk(context)),
-                ),
-              );
-            },
-          ),
-    title: Text(
-      title,
+  Widget build(BuildContext context) => AppRow(
+    leading: leading,
+    title: title,
+    subtitle: Text(
+      subtitle,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontWeight: FontWeight.w700),
+      style: AppRow.subtitleStyle(context),
     ),
-    subtitle: Text(subtitle),
     onTap: onTap,
   );
 }

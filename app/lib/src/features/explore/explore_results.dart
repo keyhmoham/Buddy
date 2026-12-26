@@ -343,7 +343,7 @@ class _ExploreResultsState extends State<ExploreResults> {
       out.add(
         Padding(
           padding: EdgeInsets.only(top: empty && !_all ? 8 : 12),
-          child: _SearchNetworks(
+          child: SearchNetworksRow(
             query: q,
             search: net!,
             dependencies: widget.dependencies,
@@ -612,8 +612,8 @@ class _AskRow extends StatelessWidget {
 
 /// Sends the words to the messengers. Until this, or Search on the keyboard,
 /// they stay on the device.
-class _SearchNetworks extends StatelessWidget {
-  const _SearchNetworks({
+class SearchNetworksRow extends StatelessWidget {
+  const SearchNetworksRow({
     required this.query,
     required this.search,
     required this.dependencies,

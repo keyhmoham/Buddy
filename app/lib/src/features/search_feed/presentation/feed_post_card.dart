@@ -3,19 +3,25 @@ import 'package:flutter/services.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/when.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
+import '../../../core/theme/app_text.dart';
+import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/mini_tag.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/sky_ui.dart';
 import '../../../shared/widgets/spark_painter.dart';
+import '../../explore/explore_text.dart';
+import '../../explore/network/found_sheets.dart';
 import '../domain/feed_post.dart';
 import 'comments_sheet.dart';
 import 'post_actions.dart';
@@ -164,6 +170,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     final accent = ThemeRoles.identity(context, accentKey);
     // Kashi sets the post kind inline beside the name, in small caps.
     final kashi = ThemeChrome.isKashi(context);
+    final flat = context.flatDesign;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       // Soft portal surface — no BackdropFilter; Opacity is safe here.
@@ -182,7 +189,10 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   InkWell(
                     onTap: post.authorId.isEmpty ? null : _openAuthor,
                     customBorder: const CircleBorder(),
-                    child: AppAvatar(post.initials,
+                    child: AppAvatar(
+                        flat
+                            ? post.name.replaceFirst('@', '')
+                            : post.initials,
                         color: accent,
                         radius: 22,
                         avatar: post.avatar,
@@ -199,13 +209,9 @@ class _FeedPostCardState extends State<FeedPostCard> {
                           Row(children: [
                             Flexible(
                                 child: Text(post.name,
+                                    maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                        ))),
+                                    style: AppRow.titleStyle(context))),
                             if (post.verified) ...[
                               const SizedBox(width: 5),
                               Icon(AppIcons.badgeCheck,
@@ -219,17 +225,17 @@ class _FeedPostCardState extends State<FeedPostCard> {
                           const SizedBox(height: 1),
                           Text(
                               [
-                                post.handle,
-                                post.time,
-                                if (post.edited) 'edited',
-                              ].join(' · '),
+                                    isolated(post.handle),
+                                    post.at == null
+                                        ? localDigits(context, post.time)
+                                        : agoOf(context, post.at),
+                                    if (post.edited)
+                                      exploreText(
+                                          context, 'edited', 'ویرایش شده'),
+                                  ].join(' · '),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                      color: scheme.onSurfaceVariant)),
+                              style: AppRow.subtitleStyle(context)),
                         ]),
                   )),
                   if (post.pinned)
@@ -256,10 +262,11 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: DefaultTextStyle.merge(
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                                height: 1.45,
-                                fontSize: 15,
+                                height: 1.55,
+                                fontSize: AppText.body,
                               ) ??
-                          const TextStyle(fontSize: 15, height: 1.45),
+                          const TextStyle(
+                              fontSize: AppText.body, height: 1.55),
                       child: RichPostContent(post.body,
                           headers: widget.dependencies.service.authHeaders(),
                           resolveUrl:
@@ -294,14 +301,14 @@ class _FeedPostCardState extends State<FeedPostCard> {
                             child: MiniTag(post.coin ?? 'CHART', accent))
                       ])),
                 ],
-                if (!kashi || post.workspace != null) ...[
+                if ((!kashi && !flat) || post.workspace != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (!kashi) SoftMetaChip(label: post.tag),
+                      if (!kashi && !flat) SoftMetaChip(label: post.tag),
                       if (post.workspace != null)
                         SoftMetaChip(
                           label: post.workspace!.toUpperCase(),
@@ -345,7 +352,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     tooltip: context.l10n.copyText,
                     onPressed: _copy,
                     icon: Icon(AppIcons.copy,
-                        size: 19, color: scheme.onSurfaceVariant),
+                        size: 20, color: scheme.onSurfaceVariant),
                   ),
                 ]),
               ]),
@@ -438,12 +445,12 @@ class _PostAction extends StatelessWidget {
                 duration: const Duration(milliseconds: 200),
                 transitionBuilder: (child, a) =>
                     ScaleTransition(scale: a, child: child),
-                child: Icon(icon, key: ValueKey(icon), size: 18, color: color),
+                child: Icon(icon, key: ValueKey(icon), size: 20, color: color),
               ),
               const SizedBox(width: 6),
-              Text(label,
+              Text(localDigits(context, label),
                   style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w600, color: color)),
+                      fontSize: AppText.label, fontWeight: FontWeight.w600, color: color)),
             ]),
           ),
         ),
@@ -470,7 +477,7 @@ class _KindTag extends StatelessWidget {
       child: Text(
         text.toUpperCase(),
         style: ThemeChrome.numeric(context).copyWith(
-          fontSize: 9.5,
+          fontSize: AppText.small,
           letterSpacing: .8,
           fontWeight: FontWeight.w500,
           color: scheme.onSurfaceVariant,

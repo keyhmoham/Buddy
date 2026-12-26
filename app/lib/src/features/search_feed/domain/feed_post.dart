@@ -9,6 +9,7 @@ class FeedPost {
     required this.name,
     required this.handle,
     required this.time,
+    this.at,
     required this.body,
     required this.tag,
     required this.likes,
@@ -38,6 +39,9 @@ class FeedPost {
   final String name;
   final String handle;
   final String time;
+
+  /// When it was written, to say it in the page's language.
+  final DateTime? at;
   final String body;
   final String tag;
   final String likes;
@@ -92,6 +96,7 @@ class FeedPost {
         name: name,
         handle: handle,
         time: time,
+        at: at,
         body: body ?? this.body,
         tag: tag,
         likes: likes ?? this.likes,

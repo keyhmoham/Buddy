@@ -199,6 +199,7 @@ FeedPost feedPostFromServer(SocialPost p, {String? workspace}) => FeedPost(
           ? '@${p.authorHandle}'
           : '@${p.authorId.substring(0, 12)}',
       time: _timeAgo(p.createdAt),
+      at: p.createdAt,
       body: p.body,
       tag: p.tags.isEmpty ? 'POST' : p.tags.first.toUpperCase(),
       likes: compactCount(p.likes),

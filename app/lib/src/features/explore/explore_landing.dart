@@ -17,6 +17,7 @@ import '../../shared/widgets/glass_surface.dart';
 import '../assistant/assistant_common.dart';
 import '../assistant/tasks_panel.dart';
 import '../home/presentation/workspace_entry.dart' as entry;
+import 'channels_page.dart';
 import 'explore_market.dart' as market;
 import 'explore_search.dart';
 import 'explore_text.dart';
@@ -89,6 +90,20 @@ class _ExploreLandingState extends State<ExploreLanding> {
     }
   }
 
+  /// The page of channels; without connected messengers, the tab of the search.
+  void _channels() {
+    final net = widget.search.network;
+    if (net == null) return widget.search.setScope(ExploreScope.channels);
+    unawaited(
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ChannelsPage(dependencies: widget.dependencies, choices: net),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final deps = widget.dependencies;
@@ -112,7 +127,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
             PlaceTile(
               icon: AppIcons.megaphone,
               label: t('Channels', 'کانال‌ها'),
-              onTap: () => c.setScope(ExploreScope.channels),
+              onTap: _channels,
             ),
             PlaceTile(
               icon: AppIcons.miniApps,
@@ -135,7 +150,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
           SectionTitle(
             t('Popular channels', 'کانال‌های محبوب'),
             more: t('More', 'بیشتر'),
-            onMore: () => c.setScope(ExploreScope.channels),
+            onMore: _channels,
           ),
           ListCard(
             children: [

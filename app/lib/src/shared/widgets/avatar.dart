@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/design_palette.dart';
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
 import 'avatar_face.dart';
+import 'design/page_parts.dart';
 import 'sky_ui.dart';
 
 export 'avatar_face.dart';
@@ -60,6 +62,14 @@ class AppAvatar extends StatelessWidget {
     final creature = image == null ? parsePetLook(avatar) : null;
     final face = creature != null
         ? PetDisc(look: creature, size: size, borderRadius: corners)
+        : context.flatDesign
+        ? AvatarFace(
+            size: size,
+            borderRadius: corners,
+            backgroundColor: Colors.transparent,
+            foregroundImage: picture,
+            child: LetterTile(text, size: size),
+          )
         : AvatarFace(
             size: size,
             borderRadius: corners,

@@ -222,7 +222,7 @@ class _FoundRowState extends State<FoundRow> {
       if (h.where.isNotEmpty && m == null) isolated(h.where),
       // How many are in it says enough; without that, what it is about does.
       if (h.text.isNotEmpty && m == null && h.members <= 0) isolated(h.text.replaceAll('\n', ' ')),
-      if (h.handle.isNotEmpty && m == null && h.kind != FindKinds.people) isolated(h.handle),
+      if (h.handle.isNotEmpty && m == null && h.members <= 0 && h.kind != FindKinds.people) isolated(h.handle),
     ].join(' · ');
     final video = m?.kind == 'video';
     final still = m?.media != null && !video && (m!.kind == 'image' || m.media!.mime.startsWith('image/')) ? m.media!.url : (h.card?.picture ?? '');
@@ -273,7 +273,7 @@ class _FoundRowState extends State<FoundRow> {
     if (widget.busy) return const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2));
     if (h.message != null) return null;
     RowButton button(String label, Future<void> Function() act) => RowButton(label: label, busy: _acting, onPressed: () => unawaited(_do(act)));
-    if (_search.deeds.isIn(f)) return null;
+    if (_search.deeds.isIn(f)) return const RowArrow();
     if (FoundActions.canJoin(f)) return button(exploreText(context, 'Join', 'عضویت'), () => widget.actions.join(context, f));
     if (h.can.contains(FoundActs.follow) && f.source.login.isNotEmpty) {
       return button(_search.deeds.did(f, FoundActs.follow) ? exploreText(context, 'Following', 'دنبال می‌کنید') : exploreText(context, 'Follow', 'دنبال کردن'), () => widget.actions.act(context, f, FoundActs.follow));

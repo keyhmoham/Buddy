@@ -2877,7 +2877,7 @@ class _RoomChatState extends State<RoomChat> {
           foregroundColor: scheme.onError,
         ),
         onPressed: (_work?.stopping ?? false) ? null : _stopWork,
-        icon: const Icon(AppIcons.squareFilled, size: 20),
+        icon: Icon(AppIcons.squareFilled, size: 18, color: scheme.onError),
       );
     } else {
       send = IconButton.filled(
