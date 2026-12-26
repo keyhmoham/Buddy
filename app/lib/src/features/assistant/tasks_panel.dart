@@ -1,32 +1,37 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_shape.dart';
+import '../../core/l10n/when.dart';
+import '../../core/theme/design_palette.dart';
 import '../../core/theme/theme_roles.dart';
-import '../../core/theme/theme_surface.dart';
-import '../../shared/widgets/glass_surface.dart';
+import '../../shared/widgets/design/line_icon.dart';
+import '../../shared/widgets/design/page_parts.dart';
 import '../../shared/widgets/overlay_panels.dart';
-import '../../shared/widgets/panel_header.dart';
+import '../../shared/widgets/page_app_bar.dart';
+import '../../shared/widgets/segmented_tab_bar.dart';
 import '../../shared/widgets/skeleton.dart';
+import '../explore/explore_text.dart';
+import '../explore/today_controller.dart';
 import 'assistant_common.dart';
 
-/// Opens tasks as a bottom sheet on phones and a floating modal on desktop.
+/// Opens the day and its tasks: a page on phones, a panel at the side on
+/// wider screens.
 Future<void> showTasksPanel(
   BuildContext context,
   AppDependencies dependencies,
-) => showFloatingPanel(
+) => showPageOrDock(
   context,
-  TasksPanel(dependencies: dependencies),
-  maxWidth: 820,
+  (_) => TasksPanel(dependencies: dependencies),
   barrierLabel: context.l10n.closeTasks,
 );
 
-/// A person's Tasks: what their agents suggested, are working on, need from
-/// them or finished, with today's morning brief on top. Start hands a
-/// suggestion to the lead; a task that needs input takes an answer; a
-/// finished one is resolved or reopened.
+/// The person's day: what is planned, what their agents need from them, and
+/// what those suggest, work on or finished. Start hands a suggestion to the
+/// lead; a task that needs input takes an answer; a finished one is resolved
+/// or reopened.
 class TasksPanel extends StatefulWidget {
   const TasksPanel({super.key, required this.dependencies});
   final AppDependencies dependencies;
@@ -36,617 +41,207 @@ class TasksPanel extends StatefulWidget {
 }
 
 class _TasksPanelState extends State<TasksPanel> {
-  static const _filters = <(String?, String)>[
-    (null, 'All'),
-    ('needs_you', 'Needs you'),
-    ('working', 'Working'),
-    ('suggested', 'Suggested'),
-    ('resolved', 'Done'),
-  ];
-
-  Map<String, dynamic>? _data;
-  String _error = '';
-  String? _filter;
+  late final _day = TodayController(widget.dependencies)..start();
+  bool _looking = false;
 
   @override
-  void initState() {
-    super.initState();
-    _reload();
+  void dispose() {
+    _day.dispose();
+    super.dispose();
   }
 
-  Future<void> _reload() async {
-    try {
-      final service = widget.dependencies.service;
-      final results = await Future.wait([
-        service.invokeAction('proactive', 'tasks_list'),
-        service
-            .invokeAction('proactive', 'brief_today')
-            .catchError((_) => <String, dynamic>{}),
-      ]);
-      if (!mounted) return;
-      setState(() {
-        _data = {
-          'tasks': jsonMap(results[0])['tasks'],
-          'brief': jsonMap(results[1]),
-        };
-        _error = '';
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = errorText(e));
-    }
-  }
-
-  List<Map<String, dynamic>> get _tasks => jsonList(_data?['tasks']);
-
-  bool _matches(Map<String, dynamic> task, String? filter) {
-    final status = '${task['status']}';
-    return switch (filter) {
-      null => true,
-      'needs_you' => const {
-        'needs_input',
-        'ready_for_review',
-        'failed',
-      }.contains(status),
-      _ => status == filter,
-    };
-  }
-
-  int _count(String? filter) => _tasks.where((t) => _matches(t, filter)).length;
-
-  Future<void> _research() => runAction(
-    context,
-    widget.dependencies,
-    'proactive',
-    'research_now',
-    const {},
-    'Looking: suggestions arrive in your home chat.',
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    final gutter = compact ? 16.0 : 26.0;
-    final tasks = _tasks.where((t) => _matches(t, _filter)).toList();
-    final brief = jsonMap(jsonMap(_data?['brief'])['brief']);
-    final needsYou = _count('needs_you');
-    final working = _count('working');
-    final suggested = _count('suggested');
-
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(gutter, compact ? 16 : 22, gutter, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            PanelHeader(
-              icon: Icons.task_alt_rounded,
-              title: context.l10n.tasks,
-              subtitle: needsYou > 0
-                  ? context.l10n.needYouWorking(
-                      needsYou,
-                      needsYou == 1 ? 's' : '',
-                      working,
-                    )
-                  : working > 0
-                  ? context.l10n.inMotionSuggested(working, suggested)
-                  : context.l10n.whatYourAgentsAreDoingAnd,
-              onClose: () => Navigator.of(context).maybePop(),
-              actions: [
-                // Both 40 high: a Persian label's taller line box made the text
-                // button taller than the icon button beside it.
-                IconButton.filledTonal(
-                  tooltip: context.l10n.refresh,
-                  onPressed: _reload,
-                  style: IconButton.styleFrom(
-                    fixedSize: const Size.square(40),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  icon: const Icon(Icons.refresh_rounded),
-                ),
-                FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 40),
-                    maximumSize: const Size(double.infinity, 40),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  onPressed: _research,
-                  icon: const Icon(Icons.travel_explore_rounded, size: 18),
-                  label: Text(
-                    compact ? context.l10n.look : context.l10n.lookNow,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            if (_data != null) ...[
-              _PulseStrip(
-                needsYou: needsYou,
-                working: working,
-                suggested: suggested,
-                done: _count('resolved'),
-                selected: _filter,
-                onSelect: (value) => setState(() => _filter = value),
-              ),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final (value, label) in _filters) ...[
-                      if (value != _filters.first.$1) const SizedBox(width: 8),
-                      _FilterChip(
-                        label: label,
-                        count: _count(value),
-                        selected: _filter == value,
-                        onTap: () => setState(() => _filter = value),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            Expanded(
-              child: _error.isNotEmpty && _data == null
-                  ? Center(
-                      child: Text(
-                        _error,
-                        style: TextStyle(color: scheme.error),
-                      ),
-                    )
-                  : _data == null
-                  ? const SkeletonList(
-                      item: SkeletonCard(mediaHeight: 0),
-                      spacing: 10,
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _reload,
-                      child: tasks.isEmpty
-                          // Nothing to list: the note sits in the middle
-                          // of the room left under the brief.
-                          ? CustomScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              slivers: [
-                                if (brief.isNotEmpty)
-                                  SliverToBoxAdapter(
-                                    child: BriefCard(
-                                      brief: brief,
-                                      margin: const EdgeInsets.only(bottom: 12),
-                                    ),
-                                  ),
-                                SliverFillRemaining(
-                                  hasScrollBody: false,
-                                  child: Center(
-                                    child: _EmptyTasks(
-                                      filtered: _filter != null,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : ListView(
-                              padding: const EdgeInsets.only(bottom: 28),
-                              children: [
-                                if (brief.isNotEmpty)
-                                  BriefCard(
-                                    brief: brief,
-                                    margin: const EdgeInsets.only(bottom: 12),
-                                  ),
-                                for (final t in tasks)
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 10),
-                                    child: TaskTile(
-                                      task: t,
-                                      dependencies: widget.dependencies,
-                                      reload: _reload,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                    ),
-            ),
-          ],
-        ),
+  /// Has the agents look for something to suggest.
+  Future<void> _look() async {
+    setState(() => _looking = true);
+    await runAction(
+      context,
+      widget.dependencies,
+      'proactive',
+      'research_now',
+      const {},
+      exploreText(
+        context,
+        'Looking. What is found comes to your assistant’s chat.',
+        'در حال بررسی. هرچه پیدا شود در گفتگوی دستیار می‌آید.',
       ),
     );
+    if (mounted) setState(() => _looking = false);
   }
-}
 
-class _PulseStrip extends StatelessWidget {
-  const _PulseStrip({
-    required this.needsYou,
-    required this.working,
-    required this.suggested,
-    required this.done,
-    required this.selected,
-    required this.onSelect,
-  });
-
-  final int needsYou, working, suggested, done;
-  final String? selected;
-  final ValueChanged<String?> onSelect;
+  String _name(TodayFilter f) => switch (f) {
+    TodayFilter.needsYou => exploreText(context, 'Needs you', 'منتظر شما'),
+    TodayFilter.working => exploreText(context, 'Working', 'در حال انجام'),
+    TodayFilter.suggested => exploreText(context, 'Suggested', 'پیشنهاد'),
+    TodayFilter.done => exploreText(context, 'Done', 'انجام شده'),
+  };
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final total = needsYou + working + suggested + done;
-    return GlassSurface(
-      alpha: .7,
-      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Text(
-                  total == 0
-                      ? context.l10n.quietBoard
-                      : context.l10n.onTheBoard(total),
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  context.l10n.live2,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: .4,
-                    color: scheme.primary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: SizedBox(
-                height: 10,
-                child: total == 0
-                    ? ColoredBox(color: context.surfaceColor(SurfaceRole.inset))
-                    : Row(
-                        children: [
-                          if (needsYou > 0)
-                            Expanded(
-                              flex: needsYou,
-                              child: ColoredBox(color: scheme.error),
-                            ),
-                          if (working > 0)
-                            Expanded(
-                              flex: working,
-                              child: ColoredBox(color: scheme.primary),
-                            ),
-                          if (suggested > 0)
-                            Expanded(
-                              flex: suggested,
-                              child: ColoredBox(color: scheme.tertiary),
-                            ),
-                          if (done > 0)
-                            Expanded(
-                              flex: done,
-                              child: ColoredBox(color: scheme.outline),
-                            ),
-                        ],
-                      ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _MiniStat(
-                  label: context.l10n.needsYou,
-                  count: needsYou,
-                  color: scheme.error,
-                  selected: selected == 'needs_you',
-                  onTap: () =>
-                      onSelect(selected == 'needs_you' ? null : 'needs_you'),
-                ),
-                _MiniStat(
-                  label: context.l10n.working2,
-                  count: working,
-                  color: scheme.primary,
-                  selected: selected == 'working',
-                  onTap: () =>
-                      onSelect(selected == 'working' ? null : 'working'),
-                ),
-                _MiniStat(
-                  label: context.l10n.suggested,
-                  count: suggested,
-                  color: scheme.tertiary,
-                  selected: selected == 'suggested',
-                  onTap: () =>
-                      onSelect(selected == 'suggested' ? null : 'suggested'),
-                ),
-                _MiniStat(
-                  label: context.l10n.done,
-                  count: done,
-                  color: scheme.outline,
-                  selected: selected == 'resolved',
-                  onTap: () =>
-                      onSelect(selected == 'resolved' ? null : 'resolved'),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniStat extends StatelessWidget {
-  const _MiniStat({
-    required this.label,
-    required this.count,
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final int count;
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: selected
-          ? color.withValues(alpha: .18)
-          : scheme.surface.withValues(alpha: .4),
-      borderRadius: AppShape.borderRadius(context, 12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: AppShape.borderRadius(context, 12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-              const SizedBox(width: 7),
-              Text(
-                '$count',
-                style: TextStyle(fontWeight: FontWeight.w900, color: color),
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.count,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final int count;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return FilterChip(
-      selected: selected,
-      showCheckmark: false,
-      label: Text(
-        '${context.l10n.data(label)} · $count',
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          color: selected ? scheme.onSecondaryContainer : null,
-        ),
-      ),
-      onSelected: (_) => onTap(),
-    );
-  }
-}
-
-class _EmptyTasks extends StatelessWidget {
-  const _EmptyTasks({required this.filtered});
-  final bool filtered;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: ThemeRoles.wellFill(context),
-            ),
-            child: Icon(
-              Icons.auto_awesome_rounded,
-              size: 34,
-              color: scheme.primary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            filtered
-                ? context.l10n.nothingInThisView
-                : context.l10n.aClearBoard,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            filtered
-                ? context.l10n.tryAnotherFilterOrLookFor
-                : context.l10n.yourAgentsSuggestTasksHereAs,
-            textAlign: TextAlign.center,
-            style: TextStyle(color: scheme.onSurfaceVariant, height: 1.4),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _day,
+    builder: (context, _) => Scaffold(
+      appBar: PageAppBar(
+        title: Text(context.l10n.today),
+        actions: [
+          RoundAction(
+            icon: LineIcons.plus,
+            tooltip: context.l10n.lookNow,
+            primary: true,
+            onPressed: _looking ? null : _look,
           ),
         ],
       ),
-    );
-  }
-}
-
-class BriefCard extends StatelessWidget {
-  const BriefCard({
-    super.key,
-    required this.brief,
-    this.margin = const EdgeInsets.fromLTRB(0, 0, 0, 0),
-
-    /// When true, no fill of its own — sits on a parent surface (e.g. the
-    /// feed's collapsible brief) so solid and accent never stack.
-    this.embedded = false,
-  });
-  final Map<String, dynamic> brief;
-  final EdgeInsetsGeometry margin;
-  final bool embedded;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final content = jsonMap(brief['content']);
-    final needs = jsonList(content['needs_you']);
-    final calendar = jsonList(content['calendar']);
-    final tasks = jsonList(content['tasks']);
-    final fg = scheme.onSurface;
-    String time(dynamic iso) {
-      final t = DateTime.tryParse('$iso')?.toLocal();
-      return t == null
-          ? ''
-          : '${t.hour}:${t.minute.toString().padLeft(2, '0')}';
-    }
-
-    return Container(
-      margin: margin,
-      decoration: BoxDecoration(
-        color: embedded ? Colors.transparent : ThemeRoles.wellFill(context),
-        borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Icon(Icons.wb_sunny_outlined, size: 20, color: fg),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.yourBrief(
-                    "${content['day'] ?? brief['day'] ?? ''}",
-                  ),
-                  style: TextStyle(fontWeight: FontWeight.w800, color: fg),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+            child: SegmentedTabBar(
+              labels: [for (final f in TodayFilter.values) _name(f)],
+              selectedIndex: _day.filter.index,
+              onTap: (i) => _day.pick(TodayFilter.values[i]),
+            ),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _day.load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  AppMetrics.gutter,
+                  0,
+                  AppMetrics.gutter,
+                  24 + MediaQuery.viewPaddingOf(context).bottom,
                 ),
+                children: _parts(),
               ),
-            ],
+            ),
           ),
-          if (needs.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              context.l10n.needsYou,
-              style: TextStyle(fontWeight: FontWeight.w700, color: fg),
-            ),
-            for (final n in needs)
-              _line(
-                '${n['subject']}',
-                [
-                  n['from'],
-                  n['reason'],
-                ].where((x) => '${x ?? ''}'.isNotEmpty).join(' · '),
-                fg,
-              ),
-          ],
-          if (calendar.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              context.l10n.today,
-              style: TextStyle(fontWeight: FontWeight.w700, color: fg),
-            ),
-            for (final e in calendar)
-              _line(
-                '${e['summary']}',
-                e['all_day'] == true ? context.l10n.allDay : time(e['start']),
-                fg,
-              ),
-          ],
-          if (tasks.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Text(
-              context.l10n.tasks,
-              style: TextStyle(fontWeight: FontWeight.w700, color: fg),
-            ),
-            for (final t in tasks)
-              _line('${t['subject']}', '${t['reason'] ?? ''}', fg),
-          ],
-          if (needs.isEmpty && calendar.isEmpty && tasks.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(
-                context.l10n.aQuietDayNothingNeedsYou,
-                style: TextStyle(color: fg),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _line(String title, String detail, Color color) => Padding(
-    padding: const EdgeInsets.only(top: 4),
-    child: Text.rich(
-      TextSpan(
-        children: [
-          TextSpan(
-            text: title,
-            style: TextStyle(color: color, fontWeight: FontWeight.w600),
-          ),
-          if (detail.isNotEmpty)
-            TextSpan(
-              text: '  $detail',
-              style: TextStyle(
-                fontSize: 12,
-                color: color.withValues(alpha: .8),
-              ),
-            ),
         ],
       ),
     ),
   );
+
+  List<Widget> _parts() {
+    if (!_day.loaded) {
+      return const [
+        SizedBox(height: 12),
+        SkeletonListTile(),
+        SkeletonListTile(),
+        SkeletonListTile(),
+      ];
+    }
+    if (!_day.available) {
+      return [
+        NothingHere(
+          icon: LineIcons.warning,
+          title: exploreText(
+            context,
+            'Your day did not load',
+            'برنامه‌ی روز بارگیری نشد',
+          ),
+          below: Center(
+            child: RowButton(
+              label: context.l10n.tryAgain,
+              onPressed: () => unawaited(_day.load()),
+            ),
+          ),
+        ),
+      ];
+    }
+    final filter = _day.filter;
+    final plan = filter == TodayFilter.needsYou ? _plan() : const <Widget>[];
+    final parts = [
+      if (plan.isNotEmpty) ...[
+        SectionTitle(
+          exploreText(context, 'Today’s plan', 'برنامه‌ی روز'),
+        ),
+        ListCard(children: plan),
+      ],
+      ..._tasks(filter),
+      // What waits for a yes stands with what waits for an answer.
+      if (filter == TodayFilter.needsYou) ..._tasks(TodayFilter.suggested),
+    ];
+    if (parts.isNotEmpty) return parts;
+    return [
+      NothingHere(
+        icon: filter == TodayFilter.done ? LineIcons.check : LineIcons.spark,
+        title: context.l10n.nothingInThisView,
+        text: context.l10n.yourAgentsSuggestTasksHereAs,
+      ),
+    ];
+  }
+
+  List<Widget> _tasks(TodayFilter f) {
+    final tasks = switch (f) {
+      TodayFilter.needsYou => _day.needsYouTasks,
+      TodayFilter.working => _day.workingTasks,
+      TodayFilter.suggested => _day.suggestedTasks,
+      TodayFilter.done => _day.doneTasks,
+    };
+    if (tasks.isEmpty) return const [];
+    return [
+      SectionTitle(_name(f)),
+      ListCard(
+        children: [
+          for (final t in tasks)
+            TaskRow(
+              key: ValueKey('task-${t['id']}'),
+              task: t,
+              dependencies: widget.dependencies,
+              reload: _day.load,
+            ),
+        ],
+      ),
+    ];
+  }
+
+  /// The morning brief: the day's events, then what it says needs the person,
+  /// then the tasks it names.
+  List<Widget> _plan() {
+    final content = _day.briefContent;
+    Widget line(LineIcons icon, Object? title, String text) => AppRow(
+      leading: IconTile(icon),
+      title: '$title',
+      titleDirection: scriptDirectionOf('$title'),
+      subtitle: text.isEmpty
+          ? null
+          : Text(
+              text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppRow.subtitleStyle(context),
+            ),
+    );
+    return [
+      for (final e in jsonList(content['calendar']))
+        line(LineIcons.calendar, e['summary'], _when(e)),
+      for (final n in jsonList(content['needs_you']))
+        line(
+          LineIcons.info,
+          n['subject'],
+          [
+            n['from'],
+            n['reason'],
+          ].map((x) => '${x ?? ''}').where((x) => x.isNotEmpty).join(' · '),
+        ),
+      for (final t in jsonList(content['tasks']))
+        line(LineIcons.check, t['subject'], '${t['reason'] ?? ''}'),
+    ];
+  }
+
+  String _when(Map<String, dynamic> event) {
+    if (event['all_day'] == true) return context.l10n.allDay;
+    final at = DateTime.tryParse('${event['start']}');
+    if (at == null) return '';
+    final time = clockOf(context, at);
+    return exploreText(context, 'At $time', 'ساعت $time');
+  }
 }
 
-class TaskTile extends StatelessWidget {
-  const TaskTile({
+/// One task of an agent, with the next thing to do about it as its button. A
+/// tap shows all of it.
+class TaskRow extends StatelessWidget {
+  const TaskRow({
     super.key,
     required this.task,
     required this.dependencies,
@@ -655,6 +250,15 @@ class TaskTile extends StatelessWidget {
   final Map<String, dynamic> task;
   final AppDependencies dependencies;
   final Future<void> Function() reload;
+
+  String get _status => '${task['status']}';
+
+  String get _detail => [
+    task['summary'],
+    task['detail'],
+    task['reason'],
+    task['error'],
+  ].map((x) => '${x ?? ''}').firstWhere((x) => x.isNotEmpty, orElse: () => '');
 
   Future<void> _do(
     BuildContext context,
@@ -668,160 +272,135 @@ class TaskTile extends StatelessWidget {
     if (out != null) await reload();
   }
 
-  (String, Color, IconData) _statusMeta(ColorScheme scheme) {
-    return switch ('${task['status']}') {
-      'needs_input' => (
-        'Needs input',
-        scheme.error,
-        Icons.priority_high_rounded,
+  Future<void> _answer(BuildContext context) async {
+    final text = await askText(context, context.l10n.answer3, lines: 3);
+    if (text == null || text.trim().isEmpty || !context.mounted) return;
+    await _do(context, 'task_answer', {'text': text.trim()});
+  }
+
+  /// What can be done about it, the likeliest first.
+  List<(String, Future<void> Function(BuildContext))> _acts(
+    BuildContext context,
+  ) {
+    final l = context.l10n;
+    (String, Future<void> Function(BuildContext)) act(
+      String label,
+      String action,
+    ) => (label, (c) => _do(c, action));
+    return [
+      ...switch (_status) {
+        'suggested' => [
+          act(l.start, 'task_start'),
+          act(l.hideLabel, 'task_hide'),
+        ],
+        'needs_input' => [
+          (l.answer3, _answer),
+          act(l.resolve, 'task_resolve'),
+        ],
+        'failed' => [
+          if (task['retryable'] == true) act(l.tryAgain, 'task_start'),
+          act(l.resolve, 'task_resolve'),
+        ],
+        'ready_for_review' => [act(l.resolve, 'task_resolve')],
+        'resolved' => [act(l.reopen, 'task_reopen')],
+        _ => const [],
+      },
+    ];
+  }
+
+  String _state(BuildContext context) => switch (_status) {
+    'needs_input' => exploreText(
+      context,
+      'Waits for your answer',
+      'منتظر پاسخ شما',
+    ),
+    'ready_for_review' => exploreText(
+      context,
+      'Ready for you to look at',
+      'آماده‌ی بازبینی شما',
+    ),
+    'failed' => exploreText(context, 'It did not work out', 'انجام نشد'),
+    'working' => exploreText(context, 'In progress', 'در حال انجام'),
+    'suggested' => exploreText(context, 'Suggested', 'پیشنهاد'),
+    'resolved' => exploreText(context, 'Done', 'انجام شده'),
+    _ => exploreText(context, 'Task', 'کار'),
+  };
+
+  void _showAll(BuildContext context) {
+    final detail = _detail;
+    unawaited(
+      showAppSheet<void>(
+        context,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppMetrics.gutter,
+            0,
+            AppMetrics.gutter,
+            16,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SheetTitle('${task['title']}', text: _state(context)),
+              if (detail.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                  child: AutoDirection(text: detail, child: Text(detail)),
+                ),
+              for (final (i, (label, act)) in _acts(context).indexed)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: WideButton(
+                    label: label,
+                    quiet: i > 0,
+                    onPressed: () {
+                      Navigator.of(context, rootNavigator: true).pop();
+                      unawaited(act(context));
+                    },
+                  ),
+                ),
+            ],
+          ),
+        ),
+        fullScreen: false,
       ),
-      'ready_for_review' => (
-        'Ready for review',
-        scheme.tertiary,
-        Icons.rate_review_outlined,
-      ),
-      'failed' => ('Failed', scheme.error, Icons.error_outline_rounded),
-      'working' => (
-        appL10n.data('Working'),
-        scheme.primary,
-        Icons.autorenew_rounded,
-      ),
-      'suggested' => (
-        appL10n.data('Suggested'),
-        scheme.tertiary,
-        Icons.lightbulb_outline_rounded,
-      ),
-      'resolved' => (
-        appL10n.data('Done'),
-        scheme.outline,
-        Icons.check_circle_outline_rounded,
-      ),
-      _ => ('Task', scheme.onSurfaceVariant, Icons.task_alt_rounded),
-    };
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final status = '${task['status']}';
-    final (label, color, icon) = _statusMeta(scheme);
-    final detail =
-        [task['summary'], task['detail'], task['reason'], task['error']]
-            .map((x) => '${x ?? ''}')
-            .firstWhere((x) => x.isNotEmpty, orElse: () => '');
-
-    return GlassSurface(
-      alpha: .7,
-      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: .14),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 14, color: color),
-                      const SizedBox(width: 5),
-                      Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: color,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${task['title']}',
-              style: const TextStyle(
-                fontWeight: FontWeight.w800,
-                fontSize: 15,
-                height: 1.25,
-              ),
-            ),
-            if (detail.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  detail,
-                  style: TextStyle(
-                    color: scheme.onSurfaceVariant,
-                    height: 1.35,
-                  ),
-                ),
-              ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                if (status == 'suggested') ...[
-                  FilledButton(
-                    onPressed: () => _do(context, 'task_start'),
-                    child: Text(context.l10n.start),
-                  ),
-                  TextButton(
-                    onPressed: () => _do(context, 'task_hide'),
-                    child: Text(context.l10n.hideLabel),
-                  ),
-                ],
-                if (status == 'needs_input')
-                  FilledButton(
-                    onPressed: () async {
-                      final text = await askText(
-                        context,
-                        context.l10n.answer3,
-                        lines: 3,
-                      );
-                      if (text != null &&
-                          text.trim().isNotEmpty &&
-                          context.mounted) {
-                        await _do(context, 'task_answer', {
-                          'text': text.trim(),
-                        });
-                      }
-                    },
-                    child: Text(context.l10n.answer3),
-                  ),
-                if (status == 'ready_for_review' ||
-                    status == 'failed' ||
-                    status == 'needs_input')
-                  FilledButton.tonal(
-                    onPressed: () => _do(context, 'task_resolve'),
-                    child: Text(context.l10n.resolve),
-                  ),
-                if (status == 'failed' && task['retryable'] == true)
-                  OutlinedButton(
-                    onPressed: () => _do(context, 'task_start'),
-                    child: Text(context.l10n.tryAgain),
-                  ),
-                if (status == 'resolved')
-                  TextButton(
-                    onPressed: () => _do(context, 'task_reopen'),
-                    child: Text(context.l10n.reopen),
-                  ),
-              ],
-            ),
-          ],
+    final acts = _acts(context);
+    final detail = _detail;
+    final title = '${task['title']}';
+    return AppRow(
+      leading: IconTile(
+        switch (_status) {
+          'needs_input' || 'failed' => LineIcons.warning,
+          'working' => LineIcons.clock,
+          'suggested' => LineIcons.spark,
+          _ => LineIcons.check,
+        },
+        warning: _status == 'needs_input' || _status == 'failed',
+      ),
+      title: title,
+      titleDirection: scriptDirectionOf(title),
+      subtitle: Text(
+        detail.isEmpty ? _state(context) : detail.replaceAll('\n', ' '),
+        textDirection: detail.isEmpty ? null : scriptDirectionOf(detail),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppRow.subtitleStyle(context).copyWith(
+          color: _status == 'failed' ? context.palette.danger : null,
         ),
       ),
+      end: acts.isEmpty
+          ? null
+          : RowButton(
+              label: acts.first.$1,
+              onPressed: () => unawaited(acts.first.$2(context)),
+            ),
+      onTap: () => _showAll(context),
     );
   }
 }

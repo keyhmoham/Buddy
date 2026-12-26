@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_text.dart';
+import '../../core/theme/design_palette.dart';
+import 'design/page_parts.dart';
 
 /// The one app bar for pushed pages, matching the Settings pages: a fixed bar
 /// above the content (never inside the scrolling body) with a back arrow and a
@@ -8,31 +10,49 @@ import '../../core/theme/app_text.dart';
 /// [AppBar] offers (actions, a leading override, a bottom such as a TabBar)
 /// works as usual.
 class PageAppBar extends AppBar {
-  /// Reserved height of the bar below the status bar: 8 above and 12 below a
-  /// 48 px back button, exactly what the Settings pages reserve.
-  static const double height = 68;
-  static const double _inset = 12;
+  /// The same as the top of a tab: 12 above a 48 px bar, 8 below.
+  static const double height =
+      AppMetrics.barTop + AppMetrics.bar + AppMetrics.barBottom;
+
+  /// The bar's middle is this much under the middle of its [height].
+  static const _drop = EdgeInsetsDirectional.only(
+    top: AppMetrics.barTop - AppMetrics.barBottom,
+  );
 
   PageAppBar({
     super.key,
     required Widget title,
-    super.actions,
+    List<Widget>? actions,
     Widget? leading,
     super.bottom,
   }) : super(
           toolbarHeight: height,
-          // Same inset as the Settings pages: the back arrow sits 12 px
-          // further in than AppBar's default, and the title follows it.
-          leadingWidth: 56 + _inset,
+          // The arrow itself stands on the page's edge line, its tap area
+          // reaches past it.
+          leadingWidth: 56,
           automaticallyImplyLeading: false,
           leading: Builder(
             builder: (context) => Padding(
-              padding: const EdgeInsetsDirectional.only(start: _inset),
-              child: leading ??
-                  (Navigator.of(context).canPop()
-                      ? const BackButton()
-                      : const SizedBox.shrink()),
+              padding: const EdgeInsetsDirectional.only(start: 4) + _drop,
+              child: Center(
+                child: leading ??
+                    (Navigator.of(context).canPop()
+                        ? const BackButton()
+                        : const SizedBox.shrink()),
+              ),
             ),
+          ),
+          actions: actions == null
+              ? null
+              : [
+                  for (final a in actions)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4) + _drop,
+                      child: Center(child: a),
+                    ),
+                ],
+          actionsPadding: const EdgeInsetsDirectional.only(
+            end: AppMetrics.gutter,
           ),
           centerTitle: false,
           titleSpacing: 0,
@@ -40,15 +60,25 @@ class PageAppBar extends AppBar {
           surfaceTintColor: Colors.transparent,
           scrolledUnderElevation: 0,
           title: Builder(
-            builder: (context) => DefaultTextStyle.merge(
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontSize: AppText.heading,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0,
-                  ),
-              child: title,
+            builder: (context) => Padding(
+              // Without an arrow the title starts on the page's edge line.
+              padding: EdgeInsetsDirectional.only(
+                    start: leading == null && !Navigator.of(context).canPop()
+                        ? 12
+                        : 0,
+                  ) +
+                  _drop,
+              child: DefaultTextStyle.merge(
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontSize: AppText.heading,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0,
+                      color: context.palette.ink,
+                    ),
+                child: title,
+              ),
             ),
           ),
         );

@@ -122,7 +122,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
             PlaceTile(
               icon: LineIcons.bot,
               label: t('Agents & apps', 'عامل‌ها و برنامه‌ها'),
-              onTap: () => unawaited(market.openAgents(context, deps)),
+              onTap: () => unawaited(market.openMarket(context, deps)),
             ),
             PlaceTile(
               icon: LineIcons.palette,

@@ -663,6 +663,69 @@ class PlaceTile extends StatelessWidget {
   );
 }
 
+/// The top of a sheet: its name, and a line on what it is for.
+class SheetTitle extends StatelessWidget {
+  const SheetTitle(this.title, {super.key, this.text = ''});
+  final String title, text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        ),
+        if (text.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(text, style: AppRow.subtitleStyle(context)),
+        ],
+      ],
+    ),
+  );
+}
+
+/// The button at the end of a sheet or a page, as wide as it.
+class WideButton extends StatelessWidget {
+  const WideButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.quiet = false,
+  });
+  final String label;
+  final LineIcons? icon;
+  final VoidCallback? onPressed;
+
+  /// The second choice: no fill.
+  final bool quiet;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final style = TextButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+      backgroundColor: quiet ? null : p.soft,
+      foregroundColor: quiet ? p.ink : p.onSoft,
+      shape: const StadiumBorder(),
+      textStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(fontSize: AppText.body),
+    );
+    return icon == null
+        ? TextButton(onPressed: onPressed, style: style, child: Text(label))
+        : TextButton.icon(
+            onPressed: onPressed,
+            style: style,
+            icon: LineIcon(icon!, size: 20),
+            label: Text(label),
+          );
+  }
+}
+
 /// The app's empty state: what is missing, why, and where to go from here.
 class NothingHere extends StatelessWidget {
   const NothingHere({

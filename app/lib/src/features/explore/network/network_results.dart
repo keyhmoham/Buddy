@@ -111,14 +111,7 @@ class SourcesSheet extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(exploreText(context, 'Where to search', 'کجا جستجو شود'), style: Theme.of(context).textTheme.titleLarge),
-                  const SizedBox(height: 4),
-                  Text(exploreText(context, 'Your words go to a network only when you press Search.', 'نوشته‌ی شما فقط وقتی جستجو را بزنید به شبکه‌ها می‌رود.'), style: quiet),
-                ]),
-              ),
+              SheetTitle(exploreText(context, 'Where to search', 'کجا جستجو شود'), text: exploreText(context, 'Your words go to a network only when you press Search.', 'نوشته‌ی شما فقط وقتی جستجو را بزنید به شبکه‌ها می‌رود.')),
               ListCard(children: [
                 for (final s in search.sources) ...[
                   if (!s.onlyRisky) row(s, risky: false),
@@ -126,15 +119,14 @@ class SourcesSheet extends StatelessWidget {
                 ],
               ]),
               const SizedBox(height: 12),
-              FilledButton.tonalIcon(
-                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48), textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: AppText.body)),
+              WideButton(
+                icon: LineIcons.plus,
+                label: exploreText(context, 'Connect a messenger', 'اتصال پیام‌رسان'),
                 onPressed: () {
                   final root = Navigator.of(context, rootNavigator: true).context;
                   Navigator.of(context).pop();
                   unawaited(openMessengerSettings(root, dependencies));
                 },
-                icon: const LineIcon(LineIcons.plus, size: 20),
-                label: Text(exploreText(context, 'Connect a messenger', 'اتصال پیام‌رسان')),
               ),
             ]),
           );

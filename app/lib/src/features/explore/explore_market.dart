@@ -18,24 +18,14 @@ final _loader = DeferredLoader(() async {
   ]);
 });
 
-/// Opens the agents on the market.
-Future<void> openAgents(
+/// Opens the agents and apps, on the market and the person's own.
+Future<void> openMarket(
   BuildContext context,
   AppDependencies dependencies,
 ) async {
   await _loader.ensure();
   if (!context.mounted) return;
-  await pages.showAgentsPage(context, dependencies);
-}
-
-/// Opens the apps on the market.
-Future<void> openApps(
-  BuildContext context,
-  AppDependencies dependencies,
-) async {
-  await _loader.ensure();
-  if (!context.mounted) return;
-  await pages.showAppsPage(context, dependencies);
+  await pages.showMarketPage(context, dependencies);
 }
 
 /// Opens the themes page.

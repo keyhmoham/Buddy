@@ -1,55 +1,56 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/breakpoints.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/space.dart';
-import '../../../shared/widgets/scroll_header.dart';
+import '../../../shared/widgets/design/line_icon.dart';
+import '../../../shared/widgets/design/page_parts.dart';
+import '../../../shared/widgets/page_app_bar.dart';
+import '../../agents/presentation/agents_screen.dart';
+import '../../explore/explore_text.dart';
+import '../../explore/network/found_sheets.dart' show isolated, shortCount;
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/panel_empty.dart';
-import '../../../shared/widgets/panel_header.dart';
-import '../../../shared/widgets/panel_scaffold.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
 
-/// Marketplace — a modal panel (dialog on desktop, bottom sheet on mobile) to
-/// browse and publish agents and apps, and install agents. Uses the app's
-/// TabBar panel convention.
-///
-/// When [embedded] is true the outer panel chrome is omitted so the Store
-/// hub can host Library and Discover together.
+/// The tabs of the Store page.
+enum MarketTab { all, agents, apps, bots }
+
+/// Agents and apps: what others published, to add to a space, and the bots of
+/// the person's own. Publishing one of those, or making a new one, is behind
+/// the plus.
 class MarketScreen extends StatefulWidget {
   const MarketScreen({
     super.key,
     required this.dependencies,
-    this.embedded = false,
-    this.kind,
+    this.tab = MarketTab.all,
   });
 
   final AppDependencies dependencies;
-  final bool embedded;
 
-  /// 'agent' or 'tool' (an app): the page lists only that kind, with no
-  /// Agents / Apps switch. Null shows both, as the panel does.
-  final String? kind;
+  /// The tab it opens on.
+  final MarketTab tab;
 
   @override
   State<MarketScreen> createState() => _MarketScreenState();
 }
 
-/// Pagination state for one store tab. Agents and apps page independently:
-/// one kind can run out while the other still has more.
+/// Pagination state for one kind. Agents and apps page independently: one can
+/// run out while the other still has more.
 class _Feed {
+  _Feed(this.type);
+  final String type;
   List<MarketListing> items = [];
   bool hasMore = false;
   bool loadingMore = false;
@@ -58,12 +59,23 @@ class _Feed {
 
 class _MarketScreenState extends State<MarketScreen> {
   static const _pageSize = 20;
-  final _agents = _Feed();
-  final _tools = _Feed();
+
+  /// How many of a kind stand on the first tab.
+  static const _few = 5;
+  final _agents = _Feed('agent');
+  final _apps = _Feed('tool');
   final search = TextEditingController();
+  final _scroll = ScrollController();
+  final _mineKey = GlobalKey<AgentsScreenState>();
+  late MarketTab _tab = widget.tab;
+  Timer? _typing;
+  List<Bot> _mine = const [];
   bool _loading = true;
   String? _error;
   String _query = '';
+
+  /// The category picked under a tab; null is all of them.
+  String? _category;
 
   /// Bumped on every fresh load so late "load more" responses for a previous
   /// query or refresh are discarded instead of being appended.
@@ -73,10 +85,13 @@ class _MarketScreenState extends State<MarketScreen> {
   void initState() {
     super.initState();
     _load();
+    _loadMine();
   }
 
   @override
   void dispose() {
+    _typing?.cancel();
+    _scroll.dispose();
     search.dispose();
     super.dispose();
   }
@@ -89,7 +104,17 @@ class _MarketScreenState extends State<MarketScreen> {
         offset: offset,
       );
 
+  Future<void> _loadMine() async {
+    try {
+      final bots = await widget.dependencies.service.fetchBots();
+      if (mounted) setState(() => _mine = AgentsScreen.shownOf(bots));
+    } catch (_) {
+      // The Store stands without them; the Bots tab says what went wrong.
+    }
+  }
+
   Future<void> _load() async {
+    _typing?.cancel();
     final generation = ++_generation;
     setState(() {
       _loading = true;
@@ -97,16 +122,15 @@ class _MarketScreenState extends State<MarketScreen> {
     });
     final query = search.text.trim();
     try {
-      final kind = widget.kind;
       final results = await Future.wait([
-        if (kind != 'tool') _fetch('agent', query, 0),
-        if (kind != 'agent') _fetch('tool', query, 0),
+        _fetch(_agents.type, query, 0),
+        _fetch(_apps.type, query, 0),
       ]);
       if (!mounted || generation != _generation) return;
       setState(() {
         for (final (feed, page) in [
-          if (kind != 'tool') (_agents, results[0]),
-          if (kind != 'agent') (_tools, results[kind == 'tool' ? 0 : 1]),
+          (_agents, results[0]),
+          (_apps, results[1]),
         ]) {
           feed.items = _dedupe(page);
           feed.hasMore = page.length >= _pageSize;
@@ -125,7 +149,15 @@ class _MarketScreenState extends State<MarketScreen> {
     }
   }
 
-  Future<void> _loadMore(_Feed feed, String type) async {
+  void _typed(String text) {
+    setState(() {});
+    _typing?.cancel();
+    _typing = Timer(const Duration(milliseconds: 350), () {
+      if (mounted && search.text.trim() != _query) _load();
+    });
+  }
+
+  Future<void> _loadMore(_Feed feed) async {
     if (_loading || feed.loadingMore || !feed.hasMore) return;
     final generation = _generation;
     setState(() {
@@ -133,7 +165,7 @@ class _MarketScreenState extends State<MarketScreen> {
       feed.loadMoreFailed = false;
     });
     try {
-      final page = await _fetch(type, _query, feed.items.length);
+      final page = await _fetch(feed.type, _query, feed.items.length);
       if (!mounted || generation != _generation) return;
       final known = {for (final item in feed.items) item.id};
       final fresh = _dedupe(page).where((item) => known.add(item.id)).toList();
@@ -161,10 +193,31 @@ class _MarketScreenState extends State<MarketScreen> {
     ];
   }
 
-  Future<void> _addTo(MarketListing listing) =>
-      addMarketListingToSpace(context, widget.dependencies, listing);
+  _Feed? get _feed => switch (_tab) {
+    MarketTab.agents => _agents,
+    MarketTab.apps => _apps,
+    _ => null,
+  };
 
-  Future<void> _openPublish() async {
+  /// A short page (or a category) can leave the list too short to scroll, so
+  /// no scroll would ever ask for the next one.
+  void _fill() {
+    final feed = _feed;
+    if (!mounted || feed == null || !_scroll.hasClients) return;
+    if (!feed.loadMoreFailed && _scroll.position.extentAfter < 250) {
+      _loadMore(feed);
+    }
+  }
+
+  void _pick(MarketTab tab) {
+    setState(() {
+      _tab = tab;
+      _category = null;
+    });
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
+
+  Future<void> _publish() async {
     final published = await showAppForm<bool>(
       context,
       _PublishDialog(dependencies: widget.dependencies),
@@ -172,799 +225,401 @@ class _MarketScreenState extends State<MarketScreen> {
     if (published == true) await _load();
   }
 
-  Widget _searchField() => SoftSearchField(
-    controller: search,
-    dense: true,
-    hintText: context.l10n.searchDecillionStore,
-    onSubmitted: (_) => _load(),
-    trailing: IconButton(
-      onPressed: _load,
-      icon: const Icon(Icons.arrow_forward_rounded),
-    ),
-  );
-
-  Widget _kindTabs({required bool compact}) => SegmentedTabBar(
-    compact: compact,
-    alignment: AlignmentDirectional.centerStart,
-    labels: [context.l10n.data('Agents'), context.l10n.data('Apps')],
-    icons: const [Icons.smart_toy_outlined, Icons.apps_outlined],
-  );
-
-  Widget _toolbar({required bool compact}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _searchField(),
-      const SizedBox(height: AppSpacing.sm),
-      _kindTabs(compact: compact),
-    ],
-  );
-
-  List<Widget> get _actions => [
-    FilledButton.icon(
-      onPressed: _openPublish,
-      icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-      label: Text(context.l10n.publish),
-    ),
-    IconButton(
-      tooltip: context.l10n.refresh,
-      onPressed: _load,
-      icon: const Icon(Icons.refresh_rounded),
-    ),
-  ];
-
-  /// The actions of a page that lists one kind: icons, so the search field keeps the row.
-  List<Widget> get _iconActions => [
-    IconButton.filledTonal(
-      tooltip: context.l10n.publish,
-      onPressed: _openPublish,
-      icon: const Icon(Icons.add_rounded),
-    ),
-  ];
+  Future<void> _add(String what) async {
+    if (what == 'publish') return _publish();
+    if (_tab != MarketTab.bots) {
+      _pick(MarketTab.bots);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    await _mineKey.currentState?.create(what);
+    await _loadMine();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    final only = widget.kind;
-    if (only != null) {
-      final tools = only == 'tool';
-      final feed = tools ? _tools : _agents;
-      return Column(
+    final l = context.l10n;
+    return Scaffold(
+      appBar: PageAppBar(
+        title: Text(
+          exploreText(context, 'Agents & apps', 'عامل‌ها و برنامه‌ها'),
+        ),
+        actions: [
+          Builder(
+            builder: (context) => RoundAction(
+              icon: LineIcons.plus,
+              tooltip: l.create,
+              primary: true,
+              onPressed: () async {
+                final picked = await showButtonMenu<String>(context, [
+                  menuItem('agent', LineIcons.bot, exploreText(context, 'New agent', 'عامل تازه')),
+                  menuItem('tool', LineIcons.miniApps, exploreText(context, 'New app', 'برنامه‌ی تازه')),
+                  menuItem('publish', LineIcons.megaphone, l.publish),
+                ]);
+                if (picked != null && mounted) await _add(picked);
+              },
+            ),
+          ),
+        ],
+      ),
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: _searchField()),
-              const SizedBox(width: 4),
-              ..._iconActions,
-            ],
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: _loading
-                ? const SkeletonList(
-                    item: SkeletonCard(mediaHeight: 0),
-                    spacing: 10,
-                  )
-                : _error != null
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.cloud_off_rounded, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                        const SizedBox(height: 12),
-                        Text(_error!, textAlign: TextAlign.center),
-                        const SizedBox(height: 12),
-                        FilledButton.tonalIcon(onPressed: _load, icon: const Icon(Icons.refresh_rounded), label: Text(context.l10n.refresh)),
-                      ],
-                    ),
-                  )
-                : RefreshIndicator(
-                    onRefresh: _load,
-                    child: _ListingList(
-                      items: feed.items,
-                      editorial: _query.isEmpty,
-                      shelfNoun: tools ? 'apps' : 'agents',
-                      hasMore: feed.hasMore,
-                      loadingMore: feed.loadingMore,
-                      loadMoreFailed: feed.loadMoreFailed,
-                      onLoadMore: () => _loadMore(feed, only),
-                      onInstall: _addTo,
-                    ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SoftSearchField(
+                  controller: search,
+                  hintText: exploreText(
+                    context,
+                    'Search agents and apps',
+                    'جستجوی عامل‌ها و برنامه‌ها',
                   ),
+                  textInputAction: TextInputAction.search,
+                  onChanged: _typed,
+                  onSubmitted: (_) => _load(),
+                  trailing: search.text.isEmpty
+                      ? null
+                      : RoundAction(
+                          icon: LineIcons.close,
+                          iconSize: 20,
+                          tooltip: l.clear,
+                          onPressed: () {
+                            search.clear();
+                            _load();
+                          },
+                        ),
+                ),
+                const SizedBox(height: 4),
+                SegmentedTabBar(
+                  labels: [
+                    l.all,
+                    l.agents,
+                    l.apps,
+                    exploreText(context, 'Bots', 'ربات‌ها'),
+                  ],
+                  selectedIndex: _tab.index,
+                  onTap: (i) => _pick(MarketTab.values[i]),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: _body(context)),
+        ],
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final l = context.l10n;
+    final padding = EdgeInsets.fromLTRB(
+      AppMetrics.gutter,
+      0,
+      AppMetrics.gutter,
+      24 + MediaQuery.viewPaddingOf(context).bottom,
+    );
+    if (_tab == MarketTab.bots) {
+      return AgentsScreen(
+        key: _mineKey,
+        dependencies: widget.dependencies,
+        query: search.text.trim(),
+        padding: padding,
+        onChanged: _loadMine,
+      );
+    }
+    if (_loading) {
+      return ListView(
+        padding: padding.copyWith(top: 12),
+        children: [for (var i = 0; i < 7; i++) const SkeletonListTile()],
+      );
+    }
+    if (_error != null) {
+      return ListView(
+        padding: padding,
+        children: [
+          NothingHere(
+            icon: LineIcons.warning,
+            title: exploreText(
+              context,
+              'The Store did not load',
+              'فروشگاه بارگیری نشد',
+            ),
+            text: _error!,
+            below: Center(
+              child: RowButton(label: l.tryAgain, onPressed: _load),
+            ),
           ),
         ],
       );
     }
-    // On a phone the store hands its header down: this page's own controls
-    // join it, and the lot scrolls with the listings.
-    final outer = widget.embedded ? ScrollHeaderScope.maybeOf(context) : null;
-    final scrolling = outer != null;
-    final lists = [
-              _ListingList(
-                items: _agents.items,
-                editorial: _query.isEmpty,
-                hasMore: _agents.hasMore,
-                loadingMore: _agents.loadingMore,
-                loadMoreFailed: _agents.loadMoreFailed,
-                onLoadMore: () => _loadMore(_agents, 'agent'),
-                onInstall: _addTo,
-              ),
-              _ListingList(
-                items: _tools.items,
-                editorial: _query.isEmpty,
-                shelfNoun: 'apps',
-                hasMore: _tools.hasMore,
-                loadingMore: _tools.loadingMore,
-                loadMoreFailed: _tools.loadMoreFailed,
-                onLoadMore: () => _loadMore(_tools, 'tool'),
-                onInstall: _addTo,
-              ),
-    ];
-    Widget body(BuildContext context) => _loading
-        ? scrollHeaderPage(
-            context,
-            const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10),
-          )
-        : _error != null
-        ? scrollHeaderPage(context, Center(child: Text(_error!)), fill: true)
-        : scrolling
-        ? SelectedTabPage(controller: DefaultTabController.of(context), pages: lists)
-        : TabBarView(children: lists);
-    return DefaultTabController(
-      length: 2,
-      child: scrolling
-          ? ScrollHeaderScope(
-              header: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  outer,
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(child: _searchField()),
-                      const SizedBox(width: 8),
-                      ..._actions,
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  _kindTabs(compact: true),
-                  const SizedBox(height: 6),
-                ],
-              ),
-              child: Builder(builder: body),
-            )
-          : widget.embedded
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(child: _searchField()),
-                    const SizedBox(width: 8),
-                    ..._actions,
-                  ],
-                ),
-                const SizedBox(height: 6),
-                _kindTabs(compact: true),
-                const SizedBox(height: 6),
-                Expanded(child: Builder(builder: body)),
-              ],
-            )
-          : PanelScaffold(
-              compact: compact,
-              header: PanelHeader(
-                icon: Icons.storefront_outlined,
-                title: context.l10n.market,
-                subtitle: context.l10n.discoverAgentsAndAppsOnDecillion,
-                onClose: () => Navigator.pop(context),
-                actions: _actions,
-              ),
-              toolbar: _toolbar(compact: compact),
-              body: Builder(builder: body),
-            ),
-    );
-  }
-}
-
-class _ListingList extends StatefulWidget {
-  const _ListingList({
-    required this.items,
-    this.onInstall,
-    this.editorial = false,
-    this.shelfNoun = 'agents',
-    this.hasMore = false,
-    this.loadingMore = false,
-    this.loadMoreFailed = false,
-    this.onLoadMore,
-  });
-
-  final List<MarketListing> items;
-
-  /// Opens the space picker. Set for both agents and apps.
-  final ValueChanged<MarketListing>? onInstall;
-
-  /// Browse layout (spotlight + charts). Search results stay a flat catalog.
-  final bool editorial;
-  final String shelfNoun;
-  final bool hasMore;
-  final bool loadingMore;
-  final bool loadMoreFailed;
-  final VoidCallback? onLoadMore;
-
-  @override
-  State<_ListingList> createState() => _ListingListState();
-}
-
-class _ListingListState extends State<_ListingList> {
-  final _scroll = ScrollController();
-  String? _category;
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  /// A short first page (or a category filter) can leave the list too short
-  /// to scroll, so no scroll event would ever ask for the next page. Keep
-  /// loading until the viewport is filled or the feed is exhausted.
-  void _fillViewport() {
-    if (!mounted ||
-        !widget.hasMore ||
-        widget.loadingMore ||
-        widget.loadMoreFailed ||
-        !_scroll.hasClients) {
-      return;
-    }
-    if (_scroll.position.extentAfter < 250) widget.onLoadMore?.call();
-  }
-
-  List<String> get _categories {
-    final seen = <String>{};
-    for (final item in widget.items) {
-      final category = item.category.trim();
-      if (category.isNotEmpty) seen.add(category);
-    }
-    final list = seen.toList()..sort();
-    return list;
-  }
-
-  List<MarketListing> get _visible {
-    final category = _category;
-    if (category == null) return widget.items;
-    return [
-      for (final item in widget.items)
-        if (item.category.trim() == category) item,
-    ];
-  }
-
-  @override
-  void didUpdateWidget(covariant _ListingList oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (_category != null && !_categories.contains(_category)) {
-      _category = null;
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fillViewport());
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final items = _visible;
-    if (widget.items.isEmpty) {
-      final apps = widget.shelfNoun == 'apps';
-      return scrollHeaderPage(context, PanelEmpty(
-        icon: apps ? Icons.apps_outlined : Icons.smart_toy_outlined,
-        title: context.l10n.nothingPublishedHereYet,
-        message: apps
-            ? context.l10n.appsAppearHereWhenCreatorsPublish
-            : context.l10n.browseAgentsThenAddOneTo,
-      ), fill: true);
-    }
-    final editorial = widget.editorial && _category == null && items.isNotEmpty;
-    final railCount = editorial ? (items.length - 1).clamp(0, 8) : 0;
-    final gridStart = editorial ? 1 + railCount : 0;
-    // Re-check after every build: covers the list being too short to scroll.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _fillViewport());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fill());
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        // Only the main vertical list may page; the horizontal chart and
-        // category rails also bubble up here and ended up triggering loads.
-        if (n.depth == 0 &&
-            n.metrics.axis == Axis.vertical &&
-            n is! ScrollMetricsNotification &&
-            widget.hasMore &&
-            !widget.loadingMore &&
-            !widget.loadMoreFailed &&
-            n.metrics.extentAfter < 250) {
-          widget.onLoadMore?.call();
+        // Only this list may page; the chips scroll sideways and also bubble
+        // up here.
+        if (n.metrics.axis == Axis.vertical &&
+            n is! ScrollMetricsNotification) {
+          _fill();
         }
         return false;
       },
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final width = box.maxWidth.isFinite ? box.maxWidth : 600.0;
-          final columns = (width / 340).floor().clamp(1, 3);
-          final gap = 12.0;
-          final tileWidth = columns == 1
-              ? width
-              : (width - (columns - 1) * gap) / columns;
-          return ListView(
-            controller: _scroll,
-            padding: const EdgeInsets.only(top: 4, bottom: 18),
-            children: withScrollHeader(context, [
-              if (_categories.isNotEmpty) ...[
-                _CategoryRail(
-                  categories: _categories,
-                  selected: _category,
-                  onSelected: (value) => setState(() => _category = value),
-                ),
-                const SizedBox(height: 12),
-              ],
-              if (items.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 28),
-                  child: Text(
-                    context.l10n.nothingInThisCategory,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                )
-              else ...[
-                if (editorial) ...[
-                  _Spotlight(
-                    listing: items.first,
-                    wide: width >= 560,
-                    onInstall: widget.onInstall == null
-                        ? null
-                        : () => widget.onInstall!(items.first),
-                  ),
-                  if (railCount > 0) ...[
-                    const SizedBox(height: 18),
-                    _ShelfLabel(
-                      context.l10n.topCharts,
-                      trailing: '${items.length} ${context.l10n.dataLoose(widget.shelfNoun)}',
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 176,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: railCount,
-                        separatorBuilder: (_, __) => const SizedBox(width: 10),
-                        itemBuilder: (context, i) {
-                          final listing = items[i + 1];
-                          return SizedBox(
-                            width: 132,
-                            child: _ChartTile(
-                              rank: i + 2,
-                              listing: listing,
-                              onInstall: widget.onInstall == null
-                                  ? null
-                                  : () => widget.onInstall!(listing),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ],
-                if (gridStart < items.length) ...[
-                  if (editorial) ...[
-                    const SizedBox(height: 18),
-                    _ShelfLabel(
-                      railCount > 0
-                          ? context.l10n.moreToExplore
-                          : context.l10n.all2(context.l10n.dataLoose(widget.shelfNoun)),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Wrap(
-                    spacing: gap,
-                    runSpacing: gap,
-                    children: [
-                      for (var i = gridStart; i < items.length; i++)
-                        SizedBox(
-                          width: tileWidth,
-                          child: _StoreRow(
-                            listing: items[i],
-                            onInstall: widget.onInstall == null
-                                ? null
-                                : () => widget.onInstall!(items[i]),
-                          ),
-                        ),
-                    ],
-                  ),
-                ],
-              ],
-              if (widget.loadMoreFailed) ...[
-                const SizedBox(height: 12),
-                Center(
-                  child: TextButton.icon(
-                    onPressed: widget.onLoadMore,
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: Text(context.l10n.couldnTLoadMoreTapTo),
-                  ),
-                ),
-              ] else if (widget.hasMore || widget.loadingMore) ...[
-                const SizedBox(height: 12),
-                const SkeletonCard(mediaHeight: 0),
-              ],
-            ]),
-          );
-        },
+      child: RefreshIndicator(
+        onRefresh: () => Future.wait([_load(), _loadMine()]),
+        child: ListView(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: padding,
+          children: _feed == null ? _everything() : _one(_feed!),
+        ),
       ),
     );
   }
-}
 
-class _CategoryRail extends StatelessWidget {
-  const _CategoryRail({
-    required this.categories,
-    required this.selected,
-    required this.onSelected,
-  });
+  Widget _listings(Iterable<MarketListing> items) => ListCard(
+    children: [
+      for (final item in items)
+        _ListingRow(
+          listing: item,
+          onGet: () =>
+              addMarketListingToSpace(context, widget.dependencies, item),
+        ),
+    ],
+  );
 
-  final List<String> categories;
-  final String? selected;
-  final ValueChanged<String?> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
-            child: ChoiceChip(
-              label: Text(context.l10n.all),
-              selected: selected == null,
-              onSelected: (_) => onSelected(null),
-            ),
-          ),
-          for (final category in categories)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
-              child: ChoiceChip(
-                label: Text(category),
-                selected: selected == category,
-                onSelected: (_) =>
-                    onSelected(selected == category ? null : category),
-              ),
-            ),
+  /// The first tab: some of each, and the person's own.
+  List<Widget> _everything() {
+    final l = context.l10n;
+    final more = exploreText(context, 'More', 'بیشتر');
+    final words = _query.toLowerCase();
+    final mine = [
+      for (final b in _mine)
+        if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
+    ];
+    final parts = <Widget>[];
+    if (words.isEmpty) {
+      // An agent, an app, an agent: neither kind buries the other.
+      final mixed = <MarketListing>[
+        for (var i = 0; i < _few; i++) ...[
+          ..._agents.items.skip(i).take(1),
+          ..._apps.items.skip(i).take(1),
         ],
-      ),
-    );
-  }
-}
-
-class _ShelfLabel extends StatelessWidget {
-  const _ShelfLabel(this.title, {this.trailing});
-
-  final String title;
-  final String? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: -.2,
+      ].take(_few);
+      if (mixed.isNotEmpty) {
+        parts
+          ..add(SectionTitle(exploreText(context, 'Recommended', 'پیشنهادی')))
+          ..add(_listings(mixed));
+      }
+    } else {
+      for (final (feed, tab, name) in [
+        (_agents, MarketTab.agents, l.agents),
+        (_apps, MarketTab.apps, l.apps),
+      ]) {
+        if (feed.items.isEmpty) continue;
+        parts
+          ..add(
+            SectionTitle(
+              name,
+              more: more,
+              onMore: feed.items.length > _few ? () => _pick(tab) : null,
             ),
+          )
+          ..add(_listings(feed.items.take(_few)));
+      }
+    }
+    if (mine.isNotEmpty) {
+      parts
+        ..add(
+          SectionTitle(
+            exploreText(context, 'Installed', 'نصب شده'),
+            more: more,
+            onMore: mine.length > _few ? () => _pick(MarketTab.bots) : null,
+          ),
+        )
+        ..add(
+          ListCard(
+            children: [
+              for (final b in mine.take(_few))
+                AppRow(
+                  leading: BotAvatar(bot: b, radius: AppMetrics.avatar / 2),
+                  title: b.name,
+                  titleDirection: scriptDirectionOf(b.name),
+                  subtitle: Text(
+                    botLine(b),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppRow.subtitleStyle(context),
+                  ),
+                  end: const RowArrow(),
+                  onTap: () => _pick(MarketTab.bots),
+                ),
+            ],
+          ),
+        );
+    }
+    return parts.isEmpty ? [_nothing(null)] : parts;
+  }
+
+  /// Everything of one kind, a page at a time.
+  List<Widget> _one(_Feed feed) {
+    final categories = {
+      for (final item in feed.items)
+        if (item.category.trim().isNotEmpty) item.category.trim(),
+    }.toList()..sort();
+    final category = categories.contains(_category) ? _category : null;
+    final shown = [
+      for (final item in feed.items)
+        if (category == null || item.category.trim() == category) item,
+    ];
+    return [
+      if (categories.length > 1)
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: ChoiceChips(
+            labels: [
+              context.l10n.all,
+              for (final c in categories) context.l10n.dataLoose(c),
+            ],
+            selected: category == null ? 0 : categories.indexOf(category) + 1,
+            onSelected: (i) =>
+                setState(() => _category = i == 0 ? null : categories[i - 1]),
           ),
         ),
-        if (trailing != null)
-          Text(
-            trailing!,
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: scheme.onSurfaceVariant),
+      SizedBox(height: categories.length > 1 ? 4 : 8),
+      if (shown.isEmpty) _nothing(feed) else _listings(shown),
+      if (feed.loadMoreFailed)
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: RowButton(
+              label: context.l10n.couldnTLoadMoreTapTo,
+              onPressed: () => _loadMore(feed),
+            ),
           ),
-      ],
-    );
+        )
+      else if (feed.hasMore)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: SkeletonListTile(),
+        ),
+    ];
   }
+
+  Widget _nothing(_Feed? feed) => _query.isNotEmpty
+      ? NothingHere(
+          icon: LineIcons.search,
+          title: exploreText(context, 'Nothing found', 'چیزی پیدا نشد'),
+        )
+      : NothingHere(
+          icon: feed == _apps ? LineIcons.miniApps : LineIcons.bot,
+          title: context.l10n.nothingPublishedHereYet,
+          text: feed == _apps
+              ? context.l10n.appsAppearHereWhenCreatorsPublish
+              : context.l10n.browseAgentsThenAddOneTo,
+        );
 }
 
-class _Spotlight extends StatelessWidget {
-  const _Spotlight({required this.listing, required this.wide, this.onInstall});
+/// Something published: a tap tells all about it, Get adds it to a space.
+class _ListingRow extends StatelessWidget {
+  const _ListingRow({required this.listing, required this.onGet});
 
   final MarketListing listing;
-  final bool wide;
-  final VoidCallback? onInstall;
+  final VoidCallback onGet;
 
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final dark = scheme.brightness == Brightness.dark;
-    final copy = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const EyebrowLabel('FEATURED'),
-        const SizedBox(height: 6),
-        Text(
-          listing.name,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -.6,
-            height: 1.05,
-          ),
+  String _kind(BuildContext context) => context.l10n.data(listing.kindLabel);
+
+  String _installs(BuildContext context) => exploreText(
+    context,
+    '${shortCount(context, listing.installs)} ${listing.installs == 1 ? 'install' : 'installs'}',
+    '${shortCount(context, listing.installs)} نصب',
+  );
+
+  /// Its kind, what it costs if it does, and how many have it (what it is
+  /// about, while nobody has).
+  String _line(BuildContext context) => [
+    _kind(context),
+    if (listing.price > 0) _priceLabel(context, listing),
+    if (listing.installs > 0)
+      _installs(context)
+    else if (listing.description.isNotEmpty)
+      isolated(listing.description)
+    else if (listing.category.isNotEmpty)
+      context.l10n.dataLoose(listing.category),
+  ].join(' · ');
+
+  void _showAll(BuildContext context) => showAppSheet<void>(
+    context,
+    Builder(
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppMetrics.gutter,
+          4,
+          AppMetrics.gutter,
+          16,
         ),
-        if (listing.description.isNotEmpty) ...[
-          const SizedBox(height: 6),
-          Text(
-            listing.description,
-            maxLines: wide ? 3 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-              height: 1.35,
-            ),
-          ),
-        ],
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            SoftMetaChip(
-              label: listing.kindLabel.toUpperCase(),
-              accent: listing.isApp
-                  ? AppColors.cyanOf(context)
-                  : AppColors.primaryOf(context),
+            Row(
+              children: [
+                _ListingArt(listing: listing, radius: 32),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SheetTitle(
+                    listing.name,
+                    text: [
+                      _kind(context),
+                      if (listing.category.isNotEmpty)
+                        context.l10n.dataLoose(listing.category),
+                      _priceLabel(context, listing),
+                      if (listing.installs > 0) _installs(context),
+                    ].join(' · '),
+                  ),
+                ),
+              ],
             ),
-            if (listing.category.isNotEmpty)
-              SoftMetaChip(
-                label: listing.category,
-                accent: scheme.onSurfaceVariant,
+            if (listing.description.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                child: AutoDirection(
+                  text: listing.description,
+                  child: Text(listing.description),
+                ),
               ),
-            SoftMetaChip(
-              icon: Icons.download_rounded,
-              label: '${listing.installs}',
-              accent: scheme.onSurfaceVariant,
-            ),
-            SoftMetaChip(
-              icon: Icons.stars_rounded,
-              label: _priceLabel(listing),
-              accent: listing.price == 0
-                  ? AppColors.successOf(context)
-                  : scheme.primary,
+            const SizedBox(height: 16),
+            WideButton(
+              label: context.l10n.addToASpace,
+              icon: LineIcons.plus,
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                onGet();
+              },
             ),
           ],
         ),
-        if (onInstall != null) ...[
-          const SizedBox(height: 14),
-          FilledButton(onPressed: onInstall, child: Text(context.l10n.addTo)),
-        ],
-      ],
-    );
-    final art = _ListingArt(listing: listing, radius: wide ? 36 : 28);
-    return SoftCard(
-      wash: true,
-      elevated: true,
-      radius: AppShape.card,
-      padding: EdgeInsets.zero,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: AlignmentDirectional.topStart,
-            end: AlignmentDirectional.bottomEnd,
-            colors: [
-              scheme.primaryContainer.withValues(alpha: dark ? .72 : .9),
-              Color.alphaBlend(
-                scheme.tertiaryContainer.withValues(alpha: dark ? .45 : .55),
-                scheme.surface,
-              ),
-            ],
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: wide
-              ? Row(
-                  children: [
-                    art,
-                    const SizedBox(width: 18),
-                    Expanded(child: copy),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [art, const SizedBox(height: 14), copy],
-                ),
-        ),
       ),
-    );
-  }
-}
-
-class _ChartTile extends StatelessWidget {
-  const _ChartTile({required this.rank, required this.listing, this.onInstall});
-
-  final int rank;
-  final MarketListing listing;
-  final VoidCallback? onInstall;
+    ),
+    fullScreen: false,
+  );
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SoftCard(
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                '$rank',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: scheme.primary,
-                  height: 1,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  _priceLabel(listing),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: listing.price == 0
-                        ? AppColors.successOf(context)
-                        : scheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          _ListingArt(listing: listing, radius: 18),
-          const SizedBox(height: 8),
-          Text(
-            listing.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 13,
-              letterSpacing: -.2,
-            ),
-          ),
-          Text(
-            listing.category.isEmpty ? listing.kindLabel : listing.category,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-          ),
-          const Spacer(),
-          if (onInstall != null)
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FilledButton.tonal(
-                onPressed: onInstall,
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  minimumSize: const Size(0, 30),
-                ),
-                child: Text(context.l10n.addTo),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StoreRow extends StatelessWidget {
-  const _StoreRow({required this.listing, this.onInstall});
-
-  final MarketListing listing;
-  final VoidCallback? onInstall;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final meta = [
-      if (listing.category.isNotEmpty) listing.category else listing.kindLabel,
-      '${listing.installs} installs',
-    ].join(' · ');
-    return SoftCard(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Row(
-        children: [
-          _ListingArt(listing: listing, radius: 24),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  listing.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14.5,
-                    letterSpacing: -.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  meta,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                if (listing.description.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    listing.description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: scheme.onSurfaceVariant,
-                      height: 1.3,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                _priceLabel(listing),
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: listing.price == 0
-                      ? AppColors.successOf(context)
-                      : scheme.onSurface,
-                ),
-              ),
-              if (onInstall != null) ...[
-                const SizedBox(height: 6),
-                FilledButton.tonal(
-                  onPressed: onInstall,
-                  style: FilledButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    minimumSize: const Size(0, 32),
-                  ),
-                  child: Text(context.l10n.addTo),
-                ),
-              ],
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppRow(
+    leading: _ListingArt(listing: listing, radius: AppMetrics.avatar / 2),
+    title: listing.name,
+    titleDirection: scriptDirectionOf(listing.name),
+    subtitle: Text(
+      _line(context),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppRow.subtitleStyle(context),
+    ),
+    end: RowButton(
+      label: exploreText(context, 'Get', 'دریافت'),
+      onPressed: onGet,
+    ),
+    onTap: () => _showAll(context),
+  );
 }
 
 class _ListingArt extends StatelessWidget {
@@ -993,8 +648,10 @@ class _ListingArt extends StatelessWidget {
   }
 }
 
-String _priceLabel(MarketListing listing) =>
-    listing.price == 0 ? appL10n.free : formatLedgerCredits(listing.price);
+String _priceLabel(BuildContext context, MarketListing listing) =>
+    listing.price == 0
+    ? context.l10n.free
+    : localDigits(context, formatLedgerCredits(listing.price));
 
 /// A workspace or a direct-chat space the caller can add a listing into.
 class _SpaceChoice {
@@ -1140,13 +797,13 @@ class _AddToDialogState extends State<_AddToDialog> {
     return ListView(
       children: [
         if (_workspaces.isNotEmpty) ...[
-          _ShelfLabel(context.l10n.workspaces),
+          SectionTitle(context.l10n.workspaces),
           const SizedBox(height: 4),
           for (final space in _workspaces) _choiceTile(space, scheme),
         ],
         if (_directs.isNotEmpty) ...[
           if (_workspaces.isNotEmpty) const SizedBox(height: 12),
-          _ShelfLabel(context.l10n.directChats),
+          SectionTitle(context.l10n.directChats),
           const SizedBox(height: 4),
           for (final chat in _directs) _choiceTile(chat, scheme),
         ],

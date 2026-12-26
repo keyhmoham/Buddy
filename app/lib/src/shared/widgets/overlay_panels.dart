@@ -8,6 +8,9 @@ import 'package:flutter/rendering.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_shape.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/theme/design_palette.dart';
+import 'design/line_icon.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_surface.dart';
@@ -715,6 +718,49 @@ class MenuAction {
   final String label;
   final VoidCallback onTap;
 }
+
+/// [showAppMenu] under the button [anchor] is.
+Future<T?> showButtonMenu<T>(
+  BuildContext anchor,
+  List<PopupMenuEntry<T>> items,
+) {
+  final box = anchor.findRenderObject()! as RenderBox;
+  final overlay =
+      Overlay.of(anchor).context.findRenderObject()! as RenderBox;
+  final at = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+  return showAppMenu<T>(
+    context: anchor,
+    position: RelativeRect.fromRect(at, Offset.zero & overlay.size),
+    items: items,
+  );
+}
+
+/// One line of a menu: an icon and what it does.
+PopupMenuItem<T> menuItem<T>(
+  T value,
+  LineIcons icon,
+  String label, {
+  bool danger = false,
+}) => PopupMenuItem<T>(
+  value: value,
+  child: Builder(
+    builder: (context) {
+      final ink = danger ? context.palette.danger : context.palette.ink;
+      return Row(
+        children: [
+          LineIcon(icon, size: 20, color: ink),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: AppText.body, color: ink),
+            ),
+          ),
+        ],
+      );
+    },
+  ),
+);
 
 class AppPopupMenuButton<T> extends StatelessWidget {
   const AppPopupMenuButton({

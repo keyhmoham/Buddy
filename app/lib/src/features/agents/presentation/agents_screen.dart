@@ -3,26 +3,20 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
-import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
+import '../../../core/theme/design_palette.dart';
 import '../../../data/models/bot.dart';
-import '../../../data/services/buddy_service.dart';
-import '../../../shared/widgets/scroll_header.dart';
+import '../../../shared/widgets/design/line_icon.dart';
+import '../../../shared/widgets/design/page_parts.dart';
+import '../../explore/explore_text.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../shared/widgets/fleet_metric.dart';
 import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/panel_empty.dart';
-import '../../../shared/widgets/panel_header.dart';
-import '../../../shared/widgets/panel_scaffold.dart';
-import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
-import '../../../shared/widgets/sky_ui.dart';
 import '../../tools/data/tools_api.dart';
 import '../../tools/domain/tool_models.dart';
 import '../../tools/presentation/app_frontend_screen.dart';
@@ -30,28 +24,37 @@ import '../../tools/presentation/tool_create_form.dart';
 import '../../tools/presentation/tool_screen.dart';
 import 'agent_create_form.dart';
 
-/// "My bots" — a modal panel (dialog on desktop, bottom sheet on mobile) that
-/// shows the agents and apps the signed-in user created, and
-/// keeps them editable after they were created. Follows the app's panel
-/// convention: icon + title header, TabBar, and tabbed content.
-///
-/// When [embedded] is true the outer panel chrome is omitted so a parent
-/// (the Store hub) can host Library and Discover in one surface.
+/// The agents and apps the signed-in person created, as the body of the Bots
+/// tab of the Store page. They stay editable after they were created.
 class AgentsScreen extends StatefulWidget {
   const AgentsScreen({
     super.key,
     required this.dependencies,
-    this.embedded = false,
+    this.query = '',
+    this.padding = const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+    this.onChanged,
   });
 
   final AppDependencies dependencies;
-  final bool embedded;
+
+  /// Only the bots with this in their name.
+  final String query;
+  final EdgeInsets padding;
+
+  /// The bots are not what they were.
+  final VoidCallback? onChanged;
+
+  /// The bots there is something to do with: a sandbox is part of another.
+  static List<Bot> shownOf(List<Bot> bots) => [
+    for (final b in bots)
+      if (b.isAgent || (b.isTool && !b.isSandbox)) b,
+  ];
 
   @override
-  State<AgentsScreen> createState() => _AgentsScreenState();
+  State<AgentsScreen> createState() => AgentsScreenState();
 }
 
-class _AgentsScreenState extends State<AgentsScreen> {
+class AgentsScreenState extends State<AgentsScreen> {
   List<Bot> _bots = [];
   bool _loading = true;
   String? _error;
@@ -74,6 +77,7 @@ class _AgentsScreenState extends State<AgentsScreen> {
         _bots = bots;
         _loading = false;
       });
+      widget.onChanged?.call();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -83,12 +87,8 @@ class _AgentsScreenState extends State<AgentsScreen> {
     }
   }
 
-  List<Bot> get _agents => _bots.where((b) => b.isAgent).toList();
-  List<Bot> get _tools =>
-      _bots.where((b) => b.isTool && !b.isSandbox).toList();
-
-  /// Create an agent or a tool.
-  Future<void> _create(String what) =>
+  /// Makes a new agent, or an app when [what] is 'tool'.
+  Future<void> create(String what) =>
       what == 'tool' ? _createTool() : _createAgent();
 
   /// A tool: one form for its backend (external, managed or installed) and
@@ -344,308 +344,139 @@ class _AgentsScreenState extends State<AgentsScreen> {
     );
   }
 
-  List<Widget> get _createActions => [
-        AppPopupMenuButton<String>(
-          tooltip: context.l10n.create,
-          onSelected: _create,
-          itemBuilder: (_) => [
-            PopupMenuItem(
-                value: 'agent',
-                child: QuietTile(
-                    icon: Icons.smart_toy_outlined,
-                    label: context.l10n.agent,
-                    subtitle: context.l10n.anAssistantWithItsOwnModel,
-                    trailing: const SizedBox.shrink())),
-            PopupMenuItem(
-                value: 'tool',
-                child: QuietTile(
-                    icon: Icons.apps_outlined,
-                    label: context.l10n.app,
-                    subtitle:
-                        context.l10n.aBackendAndTheFrontendIt,
-                    trailing: const SizedBox.shrink())),
-          ],
-          child: IgnorePointer(
-            child: FilledButton.icon(
-              onPressed: () {},
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(context.l10n.create),
-            ),
+  Future<void> _menu(BuildContext anchor, Bot bot) async {
+    final l = context.l10n;
+    final running = bot.status == 'running';
+    final picked = await showButtonMenu<VoidCallback>(anchor, [
+      if (bot.isAgent)
+        menuItem(() => _chat(bot), LineIcons.chat, l.chat)
+      else
+        menuItem(() => _openApp(bot), LineIcons.miniApps, l.open),
+      menuItem(
+        () => bot.isAgent ? _editAgent(bot) : _editTool(bot),
+        LineIcons.compose,
+        l.edit,
+      ),
+      if (bot.isAgent)
+        menuItem(
+          () => _lifecycle(bot, running ? 'stop' : 'start'),
+          running ? LineIcons.close : LineIcons.send,
+          running ? l.stop : l.start,
+        ),
+    ]);
+    if (mounted) picked?.call();
+  }
+
+  Widget _row(Bot bot) => AppRow(
+    key: ValueKey(bot.id),
+    leading: bot.isAgent
+        ? BotAvatar(bot: bot, radius: AppMetrics.avatar / 2)
+        // An agent's picture is in its form; an app's is changed here.
+        : AvatarEditor(
+            service: widget.dependencies.service,
+            avatar: bot.avatar,
+            initials: _initials(bot.name, 'T'),
+            radius: AppMetrics.avatar / 2,
+            subject: context.l10n.appPicture,
+            onChanged: (id) => _setAvatar(bot, id),
           ),
-        ),
-        IconButton(
-            tooltip: context.l10n.refresh,
-            onPressed: _load,
-            icon: const Icon(Icons.refresh_rounded)),
-      ];
+    title: bot.name,
+    titleDirection: scriptDirectionOf(bot.name),
+    subtitle: Text(
+      botLine(bot),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppRow.subtitleStyle(context).copyWith(
+        color: bot.status == 'failed' ? context.palette.danger : null,
+      ),
+    ),
+    end: Builder(
+      builder: (anchor) => RoundAction(
+        icon: LineIcons.moreHorizontal,
+        iconSize: 20,
+        tooltip: context.l10n.more,
+        onPressed: () => _menu(anchor, bot),
+      ),
+    ),
+    onTap: () => bot.isAgent ? _chat(bot) : _openApp(bot),
+  );
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    // On a phone the store hands its header down: this page's own controls
-    // join it, and the lot scrolls with the lists.
-    final outer = widget.embedded ? ScrollHeaderScope.maybeOf(context) : null;
-    final scrolling = outer != null;
-    final pages = <Widget>[
-                _AgentsTab(
-                  service: widget.dependencies.service,
-                  onAvatar: _setAvatar,
-                  agents: _agents,
-                  onChat: _chat,
-                  onEdit: _editAgent,
-                  onToggle: (b) =>
-                      _lifecycle(b, b.status == 'running' ? 'stop' : 'start'),
-                ),
-                _ToolsTab(
-                    service: widget.dependencies.service,
-                    onAvatar: _setAvatar,
-                    tools: _tools,
-                    onOpen: _openApp,
-                    onEdit: _editTool),
-    ];
-    Widget body(BuildContext context) => _loading
-        ? scrollHeaderPage(
-            context,
-            const SkeletonList(item: SkeletonCard(mediaHeight: 0), spacing: 10),
-          )
-        : _error != null
-            ? scrollHeaderPage(context, Center(child: Text(_error!)), fill: true)
-            : scrolling
-                ? SelectedTabPage(controller: DefaultTabController.of(context), pages: pages)
-                : TabBarView(children: pages);
-    return DefaultTabController(
-      length: 2,
-      child: scrolling
-          ? ScrollHeaderScope(
-              header: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  outer,
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SegmentedTabBar(
-                          compact: true,
-                          alignment: AlignmentDirectional.centerStart,
-                          labels: [context.l10n.agents, context.l10n.apps],
-                          icons: [Icons.smart_toy_outlined, Icons.apps_outlined],
-                        ),
-                      ),
-                      ..._createActions,
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                ],
-              ),
-              child: Builder(builder: body),
-            )
-          : widget.embedded
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: SegmentedTabBar(
-                        compact: true,
-                        alignment: AlignmentDirectional.centerStart,
-                        labels: [context.l10n.agents, context.l10n.apps],
-                        icons: [Icons.smart_toy_outlined, Icons.apps_outlined],
-                      ),
-                    ),
-                    ..._createActions,
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Expanded(child: Builder(builder: body)),
-              ],
-            )
-          : PanelScaffold(
-              compact: compact,
-              header: PanelHeader(
-                icon: Icons.smart_toy_outlined,
-                title: context.l10n.myBots,
-                subtitle: context.l10n.yourAgentsAndAppsCreateRun,
-                onClose: () => Navigator.pop(context),
-                actions: _createActions,
-              ),
-              toolbar: SegmentedTabBar(
-                compact: compact,
-                alignment: AlignmentDirectional.centerStart,
-                labels: [appL10n.data('Agents'), appL10n.data('Apps')],
-                icons: const [Icons.smart_toy_outlined, Icons.apps_outlined],
-              ),
-              body: Builder(builder: body),
-            ),
-    );
-  }
-}
-
-class _AgentsTab extends StatelessWidget {
-  const _AgentsTab({
-    required this.service,
-    required this.onAvatar,
-    required this.agents,
-    required this.onChat,
-    required this.onEdit,
-    required this.onToggle,
-  });
-
-  final BuddyService service;
-  final Future<void> Function(Bot bot, String fileId) onAvatar;
-  final List<Bot> agents;
-  final ValueChanged<Bot> onChat;
-  final ValueChanged<Bot> onEdit;
-  final ValueChanged<Bot> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    if (agents.isEmpty) {
-      return scrollHeaderPage(
-        context,
-        PanelEmpty(
-          icon: Icons.smart_toy_outlined,
-          title: context.l10n.noAgentsYet2,
-          message: context.l10n.spinUpAnAssistantWithIts,
-        ),
-        fill: true,
-      );
-    }
-    final running = agents.where((b) => b.status == 'running').length;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final columns = switch (AppWindowClass.fromWidth(box.maxWidth)) {
-          AppWindowClass.compact => 1,
-          AppWindowClass.medium => 2,
-          AppWindowClass.expanded => 3,
-          _ => 4,
-        };
-        final gap = 12.0;
-        final tileWidth = columns == 1
-            ? box.maxWidth
-            : (box.maxWidth - (columns - 1) * gap) / columns;
-        return ListView(
-          padding: const EdgeInsets.only(top: 4, bottom: 18),
-          children: withScrollHeader(context, [
-            FleetMetricStrip(cells: [
-              FleetMetric(
-                  label: context.l10n.total,
-                  value: '${agents.length}',
-                  color: AppColors.primaryOf(context)),
-              FleetMetric(
-                  label: context.l10n.running,
-                  value: '$running',
-                  color: AppColors.successOf(context),
-                  live: running > 0),
-            ]),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: gap,
-              runSpacing: gap,
-              children: [
-                for (var i = 0; i < agents.length; i++)
-                  SizedBox(
-                    width: tileWidth,
-                    child: StaggerIn(
-                      index: i,
-                      child: _AgentCard(
-                        key: ValueKey(agents[i].id),
-                        service: service,
-                        onAvatar: (id) => onAvatar(agents[i], id),
-                        bot: agents[i],
-                        onChat: () => onChat(agents[i]),
-                        onEdit: () => onEdit(agents[i]),
-                        onToggle: () => onToggle(agents[i]),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ]),
-        );
-      },
-    );
-  }
-}
-
-class _ToolsTab extends StatelessWidget {
-  const _ToolsTab(
-      {required this.service,
-      required this.onAvatar,
-      required this.tools,
-      required this.onOpen,
-      required this.onEdit});
-
-  final BuddyService service;
-  final Future<void> Function(Bot bot, String fileId) onAvatar;
-  final List<Bot> tools;
-  final ValueChanged<Bot> onOpen;
-  final ValueChanged<Bot> onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    if (tools.isEmpty) {
-      return scrollHeaderPage(
-        context,
-        PanelEmpty(
-          icon: Icons.apps_outlined,
-          title: context.l10n.noAppsYet,
-          message: context.l10n.buildABackendAndTheFrontend,
-        ),
-        fill: true,
-      );
-    }
-    return LayoutBuilder(builder: (context, box) {
-      final columns = switch (AppWindowClass.fromWidth(box.maxWidth)) {
-        AppWindowClass.compact => 1,
-        AppWindowClass.medium => 2,
-        AppWindowClass.expanded => 3,
-        _ => 4,
-      };
-      final gap = 12.0;
-      final width = (box.maxWidth - (columns - 1) * gap) / columns;
+    final l = context.l10n;
+    if (_loading && _bots.isEmpty) {
       return ListView(
-        padding: const EdgeInsets.only(top: 4, bottom: 18),
-        children: withScrollHeader(context, [
-          FleetMetricStrip(cells: [
-            FleetMetric(
-                label: context.l10n.total,
-                value: '${tools.length}',
-                color: AppColors.cyanOf(context)),
-            FleetMetric(
-                label: context.l10n.managed,
-                value:
-                    '${tools.where((b) => b.toolModeLabel.startsWith('Managed')).length}',
-                color: AppColors.primaryOf(context)),
-            FleetMetric(
-                label: context.l10n.installed,
-                value:
-                    '${tools.where((b) => b.vmType == 'installed').length}',
-                color: AppColors.warningOf(context)),
-          ]),
-          const SizedBox(height: 14),
-          Wrap(spacing: gap, runSpacing: gap, children: [
-            for (var i = 0; i < tools.length; i++)
-              SizedBox(
-                width: width,
-                child: StaggerIn(
-                  index: i,
-                  child: _ToolCard(
-                      key: ValueKey(tools[i].id),
-                      service: service,
-                      onAvatar: (id) => onAvatar(tools[i], id),
-                      bot: tools[i],
-                      onOpen: () => onOpen(tools[i]),
-                      onEdit: () => onEdit(tools[i])),
-                ),
-              ),
-          ]),
-        ]),
+        padding: widget.padding.copyWith(top: 12),
+        children: [for (var i = 0; i < 5; i++) const SkeletonListTile()],
       );
-    });
+    }
+    final words = widget.query.toLowerCase();
+    final bots = [
+      for (final b in AgentsScreen.shownOf(_bots))
+        if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
+    ];
+    final agents = bots.where((b) => b.isAgent).toList();
+    final apps = bots.where((b) => !b.isAgent).toList();
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: widget.padding,
+        children: [
+          if (_error != null)
+            NothingHere(
+              icon: LineIcons.warning,
+              title: exploreText(
+                context,
+                'Your bots did not load',
+                'ربات‌های شما بارگیری نشد',
+              ),
+              text: _error!,
+              below: Center(
+                child: RowButton(label: l.tryAgain, onPressed: _load),
+              ),
+            )
+          else if (bots.isEmpty)
+            words.isNotEmpty
+                ? NothingHere(
+                    icon: LineIcons.search,
+                    title: exploreText(
+                      context,
+                      'Nothing found',
+                      'چیزی پیدا نشد',
+                    ),
+                  )
+                : NothingHere(
+                    icon: LineIcons.bot,
+                    title: exploreText(
+                      context,
+                      'No bots of yours yet',
+                      'هنوز رباتی نساخته‌اید',
+                    ),
+                    text: l.spinUpAnAssistantWithIts,
+                    below: Center(
+                      child: RowButton(
+                        label: exploreText(context, 'New agent', 'عامل تازه'),
+                        onPressed: () => create('agent'),
+                      ),
+                    ),
+                  ),
+          for (final (name, list) in [(l.agents, agents), (l.apps, apps)])
+            if (_error == null && list.isNotEmpty) ...[
+              SectionTitle(name),
+              ListCard(children: [for (final b in list) _row(b)]),
+            ],
+        ],
+      ),
+    );
   }
 }
+
+/// What a bot is and how it is: "Agent · Running".
+String botLine(Bot bot) => [
+  bot.isAgent ? appL10n.agent : bot.toolModeLabel,
+  if (bot.status.isNotEmpty) _statusLabel(bot.status),
+].join(' · ');
 
 Color _statusColor(BuildContext context, String status) => switch (status) {
       'running' => AppColors.successOf(context),
@@ -662,262 +493,6 @@ String _statusLabel(String status) => switch (status) {
       'failed' => appL10n.failed,
       _ => status,
     };
-
-class _AgentCard extends StatelessWidget {
-  const _AgentCard({
-    super.key,
-    required this.service,
-    required this.onAvatar,
-    required this.bot,
-    required this.onChat,
-    required this.onEdit,
-    required this.onToggle,
-  });
-
-  final BuddyService service;
-  final Future<void> Function(String fileId) onAvatar;
-  final Bot bot;
-  final VoidCallback onChat;
-  final VoidCallback onEdit;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _statusColor(context, bot.status);
-    final running = bot.status == 'running';
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm - 2),
-      child: SoftCard(
-        showOrb: false,
-        padding: const EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.sm, AppSpacing.sm, AppSpacing.sm - 2, AppSpacing.sm),
-        child: Row(children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              BotAvatar(
-                bot: bot,
-                radius: 23,
-              ),
-              Positioned(
-                right: -6,
-                bottom: -6,
-                child: Material(
-                  color: Theme.of(context).colorScheme.surface,
-                  shape: const CircleBorder(),
-                  child: AvatarEditor(
-                    service: service,
-                    avatar: bot.avatar,
-                    initials: _initials(bot.name, 'AI'),
-                    color: color,
-                    radius: 12,
-                    subject: context.l10n.agentPicture,
-                    onChanged: onAvatar,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Flexible(
-                      child: Text(bot.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -.25,
-                              )),
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    const SoftMetaChip(label: 'AGENT'),
-                  ]),
-                  const SizedBox(height: AppSpacing.xs - 1),
-                  Wrap(spacing: 6, runSpacing: 6, children: [
-                    SoftMetaChip(label: bot.vmType),
-                    SoftMetaChip(
-                      label: _statusLabel(bot.status),
-                      icon: running ? Icons.circle : null,
-                    ),
-                  ]),
-                ]),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-          _ActionCapsule(children: [
-            _CapsuleButton(
-              tooltip: context.l10n.chat,
-              icon: Icons.chat_bubble_outline_rounded,
-              onPressed: onChat,
-            ),
-            _CapsuleButton(
-              tooltip: context.l10n.edit,
-              icon: Icons.edit_outlined,
-              onPressed: onEdit,
-            ),
-            _CapsuleButton(
-              tooltip: running ? context.l10n.stop : context.l10n.start,
-              icon: running
-                  ? Icons.stop_rounded
-                  : Icons.play_arrow_rounded,
-              onPressed: onToggle,
-            ),
-          ]),
-        ]),
-      ),
-    );
-  }
-}
-
-class _ToolCard extends StatelessWidget {
-  const _ToolCard(
-      {super.key,
-      required this.service,
-      required this.onAvatar,
-      required this.bot,
-      required this.onOpen,
-      required this.onEdit});
-
-  final BuddyService service;
-  final Future<void> Function(String fileId) onAvatar;
-  final Bot bot;
-  final VoidCallback onOpen;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return SoftCard(
-      onTap: onOpen,
-      showOrb: false,
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            height: 44,
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 4, 0),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: [
-                  AppColors.cyanOf(context).withValues(alpha: .16),
-                  AppColors.cyanOf(context).withValues(alpha: .04),
-                ],
-              ),
-            ),
-            child: Row(children: [
-              BotAvatar(bot: bot, radius: 15),
-              const SizedBox(width: 8),
-              AvatarEditor(
-                service: service,
-                avatar: bot.avatar,
-                initials: _initials(bot.name, 'T'),
-                color: AppColors.cyanOf(context),
-                radius: 12,
-                subject: context.l10n.appPicture,
-                onChanged: onAvatar,
-              ),
-              const Spacer(),
-              if (bot.hasFrontend)
-                const SoftMetaChip(label: 'ELPIAN'),
-              IconButton(
-                tooltip: context.l10n.edit,
-                visualDensity: VisualDensity.compact,
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 18),
-              ),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(bot.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 14,
-                        letterSpacing: -.2,
-                        fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text('${bot.toolModeLabel} · ${_statusLabel(bot.status)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                        fontSize: 11, color: scheme.onSurfaceVariant)),
-                const SizedBox(height: 12),
-                Row(children: [
-                  Icon(Icons.arrow_outward_rounded,
-                      size: 14, color: scheme.primary),
-                  const SizedBox(width: 5),
-                  Text(context.l10n.open,
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.primary)),
-                ]),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Clustered tonal controls for agent actions.
-class _ActionCapsule extends StatelessWidget {
-  const _ActionCapsule({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: context.surfaceDecoration(
-        SurfaceRole.card,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: children),
-    );
-  }
-}
-
-class _CapsuleButton extends StatelessWidget {
-  const _CapsuleButton({
-    required this.tooltip,
-    required this.icon,
-    required this.onPressed,
-  });
-
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      visualDensity: VisualDensity.compact,
-      style: IconButton.styleFrom(
-        foregroundColor: scheme.onSurfaceVariant,
-        minimumSize: const Size(36, 36),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      icon: Icon(icon, size: 18),
-    );
-  }
-}
 
 /// Soft glowing indicator for live / running state.
 ///

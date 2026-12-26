@@ -9,6 +9,7 @@ import 'app_shape.dart';
 import 'app_surfaces.dart';
 import 'buddy_tokens.dart';
 import 'default_theme_packs.dart';
+import '../../shared/widgets/design/line_icon.dart';
 import 'app_text.dart';
 import 'design_language.dart';
 import 'design_palette.dart';
@@ -629,12 +630,14 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     ),
     iconButtonTheme: IconButtonThemeData(style: iconStyle),
     actionIconTheme: ActionIconThemeData(
-      backButtonIconBuilder: (context) => Icon(
-        Icons.arrow_back_rounded,
+      backButtonIconBuilder: (context) => LineIcon(
+        LineIcons.chevronBack,
+        size: 22,
         color: Theme.of(context).colorScheme.onSurface,
       ),
-      closeButtonIconBuilder: (context) => Icon(
-        Icons.close_rounded,
+      closeButtonIconBuilder: (context) => LineIcon(
+        LineIcons.close,
+        size: 22,
         color: Theme.of(context).colorScheme.onSurface,
       ),
     ),
