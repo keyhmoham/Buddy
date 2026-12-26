@@ -2994,6 +2994,9 @@ class _RoomChatState extends State<RoomChat> {
         m.reactions.isEmpty;
     final lineStamp = !photoOnly && !inlineStamp && !stampInBody;
     final stampReserve = (m.edited ? 64.0 : 34.0) + (mine && widget.receipts ? 20 : 0);
+    // The time sits at the end of the text it belongs to: an English message in the Persian app ends on the right, a
+    // Persian one in the English app on the left, whatever the app's own direction is.
+    final bodyDir = scriptDirectionOf(m.body) ?? Directionality.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final bubbleMax = boxed ? TelegramChat.maxBubble(width) : 540.0;
     final photoWidth = bubbleMax.clamp(200.0, 300.0);
@@ -3015,8 +3018,10 @@ class _RoomChatState extends State<RoomChat> {
                       }
                     },
             )
-          : Text(time, style: TextStyle(fontSize: TelegramChat.timeSize, height: 1.1, color: ink));
-      final row = Row(
+          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: TelegramChat.timeSize, height: 1.1, color: ink));
+      final row = Directionality(
+        textDirection: onPhoto ? Directionality.of(context) : bodyDir,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           label,
@@ -3031,7 +3036,7 @@ class _RoomChatState extends State<RoomChat> {
             ),
           ],
         ],
-      );
+      ));
       if (!onPhoto) return row;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -3130,11 +3135,11 @@ class _RoomChatState extends State<RoomChat> {
                 ),
               if (hasText && inlineStamp)
                 // The time rides at the end of the last line (or under it when the line is full): the bubble is only as wide as its text.
-                Stack(
+                Directionality(
+                  textDirection: bodyDir,
+                  child: Stack(
                   children: [
-                    AutoDirection(
-                      text: m.body,
-                      child: Text.rich(
+                    Text.rich(
                         TextSpan(
                           children: [
                             TextSpan(text: m.body.trim()),
@@ -3145,10 +3150,9 @@ class _RoomChatState extends State<RoomChat> {
                           ],
                         ),
                       ),
-                    ),
                     PositionedDirectional(end: 0, bottom: 1, child: stamp(onPhoto: false)),
                   ],
-                )
+                ))
               else if (hasText)
                 for (final w in _agUiBody(context, m, deps, fg))
                   pad(AutoDirection(text: m.body, child: w)),
@@ -3175,7 +3179,13 @@ class _RoomChatState extends State<RoomChat> {
             if (lineStamp) pad(SizedBox(height: 16, width: stampReserve)),
           ],
         ),
-            if (lineStamp) PositionedDirectional(end: withPhoto ? 11 : 0, bottom: withPhoto ? 5 : 1, child: stamp(onPhoto: false)),
+            if (lineStamp)
+              Positioned(
+                left: bodyDir == TextDirection.rtl ? (withPhoto ? 11 : 0) : null,
+                right: bodyDir == TextDirection.ltr ? (withPhoto ? 11 : 0) : null,
+                bottom: withPhoto ? 5 : 1,
+                child: stamp(onPhoto: false),
+              ),
           ],
         ),
       ),
@@ -3716,7 +3726,7 @@ class _EditedLabel extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(
-            text: 'edited',
+            text: context.l10n.edited,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
@@ -3726,7 +3736,7 @@ class _EditedLabel extends StatelessWidget {
             ),
           ),
           TextSpan(
-            text: ' · $time',
+            text: ' · \u202A$time\u202C',
             style: TextStyle(fontSize: 10, color: color),
           ),
         ],

@@ -222,12 +222,17 @@ class BridgedBubble extends StatelessWidget {
 
   Widget _footer(BuildContext context, Color fg) {
     final style = TextStyle(color: fg.withValues(alpha: .6), fontSize: 10.5);
+    // The time itself always reads 12:05, whatever the app's direction is.
+    final dir = scriptDirectionOf(m.body) ?? Directionality.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 2),
-      child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
-        if (m.edited && !m.redacted) Text(context.l10n.edited, style: style),
-        Text(clock(m.at), style: style),
-      ]),
+      child: Directionality(
+        textDirection: dir,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (m.edited && !m.redacted) Text('${context.l10n.edited} · ', style: style),
+          Text(clock(m.at), textDirection: TextDirection.ltr, style: style),
+        ]),
+      ),
     );
   }
 

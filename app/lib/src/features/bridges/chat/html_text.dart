@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../rooms/presentation/widgets/body_framing.dart';
 
 /// A message's formatted body (Matrix HTML) as text a chat can draw. The HTML comes from
@@ -333,6 +334,8 @@ class _RichMessageTextState extends State<RichMessageText> {
     if (stamp != null) spans.add(WidgetSpan(alignment: PlaceholderAlignment.bottom, child: SizedBox(width: stamp.reserve, height: 14)));
     final text = Text.rich(TextSpan(children: spans, style: base), softWrap: true);
     if (stamp == null) return text;
-    return Stack(children: [text, PositionedDirectional(end: 0, bottom: 1, child: stamp.stamp)]);
+    // The time ends the text's own line: its direction, not the app's.
+    final dir = scriptDirectionOf(runs.map((r) => r.text).join()) ?? Directionality.of(context);
+    return Directionality(textDirection: dir, child: Stack(children: [text, PositionedDirectional(end: 0, bottom: 1, child: stamp.stamp)]));
   }
 }
