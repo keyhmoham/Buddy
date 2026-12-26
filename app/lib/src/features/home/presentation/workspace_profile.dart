@@ -274,6 +274,36 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Whoever this profile is, a direct chat with them is one tap away: a person or an agent, never oneself.
+  bool get _canMessage {
+    final deps = widget.dependencies;
+    if (deps == null) return false;
+    final me = deps.sessionController.session?.accountId ?? '';
+    final u = _user;
+    if (u != null) return u.id.isNotEmpty && u.id != me;
+    return _bot != null && _bot!.id.isNotEmpty;
+  }
+
+  /// Opens (or starts) the direct chat with this profile and shows it over whatever the profile was opened from.
+  Future<void> _message() async {
+    final deps = widget.dependencies;
+    final peer = _user?.id ?? _bot?.id ?? '';
+    if (deps == null || peer.isEmpty || _busy) return;
+    setState(() => _busy = true);
+    // The profile closes; the root navigator outlives it, so the chat can still open over the page below.
+    final host = Navigator.of(context, rootNavigator: true).context;
+    try {
+      final chat = await deps.service.openDirect(peer);
+      if (!mounted) return;
+      Navigator.pop(context);
+      await showChat(host, deps, chat);
+    } catch (e) {
+      if (mounted) _snack(context.l10n.couldNotStartChat(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _performAction() async {
     final deps = widget.dependencies;
     if (deps == null || _busy) return;
@@ -663,6 +693,15 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
                                   );
                                 }),
                           const Spacer(),
+                          if (_canMessage) ...[
+                            OutlinedButton.icon(
+                              key: const ValueKey('profile-message'),
+                              onPressed: _busy ? null : _message,
+                              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
+                              label: Text(exploreText(context, 'Message', 'پیام')),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
                           if (action != null)
                             FilledButton.icon(
                               onPressed: _busy ? null : _performAction,
