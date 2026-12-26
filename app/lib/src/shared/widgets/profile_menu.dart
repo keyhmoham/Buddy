@@ -77,11 +77,15 @@ class YouSettingsTab extends StatefulWidget {
     required this.dependencies,
     required this.topInset,
     required this.bottomInset,
+    this.onOpenWidgets,
   });
 
   final AppDependencies dependencies;
   final double topInset;
   final double bottomInset;
+
+  /// Opens the widgets and windows the person pinned.
+  final VoidCallback? onOpenWidgets;
 
   @override
   State<YouSettingsTab> createState() => _YouSettingsTabState();
@@ -130,6 +134,12 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
       onLogOut: () =>
           unawaited(dispatchProfileAction(context, deps, ProfileAction.logout)),
       profileItems: [
+        if (widget.onOpenWidgets != null)
+          QuietTile(
+            icon: Icons.widgets_outlined,
+            label: context.l10n.widgetsWindows,
+            onTap: widget.onOpenWidgets,
+          ),
         for (final island in themeUiOf(
           context,
         ).islandsFor(ThemeIslandPlacement.profile))

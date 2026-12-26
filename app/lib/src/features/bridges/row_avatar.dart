@@ -1,0 +1,76 @@
+import 'package:flutter/material.dart';
+
+import '../../core/network/cached_image.dart';
+import '../../shared/widgets/avatar.dart' show decodedAt;
+import '../../shared/widgets/avatar_face.dart';
+import '../../shared/widgets/design/page_parts.dart';
+import 'network_mark.dart';
+
+/// The picture at the start of a row, with the badge of its messenger at the
+/// corner. Without a picture it is the first letter of [name].
+class RowAvatar extends StatelessWidget {
+  const RowAvatar({
+    super.key,
+    required this.name,
+    this.url,
+    this.network = '',
+    this.size = AppMetrics.avatar,
+  });
+  final String name;
+  final String? url;
+  final String network;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => WithNetwork(
+    network: network,
+    size: size,
+    child: AvatarFace(
+      size: size,
+      borderRadius: BorderRadius.circular((size * .32).roundToDouble()),
+      backgroundColor: Colors.transparent,
+      foregroundImage: url == null
+          ? null
+          : decodedAt(
+              context,
+              cachedNetworkImage(url!, cacheWidth: (size * 3).round()),
+              size,
+            ),
+      child: LetterTile(name, size: size),
+    ),
+  );
+}
+
+/// [child], a picture [size] wide, with the badge of [network] over its corner.
+class WithNetwork extends StatelessWidget {
+  const WithNetwork({
+    super.key,
+    required this.network,
+    required this.child,
+    this.size = AppMetrics.avatar,
+  });
+  final String network;
+  final Widget child;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => network.isEmpty
+      ? child
+      : SizedBox.square(
+          dimension: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              child,
+              PositionedDirectional(
+                end: -4,
+                bottom: -4,
+                child: NetworkMark(
+                  network: network,
+                  size: (size * .34).roundToDouble().clamp(15, 26),
+                ),
+              ),
+            ],
+          ),
+        );
+}

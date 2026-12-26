@@ -717,6 +717,7 @@ class ThemeGraphics {
     this.backdropStyle = 'auto',
     this.cardBorders = true,
     this.liquidGlass = false,
+    this.flatCards = false,
     this.haloScale = 1,
   });
 
@@ -745,6 +746,10 @@ class ThemeGraphics {
   /// blur + saturation lift on floating chrome (see `LiquidGlassStyle`).
   final bool liquidGlass;
 
+  /// Keeps liquid glass to what floats (bars, sheets, menus): cards, fields
+  /// and buttons are plain solid shapes. Only read with [liquidGlass].
+  final bool flatCards;
+
   /// Multiplier on avatar halo ring stroke widths (1 = as designed).
   final double haloScale;
 
@@ -763,6 +768,7 @@ class ThemeGraphics {
         if (backdropStyle != 'auto') 'backdrop_style': backdropStyle,
         if (!cardBorders) 'card_borders': false,
         if (liquidGlass) 'liquid_glass': true,
+        if (flatCards) 'flat_cards': true,
         if (haloScale != 1) 'halo_scale': haloScale,
       };
 
@@ -786,6 +792,7 @@ class ThemeGraphics {
         backdropStyle: '${json['backdrop_style'] ?? 'auto'}',
         cardBorders: json['card_borders'] != false,
         liquidGlass: json['liquid_glass'] == true,
+        flatCards: json['flat_cards'] == true,
         haloScale: parseDouble(json['halo_scale'], 1).clamp(.2, 2.0),
       );
 }
@@ -1005,12 +1012,19 @@ ThemeTokens skyLightTokens({Color? accent}) => ThemeTokens(
       accent: accent ?? AppColors.primary,
       secondaryAccent: AppColors.cyan,
       scaffold: const Color(0xFFF3F3F5),
-      surface: const Color(0xFFFBFBFC),
+      surface: Colors.white,
       surfaceHigh: const Color(0xFFFFFFFF),
       inputFill: Colors.white,
       cardAlpha: 0.96,
       overlayAlpha: 0.88,
       blurSigma: 16,
+      radiusCard: AppShape.inner,
+      fontFamily: 'Vazirmatn',
+      titleWeight: 700,
+      labelWeight: 600,
+      letterSpacingDisplay: 0,
+      letterSpacingTitle: 0,
+      navHeight: 64,
       success: AppColors.success,
       warning: AppColors.warning,
       danger: AppColors.danger,
@@ -1019,13 +1033,20 @@ ThemeTokens skyLightTokens({Color? accent}) => ThemeTokens(
 ThemeTokens skyDarkTokens({Color? accent}) => ThemeTokens(
       accent: accent ?? AppColors.primary,
       secondaryAccent: AppColors.cyan,
-      scaffold: const Color(0xFF0A0A0C),
-      surface: const Color(0xFF141418),
-      surfaceHigh: const Color(0xFF1C1C22),
-      inputFill: const Color(0xFF1C1C22),
+      scaffold: const Color(0xFF0D1211),
+      surface: const Color(0xFF151B1A),
+      surfaceHigh: const Color(0xFF1A2120),
+      inputFill: const Color(0xFF1A2120),
       cardAlpha: 0.92,
       overlayAlpha: 0.86,
       blurSigma: 18,
+      radiusCard: AppShape.inner,
+      fontFamily: 'Vazirmatn',
+      titleWeight: 700,
+      labelWeight: 600,
+      letterSpacingDisplay: 0,
+      letterSpacingTitle: 0,
+      navHeight: 64,
       success: AppColors.success,
       warning: AppColors.warning,
       danger: AppColors.danger,

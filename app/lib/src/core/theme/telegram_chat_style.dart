@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'buddy_tokens.dart';
+import 'design_palette.dart';
+
 /// Chat message look of Telegram for Android: bubble outline, tail and sizes; colours come from the app theme.
 ///
 /// The numbers come from the Telegram Android sources (ChatMessageCell, MessageDrawable.generatePath,
@@ -74,7 +77,37 @@ class TelegramChat {
     );
   }
 
-  static TelegramChat of(BuildContext context) => TelegramChat.fromScheme(Theme.of(context).colorScheme);
+  static TelegramChat of(BuildContext context) {
+    final base = TelegramChat.fromScheme(Theme.of(context).colorScheme);
+    if (!(BuddyTokens.maybeOf(context)?.flatCards ?? false)) return base;
+    final p = context.palette;
+    return base._flat(p);
+  }
+
+  /// The design's bubbles: a quiet accent with plain ink for yours, a card for theirs.
+  TelegramChat _flat(DesignPalette p) => TelegramChat._(
+    dark: dark,
+    bubbleIn: p.bubbleIn,
+    bubbleOut: p.bubbleOut,
+    textIn: p.ink,
+    textOut: p.ink,
+    timeIn: p.muted,
+    timeOut: p.secondary,
+    linkIn: p.accentText,
+    linkOut: p.onSoft,
+    checkOut: p.accentText,
+    nameIn: p.accentText,
+    nameOut: p.onSoft,
+    lineIn: p.accent,
+    lineOut: p.onSoft,
+    seekIn: p.accent.withValues(alpha: .25),
+    seekOut: p.onSoft.withValues(alpha: .25),
+    fillIn: p.accentText,
+    fillOut: p.accentText,
+    fileIn: p.ask,
+    fileOut: p.onSoft.withValues(alpha: .1),
+    service: service,
+  );
 
   Color bubble(bool mine) => mine ? bubbleOut : bubbleIn;
   Color text(bool mine) => mine ? textOut : textIn;
@@ -116,18 +149,18 @@ class TelegramChat {
   ];
 
   // Sizes in dp / sp, as in ChatMessageCell.
-  static const double radius = 17; // bubble corner
+  static const double radius = 18; // bubble corner
   static const double near = 6; // corner on the side a run of messages is joined on
   static const double mediaRadius = 15; // a photo with no bubble round it
-  static const double textSize = 16;
-  static const double nameSize = 14;
+  static const double textSize = 15;
+  static const double nameSize = 13;
   static const double timeSize = 12;
-  static const double serviceSize = 14;
+  static const double serviceSize = 12;
   static const double voiceButton = 44;
 
   /// Space the text keeps from the bubble's edges. The tail's side is wider in Telegram only by the tail itself,
   /// which here is drawn outside the box.
-  static const EdgeInsets padding = EdgeInsets.fromLTRB(11, 7, 11, 6);
+  static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 8, 12, 7);
 
   /// The widest a bubble gets on a screen [width] dp wide.
   static double maxBubble(double width) => (width - 80).clamp(240.0, 480.0);
@@ -143,8 +176,11 @@ class TelegramBubbleBorder extends ShapeBorder {
     required this.tailAtRight,
     this.joinedAbove = false,
     this.joinedBelow = false,
+    this.tight = false,
   });
 
+  /// A tight corner in place of the tail.
+  final bool tight;
   final bool tailAtRight;
   final bool joinedAbove;
   final bool joinedBelow;
@@ -171,8 +207,9 @@ class TelegramBubbleBorder extends ShapeBorder {
     double cap(double v) => math.min(v, h / 2);
     // Corners, clockwise from the top left, when the tail is on the right; mirrored below for the left.
     final topNear = cap(joinedAbove ? n : r);
-    final botNear = cap(joinedBelow ? n : r);
+    final botNear = cap(joinedBelow || tight ? n : r);
     final rr = cap(r);
+    final hasTail = this.hasTail && !tight;
     final path = Path();
     final l = rect.left, rt = rect.right, t = rect.top, b = rect.bottom;
     if (tailAtRight) {
@@ -219,10 +256,11 @@ class TelegramBubbleBorder extends ShapeBorder {
       other is TelegramBubbleBorder &&
       other.tailAtRight == tailAtRight &&
       other.joinedAbove == joinedAbove &&
-      other.joinedBelow == joinedBelow;
+      other.joinedBelow == joinedBelow &&
+      other.tight == tight;
 
   @override
-  int get hashCode => Object.hash(tailAtRight, joinedAbove, joinedBelow);
+  int get hashCode => Object.hash(tailAtRight, joinedAbove, joinedBelow, tight);
 }
 
 /// A date or service line between messages: white 14sp text on a fully round, translucent pill.

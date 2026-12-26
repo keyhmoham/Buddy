@@ -2,99 +2,91 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../core/layout/breakpoints.dart';
-
 import '../../app_dependencies.dart';
 import '../../core/cache/read_cache.dart';
-import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_shape.dart';
-import '../../data/models/bot.dart';
+import '../../core/network/messenger_api.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/theme/design_palette.dart';
+import '../../data/models/messenger_find.dart';
 import '../../data/models/post.dart';
 import '../../data/models/space.dart';
-import '../../shared/widgets/bot_avatar.dart';
-import '../../shared/widgets/glass_surface.dart';
+import '../../shared/widgets/design/line_icon.dart';
+import '../../shared/widgets/design/page_parts.dart';
+import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/segmented_tab_bar.dart';
 import '../../shared/widgets/sky_ui.dart';
-import '../assistant/assistant_common.dart';
-import '../assistant/tasks_panel.dart';
-import '../home/presentation/workspace_entry.dart' as entry;
-import '../../core/network/messenger_api.dart';
-import '../../data/models/messenger_find.dart';
 import '../bridges/bridged_summary.dart';
 import '../bridges/network_mark.dart';
-import '../messenger/presentation/chat_page.dart';
 import '../search_feed/presentation/rich_post_parser.dart' show markupPreview;
-import 'explore_market.dart' as store;
 import 'explore_text.dart';
 import 'network/network_results.dart';
 import 'network/network_search.dart';
 import 'today_controller.dart';
 
-/// What the Explore search can be narrowed to. [all] searches every kind and
-/// groups the answers; the others show only their own kind.
-enum ExploreScope {
-  all,
-  people,
-  spaces,
-  chats,
-  channels,
-  messages,
-  media,
-  posts,
-  bots,
-  agents,
-  apps,
-  themes,
-  tasks,
-}
+/// The tabs of the search. [all] shows the best answers of every kind; each of
+/// the others shows all of its own.
+enum ExploreScope { all, chats, people, channels, posts, apps }
 
 String exploreScopeLabel(BuildContext context, ExploreScope s) => switch (s) {
   ExploreScope.all => exploreText(context, 'All', 'همه'),
-  ExploreScope.people => exploreText(context, 'People', 'افراد'),
-  ExploreScope.spaces => exploreText(context, 'Spaces', 'فضاها'),
   ExploreScope.chats => exploreText(context, 'Chats', 'گفتگوها'),
+  ExploreScope.people => exploreText(context, 'People', 'افراد'),
+  ExploreScope.channels => exploreText(context, 'Channels', 'کانال‌ها'),
   ExploreScope.posts => exploreText(context, 'Posts', 'پست‌ها'),
-  ExploreScope.channels => exploreText(context, 'Channels & groups', 'کانال‌ها و گروه‌ها'),
-  ExploreScope.messages => exploreText(context, 'Messages', 'پیام‌ها'),
-  ExploreScope.media => exploreText(context, 'Media', 'رسانه'),
-  ExploreScope.bots => exploreText(context, 'Bots & mini apps', 'ربات‌ها و مینی‌اپ‌ها'),
-  ExploreScope.agents => exploreText(context, 'Agents', 'عامل‌ها'),
   ExploreScope.apps => exploreText(context, 'Apps', 'برنامه‌ها'),
-  ExploreScope.themes => exploreText(context, 'Themes', 'پوسته‌ها'),
-  ExploreScope.tasks => exploreText(context, 'Tasks', 'کارها'),
 };
 
-/// What a scope asks the person's messengers for, in the order it is shown. Empty: that scope is Buddy's own.
+/// What Buddy itself has answers of.
+enum HitKind { chats, spaces, people, posts, agents, apps, themes, tasks }
+
+/// Buddy's own kinds on a tab.
+Set<HitKind> hitKindsOf(ExploreScope s) => switch (s) {
+  ExploreScope.all => {...HitKind.values},
+  ExploreScope.chats => const {HitKind.chats, HitKind.spaces},
+  ExploreScope.people => const {HitKind.people},
+  ExploreScope.channels => const {HitKind.spaces},
+  ExploreScope.posts => const {HitKind.posts},
+  ExploreScope.apps => const {HitKind.agents, HitKind.apps, HitKind.themes},
+};
+
+/// What a tab asks the person's messengers for, in the order it is shown.
 List<String> findKindsOf(ExploreScope s) => switch (s) {
-  ExploreScope.all => const [FindKinds.people, FindKinds.channels, FindKinds.groups, FindKinds.joined, FindKinds.bots, FindKinds.apps, FindKinds.messages, FindKinds.posts],
+  ExploreScope.all => [
+    for (final t in ExploreScope.values)
+      if (t != ExploreScope.all) ...findKindsOf(t),
+  ],
+  ExploreScope.chats => const [FindKinds.joined, FindKinds.messages],
   ExploreScope.people => const [FindKinds.people],
-  ExploreScope.channels => const [FindKinds.channels, FindKinds.groups, FindKinds.joined, FindKinds.servers, FindKinds.feeds, FindKinds.packs],
-  ExploreScope.messages => const [FindKinds.messages],
-  ExploreScope.media => const [FindKinds.media],
+  ExploreScope.channels => const [
+    FindKinds.channels,
+    FindKinds.groups,
+    FindKinds.servers,
+    FindKinds.feeds,
+    FindKinds.packs,
+  ],
   ExploreScope.posts => const [FindKinds.posts],
-  ExploreScope.bots => const [FindKinds.apps, FindKinds.bots],
-  _ => const [],
+  ExploreScope.apps => const [FindKinds.apps, FindKinds.bots],
 };
-
-/// The tab that shows all of a kind.
-ExploreScope _scopeOfKind(String kind) => ExploreScope.values.firstWhere((s) => s != ExploreScope.all && findKindsOf(s).contains(kind), orElse: () => ExploreScope.all);
 
 /// One search answer, whatever kind it is.
 class ExploreHit {
   const ExploreHit({
-    required this.scope,
+    required this.kind,
     required this.title,
     this.subtitle = '',
     this.id = '',
     this.avatar = '',
+    this.at,
     this.payload,
   });
-  final ExploreScope scope;
+  final HitKind kind;
   final String title;
   final String subtitle;
   final String id;
   final String avatar;
+
+  /// When it was last busy, for a chat or a post.
+  final DateTime? at;
 
   /// The record it came from: a chat, a post, a market listing, a task...
   final Object? payload;
@@ -106,7 +98,10 @@ class ExploreSearchController extends ChangeNotifier {
   ExploreSearchController(this.dependencies, {required this.today}) {
     final repo = dependencies.messengers, api = dependencies.messengerApi;
     if (repo != null && api is MessengerFinder) {
-      network = NetworkSearch(repo, api as MessengerFinder)..addListener(notifyListeners);
+      final finder = api as MessengerFinder;
+      network = NetworkSearch(repo, finder)..addListener(notifyListeners);
+      popular = NetworkSearch(repo, finder, choices: network)
+        ..addListener(notifyListeners);
       // Explore may be the first page opened: which networks there are is asked here too.
       if (repo.available == null) unawaited(repo.init());
     }
@@ -115,17 +110,57 @@ class ExploreSearchController extends ChangeNotifier {
   /// The search in the person's messengers; null when this node or build has none.
   NetworkSearch? network;
 
-  static const _networkOnly = {ExploreScope.channels, ExploreScope.messages, ExploreScope.media, ExploreScope.bots};
+  /// What the messengers show with no words asked, for the resting page. It
+  /// asks the networks the person chose for [network].
+  NetworkSearch? popular;
 
-  /// The scopes that lead somewhere: a tab only messengers can fill shows when one of them can.
-  List<ExploreScope> get scopes => [
-    for (final s in ExploreScope.values)
-      if (!_networkOnly.contains(s) ||
-          s == _scope ||
-          (network?.offers({...findKindsOf(s)}) ?? false) ||
-          (s == ExploreScope.messages && (dependencies.messengers?.hasAccounts ?? false)))
-        s,
-  ];
+  Future<void> askPopular() async {
+    await network?.restored;
+    if (!_disposed) {
+      popular?.look('', const {FindKinds.channels, FindKinds.feeds});
+    }
+  }
+
+  /// What the Chats tab is narrowed to: everything ([allChats]), the messages
+  /// ([FindKinds.messages]) or one kind of media.
+  static const allChats = '';
+  String _chats = allChats;
+  String get chatFilter => _chats;
+
+  /// The choices of the Chats tab; only the first when nothing can be searched.
+  List<String> get chatFilters {
+    const order = ['photo', 'video', 'file', 'link', 'gif', 'music', 'voice'];
+    final offered = {
+      for (final s in network?.sources ?? const <FindSource>[])
+        for (final o in s.offers)
+          if (o.kind == FindKinds.media) ...o.media,
+    };
+    return [
+      allChats,
+      if (dependencies.messengers?.hasAccounts ?? false) FindKinds.messages,
+      for (final m in order)
+        if (offered.contains(m)) m,
+    ];
+  }
+
+  void setChatFilter(String f) {
+    if (f == _chats) return;
+    _chats = f;
+    if (_onMedia) network?.setMedia(f);
+    _look();
+    notifyListeners();
+  }
+
+  bool get _onMedia => _chats != allChats && _chats != FindKinds.messages;
+
+  /// What the messengers are asked for as the page stands.
+  List<String> get findKinds => _scope != ExploreScope.chats || _chats == allChats
+      ? findKindsOf(_scope)
+      : [_onMedia ? FindKinds.media : _chats];
+
+  /// Whether the page shows Buddy's own answers: not when it is narrowed to
+  /// messages or media.
+  bool get showsOwn => _scope != ExploreScope.chats || _chats == allChats;
 
   /// The person pressed search: the words go to the messengers too.
   void submit() => network?.submit();
@@ -133,12 +168,14 @@ class ExploreSearchController extends ChangeNotifier {
   final AppDependencies dependencies;
   final TodayController today;
 
-  static const _perGroup = 3;
+  /// One more than the page shows of a kind, to know whether there are more.
+  static const _perGroup = 4;
   static const _perScope = 20;
 
   String _query = '';
   ExploreScope _scope = ExploreScope.all;
-  Map<ExploreScope, List<ExploreHit>> results = const {};
+  Map<HitKind, List<ExploreHit>> results = const {};
+  String _resultsFor = '';
   bool loading = false;
   bool failed = false;
   Set<String> installedBotIds = const {};
@@ -160,13 +197,26 @@ class ExploreSearchController extends ChangeNotifier {
   ExploreScope get scope => _scope;
 
   /// Whether the page shows answers instead of its resting content.
-  bool get active => _query.trim().isNotEmpty || _scope != ExploreScope.all;
+  bool get active =>
+_open || !resting;
+
+  /// Nothing is asked for yet: the page keeps its resting content.
+  bool get resting => _query.trim().isEmpty && _scope == ExploreScope.all;
+
+  /// The person is in the field, so the page is a search even with no words yet.
+  bool _open = false;
+  void open() {
+    if (_open) return;
+    _open = true;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
     _disposed = true;
     _debounce?.cancel();
     network?.dispose();
+    popular?.dispose();
     super.dispose();
   }
 
@@ -181,6 +231,7 @@ class ExploreSearchController extends ChangeNotifier {
   void setScope(ExploreScope s) {
     if (s == _scope) return;
     _scope = s;
+    _chats = allChats;
     _look();
     _schedule(immediate: true);
     notifyListeners();
@@ -191,6 +242,8 @@ class ExploreSearchController extends ChangeNotifier {
     _generation++;
     _query = '';
     _scope = ExploreScope.all;
+    _chats = allChats;
+    _open = false;
     network?.clear();
     results = const {};
     loading = false;
@@ -198,11 +251,11 @@ class ExploreSearchController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _look() => network?.look(_query, {if (active) ...findKindsOf(_scope)});
+  void _look() => network?.look(_query, {if (!resting) ...findKinds});
 
   void _schedule({bool immediate = false}) {
     _debounce?.cancel();
-    if (!active) {
+    if (resting) {
       _generation++;
       results = const {};
       loading = false;
@@ -222,10 +275,8 @@ class ExploreSearchController extends ChangeNotifier {
     final q = _query.trim();
     final scope = _scope;
     final limit = scope == ExploreScope.all ? _perGroup : _perScope;
-    final kinds = scope == ExploreScope.all
-        ? ExploreScope.values.where((s) => s != ExploreScope.all).toList()
-        : [scope];
-    final out = <ExploreScope, List<ExploreHit>>{};
+    final kinds = hitKindsOf(scope);
+    final out = <HitKind, List<ExploreHit>>{};
     var anyFailed = false;
     await Future.wait([
       for (final kind in kinds)
@@ -240,7 +291,10 @@ class ExploreSearchController extends ChangeNotifier {
       _loadInstalled(),
     ]);
     if (_disposed || generation != _generation) return;
-    results = out;
+    // What other tabs answered to the same words stays, so an empty tab can
+    // say where there is something.
+    results = {if (_resultsFor == q) ...results, ...out};
+    _resultsFor = q;
     failed = anyFailed && out.values.every((v) => v.isEmpty);
     loading = false;
     notifyListeners();
@@ -255,30 +309,30 @@ class ExploreSearchController extends ChangeNotifier {
   }
 
   Future<List<ExploreHit>> _fetch(
-    ExploreScope kind,
+    HitKind kind,
     String q,
     int limit,
   ) async {
     final service = dependencies.service;
     switch (kind) {
-      case ExploreScope.people:
+      case HitKind.people:
         final users = await service.searchUsers(q, limit: limit, offset: 0);
         return [
           for (final u in users)
             ExploreHit(
-              scope: kind,
+              kind: kind,
               title: u.handle,
               subtitle: '@${u.handle}',
               id: u.id,
               avatar: u.avatar,
             ),
         ];
-      case ExploreScope.spaces:
+      case HitKind.spaces:
         final spaces = await service.searchSpaces(q, limit: limit, offset: 0);
         return [
           for (final sp in spaces)
             ExploreHit(
-              scope: kind,
+              kind: kind,
               title: '${sp['name'] ?? ''}',
               id: '${sp['id'] ?? ''}',
               subtitle: sp['member'] == false
@@ -288,7 +342,7 @@ class ExploreSearchController extends ChangeNotifier {
               payload: sp,
             ),
         ];
-      case ExploreScope.chats:
+      case HitKind.chats:
         final theirs = _messengerChats(q);
         var own = const <ChatSummary>[];
         try {
@@ -302,17 +356,18 @@ class ExploreSearchController extends ChangeNotifier {
         return [
           for (final c in chats.take(limit))
             ExploreHit(
-              scope: kind,
+              kind: kind,
               title: c.title,
               id: c.isBridged ? c.roomId : c.spaceId,
               subtitle: c.lastBody.isEmpty
                   ? (c.isBridged ? networkName(c.network) : '')
                   : markupPreview(c.lastBody),
               avatar: c.peer?.avatar ?? '',
+              at: c.updatedAt,
               payload: c,
             ),
         ];
-      case ExploreScope.posts:
+      case HitKind.posts:
         final posts = await service.searchPosts(
           q,
           following: true,
@@ -322,20 +377,22 @@ class ExploreSearchController extends ChangeNotifier {
         return [
           for (final p in posts)
             ExploreHit(
-              scope: kind,
-              title: _firstLine(p.body),
+              kind: kind,
+              title: postAuthor(p, _t('Post', 'پست')),
               id: p.id,
-              subtitle: _t('From your Following feed', 'از فید دنبال‌شده‌ها'),
+              subtitle: _firstLine(p.body, _t('Post', 'پست')),
+              avatar: p.authorAvatar,
+              at: p.createdAt,
               payload: p,
             ),
         ];
-      case ExploreScope.agents:
-      case ExploreScope.apps:
-      case ExploreScope.themes:
+      case HitKind.agents:
+      case HitKind.apps:
+      case HitKind.themes:
         final listings = await service.fetchMarket(
           type: switch (kind) {
-            ExploreScope.apps => 'tool',
-            ExploreScope.themes => 'theme',
+            HitKind.apps => 'tool',
+            HitKind.themes => 'theme',
             _ => 'agent',
           },
           query: q,
@@ -345,23 +402,24 @@ class ExploreSearchController extends ChangeNotifier {
         return [
           for (final l in listings)
             ExploreHit(
-              scope: kind,
+              kind: kind,
               title: l.name,
               id: l.botId,
               subtitle: [
                 switch (kind) {
-                  ExploreScope.apps => _t('App', 'برنامه'),
-                  ExploreScope.themes => _t('Theme', 'پوسته'),
+                  HitKind.apps => _t('App', 'برنامه'),
+                  HitKind.themes => _t('Theme', 'پوسته'),
                   _ => _t('Agent', 'عامل'),
                 },
-                if (l.installs > 0) '${l.installs}',
+                if (l.installs > 0)
+                  persian ? persianDigits('${l.installs}') : '${l.installs}',
                 if (l.description.isNotEmpty) l.description,
               ].join(' · '),
               avatar: l.avatar,
               payload: l,
             ),
         ];
-      case ExploreScope.tasks:
+      case HitKind.tasks:
         final needle = q.toLowerCase();
         bool hit(String? a, [String? b]) =>
             needle.isEmpty ||
@@ -371,21 +429,25 @@ class ExploreSearchController extends ChangeNotifier {
           for (final t in today.tasks)
             if (hit('${t['title']}', '${t['summary']}'))
               ExploreHit(
-                scope: kind,
+                kind: kind,
                 title: '${t['title'] ?? ''}',
-                subtitle: '${t['status']}'.replaceAll('_', ' '),
+                subtitle: _taskStatus('${t['status']}'),
                 id: '${t['id']}',
                 payload: {'task': t},
               ),
         ].take(limit).toList();
-      case ExploreScope.all:
-      case ExploreScope.channels:
-      case ExploreScope.messages:
-      case ExploreScope.media:
-      case ExploreScope.bots:
-        return const [];
     }
   }
+
+  String _taskStatus(String status) => switch (status) {
+    'needs_input' => _t('Needs input', 'منتظر پاسخ شما'),
+    'ready_for_review' => _t('Ready for review', 'آماده‌ی بررسی'),
+    'failed' => _t('Failed', 'ناموفق'),
+    'working' => _t('Working', 'در حال انجام'),
+    'suggested' => _t('Suggested', 'پیشنهادی'),
+    'resolved' => _t('Done', 'انجام‌شده'),
+    _ => _t('Task', 'کار'),
+  };
 
   static final _never = DateTime.fromMillisecondsSinceEpoch(0);
 
@@ -400,34 +462,40 @@ class ExploreSearchController extends ChangeNotifier {
     ];
   }
 
-  static String _firstLine(String body) {
+  static String _firstLine(String body, String none) =>
+      postLine(body, none: none);
+}
+
+/// The first line of a post that says something, without its markup.
+String postLine(String body, {String none = ''}) {
     final line = body
         .split('\n')
         .map((l) => l.replaceAll(RegExp(r'^[#>*\-\s]+'), '').trim())
-        .firstWhere((l) => l.isNotEmpty, orElse: () => 'Post');
+        .firstWhere((l) => l.isNotEmpty, orElse: () => none);
     return line.length > 90 ? '${line.substring(0, 90)}…' : line;
-  }
 }
 
-/// The pill-shaped search field with its scope chips, as the page's header.
+/// Who wrote [p], as the node told it.
+String postAuthor(SocialPost p, String none) =>
+    [p.authorName, p.authorHandle].firstWhere((s) => s.isNotEmpty, orElse: () => none);
+
+/// What stays at the top of Explore: the field, and while something is being
+/// searched the filter, Cancel, and the tabs under them.
 class ExploreSearchHeader extends StatefulWidget {
   const ExploreSearchHeader({
     super.key,
     required this.controller,
+    required this.dependencies,
     this.focusNode,
-    this.crest,
-    this.below,
+    this.title,
   });
 
   final ExploreSearchController controller;
+  final AppDependencies dependencies;
   final FocusNode? focusNode;
 
-  /// Shown above the field while nothing is being searched (the
-  /// assistant's avatar and greeting).
-  final Widget? crest;
-
-  /// Shown under the field while nothing is being searched (suggestions).
-  final Widget? below;
+  /// Shown above the field while nothing is being searched.
+  final Widget? title;
 
   @override
   State<ExploreSearchHeader> createState() => _ExploreSearchHeaderState();
@@ -435,8 +503,8 @@ class ExploreSearchHeader extends StatefulWidget {
 
 class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
   final _field = TextEditingController();
-  // Keeps the field's text and focus when the page swaps between the
-  // landing layout and the results layout.
+  // Keeps the field's text and focus when the page swaps between its resting
+  // layout and the results.
   final _pillKey = GlobalKey();
   late final FocusNode _focus = widget.focusNode ?? FocusNode();
 
@@ -444,14 +512,20 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
   void initState() {
     super.initState();
     widget.controller.addListener(_sync);
+    _focus.addListener(_focused);
   }
 
   @override
   void dispose() {
     widget.controller.removeListener(_sync);
+    _focus.removeListener(_focused);
     _field.dispose();
     if (widget.focusNode == null) _focus.dispose();
     super.dispose();
+  }
+
+  void _focused() {
+    if (_focus.hasFocus) widget.controller.open();
   }
 
   /// Keeps the field in step when the page clears the search itself.
@@ -462,51 +536,97 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
     if (mounted) setState(() {});
   }
 
+  void _cancel() {
+    _focus.unfocus();
+    widget.controller.clear();
+    _field.clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     widget.controller.persian =
         Localizations.localeOf(context).languageCode == 'fa';
     final c = widget.controller;
-    if (!c.active && (widget.crest != null || widget.below != null)) {
+    final net = c.network;
+    final field = KeyedSubtree(key: _pillKey, child: _pill(context));
+    if (!c.active) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.crest != null) widget.crest!,
-          KeyedSubtree(key: _pillKey, child: _pill(context)),
-          if (widget.below != null) widget.below!,
+          ?widget.title,
+          Row(children: [Expanded(child: field)]),
         ],
       );
     }
+    final p = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
-            Expanded(
-              child: KeyedSubtree(
-                key: _pillKey,
-                child: _pill(context),
+            Expanded(child: field),
+            const SizedBox(width: 2),
+            if (net != null && net.sources.isNotEmpty) ...[
+              RoundAction(
+                icon: LineIcons.filter,
+                tooltip: exploreText(
+                  context,
+                  'Where to search',
+                  'کجا جستجو شود',
+                ),
+                dot: net.chosen,
+                onPressed: () => unawaited(
+                  showAppSheet<void>(
+                    context,
+                    SourcesSheet(
+                      search: net,
+                      dependencies: widget.dependencies,
+                    ),
+                  ),
+                ),
               ),
+              const SizedBox(width: 2),
+            ],
+            TextButton(
+              onPressed: _cancel,
+              style: TextButton.styleFrom(
+                foregroundColor: p.accentText,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                minimumSize: const Size(44, 44),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  fontSize: AppText.body,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              child: Text(exploreText(context, 'Cancel', 'انصراف')),
             ),
-            if (c.active)
-              TextButton(
-                onPressed: () {
-                  c.clear();
-                  _field.clear();
-                  _focus.unfocus();
-                },
-                child: Text(exploreText(context, 'Cancel', 'انصراف')),
-              ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         SegmentedTabBar(
           key: const ValueKey('explore-scopes'),
-          labels: [for (final s in c.scopes) exploreScopeLabel(context, s)],
-          selectedIndex: c.scopes.indexOf(c.scope),
-          onTap: (i) => c.setScope(c.scopes[i]),
-          // As wide as the page: there are more tabs than a phone shows, and the bar scrolls to the chosen one.
+          labels: [
+            for (final s in ExploreScope.values) exploreScopeLabel(context, s),
+          ],
+          selectedIndex: c.scope.index,
+          onTap: (i) => c.setScope(ExploreScope.values[i]),
           width: double.infinity,
+        ),
+        // The search is under way: a thin line, so nothing on the page moves.
+        SizedBox(
+          height: 4,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 1, 18, 1),
+            child: c.loading || (net?.busy ?? false)
+                ? const LinearProgressIndicator(
+                    key: ValueKey('explore-progress'),
+                    minHeight: 2,
+                  )
+                : null,
+          ),
         ),
       ],
     );
@@ -524,528 +644,20 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       onSubmitted: (_) => c.submit(),
       hintText: exploreText(
         context,
-        'Search Buddy, or ask…',
-        'در بادی جستجو کنید یا بپرسید…',
+        'Search or ask Buddy',
+        'جستجو یا پرسش از بادی',
       ),
       trailing: c.query.isNotEmpty
-          ? IconButton(
+          ? RoundAction(
+              icon: LineIcons.close,
+              iconSize: 20,
               tooltip: exploreText(context, 'Clear', 'پاک کردن'),
-              visualDensity: VisualDensity.compact,
               onPressed: () {
                 c.setQuery('');
                 _field.clear();
               },
-              icon: const Icon(Icons.close_rounded, size: 18),
             )
           : null,
     );
   }
-}
-
-/// The answers: an "Ask Buddy" row, then one card per kind of answer, each
-/// card a vertical list.
-class ExploreResults extends StatelessWidget {
-  const ExploreResults({
-    super.key,
-    required this.controller,
-    required this.dependencies,
-    required this.onAsk,
-    this.onOpenSpace,
-  });
-
-  final ExploreSearchController controller;
-  final AppDependencies dependencies;
-  final ValueChanged<String> onAsk;
-  final ValueChanged<String>? onOpenSpace;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controller,
-    builder: (context, _) {
-      final scheme = Theme.of(context).colorScheme;
-      final q = controller.query.trim();
-      final groups = _groups(context);
-      final net = controller.network;
-      final kinds = findKindsOf(controller.scope);
-      final overview = controller.scope == ExploreScope.all;
-      final networked = net != null && kinds.isNotEmpty && net.offers({...kinds});
-      final found = networked && (net.busy || net.slotsOf({...kinds}).any((s) => s.state != FindState.idle));
-      final showsKept = net != null && net.kept.isNotEmpty && (overview || controller.scope == ExploreScope.messages);
-      final empty = groups.every((g) => g.hits.isEmpty);
-      // Messengers were asked and every one of them came back with nothing.
-      final nothing = found && !net.busy && net.hitsOf({...kinds}).isEmpty && net.slotsOf({...kinds}).every((s) => s.state == FindState.done && (s.asked || !s.offer.quota));
-      // Something else on the page answers, or is about to be asked, so "no results" would be wrong.
-      final quiet = showsKept || (found && !nothing) || (networked && net.submitted == null);
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (q.isNotEmpty) _AskRow(query: q, onAsk: onAsk),
-          if (networked) NetworkBar(search: net, dependencies: dependencies),
-          if (networked) FindFilters(search: net),
-          if (controller.loading && empty && !quiet)
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 36),
-              child: Center(child: CircularProgressIndicator()),
-            )
-          else if (empty && !quiet)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 36),
-              child: Text(
-                controller.failed
-                    ? exploreText(
-                        context,
-                        'Search is unavailable right now.',
-                        'جستجو فعلاً در دسترس نیست.',
-                      )
-                    : q.isEmpty
-                    ? exploreText(
-                        context,
-                        'Type to search this kind.',
-                        'برای جستجو چیزی بنویسید.',
-                      )
-                    : exploreText(
-                        context,
-                        'No results for “$q”.',
-                        'نتیجه‌ای برای «$q» نیست.',
-                      ),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: scheme.onSurfaceVariant),
-              ),
-            ),
-          for (final g in groups)
-            if (g.hits.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(4, 16, 4, 6),
-                child: Text(
-                  g.label.toUpperCase(),
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: .8,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              GlassSurface(
-                borderRadius: AppShape.borderRadius(context, 20),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < g.hits.length; i++) ...[
-                        if (i > 0)
-                          Divider(height: 1, color: scheme.outlineVariant),
-                        _HitRow(
-                          hit: g.hits[i],
-                          dependencies: dependencies,
-                          controller: controller,
-                          onOpenSpace: onOpenSpace,
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          if (showsKept)
-            KeptSection(
-              search: net,
-              dependencies: dependencies,
-              query: q,
-              brief: overview,
-              onAll: () => controller.setScope(ExploreScope.messages),
-            ),
-          if (networked)
-            NetworkSections(
-              search: net,
-              dependencies: dependencies,
-              kinds: kinds,
-              brief: overview,
-              onShowKind: (k) => controller.setScope(_scopeOfKind(k)),
-            ),
-        ],
-      );
-    },
-  );
-
-  List<_Group> _groups(BuildContext context) {
-    final r = controller.results;
-    List<ExploreHit> of(List<ExploreScope> kinds) => [
-      for (final k in kinds) ...?r[k],
-    ];
-    if (controller.scope != ExploreScope.all) {
-      return [
-        _Group(
-          exploreScopeLabel(context, controller.scope),
-          of([controller.scope]),
-        ),
-      ];
-    }
-    return [
-      _Group(
-        exploreText(context, 'Your tasks', 'کارهای شما'),
-        of([ExploreScope.tasks]),
-      ),
-      _Group(
-        exploreText(
-          context,
-          'Agents & apps · Store',
-          'عامل‌ها و برنامه‌ها · فروشگاه',
-        ),
-        of([ExploreScope.agents, ExploreScope.apps, ExploreScope.themes]),
-      ),
-      _Group(
-        exploreText(context, 'People & spaces', 'افراد و فضاها'),
-        of([ExploreScope.people, ExploreScope.spaces]),
-      ),
-      _Group(
-        exploreText(context, 'Chats & posts', 'گفتگوها و پست‌ها'),
-        of([ExploreScope.chats, ExploreScope.posts]),
-      ),
-    ];
-  }
-}
-
-class _Group {
-  const _Group(this.label, this.hits);
-  final String label;
-  final List<ExploreHit> hits;
-}
-
-class _AskRow extends StatelessWidget {
-  const _AskRow({required this.query, required this.onAsk});
-  final String query;
-  final ValueChanged<String> onAsk;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 18, bottom: 6),
-      child: Material(
-        color: scheme.primary.withValues(alpha: .08),
-        shape: RoundedRectangleBorder(
-          borderRadius: AppShape.borderRadius(context, 18),
-          side: BorderSide(color: scheme.primary),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const ValueKey('explore-ask-row'),
-          onTap: () => onAsk(query),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              children: [
-                Icon(Icons.auto_awesome_rounded, color: scheme.primary),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        exploreText(
-                          context,
-                          'Ask Buddy: “$query”',
-                          'از بادی بپرسید: «$query»',
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        exploreText(
-                          context,
-                          'Answer from your chats, tasks & files',
-                          'پاسخ از گفتگوها، کارها و فایل‌های شما',
-                        ),
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _HitRow extends StatelessWidget {
-  const _HitRow({
-    required this.hit,
-    required this.dependencies,
-    required this.controller,
-    this.onOpenSpace,
-  });
-
-  final ExploreHit hit;
-  final AppDependencies dependencies;
-  final ExploreSearchController controller;
-  final ValueChanged<String>? onOpenSpace;
-
-  MarketListing? get _listing =>
-      hit.payload is MarketListing ? hit.payload as MarketListing : null;
-
-  bool get _installed =>
-      _listing != null && controller.installedBotIds.contains(_listing!.botId);
-
-  Future<void> _open(BuildContext context) async {
-    final p = hit.payload;
-    switch (hit.scope) {
-      case ExploreScope.chats:
-        if (p is ChatSummary) await showChat(context, dependencies, p);
-      case ExploreScope.posts:
-        if (p is SocialPost) {
-          await entry.showExplorePost(context, dependencies, p);
-        }
-      case ExploreScope.people:
-        await entry.showExploreEntity(
-          context,
-          dependencies,
-          section: 'Users',
-          title: hit.title,
-          id: hit.id,
-        );
-      case ExploreScope.spaces:
-        final member = p is Map && p['member'] != false;
-        if (member && onOpenSpace != null) {
-          onOpenSpace!(hit.title);
-        } else {
-          await entry.showExploreEntity(
-            context,
-            dependencies,
-            section: 'Spaces',
-            title: hit.title,
-            id: hit.id,
-          );
-        }
-      case ExploreScope.agents:
-      case ExploreScope.apps:
-        await entry.showExploreEntity(
-          context,
-          dependencies,
-          section: hit.scope == ExploreScope.apps ? 'Apps' : 'Agents',
-          title: hit.title,
-          id: hit.id,
-        );
-      case ExploreScope.themes:
-        break;
-      case ExploreScope.tasks:
-        await showTasksPanel(context, dependencies);
-        await controller.today.load();
-      default:
-        break;
-    }
-  }
-
-  Future<void> _primary(BuildContext context) async {
-    final listing = _listing;
-    switch (hit.scope) {
-      case ExploreScope.agents:
-      case ExploreScope.apps:
-        if (listing == null) return;
-        if (_installed) return _open(context);
-        if (await store.addListing(context, dependencies, listing)) {
-          controller.markInstalled(listing.botId);
-        }
-      case ExploreScope.themes:
-        if (listing != null) {
-          await store.applyListingTheme(context, dependencies, listing);
-        }
-      case ExploreScope.tasks:
-        final p = hit.payload;
-        if (p is Map &&
-            p['task'] is Map &&
-            p['task']['status'] == 'suggested') {
-          final out = await runAction(
-            context,
-            dependencies,
-            'proactive',
-            'task_start',
-            {'id': hit.id},
-          );
-          if (out != null) {
-            await controller.today.load();
-            await controller.reload();
-          }
-        } else {
-          await _open(context);
-        }
-      default:
-        await _open(context);
-    }
-  }
-
-  String? _action(BuildContext context) {
-    switch (hit.scope) {
-      case ExploreScope.agents:
-      case ExploreScope.apps:
-        return _installed
-            ? exploreText(context, 'Open', 'باز کردن')
-            : exploreText(context, 'Get', 'دریافت');
-      case ExploreScope.themes:
-        return exploreText(context, 'Apply', 'اعمال');
-      case ExploreScope.tasks:
-        final p = hit.payload;
-        if (p is Map &&
-            p['task'] is Map &&
-            p['task']['status'] == 'suggested') {
-          return context.l10n.start;
-        }
-        return null;
-      default:
-        return null;
-    }
-  }
-
-  Widget _leading(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    const size = 38.0;
-    switch (hit.scope) {
-      case ExploreScope.agents:
-      case ExploreScope.apps:
-        return BotAvatar.fromFields(
-          id: hit.id.isEmpty ? hit.title : hit.id,
-          name: hit.title,
-          kind: hit.scope == ExploreScope.apps ? 'tool' : 'agent',
-          avatar: hit.avatar,
-          radius: size / 2,
-        );
-      case ExploreScope.tasks:
-        return _Badge(
-          icon: Icons.task_alt_rounded,
-          color: AppColors.warningOf(context),
-        );
-      case ExploreScope.themes:
-        return _Badge(icon: Icons.palette_outlined, color: scheme.tertiary);
-      case ExploreScope.posts:
-        return _Badge(icon: Icons.dynamic_feed_outlined, color: scheme.primary);
-      case ExploreScope.chats when hit.payload is ChatSummary:
-        final chat = hit.payload as ChatSummary;
-        return SizedBox.square(
-          dimension: size,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              ChatAvatar(chat: chat, radius: size / 2),
-              if (chat.isBridged)
-                PositionedDirectional(
-                  end: -3,
-                  bottom: -3,
-                  child: NetworkMark(network: chat.network, size: 16),
-                ),
-            ],
-          ),
-        );
-      case ExploreScope.spaces:
-        return _Initial(text: hit.title, color: scheme.tertiary);
-      default:
-        return _Initial(text: hit.title, color: scheme.primary);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final action = _action(context);
-    return InkWell(
-      onTap: () => _open(context),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            _leading(context),
-            const SizedBox(width: 11),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    hit.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  if (hit.subtitle.isNotEmpty)
-                    Text(
-                      hit.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (action != null) ...[
-              const SizedBox(width: 8),
-              FilledButton.tonal(
-                onPressed: () => _primary(context),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: const StadiumBorder(),
-                  textStyle: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                child: Text(action),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.icon, required this.color});
-  final IconData icon;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 38,
-    height: 38,
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Icon(icon, size: 19, color: color),
-  );
-}
-
-class _Initial extends StatelessWidget {
-  const _Initial({required this.text, required this.color});
-  final String text;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 38,
-    height: 38,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .16),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Text(
-      text.isEmpty ? '?' : text.characters.first.toUpperCase(),
-      style: TextStyle(fontWeight: FontWeight.w800, color: color),
-    ),
-  );
 }

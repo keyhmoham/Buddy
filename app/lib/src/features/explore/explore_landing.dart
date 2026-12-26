@@ -1,114 +1,433 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-import '../../shared/pet/decillion_look.dart';
+import '../../app_dependencies.dart';
+import '../../core/l10n/when.dart';
+import '../../core/theme/app_shape.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/theme/design_palette.dart';
+import '../../data/models/messenger_find.dart';
+import '../../data/models/post.dart';
+import '../../shared/widgets/avatar.dart';
+import '../../shared/widgets/design/line_icon.dart';
+import '../../shared/widgets/design/page_parts.dart';
+import '../../shared/widgets/glass_surface.dart';
+import '../assistant/assistant_common.dart';
+import '../assistant/tasks_panel.dart';
+import '../home/presentation/workspace_entry.dart' as entry;
+import 'explore_market.dart' as market;
+import 'explore_search.dart';
 import 'explore_text.dart';
+import 'network/found_actions.dart';
+import 'network/found_sheets.dart';
+import 'network/network_results.dart';
+import 'network/network_search.dart';
+import 'today_controller.dart';
 
-/// The resting page's top: the assistant's own (configurable) creature,
-/// a greeting and a one-line invitation. Tapping the creature opens the
-/// assistant.
-class ExploreCrest extends StatelessWidget {
-  const ExploreCrest({super.key, required this.handle, required this.onTap});
+/// Explore at rest: the day, the places to go, what is popular in the person's
+/// messengers and what those they follow wrote.
+class ExploreLanding extends StatefulWidget {
+  const ExploreLanding({
+    super.key,
+    required this.dependencies,
+    required this.search,
+    required this.today,
+    required this.posts,
+    required this.onFollowing,
+    this.shown = true,
+  });
 
-  final String handle;
-  final VoidCallback onTap;
+  final AppDependencies dependencies;
+  final ExploreSearchController search;
+  final TodayController today;
+
+  /// The newest posts of those the person follows.
+  final List<SocialPost> posts;
+  final VoidCallback onFollowing;
+
+  /// Whether the page is on screen: the messengers are asked for what is
+  /// popular only then.
+  final bool shown;
+
+  @override
+  State<ExploreLanding> createState() => _ExploreLandingState();
+}
+
+class _ExploreLandingState extends State<ExploreLanding> {
+  static const _few = 3, _fewPosts = 2;
+  String? _opening;
+
+  @override
+  void initState() {
+    super.initState();
+    _ask();
+  }
+
+  @override
+  void didUpdateWidget(ExploreLanding old) {
+    super.didUpdateWidget(old);
+    _ask();
+  }
+
+  void _ask() {
+    if (!widget.shown) return;
+    // Not while building: the answer notifies this page.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(widget.search.askPopular());
+    });
+  }
+
+  Future<void> _open(FoundActions actions, FoundAt f) async {
+    if (_opening != null) return;
+    setState(() => _opening = f.hit.id);
+    try {
+      await actions.open(context, f);
+    } finally {
+      if (mounted) setState(() => _opening = null);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final fa = Localizations.localeOf(context).languageCode == 'fa';
-    final hour = DateTime.now().hour;
-    final greeting = hour < 12
-        ? exploreText(context, 'Good morning', 'صبح بخیر')
-        : hour < 18
-        ? exploreText(context, 'Good afternoon', 'عصر بخیر')
-        : exploreText(context, 'Good evening', 'شب بخیر');
-    final name = handle.isEmpty
-        ? ''
-        : fa
-        ? '، $handle'
-        : ', ${handle[0].toUpperCase()}${handle.substring(1)}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 18, bottom: 22),
-      child: Column(
-        children: [
-          GestureDetector(
-            key: const ValueKey('explore-assistant'),
-            behavior: HitTestBehavior.opaque,
-            onTap: onTap,
-            child: DecillionPet(
-              size: 92,
-              interactive: true,
-              semanticLabel: exploreText(
-                context,
-                'Open the assistant',
-                'باز کردن دستیار',
-              ),
+    final deps = widget.dependencies;
+    final c = widget.search;
+    String t(String en, String fa) => exploreText(context, en, fa);
+    final popular = c.popular;
+    final channels = <FoundAt>[
+      if (popular != null)
+        for (final kind in const [FindKinds.channels, FindKinds.feeds])
+          for (final f in popular.hitsOf({kind}))
+            if (!f.hit.joined) f,
+    ];
+    final posts = widget.posts.take(_fewPosts).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TodayCard(controller: widget.today, dependencies: deps),
+        SectionTitle(t('Discover', 'کشف کنید')),
+        _Tiles(
+          children: [
+            PlaceTile(
+              icon: LineIcons.megaphone,
+              label: t('Channels', 'کانال‌ها'),
+              onTap: () => c.setScope(ExploreScope.channels),
             ),
-          ),
-          const SizedBox(height: 14),
-          Text(
-            '$greeting$name',
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            exploreText(
-              context,
-              'Search Buddy, or ask anything',
-              'در بادی جستجو کنید یا هر چیزی بپرسید',
+            PlaceTile(
+              icon: LineIcons.miniApps,
+              label: t('Mini apps', 'مینی‌اپ‌ها'),
+              onTap: () => c.setScope(ExploreScope.apps),
             ),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13.5),
+            PlaceTile(
+              icon: LineIcons.bot,
+              label: t('Agents & apps', 'عامل‌ها و برنامه‌ها'),
+              onTap: () => unawaited(market.openAgents(context, deps)),
+            ),
+            PlaceTile(
+              icon: LineIcons.palette,
+              label: t('Themes', 'پوسته‌ها'),
+              onTap: () => unawaited(market.openThemes(context, deps)),
+            ),
+          ],
+        ),
+        if (channels.isNotEmpty) ...[
+          SectionTitle(
+            t('Popular channels', 'کانال‌های محبوب'),
+            more: t('More', 'بیشتر'),
+            onMore: () => c.setScope(ExploreScope.channels),
+          ),
+          ListCard(
+            children: [
+              for (final f in channels.take(_few))
+                _popularRow(FoundActions(deps, popular!), f),
+            ],
           ),
         ],
+        SectionTitle(
+          t('From those you follow', 'از دنبال‌شده‌ها'),
+          more: t('More', 'بیشتر'),
+          onMore: widget.onFollowing,
+        ),
+        ListCard(
+          children: [
+            if (posts.isEmpty)
+              AppRow(
+                leading: const IconTile(LineIcons.feed),
+                title: t('Nothing new yet', 'هنوز چیز تازه‌ای نیست'),
+                subtitle: Text(
+                  t(
+                    'Posts of the people and spaces you follow show here.',
+                    'پست‌های کسانی که دنبال می‌کنید اینجا می‌آید.',
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppRow.subtitleStyle(context),
+                ),
+                end: const RowArrow(),
+                onTap: widget.onFollowing,
+              ),
+            for (final p in posts) _postRow(p),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _popularRow(FoundActions actions, FoundAt f) => FoundRow(
+    key: ValueKey('popular-${f.source.key}-${f.hit.id}'),
+    found: f,
+    actions: actions,
+    query: '',
+    brief: true,
+    busy: _opening == f.hit.id,
+    onTap: () => unawaited(_open(actions, f)),
+  );
+
+  Widget _postRow(SocialPost p) {
+    final name = postAuthor(p, exploreText(context, 'Post', 'پست'));
+    return AppRow(
+      key: ValueKey('followed-${p.id}'),
+      leading: AvatarPicture(
+        avatar: p.authorAvatar,
+        size: AppMetrics.avatar,
+        fallback: LetterTile(name),
+      ),
+      title: name,
+      titleDirection: textDirectionOf(name),
+      subtitle: SizedBox(
+        width: double.infinity,
+        child: markedText(
+          context,
+          postLine(p.body),
+          '',
+          maxLines: 1,
+          style: AppRow.subtitleStyle(context),
+        ),
+      ),
+      time: agoOf(context, p.createdAt),
+      onTap: () => unawaited(
+        entry.showExplorePost(context, widget.dependencies, p),
       ),
     );
   }
 }
 
-/// One suggestion under the field.
-class ExploreSuggestion {
-  const ExploreSuggestion(this.icon, this.en, this.fa, this.onTap);
-  final IconData icon;
-  final String en;
-  final String fa;
-  final VoidCallback onTap;
+/// Two tiles in a line, as high as the higher of them.
+class _Tiles extends StatelessWidget {
+  const _Tiles({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 8,
+    children: [
+      for (var i = 0; i < children.length; i += 2)
+        IntrinsicHeight(
+          child: Row(
+            spacing: 8,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: children[i]),
+              Expanded(child: children[i + 1]),
+            ],
+          ),
+        ),
+    ],
+  );
 }
 
-/// A few quiet shortcuts under the resting search field.
-class ExploreSuggestions extends StatelessWidget {
-  const ExploreSuggestions({super.key, required this.items});
-  final List<ExploreSuggestion> items;
+/// The day in one card: how much of it is done, what waits for the person and
+/// what comes next. A tap opens the day's page.
+class TodayCard extends StatelessWidget {
+  const TodayCard({
+    super.key,
+    required this.controller,
+    required this.dependencies,
+  });
+
+  final TodayController controller;
+  final AppDependencies dependencies;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) {
+      // A node without tasks has no day to show.
+      if (!controller.loaded || !controller.available) {
+        return const SizedBox.shrink();
+      }
+      final n = localDigits(context, '${controller.needsYou}');
+      final title = controller.needsYou > 0
+          ? exploreText(
+              context,
+              controller.needsYou == 1
+                  ? '1 task is waiting for you'
+                  : '$n tasks are waiting for you',
+              '$n کار منتظر شماست',
+            )
+          : exploreText(
+              context,
+              'Nothing is waiting for you',
+              'کاری منتظر شما نیست',
+            );
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: GlassSurface(
+          key: const ValueKey('home-assistant'),
+          borderRadius: BorderRadius.circular(AppShape.inner),
+          onTap: () async {
+            await showTasksPanel(context, dependencies);
+            await controller.load();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                TodayRing(done: controller.done, total: controller.total),
+                const SizedBox(width: AppMetrics.rowGap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppRow.titleStyle(context),
+                      ),
+                      const SizedBox(height: 1),
+                      Text(
+                        _next(context),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppRow.subtitleStyle(context),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppMetrics.rowGap),
+                const RowArrow(),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  /// The next event of the day, else what the brief leads with, else what the
+  /// agents are doing.
+  String _next(BuildContext context) {
+    final content = controller.briefContent;
+    final now = DateTime.now();
+    for (final e in jsonList(content['calendar'])) {
+      final at = DateTime.tryParse('${e['start']}')?.toLocal();
+      if (at == null || at.isBefore(now)) continue;
+      final time = clockOf(context, at);
+      return exploreText(
+        context,
+        '${e['summary']}, at $time',
+        '${isolated('${e['summary']}')}، ساعت $time',
+      );
+    }
+    for (final e in [
+      ...jsonList(content['needs_you']),
+      ...jsonList(content['tasks']),
+    ]) {
+      final line = [
+        '${e['subject'] ?? ''}',
+        '${e['reason'] ?? ''}',
+      ].where((s) => s.isNotEmpty).map(isolated).join(' · ');
+      if (line.isNotEmpty) return line;
+    }
+    final working = localDigits(context, '${controller.working}');
+    return controller.working > 0
+        ? exploreText(
+            context,
+            '$working in progress',
+            '$working کار در حال انجام',
+          )
+        : exploreText(
+            context,
+            'Your day and your tasks',
+            'برنامه‌ی روز و کارهای شما',
+          );
+  }
+}
+
+/// How many of the day's tasks are done, as a ring around the count.
+class TodayRing extends StatelessWidget {
+  const TodayRing({
+    super.key,
+    required this.done,
+    required this.total,
+    this.size = 44,
+  });
+  final int done, total;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 18),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final s in items)
-            ActionChip(
-              avatar: Icon(s.icon, size: 16, color: scheme.primary),
-              label: Text(exploreText(context, s.en, s.fa)),
-              onPressed: s.onTap,
-              labelStyle: const TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
+    final p = context.palette;
+    return Semantics(
+      label: exploreText(
+        context,
+        '$done of $total tasks done',
+        '${localDigits(context, '$done')} از ${localDigits(context, '$total')} کار انجام شده',
+      ),
+      excludeSemantics: true,
+      child: CustomPaint(
+        painter: _RingPainter(
+          total == 0 ? 0 : done / total,
+          p.accent,
+          p.track,
+        ),
+        child: SizedBox.square(
+          dimension: size,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: FittedBox(
+                child: Text(
+                  localDigits(context, '$done/$total'),
+                  style: TextStyle(
+                    fontSize: AppText.label,
+                    fontWeight: FontWeight.w700,
+                    color: p.ink,
+                  ),
+                ),
               ),
-              backgroundColor: scheme.surfaceContainerHigh,
-              side: BorderSide(color: scheme.outlineVariant),
-              shape: const StadiumBorder(),
-              visualDensity: VisualDensity.compact,
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
+}
+
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.part, this.color, this.track);
+  final double part;
+  final Color color, track;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4;
+    final box = (Offset.zero & size).deflate(2);
+    canvas.drawArc(box, 0, math.pi * 2, false, pen..color = track);
+    canvas.drawArc(
+      box,
+      -math.pi / 2,
+      math.pi * 2 * part.clamp(0, 1),
+      false,
+      pen..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.part != part || old.color != color || old.track != track;
 }

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/buddy_tokens.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/deferred/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
@@ -1785,6 +1787,8 @@ class ChatAvatar extends StatelessWidget {
     final corners = kashi
         ? BorderRadius.circular(chat.direct ? radius : size * .3)
         : context.avatarBorderRadius(size);
+    // Flat packs: a letter on one quiet tile, whoever it is.
+    final flat = BuddyTokens.maybeOf(context)?.flatCards ?? false;
     if (chat.isBuddy) {
       return HaloRing(
         identity: HaloRingCache.agent('buddy'),
@@ -1812,8 +1816,8 @@ class ChatAvatar extends StatelessWidget {
           borderRadius: corners,
           foregroundImage: picture,
           onImageError: picture == null ? null : (_, __) {},
-          backgroundColor: Color.alphaBlend(tone.withValues(alpha: .16), scheme.surface),
-          child: Text(
+          backgroundColor: flat ? Colors.transparent : Color.alphaBlend(tone.withValues(alpha: .16), scheme.surface),
+          child: flat ? LetterTile(chat.title, size: size) : Text(
             _avatarInitial(chat.title),
             style: TextStyle(fontSize: radius * .8, fontWeight: FontWeight.w800, color: tone),
           ),
@@ -1862,13 +1866,15 @@ class ChatAvatar extends StatelessWidget {
           borderRadius: corners,
           foregroundImage: picture,
           onImageError: picture == null ? null : (_, __) {},
-          backgroundColor: tone == null
+          backgroundColor: flat
+              ? Colors.transparent
+              : tone == null
               ? ThemeRoles.wellFill(context)
               : Color.alphaBlend(
                   tone.withValues(alpha: .16),
                   scheme.surface,
                 ),
-          child: Text(
+          child: flat ? LetterTile(name, size: size) : Text(
             _avatarInitial(name),
             style: TextStyle(
               fontSize: radius * .8,
@@ -1880,7 +1886,7 @@ class ChatAvatar extends StatelessWidget {
       );
     }
     final label = chat.roomName.isEmpty ? '#' : chat.roomName;
-    final room = AvatarFace(
+    final room = flat ? LetterTile(label, size: size) : AvatarFace(
       size: size,
       borderRadius: corners,
       backgroundColor: ThemeRoles.wellFill(context),

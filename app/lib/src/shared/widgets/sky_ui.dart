@@ -7,9 +7,11 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_surfaces.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/control_look.dart';
+import '../../core/theme/design_palette.dart';
 import '../../core/theme/design_language.dart';
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/liquid_glass_style.dart';
@@ -18,6 +20,7 @@ import '../../core/theme/theme_pack.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../core/theme/theme_surface.dart';
 import 'avatar_face.dart';
+import 'design/line_icon.dart';
 import 'liquid_glass.dart';
 
 /// Buddy UI primitives — quiet structure first.
@@ -311,7 +314,7 @@ class HaloRing extends StatelessWidget {
     final tokens = BuddyTokens.maybeOf(context);
     // Paper is flat print: no sweep, and no leftover stroke that still reads
     // as a ring. Cached packs may still say halo_style "ring".
-    if (ThemeChrome.isFlat(context)) return child;
+    if (ThemeChrome.isFlat(context) || tokens?.haloStyle == 'none') return child;
     final haloAccent = accent ??
         ThemeRoles.partAccent(context, ThemePartId.halo);
     final haloSecondary =
@@ -505,9 +508,7 @@ class SoftSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final iconSz =
-        (BuddyTokens.maybeOf(context)?.language.iconSize ?? 22) - (dense ? 2 : 0);
+    final p = context.palette;
     return ThemeChrome.searchFrame(
       context,
       TextField(
@@ -520,15 +521,19 @@ class SoftSearchField extends StatelessWidget {
         onTap: onTap,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
-        style: TextStyle(fontSize: dense ? 13 : 14.5),
+        style: TextStyle(
+          fontSize: dense ? AppText.label : AppText.body,
+          height: 1.4,
+          color: p.ink,
+        ),
+        textAlignVertical: TextAlignVertical.center,
         decoration: ThemeChrome.searchDecoration(
           context,
           hintText: context.l10n.data(hintText),
           dense: dense,
-          prefixIcon: Icon(
-            Icons.search_rounded,
-            size: iconSz,
-            color: scheme.onSurfaceVariant,
+          prefixIcon: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
+            child: LineIcon(LineIcons.search, size: 20, color: p.muted),
           ),
           suffixIcon: trailing,
         ),
@@ -934,6 +939,7 @@ extension on FeatureStageCard {
             ink: ink,
             page: Theme.of(context).scaffoldBackgroundColor,
             brightness: scheme.brightness,
+            flat: BuddyTokens.maybeOf(context)?.flatCards ?? false,
           )
         : null;
     if (glass != null) {

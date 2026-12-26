@@ -1,13 +1,18 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show SemanticsRole;
 
+import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_surfaces.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/design_language.dart';
+import '../../core/theme/design_palette.dart';
 import '../../core/theme/liquid_glass_style.dart';
 import '../../core/theme/theme_chrome.dart';
+import 'design/page_parts.dart' show countLabel;
 import 'liquid_glass.dart';
 
 /// The app's signature segmented pill tab control (the same component used by
@@ -16,8 +21,9 @@ import 'liquid_glass.dart';
 /// on wide screens and hide on compact ones. The controller is resolved from
 /// the enclosing [DefaultTabController] unless one is passed explicitly.
 ///
-/// The pill sizes to its tabs and scrolls horizontally when they overflow, so
-/// captions always keep their natural size and every tab stays reachable.
+/// On a phone the pill fills the width and its tabs share what is left over;
+/// on wide screens it sizes to its tabs. Either way it scrolls horizontally when
+/// they overflow, so captions keep their size and every tab stays reachable.
 ///
 /// This is the app's one tab bar style. Screens without a [TabController]
 /// pass [selectedIndex] and [onTap] instead; the bar then keeps its own
@@ -115,14 +121,14 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
     final w = widget.width ?? (compact ? 320 : 440);
     final base = Theme.of(context).textTheme.labelLarge ?? const TextStyle();
     final selectedStyle = base.copyWith(
-      fontSize: 12.5,
+      fontSize: AppText.label,
       fontWeight: ThemeChrome.selectedNavWeight(
         context,
-        fallback: FontWeight.w800,
+        fallback: FontWeight.w700,
       ),
     );
     final unselectedStyle =
-        base.copyWith(fontSize: 12.5, fontWeight: FontWeight.w500);
+        base.copyWith(fontSize: AppText.label, fontWeight: FontWeight.w500);
     final showIcons = icons != null && !compact;
     final counts = widget.counts;
     return Align(
@@ -132,16 +138,22 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
             constraints.hasBoundedWidth ? math.min(w, constraints.maxWidth) : w;
         // The pill takes the size its tabs lay out to, so no width is ever
         // guessed; past the room it stops growing and the tabs scroll.
-        final navH = tokens?.language.denseControlHeight ?? 40;
-        final barH = navH + 12;
+        final navH = math.min(tokens?.language.denseControlHeight ?? 36, 36.0);
+        final barH = navH + 8;
         final iconSz = (tokens?.language.iconSize ?? 22) - 5;
         final liquid = LiquidGlassStyle.enabled(context);
         final indicator = AppFab.tabIndicatorOf(scheme, tokens: tokens);
+        // A phone's bar runs from edge to edge of the page.
+        final fill = constraints.hasBoundedWidth &&
+            MediaQuery.sizeOf(context).width < Breakpoints.compact;
         return Container(
-          constraints: BoxConstraints(maxWidth: room),
+          constraints: BoxConstraints(
+            minWidth: fill ? constraints.maxWidth : 0,
+            maxWidth: fill ? constraints.maxWidth : room,
+          ),
           height: barH,
           margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: const EdgeInsets.all(4),
+          padding: liquid ? null : const EdgeInsets.all(4),
           decoration: liquid ? null : BoxDecoration(
             color: tokens?.control('nav_pill').fill == FillKind.glass
                 ? AppSurfaces.overlay(scheme, tokens: tokens)
@@ -162,7 +174,17 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
                 ? context.themeShadow(accent: scheme.primary)
                 : null,
           ),
-          child: _glassPill(context, liquid: liquid, child: TabBar(
+          child: _glassPill(context, liquid: liquid, child: fill ? _FilledTabs(
+            controller: tabs,
+            onTap: widget.onTap,
+            labels: labels,
+            counts: counts,
+            height: navH,
+            indicator: indicator,
+            selectedStyle: selectedStyle.copyWith(
+                color: AppFab.tabIndicatorInkOf(scheme)),
+            style: unselectedStyle.copyWith(color: context.palette.tabInk),
+          ) : TabBar(
             controller: tabs,
             onTap: widget.onTap,
             isScrollable: true,
@@ -176,7 +198,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
             // bare TabBar draws it as a square-cornered block.
             splashBorderRadius: indicator.borderRadius as BorderRadius?,
             labelColor: AppFab.tabIndicatorInkOf(scheme),
-            unselectedLabelColor: scheme.onSurfaceVariant,
+            unselectedLabelColor: context.palette.tabInk,
             labelStyle: selectedStyle,
             unselectedLabelStyle: unselectedStyle,
             tabs: [
@@ -188,7 +210,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
                       Icon(icons[i], size: iconSz),
                       const SizedBox(width: 7),
                     ],
-                    if (counts != null && counts.length > i)
+                    if (counts != null && counts.length > i && counts[i] > 0)
                       _CountedLabel(labels[i], counts[i])
                     else
                       Text(labels[i]),
@@ -212,15 +234,162 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
     return LiquidGlass(
       shape: RoundedRectangleBorder(borderRadius: context.navPillBorderRadius),
       blur: false,
-      child: child,
+      child: Padding(padding: const EdgeInsets.all(4), child: child),
     );
   }
 }
 
-const double _countSize = 10.5;
+/// Tabs side by side: each as wide as its caption, with the room left over
+/// shared out equally. They scroll once the captions alone are too wide.
+class _FilledTabs extends StatefulWidget {
+  const _FilledTabs({
+    required this.controller,
+    required this.labels,
+    required this.counts,
+    required this.height,
+    required this.indicator,
+    required this.style,
+    required this.selectedStyle,
+    this.onTap,
+  });
+  final TabController controller;
+  final List<String> labels;
+  final List<int>? counts;
+  final double height;
+  final BoxDecoration indicator;
+  final TextStyle style, selectedStyle;
+  final ValueChanged<int>? onTap;
 
-/// "Caption 12": the number takes the caption's colour, which follows the
-/// tab's selection, at a lower opacity.
+  @override
+  State<_FilledTabs> createState() => _FilledTabsState();
+}
+
+class _FilledTabsState extends State<_FilledTabs> {
+  List<GlobalKey> _keys = const [];
+  int _shown = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = widget.controller.index;
+    widget.controller.addListener(_moved);
+    _reveal(jump: true);
+  }
+
+  @override
+  void didUpdateWidget(_FilledTabs old) {
+    super.didUpdateWidget(old);
+    if (old.controller == widget.controller) return;
+    old.controller.removeListener(_moved);
+    widget.controller.addListener(_moved);
+    _shown = widget.controller.index;
+    _reveal(jump: true);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_moved);
+    super.dispose();
+  }
+
+  void _moved() {
+    if (!mounted || widget.controller.index == _shown) return;
+    setState(() => _shown = widget.controller.index);
+    _reveal();
+  }
+
+  /// Scrolls the chosen tab into view when the tabs are wider than the page.
+  void _reveal({bool jump = false}) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _shown >= _keys.length) return;
+        final tab = _keys[_shown].currentContext;
+        if (tab == null) return;
+        final strip = Scrollable.maybeOf(tab, axis: Axis.horizontal);
+        final box = tab.findRenderObject();
+        if (strip == null || box == null) return;
+        // Only this strip moves, never the page around it.
+        strip.position.ensureVisible(
+          box,
+          alignment: .5,
+          duration: jump ? Duration.zero : const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final n = widget.labels.length;
+    if (_keys.length != n) _keys = [for (var i = 0; i < n; i++) GlobalKey()];
+    final radius = widget.indicator.borderRadius as BorderRadius?;
+    return LayoutBuilder(
+      builder: (context, box) => ClipRRect(
+        borderRadius: radius ?? BorderRadius.zero,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: box.maxWidth),
+            child: Semantics(
+              container: true,
+              explicitChildNodes: true,
+              role: SemanticsRole.tabBar,
+              child: Table(
+                defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
+                children: [
+                  TableRow(
+                    children: [
+                      for (var i = 0; i < n; i++) _tab(context, i, radius),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(BuildContext context, int i, BorderRadius? radius) {
+    final on = i == _shown;
+    final counts = widget.counts;
+    return Semantics(
+      key: _keys[i],
+      role: SemanticsRole.tab,
+      selected: on,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: () {
+            if (widget.controller.index != i) widget.controller.animateTo(i);
+            widget.onTap?.call(i);
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            height: widget.height,
+            padding: const EdgeInsets.symmetric(horizontal: 7),
+            alignment: Alignment.center,
+            decoration: widget.indicator.copyWith(
+              color: on
+                  ? widget.indicator.color
+                  : widget.indicator.color?.withValues(alpha: 0),
+            ),
+            child: DefaultTextStyle(
+              style: on ? widget.selectedStyle : widget.style,
+              maxLines: 1,
+              softWrap: false,
+              child: counts != null && counts.length > i && counts[i] > 0
+                  ? _CountedLabel(widget.labels[i], counts[i])
+                  : Text(widget.labels[i]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Caption 12": the number is a size smaller than its caption.
 class _CountedLabel extends StatelessWidget {
   const _CountedLabel(this.label, this.count);
 
@@ -228,19 +397,15 @@ class _CountedLabel extends StatelessWidget {
   final int count;
 
   @override
-  Widget build(BuildContext context) {
-    final ink = DefaultTextStyle.of(context).style.color;
-    return Text.rich(
-      TextSpan(children: [
-        TextSpan(text: label),
+  Widget build(BuildContext context) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(text: '$label '),
         TextSpan(
-          text: ' $count',
-          style: TextStyle(
-            fontSize: _countSize,
-            color: ink?.withValues(alpha: .6),
-          ),
+          text: countLabel(context, count),
+          style: const TextStyle(fontSize: AppText.small),
         ),
-      ]),
-    );
-  }
+      ],
+    ),
+  );
 }

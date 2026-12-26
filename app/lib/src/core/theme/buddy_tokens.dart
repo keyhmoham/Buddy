@@ -48,6 +48,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
     this.ui = const ThemeUiSpec(),
     this.cardBorders = true,
     this.liquidGlass = false,
+    this.flatCards = false,
     this.haloScale = 1,
   });
 
@@ -96,6 +97,10 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
   /// Liquid-glass material on cards, panels and floating chrome
   /// ([ThemeGraphics.liquidGlass]).
   final bool liquidGlass;
+
+  /// Glass only on what floats; cards, fields and buttons stay plain
+  /// ([ThemeGraphics.flatCards]).
+  final bool flatCards;
 
   /// Multiplier on avatar halo ring stroke widths ([ThemeGraphics.haloScale]).
   final double haloScale;
@@ -279,6 +284,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
       ui: ui,
       cardBorders: graphics.cardBorders,
       liquidGlass: graphics.liquidGlass,
+      flatCards: graphics.flatCards,
       haloScale: graphics.haloScale,
     );
   }
@@ -339,6 +345,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
     ThemeUiSpec? ui,
     bool? cardBorders,
     bool? liquidGlass,
+    bool? flatCards,
     double? haloScale,
   }) =>
       BuddyTokens(
@@ -375,6 +382,7 @@ class BuddyTokens extends ThemeExtension<BuddyTokens> {
         ui: ui ?? this.ui,
         cardBorders: cardBorders ?? this.cardBorders,
         liquidGlass: liquidGlass ?? this.liquidGlass,
+        flatCards: flatCards ?? this.flatCards,
         haloScale: haloScale ?? this.haloScale,
       );
 

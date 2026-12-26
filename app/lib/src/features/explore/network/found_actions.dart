@@ -72,6 +72,31 @@ class FoundActions {
     }
   }
 
+  /// Joins a public channel or group from its row, without opening it.
+  Future<void> join(BuildContext context, FoundAt f) async {
+    if (f.hit.suspicious && !await _sure(context, f.hit)) return;
+    try {
+      String id;
+      try {
+        id = await _finder.joinFound(f.source.platform, f.source.login, f.hit.id);
+      } on GatewayException {
+        // The id is only good while the node's session that found it lives; the public name is good after it too.
+        if (f.hit.handle.isEmpty || f.hit.handle == f.hit.id) rethrow;
+        id = await _finder.joinFound(f.source.platform, f.source.login, f.hit.handle);
+      }
+      search.deeds.joined(f);
+      if (context.mounted) {
+        say(context, id.isEmpty ? exploreText(context, 'Joined. It opens in the network’s own app.', 'عضو شدید. در برنامه‌ی خود شبکه باز می‌شود.') : exploreText(context, 'Joined. It is in your chats now.', 'عضو شدید. حالا در گفتگوهای شماست.'));
+      }
+      await _repo.refreshChats();
+    } on GatewayException catch (e) {
+      if (context.mounted) say(context, e.message);
+    }
+  }
+
+  /// Whether [join] can join it: a public chat of a network the person has an account on.
+  static bool canJoin(FoundAt f) => f.hit.open == 'peek' && !f.hit.joined && f.source.login.isNotEmpty && f.hit.message == null;
+
   Future<void> _openPage(BuildContext context, FoundAt f) => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => FoundPageScreen(found: f, actions: this)));
 
   /// A link in something found. One to a page Buddy can draw opens here.

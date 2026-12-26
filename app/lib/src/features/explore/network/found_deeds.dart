@@ -12,7 +12,7 @@ class FoundDeeds extends ChangeNotifier {
   final MessengerFinder _finder;
   final Map<String, bool> _now = {};
   final Map<String, int> _replies = {};
-  final Set<String> _busy = {}, _gone = {};
+  final Set<String> _busy = {}, _gone = {}, _joined = {};
   bool _disposed = false;
 
   static String _id(FoundAt f) => '${f.source.key}\n${f.hit.id}';
@@ -29,6 +29,14 @@ class FoundDeeds extends ChangeNotifier {
 
   /// A post the person deleted.
   bool gone(FoundAt f) => _gone.contains(_id(f));
+
+  /// A channel or group the person is in, or joined since it was found.
+  bool isIn(FoundAt f) => f.hit.joined || _joined.contains(_id(f));
+
+  void joined(FoundAt f) {
+    _joined.add(_id(f));
+    _tell();
+  }
 
   void replied(FoundAt f) {
     _replies.update(_id(f), (n) => n + 1, ifAbsent: () => 1);

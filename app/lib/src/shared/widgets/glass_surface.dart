@@ -87,7 +87,12 @@ class GlassSurface extends StatelessWidget {
         );
       }
     }
-    if (card != null) {
+    // A pill or a circle keeps its own ends, whatever corners the cards have.
+    final pill =
+        radius != null &&
+        radius.topLeft.x > AppShape.card &&
+        LiquidGlassStyle.enabled(context);
+    if (card != null && !pill) {
       return ThemeChrome.outlinedBorder(
         card,
         sideColor: border ? AppSurfaces.cardBorder(scheme) : null,

@@ -64,10 +64,17 @@ class FoundAt {
 /// while they type. Each network answers on its own: a slow or failing one holds up nobody. Nothing is kept: answers live
 /// until the words change. What the person chose (which networks to ask) is remembered on the device.
 class NetworkSearch extends ChangeNotifier {
-  NetworkSearch(this.repo, this.finder) {
+  NetworkSearch(this.repo, this.finder, {this.choices}) {
     repo.addListener(_repoChanged);
-    unawaited(_restore());
+    choices?.addListener(_repoChanged);
+    if (choices == null) unawaited(restored = _restore());
   }
+
+  /// The search whose choice of networks this one follows, instead of its own.
+  final NetworkSearch? choices;
+
+  /// Done once what the person chose before has been read.
+  Future<void> restored = Future.value();
 
   final MessengerRepository repo;
   final MessengerFinder finder;
@@ -109,9 +116,11 @@ class NetworkSearch extends ChangeNotifier {
 
   String _sources = '';
   void _repoChanged() {
-    final now = sources.map((s) => '${s.key}:${s.offers.length}').join(',');
+    final now = sources.map((s) => '${s.key}:${s.offers.length}${choices == null ? '' : ':${isOn(s)}'}').join(',');
     if (now == _sources) return;
     _sources = now;
+    // A network that came or was turned on since: what is asked already is not asked again.
+    if (submitted == '') _ask();
     _notify();
   }
 
@@ -124,6 +133,7 @@ class NetworkSearch extends ChangeNotifier {
     _disposed = true;
     _keptWait?.cancel();
     repo.removeListener(_repoChanged);
+    choices?.removeListener(_repoChanged);
     deeds.dispose();
     super.dispose();
   }
@@ -143,10 +153,15 @@ class NetworkSearch extends ChangeNotifier {
 
   List<FindSource> sourcesOf(Set<String> kinds) => [for (final s in sources) if (s.offers.any((o) => kinds.contains(o.kind))) s];
 
-  bool isOn(FindSource s) => _on[s.key] ?? (_onAtFirst.contains(s.platform) && !s.onlyRisky);
+  static bool _byDefault(FindSource s) => _onAtFirst.contains(s.platform) && !s.onlyRisky;
+
+  bool isOn(FindSource s) => choices?.isOn(s) ?? _on[s.key] ?? _byDefault(s);
+
+  /// Whether the person changed which networks are asked.
+  bool get chosen => sources.any((s) => isOn(s) != _byDefault(s) || isCareful(s));
 
   /// Whether the person agreed to searches this network may hold against the account.
-  bool isCareful(FindSource s) => _careful.contains(s.key);
+  bool isCareful(FindSource s) => choices?.isCareful(s) ?? _careful.contains(s.key);
 
   void setOn(FindSource s, bool on) {
     _on[s.key] = on;
@@ -386,7 +401,10 @@ class NetworkSearch extends ChangeNotifier {
     }
   }
 
-  /// How a source stands for the badge row: loading, failed, done or idle (not asked).
+  /// Whether an answer of one of [kinds] came back, on screen or not.
+  bool anyOf(Set<String> kinds) => _slots.values.any((s) => kinds.contains(s.offer.kind) && s.hits.isNotEmpty);
+
+  /// How a source stands now: loading, failed, done or idle (not asked).
   FindState stateOf(FindSource s) {
     final mine = [for (final slot in slotsOf(_kinds)) if (slot.source.key == s.key) slot];
     if (mine.isEmpty) return FindState.idle;

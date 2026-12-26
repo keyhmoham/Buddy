@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/liquid_glass.dart';
 import 'app_shape.dart';
 import 'app_surfaces.dart';
+import 'app_text.dart';
 import 'buddy_tokens.dart';
 import 'control_look.dart';
 import 'default_theme_packs.dart';
 import 'design_language.dart';
+import 'design_palette.dart';
 import 'liquid_glass_style.dart';
 import 'theme_surface.dart';
 import 'telegram_chat_style.dart';
@@ -92,6 +94,11 @@ extension BuddyThemeX on BuildContext {
     // Kashi: people and agents are always round.
     if (maybeBuddyTokens?.packId == DefaultThemePacks.kashiId) {
       return BorderRadius.circular(half);
+    }
+
+    // Sky: one softly rounded tile, the same shape at every size.
+    if (tokens?.packId == DefaultThemePacks.skyId) {
+      return BorderRadius.circular((size * .32).roundToDouble());
     }
 
     final avatar = tokens?.control('avatar');
@@ -646,7 +653,8 @@ abstract final class ThemeChrome {
           Size(0, button.minHeight ?? tokens.language.controlHeight)),
       elevation: WidgetStatePropertyAll(button.elevation),
       textStyle: WidgetStatePropertyAll(
-          label.copyWith(fontWeight: FontWeight.w700, fontSize: 14)),
+          label.copyWith(
+              fontWeight: FontWeight.w600, fontSize: AppText.label)),
       splashFactory: switch (tokens.language.interaction.ink) {
         InkKind.ripple => null,
         InkKind.highlight || InkKind.none => NoSplash.splashFactory,
@@ -671,6 +679,7 @@ abstract final class ThemeChrome {
       ink: ink,
       page: theme.scaffoldBackgroundColor,
       brightness: theme.brightness,
+      flat: BuddyTokens.maybeOf(context)?.flatCards ?? false,
     ).mid;
   }
 
@@ -691,6 +700,7 @@ abstract final class ThemeChrome {
       ink: ink,
       page: base.scaffoldBackgroundColor,
       brightness: base.brightness,
+      flat: tokens.flatCards,
     );
     final shape = style.shape?.resolve(const <WidgetState>{});
     return style.copyWith(
@@ -999,12 +1009,28 @@ abstract final class ThemeChrome {
     if (glass != null) {
       // The frame ([searchFrame]) paints the glass; only focus draws here.
       const none = OutlineInputBorder(borderSide: BorderSide.none);
+      final flat = tokens?.flatCards ?? false;
       return InputDecoration(
         prefixIcon: prefixIcon,
+        prefixIconConstraints: flat ? const BoxConstraints() : null,
         suffixIcon: suffixIcon,
         hintText: hintText,
+        hintStyle: flat ? TextStyle(color: context.palette.muted) : null,
+        hintMaxLines: 1,
         filled: false,
-        contentPadding: EdgeInsets.symmetric(
+        isDense: flat,
+        constraints: flat
+            ? BoxConstraints(minHeight: dense ? 40 : 48, maxHeight: dense ? 40 : 48)
+            : null,
+        contentPadding: flat
+            // One line of 1.4 high text in the middle of the field.
+            ? EdgeInsetsDirectional.fromSTEB(
+                0,
+                dense ? 10.9 : 13.5,
+                suffixIcon == null ? 14 : 0,
+                dense ? 10.9 : 13.5,
+              )
+            : EdgeInsets.symmetric(
           horizontal: input?.paddingH ?? 8,
           vertical: dense ? 10 : (input?.paddingV ?? 14),
         ),
@@ -1135,7 +1161,9 @@ abstract final class ThemeChrome {
       final glass = LiquidGlassStyle.of(context);
       return BoxDecoration(
         color: mine ? fill : null,
-        gradient: mine
+        gradient: mine && (tokens?.flatCards ?? false)
+            ? null
+            : mine
             ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -1183,6 +1211,7 @@ abstract final class ThemeChrome {
         tailAtRight: mine != rtl,
         joinedAbove: joinedAbove,
         joinedBelow: joinedBelow,
+        tight: BuddyTokens.maybeOf(context)?.flatCards ?? false,
       ),
     );
   }

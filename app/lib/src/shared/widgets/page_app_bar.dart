@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_text.dart';
+
 /// The one app bar for pushed pages, matching the Settings pages: a fixed bar
 /// above the content (never inside the scrolling body) with a back arrow and a
-/// large bold title that follows the reading direction. Everything else an
+/// bold title that follows the reading direction. Everything else an
 /// [AppBar] offers (actions, a leading override, a bottom such as a TabBar)
 /// works as usual.
 class PageAppBar extends AppBar {
@@ -42,8 +44,9 @@ class PageAppBar extends AppBar {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.4,
+                    fontSize: AppText.heading,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0,
                   ),
               child: title,
             ),

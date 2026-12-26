@@ -1,14 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/when.dart';
 import '../../../core/layout/breakpoints.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/liquid_glass_style.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -20,9 +21,10 @@ import '../../../data/models/space.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
+import '../../../shared/widgets/design/line_icon.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/liquid_glass.dart';
 import '../../../shared/widgets/overlay_panels.dart';
-import '../../../shared/widgets/panel_empty.dart';
 import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
@@ -35,6 +37,8 @@ import '../../bridges/groups/new_group_page.dart';
 import '../../bridges/network_badges.dart';
 import '../../bridges/network_mark.dart';
 import '../../bridges/new_messenger_chat.dart';
+import '../../bridges/row_avatar.dart';
+import '../../explore/explore_text.dart';
 import '../../search_feed/presentation/rich_post_parser.dart'
     show markupPreview;
 import 'chat_page.dart';
@@ -71,6 +75,7 @@ class MessengerPanel extends StatefulWidget {
     this.embedded = false,
     this.dense = false,
     this.topContentInset = 0,
+    this.bell,
     this.ownNavigator = true,
     this.onOpenSpaceRoom,
     this.onOpenWorkspace,
@@ -97,6 +102,9 @@ class MessengerPanel extends StatefulWidget {
   /// Extra top padding inside the scroll (home floating app bar). Content
   /// starts clear of the bar and scrolls under it — same pattern as Explore.
   final double topContentInset;
+
+  /// The way to the notifications, among the buttons of the title.
+  final Widget? bell;
 
   /// Opens a project's room on the workspace page (its desk, chat, and the
   /// rest). Set on the home chats list. When null, a room still opens as a
@@ -138,6 +146,7 @@ class _MessengerPanelState extends State<MessengerPanel> {
           embedded: widget.embedded,
           dense: widget.dense,
           topContentInset: widget.topContentInset,
+          bell: widget.bell,
           onOpenSpaceRoom: widget.onOpenSpaceRoom,
           onOpenWorkspace: widget.onOpenWorkspace,
           onSelect: widget.onSelect,
@@ -163,6 +172,7 @@ class _MessengerPanelState extends State<MessengerPanel> {
               embedded: widget.embedded,
               dense: widget.dense,
               topContentInset: widget.topContentInset,
+          bell: widget.bell,
               onOpenSpaceRoom: widget.onOpenSpaceRoom,
               onOpenWorkspace: widget.onOpenWorkspace,
               onSelect: widget.onSelect,
@@ -220,12 +230,16 @@ class _ChatList extends StatefulWidget {
     this.embedded = false,
     this.dense = false,
     this.topContentInset = 0,
+    this.bell,
     this.onOpenSpaceRoom,
     this.onOpenWorkspace,
     this.onSelect,
   });
 
   final AppDependencies dependencies;
+
+  /// See [MessengerPanel.bell].
+  final Widget? bell;
 
   /// Null when the list is an embedded home tab (no close control).
   final VoidCallback? onClose;
@@ -864,14 +878,10 @@ class _ChatListState extends State<_ChatList> {
     final directs = <_DirectEntry>[];
     final rooms = <_SpaceEntry>[];
     final roomsBySpace = <String, _SpaceEntry>{};
-    final statuses = <_AgentStatus>[];
     for (final chat in chats) {
       unreadAll += chat.unread;
       if (_inFilter(_Filter.personal, chat)) unreadPersonal += chat.unread;
       if (_inFilter(_Filter.rooms, chat)) unreadRooms += chat.unread;
-      if (chat.direct && !chat.isBuddy && (chat.peer?.isAgent ?? false)) {
-        statuses.add(_AgentStatus(chat: chat, agent: _agentFor(chat)));
-      }
       if (chat.isBuddy || chat.home) continue;
       for (final f in _Filter.values) {
         if (!_inFilter(f, chat)) continue;
@@ -897,23 +907,13 @@ class _ChatListState extends State<_ChatList> {
       }
     }
     final entries = <_ChatEntry>[...directs, ...rooms]..sort(_newerFirst);
-    statuses.sort((a, b) => a.rank.compareTo(b.rank));
     return _Derived(
       chats: chats,
       shown: entries,
-      pinned: [
-        for (final e in entries)
-          if (e.pinnedAt != null) e,
-      ],
-      recent: [
-        for (final e in entries)
-          if (e.pinnedAt == null) e,
-      ],
       unreadAll: unreadAll,
       unreadPersonal: unreadPersonal,
       unreadRooms: unreadRooms,
       counts: counts,
-      agents: statuses,
       badges: networkBadgesOf(chats, connected: connected),
       hasMessengers: hasMessengers,
       noChatItems: !chats.any((c) => !c.isBuddy && !c.home),
@@ -935,22 +935,31 @@ class _ChatListState extends State<_ChatList> {
     return repo.connectedIds;
   }
 
-  /// The badge row above the chat list; empty when no messenger has a chat.
-  Widget _badgeBar() {
-    final badges = _d.badges;
-    // A badge that has gone (disconnected, or its chats left) cannot stay picked.
-    if (_network != null && !badges.any((b) => b.id == _network)) {
+  /// The messengers to pick one of, under the Messengers tab once there are two.
+  Widget? _networkFilter() {
+    final badges = [
+      for (final b in _d.badges)
+        if (b.id != decillionNetwork) b,
+    ];
+    final shown = _filter == _Filter.messengers && badges.length > 1;
+    // A messenger that has gone (disconnected, or its chats left) cannot stay
+    // picked, and neither can one behind another tab.
+    if (_network != null &&
+        (!shown || !badges.any((b) => b.id == _network))) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _network != null) setState(() => _network = null);
       });
     }
-    // Only worth showing once there is a messenger to tell Decillion apart from.
-    if (!badges.any((b) => b.id != decillionNetwork))
-      return const SizedBox.shrink();
-    return NetworkBadgeBar(
-      badges: badges,
-      selected: _network,
-      onSelect: (id) => setState(() => _network = id),
+    if (!shown) return null;
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: ChoiceChips(
+        key: const ValueKey('network-badges'),
+        labels: [context.l10n.all, for (final b in badges) b.name],
+        selected: badges.indexWhere((b) => b.id == _network) + 1,
+        onSelected: (i) =>
+            setState(() => _network = i == 0 ? null : badges[i - 1].id),
+      ),
     );
   }
 
@@ -1061,26 +1070,32 @@ class _ChatListState extends State<_ChatList> {
         ],
       );
     }
+    final Widget message;
     if (_error != null) {
-      return _Empty(
-        icon: Icons.cloud_off_rounded,
+      message = NothingHere(
+        icon: LineIcons.warning,
         title: context.l10n.couldNotLoadChats,
-        body: _error!,
-        expand: expand,
+        text: _error!,
+      );
+    } else {
+      final rooms = _filter == _Filter.rooms;
+      message = NothingHere(
+        icon: _query.isNotEmpty ? LineIcons.search : LineIcons.chat,
+        title: _query.isNotEmpty
+            ? context.l10n.noMatchingChats
+            : rooms
+            ? context.l10n.noRoomsYet2
+            : context.l10n.noChatsYet,
+        text: _query.isNotEmpty
+            ? ''
+            : rooms
+            ? context.l10n.projectsYouBelongToShowUp
+            : context.l10n.startOneWithAPersonOr,
       );
     }
-    return _Empty(
-      icon: Icons.forum_outlined,
-      title: _query.isNotEmpty
-          ? context.l10n.noMatchingChats
-          : _filter == _Filter.rooms
-          ? context.l10n.noRoomsYet2
-          : context.l10n.noChatsYet,
-      body: _filter == _Filter.rooms
-          ? context.l10n.projectsYouBelongToShowUp
-          : context.l10n.startOneWithAPersonOr,
-      expand: expand,
-    );
+    return expand
+        ? Center(child: SingleChildScrollView(child: message))
+        : message;
   }
 
   /// A slim line under the header while a connected messenger's chats are still being read in:
@@ -1100,7 +1115,10 @@ class _ChatListState extends State<_ChatList> {
         ? context.l10n.syncingNamesNoCount(names.join(', '))
         : chats == 1
         ? context.l10n.syncingNamesOneChat(names.join(', '))
-        : context.l10n.syncingNamesChats(names.join(', '), '$chats');
+        : context.l10n.syncingNamesChats(
+            names.join(', '),
+            localDigits(context, '$chats'),
+          );
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       key: const ValueKey('messenger-sync-notice'),
@@ -1121,9 +1139,7 @@ class _ChatListState extends State<_ChatList> {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              style: AppRow.subtitleStyle(context),
             ),
           ),
         ],
@@ -1133,9 +1149,8 @@ class _ChatListState extends State<_ChatList> {
 
   @override
   Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final dense = widget.dense;
-    final gutter = dense ? 12.0 : (compact || widget.embedded ? 16.0 : 26.0);
+    final gutter = dense ? 12.0 : AppMetrics.gutter;
     final d = _d;
     final shown = d.shown;
     // Phone chats tab: header, search, filters, and rows share one scroll.
@@ -1146,9 +1161,7 @@ class _ChatListState extends State<_ChatList> {
     final beside =
         size.width >= 720 && !AppHeightClass.fromHeight(size.height).isCompact;
     final pageScroll = widget.embedded && !dense && !beside;
-    final top =
-        (dense || compact || widget.embedded ? 6.0 : 18.0) +
-        widget.topContentInset;
+    final top = AppMetrics.barTop + widget.topContentInset;
     // Phone chats tab: clear the floating tab pill.
     final listBottom = pageScroll
         ? 90 + MediaQuery.viewPaddingOf(context).bottom
@@ -1177,33 +1190,28 @@ class _ChatListState extends State<_ChatList> {
           )
         : null;
     final waiting = _loading || _error != null || shown.isEmpty;
-    final unreadAll = d.unreadAll;
+    final filters = _filters;
     final chrome = _MessengerChrome(
       title: widget.embedded ? context.l10n.chats : context.l10n.messages,
-      subtitle: unreadAll > 0
-          ? context.l10n.unreadAcrossYourChats(unreadAll)
-          : context.l10n.peopleAgentsYourRooms,
-      dense: dense,
-      compact: compact,
       search: _search,
       onSearchChanged: _searchChanged,
       onClearSearch: () => setState(() {
         _search.clear();
         _query = '';
       }),
-      filterIndex: _filters.contains(_filter) ? _filters.indexOf(_filter) : 0,
+      filterIndex: math.max(0, filters.indexOf(_filter)),
       onFilter: (i) =>
-          setState(() => _filter = _filters[i.clamp(0, _filters.length - 1)]),
-      filterNames: [for (final f in _filters) _filterName(context, f)],
-      filterCounts: [for (final f in _filters) _count(f)],
-      agents: pageScroll ? d.agents : const [],
-      onOpenAgent: _open,
-      me: _me,
-      composeInTitle: pageScroll,
+          setState(() => _filter = filters[i.clamp(0, filters.length - 1)]),
+      filterNames: [for (final f in filters) _filterName(context, f)],
+      // Only what is new in all of them: how many chats there are says nothing.
+      filterCounts: [
+        for (final f in filters) f == _Filter.all ? d.unreadAll : 0,
+      ],
+      bell: widget.bell,
       onCompose: _composeMenu,
       onClose: widget.onClose,
       bare: connectHome,
-      onConnect: pageScroll && !connectHome
+      onConnect: widget.embedded && !connectHome
           ? () => unawaited(openMessengerSettings(context, widget.dependencies))
           : null,
       requests: _requests,
@@ -1214,52 +1222,32 @@ class _ChatListState extends State<_ChatList> {
               if (mounted) unawaited(_load());
             },
     );
-    final badgeBar = connectHome ? const SizedBox.shrink() : _badgeBar();
+    final networks = connectHome ? null : _networkFilter();
     final syncNotice = _syncNotice();
 
     if (pageScroll) {
       final glass = LiquidGlassStyle.enabled(context);
-      final scheme = Theme.of(context).colorScheme;
-      // A glass pack paints each card with a shader, which cannot be cut into lazily built rows,
-      // so there the card holds a window of rows that grows as the end is reached.
-      Widget group(String label, List<_ChatEntry> entries, int budget) {
-        if (glass) {
-          return SliverToBoxAdapter(
-            child: _ChatGroup(
-              label: label,
-              children: [
-                for (final e in entries.take(budget))
-                  _rowFor(e, dense, grouped: true),
-              ],
-            ),
-          );
-        }
-        return SliverMainAxisGroup(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: _GroupLabel(label),
+      // A glass pack paints its card with a shader, which cannot be cut into
+      // lazily built rows, so there the card holds a window of rows that grows
+      // as the end is reached.
+      final list = glass
+          ? SliverToBoxAdapter(
+              child: _ChatGroup(
+                children: [
+                  for (final e in shown.take(_glassWindow))
+                    _rowFor(e, dense, grouped: true),
+                ],
               ),
-            ),
-            DecoratedSliver(
+            )
+          : DecoratedSliver(
               decoration: _groupCardDecoration(context),
               sliver: SliverList.separated(
-                itemCount: entries.length,
+                itemCount: shown.length,
                 itemBuilder: (context, i) =>
-                    _rowFor(entries[i], dense, grouped: true),
-                separatorBuilder: (context, i) => Divider(
-                  height: 1,
-                  thickness: 1,
-                  indent: 68,
-                  color: scheme.outlineVariant.withValues(alpha: .7),
-                ),
+                    _rowFor(shown[i], dense, grouped: true),
+                separatorBuilder: (context, i) => const RowLine(),
               ),
-            ),
-          ],
-        );
-      }
-
+            );
       final windowed = glass && shown.length > _glassWindow;
       return Scaffold(
         // Host glass ([GlassSurface] / sheet / floating panel) paints the fill;
@@ -1290,29 +1278,17 @@ class _ChatListState extends State<_ChatList> {
                       SliverToBoxAdapter(child: chrome),
                       if (syncNotice != null)
                         SliverToBoxAdapter(child: syncNotice),
-                      SliverToBoxAdapter(child: badgeBar),
+                      if (networks != null)
+                        SliverToBoxAdapter(child: networks),
+                      const SliverToBoxAdapter(child: SizedBox(height: 8)),
                       if (connectPanel != null)
                         SliverToBoxAdapter(child: connectPanel)
                       else if (waiting)
                         SliverToBoxAdapter(
                           child: _listPlaceholder(shown, expand: false),
                         )
-                      else ...[
-                        if (d.pinned.isNotEmpty)
-                          group(
-                            context.l10n.data('PINNED'),
-                            d.pinned,
-                            _glassWindow,
-                          ),
-                        if (d.recent.isNotEmpty)
-                          group(
-                            context.l10n.data('RECENT'),
-                            d.recent,
-                            (_glassWindow - d.pinned.length)
-                                .clamp(0, d.recent.length)
-                                .toInt(),
-                          ),
-                      ],
+                      else
+                        list,
                     ],
                   ),
                 ),
@@ -1334,7 +1310,8 @@ class _ChatListState extends State<_ChatList> {
           children: [
             chrome,
             if (syncNotice != null) syncNotice,
-            badgeBar,
+            if (networks != null) networks,
+            const SizedBox(height: 8),
             Expanded(
               child: connectPanel != null
                   ? SingleChildScrollView(
@@ -1348,10 +1325,7 @@ class _ChatListState extends State<_ChatList> {
                       child: ListView.builder(
                         padding: EdgeInsets.only(bottom: listBottom),
                         itemCount: shown.length,
-                        itemBuilder: (context, i) => Padding(
-                          padding: EdgeInsets.only(top: i > 0 ? 2 : 0),
-                          child: _rowFor(shown[i], dense),
-                        ),
+                        itemBuilder: (context, i) => _rowFor(shown[i], dense),
                       ),
                     ),
             ),
@@ -1379,15 +1353,12 @@ class _ChatListState extends State<_ChatList> {
     }
     final space = entry as _SpaceEntry;
     final open = _openSpaces.contains(space.spaceId);
-    final scheme = Theme.of(context).colorScheme;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: open
-            ? scheme.primary.withValues(alpha: .07)
-            : Colors.transparent,
+        color: context.palette.ask.withValues(alpha: open ? .6 : 0),
         borderRadius: grouped
             ? BorderRadius.zero
             : BorderRadius.circular(AppShape.innerOf(context)),
@@ -1437,13 +1408,10 @@ class _Derived {
   const _Derived({
     required this.chats,
     required this.shown,
-    required this.pinned,
-    required this.recent,
     required this.unreadAll,
     required this.unreadPersonal,
     required this.unreadRooms,
     required this.counts,
-    required this.agents,
     required this.badges,
     required this.hasMessengers,
     required this.noChatItems,
@@ -1451,13 +1419,10 @@ class _Derived {
 
   final List<ChatSummary> chats;
   final List<_ChatEntry> shown;
-  final List<_ChatEntry> pinned;
-  final List<_ChatEntry> recent;
   final int unreadAll;
   final int unreadPersonal;
   final int unreadRooms;
   final Map<_Filter, int> counts;
-  final List<_AgentStatus> agents;
   final List<NetworkBadge> badges;
   final bool hasMessengers;
 
@@ -1562,178 +1527,117 @@ class _SpaceChatTile extends StatelessWidget {
   final bool expanded;
   final VoidCallback onToggle;
 
-  String get _status {
-    if (space.working) return appL10n.agentIsWorking;
-    if (space.typing) return appL10n.typing2;
+  String get _preview {
     final latest = space.latest;
     final room = latest.roomName.isEmpty ? appL10n.room2 : latest.roomName;
     final preview = _chatPreview(latest, me);
-    if (preview.isEmpty) {
-      return space.rooms.length == 1 ? room : '${space.rooms.length} rooms';
-    }
-    return '$room · $preview';
+    return preview.isEmpty ? room : '$room · $preview';
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final unread = space.unread > 0;
-    final latest = space.latest;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPressStart: (_) => onToggle(),
+      onSecondaryTapDown: (_) => onToggle(),
+      child: AppRow(
         onTap: onToggle,
-        onLongPress: null,
-        onSecondaryTap: null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onLongPressStart: (_) => onToggle(),
-          onSecondaryTapDown: (_) => onToggle(),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: dense ? 6 : 10,
-              vertical: dense ? 7 : 10,
+        title: space.name,
+        leading: ChatAvatar(chat: space.latest, radius: AppMetrics.avatar / 2),
+        mark: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (ThemeChrome.isKashi(context))
+              _TypeTag(
+                space.rooms.length > 1
+                    ? context.l10n.roomsTag(space.rooms.length)
+                    : context.l10n.data('ROOM'),
+              ),
+            Semantics(
+              label: expanded
+                  ? context.l10n.hideRooms
+                  : context.l10n.showRooms,
+              child: AnimatedRotation(
+                duration: const Duration(milliseconds: 220),
+                turns: expanded ? .5 : 0,
+                child: LineIcon(
+                  LineIcons.chevronDown,
+                  size: 16,
+                  color: context.palette.muted,
+                ),
+              ),
             ),
-            child: Row(
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ChatAvatar(chat: latest, radius: dense ? 18 : 24),
-                    if (space.working)
-                      Positioned(
-                        right: -1,
-                        bottom: -1,
-                        child: Container(
-                          width: 13,
-                          height: 13,
-                          decoration: BoxDecoration(
-                            color: scheme.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: scheme.surface, width: 2),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              space.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: unread
-                                    ? FontWeight.w800
-                                    : FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          if (ThemeChrome.isKashi(context)) ...[
-                            const SizedBox(width: 6),
-                            _TypeTag(
-                              space.rooms.length > 1
-                                  ? context.l10n.roomsTag(space.rooms.length)
-                                  : context.l10n.data('ROOM'),
-                            ),
-                          ] else if (space.rooms.length > 1) ...[
-                            const SizedBox(width: 6),
-                            _Tag('${space.rooms.length}', scheme.primary),
-                          ],
-                          Icon(
-                            expanded
-                                ? Icons.expand_less_rounded
-                                : Icons.expand_more_rounded,
-                            size: dense ? 18 : 20,
-                            color: scheme.onSurfaceVariant,
-                            semanticLabel: expanded
-                                ? context.l10n.hideRooms
-                                : context.l10n.showRooms,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        _status,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: space.working || space.typing
-                              ? scheme.primary
-                              : unread
-                              ? scheme.onSurface
-                              : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (space.pinnedAt != null) ...[
-                          Icon(
-                            Icons.push_pin_rounded,
-                            size: 13,
-                            semanticLabel: context.l10n.pinned,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 3),
-                        ],
-                        Text(
-                          _chatWhen(space.updatedAt),
-                          style: ThemeChrome.numeric(context).copyWith(
-                            fontSize: 11,
-                            color: unread
-                                ? scheme.primary
-                                : scheme.onSurfaceVariant,
-                            fontWeight: unread
-                                ? FontWeight.w700
-                                : FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    if (unread)
-                      Badge(
-                        label: Text(
-                          space.unread > 99 ? '99+' : '${space.unread}',
-                        ),
-                        backgroundColor: scheme.primary,
-                        textColor: scheme.onPrimary,
-                      )
-                    else if (_chatPreview(latest, me) == 'No messages yet')
-                      // An empty room: the next step, not a dead end.
-                      Text(
-                        context.l10n.sayHi,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.primary,
-                        ),
-                      )
-                    else
-                      const SizedBox(height: 16),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          ],
+        ),
+        subtitle: _Status(
+          text: _preview,
+          working: space.working,
+          typing: space.typing,
+        ),
+        end: RowEnd(
+          time: whenOf(context, space.updatedAt),
+          count: space.unread,
+          marks: _RowMarks(pinned: space.pinnedAt != null),
         ),
       ),
+    );
+  }
+}
+
+/// The line under a chat's name: what goes on in it now, or its last message.
+class _Status extends StatelessWidget {
+  const _Status({
+    required this.text,
+    required this.working,
+    required this.typing,
+  });
+  final String text;
+  final bool working, typing;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppRow.subtitleStyle(context);
+    if (working || typing) {
+      return Text(
+        working
+            ? exploreText(context, 'Working…', 'در حال کار…')
+            : context.l10n.typing2,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: style.copyWith(color: context.palette.accentText),
+      );
+    }
+    return Text(
+      text,
+      // An English message is cut at its own end, not at its start.
+      textDirection: scriptDirectionOf(text),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
+    );
+  }
+}
+
+/// What stands before a chat's time: muted, pinned.
+class _RowMarks extends StatelessWidget {
+  const _RowMarks({this.muted = false, this.pinned = false});
+  final bool muted, pinned;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget mark(LineIcons icon, String label) => Padding(
+      padding: const EdgeInsetsDirectional.only(end: 4),
+      child: Semantics(
+        label: label,
+        child: LineIcon(icon, size: 14, color: context.palette.muted),
+      ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (muted) mark(LineIcons.bellOff, exploreText(context, 'Muted', 'بی‌صدا')),
+        if (pinned) mark(LineIcons.pin, context.l10n.pinned),
+      ],
     );
   }
 }
@@ -1758,20 +1662,16 @@ class _SpaceRooms extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 28, bottom: 4),
+      padding: const EdgeInsetsDirectional.only(start: 34, bottom: 4),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          border: Border(
-            left: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: .55),
-              width: 1,
-            ),
+          border: BorderDirectional(
+            start: BorderSide(color: context.palette.outline),
           ),
         ),
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 8),
+          padding: const EdgeInsetsDirectional.only(start: 4),
           child: Column(
             children: [
               for (final room in rooms)
@@ -1823,204 +1723,49 @@ class _ChatTile extends StatelessWidget {
   final VoidCallback onTap;
   final void Function(Offset at, BuildContext anchor) onMenu;
 
-  String get _preview => _chatPreview(chat, me);
-
   @override
   Widget build(BuildContext context) {
     assert(() {
       debugChatTileBuilds++;
       return true;
     }());
-    final scheme = Theme.of(context).colorScheme;
-    final unread = chat.unread > 0;
-    // An agent's creature fills its avatar; park the working
-    // indicator at TR so they do not overlap.
+    final size = topic ? 36.0 : AppMetrics.avatar;
     final agentRow =
         chat.direct && !chat.isBuddy && (chat.peer?.isAgent ?? false);
-    // Flat rows (not SoftCards): a light unread wash only.
-    return Material(
-      color: unread && !grouped
-          ? ThemeRoles.selectedFill(context)
-          : Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.deferToChild,
+      onLongPressStart: (d) => onMenu(d.globalPosition, context),
+      onSecondaryTapDown: (d) => onMenu(d.globalPosition, context),
+      child: AppRow(
         onTap: onTap,
-        child: GestureDetector(
-          behavior: HitTestBehavior.deferToChild,
-          onLongPressStart: (d) => onMenu(d.globalPosition, context),
-          onSecondaryTapDown: (d) => onMenu(d.globalPosition, context),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: dense ? 6 : 10,
-              vertical: topic ? (dense ? 4 : 6) : (dense ? 7 : 10),
-            ),
-            child: Row(
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ChatAvatar(
-                      chat: chat,
-                      radius: topic ? (dense ? 15 : 18) : (dense ? 18 : 24),
-                      agent: agent,
-                    ),
-                    if (chat.isBridged)
-                      Positioned(
-                        right: -3,
-                        bottom: -3,
-                        child: NetworkMark(
-                          network: chat.network,
-                          size: topic ? 11 : (dense ? 12 : 14),
-                        ),
-                      ),
-                    if (chat.working)
-                      Positioned(
-                        right: -1,
-                        top: agentRow ? -1 : null,
-                        bottom: agentRow ? null : -1,
-                        child: Container(
-                          width: 13,
-                          height: 13,
-                          decoration: BoxDecoration(
-                            color: scheme.primary,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: scheme.surface, width: 2),
-                          ),
-                        ),
-                      ),
-                  ],
+        title: chat.title,
+        minHeight: topic ? 56 : AppMetrics.row,
+        leading: WithNetwork(
+          network: chat.isBridged ? chat.network : '',
+          size: size,
+          child: ChatAvatar(chat: chat, radius: size / 2, agent: agent),
+        ),
+        mark: chat.blocked
+            ? Semantics(
+                label: context.l10n.blocked,
+                child: LineIcon(
+                  LineIcons.blocked,
+                  size: 14,
+                  color: context.palette.muted,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              chat.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: unread
-                                    ? FontWeight.w800
-                                    : FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          if (chat.blocked) ...[
-                            const SizedBox(width: 6),
-                            Icon(
-                              Icons.block_rounded,
-                              size: 14,
-                              semanticLabel: context.l10n.blocked,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ],
-                          if (chat.direct &&
-                              !chat.isBuddy &&
-                              (chat.peer?.isAgent ?? false)) ...[
-                            const SizedBox(width: 6),
-                            ThemeChrome.isKashi(context)
-                                ? const _TypeTag('AGENT')
-                                : _Tag('AI', scheme.tertiary),
-                          ],
-                          if (!chat.direct && !topic) ...[
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                chat.spaceName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        chat.working
-                            ? context.l10n.agentIsWorking
-                            : chat.typing
-                            ? context.l10n.typing2
-                            : _preview,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: chat.working || chat.typing
-                              ? scheme.primary
-                              : unread
-                              ? scheme.onSurface
-                              : scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (chat.muted) ...[
-                          Icon(
-                            Icons.notifications_off_rounded,
-                            size: 13,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 3),
-                        ],
-                        if (chat.pinned) ...[
-                          Icon(
-                            Icons.push_pin_rounded,
-                            size: 13,
-                            semanticLabel: context.l10n.pinned,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(width: 3),
-                        ],
-                        Text(
-                          _chatWhen(chat.updatedAt),
-                          style: ThemeChrome.numeric(context).copyWith(
-                            fontSize: 11,
-                            color: unread
-                                ? scheme.primary
-                                : scheme.onSurfaceVariant,
-                            fontWeight: unread
-                                ? FontWeight.w700
-                                : FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    if (unread)
-                      Badge(
-                        label: Text(
-                          chat.unread > 99 ? '99+' : '${chat.unread}',
-                        ),
-                        backgroundColor: scheme.primary,
-                        textColor: scheme.onPrimary,
-                      )
-                    else
-                      const SizedBox(height: 16),
-                  ],
-                ),
-              ],
-            ),
-          ),
+              )
+            : agentRow && ThemeChrome.isKashi(context)
+            ? const _TypeTag('AGENT')
+            : null,
+        subtitle: _Status(
+          text: _chatPreview(chat, me),
+          working: chat.working,
+          typing: chat.typing,
+        ),
+        end: RowEnd(
+          time: whenOf(context, chat.updatedAt),
+          count: chat.unread,
+          marks: _RowMarks(muted: chat.muted, pinned: chat.pinned),
         ),
       ),
     );
@@ -2041,9 +1786,9 @@ String _chatPreview(ChatSummary chat, String me) {
   final text = body.isNotEmpty
       ? body
       : chat.lastAttachments > 0
-      ? (chat.lastAttachments == 1
-            ? '📎 Attachment'
-            : '📎 ${chat.lastAttachments} attachments')
+      ? (chat.lastAttachments == 1 || !appL10n.localeName.startsWith('fa')
+            ? '📎 ${chat.lastAttachments == 1 ? appL10n.attachment : '${chat.lastAttachments} attachments'}'
+            : '📎 ${persianDigits('${chat.lastAttachments}')} پیوست')
       : '';
   if (text.isEmpty) {
     if (chat.isBuddy) return appL10n.notesVoice;
@@ -2054,23 +1799,6 @@ String _chatPreview(ChatSummary chat, String me) {
     return '${chat.lastSenderName}: $text';
   }
   return text;
-}
-
-String _chatWhen(DateTime? t) {
-  if (t == null) return '';
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final day = DateTime(t.year, t.month, t.day);
-  final days = today.difference(day).inDays;
-  if (days <= 0) {
-    return '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-  }
-  if (days == 1) return appL10n.yesterday;
-  if (days < 7) {
-    return const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][t.weekday -
-        1];
-  }
-  return '${t.day}/${t.month}/${t.year % 100}';
 }
 
 /// Kashi kind label (AGENT, ROOM): neutral mono caps on a sunken pill.
@@ -2100,33 +1828,11 @@ class _TypeTag extends StatelessWidget {
   }
 }
 
-class _Tag extends StatelessWidget {
-  const _Tag(this.text, this.color);
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .15),
-      borderRadius: BorderRadius.circular(999),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: color),
-    ),
-  );
-}
-
-/// Chats header composition: editorial title, search + compose command bar,
-/// and the All / Direct / Spaces filter. Personal Buddy is a normal list row.
+/// The top of the chats: the title with its buttons, the search field, the
+/// tabs, and the questions that wait for an answer.
 class _MessengerChrome extends StatelessWidget {
   const _MessengerChrome({
     required this.title,
-    required this.subtitle,
-    required this.dense,
-    required this.compact,
     required this.search,
     required this.onSearchChanged,
     required this.onClearSearch,
@@ -2135,10 +1841,7 @@ class _MessengerChrome extends StatelessWidget {
     required this.onCompose,
     required this.filterNames,
     required this.filterCounts,
-    this.agents = const [],
-    this.onOpenAgent,
-    this.me = '',
-    this.composeInTitle = false,
+    this.bell,
     this.onClose,
     this.requests = 0,
     this.onRequests,
@@ -2146,28 +1849,18 @@ class _MessengerChrome extends StatelessWidget {
     this.bare = false,
   });
 
-  /// Only the title: no search, filters, agents or requests (the list below is not a list yet).
+  /// Only the title: no search, filters or requests (the list below is not a list yet).
   final bool bare;
 
   /// Opens the messenger connection settings (a button by the compose one).
   final VoidCallback? onConnect;
+  final Widget? bell;
 
-  /// Filter names, with the number of rows each one shows.
+  /// Filter names, with the number each one shows (0: none).
   final List<String> filterNames;
   final List<int> filterCounts;
 
-  /// Agents in the strip under the filters (phone tab only).
-  final List<_AgentStatus> agents;
-  final ValueChanged<ChatSummary>? onOpenAgent;
-  final String me;
-
-  /// The compose button sits in the title row instead of beside search.
-  final bool composeInTitle;
-
   final String title;
-  final String subtitle;
-  final bool dense;
-  final bool compact;
   final TextEditingController search;
   final VoidCallback onSearchChanged;
   final VoidCallback onClearSearch;
@@ -2180,30 +1873,54 @@ class _MessengerChrome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final gap = dense ? 10.0 : 14.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _titleRow(context, scheme),
-        if (!composeInTitle) ...[
-          SizedBox(height: dense ? 4 : 6),
-          _subtitle(context, scheme),
-        ],
-        if (bare)
-          SizedBox(height: gap)
-        else ...[
-          SizedBox(height: gap),
-          _SearchComposeBar(
-            dense: dense,
-            search: search,
-            onSearchChanged: onSearchChanged,
-            onClearSearch: onClearSearch,
-            onCompose: composeInTitle ? null : onCompose,
+        PageTop(
+          title: title,
+          actions: [
+            if (onConnect != null)
+              RoundAction(
+                key: const ValueKey('connect-messengers'),
+                icon: LineIcons.hub,
+                tooltip: appL10n.data('Connect messengers'),
+                onPressed: onConnect,
+              ),
+            ?bell,
+            Builder(
+              builder: (buttonContext) => RoundAction(
+                icon: LineIcons.compose,
+                tooltip: context.l10n.newLabel2,
+                primary: true,
+                onPressed: () => onCompose(buttonContext),
+              ),
+            ),
+            if (onClose != null)
+              RoundAction(
+                icon: LineIcons.close,
+                tooltip: context.l10n.close,
+                onPressed: onClose,
+              ),
+          ],
+        ),
+        if (!bare) ...[
+          SoftSearchField(
+            controller: search,
+            hintText: context.l10n.searchChats,
+            onChanged: (_) => onSearchChanged(),
+            trailing: search.text.isEmpty
+                ? null
+                : RoundAction(
+                    icon: LineIcons.close,
+                    iconSize: 20,
+                    tooltip: context.l10n.clear,
+                    onPressed: onClearSearch,
+                  ),
           ),
-          SizedBox(height: dense ? 10 : 12),
           // A bar of only All says nothing: it shows once a second kind of chat exists.
-          if (filterNames.length > 1)
+          if (filterNames.length > 1) ...[
+            // The bar has 4 of its own above and below.
+            const SizedBox(height: 4),
             SegmentedTabBar(
               key: const ValueKey('chat-filters'),
               labels: filterNames,
@@ -2211,222 +1928,29 @@ class _MessengerChrome extends StatelessWidget {
               selectedIndex: filterIndex,
               onTap: onFilter,
             ),
-          if (agents.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            _AgentStrip(agents: agents, me: me, onOpen: onOpenAgent),
           ],
           if (requests > 0 && onRequests != null) ...[
-            SizedBox(height: dense ? 8 : 10),
-            _RequestsBanner(count: requests, onTap: onRequests!),
-          ],
-          SizedBox(height: dense ? 6 : 10),
-        ],
-      ],
-    );
-  }
-
-  Widget _subtitle(BuildContext context, ColorScheme scheme) => Text(
-    subtitle,
-    maxLines: 2,
-    overflow: TextOverflow.ellipsis,
-    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-      fontSize: dense ? 11.5 : 13,
-      height: 1.35,
-      color: scheme.onSurfaceVariant,
-    ),
-  );
-
-  Widget _titleRow(BuildContext context, ColorScheme scheme) {
-    // Kashi drops the accent rule under the title.
-    final rule = !ThemeChrome.isKashi(context);
-    final titleStyle =
-        (dense
-                ? Theme.of(context).textTheme.titleLarge
-                : Theme.of(context).textTheme.headlineSmall)
-            ?.copyWith(
-              fontWeight: FontWeight.w900,
-              letterSpacing: -0.7,
-              height: 1.05,
-            );
-    return Row(
-      crossAxisAlignment: composeInTitle
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: titleStyle,
-              ),
-              if (rule) ...[
-                const SizedBox(height: 8),
-                Container(
-                  width: dense ? 28 : 36,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(999),
-                    // Flat packs: one solid accent rule, no gradient.
-                    color: ThemeChrome.isFlat(context) ? scheme.primary : null,
-                    gradient: ThemeChrome.isFlat(context)
-                        ? null
-                        : LinearGradient(
-                            colors: [
-                              scheme.primary,
-                              AppColors.cyanOf(context).withValues(alpha: .85),
-                              scheme.primary.withValues(alpha: .15),
-                            ],
-                          ),
+            const SizedBox(height: 12),
+            ListCard(
+              children: [
+                AppRow(
+                  onTap: onRequests,
+                  leading: const IconTile(LineIcons.warning, warning: true),
+                  title: requests == 1
+                      ? context.l10n.n1QuestionIsWaiting
+                      : context.l10n.questionsAreWaiting(requests),
+                  subtitle: Text(
+                    context.l10n.tapToAnswer,
+                    style: AppRow.subtitleStyle(context),
                   ),
+                  end: const RowArrow(),
                 ),
               ],
-              if (composeInTitle) ...[
-                SizedBox(height: rule ? 8 : 4),
-                _subtitle(context, scheme),
-              ],
-            ],
-          ),
-        ),
-        if (composeInTitle && onConnect != null) ...[
-          SkyFab(
-            key: const ValueKey('connect-messengers'),
-            mini: true,
-            tooltip: appL10n.data('Connect messengers'),
-            icon: Icons.hub_outlined,
-            onPressed: onConnect,
-          ),
-          const SizedBox(width: 8),
-        ],
-        if (composeInTitle)
-          Builder(
-            builder: (fabContext) => SkyFab(
-              mini: true,
-              tooltip: context.l10n.newLabel2,
-              icon: Icons.edit_square,
-              onPressed: () => onCompose(fabContext),
             ),
-          ),
-        if (onClose != null)
-          IconButton.filledTonal(
-            tooltip: context.l10n.close,
-            onPressed: onClose,
-            icon: const Icon(Icons.close_rounded),
-          ),
-      ],
-    );
-  }
-}
-
-/// Search field with the compose FAB docked on its trailing edge.
-class _SearchComposeBar extends StatelessWidget {
-  const _SearchComposeBar({
-    required this.dense,
-    required this.search,
-    required this.onSearchChanged,
-    required this.onClearSearch,
-    required this.onCompose,
-  });
-
-  final bool dense;
-  final TextEditingController search;
-  final VoidCallback onSearchChanged;
-  final VoidCallback onClearSearch;
-
-  /// Null when the compose button lives in the title row.
-  final Future<void> Function(BuildContext fabContext)? onCompose;
-
-  @override
-  Widget build(BuildContext context) {
-    final compose = onCompose;
-    return Row(
-      children: [
-        Expanded(
-          child: SoftSearchField(
-            controller: search,
-            dense: dense,
-            hintText: context.l10n.searchChats,
-            onChanged: (_) => onSearchChanged(),
-            trailing: search.text.isEmpty
-                ? null
-                : IconButton(
-                    tooltip: context.l10n.clear,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onClearSearch,
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                  ),
-          ),
-        ),
-        if (compose != null) ...[
-          const SizedBox(width: 8),
-          Builder(
-            builder: (fabContext) => SkyFab(
-              mini: true,
-              tooltip: context.l10n.newLabel2,
-              icon: Icons.add_rounded,
-              onPressed: () => compose(fabContext),
-            ),
-          ),
+          ],
         ],
       ],
     );
-  }
-}
-
-class _RequestsBanner extends StatelessWidget {
-  const _RequestsBanner({required this.count, required this.onTap});
-  final int count;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return DockedBanner(
-      eyebrow: 'REQUESTS',
-      accent: AppColors.warningOf(context),
-      title: count == 1
-          ? context.l10n.n1QuestionIsWaiting
-          : context.l10n.questionsAreWaiting(count),
-      subtitle: context.l10n.tapToAnswer,
-      onTap: onTap,
-      leading: Container(
-        width: 34,
-        height: 34,
-        decoration: BoxDecoration(
-          color: AppColors.warningOf(context).withValues(alpha: .16),
-          borderRadius: BorderRadius.circular(11),
-        ),
-        child: Icon(
-          Icons.help_outline_rounded,
-          size: 18,
-          color: AppColors.warningOf(context),
-        ),
-      ),
-    );
-  }
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({
-    required this.icon,
-    required this.title,
-    required this.body,
-    this.expand = true,
-  });
-  final IconData icon;
-  final String title;
-  final String body;
-
-  /// Centers in the leftover rail. Off when the message sits in the page scroll.
-  final bool expand;
-
-  @override
-  Widget build(BuildContext context) {
-    final message = PanelEmpty(icon: icon, title: title, message: body);
-    if (!expand) return Align(alignment: Alignment.topCenter, child: message);
-    return Center(child: SingleChildScrollView(child: message));
   }
 }
 
@@ -2800,208 +2324,47 @@ class _PickTile extends StatelessWidget {
   );
 }
 
-/// One agent in the chats strip and what it is doing.
-class _AgentStatus {
-  _AgentStatus({required this.chat, this.agent});
-
-  final ChatSummary chat;
-  final Bot? agent;
-
-  bool get working => chat.working;
-  bool get waiting => !working && chat.unread > 0;
-
-  /// Working first, then those with replies for you, then idle.
-  int get rank => working ? 0 : (waiting ? 1 : 2);
-
-  String get label => working
-      ? appL10n.data('working')
-      : waiting
-      ? appL10n.newRepliesCount(chat.unread)
-      : appL10n.data('idle');
-}
-
-/// Horizontal strip of agent chips: avatar, name and a status dot (firoozeh
-/// working, saffron waiting on you, grey idle). Tapping opens the chat.
-class _AgentStrip extends StatelessWidget {
-  const _AgentStrip({required this.agents, required this.me, this.onOpen});
-
-  final List<_AgentStatus> agents;
-  final String me;
-  final ValueChanged<ChatSummary>? onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      height: 44,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: agents.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final a = agents[i];
-          final dot = a.working
-              ? AppColors.successOf(context)
-              : a.waiting
-              ? AppColors.warningOf(context)
-              : scheme.onSurfaceVariant;
-          return Semantics(
-            button: true,
-            label: '${a.chat.title}, ${a.label}',
-            excludeSemantics: true,
-            child: Material(
-              color: ThemeChrome.cardFillColor(context),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-                side: context.surfaceEdge(SurfaceRole.card),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: onOpen == null ? null : () => onOpen!(a.chat),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(5, 5, 12, 5),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      ChatAvatar(chat: a.chat, radius: 15, agent: a.agent),
-                      const SizedBox(width: 8),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            a.chat.title,
-                            maxLines: 1,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              height: 1.15,
-                            ),
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: dot,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                a.label,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.15,
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// A labelled card of chat rows separated by inset hairlines.
+/// The card the chat rows stand on.
 BoxDecoration _groupCardDecoration(BuildContext context) =>
     context.surfaceDecoration(
       SurfaceRole.card,
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
     );
 
-class _GroupLabel extends StatelessWidget {
-  const _GroupLabel(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
-      child: Text(
-        label,
-        style: ThemeChrome.numeric(context).copyWith(
-          fontSize: 11,
-          letterSpacing: 1.3,
-          fontWeight: FontWeight.w500,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
 /// A chats card is many screens tall: its glass light is laid out over this
 /// height, as on the app's other glass surfaces, instead of being stretched
 /// over the whole card where it can't be seen.
 const double _cardSheenExtent = 240;
 
-/// One card holding a labelled group of rows (the liquid-glass packs; every other pack uses a
-/// lazily built [DecoratedSliver] instead).
+/// The card of rows of the liquid-glass packs; every other pack uses a lazily
+/// built [DecoratedSliver] instead.
 class _ChatGroup extends StatelessWidget {
-  const _ChatGroup({required this.label, required this.children});
+  const _ChatGroup({required this.children});
 
-  final String label;
   final List<Widget> children;
 
-  Widget _groupCard(BuildContext context, {required Widget child}) {
+  @override
+  Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppShape.innerOf(context));
+    final rows = Column(
+      children: [
+        for (final (i, row) in children.indexed) ...[
+          if (i > 0) const RowLine(),
+          row,
+        ],
+      ],
+    );
     if (LiquidGlassStyle.enabled(context)) {
       return LiquidGlass(
         shape: RoundedRectangleBorder(borderRadius: radius),
         sheenExtent: _cardSheenExtent,
-        child: ClipRRect(borderRadius: radius, child: child),
+        child: ClipRRect(borderRadius: radius, child: rows),
       );
     }
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: _groupCardDecoration(context),
-      child: child,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _GroupLabel(label),
-          _groupCard(
-            context,
-            child: Column(
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      indent: 68,
-                      color: scheme.outlineVariant.withValues(alpha: .7),
-                    ),
-                  children[i],
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
+      child: rows,
     );
   }
 }

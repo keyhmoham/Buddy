@@ -70,6 +70,19 @@ class LiquidGlassStyle {
     bool thick = false,
   }) {
     final dark = scheme.brightness == Brightness.dark;
+    if (!thick && (tokens?.flatCards ?? false)) {
+      final fill = dark ? scheme.surfaceContainerHigh : Colors.white;
+      const none = Colors.transparent;
+      return LiquidGlassStyle(
+        top: fill,
+        bottom: fill,
+        rim: none,
+        glint: none,
+        line: none,
+        sigma: tokens!.blurSigma,
+        saturation: 1,
+      );
+    }
     final a = ((thick ? tokens?.overlayAlpha : tokens?.cardAlpha) ?? .9) *
         (thick ? 1.0 : .85);
     final drop = thick ? .1 : .18;
@@ -108,6 +121,7 @@ class LiquidGlassStyle {
   /// ink on it. So the colour is nudged away from the ink (darker under
   /// light ink, lighter under dark ink) until the ink reaches [minContrast]
   /// against the worst case: the fill's most transparent edge over [page].
+  /// [flat] keeps [base] as it is, with no light on it.
   /// If a mid-tone ink still cannot, the better of white and black is used.
   static AccentGlass accent({
     required Color base,
@@ -115,7 +129,17 @@ class LiquidGlassStyle {
     required Color page,
     required Brightness brightness,
     double minContrast = 4.5,
+    bool flat = false,
   }) {
+    if (flat) {
+      return AccentGlass(
+        top: base,
+        bottom: base,
+        ink: ink,
+        sheen: Colors.transparent,
+        rim: Colors.transparent,
+      );
+    }
     final dark = brightness == Brightness.dark;
     final topA = dark ? .88 : .90;
     final bottomA = dark ? .72 : .78;

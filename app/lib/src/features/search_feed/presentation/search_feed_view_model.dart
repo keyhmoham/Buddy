@@ -161,7 +161,11 @@ class SearchFeedViewModel extends ChangeNotifier {
   /// on its own, so the list stops at the oldest post every source that has
   /// more has reached: older posts of one source appear once the other's
   /// next page has loaded, keeping the order right.
-  List<FeedPost> get followingPosts {
+  List<FeedPost> get followingPosts =>
+      followingRecords.map(_feedFromServer).toList();
+
+  /// [followingPosts] as the node sent them.
+  List<SocialPost> get followingRecords {
     final byId = <String, SocialPost>{
       for (final p in [..._serverFollowing, ..._serverSpaces]) p.id: p,
     };
@@ -171,11 +175,10 @@ class SearchFeedViewModel extends ChangeNotifier {
       final last = list.last.createdAt;
       if (cutoff == null || last.isAfter(cutoff)) cutoff = last;
     }
-    final mixed = byId.values
+    return byId.values
         .where((p) => cutoff == null || !p.createdAt.isBefore(cutoff))
         .toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return mixed.map(_feedFromServer).toList();
   }
 
   /// Map a server post onto the UI feed card model.

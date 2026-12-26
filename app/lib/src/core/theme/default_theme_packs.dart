@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import 'app_colors.dart';
+import 'app_shape.dart';
 import 'design_language.dart';
 import 'shell_layout.dart';
 import 'theme_pack.dart';
@@ -20,10 +21,15 @@ abstract final class DefaultThemePacks {
   static const neoBrutalId = 'builtin.neo_brutal';
   static const cupertinoId = 'builtin.cupertino';
 
-  /// Sky's design language: Material Expressive with outline-free cards.
+  /// Sky's design language: Material Expressive with outline-free cards and
+  /// flat controls.
   static DesignLanguage get skyLanguage {
     final base = DesignLanguage.presetOf(DesignLanguage.materialExpressive);
-    return base.copyWith(card: base.card.copyWith(borderWidth: 0));
+    return base.copyWith(
+      card: base.card.copyWith(borderWidth: 0),
+      fab: base.fab.copyWith(elevation: 0),
+      denseControlHeight: 36,
+    );
   }
 
   static ThemePack get sky => ThemePack(
@@ -44,15 +50,20 @@ abstract final class DefaultThemePacks {
           light: skyLightTokens(),
           dark: skyDarkTokens(),
         ),
-        // Cards are liquid glass on the tinted page — told apart by tone and
-        // a specular rim, not an outline — and avatar halos are fine lines.
+        // White cards on a plain grey page, told apart by tone. Glass is for
+        // what floats over them: the bars, sheets and menus.
         graphics: const ThemeGraphics(
-          atmosphere: 'mist',
+          atmosphere: 'flat',
+          haloStyle: 'none',
           backdropStyle: 'solid',
           cardBorders: false,
           liquidGlass: true,
-          haloScale: .5,
+          flatCards: true,
         ),
+        components: const {
+          'sheet': ComponentStyle(radius: AppShape.card),
+          'dialog': ComponentStyle(radius: AppShape.card),
+        },
         shell: const ShellLayoutSpec(),
         // Accents colour interactive chrome only — surfaces stay neutral greys.
         // Blue is first so [ThemePack.defaultPalette] matches the app default.

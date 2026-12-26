@@ -1,31 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
+import '../../../core/l10n/when.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
 import '../../bridges/chat/room_adapter.dart';
 import '../../bridges/network_mark.dart';
-import '../../bridges/profile/profile_page.dart' show ProfileAvatar;
+import '../../bridges/row_avatar.dart';
 import '../explore_text.dart';
 import 'network_search.dart';
 
 String _lang(BuildContext context) => Localizations.localeOf(context).languageCode;
 
 /// 12.4K, or ۱۲٫۴ هزار.
-String shortCount(BuildContext context, int n) => intl.NumberFormat.compact(locale: _lang(context)).format(n);
+/// "3.6K", "48K", "1.2M": a tenth only while the number is under ten.
+String shortCount(BuildContext context, int n) {
+  for (final unit in const [1000000000, 1000000, 1000]) {
+    if (n >= unit * 10) {
+      n = (n / unit).round() * unit;
+      break;
+    }
+    if (n >= unit) break;
+  }
+  return intl.NumberFormat.compact(locale: _lang(context)).format(n);
+}
 
 String countOf(BuildContext context, int n) => intl.NumberFormat.decimalPattern(_lang(context)).format(n);
 
-/// The time today, the day this year, else the date.
-String foundWhen(BuildContext context, int ts) {
-  if (ts <= 0) return '';
-  final at = DateTime.fromMillisecondsSinceEpoch(ts), now = DateTime.now();
-  final l = _lang(context);
-  if (at.year == now.year && at.month == now.month && at.day == now.day) return intl.DateFormat.Hm(l).format(at);
-  return (at.year == now.year ? intl.DateFormat.MMMd(l) : intl.DateFormat.yMMMd(l)).format(at);
-}
+String foundWhen(BuildContext context, int ts) => whenOf(context, DateTime.fromMillisecondsSinceEpoch(ts));
 
 /// A name or text as it reads by itself, whatever the page's direction (a Persian page shows "#flutter", not "flutter#").
 String isolated(String s) => s.isEmpty ? s : '\u2068$s\u2069';
@@ -36,6 +41,7 @@ String membersLine(BuildContext context, String kind, int n, {String platform = 
   final c = shortCount(context, n);
   return switch (kind) {
     FindKinds.channels when platform == 'telegram' || platform == 'whatsapp' => exploreText(context, '$c subscribers', '$c دنبال‌کننده'),
+    FindKinds.people => exploreText(context, '$c followers', '$c دنبال‌کننده'),
     FindKinds.apps || FindKinds.bots => exploreText(context, '$c users', '$c کاربر'),
     FindKinds.feeds => exploreText(context, '$c likes', '$c پسند'),
     _ => exploreText(context, '$c members', '$c عضو'),
@@ -44,7 +50,7 @@ String membersLine(BuildContext context, String kind, int n, {String platform = 
 
 /// The picture of something found, with its network's badge.
 class FoundAvatar extends StatelessWidget {
-  const FoundAvatar({super.key, required this.found, required this.api, this.radius = 20});
+  const FoundAvatar({super.key, required this.found, required this.api, this.radius = 22});
   final FoundAt found;
   final MessengerApi api;
   final double radius;
@@ -52,13 +58,8 @@ class FoundAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = found.hit;
-    return SizedBox.square(
-      dimension: radius * 2 + 3,
-      child: Stack(children: [
-        ProfileAvatar(name: h.title, id: h.id, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), radius: radius),
-        PositionedDirectional(end: 0, bottom: 0, child: NetworkMark(network: found.source.platform, size: radius * .75)),
-      ]),
-    );
+    // A message shows where it is, not who wrote it.
+    return RowAvatar(name: h.message != null && h.where.isNotEmpty ? h.where : h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), network: found.source.platform, size: radius * 2);
   }
 }
 
@@ -123,7 +124,7 @@ class _SensitiveCoverState extends State<SensitiveCover> {
 
 /// Likes, reposts, replies and views, only those the network told.
 class FoundCounts extends StatelessWidget {
-  const FoundCounts({super.key, required this.hit, this.size = 11.5});
+  const FoundCounts({super.key, required this.hit, this.size = AppText.small});
   final Found hit;
   final double size;
 

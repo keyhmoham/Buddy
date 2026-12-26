@@ -429,7 +429,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         final f = hits[i];
         final box = f.message != null
             ? _Box(child: FoundPostView(post: f, api: _api, onOpen: _open, onLink: _link, bar: _bar))
-            : _Box(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: FoundRow(found: FoundAt(_source, f), search: widget.actions.search, query: '', onTap: () => unawaited(_open(f)))));
+            : _Box(child: FoundRow(found: FoundAt(_source, f), actions: widget.actions, query: '', onTap: () => unawaited(_open(f))));
         if (f.depth == 0) return box;
         // An answer to an answer stands in from the edge, along a line.
         return Padding(

@@ -9,7 +9,9 @@ import 'app_shape.dart';
 import 'app_surfaces.dart';
 import 'buddy_tokens.dart';
 import 'default_theme_packs.dart';
+import 'app_text.dart';
 import 'design_language.dart';
+import 'design_palette.dart';
 import 'liquid_glass_style.dart';
 import 'theme_chrome.dart';
 import 'theme_pack.dart';
@@ -270,7 +272,14 @@ abstract final class AppTheme {
       );
       // High contrast promises AAA; every other pack AA text, 3:1 accents.
       final aaa = pack.id == DefaultThemePacks.contrastId;
-      scheme = ensureReadable(raw, aaa ? 7.0 : 4.5, accentMin: aaa ? 7.0 : 3.0);
+      final readable = ensureReadable(
+        raw,
+        aaa ? 7.0 : 4.5,
+        accentMin: aaa ? 7.0 : 3.0,
+      );
+      scheme = pack.id == DefaultThemePacks.skyId
+          ? DesignPalette.sky(seed, brightness).inScheme(readable)
+          : readable;
     }
     var extension = BuddyTokens.fromTokens(
       packId: pack.id,
@@ -309,40 +318,42 @@ abstract final class AppTheme {
           fontFamily: family,
           height: s.height,
         );
+    // Six sizes for the whole app; Material's names are mapped onto them.
+    TextStyle? sized(
+      TextStyle? s,
+      double size,
+      double height, {
+      FontWeight? weight,
+      double ls = 0,
+    }) => styled(
+      s,
+      weight: weight,
+      ls: ls,
+    )?.copyWith(fontSize: size, height: height);
+    final display = tokens.letterSpacingDisplay;
+    final spacing = tokens.letterSpacingTitle;
     final textTheme = baseText.copyWith(
-      displaySmall: styled(
-        baseText.displaySmall,
-        weight: titleW,
-        ls: tokens.letterSpacingDisplay,
-      )?.copyWith(height: 1.1),
-      headlineMedium: styled(
-        baseText.headlineMedium,
-        weight: titleW,
-        ls: tokens.letterSpacingDisplay * .75,
-      )?.copyWith(height: 1.12),
-      headlineSmall: styled(
-        baseText.headlineSmall,
-        weight: titleW,
-        ls: tokens.letterSpacingTitle,
-      )?.copyWith(height: 1.15),
-      titleLarge: styled(
-        baseText.titleLarge,
-        weight: titleW,
-        ls: tokens.letterSpacingTitle,
-      )?.copyWith(height: 1.2),
-      titleMedium: styled(
-        baseText.titleMedium,
-        weight: labelW,
-        ls: tokens.letterSpacingTitle * .6,
-      )?.copyWith(height: 1.25),
-      titleSmall: styled(
-        baseText.titleSmall,
-        weight: labelW,
-        ls: tokens.letterSpacingTitle * .4,
-      )?.copyWith(height: 1.25),
-      bodyLarge: styled(baseText.bodyLarge)?.copyWith(height: 1.4),
-      bodyMedium: styled(baseText.bodyMedium)?.copyWith(height: 1.4),
-      labelLarge: styled(baseText.labelLarge, weight: labelW),
+      displaySmall: sized(baseText.displaySmall, AppText.title, 1.25,
+          weight: titleW, ls: display),
+      headlineLarge: sized(baseText.headlineLarge, AppText.title, 1.25,
+          weight: titleW, ls: display),
+      headlineMedium: sized(baseText.headlineMedium, AppText.title, 1.25,
+          weight: titleW, ls: display * .75),
+      headlineSmall: sized(baseText.headlineSmall, AppText.title, 1.25,
+          weight: titleW, ls: spacing),
+      titleLarge: sized(baseText.titleLarge, AppText.heading, 1.25,
+          weight: titleW, ls: spacing),
+      titleMedium: sized(baseText.titleMedium, AppText.lead, 1.3,
+          weight: labelW, ls: spacing * .6),
+      titleSmall: sized(baseText.titleSmall, AppText.body, 1.3,
+          weight: labelW, ls: spacing * .4),
+      bodyLarge: sized(baseText.bodyLarge, AppText.body, 1.45),
+      bodyMedium: sized(baseText.bodyMedium, AppText.body, 1.45),
+      bodySmall: sized(baseText.bodySmall, AppText.label, 1.4),
+      labelLarge: sized(baseText.labelLarge, AppText.label, 1.35,
+          weight: labelW),
+      labelMedium: sized(baseText.labelMedium, AppText.small, 1.35),
+      labelSmall: sized(baseText.labelSmall, AppText.small, 1.35),
     );
     final inputFill =
         tokens.inputFill ?? (dark ? const Color(0xFF181822) : Colors.white);
@@ -382,7 +393,9 @@ abstract final class AppTheme {
           ),
         ),
         dividerTheme: DividerThemeData(
-          color: scheme.outlineVariant.withValues(alpha: .55),
+          color: pack.id == DefaultThemePacks.skyId
+              ? DesignPalette.sky(seed, brightness).divider
+              : scheme.outlineVariant.withValues(alpha: .55),
           space: 1,
         ),
         cardTheme: CardThemeData(
@@ -605,9 +618,13 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(buttonShape),
-        foregroundColor: WidgetStatePropertyAll(scheme.primary),
+        foregroundColor: WidgetStatePropertyAll(
+          AppTheme.readableOn(scheme.surface, scheme.primary, 4.5),
+        ),
         splashFactory: _inkFactory(lang.interaction.ink),
-        textStyle: WidgetStatePropertyAll(label.copyWith(fontWeight: quiet)),
+        textStyle: WidgetStatePropertyAll(
+          label.copyWith(fontSize: AppText.label, fontWeight: quiet),
+        ),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(style: iconStyle),
@@ -627,7 +644,11 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
       padding: const EdgeInsets.symmetric(horizontal: 5),
       largeSize: 18,
       smallSize: 8,
-      textStyle: label.copyWith(fontSize: 10, fontWeight: FontWeight.w800),
+      textStyle: label.copyWith(
+        fontSize: AppText.small,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+      ),
       alignment: AlignmentDirectional.topEnd,
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -1119,6 +1140,7 @@ class SkyFab extends StatelessWidget {
             ink: AppFab.inkOf(scheme, danger: danger, tokens: tokens),
             page: Theme.of(context).scaffoldBackgroundColor,
             brightness: scheme.brightness,
+            flat: tokens?.flatCards ?? false,
           )
         : null;
     final ink = glass?.ink ??

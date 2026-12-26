@@ -11,19 +11,20 @@ import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/buddy_tokens.dart';
-import '../../../core/theme/halo_ring_cache.dart';
+import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/shell_layout.dart';
 import '../../../core/theme/shell_layout_builder.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../core/theme/theme_ui_spec.dart';
-import '../../../data/models/messenger_find.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
-import '../../../shared/widgets/avatar_face.dart';
+import '../../../shared/widgets/design/line_icon.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/glow_painter.dart';
 import '../../../shared/widgets/notifications_menu.dart';
@@ -31,16 +32,14 @@ import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/profile_menu.dart';
 import '../../../shared/widgets/skeleton.dart';
-import '../../../shared/widgets/sky_ui.dart';
 import '../../../shared/widgets/theme_slot_host.dart';
 import '../../../shared/widgets/workspace_header.dart';
 import '../../../shared/widgets/workspace_panel_motion.dart';
 import '../../desk/presentation/widgets_library.dart';
 import '../../explore/explore_search.dart';
 import '../../explore/explore_landing.dart';
-import '../../explore/explore_market.dart' as market;
 import '../../explore/today_controller.dart';
-import '../../explore/today_hero.dart';
+import '../../explore/explore_results.dart';
 import '../../messenger/presentation/chat_page.dart';
 import '../../messenger/presentation/messenger_panel.dart';
 import '../domain/feed_post.dart';
@@ -220,8 +219,18 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       !widget.desktopShell &&
       MediaQuery.sizeOf(context).width < Breakpoints.expanded;
 
+  String _searchShown = '';
+
   void _onSearchChanged() {
-    if (mounted) setState(() {});
+    if (!mounted) return;
+    // New words, or another tab: the page starts at its top again.
+    final now =
+        '${exploreSearch.query}\n${exploreSearch.scope}\n${exploreSearch.chatFilter}';
+    if (now != _searchShown && scrollController.hasClients) {
+      scrollController.jumpTo(0);
+    }
+    _searchShown = now;
+    setState(() {});
   }
 
   @override
@@ -313,23 +322,88 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     model.toggleLike(id, post.liked);
   }
 
-  /// Posts column with the composer pinned to that pane, not the scaffold.
+  /// Explore: its field and tabs stay at the top, the rest scrolls under them.
   ///
-  /// [phone] is the home tab layout. The search chrome stays compact in both
-  /// the phone Explore tab and the wide posts pane.
-  Widget _feedPane({required bool phone, required double topInset}) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        _feedScroll(
-          compact: true,
-          topInset: topInset,
-          phone: phone,
-          reserveComposer: false,
-        ),
-      ],
-    );
-  }
+  /// [phone] is the home tab layout, with the floating tab bar over its end.
+  Widget _feedPane({required bool phone, double topInset = 0}) =>
+      LayoutBuilder(
+        builder: (context, box) {
+          final pad = math.max(
+            AppMetrics.gutter,
+            (box.maxWidth - 640) / 2,
+          );
+          final bottom = phone ? 16 + HomeTabBar.occupied(context) : 32.0;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  pad,
+                  topInset + AppMetrics.barTop,
+                  pad,
+                  0,
+                ),
+                child: ExploreSearchHeader(
+                  controller: exploreSearch,
+                  dependencies: widget.dependencies,
+                  title: phone
+                      ? PageTop(
+                          title: context.l10n.explore,
+                          actions: [_bell()],
+                        )
+                      : null,
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  controller: scrollController,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(pad, 0, pad, bottom),
+                  child: exploreSearch.resting
+                      ? ThemeSlotHost(
+                          slot: ThemeChromeSlots.feedAssistant,
+                          child: ExploreLanding(
+                            dependencies: widget.dependencies,
+                            search: exploreSearch,
+                            today: today,
+                            posts: model.followingRecords,
+                            onFollowing: () => unawaited(_openFollowing()),
+                            shown:
+                                !phone ||
+                                _mobileSlot == FeatureSlots.homeExplore,
+                          ),
+                        )
+                      : ExploreResults(
+                          controller: exploreSearch,
+                          dependencies: widget.dependencies,
+                          onAsk: (q) => unawaited(_openAssistant(draft: q)),
+                          onOpenSpace: widget.onOpenWorkspace == null
+                              ? null
+                              : _enterWorkspace,
+                        ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+
+  /// The way to the notifications, at the top of every tab.
+  Widget _bell() => RoundAction(
+    icon: LineIcons.bell,
+    tooltip: context.l10n.notifications,
+    count: _unreadNotifications,
+    onPressed: _openNotifications,
+  );
+
+  void _openWidgets() => showWidgetsLibrary(
+    context,
+    widget.dependencies,
+    onOpenSpace: widget.onOpenWorkspace == null
+        ? null
+        : (name) => unawaited(_enterWorkspace(name)),
+  );
 
   /// Full-bleed like Chats / Explore: glass fills under the floating tab bar;
   /// [bottomInset] is reserved inside chat/desk content only.
@@ -393,7 +467,15 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final compact = _compact;
-    final appBarInset = FloatingAppBarLayout.contentInsetOf(context, compact);
+    // Each tab has its own top. The floating bar shows on a phone only when the
+    // theme pack brings one of its own.
+    final ownBar =
+        compact &&
+        (themeSlotSurface(context, ThemeChromeSlots.floatingAppBar) != null ||
+            themeSlotSurface(context, FeatureSlots.workspaceHeader) != null);
+    final appBarInset = compact && !ownBar
+        ? 0.0
+        : FloatingAppBarLayout.contentInsetOf(context, compact);
     return Scaffold(
       extendBody: compact,
       body: Stack(
@@ -433,6 +515,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                           // above them, not into a navigator inside the tab.
                           ownNavigator: false,
                           topContentInset: appBarInset,
+                          bell: _bell(),
                           onOpenSpaceRoom: widget.onOpenSpaceRoom == null
                               ? null
                               : _enterWorkspaceRoom,
@@ -547,7 +630,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
           ),
           // Phones keep the floating pill. Desktop draws its bar in the page
           // column.
-          if (compact)
+          if (ownBar)
             SafeArea(
               bottom: false,
               child: ThemeSlotHost(
@@ -568,7 +651,27 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   /// it.
   List<Widget> _phoneTabBar(ColorScheme scheme) {
     final session = widget.dependencies.sessionController;
+    final page = context.palette.page;
     return [
+      // What scrolls under the bar fades into the page before it.
+      Positioned(
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 120 + MediaQuery.viewPaddingOf(context).bottom,
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0, .62],
+                colors: [page.withValues(alpha: 0), page],
+              ),
+            ),
+          ),
+        ),
+      ),
       Positioned(
         left: 0,
         right: 0,
@@ -580,9 +683,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
             builder: (context, _) => HomeTabBar(
               selectedSlot: _mobileSlot,
               onSelect: _setMobileSlot,
-              handle: session.session?.handle ?? '',
-              accountId: session.session?.accountId ?? '',
-              avatar: widget.dependencies.service.avatarImage(session.avatar),
               assistant: _buddyChat,
               assistantUserId: session.session?.accountId ?? '',
               onOpenAssistant: _openAssistant,
@@ -592,46 +692,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       ),
     ];
   }
-
-  /// Compact search bar over the posts. [topInset] is reserved
-  /// inside the scroll so the first paint clears the floating app bar and
-  /// later scroll passes under it.
-  Widget _feedScroll({
-    required bool compact,
-    required double topInset,
-    required bool phone,
-    required bool reserveComposer,
-  }) => LayoutBuilder(
-    builder: (context, box) {
-      final horizontalPad = math.max(16.0, (box.maxWidth - 760) / 2);
-      // Clear the tab pill, and the Post button pinned in this pane.
-      final bottom = phone
-          ? 16 + HomeTabBar.occupied(context) + (reserveComposer ? 64.0 : 0.0)
-          : (reserveComposer ? 88.0 : 32.0);
-      return CustomScrollView(
-        controller: scrollController,
-        slivers: [
-          SliverToBoxAdapter(child: SizedBox(height: topInset)),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(horizontalPad, 8, horizontalPad, 0),
-            sliver: SliverToBoxAdapter(
-              child: ExploreSearchHeader(
-                controller: exploreSearch,
-                crest: ExploreCrest(
-                  handle:
-                      widget.dependencies.sessionController.session?.handle ??
-                      '',
-                  onTap: () => unawaited(_openAssistant()),
-                ),
-                below: ExploreSuggestions(items: _suggestions()),
-              ),
-            ),
-          ),
-          ..._feedSlivers(horizontalPad, bottom: bottom, phone: phone),
-        ],
-      );
-    },
-  );
 
   Widget _workspaceBar(
     BuildContext context,
@@ -655,84 +715,42 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
           ),
           // Profile and admin live in Settings. Widgets stays: pinned windows
           // are not a settings section.
-          onOpenWidgetsLibrary: () => showWidgetsLibrary(
-            context,
-            widget.dependencies,
-            onOpenSpace: widget.onOpenWorkspace == null
-                ? null
-                : (name) => unawaited(_enterWorkspace(name)),
-          ),
+          onOpenWidgetsLibrary: _openWidgets,
         ),
       );
 
   /// Phone "You" tab — the settings hub (account, every settings section,
   /// Wallet, Developer API, Log out) as the one page, like Telegram's
-  /// Settings tab. [topInset] clears the floating app bar on first paint;
-  /// scrolling passes under it (same as Explore).
+  /// Settings tab.
   Widget _youTab({required double topInset}) {
     return ListenableBuilder(
       listenable: widget.dependencies.sessionController,
       builder: (context, _) => ThemeSlotHost(
         slot: FeatureSlots.homeYou,
-        child: YouSettingsTab(
-          dependencies: widget.dependencies,
-          topInset: topInset,
-          bottomInset: 16 + HomeTabBar.occupied(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppMetrics.gutter,
+                topInset + AppMetrics.barTop,
+                AppMetrics.gutter,
+                0,
+              ),
+              child: PageTop(title: context.l10n.you, actions: [_bell()]),
+            ),
+            Expanded(
+              child: YouSettingsTab(
+                dependencies: widget.dependencies,
+                topInset: 0,
+                bottomInset: 16 + HomeTabBar.occupied(context),
+                onOpenWidgets: _openWidgets,
+              ),
+            ),
+          ],
         ),
       ),
     );
-  }
-
-  List<ExploreSuggestion> _suggestions() {
-    final deps = widget.dependencies;
-    final network = exploreSearch.network;
-    bool popular(String kind) => network?.sources.any((s) => network.isOn(s) && s.offers.any((o) => o.kind == kind && o.discover && !o.risky)) ?? false;
-    return [
-      if (popular(FindKinds.apps))
-        ExploreSuggestion(
-          Icons.rocket_launch_outlined,
-          'Popular mini apps',
-          'مینی‌اپ‌های محبوب',
-          () => exploreSearch.setScope(ExploreScope.bots),
-        ),
-      if (popular(FindKinds.channels) || popular(FindKinds.feeds))
-        ExploreSuggestion(
-          Icons.campaign_outlined,
-          'Discover channels',
-          'کشف کانال‌ها',
-          () => exploreSearch.setScope(ExploreScope.channels),
-        ),
-      ExploreSuggestion(
-        Icons.chat_bubble_outline_rounded,
-        'Find a chat',
-        'پیدا کردن گفتگو',
-        () => exploreSearch.setScope(ExploreScope.chats),
-      ),
-      ExploreSuggestion(
-        Icons.smart_toy_outlined,
-        'Browse agents',
-        'مرور عامل‌ها',
-        () => unawaited(market.openAgents(context, deps)),
-      ),
-      ExploreSuggestion(
-        Icons.apps_rounded,
-        'Browse apps',
-        'مرور برنامه‌ها',
-        () => unawaited(market.openApps(context, deps)),
-      ),
-      ExploreSuggestion(
-        Icons.palette_outlined,
-        'Themes',
-        'پوسته‌ها',
-        () => unawaited(market.openThemes(context, deps)),
-      ),
-      ExploreSuggestion(
-        Icons.dynamic_feed_rounded,
-        'Following',
-        'دنبال‌شده‌ها',
-        _openFollowing,
-      ),
-    ];
   }
 
   /// The posts of the people, agents and spaces the person follows.
@@ -745,58 +763,16 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       onLike: _toggleLike,
     ),
   );
-
-  List<Widget> _feedSlivers(
-    double horizontalPad, {
-    required double bottom,
-    bool phone = false,
-  }) {
-    if (exploreSearch.active) {
-      return [
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, bottom),
-          sliver: SliverToBoxAdapter(
-            child: ExploreResults(
-              controller: exploreSearch,
-              dependencies: widget.dependencies,
-              onAsk: (q) => unawaited(_openAssistant(draft: q)),
-              onOpenSpace: widget.onOpenWorkspace == null
-                  ? null
-                  : _enterWorkspace,
-            ),
-          ),
-        ),
-      ];
-    }
-    return [
-      // Resting page: the brief, folded to one line until asked for.
-      SliverPadding(
-        padding: EdgeInsets.fromLTRB(horizontalPad, 0, horizontalPad, bottom),
-        sliver: SliverToBoxAdapter(
-          child: ThemeSlotHost(
-            slot: ThemeChromeSlots.feedAssistant,
-            child: TodayCollapsible(
-              controller: today,
-              dependencies: widget.dependencies,
-            ),
-          ),
-        ),
-      ),
-    ];
-  }
 }
 
 /// Floating pill of captioned tabs for the phone home. The bar itself is a
 /// capsule; the selected tab is an M3 secondary-container indicator behind its
-/// caption. You uses the signed-in account's avatar instead of a glyph.
+/// caption.
 class HomeTabBar extends StatelessWidget {
   const HomeTabBar({
     super.key,
     required this.selectedSlot,
     required this.onSelect,
-    this.handle = '',
-    this.accountId = '',
-    this.avatar,
     this.assistant,
     this.assistantUserId = '',
     this.onOpenAssistant,
@@ -809,7 +785,7 @@ class HomeTabBar extends StatelessWidget {
   static const tabWidth = 72.0;
 
   /// Space between the capsule and the screen edge or home indicator.
-  static const floatGap = 10.0;
+  static const floatGap = 12.0;
 
   static double _barHeight(BuildContext context) {
     final h = BuddyTokens.maybeOf(context)?.navHeight;
@@ -826,10 +802,6 @@ class HomeTabBar extends StatelessWidget {
 
   final String selectedSlot;
   final ValueChanged<String> onSelect;
-  final String handle;
-  final String accountId;
-  final ImageProvider? avatar;
-
   /// The assistant's chat. Its avatar is the round button beside the pill; null
   /// (still loading) shows a spark in its place.
   final ChatSummary? assistant;
@@ -843,30 +815,31 @@ class HomeTabBar extends StatelessWidget {
       return _HomeTabSpec(
         meta.slot,
         appL10n.data(meta.label),
-        icon: Icons.auto_awesome_outlined,
-        selectedIcon: Icons.auto_awesome_rounded,
+        icon: LineIcons.spark,
       );
     }
     if (meta.slot == FeatureSlots.homeYou) {
-      return _HomeTabSpec(meta.slot, appL10n.data(meta.label), avatar: true);
+      return _HomeTabSpec(
+        meta.slot,
+        appL10n.data(meta.label),
+        icon: LineIcons.person,
+      );
     }
     if (meta.slot == FeatureSlots.homeChats) {
       return _HomeTabSpec(
         meta.slot,
         appL10n.data(meta.label),
-        icon: Icons.forum_outlined,
-        selectedIcon: Icons.forum_rounded,
+        icon: LineIcons.chat,
       );
     }
     if (meta.slot == FeatureSlots.homeExplore) {
       return _HomeTabSpec(
         meta.slot,
         appL10n.data(meta.label),
-        icon: Icons.explore_outlined,
-        selectedIcon: Icons.explore_rounded,
+        icon: LineIcons.compass,
       );
     }
-    return _HomeTabSpec(meta.slot, appL10n.data(meta.label), icon: meta.icon);
+    return _HomeTabSpec(meta.slot, appL10n.data(meta.label), glyph: meta.icon);
   }
 
   @override
@@ -884,16 +857,18 @@ class HomeTabBar extends StatelessWidget {
         _HomeTabSpec(
           FeatureSlots.homeChats,
           context.l10n.chats,
-          icon: Icons.forum_outlined,
-          selectedIcon: Icons.forum_rounded,
+          icon: LineIcons.chat,
         ),
         _HomeTabSpec(
           FeatureSlots.homeExplore,
           context.l10n.explore,
-          icon: Icons.explore_outlined,
-          selectedIcon: Icons.explore_rounded,
+          icon: LineIcons.compass,
         ),
-        _HomeTabSpec(FeatureSlots.homeYou, context.l10n.you, avatar: true),
+        _HomeTabSpec(
+          FeatureSlots.homeYou,
+          context.l10n.you,
+          icon: LineIcons.person,
+        ),
       ]);
     }
     final selectedIndex = tabs
@@ -913,15 +888,15 @@ class HomeTabBar extends StatelessWidget {
         child: SizedBox(
           height: barH,
           child: Padding(
-            padding: EdgeInsets.all(nav?.paddingV.clamp(3, 10) ?? 5),
+            padding: EdgeInsets.all(5),
             child: Stack(
               children: [
                 // `start`, not `left`: the tabs run right to left in Persian.
                 AnimatedPositionedDirectional(
                   duration: const Duration(milliseconds: 260),
                   curve: Curves.easeOutCubic,
-                  start: tabWidth * selectedIndex + 2,
-                  width: tabWidth - 4,
+                  start: tabWidth * selectedIndex,
+                  width: tabWidth,
                   top: 0,
                   bottom: 0,
                   child: DecoratedBox(
@@ -938,9 +913,6 @@ class HomeTabBar extends StatelessWidget {
                         child: _HomeTabButton(
                           spec: spec,
                           selected: spec.slot == selectedSlot,
-                          handle: handle,
-                          accountId: accountId,
-                          avatar: avatar,
                           iconSize: iconSize,
                           onTap: () => onSelect(spec.slot),
                         ),
@@ -1039,26 +1011,7 @@ class _AssistantFab extends StatelessWidget {
                   PositionedDirectional(
                     top: 2,
                     end: 0,
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        minWidth: 18,
-                        minHeight: 18,
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: scheme.primary,
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                      child: Text(
-                        unread > 99 ? '99+' : '$unread',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.onPrimary,
-                        ),
-                      ),
-                    ),
+                    child: UnreadCount(unread),
                   )
                 else if (working)
                   PositionedDirectional(
@@ -1083,19 +1036,14 @@ class _AssistantFab extends StatelessWidget {
 }
 
 class _HomeTabSpec {
-  const _HomeTabSpec(
-    this.slot,
-    this.label, {
-    this.icon,
-    this.selectedIcon,
-    this.avatar = false,
-  });
+  const _HomeTabSpec(this.slot, this.label, {this.icon, this.glyph});
 
   final String slot;
   final String label;
-  final IconData? icon;
-  final IconData? selectedIcon;
-  final bool avatar;
+  final LineIcons? icon;
+
+  /// The icon of a tab a theme pack added.
+  final IconData? glyph;
 }
 
 class _HomeTabButton extends StatelessWidget {
@@ -1103,88 +1051,47 @@ class _HomeTabButton extends StatelessWidget {
     required this.spec,
     required this.selected,
     required this.onTap,
-    this.handle = '',
-    this.accountId = '',
-    this.avatar,
     this.iconSize = 22,
   });
 
   final _HomeTabSpec spec;
   final bool selected;
   final VoidCallback onTap;
-  final String handle;
-  final String accountId;
-  final ImageProvider? avatar;
   final double iconSize;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final color = selected
-        ? AppFab.tabIndicatorInkOf(scheme)
-        : scheme.onSurfaceVariant;
-    final initials = handle.isEmpty ? '?' : handle[0].toUpperCase();
-    final avatarR = (iconSize * .5).clamp(9.0, 14.0);
+        ? AppFab.tabIndicatorInkOf(Theme.of(context).colorScheme)
+        : context.palette.ink;
     return Semantics(
       button: true,
       selected: selected,
       label: spec.label,
+      excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        // A pack can set a nav height shorter than icon + label (and the
-        // avatar's halo adds more); scale the stack down to fit the pill
-        // instead of overflowing it.
+        // A pack can set a nav height shorter than icon + label; scale the
+        // stack down to fit the pill instead of overflowing it.
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (spec.avatar)
-                Builder(
-                  builder: (context) {
-                    final size = avatarR * 2;
-                    final corners = context.avatarBorderRadius(size);
-                    final face = AvatarFace(
-                      size: size,
-                      borderRadius: corners,
-                      backgroundColor: color.withValues(alpha: .18),
-                      foregroundImage: avatar,
-                      onImageError: avatar == null ? null : (_, __) {},
-                      child: Text(
-                        initials,
-                        style: TextStyle(
-                          fontSize: avatarR * .9,
-                          fontWeight: FontWeight.w800,
-                          height: 1,
-                          color: color,
-                        ),
-                      ),
-                    );
-                    return HaloRing(
-                      pad: 1.6,
-                      identity: HaloRingCache.person(accountId),
-                      accent: color,
-                      borderRadius: corners,
-                      child: face,
-                    );
-                  },
-                )
+              if (spec.icon case final LineIcons icon)
+                LineIcon(icon, size: iconSize, color: color)
               else
-                Icon(
-                  selected ? spec.selectedIcon! : spec.icon!,
-                  size: iconSize,
-                  color: color,
-                ),
+                Icon(spec.glyph, size: iconSize, color: color),
               const SizedBox(height: 2),
               Text(
                 spec.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 11,
-                  height: 1.1,
+                  fontSize: AppText.small,
+                  height: 1.4,
                   fontWeight: selected
                       ? ThemeChrome.selectedNavWeight(context)
                       : FontWeight.w500,
