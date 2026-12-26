@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/cache/read_cache.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
@@ -14,6 +15,7 @@ import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/page_app_bar.dart';
+import '../../../shared/widgets/sky_ui.dart';
 import '../chat/attachments.dart';
 import '../chat/message_bubble.dart' show senderColor;
 import 'new_group_page.dart' show AvatarPicker, pickGroupPicture;
@@ -51,6 +53,16 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   String _error = '';
   bool _busy = false;
 
+  /// Finding a member: the names listed here as the person types, and all of the group's on the network when they press search.
+  final _find = TextEditingController();
+  List<GroupMember> _found = const [];
+  String _foundNext = '', _findError = '';
+  bool _finding = false, _asked = false;
+  int _findRun = 0;
+
+  /// A group small enough to see at a glance needs no search.
+  static const _searchFrom = 10;
+
   BridgedChat? get _chat => widget.repo.chat(widget.chatId);
   String get _network => widget.platform?.name ?? context.l10n.theNetwork;
 
@@ -64,11 +76,54 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   @override
   void dispose() {
     widget.repo.removeListener(_changed);
+    _find.dispose();
     super.dispose();
   }
 
   void _changed() {
     if (mounted) setState(() {});
+  }
+
+  /// Whether the network has members that are not listed here and can look for them.
+  bool _more(GroupDetails? g) => (g?.partial ?? false) && widget.api is ChatSearcher;
+
+  void _findChanged(String _) {
+    _findRun++;
+    setState(() {
+      _found = const [];
+      _foundNext = _findError = '';
+      _finding = _asked = false;
+    });
+  }
+
+  Future<void> _findMembers() async {
+    if (!_more(_group) || _finding || _find.text.trim().isEmpty) return;
+    final run = _findRun;
+    setState(() {
+      _finding = _asked = true;
+      _findError = '';
+    });
+    try {
+      final page = await (widget.api as ChatSearcher).searchMembers(widget.chatId, _find.text.trim(), cursor: _foundNext);
+      if (!mounted || run != _findRun) return;
+      setState(() {
+        _found = [..._found, ...page.members];
+        _foundNext = page.next;
+      });
+    } on GatewayException catch (e) {
+      if (mounted && run == _findRun) setState(() => _findError = e.message);
+    } finally {
+      if (mounted && run == _findRun) setState(() => _finding = false);
+    }
+  }
+
+  /// The members to list: all that are here, or those the search is for.
+  List<GroupMember> _members(GroupDetails g) {
+    final q = _find.text.trim();
+    if (q.isEmpty) return g.members;
+    final here = [for (final m in g.members) if (ReadCache.holdsWords(m.name, q)) m];
+    final ids = {for (final m in here) m.id};
+    return [...here, for (final m in _found) if (ids.add(m.id)) m];
   }
 
   Future<void> _loadProfile() async {
@@ -239,7 +294,9 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
                 onRefresh: _load,
                 child: ListView(padding: const EdgeInsets.only(bottom: AppSpacing.xl), children: [
                   _header(context, g, chat),
-                  for (final m in g.members) _memberTile(context, g, m),
+                  if (_searchable(g)) _memberSearch(context),
+                  for (final m in _members(g)) _memberTile(context, g, m),
+                  ..._membersFoot(context, g),
                   if (g.can.leave) ...[
                     const Divider(),
                     ListTile(
@@ -253,6 +310,54 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               ),
       ),
     );
+  }
+
+  bool _searchable(GroupDetails g) => g.members.length > _searchFrom || _more(g);
+
+  Widget _memberSearch(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+        child: SoftSearchField(
+          key: const ValueKey('member-search'),
+          controller: _find,
+          dense: true,
+          textInputAction: TextInputAction.search,
+          hintText: exploreText(context, 'Search members', 'جستجوی اعضا'),
+          onChanged: _findChanged,
+          onSubmitted: (_) => unawaited(_findMembers()),
+        ),
+      );
+
+  /// What stands under the members: more of them, that a search is running, or that not all are listed.
+  List<Widget> _membersFoot(BuildContext context, GroupDetails g) {
+    final searching = _find.text.trim().isNotEmpty;
+    final String note;
+    if (_findError.isNotEmpty) {
+      note = _findError;
+    } else if (searching) {
+      note = _finding || _members(g).isNotEmpty || _more(g) && !_asked ? '' : exploreText(context, 'No member with that name.', 'عضوی با این نام نیست.');
+    } else {
+      note = g.partial ? exploreText(context, 'Only ${g.members.length} members are listed here. Search to find the others.', 'اینجا فقط ${g.members.length} عضو دیده می‌شود. برای یافتن بقیه جستجو کنید.') : '';
+    }
+    return [
+      if (_finding) const Padding(padding: EdgeInsets.all(AppSpacing.md), child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
+      if (note.isNotEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
+          child: Text(note, key: const ValueKey('members-note'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12.5)),
+        ),
+      if (!_finding && searching && _more(g) && (!_asked || _foundNext.isNotEmpty || _findError.isNotEmpty))
+        Center(
+          child: TextButton(
+            key: const ValueKey('members-more'),
+            onPressed: () => unawaited(_findMembers()),
+            child: Text(!_asked
+                ? exploreText(context, 'Search all members', 'جستجو در همه‌ی اعضا')
+                : _findError.isNotEmpty
+                    ? context.l10n.tryAgain
+                    : exploreText(context, 'Show more', 'بیشتر')),
+          ),
+        ),
+    ];
   }
 
   Widget _header(BuildContext context, GroupDetails g, BridgedChat? chat) {

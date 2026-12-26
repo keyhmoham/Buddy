@@ -30,7 +30,7 @@ abstract final class FoundActs {
 
 /// One kind of thing a network can be searched for (`finds` of `messenger.platforms`).
 class FindOffer {
-  const FindOffer({required this.kind, this.scope = 'public', this.discover = false, this.public = false, this.quota = false, this.careful = '', this.media = const [], this.sorts = const []});
+  const FindOffer({required this.kind, this.scope = 'public', this.discover = false, this.public = false, this.quota = false, this.careful = '', this.recent = false, this.media = const [], this.sorts = const []});
   final String kind;
 
   /// `public`: the network's public directory or posts. `mine`: the person's own chats, contacts or workspace.
@@ -48,6 +48,9 @@ class FindOffer {
   /// Why it stays off until the person turns it on (`account_risk`); empty for the rest.
   final String careful;
 
+  /// Looks only at the recent messages of the chats: the network has no search, and the rest is found by searching in a chat.
+  final bool recent;
+
   /// What a media search can be narrowed to, and the orders a search takes.
   final List<String> media, sorts;
 
@@ -60,6 +63,7 @@ class FindOffer {
         public: j['public'] == true,
         quota: j['quota'] == true,
         careful: _str(j['careful']),
+        recent: j['recent'] == true,
         media: _strings(j['media']),
         sorts: _strings(j['sorts']),
       );
@@ -319,4 +323,31 @@ class KeptMessage {
   const KeptMessage(this.chatId, this.message);
   final String chatId;
   final BridgedMessage message;
+}
+
+/// The messages of one chat that hold some words, newest first.
+class ChatMatches {
+  const ChatMatches({this.messages = const [], this.next = '', this.until = 0});
+  final List<BridgedMessage> messages;
+
+  /// Asks for more, or for a look further back; empty at the start of the chat.
+  final String next;
+
+  /// How far back the chat was read (ms) where the network has no search of its own; 0 where it searched the whole chat.
+  final int until;
+
+  factory ChatMatches.fromJson(Map<String, dynamic> j) => ChatMatches(
+        messages: [for (final m in (j['messages'] as List? ?? const [])) if (m is Map) BridgedMessage.fromJson(m.cast())],
+        next: _str(j['next']),
+        until: (j['until'] as num? ?? 0).toInt(),
+      );
+}
+
+/// Members of a group whose names hold some words.
+class MemberPage {
+  const MemberPage({this.members = const [], this.next = ''});
+  final List<GroupMember> members;
+  final String next;
+
+  factory MemberPage.fromJson(Map<String, dynamic> j) => MemberPage(members: [for (final m in (j['members'] as List? ?? const [])) if (m is Map) GroupMember.fromJson(m.cast())], next: _str(j['next']));
 }

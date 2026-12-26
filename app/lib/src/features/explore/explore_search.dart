@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/layout/breakpoints.dart';
 
 import '../../app_dependencies.dart';
+import '../../core/cache/read_cache.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_shape.dart';
@@ -20,6 +21,8 @@ import '../assistant/tasks_panel.dart';
 import '../home/presentation/workspace_entry.dart' as entry;
 import '../../core/network/messenger_api.dart';
 import '../../data/models/messenger_find.dart';
+import '../bridges/bridged_summary.dart';
+import '../bridges/network_mark.dart';
 import '../messenger/presentation/chat_page.dart';
 import '../search_feed/presentation/rich_post_parser.dart' show markupPreview;
 import 'explore_market.dart' as store;
@@ -286,14 +289,25 @@ class ExploreSearchController extends ChangeNotifier {
             ),
         ];
       case ExploreScope.chats:
-        final chats = await service.fetchChats(kind: 'direct', query: q);
+        final theirs = _messengerChats(q);
+        var own = const <ChatSummary>[];
+        try {
+          own = await service.fetchChats(kind: 'direct', query: q);
+        } catch (_) {
+          if (theirs.isEmpty) rethrow;
+        }
+        // The chat that was busy last is the likeliest one, on whatever network it is.
+        final chats = [...own, ...theirs]
+          ..sort((a, b) => (b.updatedAt ?? _never).compareTo(a.updatedAt ?? _never));
         return [
           for (final c in chats.take(limit))
             ExploreHit(
               scope: kind,
               title: c.title,
-              id: c.spaceId,
-              subtitle: c.lastBody.isEmpty ? '' : markupPreview(c.lastBody),
+              id: c.isBridged ? c.roomId : c.spaceId,
+              subtitle: c.lastBody.isEmpty
+                  ? (c.isBridged ? networkName(c.network) : '')
+                  : markupPreview(c.lastBody),
               avatar: c.peer?.avatar ?? '',
               payload: c,
             ),
@@ -371,6 +385,19 @@ class ExploreSearchController extends ChangeNotifier {
       case ExploreScope.bots:
         return const [];
     }
+  }
+
+  static final _never = DateTime.fromMillisecondsSinceEpoch(0);
+
+  /// The chats of the person's messengers whose names hold the words, from the list this device already has.
+  List<ChatSummary> _messengerChats(String q) {
+    final repo = dependencies.messengers;
+    if (repo == null) return const [];
+    return [
+      for (final c in repo.chats)
+        if (ReadCache.holdsWords('${c.title} ${c.workspace}', q))
+          summaryOfBridged(c, imageUrl: repo.api.mediaUrlNow(c.avatar) ?? ''),
+    ];
   }
 
   static String _firstLine(String body) {
@@ -901,6 +928,23 @@ class _HitRow extends StatelessWidget {
         return _Badge(icon: Icons.palette_outlined, color: scheme.tertiary);
       case ExploreScope.posts:
         return _Badge(icon: Icons.dynamic_feed_outlined, color: scheme.primary);
+      case ExploreScope.chats when hit.payload is ChatSummary:
+        final chat = hit.payload as ChatSummary;
+        return SizedBox.square(
+          dimension: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              ChatAvatar(chat: chat, radius: size / 2),
+              if (chat.isBridged)
+                PositionedDirectional(
+                  end: -3,
+                  bottom: -3,
+                  child: NetworkMark(network: chat.network, size: 16),
+                ),
+            ],
+          ),
+        );
       case ExploreScope.spaces:
         return _Initial(text: hit.title, color: scheme.tertiary);
       default:

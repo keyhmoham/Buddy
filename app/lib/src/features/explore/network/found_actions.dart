@@ -19,6 +19,7 @@ import '../explore_text.dart';
 import 'found_bar.dart';
 import 'found_page.dart';
 import 'found_sheets.dart';
+import 'messenger_links.dart';
 import 'network_search.dart';
 
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
@@ -34,7 +35,7 @@ class FoundActions {
   Future<void> open(BuildContext context, FoundAt f) async {
     search.adTapped(f);
     if (f.hit.message != null && f.hit.open != 'page') {
-      await showAppSheet<void>(context, FoundPostSheet(found: f, api: _repo.api, onOpenChat: canGoTo(f.hit) ? (c) => unawaited(go(c, f)) : null, onLink: (c, u) => unawaited(link(c, u))));
+      await showAppSheet<void>(context, FoundPostSheet(found: f, api: _repo.api, onOpenChat: canGoTo(f.hit) ? (c) => unawaited(go(c, f)) : null, onLink: (c, u) => unawaited(link(c, u)), onLeave: (c, u) => unawaited(leave(c, u))));
       return;
     }
     await go(context, f);
@@ -42,14 +43,14 @@ class FoundActions {
 
   static bool canGoTo(Found h) => h.chatId.isNotEmpty || (h.open.isNotEmpty && h.open != 'link');
 
-  /// Goes to the chat, person or app of [f] itself, also when [f] is a post in it.
+  /// Goes to the chat, person or app of [f] itself; when [f] is a message in it, to that message.
   Future<void> go(BuildContext context, FoundAt f) async {
     final h = f.hit;
     final platform = f.source.platform, login = f.source.login;
     if (h.suspicious && !await _sure(context, h)) return;
     if (!context.mounted) return;
     try {
-      if (h.chatId.isNotEmpty && h.open != 'app') return await _openChat(context, h.chatId);
+      if (h.chatId.isNotEmpty && h.open != 'app') return await _openChat(context, h.chatId, at: h.message);
       switch (h.open) {
         case 'chat':
           await _openChat(context, h.chatId);
@@ -75,10 +76,34 @@ class FoundActions {
 
   /// A link in something found. One to a page Buddy can draw opens here.
   Future<void> link(BuildContext context, String url) async {
-    final target = blueskyTarget(url);
-    final source = target.isEmpty ? null : search.sources.where((s) => s.platform == 'bluesky').firstOrNull;
-    if (source == null) return leave(context, url);
-    await _openPage(context, FoundAt(source, Found(kind: _kindOf(target), id: target, title: '', open: 'page', url: url)));
+    final u = Uri.tryParse(url);
+    if (u != null && await openLink(context, u)) return;
+    if (context.mounted) await leave(context, url);
+  }
+
+  /// Opens a link to a chat, a person or a page of a messenger here. False when it is none, when the person has no account
+  /// that can show it, or when the network does not know it: the browser has it then. [login] is the account to ask first.
+  Future<bool> openLink(BuildContext context, Uri u, {String login = ''}) async {
+    final l = messengerLinkOf(u);
+    if (l == null) return false;
+    final all = [for (final s in search.sources) if (s.platform == l.platform && (l.how == LinkOpens.page || s.login.isNotEmpty)) s];
+    final source = all.where((s) => s.login == login).firstOrNull ?? all.firstOrNull;
+    if (source == null) return false;
+    try {
+      switch (l.how) {
+        case LinkOpens.page:
+          await _openPage(context, FoundAt(source, Found(kind: _kindOf(l.target), id: l.target, title: '', open: 'page', url: '$u')));
+        case LinkOpens.start:
+          final id = await _finder.startFound(l.platform, source.login, l.target);
+          if (id.isEmpty) return false;
+          if (context.mounted) await _openChat(context, id);
+        case LinkOpens.look:
+          await _look(context, FoundAt(source, Found(kind: FindKinds.channels, id: l.target, title: '', open: 'peek', url: '$u')), message: l.message);
+      }
+      return true;
+    } on GatewayException {
+      return false;
+    }
   }
 
   static String _kindOf(String target) => switch (target) {
@@ -165,7 +190,7 @@ class FoundActions {
   }
 
   /// A chat of the person. One the list has not brought yet is read by itself.
-  Future<void> _openChat(BuildContext context, String id) async {
+  Future<void> _openChat(BuildContext context, String id, {BridgedMessage? at}) async {
     if (id.isEmpty) return;
     var chat = _repo.chat(id);
     if (chat == null) {
@@ -180,27 +205,36 @@ class FoundActions {
       }
       _repo.visit(Visit(chat));
     }
-    if (context.mounted) await _show(context, chat);
+    if (!context.mounted) return;
+    if (at != null) _repo.goTo(id, at);
+    await _show(context, chat);
   }
 
   Future<void> _show(BuildContext context, BridgedChat chat) => showChat(context, dependencies, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrlNow(chat.avatar) ?? ''));
 
   /// Shows a public chat with a Join button where the composer goes.
-  Future<void> _look(BuildContext context, FoundAt f) async {
-    final h = f.hit;
+  Future<void> _look(BuildContext context, FoundAt f, {String message = ''}) async {
+    var h = f.hit;
     final platform = f.source.platform, login = f.source.login;
     FoundPeek peek;
+    // What the network knew the chat by is what it is joined by: the peeked chat's own id is Buddy's, not the network's.
+    var target = h.id;
     try {
-      peek = await _finder.peekFound(platform, login, h.id);
+      peek = await _finder.peekFound(platform, login, target);
     } on GatewayException {
       // The id is only good while the node's session that found it lives; the public name is good after it too.
       if (h.handle.isEmpty || h.handle == h.id) rethrow;
-      peek = await _finder.peekFound(platform, login, h.handle);
+      peek = await _finder.peekFound(platform, login, target = h.handle);
     }
     if (!context.mounted) return;
     final chat = peek.chat;
+    if (h.title.isEmpty) {
+      // From a link: what it is called is known only now.
+      h = Found(kind: chat.kind == 'channel' ? FindKinds.channels : FindKinds.groups, id: h.id, title: chat.title, avatar: chat.avatar, members: chat.members, open: h.open, url: h.url);
+    }
+    final at = h.message ?? (message.isEmpty ? null : BridgedMessage(id: message, chatId: chat.id, sender: const BridgedSender(id: '', name: ''), kind: 'text', body: '', ts: 0));
     Future<String> join() async {
-      final id = await _finder.joinFound(platform, login, chat.id);
+      final id = await _finder.joinFound(platform, login, target);
       for (var i = 0; id.isNotEmpty && i < 6 && !_repo.chats.any((c) => c.id == id); i++) {
         if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 500));
         await _repo.refreshChats();
@@ -208,13 +242,14 @@ class FoundActions {
       return id;
     }
 
-    if (peek.joined) return _openChat(context, chat.id);
+    if (peek.joined) return _openChat(context, chat.id, at: at);
     if (!peek.canRead) {
-      final joined = await showAppSheet<String>(context, FoundInfoSheet(found: f, peek: peek, api: _repo.api, onJoin: peek.canJoin ? join : null));
+      final joined = await showAppSheet<String>(context, FoundInfoSheet(found: FoundAt(f.source, h), peek: peek, api: _repo.api, onJoin: peek.canJoin ? join : null));
       if (joined != null && joined.isNotEmpty && context.mounted) await _openChat(context, joined);
       return;
     }
     _repo.visit(Visit(chat, join: join));
+    if (at != null) _repo.goTo(chat.id, at);
     await _show(context, chat);
     final stayed = _repo.chats.any((c) => c.id == chat.id);
     _repo.endVisit(chat.id);
@@ -222,7 +257,7 @@ class FoundActions {
   }
 
   /// A message this device keeps: its chat opens.
-  Future<void> openKept(BuildContext context, KeptMessage k) => _openChat(context, k.chatId);
+  Future<void> openKept(BuildContext context, KeptMessage k) => _openChat(context, k.chatId, at: k.message);
 
   Future<bool> _sure(BuildContext context, Found h) async =>
       await showDialog<bool>(

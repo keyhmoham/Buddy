@@ -13,6 +13,7 @@ import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/bot.dart';
 import '../../data/models/messenger.dart';
+import '../../data/models/messenger_find.dart';
 import '../../data/models/space.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
 import '../../data/repositories/messenger_repository.dart';
@@ -41,11 +42,16 @@ import 'groups/group_info_page.dart';
 import 'mini_app/mini_app_page.dart';
 import 'mini_app/telegram_links.dart';
 import '../explore/explore_text.dart';
+import '../explore/network/found_actions.dart';
+import '../explore/network/found_sheets.dart';
+import '../explore/network/messenger_links.dart';
+import '../explore/network/network_search.dart';
 import 'profile/profile_page.dart';
 import 'plugins/plugin_contract.dart';
 import 'plugins/plugin_host.dart';
 import 'chat_clear.dart';
 import 'chat_media_list.dart';
+import 'chat_search_screen.dart';
 
 /// One chat of a connected messenger, drawn by the same screen as a Decillion direct chat
 /// ([RoomChat]): the same bubbles, composer, attachments, voice notes, replies, reactions,
@@ -168,7 +174,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     // The chat follows the live feed even when the Chats list that normally keeps it running is not on screen.
     widget.repo.retainLive();
     widget.repo.watch(widget.chatId);
-    unawaited(widget.repo.openChat(widget.chatId));
+    final target = widget.repo.takeGoTo(widget.chatId);
+    unawaited(widget.repo.openChat(widget.chatId).then((_) => target == null ? null : _goTo(target)));
     unawaited(widget.plugins?.ensureLoaded().then((_) => _loadEntries()));
     _makeAgent();
   }
@@ -183,8 +190,51 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     unawaited(_agent!.load());
   }
 
+  /// Scrolls to a message a search found. One too far back to scroll to is shown by itself.
+  Future<void> _goTo(BridgedMessage m) async {
+    final there = await widget.repo.loadUntil(widget.chatId, m);
+    if (!mounted) return;
+    if (there) {
+      // The rows that were just read are laid out with the next frame.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _chrome.reveal?.call(m.id));
+      WidgetsBinding.instance.scheduleFrame();
+      return;
+    }
+    final note = exploreText(context, 'This message is too far back to scroll to, or was deleted since.', 'این پیام خیلی قدیمی‌تر از آن است که بتوان به آن رفت، یا پس از آن حذف شده است.');
+    final chat = _chat;
+    if (chat == null || (m.body.isEmpty && m.media == null)) return _snack(note);
+    await showAppSheet<void>(
+      context,
+      FoundPostSheet(
+        found: FoundAt(FindSource(platform: chat.platform, name: _platformName, offers: const []), Found(kind: FindKinds.messages, id: m.id, title: chat.title, avatar: chat.avatar, message: m)),
+        api: widget.api,
+        note: note,
+        onLink: (_, u) {
+          final link = Uri.tryParse(u);
+          if (link != null) unawaited(_openUrl(link));
+        },
+      ),
+    );
+  }
+
+  Future<void> _searchChat() async {
+    final m = await Navigator.of(context).push<BridgedMessage>(MaterialPageRoute(builder: (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: widget.chatId)));
+    if (m != null && mounted) await _goTo(m);
+  }
+
+  /// Opens links to other chats and people of a messenger, as Explore does. Made with the first such link.
+  NetworkSearch? _links;
+
+  Future<bool> _openHere(Uri u) async {
+    final api = widget.api;
+    if (api is! MessengerFinder || messengerLinkOf(u) == null) return false;
+    final links = _links ??= NetworkSearch(widget.repo, api as MessengerFinder);
+    return FoundActions(widget.dependencies, links).openLink(context, u, login: _chat?.loginId ?? '');
+  }
+
   @override
   void dispose() {
+    _links?.dispose();
     _chrome.removeListener(_redraw);
     FeatureVisibility.listenable.removeListener(_redraw);
     widget.repo.removeListener(_changed);
@@ -384,8 +434,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   }
 
   Future<void> _openUrl(Uri u) async {
-    // A link to a Telegram mini app opens it in the app, as Telegram does; any other link, or one
-    // Telegram will not open, goes on to the browser.
+    // A link to a Telegram mini app opens it in the app, as Telegram does, and one to a chat or a person of a connected
+    // messenger opens that; any other link, or one the network will not open, goes on to the browser.
     final chat = _chat;
     final app = chat != null && chat.platform == 'telegram' ? telegramMiniAppLink(u) : null;
     if (chat != null && app != null) {
@@ -397,6 +447,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         }
       } catch (_) {}
     }
+    if (!mounted || await _openHere(u)) return;
     await _openPlain(u);
   }
 
@@ -594,11 +645,22 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   /// Opens the direct chat made from a participant's profile.
   Future<void> _openDirect(String chatId) async {
-    final chat = widget.repo.chat(chatId);
+    var chat = widget.repo.chat(chatId);
     final deps = widget.dependencies;
-    if (chat == null || !mounted) return;
+    if (chat == null) {
+      // A chat with nothing in it yet is not in the network's list: it is read by itself.
+      try {
+        chat = await widget.api.chat(chatId);
+      } on GatewayException catch (e) {
+        _snack(e.message);
+        return;
+      }
+      if (chat == null) return _snack(exploreText(context, 'The chat was made, but is not here yet. Try again in a moment.', 'گفتگو ساخته شد ولی هنوز نرسیده است. کمی بعد دوباره امتحان کنید.'));
+      widget.repo.visit(Visit(chat));
+    }
+    if (!mounted) return;
     await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => BridgedChatView(dependencies: deps, chat: summaryOfBridged(chat, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? '')),
+      builder: (_) => BridgedChatView(dependencies: deps, chat: summaryOfBridged(chat!, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? '')),
     ));
   }
 
@@ -796,7 +858,10 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       avatarBuilder: (size) => ChatAvatar(chat: summary, radius: size / 2),
       spaceId: agent?.spaceId ?? '',
       roomId: agent?.roomId ?? '',
-      actions: _join != null ? const [] : [
+      actions: _join != null ? [
+        // A chat that is only looked at has no menu.
+        IconButton(key: const ValueKey('search-chat'), tooltip: exploreText(context, 'Search', 'جستجو'), visualDensity: VisualDensity.compact, onPressed: () => unawaited(_searchChat()), icon: const Icon(Icons.search_rounded)),
+      ] : [
         if (_chrome.showWork) IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(Icons.history_rounded)),
         if (_chrome.showRoutines) IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(Icons.schedule_rounded)),
       ],
@@ -892,6 +957,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         tooltip: context.l10n.chatOptions,
         icon: const Icon(Icons.more_vert_rounded),
         onSelected: (v) {
+          if (v == 'search') unawaited(_searchChat());
           if (v == 'ask') unawaited(_ask());
           if (v == 'forget') unawaited(_agent!.clear());
           if (v == 'pin' || v == 'mute' || v == 'clear') unawaited(_chatPref(chat, v));
@@ -900,6 +966,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         itemBuilder: (context) {
           Widget row(IconData icon, String text) => ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
           return [
+            PopupMenuItem(value: 'search', child: row(Icons.search_rounded, exploreText(context, 'Search', 'جستجو'))),
             PopupMenuItem(value: 'pin', child: row(chat.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
             PopupMenuItem(value: 'mute', child: row(chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
             PopupMenuItem(value: 'clear', child: row(Icons.delete_sweep_outlined, context.l10n.clearChatHere)),

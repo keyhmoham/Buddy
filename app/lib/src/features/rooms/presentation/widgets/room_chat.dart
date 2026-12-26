@@ -30,6 +30,7 @@ import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/skeleton.dart';
 import '../../../assistant/assistant.dart';
 import '../../../home/presentation/widgets/routines_panel.dart';
+import '../../../home/presentation/workspace_entry.dart' as entry;
 import '../../../search_feed/presentation/post_editor.dart';
 import '../../../search_feed/presentation/rich_post_content.dart';
 import '../../../tools/connect/mcp_login_card.dart';
@@ -73,6 +74,9 @@ class RoomChatAttachOption {
 }
 
 class RoomChatChrome extends ChangeNotifier {
+  /// Scrolls to a message the chat holds and marks it for a moment. Null while no chat is drawn.
+  void Function(String messageId)? reveal;
+
   VoidCallback? openWork;
   VoidCallback? openRoutines;
 
@@ -346,6 +350,27 @@ class RoomChat extends StatefulWidget {
 /// The default list starts at offset 0 and then animates toward the latest
 /// message once the extent is known. This corrects the offset during layout
 /// instead, so the thread is already where it belongs when it appears.
+/// Marks the message a search led to: a tint that fades.
+class _Flash extends StatelessWidget {
+  const _Flash({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: .28, end: 0),
+    duration: const Duration(milliseconds: 2200),
+    curve: Curves.easeInCubic,
+    child: child,
+    builder: (context, a, child) => DecoratedBox(
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: a),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: child,
+    ),
+  );
+}
+
 class _ChatScrollController extends ScrollController {
   _ChatScrollController(this.host);
 
@@ -424,6 +449,11 @@ class _RoomChatState extends State<RoomChat> {
   final List<_DraftAttachment> _drafts = [];
   late final _ChatScrollController _chatScroll = _ChatScrollController(this);
   final Set<String> _expandedLogs = {};
+
+  /// The message last scrolled to ([_reveal]), and how often one was.
+  String _revealed = '';
+  int _reveals = 0;
+  final GlobalKey _revealedKey = GlobalKey();
   bool _sending = false;
 
   /// In-app voice note: recording or stopped-to-preview (Decillion composer).
@@ -556,6 +586,19 @@ class _RoomChatState extends State<RoomChat> {
     }
     // Near the top of an oldest→newest list: ask for the previous page.
     if (_chatScroll.position.pixels <= 80) widget.onLoadOlder!();
+  }
+
+  void _reveal(String id) {
+    if (!mounted) return;
+    setState(() {
+      _revealed = id;
+      _reveals++;
+      _pinToBottom = false;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final row = _revealedKey.currentContext;
+      if (row != null) unawaited(Scrollable.ensureVisible(row, alignment: .35));
+    });
   }
 
   /// Offset to apply during layout, before paint, so messages appear where
@@ -778,10 +821,11 @@ class _RoomChatState extends State<RoomChat> {
     if (oldWidget.spaceId != widget.spaceId ||
         oldWidget.roomId != widget.roomId) {
       _persistScroll(oldWidget.spaceId, oldWidget.roomId);
-      _restore = RoomChatScrollStore.read(widget.spaceId, widget.roomId);
+      // A chat that went to a message stays there when its room becomes known.
+      _restore = _revealed.isEmpty ? RoomChatScrollStore.read(widget.spaceId, widget.roomId) : null;
       _didRestore = false;
       _shiftForPrepend = false;
-      _pinToBottom = _restore?.nearBottom ?? true;
+      _pinToBottom = _restore?.nearBottom ?? _revealed.isEmpty;
     }
     if (oldWidget.spaceId != widget.spaceId ||
         oldWidget.roomId != widget.roomId ||
@@ -1373,6 +1417,32 @@ class _RoomChatState extends State<RoomChat> {
       }
     }
     return m.senderId;
+  }
+
+  /// What a tap on a face does: what the host says, or in Decillion's own chats the profile of who wrote.
+  void Function(RoomMessage m)? get _avatarTap {
+    final deps = widget.dependencies;
+    // A host that brings its own message actions has other people than Decillion's in its chat.
+    if (widget.onAvatarTap != null || widget.actions != null || deps == null) return widget.onAvatarTap;
+    return (m) {
+      final agent = _agentBotOf(m);
+      unawaited(agent != null
+          ? entry.showExploreEntity(context, deps, section: 'Agents', title: agent.name, id: agent.id)
+          : entry.showAccountProfile(context, deps, accountId: m.senderId, handle: _senderOf(m).name));
+    };
+  }
+
+  Widget _tappableFace(RoomMessage m, Widget face) {
+    final tap = _avatarTap;
+    // An agent that is not among the room's own has no profile to open.
+    final known = _senderOf(m).agent ? (_agentBotOf(m)?.id ?? '') : m.senderId;
+    if (tap == null || (widget.onAvatarTap == null && known.isEmpty)) return face;
+    return GestureDetector(
+      key: ValueKey('avatar-${m.id}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => tap(m),
+      child: face,
+    );
   }
 
   Bot? _agentBotOf(RoomMessage m) {
@@ -2021,12 +2091,20 @@ class _RoomChatState extends State<RoomChat> {
           messages,
           List.generate(
             messages.length,
-            (i) => _chatBubble(
-              context,
-              messages[i],
-              previous: i == 0 ? null : messages[i - 1],
-              next: i + 1 < messages.length ? messages[i + 1] : null,
-            ),
+            (i) {
+              final bubble = _chatBubble(
+                context,
+                messages[i],
+                previous: i == 0 ? null : messages[i - 1],
+                next: i + 1 < messages.length ? messages[i + 1] : null,
+              );
+              return messages[i].id != _revealed
+                  ? bubble
+                  : KeyedSubtree(
+                      key: _revealedKey,
+                      child: _Flash(key: ValueKey(_reveals), child: bubble),
+                    );
+            },
           ),
         ),
         if (working != null) working,
@@ -2051,6 +2129,7 @@ class _RoomChatState extends State<RoomChat> {
   Widget build(BuildContext context) {
     final chrome = widget.chrome;
     if (chrome != null) {
+      chrome.reveal = _reveal;
       final deps = widget.dependencies;
       final work = _work;
       chrome.openWork = work == null
@@ -2915,6 +2994,9 @@ class _RoomChatState extends State<RoomChat> {
         m.reactions.isEmpty;
     final lineStamp = !photoOnly && !inlineStamp && !stampInBody;
     final stampReserve = (m.edited ? 64.0 : 34.0) + (mine && widget.receipts ? 20 : 0);
+    // The time sits at the end of the text it belongs to: an English message in the Persian app ends on the right, a
+    // Persian one in the English app on the left, whatever the app's own direction is.
+    final bodyDir = scriptDirectionOf(m.body) ?? Directionality.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final bubbleMax = boxed ? TelegramChat.maxBubble(width) : 540.0;
     final photoWidth = bubbleMax.clamp(200.0, 300.0);
@@ -2936,8 +3018,10 @@ class _RoomChatState extends State<RoomChat> {
                       }
                     },
             )
-          : Text(time, style: TextStyle(fontSize: TelegramChat.timeSize, height: 1.1, color: ink));
-      final row = Row(
+          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: TelegramChat.timeSize, height: 1.1, color: ink));
+      final row = Directionality(
+        textDirection: onPhoto ? Directionality.of(context) : bodyDir,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           label,
@@ -2952,7 +3036,7 @@ class _RoomChatState extends State<RoomChat> {
             ),
           ],
         ],
-      );
+      ));
       if (!onPhoto) return row;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
@@ -3051,11 +3135,11 @@ class _RoomChatState extends State<RoomChat> {
                 ),
               if (hasText && inlineStamp)
                 // The time rides at the end of the last line (or under it when the line is full): the bubble is only as wide as its text.
-                Stack(
+                Directionality(
+                  textDirection: bodyDir,
+                  child: Stack(
                   children: [
-                    AutoDirection(
-                      text: m.body,
-                      child: Text.rich(
+                    Text.rich(
                         TextSpan(
                           children: [
                             TextSpan(text: m.body.trim()),
@@ -3066,10 +3150,9 @@ class _RoomChatState extends State<RoomChat> {
                           ],
                         ),
                       ),
-                    ),
                     PositionedDirectional(end: 0, bottom: 1, child: stamp(onPhoto: false)),
                   ],
-                )
+                ))
               else if (hasText)
                 for (final w in _agUiBody(context, m, deps, fg))
                   pad(AutoDirection(text: m.body, child: w)),
@@ -3096,7 +3179,13 @@ class _RoomChatState extends State<RoomChat> {
             if (lineStamp) pad(SizedBox(height: 16, width: stampReserve)),
           ],
         ),
-            if (lineStamp) PositionedDirectional(end: withPhoto ? 11 : 0, bottom: withPhoto ? 5 : 1, child: stamp(onPhoto: false)),
+            if (lineStamp)
+              Positioned(
+                left: bodyDir == TextDirection.rtl ? (withPhoto ? 11 : 0) : null,
+                right: bodyDir == TextDirection.ltr ? (withPhoto ? 11 : 0) : null,
+                bottom: withPhoto ? 5 : 1,
+                child: stamp(onPhoto: false),
+              ),
           ],
         ),
       ),
@@ -3109,7 +3198,7 @@ class _RoomChatState extends State<RoomChat> {
         width: 36,
         child: continued
             ? null
-            : BotAvatar(
+            : _tappableFace(m, BotAvatar(
                 bot:
                     _agentBotOf(m) ??
                     Bot(
@@ -3122,7 +3211,7 @@ class _RoomChatState extends State<RoomChat> {
                       avatar: _avatarOf(m),
                     ),
                 radius: 15,
-              ),
+              )),
       );
     } else if (showAvatar) {
       avatar = SizedBox(
@@ -3148,14 +3237,7 @@ class _RoomChatState extends State<RoomChat> {
                       color: ThemeRoles.wellInk(context),
                     ),
                   );
-                  final tap = widget.onAvatarTap;
-                  if (tap == null) return face;
-                  return GestureDetector(
-                    key: ValueKey('avatar-${m.id}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => tap(m),
-                    child: face,
-                  );
+                  return _tappableFace(m, face);
                 },
               ),
       );
@@ -3644,7 +3726,7 @@ class _EditedLabel extends StatelessWidget {
       TextSpan(
         children: [
           TextSpan(
-            text: 'edited',
+            text: context.l10n.edited,
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w700,
@@ -3654,7 +3736,7 @@ class _EditedLabel extends StatelessWidget {
             ),
           ),
           TextSpan(
-            text: ' · $time',
+            text: ' · \u202A$time\u202C',
             style: TextStyle(fontSize: 10, color: color),
           ),
         ],

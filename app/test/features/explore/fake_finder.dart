@@ -5,13 +5,47 @@ import 'package:buddy/src/data/models/messenger_find.dart';
 import '../bridges/fakes.dart';
 
 /// A gateway that can be searched: it answers what a test set for `platform/kind` and records what was asked.
-class FakeFinderApi extends FakeMessengerApi implements MessengerFinder {
+class FakeFinderApi extends FakeMessengerApi implements MessengerFinder, ChatSearcher {
   final asked = <String>[];
   final Map<String, Object> answers = {};
   final joined = <String>[], started = <String>[], sponsored = <String>[], forgotten = <String>[], readMarks = <String>[];
   final Map<String, FoundPeek> peeks = {};
   List<KeptMessage> keptMessages = [];
   void Function(String target)? onJoin;
+
+  /// The chat a join leads to, by what was joined.
+  final Map<String, String> joins = {};
+
+  /// Searches inside chats, by `chat/words[/cursor]`, and what was asked.
+  final Map<String, Object> matches = {}, memberMatches = {};
+  final searched = <String>[];
+
+  T _scripted<T>(Map<String, Object> from, T none, List<String> key) {
+    final k = key.where((s) => s.isNotEmpty).join('/');
+    searched.add(k);
+    final a = from[k];
+    if (a is Exception) throw a;
+    return a as T? ?? none;
+  }
+
+  @override
+  Future<ChatMatches> searchChat(String chatId, String query, {String cursor = ''}) async => _scripted(matches, const ChatMatches(), [chatId, query, cursor]);
+
+  @override
+  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''}) async => _scripted(memberMatches, const MemberPage(), [chatId, query, cursor]);
+
+  /// A long chat: its messages, oldest first, read a page at a time from the end.
+  List<BridgedMessage> long = [];
+  int reads = 0;
+
+  @override
+  Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) async {
+    if (long.isEmpty) return super.history(chatId, before: before, limit: limit);
+    reads++;
+    final end = before.isEmpty ? long.length : long.indexWhere((m) => m.id == before);
+    final from = end > limit ? end - limit : 0;
+    return (messages: long.sublist(from, end), next: from == 0 ? '' : long[from].id);
+  }
 
   @override
   Future<void> markRead(String chatId) async => readMarks.add(chatId);
@@ -69,7 +103,7 @@ class FakeFinderApi extends FakeMessengerApi implements MessengerFinder {
   Future<String> joinFound(String platform, String login, String target) async {
     joined.add(target);
     onJoin?.call(target);
-    return target;
+    return joins[target] ?? target;
   }
 
   @override

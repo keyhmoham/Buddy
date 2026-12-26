@@ -193,6 +193,15 @@ abstract interface class MessengerFinder {
   Future<void> forgetKept(String chatId);
 }
 
+/// Searching inside one chat. Separate from [MessengerApi] so a fake of the API need not know of it.
+abstract interface class ChatSearcher {
+  /// The messages of [chatId] that hold [query], newest first. Asked only when the person presses search.
+  Future<ChatMatches> searchChat(String chatId, String query, {String cursor = ''});
+
+  /// The members of a group whose names hold [query].
+  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''});
+}
+
 /// What an API can show of the chats before the node answers: the offline cache's copy (null: it holds none).
 /// Separate from [MessengerApi] so a fake of the API need not know of it.
 abstract interface class CachedMessengerReads {

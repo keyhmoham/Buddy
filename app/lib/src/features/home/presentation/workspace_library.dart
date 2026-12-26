@@ -880,7 +880,7 @@ class _LibraryRoomCard extends StatelessWidget {
                 tooltip: context.l10n.roomProfile,
                 onPressed: () => _openEntityProfile(
                   context,
-                  context.l10n.rooms,
+                  'Rooms',
                   name,
                   dependencies,
                   spaceId,
@@ -920,7 +920,7 @@ class _LibraryListCard extends StatelessWidget {
       onTap: kind == 1 || kind == 2
           ? () => _openEntityProfile(
               context,
-              kind == 1 ? context.l10n.agents : context.l10n.apps,
+              kind == 1 ? 'Agents' : 'Apps',
               label,
               dependencies,
             )
@@ -1006,7 +1006,7 @@ class _LibraryBotCard extends StatelessWidget {
       child: InkWell(
         onTap: () => _openEntityProfile(
           context,
-          context.l10n.agents,
+          'Agents',
           bot.name,
           dependencies,
           spaceId,
@@ -1289,7 +1289,7 @@ class _LibraryToolCard extends StatelessWidget {
       onTap:
           onTap ??
           () =>
-              _openEntityProfile(context, context.l10n.apps, label, dependencies, spaceId),
+              _openEntityProfile(context, 'Apps', label, dependencies, spaceId),
       borderRadius: corners,
       child: Padding(
         padding: const EdgeInsets.all(10),
