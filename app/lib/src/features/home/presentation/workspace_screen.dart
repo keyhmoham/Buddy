@@ -60,6 +60,7 @@ import '../../files/presentation/file_tree.dart';
 import '../../files/presentation/file_viewer.dart';
 import '../../gadgets/presentation/gadgets_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
+import '../../explore/explore_text.dart' show exploreText;
 import '../../messenger/presentation/chat_page.dart';
 import '../../messenger/presentation/report_dialog.dart';
 import '../../rooms/presentation/widgets/attachment_bubble.dart';
