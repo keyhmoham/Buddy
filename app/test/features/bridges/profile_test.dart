@@ -57,7 +57,7 @@ void main() {
       // Who they are and whether they are there now share the line under the name.
       expect(find.text('\u200E@dana · online'), findsOneWidget);
       expect(find.text('Designer in Tehran'), findsOneWidget);
-      expect(find.text('@dana'), findsOneWidget, reason: 'to copy, among the rows');
+      expect(find.text('\u200E@dana'), findsOneWidget, reason: 'to copy, among the rows');
       expect(find.text('+98 912 000 0000'), findsOneWidget);
       expect(find.text('09-03'), findsOneWidget);
       expect(find.text('she/her'), findsOneWidget);

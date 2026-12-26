@@ -63,7 +63,7 @@ List<Widget> profileInfoRows(BuildContext context, BridgedProfile p, {required v
   final person = p.isPerson;
   final rows = <Widget>[
     if (p.about.isNotEmpty) ProfileRow(key: const ValueKey('profile-about'), label: person ? t('Bio', 'درباره') : t('Description', 'توضیحات'), value: p.about, icon: AppIcons.info),
-    if (p.username.isNotEmpty) ProfileRow(key: const ValueKey('profile-username'), label: t('Username', 'نام کاربری'), value: '@${p.username}', icon: AppIcons.at),
+    if (p.username.isNotEmpty) ProfileRow(key: const ValueKey('profile-username'), label: t('Username', 'نام کاربری'), value: '\u200E@${p.username}', icon: AppIcons.at),
     if (p.phone.isNotEmpty) ProfileRow(key: const ValueKey('profile-phone'), label: t('Phone', 'تلفن'), value: p.phone, icon: AppIcons.phone),
     if (p.email.isNotEmpty) ProfileRow(key: const ValueKey('profile-email'), label: t('Email', 'ایمیل'), value: p.email, icon: AppIcons.mail),
     if (p.birthday.isNotEmpty) ProfileRow(key: const ValueKey('profile-birthday'), label: t('Birthday', 'تولد'), value: p.birthday, icon: AppIcons.cake),

@@ -173,7 +173,7 @@ class _MessengerPanelState extends State<MessengerPanel> {
               embedded: widget.embedded,
               dense: widget.dense,
               topContentInset: widget.topContentInset,
-          bell: widget.bell,
+              bell: widget.bell,
               onOpenSpaceRoom: widget.onOpenSpaceRoom,
               onOpenWorkspace: widget.onOpenWorkspace,
               onSelect: widget.onSelect,
@@ -477,7 +477,10 @@ class _ChatListState extends State<_ChatList> {
         _service.fetchChats(),
         _service.fetchProjectChats(),
         _service.fetchBots(limit: 200).catchError((_) => const <Bot>[]),
-        _service.notifyPrefs().then<Object>((p) => p).catchError((_) => const <String, dynamic>{}),
+        _service
+            .notifyPrefs()
+            .then<Object>((p) => p)
+            .catchError((_) => const <String, dynamic>{}),
       ]);
       if (!mounted) return;
       final bots = results[2] as List<Bot>;
@@ -490,14 +493,20 @@ class _ChatListState extends State<_ChatList> {
       // What the person muted is kept apart from the chats (users.notify_prefs): rooms by their id, direct chats by the
       // other account's id.
       final prefs = results[3] as Map;
-      final mutedSpaces = {for (final id in (prefs['muted_spaces'] as List? ?? const [])) '$id'};
-      final mutedPeers = {for (final id in (prefs['muted_peers'] as List? ?? const [])) '$id'};
+      final mutedSpaces = {
+        for (final id in (prefs['muted_spaces'] as List? ?? const [])) '$id',
+      };
+      final mutedPeers = {
+        for (final id in (prefs['muted_peers'] as List? ?? const [])) '$id',
+      };
       final fresh = [
         for (final c in [
           ...(results[0] as List<ChatSummary>),
           ...(results[1] as List<ChatSummary>),
         ])
-          (c.direct ? mutedPeers.contains(c.peer?.id ?? '') : mutedSpaces.contains(c.spaceId))
+          (c.direct
+                  ? mutedPeers.contains(c.peer?.id ?? '')
+                  : mutedSpaces.contains(c.spaceId))
               ? c.copyWith(muted: true)
               : c,
       ];
@@ -593,20 +602,14 @@ class _ChatListState extends State<_ChatList> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: Icon(
-                chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
-              ),
+              leading: Icon(chat.pinned ? AppIcons.pinFilled : AppIcons.pin),
               title: Text(
                 chat.pinned ? context.l10n.unpin : context.l10n.pinToTop,
               ),
               onTap: () => Navigator.pop(context, 'pin'),
             ),
             ListTile(
-              leading: Icon(
-                chat.muted
-                    ? AppIcons.bellRing
-                    : AppIcons.bellOff,
-              ),
+              leading: Icon(chat.muted ? AppIcons.bellRing : AppIcons.bellOff),
               title: Text(
                 chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
               ),
@@ -633,8 +636,10 @@ class _ChatListState extends State<_ChatList> {
     try {
       if (chat.isBridged) {
         // The node keeps the choice; the repository shows it at once and takes it back if the node refuses.
-        if (picked == 'pin') await repo?.setChatPrefs(chat.roomId, pinned: !chat.pinned);
-        if (picked == 'mute') await repo?.setChatPrefs(chat.roomId, muted: !chat.muted);
+        if (picked == 'pin')
+          await repo?.setChatPrefs(chat.roomId, pinned: !chat.pinned);
+        if (picked == 'mute')
+          await repo?.setChatPrefs(chat.roomId, muted: !chat.muted);
         if (picked == 'read') await repo?.markRead(chat.roomId);
         return;
       }
@@ -682,7 +687,9 @@ class _ChatListState extends State<_ChatList> {
           else if (pinned == null)
             c.copyWith(muted: muted)
           else
-            (pinned ? c.copyWith(pinnedAt: DateTime.now(), muted: muted) : c.copyWith(clearPin: true, muted: muted)),
+            (pinned
+                ? c.copyWith(pinnedAt: DateTime.now(), muted: muted)
+                : c.copyWith(clearPin: true, muted: muted)),
       ];
     });
   }
@@ -945,8 +952,7 @@ class _ChatListState extends State<_ChatList> {
     final shown = _filter == _Filter.messengers && badges.length > 1;
     // A messenger that has gone (disconnected, or its chats left) cannot stay
     // picked, and neither can one behind another tab.
-    if (_network != null &&
-        (!shown || !badges.any((b) => b.id == _network))) {
+    if (_network != null && (!shown || !badges.any((b) => b.id == _network))) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _network != null) setState(() => _network = null);
       });
@@ -1279,8 +1285,7 @@ class _ChatListState extends State<_ChatList> {
                       SliverToBoxAdapter(child: chrome),
                       if (syncNotice != null)
                         SliverToBoxAdapter(child: syncNotice),
-                      if (networks != null)
-                        SliverToBoxAdapter(child: networks),
+                      if (networks != null) SliverToBoxAdapter(child: networks),
                       const SliverToBoxAdapter(child: SizedBox(height: 8)),
                       if (connectPanel != null)
                         SliverToBoxAdapter(child: connectPanel)
@@ -1323,11 +1328,39 @@ class _ChatListState extends State<_ChatList> {
                   ? _listPlaceholder(shown, expand: true)
                   : RefreshIndicator(
                       onRefresh: _load,
-                      child: ListView.builder(
-                        padding: EdgeInsets.only(bottom: listBottom),
-                        itemCount: shown.length,
-                        itemBuilder: (context, i) => _rowFor(shown[i], dense),
-                      ),
+                      // The app's own design has one card for the rows, here too.
+                      child: context.flatDesign && !dense
+                          ? CustomScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              slivers: [
+                                SliverPadding(
+                                  padding: EdgeInsets.only(bottom: listBottom),
+                                  sliver: DecoratedSliver(
+                                    decoration: _groupCardDecoration(context),
+                                    sliver: SliverList.separated(
+                                      itemCount: shown.length,
+                                      // Its own ink, or the card would cover the hover.
+                                      itemBuilder: (context, i) => Material(
+                                        type: MaterialType.transparency,
+                                        child: _rowFor(
+                                          shown[i],
+                                          dense,
+                                          grouped: true,
+                                        ),
+                                      ),
+                                      separatorBuilder: (context, i) =>
+                                          const RowLine(),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : ListView.builder(
+                              padding: EdgeInsets.only(bottom: listBottom),
+                              itemCount: shown.length,
+                              itemBuilder: (context, i) =>
+                                  _rowFor(shown[i], dense),
+                            ),
                     ),
             ),
           ],
@@ -1559,9 +1592,7 @@ class _SpaceChatTile extends StatelessWidget {
                     : context.l10n.data('ROOM'),
               ),
             Semantics(
-              label: expanded
-                  ? context.l10n.hideRooms
-                  : context.l10n.showRooms,
+              label: expanded ? context.l10n.hideRooms : context.l10n.showRooms,
               child: AnimatedRotation(
                 duration: const Duration(milliseconds: 220),
                 turns: expanded ? .5 : 0,
@@ -1640,7 +1671,8 @@ class _RowMarks extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (muted) mark(AppIcons.bellOff, exploreText(context, 'Muted', 'بی‌صدا')),
+        if (muted)
+          mark(AppIcons.bellOff, exploreText(context, 'Muted', 'بی‌صدا')),
         if (pinned) mark(AppIcons.pin, context.l10n.pinned),
       ],
     );
@@ -2078,7 +2110,8 @@ class _NewChatPageState extends State<_NewChatPage> {
   }
 
   /// The account a chat with an agent is opened with.
-  static String _accountOf(Bot b) => b.accountId.isNotEmpty ? b.accountId : b.id;
+  static String _accountOf(Bot b) =>
+      b.accountId.isNotEmpty ? b.accountId : b.id;
 
   @override
   Widget build(BuildContext context) {

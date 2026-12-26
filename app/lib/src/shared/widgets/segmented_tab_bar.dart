@@ -539,11 +539,19 @@ class SegmentedChoice<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final values = [...choices.keys];
-    return SegmentedTabBar(
-      labels: [...choices.values],
-      width: double.infinity,
-      selectedIndex: values.indexOf(value),
-      onTap: onChanged == null ? null : (i) => onChanged!(values[i]),
+    // In a wide page it starts where its title does, no wider than on a phone.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: SegmentedTabBar(
+          labels: [...choices.values],
+          width: double.infinity,
+          selectedIndex: values.indexOf(value),
+          onTap: onChanged == null ? null : (i) => onChanged!(values[i]),
+        ),
+      ),
     );
   }
 }
