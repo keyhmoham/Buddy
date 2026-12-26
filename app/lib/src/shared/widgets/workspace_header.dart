@@ -1,26 +1,22 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_surfaces.dart';
 import '../../design/tokens/app_text.dart';
-import '../../design/tokens/buddy_tokens.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/glass_surface.dart';
 import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/app_menu.dart';
-import '../../design/tokens/control_recipe.dart';
 import 'floating_app_bar_layout.dart';
+import '../../design/widgets/chat_parts.dart';
 
 /// Icon buttons inside the short pill: the theme's 48px target would force
 /// the bar taller than the avatar. Shape / ink follow the active pack.
 ButtonStyle _barIconStyle(BuildContext context) => context.barIconButtonStyle(
-  iconSize: (BuddyTokens.maybeOf(context)?.language.iconSize ?? 22) - 4,
+  iconSize: 18,
 );
 
 /// Shared floating top app bar of the workspace and the feed: a long glass
@@ -118,38 +114,17 @@ class WorkspaceHeader extends StatelessWidget {
         avatar: avatar,
       );
     }
-    final header = context.panelHeaderRecipe;
-    final radius = header.shape == ShapeKind.stadium
-        ? BorderRadius.circular(FloatingAppBarLayout.height)
-        : header.borderRadius;
-    final shape = RoundedRectangleBorder(borderRadius: radius);
     final iconStyle = _barIconStyle(context);
-    // Material paints elevation shadows that follow [shape], so pack radii
-    // apply to the floating bar's shadow — not only its glass fill.
-    final atmospheric = ThemeChrome.paintsAtmosphere(context);
-    Widget island(Widget child, {double minWidth = 0}) => Material(
-      color: Colors.transparent,
-      elevation: atmospheric
-          ? math.max(header.elevation, 6)
-          : header.elevation.clamp(0, 1).toDouble(),
-      shadowColor: Colors.black.withValues(alpha: atmospheric ? .35 : .12),
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: GlassSurface(
-        alpha: AppSurfaces.cardAlphaOf(context),
-        blur: AppSurfaces.blurSigmaOf(context),
-        borderRadius: radius,
-        border: !atmospheric,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: minWidth,
-            minHeight: FloatingAppBarLayout.height,
-            maxHeight: FloatingAppBarLayout.height,
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
-            child: Center(widthFactor: 1, heightFactor: 1, child: child),
-          ),
+    Widget island(Widget child, {double minWidth = 0}) => ChatIsland(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: minWidth,
+          minHeight: FloatingAppBarLayout.height,
+          maxHeight: FloatingAppBarLayout.height,
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 8),
+          child: Center(widthFactor: 1, heightFactor: 1, child: child),
         ),
       ),
     );
@@ -299,18 +274,12 @@ class WorkspaceHeader extends StatelessWidget {
       ],
     ];
     final centerItems = <Widget>[
-      if (ThemeChrome.isKashi(context))
-        // Phones showing a room title keep the Latin mark only.
-        _KashiWordmark(persian: !(compact && room != null))
-      else
-        Text(
+      Text(
           'BUDDY',
           maxLines: 1,
           style: TextStyle(
             fontSize: compact ? 13.5 : 14.5,
-            fontWeight: ThemeChrome.isPaper(context)
-                ? FontWeight.w500
-                : FontWeight.w700,
+            fontWeight: FontWeight.w700,
             letterSpacing: 1.4,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -537,54 +506,3 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
     );
   }
 }
-
-/// A bell-shaped bump growing out of the right edge, tapering to nothing at
-/// its top and bottom. Used by the gadgets handle.
-/// Kashi top-bar wordmark: "buddy" with its Persian name, بادی.
-class _KashiWordmark extends StatelessWidget {
-  const _KashiWordmark({this.persian = true});
-
-  /// Show the Persian name beside the Latin one.
-  final bool persian;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      label: 'Buddy',
-      excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            'buddy',
-            maxLines: 1,
-            style: TextStyle(
-              fontSize: AppText.heading,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -.3,
-              height: 1.1,
-              color: scheme.onSurface,
-            ),
-          ),
-          if (persian) ...[
-            const SizedBox(width: 6),
-            Text(
-              'بادی',
-              maxLines: 1,
-              textDirection: TextDirection.rtl,
-              style: TextStyle(
-                fontSize: AppText.label,
-                fontWeight: FontWeight.w500,
-                height: 1.1,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-

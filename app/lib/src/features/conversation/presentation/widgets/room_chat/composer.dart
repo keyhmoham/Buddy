@@ -107,7 +107,6 @@ mixin _RoomChatComposer on _RoomChatBase {
 
   Widget _composer() {
     final scheme = Theme.of(context).colorScheme;
-    final shell = ThemeChrome.inputShell(context, elevated: widget.flat);
     final notice = widget.composerNotice;
     if (notice != null) {
       if (widget.composerBar case final Widget bar) return bar;
@@ -115,10 +114,10 @@ mixin _RoomChatComposer on _RoomChatBase {
         constraints: const BoxConstraints(minHeight: _composerHeight),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: context.flatDesign ? context.palette.card : shell.color,
-          borderRadius: context.flatDesign
-              ? BorderRadius.circular(AppShape.card)
-              : shell.radius,
+          color: context.palette.card,
+          borderRadius: BorderRadius.circular(
+            math.min(AppShape.card, context.style(ShapeProps.bar)),
+          ),
         ),
         child: Row(
           children: [
@@ -146,21 +145,11 @@ mixin _RoomChatComposer on _RoomChatBase {
             PromptCommandSuggestions.matches(input.text)) ||
         _voicePhase != null;
     final inputRow = _composerInputRow(scheme);
-    final flat = context.flatDesign;
-    Widget shelled(Widget child) => flat
-        ? ChatIsland(solid: true, child: child)
-        : Material(
-            color: shell.color,
-            elevation: shell.elevation,
-            shadowColor: Colors.black.withValues(alpha: .25),
-            borderRadius: shell.radius,
-            clipBehavior: Clip.antiAlias,
-            child: child,
-          );
+    Widget shelled(Widget child) => ChatIsland(solid: true, child: child);
     final box = shelled(
       Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: flat ? 8 : math.max(6.0, shell.padding.left * 0.75),
+          horizontal: 8,
           vertical: hasChrome ? 6 : 0,
         ),
         child: Column(

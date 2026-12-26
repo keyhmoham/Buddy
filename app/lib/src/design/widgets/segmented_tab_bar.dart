@@ -3,31 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../customization/props/props.dart';
 import '../layout/breakpoints.dart';
-import '../tokens/app_surfaces.dart';
-import '../tokens/app_text.dart';
-import '../tokens/buddy_tokens.dart';
-import '../tokens/design_palette.dart';
-import '../theme/liquid_glass_style.dart';
 import '../theme/theme_chrome.dart';
+import '../tokens/app_text.dart';
+import '../tokens/theme_surface.dart';
 import 'page_parts.dart' show countLabel;
-import 'liquid_glass.dart';
-import 'app_fab.dart';
-import '../tokens/control_recipe.dart';
 
-/// The app's signature segmented pill tab control (the same component used by
-/// the search feed's Global / Following / People tabs). A rounded container
-/// hosts a [TabBar] whose indicator is M3 secondary-container; icons render
-/// on wide screens and hide on compact ones. The controller is resolved from
-/// the enclosing [DefaultTabController] unless one is passed explicitly.
+/// The app's one tab bar, for a [TabController] or, with [selectedIndex] and
+/// [onTap], without one: the bar then keeps its own and moves to each new
+/// choice. Whether its tabs stand in a pill, on the page or over a line is
+/// the theme's to say.
 ///
-/// On a phone the pill fills the width and its tabs share what is left over;
-/// on wide screens it sizes to its tabs. Either way it scrolls horizontally when
-/// they overflow, so captions keep their size and every tab stays reachable.
-///
-/// This is the app's one tab bar style. Screens without a [TabController]
-/// pass [selectedIndex] and [onTap] instead; the bar then keeps its own
-/// controller and animates to each new selection.
+/// On a phone the bar fills the width and its tabs share what is left over; on
+/// wide screens it is as wide as its tabs. Either way it scrolls when they
+/// overflow, so captions keep their size and every tab stays in reach.
 class SegmentedTabBar extends StatefulWidget {
   const SegmentedTabBar({
     super.key,
@@ -112,129 +102,131 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
+    final style = context.style, p = style.palette;
+    final look = style(ControlProps.tabs);
+    final underline = look == TabsLook.underline;
     final tabs = _controller(context);
     final labels = widget.labels;
     final icons = widget.icons;
     final compact = widget.compact;
     final w = widget.width ?? (compact ? 320 : 440);
     final base = Theme.of(context).textTheme.labelLarge ?? const TextStyle();
-    final selectedStyle = base.copyWith(
-      fontSize: AppText.label,
-      fontWeight: ThemeChrome.selectedNavWeight(
-        context,
-        fallback: FontWeight.w700,
-      ),
+    final chosen = base.copyWith(
+      fontWeight: fontWeight(style(TextProps.titleWeight)),
+      color: underline ? p.accentText : p.onSoft,
     );
-    final unselectedStyle =
-        base.copyWith(fontSize: AppText.label, fontWeight: FontWeight.w500);
+    final other = base.copyWith(
+      fontWeight: fontWeight(style(TextProps.mediumWeight)),
+      color: p.tabInk,
+    );
     final showIcons = icons != null && !compact;
     final counts = widget.counts;
+    final height = style(SizeProps.tabs);
+    final shape = style.shape(style(ShapeProps.tabs));
+    // The mark of the chosen tab. The press and focus highlight takes its
+    // corners; a bare TabBar draws it as a square-cornered block.
+    final corners = underline
+        ? BorderRadius.zero
+        : BorderRadius.circular(style(ShapeProps.tabs));
+    final mark = underline
+        ? ShapeDecoration(
+            shape: Border(
+              bottom: BorderSide(
+                color: p.accent,
+                width: style(ShapeProps.focusLine).clamp(2, 4).toDouble(),
+              ),
+            ),
+          )
+        : ShapeDecoration(color: p.soft, shape: shape);
+    final (track, inset) = switch (look) {
+      TabsLook.pill => (
+        ShapeDecoration(
+          color: context.surfaceColor(SurfaceRole.card),
+          shape: style.shape(
+            style(ShapeProps.tabs),
+            side: style.line(ShapeProps.cardLine),
+          ),
+          shadows: style.shadow(SurfaceProps.cardShadow),
+        ),
+        const EdgeInsets.all(4),
+      ),
+      TabsLook.separate => (null, const EdgeInsets.symmetric(vertical: 4)),
+      TabsLook.underline => (
+        ShapeDecoration(
+          shape: Border(bottom: BorderSide(color: p.divider)),
+        ),
+        const EdgeInsets.only(top: 8),
+      ),
+    };
     return Align(
       alignment: widget.alignment,
       child: LayoutBuilder(builder: (context, constraints) {
         final room =
             constraints.hasBoundedWidth ? math.min(w, constraints.maxWidth) : w;
-        // The pill takes the size its tabs lay out to, so no width is ever
-        // guessed; past the room it stops growing and the tabs scroll.
-        final navH = math.min(tokens?.language.denseControlHeight ?? 36, 36.0);
-        final barH = navH + 8;
-        final iconSz = (tokens?.language.iconSize ?? 22) - 5;
-        final liquid = LiquidGlassStyle.enabled(context);
-        final indicator = AppFab.tabIndicatorOf(scheme, tokens: tokens);
-        // On a phone, and in a pane as narrow as one, the bar runs from edge
-        // to edge.
+        // The bar takes the size its tabs lay out to, so no width is ever
+        // guessed; past the room it stops growing and the tabs scroll. On a
+        // phone, and in a pane as narrow as one, it runs from edge to edge.
         final fill = constraints.maxWidth < Breakpoints.compact;
         return Container(
           constraints: BoxConstraints(
             minWidth: fill ? constraints.maxWidth : 0,
             maxWidth: fill ? constraints.maxWidth : room,
           ),
-          height: barH,
+          height: height + 8,
           margin: const EdgeInsets.symmetric(vertical: 4),
-          padding: liquid ? null : const EdgeInsets.all(4),
-          decoration: liquid ? null : BoxDecoration(
-            color: tokens?.control('nav_pill').fill == FillKind.glass
-                ? AppSurfaces.overlay(scheme, tokens: tokens)
-                : ThemeChrome.isPaper(context)
-                    ? scheme.surfaceContainer
-                    : AppSurfaces.card(scheme, tokens: tokens),
-            borderRadius: context.navPillBorderRadius,
-            border: Border.all(
-              color: AppSurfaces.cardBorder(scheme).withValues(
-                    alpha: tokens?.control('nav_pill').borderAlpha ?? 1,
-                  ),
-              width: (tokens?.control('nav_pill').borderWidth ?? 0) > 0
-                  ? tokens!.control('nav_pill').borderWidth
-                  : 1,
-            ),
-            boxShadow: (tokens?.control('nav_pill').elevation ?? 0) > 0 ||
-                    tokens?.language.shadow.alpha != 0
-                ? context.themeShadow(accent: scheme.primary)
-                : null,
-          ),
-          child: _glassPill(context, liquid: liquid, child: fill ? _FilledTabs(
-            controller: tabs,
-            onTap: widget.onTap,
-            labels: labels,
-            counts: counts,
-            height: navH,
-            indicator: indicator,
-            selectedStyle: selectedStyle.copyWith(
-                color: AppFab.tabIndicatorInkOf(scheme)),
-            style: unselectedStyle.copyWith(color: context.palette.tabInk),
-          ) : TabBar(
-            controller: tabs,
-            onTap: widget.onTap,
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            // Without a divider height Material 3 stretches the bar to all
-            // the room it is offered instead of wrapping its tabs.
-            dividerHeight: 0,
-            indicatorSize: TabBarIndicatorSize.tab,
-            indicator: indicator,
-            // The press and focus highlight takes the indicator's shape; a
-            // bare TabBar draws it as a square-cornered block.
-            splashBorderRadius: indicator.borderRadius as BorderRadius?,
-            labelColor: AppFab.tabIndicatorInkOf(scheme),
-            unselectedLabelColor: context.palette.tabInk,
-            labelStyle: selectedStyle,
-            unselectedLabelStyle: unselectedStyle,
-            tabs: [
-              for (var i = 0; i < labels.length; i++)
-                Tab(
-                  height: navH,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (showIcons && icons.length > i) ...[
-                      Icon(icons[i], size: iconSz),
-                      const SizedBox(width: 7),
-                    ],
-                    if (counts != null && counts.length > i && counts[i] > 0)
-                      _CountedLabel(labels[i], counts[i])
-                    else
-                      Text(labels[i]),
-                  ]),
+          padding: inset,
+          decoration: track,
+          child: fill
+              ? _FilledTabs(
+                  controller: tabs,
+                  onTap: widget.onTap,
+                  labels: labels,
+                  counts: counts,
+                  height: height,
+                  mark: mark,
+                  corners: corners,
+                  selectedStyle: chosen,
+                  style: other,
+                )
+              : TabBar(
+                  controller: tabs,
+                  onTap: widget.onTap,
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  // Without a divider height Material 3 stretches the bar to
+                  // all the room it is offered instead of wrapping its tabs.
+                  dividerHeight: 0,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  indicator: mark,
+                  splashBorderRadius: corners,
+                  labelColor: chosen.color,
+                  unselectedLabelColor: other.color,
+                  labelStyle: chosen,
+                  unselectedLabelStyle: other,
+                  tabs: [
+                    for (var i = 0; i < labels.length; i++)
+                      Tab(
+                        height: height,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (showIcons && icons.length > i) ...[
+                              Icon(icons[i], size: context.iconSize(17)),
+                              const SizedBox(width: 7),
+                            ],
+                            if (counts != null &&
+                                counts.length > i &&
+                                counts[i] > 0)
+                              _CountedLabel(labels[i], counts[i])
+                            else
+                              Text(labels[i]),
+                          ],
+                        ),
+                      ),
+                  ],
                 ),
-            ],
-          )),
         );
       }),
-    );
-  }
-
-  /// Sky's liquid-glass pill: the track is a [LiquidGlass] (no backdrop blur,
-  /// the bar sits in scrolling content) instead of a bordered flat fill.
-  Widget _glassPill(
-    BuildContext context, {
-    required bool liquid,
-    required Widget child,
-  }) {
-    if (!liquid) return child;
-    return LiquidGlass(
-      shape: RoundedRectangleBorder(borderRadius: context.navPillBorderRadius),
-      blur: false,
-      child: Padding(padding: const EdgeInsets.all(4), child: child),
     );
   }
 }
@@ -247,7 +239,8 @@ class _FilledTabs extends StatefulWidget {
     required this.labels,
     required this.counts,
     required this.height,
-    required this.indicator,
+    required this.mark,
+    required this.corners,
     required this.style,
     required this.selectedStyle,
     this.onTap,
@@ -256,7 +249,10 @@ class _FilledTabs extends StatefulWidget {
   final List<String> labels;
   final List<int>? counts;
   final double height;
-  final BoxDecoration indicator;
+
+  /// What marks the chosen tab, and the corners of a tab.
+  final ShapeDecoration mark;
+  final BorderRadius corners;
   final TextStyle style, selectedStyle;
   final ValueChanged<int>? onTap;
 
@@ -320,10 +316,9 @@ class _FilledTabsState extends State<_FilledTabs> {
   Widget build(BuildContext context) {
     final n = widget.labels.length;
     if (_keys.length != n) _keys = [for (var i = 0; i < n; i++) GlobalKey()];
-    final radius = widget.indicator.borderRadius as BorderRadius?;
     return LayoutBuilder(
       builder: (context, box) => ClipRRect(
-        borderRadius: radius ?? BorderRadius.zero,
+        borderRadius: widget.corners,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
@@ -334,7 +329,7 @@ class _FilledTabsState extends State<_FilledTabs> {
               role: SemanticsRole.tabBar,
               child: _ShareRow(
                 textDirection: Directionality.of(context),
-                children: [for (var i = 0; i < n; i++) _tab(context, i, radius)],
+                children: [for (var i = 0; i < n; i++) _tab(context, i)],
               ),
             ),
           ),
@@ -343,7 +338,7 @@ class _FilledTabsState extends State<_FilledTabs> {
     );
   }
 
-  Widget _tab(BuildContext context, int i, BorderRadius? radius) {
+  Widget _tab(BuildContext context, int i) {
     final on = i == _shown;
     final counts = widget.counts;
     return Semantics(
@@ -353,7 +348,7 @@ class _FilledTabsState extends State<_FilledTabs> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: radius,
+          borderRadius: widget.corners,
           onTap: () {
             if (widget.controller.index != i) widget.controller.animateTo(i);
             widget.onTap?.call(i);
@@ -363,11 +358,15 @@ class _FilledTabsState extends State<_FilledTabs> {
             height: widget.height,
             padding: const EdgeInsets.symmetric(horizontal: 7),
             alignment: Alignment.center,
-            decoration: widget.indicator.copyWith(
-              color: on
-                  ? widget.indicator.color
-                  : widget.indicator.color?.withValues(alpha: 0),
-            ),
+            decoration: on
+                ? widget.mark
+                : ShapeDecoration(
+                    color: widget.mark.color?.withValues(alpha: 0),
+                    shape: switch (widget.mark.shape) {
+                      Border() => const Border(),
+                      final shape => shape,
+                    },
+                  ),
             child: DefaultTextStyle(
               style: on ? widget.selectedStyle : widget.style,
               maxLines: 1,

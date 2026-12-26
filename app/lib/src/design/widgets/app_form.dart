@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../tokens/app_surfaces.dart';
 import '../tokens/app_text.dart';
 import 'app_inputs.dart';
 import 'page_parts.dart';
 import 'glass_surface.dart';
 import 'app_dialog.dart';
 import 'app_sheet.dart';
+import '../customization/props/shape_props.dart';
+import '../theme/style_context.dart';
 
 /// Shows [form] as a frosted bottom sheet on phones and as a glass dialog
 /// elsewhere, and returns what the form pops with.
@@ -30,8 +31,8 @@ Future<T?> showAppForm<T>(BuildContext context, Widget form) {
       backgroundColor: Colors.transparent,
       elevation: 0,
       child: GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
-        borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+        overlay: true,
+        borderRadius: BorderRadius.circular(context.style(ShapeProps.dialog)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 580, maxHeight: 780),
           child: form,

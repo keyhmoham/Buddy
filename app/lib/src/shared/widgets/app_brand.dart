@@ -18,7 +18,7 @@ class AppBrand extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: context.chipRecipe.borderRadius,
+          borderRadius: context.avatarBorderRadius(size),
           gradient: LinearGradient(
             colors: [cyan, scheme.primary],
           ),

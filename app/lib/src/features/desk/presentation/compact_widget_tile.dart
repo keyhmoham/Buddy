@@ -10,6 +10,7 @@ import 'desk_controller.dart';
 import 'tool_avatar.dart';
 import '../../../design/widgets/soft_card.dart';
 import 'compact_board.dart';
+import '../../../design/theme/theme_chrome.dart';
 
 /// One widget on the board: the window's compact frontend in its shape,
 /// named by its tool, with a menu.
@@ -360,7 +361,6 @@ class _WidgetMenuState extends State<WidgetMenu> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SoftCard(
-              showOrb: false,
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: Row(
                 children: [
@@ -436,12 +436,10 @@ class _WidgetMenuState extends State<WidgetMenu> {
                                 curve: Curves.easeOutCubic,
                                 width: s == 'pill' ? 76 : 64,
                                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-                                decoration: softSurfaceDecoration(
-                                  scheme,
-                                  accent: scheme.primary,
-                                  radius: 14,
+                                decoration: ThemeChrome.cardDecoration(
+                                  context,
                                   selected: selected,
-                                  context: context,
+                                  borderRadius: context.corners(14),
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,

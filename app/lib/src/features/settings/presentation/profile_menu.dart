@@ -7,7 +7,7 @@ import '../../../core/utils/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/customization/shell_layout.dart';
+import '../../../design/customization/feature_slots.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../domain/models/bot.dart' show Wallet;
@@ -30,6 +30,8 @@ import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
@@ -47,10 +49,10 @@ Future<void> openMessengerSettings(
   // navigator it was squeezed into that narrow column.
   await showPageOrDock(
     context,
-    (_) => settings_ui.SettingsScreen(
+    (_) => PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(
       dependencies: dependencies,
       openMessengers: true,
-    ),
+    )),
     barrierLabel: appL10n.data('Close messengers'),
   );
 }
@@ -130,7 +132,7 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
       );
     }
     final deps = widget.dependencies;
-    return settings_ui.SettingsScreen(
+    return PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(
       paneTop: widget.paneTop,
       dependencies: deps,
       embedded: true,
@@ -160,7 +162,7 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
             ),
           ),
       ],
-    );
+    ));
   }
 }
 
@@ -308,7 +310,7 @@ Future<void> dispatchProfileAction(
         if (ctx == null) return;
         await Navigator.of(ctx).push(
           MaterialPageRoute<void>(
-            builder: (_) => admin.AdminScreen(dependencies: dependencies),
+            builder: (_) => PlaceAccent(ColorProps.admin, child: admin.AdminScreen(dependencies: dependencies)),
           ),
         );
         return;
@@ -319,7 +321,7 @@ Future<void> dispatchProfileAction(
         await Navigator.of(ctx).push(
           MaterialPageRoute<void>(
             builder: (_) =>
-                settings_ui.SettingsScreen(dependencies: dependencies),
+                PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(dependencies: dependencies)),
           ),
         );
         return;
@@ -353,8 +355,42 @@ class ProfileMenuBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = dependencies.sessionController.session;
     final handle = session?.handle ?? 'guest';
-    final entries = profileEntriesOf(context).toSet();
-    final islands = themeUiOf(context).islandsFor(ThemeIslandPlacement.profile);
+    Widget? entry(String id) => switch (id) {
+      FeatureSlots.profileWallet => QuietTile(
+        icon: AppIcons.wallet,
+        label: context.l10n.wallet,
+        trailing: _WalletBalance(dependencies: dependencies),
+        onTap: () => onSelect(AccountAction.wallet),
+      ),
+      FeatureSlots.profileSettings => QuietTile(
+        icon: AppIcons.settings,
+        label: context.l10n.settings,
+        onTap: () => onSelect(AccountAction.settings),
+      ),
+      FeatureSlots.profileDevices => QuietTile(
+        icon: AppIcons.monitorSmartphone,
+        label: context.l10n.devices,
+        onTap: () => onSelect(AccountAction.devices),
+      ),
+      FeatureSlots.profileDeveloper => QuietTile(
+        icon: AppIcons.code,
+        label: context.l10n.developerApi,
+        onTap: () => onSelect(AccountAction.developer),
+      ),
+      FeatureSlots.profileAdmin when showAdmin => QuietTile(
+        icon: AppIcons.shieldUser,
+        label: context.l10n.adminConsole,
+        onTap: () => onSelect(AccountAction.admin),
+      ),
+      _ => switch (themeIslandOf(context, id)) {
+        final island? => QuietTile(
+          icon: island.iconData,
+          label: island.title,
+          onTap: () => openThemeIslandPage(context, island),
+        ),
+        null => null,
+      },
+    };
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
@@ -391,50 +427,13 @@ class ProfileMenuBody extends StatelessWidget {
           const SizedBox(height: 12),
           QuietList(
             children: [
-              if (entries.contains(FeatureSlots.profileWallet))
-                ThemeSlotHost(
-                  slot: FeatureSlots.profileWallet,
-                  child: QuietTile(
-                    icon: AppIcons.wallet,
-                    label: context.l10n.wallet,
-                    trailing: _WalletBalance(dependencies: dependencies),
-                    onTap: () => onSelect(AccountAction.wallet),
-                  ),
-                ),
-              if (entries.contains(FeatureSlots.profileSettings))
-                QuietTile(
-                  icon: AppIcons.settings,
-                  label: context.l10n.settings,
-                  onTap: () => onSelect(AccountAction.settings),
-                ),
-              QuietTile(
-                icon: AppIcons.monitorSmartphone,
-                label: context.l10n.devices,
-                onTap: () => onSelect(AccountAction.devices),
-              ),
-              QuietTile(
-                icon: AppIcons.code,
-                label: context.l10n.developerApi,
-                onTap: () => onSelect(AccountAction.developer),
-              ),
-              if (showAdmin && entries.contains(FeatureSlots.profileAdmin))
-                ThemeSlotHost(
-                  slot: FeatureSlots.profileAdmin,
-                  child: QuietTile(
-                    icon: AppIcons.shieldUser,
-                    label: context.l10n.adminConsole,
-                    onTap: () => onSelect(AccountAction.admin),
-                  ),
-                ),
-              for (final island in islands)
-                ThemeSlotHost(
-                  slot: island.id,
-                  child: QuietTile(
-                    icon: island.iconData,
-                    label: island.title,
-                    onTap: () => openThemeIslandPage(context, island),
-                  ),
-                ),
+              for (final id in profileEntriesOf(context))
+                if (entry(id) case final tile?)
+                  // The settings are the way back from a theme: it does not
+                  // draw over them.
+                  id == FeatureSlots.profileSettings
+                      ? tile
+                      : ThemeSlotHost(slot: id, child: tile),
             ],
           ),
           const SizedBox(height: 12),

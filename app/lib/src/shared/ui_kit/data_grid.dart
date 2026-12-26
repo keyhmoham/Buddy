@@ -476,7 +476,7 @@ class _DataGridState extends State<DataGrid> {
         return Text(formatValue(v, c.format),
             overflow: TextOverflow.ellipsis,
             style: style.copyWith(
-                color: p.scheme.primary, decoration: TextDecoration.underline));
+                color: p.link, decoration: TextDecoration.underline));
     }
     if (c.color == 'sign') {
       return TrendText(

@@ -1,9 +1,7 @@
-
 import 'package:flutter/material.dart';
 
 import '../layout/breakpoints.dart';
-import '../tokens/app_shape.dart';
-import '../tokens/app_surfaces.dart';
+import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/theme_surface.dart';
 import 'glass_surface.dart';
@@ -31,8 +29,8 @@ Future<T?> showAdaptivePanel<T>(
       backgroundColor: Colors.transparent,
       elevation: 0,
       child: GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
-        borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+        overlay: true,
+        borderRadius: BorderRadius.circular(context.style(ShapeProps.dialog)),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth, maxHeight: maxHeight),
           child: child,
@@ -42,44 +40,37 @@ Future<T?> showAdaptivePanel<T>(
   );
 }
 
-/// The frosted glass surface every floating panel sits on, matching sheets
-/// and dialogs.
+/// What a panel that floats over the page sits on, with its shadow.
 class FloatingPanelSurface extends StatelessWidget {
   const FloatingPanelSurface({
     super.key,
     required this.child,
-    this.elevation,
-    this.color,
+    this.elevation = 0,
+    this.menu = false,
   });
 
-  /// The fill; the page's own when null.
-  final Color? color;
   final Widget child;
-  final double? elevation;
+  final double elevation;
+
+  /// A menu is a card over the page, not a page of its own.
+  final bool menu;
 
   @override
   Widget build(BuildContext context) {
-    final lift = elevation ?? 0;
-    final shell = ThemeChrome.floatingShell(context, lift: lift);
-    final radius =
-        shell.borderRadius ?? BorderRadius.circular(AppShape.cardOf(context));
+    final style = context.style;
+    final corners = BorderRadius.circular(
+      style(menu ? ShapeProps.menu : ShapeProps.inner),
+    );
     return DecoratedBox(
-      decoration: shell,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.fromBorderSide(context.surfaceEdge(SurfaceRole.overlay)),
-        ),
-        child: GlassSurface(
-          alpha: AppSurfaces.overlayAlphaOf(context),
-          blur: AppSurfaces.blurSigmaOf(context),
-          borderRadius: radius is BorderRadius
-              ? radius
-              : BorderRadius.circular(AppShape.cardOf(context)),
-          border: false,
-          color: color,
-          child: child,
-        ),
+      decoration: ShapeDecoration(
+        shape: style.shapeOf(corners),
+        shadows: style.shadow(SurfaceProps.floatShadow, lift: elevation),
+      ),
+      child: GlassSurface(
+        overlay: true,
+        borderRadius: corners,
+        color: menu ? context.surfaceColor(SurfaceRole.overlay) : null,
+        child: child,
       ),
     );
   }

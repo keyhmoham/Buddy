@@ -1,7 +1,5 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/widgets/glass_surface.dart';
 
@@ -14,7 +12,7 @@ class WorkspacePanel extends StatelessWidget {
     if (flat) {
       return Material(type: MaterialType.transparency, child: child);
     }
-    final radius = ThemeChrome.softCardCorners(context, AppShape.card);
+    final radius = ThemeChrome.cardCorners(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,
@@ -27,8 +25,7 @@ class WorkspacePanel extends StatelessWidget {
         ],
       ),
       child: GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
-        blur: AppSurfaces.blurSigmaOf(context),
+        overlay: true,
         borderRadius: radius,
         child: child,
       ),

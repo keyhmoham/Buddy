@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
-import '../tokens/app_icons.dart';
-import '../tokens/buddy_tokens.dart';
-import '../tokens/design_palette.dart';
-import '../tokens/control_recipe.dart';
-import 'theme_chrome.dart';
+import 'dart:math' as math;
 
-/// Pack-styled switch — Material [Switch] for stadium/rounded languages,
-/// rectangular hard-edged control for sharp / cut packs (neo-brutal, etc.).
+import 'package:flutter/material.dart';
+
+import '../customization/props/props.dart';
+import '../tokens/app_icons.dart';
+import 'shapes.dart';
+import 'style_context.dart';
+
+/// The switch of the app, in the corners of the theme's buttons.
 class PackSwitch extends StatelessWidget {
   const PackSwitch({
     super.key,
@@ -17,24 +18,21 @@ class PackSwitch extends StatelessWidget {
 
   final bool value;
   final ValueChanged<bool>? onChanged;
+
+  /// A tick or a cross on the knob.
   final bool showIcons;
+
+  static const _height = 28.0;
+  static const _inset = 3.0;
 
   @override
   Widget build(BuildContext context) {
-    final tokens = BuddyTokens.maybeOf(context);
-    final toggle = tokens?.control('toggle');
-    final sharp = toggle?.shape == ShapeKind.sharp ||
-        toggle?.shape == ShapeKind.cut;
-    if (sharp && toggle != null) {
-      return _PackSharpSwitch(
-        value: value,
-        onChanged: onChanged,
-        recipe: toggle,
-        showIcons: showIcons,
-      );
-    }
-    final p = context.palette;
+    final style = context.style, p = style.palette;
     final on = onChanged != null;
+    final line = style.line(ShapeProps.buttonLine);
+    final radius = style(ShapeProps.button);
+    final knob = _height - 2 * (_inset + math.max(0, line.width - 1));
+    final fill = value ? p.accent : p.switchOff;
     return Semantics(
       toggled: value,
       enabled: on,
@@ -46,113 +44,46 @@ class PackSwitch extends StatelessWidget {
           onTap: on ? () => onChanged!(!value) : null,
           child: Opacity(
             opacity: on ? 1 : .5,
-            // Drawn 28 high, and 44 to the finger.
+            // Drawn lower than it is to the finger.
             child: SizedBox(
               width: 48,
               height: 44,
               child: Center(
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  height: 28,
-                  padding: const EdgeInsets.all(3),
+                  duration: context.motion(160),
+                  curve: context.motionCurve,
+                  height: _height,
+                  padding: EdgeInsets.all((_height - knob) / 2),
                   alignment: value
                       ? AlignmentDirectional.centerEnd
                       : AlignmentDirectional.centerStart,
-                  decoration: BoxDecoration(
-                    color: value ? p.accent : p.switchOff,
-                    borderRadius: BorderRadius.circular(14),
+                  decoration: ShapeDecoration(
+                    color: fill,
+                    shape: style.shape(
+                      math.min(radius, _height / 2),
+                      side: line,
+                    ),
                   ),
-                  child: const SizedBox.square(
-                    dimension: 22,
+                  child: SizedBox.square(
+                    dimension: knob,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: Colors.white,
-                        shape: BoxShape.circle,
+                        shape: style.shape(
+                          math.max(0, math.min(radius, _height / 2) - _inset),
+                        ),
                       ),
+                      child: showIcons
+                          ? Icon(
+                              value ? AppIcons.check : AppIcons.close,
+                              size: knob * .65,
+                              color: value ? p.accentText : p.secondary,
+                            )
+                          : null,
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _PackSharpSwitch extends StatelessWidget {
-  const _PackSharpSwitch({
-    required this.value,
-    required this.onChanged,
-    required this.recipe,
-    required this.showIcons,
-  });
-
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  final ControlRecipe recipe;
-  final bool showIcons;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final h = (recipe.minHeight ?? 28).clamp(22.0, 36.0);
-    final w = h * 1.85;
-    final thumb = h - 8;
-    final trackColor = value
-        ? scheme.primary
-        : scheme.surfaceContainerHighest;
-    final thumbColor = value ? scheme.onPrimary : scheme.onSurfaceVariant;
-    final shape = ThemeChrome.outlinedBorder(
-      recipe,
-      sideColor: value ? scheme.primary : scheme.outline,
-      borderWidth: recipe.borderWidth > 0 ? recipe.borderWidth : 2,
-    );
-    final thumbShape = ThemeChrome.outlinedBorder(
-      recipe.copyWith(
-        radius: recipe.shape == ShapeKind.cut
-            ? recipe.radius.clamp(0, 8)
-            : 0,
-        borderWidth: 0,
-      ),
-    );
-    return Semantics(
-      toggled: value,
-      enabled: onChanged != null,
-      child: GestureDetector(
-        onTap: onChanged == null ? null : () => onChanged!(!value),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOutCubic,
-          width: w,
-          height: h,
-          padding: const EdgeInsets.all(3),
-          decoration: ShapeDecoration(color: trackColor, shape: shape),
-          child: AnimatedAlign(
-            duration: const Duration(milliseconds: 160),
-            curve: Curves.easeOutCubic,
-            alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-            child: Container(
-              width: thumb,
-              height: thumb,
-              alignment: Alignment.center,
-              decoration: ShapeDecoration(
-                color: thumbColor,
-                shape: thumbShape,
-                shadows: recipe.elevation > 0
-                    ? BuddyTokens.maybeOf(context)
-                        ?.language.shadow
-                        .resolve(scheme, accent: scheme.primary)
-                    : null,
-              ),
-              child: showIcons
-                  ? Icon(
-                      value ? AppIcons.check : AppIcons.close,
-                      size: thumb * .55,
-                      color: value ? scheme.primary : scheme.surface,
-                    )
-                  : null,
             ),
           ),
         ),

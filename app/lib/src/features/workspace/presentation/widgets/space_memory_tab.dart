@@ -199,7 +199,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
             child: Container(
               decoration: BoxDecoration(
                 color: ThemeChrome.cardFillColor(context),
-                borderRadius: ThemeChrome.softCardCorners(context),
+                borderRadius: ThemeChrome.cardCorners(context),
                 border: Border.all(
                   color: _dirty
                       ? scheme.primary.withValues(alpha: .55)

@@ -154,7 +154,6 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
                 ),
               for (final f in _fields) ...[
                 SoftCard(
-                  showOrb: false,
                   padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

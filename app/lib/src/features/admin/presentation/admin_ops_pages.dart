@@ -517,7 +517,7 @@ Widget buildLogsPage(AdminPageContentState state) {
         ),
         const SizedBox(height: 14),
         ClipRRect(
-          borderRadius: BorderRadius.circular(AppShape.cardOf(state.context)- 4),
+          borderRadius: BorderRadius.circular(AppShape.innerOf(state.context)- 4),
           child: Container(
             height: 520,
             color: const Color(0xFF07101C),

@@ -8,7 +8,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../domain/models/profile.dart';
 import '../../../domain/models/space.dart';
@@ -751,8 +750,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
               width: double.infinity,
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                    backgroundColor: ThemeChrome.glassFill(
-                        context, AppColors.dangerOf(context)),
+                    backgroundColor: AppColors.dangerOf(context),
                     foregroundColor: Colors.white),
                 onPressed: _busy ? null : _delete,
                 icon: const Icon(AppIcons.trash2, size: 18),
@@ -768,8 +766,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
               width: double.infinity,
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                    backgroundColor: ThemeChrome.glassFill(
-                        context, AppColors.dangerOf(context)),
+                    backgroundColor: AppColors.dangerOf(context),
                     foregroundColor: Colors.white),
                 onPressed: _busy ? null : _leave,
                 icon: const Icon(AppIcons.logOut, size: 18),

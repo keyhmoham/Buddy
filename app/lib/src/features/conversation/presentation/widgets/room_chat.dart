@@ -27,7 +27,6 @@ import '../../../../domain/models/bot.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../../design/widgets/mini_tag.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../assistant/presentation/assistant.dart';
 import '../../../routines/presentation/routines_panel.dart';
@@ -64,6 +63,10 @@ import '../../../assistant/presentation/project_folder_picker.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../../domain/models/room_message.dart';
 import 'room_chat_drafts.dart';
+import '../../../../design/customization/props/text_props.dart';
+import '../../../../design/customization/props/chat_props.dart';
+import '../../../../design/customization/props/shape_props.dart';
+import '../../../../design/customization/props/layout_props.dart';
 
 part 'room_chat/agent_work.dart';
 part 'room_chat/attaching.dart';

@@ -39,9 +39,7 @@ class SoftSearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return ThemeChrome.searchFrame(
-      context,
-      TextField(
+    return TextField(
         controller: controller,
         focusNode: focusNode,
         textInputAction: textInputAction,
@@ -67,7 +65,6 @@ class SoftSearchField extends StatelessWidget {
           ),
           suffixIcon: trailing,
         ),
-      ),
-    );
+      );
   }
 }

@@ -24,6 +24,7 @@ import '../../../design/widgets/quiet_list.dart';
 import 'account_format.dart';
 import '../../admin/presentation/admin_cards.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/customization/props/shape_props.dart';
 
 part 'account_hub_content/overview.dart';
 part 'account_hub_content/state.dart';

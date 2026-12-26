@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_shape.dart';
 import '../tokens/app_text.dart';
 import 'sky_ui.dart';
 import 'soft_card.dart';
@@ -28,7 +27,6 @@ class FleetMetric extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final accent = color ?? scheme.primary;
     return SoftCard(
-      radius: AppShape.control,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         EyebrowLabel(

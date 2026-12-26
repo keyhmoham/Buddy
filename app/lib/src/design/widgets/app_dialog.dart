@@ -1,11 +1,12 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
-import '../tokens/app_shape.dart';
 import '../tokens/app_surfaces.dart';
 import '../tokens/theme_surface.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart';
+import '../customization/props/shape_props.dart';
+import '../theme/style_context.dart';
 
 /// Panels and dialogs appear in place. The animation arguments are unused.
 Widget desktopFloatingPanelTransition(
@@ -66,14 +67,13 @@ Future<T?> showAppDialog<T>({
 
 /// Puts [child] on the shared frosted dialog chrome.
 Widget _frostDialog(BuildContext context, Widget child) {
-  final radius = BorderRadius.circular(AppShape.cardOf(context));
+  final radius = BorderRadius.circular(context.style(ShapeProps.dialog));
   if (child is AlertDialog) {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
       child: GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
-        blur: AppSurfaces.blurSigmaOf(context),
+        overlay: true,
         borderRadius: radius,
         child: _AlertDialogPane(dialog: child),
       ),
@@ -91,8 +91,7 @@ Widget _frostDialog(BuildContext context, Widget child) {
       insetPadding: child.insetPadding,
       alignment: child.alignment,
       child: GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
-        blur: AppSurfaces.blurSigmaOf(context),
+        overlay: true,
         borderRadius: radius,
         child: body,
       ),

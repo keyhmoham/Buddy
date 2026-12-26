@@ -126,6 +126,155 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       onTap: () => open(pane),
     );
 
+    Widget? group(String id) => switch (id) {
+      FeatureSlots.settingsAccount => SettingsGroup(
+        caption: context.l10n.account,
+        children: [
+          row(
+            _SettingsPane.account,
+            context.l10n.accountSignIn,
+            AppIcons.lock,
+            context.l10n.emailPasswordAndIdentity,
+          ),
+          if (signedIn)
+            row(
+              _SettingsPane.wallet,
+              context.l10n.wallet,
+              AppIcons.wallet,
+              context.l10n.balanceAndPayments,
+            ),
+          if (widget.dependencies?.messengers case final messengers?)
+            RepoRow(
+              repo: messengers,
+              builder: (context) => row(
+                _SettingsPane.messengers,
+                context.l10n.messengers,
+                AppIcons.hub,
+                _messengersText(context),
+              ),
+            ),
+        ],
+      ),
+      FeatureSlots.settingsPersonal => SettingsGroup(
+        caption: context.l10n.personalise,
+        children: [
+          row(
+            _SettingsPane.appearance,
+            context.l10n.appearance,
+            AppIcons.palette,
+            '$packName · $mode',
+          ),
+          row(
+            _SettingsPane.notifications,
+            context.l10n.notifications,
+            AppIcons.bell,
+            _quietText(context),
+          ),
+        ],
+      ),
+      FeatureSlots.settingsAgents => SettingsGroup(
+        caption: context.l10n.agents,
+        children: [
+          row(
+            _SettingsPane.agents,
+            context.l10n.agentsActions,
+            AppIcons.bot,
+            inlineText(
+              context,
+              'Confirmations and limits',
+              'تأییدها و محدودیت‌ها',
+            ),
+          ),
+          if (embedded && signedIn && widget.onOpenDeveloper != null)
+            QuietTile(
+              icon: AppIcons.code,
+              label: context.l10n.developerApi,
+              subtitle: inlineText(
+                context,
+                'Keys and usage',
+                'کلیدها و مصرف',
+              ),
+              onTap: widget.onOpenDeveloper,
+            ),
+          if (signedIn)
+            row(
+              _SettingsPane.connections,
+              context.l10n.connections,
+              AppIcons.link,
+              context.l10n.servicesAppsAndWallets,
+            ),
+          if (signedIn)
+            row(
+              _SettingsPane.assistant,
+              context.l10n.setup,
+              AppIcons.listChecks,
+              context.l10n.finishGettingStarted,
+            ),
+        ],
+      ),
+      FeatureSlots.settingsPrivacy => SettingsGroup(
+        caption: context.l10n.privacyData,
+        children: [
+          row(
+            _SettingsPane.privacy,
+            context.l10n.privacySecurity,
+            AppIcons.shield,
+            context.l10n.visibilityBiometricsAnalytics,
+          ),
+          if (signedIn)
+            row(
+              _SettingsPane.devices,
+              context.l10n.devices,
+              AppIcons.monitorSmartphone,
+              context.l10n.whereYouAreSignedIn,
+            ),
+          row(
+            _SettingsPane.storage,
+            context.l10n.storageData,
+            AppIcons.database,
+            localDigits(
+              context,
+              context.l10n.cacheMedia(
+                _cacheSize,
+                context.l10n.data(mediaQuality),
+              ),
+            ),
+          ),
+        ],
+      ),
+      FeatureSlots.settingsAbout => SettingsGroup(
+        caption: 'Buddy',
+        children: [
+          row(
+            _SettingsPane.about,
+            context.l10n.aboutBuddy,
+            AppIcons.info,
+            context.l10n.pricingAndHowItWorks,
+          ),
+          if (isAdmin)
+            row(
+              _SettingsPane.admin,
+              context.l10n.adminConsole,
+              AppIcons.layoutDashboard,
+              context.l10n.peopleRoomsMoneyAndTheNode,
+            ),
+          ...widget.profileItems,
+        ],
+      ),
+      _ => switch (themeIslandOf(context, id)) {
+        final island? => SettingsGroup(
+          children: [
+            QuietTile(
+              icon: island.iconData,
+              label: island.title,
+              onTap: () => openThemeIslandPage(context, island),
+            ),
+          ],
+        ),
+        null => null,
+      },
+    };
+
     final list = ListView(
       key: const ValueKey('settings-hub'),
       padding: EdgeInsets.fromLTRB(
@@ -140,140 +289,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
           name: _displayName,
           onTap: signedIn ? () => open(_SettingsPane.profile) : null,
         ),
-        SettingsGroup(
-          caption: context.l10n.account,
-          children: [
-            row(
-              _SettingsPane.account,
-              context.l10n.accountSignIn,
-              AppIcons.lock,
-              context.l10n.emailPasswordAndIdentity,
-            ),
-            if (signedIn)
-              row(
-                _SettingsPane.wallet,
-                context.l10n.wallet,
-                AppIcons.wallet,
-                context.l10n.balanceAndPayments,
-              ),
-            if (widget.dependencies?.messengers case final messengers?)
-              RepoRow(
-                repo: messengers,
-                builder: (context) => row(
-                  _SettingsPane.messengers,
-                  context.l10n.messengers,
-                  AppIcons.hub,
-                  _messengersText(context),
-                ),
-              ),
-          ],
-        ),
-        SettingsGroup(
-          caption: context.l10n.personalise,
-          children: [
-            row(
-              _SettingsPane.appearance,
-              context.l10n.appearance,
-              AppIcons.palette,
-              '$packName · $mode',
-            ),
-            row(
-              _SettingsPane.notifications,
-              context.l10n.notifications,
-              AppIcons.bell,
-              _quietText(context),
-            ),
-          ],
-        ),
-        SettingsGroup(
-          caption: context.l10n.agents,
-          children: [
-            row(
-              _SettingsPane.agents,
-              context.l10n.agentsActions,
-              AppIcons.bot,
-              inlineText(
-                context,
-                'Confirmations and limits',
-                'تأییدها و محدودیت‌ها',
-              ),
-            ),
-            if (embedded && signedIn && widget.onOpenDeveloper != null)
-              QuietTile(
-                icon: AppIcons.code,
-                label: context.l10n.developerApi,
-                subtitle: inlineText(
-                  context,
-                  'Keys and usage',
-                  'کلیدها و مصرف',
-                ),
-                onTap: widget.onOpenDeveloper,
-              ),
-            if (signedIn)
-              row(
-                _SettingsPane.connections,
-                context.l10n.connections,
-                AppIcons.link,
-                context.l10n.servicesAppsAndWallets,
-              ),
-            if (signedIn)
-              row(
-                _SettingsPane.assistant,
-                context.l10n.setup,
-                AppIcons.listChecks,
-                context.l10n.finishGettingStarted,
-              ),
-          ],
-        ),
-        SettingsGroup(
-          caption: context.l10n.privacyData,
-          children: [
-            row(
-              _SettingsPane.privacy,
-              context.l10n.privacySecurity,
-              AppIcons.shield,
-              context.l10n.visibilityBiometricsAnalytics,
-            ),
-            if (signedIn)
-              row(
-                _SettingsPane.devices,
-                context.l10n.devices,
-                AppIcons.monitorSmartphone,
-                context.l10n.whereYouAreSignedIn,
-              ),
-            row(
-              _SettingsPane.storage,
-              context.l10n.storageData,
-              AppIcons.database,
-              localDigits(
-                context,
-                context.l10n.cacheMedia(
-                  _cacheSize,
-                  context.l10n.data(mediaQuality),
-                ),
-              ),
-            ),
-          ],
-        ),
-        SettingsGroup(
-          caption: 'Buddy',
-          children: [
-            row(
-              _SettingsPane.about,
-              context.l10n.aboutBuddy,
-              AppIcons.info,
-              context.l10n.pricingAndHowItWorks,
-            ),
-            if (isAdmin)
-              row(
-                _SettingsPane.admin,
-                context.l10n.adminConsole,
-                AppIcons.layoutDashboard,
-                context.l10n.peopleRoomsMoneyAndTheNode,
-              ),
-            ...widget.profileItems,
-          ],
-        ),
+        for (final id in settingsSectionsOf(context)) ?group(id),
         if (embedded && widget.onLogOut != null)
           SettingsGroup(
             children: [

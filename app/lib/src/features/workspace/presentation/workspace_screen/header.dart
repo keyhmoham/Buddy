@@ -117,8 +117,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
     bool compact, {
     bool anchored = false,
   }) {
-    if ((room != null || context.flatDesign) &&
-        !anchored &&
+    if (!anchored &&
         (compact || MediaQuery.sizeOf(context).width < 720)) {
       return ListenableBuilder(
         listenable: widget.dependencies.sessionController,

@@ -8,10 +8,12 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../design/tokens/app_text.dart';
-import '../../design/tokens/buddy_tokens.dart';
+import '../../design/tokens/design_palette.dart';
+import '../../design/customization/props/color_props.dart';
+import '../../design/theme/style_context.dart';
 
 class VizPalette {
-  const VizPalette._(this.dark, this.scheme, this.baseText, this.tokens);
+  const VizPalette._(this.dark, this.scheme, this.baseText, this.palette, this.link);
 
   factory VizPalette.of(BuildContext context) {
     final theme = Theme.of(context);
@@ -19,13 +21,15 @@ class VizPalette {
       theme.brightness == Brightness.dark,
       theme.colorScheme,
       DefaultTextStyle.of(context).style,
-      theme.extension<BuddyTokens>(),
+      context.palette,
+      context.style(ColorProps.links) ?? theme.colorScheme.primary,
     );
   }
 
   final bool dark;
   final ColorScheme scheme;
-  final BuddyTokens? tokens;
+  final DesignPalette palette;
+  final Color link;
 
   /// The ambient text style: canvas text (axes, labels painted by charts)
   /// does not inherit it the way Text widgets do, so it is merged in.
@@ -63,9 +67,9 @@ class VizPalette {
   static const Color serious = Color(0xFFEC835A);
   static const Color critical = Color(0xFFD03B3B);
 
-  Color get goodTone => tokens?.success ?? good;
-  Color get warningTone => tokens?.warning ?? warning;
-  Color get criticalTone => tokens?.danger ?? critical;
+  Color get goodTone => palette.success;
+  Color get warningTone => palette.warning;
+  Color get criticalTone => palette.danger;
 
   /// The maximum number of categorical series before folding to "Other".
   static const int maxSeries = 8;

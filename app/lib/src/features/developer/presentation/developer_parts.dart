@@ -4,7 +4,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/app_dialog.dart';
@@ -150,7 +149,6 @@ class DeveloperCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: SoftCard(
-        radius: AppShape.card,
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [

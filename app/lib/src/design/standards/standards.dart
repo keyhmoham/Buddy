@@ -280,6 +280,28 @@ abstract final class Standards {
     source: StandardSource.wcagShapes,
   );
 
+  /// How much of the window a message takes before its text wraps.
+  static const messageWidth = RangeRule(
+    .55,
+    .92,
+    step: .01,
+    unit: StandardUnit.percent,
+    why: 'Narrower messages break after every word, wider ones no longer '
+        'show whose they are.',
+    source: StandardSource.wcagReading,
+  );
+
+  /// A factor on all icons at once.
+  static const iconScale = RangeRule(
+    .8,
+    1.4,
+    step: .05,
+    unit: StandardUnit.ratio,
+    why: 'Smaller icons lose their inside, larger ones do not fit their '
+        'buttons.',
+    source: StandardSource.wcagShapes,
+  );
+
   static const width = RangeRule(
     0,
     1600,
@@ -305,6 +327,16 @@ abstract final class Standards {
     step: .5,
     also: [999, 9999],
     why: 'Rounder corners cut into what a box holds; a full pill is allowed.',
+    source: StandardSource.rendering,
+  );
+
+  /// A corner as a share of the side it cuts: at .5 the box is a circle.
+  static const cornerShare = RangeRule(
+    0,
+    .5,
+    step: .01,
+    unit: StandardUnit.ratio,
+    why: 'Past half the side there is nothing left to round.',
     source: StandardSource.rendering,
   );
 

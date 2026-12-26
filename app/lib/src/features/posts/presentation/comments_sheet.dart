@@ -8,7 +8,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/post.dart';
@@ -293,11 +292,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: ThemeChrome.glassFill(
-                context,
-                Theme.of(context).colorScheme.error,
-                ink: Theme.of(context).colorScheme.onError,
-              ),
+              backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(context, true),

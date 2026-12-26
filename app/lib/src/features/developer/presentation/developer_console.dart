@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
@@ -399,7 +398,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
             SizedBox(
               width: 288,
               child: GlassSurface(
-                alpha: AppSurfaces.overlayAlphaOf(context),
+                overlay: true,
                 borderRadius: BorderRadius.zero,
                 border: false,
                 child: ListView(
@@ -439,7 +438,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                   clipBehavior: Clip.antiAlias,
                   shape: RoundedRectangleBorder(
                     borderRadius:
-                        BorderRadius.circular(AppShape.cardOf(context) + 4),
+                        BorderRadius.circular(AppShape.innerOf(context) + 4),
                     side: context.surfaceEdge(SurfaceRole.card),
                   ),
                   child: contentChrome(body),

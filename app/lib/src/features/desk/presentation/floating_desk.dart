@@ -13,6 +13,7 @@ import 'desk_controller.dart';
 import 'desk_dock.dart';
 import 'pinned_desk.dart';
 import 'tool_avatar.dart';
+import '../../../design/customization/props/shape_props.dart';
 
 /// The desk of a room: tools' frontends float on it as card windows that
 /// people and agents open, move, resize and close; it pans and scrolls when
@@ -696,8 +697,7 @@ class _FocusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final pill = context.navPillRecipe;
-    final shape = ThemeChrome.outlinedBorder(pill);
+    final shape = context.style.shape(context.style(ShapeProps.bar));
     final shadows = ThemeChrome.cardDecoration(
       context,
       elevated: true,

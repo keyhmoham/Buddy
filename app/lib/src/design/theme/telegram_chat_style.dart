@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/app_text.dart';
-import '../tokens/buddy_tokens.dart';
-import '../tokens/design_palette.dart';
+import '../customization/props/props.dart';
+import 'shapes.dart';
+import 'style_context.dart';
 
 /// Chat message look of Telegram for Android: bubble outline, tail and sizes; colours come from the app theme.
 ///
@@ -32,7 +32,6 @@ class TelegramChat {
     required this.fillOut,
     required this.fileIn,
     required this.fileOut,
-    required this.service,
   });
 
   final bool dark;
@@ -46,69 +45,34 @@ class TelegramChat {
   final Color seekIn, seekOut; // voice track, unplayed
   final Color fillIn, fillOut; // voice track, played; play button
   final Color fileIn, fileOut;
-  final Color service;
 
-  /// Telegram's roles filled from the app's own colours, so a bubble follows the theme pack and light/dark:
-  /// yours in the primary container, theirs one step above the surface, ink and accents from the scheme.
-  factory TelegramChat.fromScheme(ColorScheme s) {
-    final outInk = s.onPrimaryContainer;
-    final inInk = s.onSurface;
+  /// A quiet accent with plain ink for yours, a card for theirs.
+  factory TelegramChat.of(BuildContext context) {
+    final style = context.style, p = style.palette;
+    final mark = style(ColorProps.bubbles) ?? p.accentText;
     return TelegramChat._(
-      dark: s.brightness == Brightness.dark,
-      bubbleIn: s.surfaceContainerHigh,
-      bubbleOut: s.primaryContainer,
-      textIn: inInk,
-      textOut: outInk,
-      timeIn: inInk.withValues(alpha: .5),
-      timeOut: outInk.withValues(alpha: .6),
-      linkIn: s.primary,
-      linkOut: outInk,
-      checkOut: s.primary,
-      nameIn: s.primary,
-      nameOut: outInk,
-      lineIn: s.primary,
-      lineOut: outInk,
-      seekIn: s.primary.withValues(alpha: .25),
-      seekOut: outInk.withValues(alpha: .25),
-      fillIn: s.primary,
-      fillOut: s.primary,
-      fileIn: s.surfaceContainerHighest,
-      fileOut: outInk.withValues(alpha: .1),
-      service: s.scrim.withValues(alpha: .45),
+      dark: style.dark,
+      bubbleIn: p.bubbleIn,
+      bubbleOut: p.bubbleOut,
+      textIn: p.onBubbleIn,
+      textOut: p.onBubbleOut,
+      timeIn: p.muted,
+      timeOut: p.secondary,
+      linkIn: style(ColorProps.links) ?? p.accentText,
+      linkOut: p.onSoft,
+      checkOut: mark,
+      nameIn: p.accentText,
+      nameOut: p.onSoft,
+      lineIn: p.accent,
+      lineOut: p.onSoft,
+      seekIn: p.accent.withValues(alpha: .25),
+      seekOut: p.onSoft.withValues(alpha: .25),
+      fillIn: mark,
+      fillOut: mark,
+      fileIn: p.ask,
+      fileOut: p.onSoft.withValues(alpha: .1),
     );
   }
-
-  static TelegramChat of(BuildContext context) {
-    final base = TelegramChat.fromScheme(Theme.of(context).colorScheme);
-    if (!(BuddyTokens.maybeOf(context)?.flatCards ?? false)) return base;
-    final p = context.palette;
-    return base._flat(p);
-  }
-
-  /// The design's bubbles: a quiet accent with plain ink for yours, a card for theirs.
-  TelegramChat _flat(DesignPalette p) => TelegramChat._(
-    dark: dark,
-    bubbleIn: p.bubbleIn,
-    bubbleOut: p.bubbleOut,
-    textIn: p.ink,
-    textOut: p.ink,
-    timeIn: p.muted,
-    timeOut: p.secondary,
-    linkIn: p.accentText,
-    linkOut: p.onSoft,
-    checkOut: p.accentText,
-    nameIn: p.accentText,
-    nameOut: p.onSoft,
-    lineIn: p.accent,
-    lineOut: p.onSoft,
-    seekIn: p.accent.withValues(alpha: .25),
-    seekOut: p.onSoft.withValues(alpha: .25),
-    fillIn: p.accentText,
-    fillOut: p.accentText,
-    fileIn: p.ask,
-    fileOut: p.onSoft.withValues(alpha: .1),
-    service: service,
-  );
 
   Color bubble(bool mine) => mine ? bubbleOut : bubbleIn;
   Color text(bool mine) => mine ? textOut : textIn;
@@ -122,7 +86,9 @@ class TelegramChat {
 
   /// The colour of the name above a message.
   Color sender(BuildContext context, String key) =>
-      context.flatDesign ? nameIn : senderColor(key, dark: dark);
+      context.style(ChatProps.nameColours)
+      ? senderColor(key, dark: dark)
+      : nameIn;
 
   /// The colour of a stranger's name above their message, one of seven by who they are.
   static Color senderColor(String key, {bool dark = false}) {
@@ -153,14 +119,6 @@ class TelegramChat {
     Color(0xFFF08BB5),
   ];
 
-  // Sizes in dp / sp, as in ChatMessageCell.
-  static const double radius = 18; // bubble corner
-  static const double near = 6; // corner on the side a run of messages is joined on
-  static const double mediaRadius = 15; // a photo with no bubble round it
-  static const double textSize = 15;
-  static const double nameSize = 13;
-  static const double timeSize = 12;
-  static const double serviceSize = 12;
   static const double voiceButton = 44;
 
   /// Space the text keeps from the bubble's edges. The tail's side is wider in Telegram only by the tail itself,
@@ -168,9 +126,8 @@ class TelegramChat {
   static const EdgeInsets padding = EdgeInsets.fromLTRB(12, 8, 12, 7);
 
   /// The widest a bubble gets on a screen [width] dp wide.
-  static double maxBubble(double width, {bool flat = false}) => flat
-      ? (width * 290 / 390).clamp(240.0, 480.0)
-      : (width - 80).clamp(240.0, 480.0);
+  static double maxBubble(BuildContext context, double width) =>
+      (width * context.style(ChatProps.messageWidth)).clamp(240.0, 480.0);
 }
 
 /// A chat bubble outline: round corners, the corner on the sender's side tight where the message
@@ -184,7 +141,14 @@ class TelegramBubbleBorder extends ShapeBorder {
     this.joinedAbove = false,
     this.joinedBelow = false,
     this.tight = false,
+    this.radius = 18,
+    this.near = 6,
+    this.side = BorderSide.none,
   });
+
+  /// The corners, and the one on the sender's side.
+  final double radius, near;
+  final BorderSide side;
 
   /// No tail and no joined corners: every bubble has one tight corner, at the
   /// top on the sender's side.
@@ -205,12 +169,14 @@ class TelegramBubbleBorder extends ShapeBorder {
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) => getOuterPath(rect, textDirection: textDirection);
 
   @override
-  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    if (side.style == BorderStyle.none || side.width <= 0) return;
+    canvas.drawPath(getOuterPath(rect), side.toPaint());
+  }
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
-    const r = TelegramChat.radius;
-    const n = TelegramChat.near;
+    final r = radius, n = near;
     final h = rect.height;
     double cap(double v) => math.min(v, h / 2);
     // Corners, clockwise from the top left, when the tail is on the right; mirrored below for the left.
@@ -265,13 +231,24 @@ class TelegramBubbleBorder extends ShapeBorder {
       other.tailAtRight == tailAtRight &&
       other.joinedAbove == joinedAbove &&
       other.joinedBelow == joinedBelow &&
-      other.tight == tight;
+      other.tight == tight &&
+      other.radius == radius &&
+      other.near == near &&
+      other.side == side;
 
   @override
-  int get hashCode => Object.hash(tailAtRight, joinedAbove, joinedBelow, tight);
+  int get hashCode => Object.hash(
+    tailAtRight,
+    joinedAbove,
+    joinedBelow,
+    tight,
+    radius,
+    near,
+    side,
+  );
 }
 
-/// A date or service line between messages: white 14sp text on a fully round, translucent pill.
+/// A date or a note of the chat between messages.
 class TelegramServicePill extends StatelessWidget {
   const TelegramServicePill(this.text, {super.key});
 
@@ -279,43 +256,24 @@ class TelegramServicePill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = TelegramChat.of(context);
-    if (context.flatDesign) {
-      final p = context.palette;
-      final dark = Theme.of(context).brightness == Brightness.dark;
-      return Center(
-        child: Container(
-          margin: const EdgeInsets.only(top: 6, bottom: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-          decoration: BoxDecoration(
-            color: dark ? p.card : p.card.withValues(alpha: .72),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: p.secondary,
-              fontSize: AppText.small,
-              height: 1.55,
-            ),
-          ),
-        ),
-      );
-    }
+    final style = context.style, p = style.palette;
     return Center(
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        decoration: ShapeDecoration(color: style.service, shape: const StadiumBorder()),
+        margin: context.insets(const EdgeInsets.symmetric(vertical: 6)),
+        padding: context.insets(
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+        ),
+        decoration: ShapeDecoration(
+          color: style.dark ? p.card : p.card.withValues(alpha: .72),
+          shape: style.shape(style(ShapeProps.small)),
+        ),
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: TelegramChat.serviceSize,
-            fontWeight: FontWeight.w500,
-            height: 1.2,
+          style: TextStyle(
+            color: p.secondary,
+            fontSize: context.text.small,
+            height: 1.55,
           ),
         ),
       ),

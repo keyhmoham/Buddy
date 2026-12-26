@@ -1,133 +1,24 @@
 import 'package:flutter/material.dart';
 
-import 'app_shape.dart';
-import 'buddy_tokens.dart';
-import 'control_recipe.dart';
+import '../customization/props/surface_props.dart';
+import '../theme/style_context.dart';
+import 'design_palette.dart';
 
-/// Shared surface colour and frost. Overlays (sheets, dialogs, floating
-/// panels) use translucent glass; **in-page** cards stay quiet — a single
-/// tint and hairline border, no gradient washes or decorative shadows.
-///
-/// Glass needs a real backdrop: do not put [Opacity] / [FadeTransition]
-/// above a [GlassSurface], and keep host [Scaffold] backgrounds transparent
-/// so the frost is not painted over an opaque fill.
-///
-/// Prefer the `*Of(context)` helpers so installed theme packs can override
-/// alphas, blur and radii via [BuddyTokens].
+/// How solid the surfaces of the theme are, and what lies between a page and
+/// an open panel.
 abstract final class AppSurfaces {
-  /// Opacity of in-page cards and panels over the page.
-  /// High by default so content cards read as quiet surfaces, not tinted glass.
-  static const cardAlpha = .94;
-
-  /// Opacity of modal chrome (sheets, dialogs, floating panels, menus).
-  static const overlayAlpha = .82;
-
-  /// White veil on light pages. Same translucency as dark glass.
-  static const lightTint = Color(0xFFFFFFFF);
-
-  /// Backdrop blur strength for glass surfaces.
-  static const blurSigma = 18.0;
-
-  /// Scrim behind every modal surface.
-  static const barrier = Colors.black54;
-
-  static BuddyTokens? _tok(BuddyTokens? tokens) => tokens;
-
-  static double cardAlphaResolved([BuddyTokens? tokens]) =>
-      _tok(tokens)?.cardAlpha ?? cardAlpha;
-
-  static double overlayAlphaResolved([BuddyTokens? tokens]) =>
-      _tok(tokens)?.overlayAlpha ?? overlayAlpha;
-
-  static double blurSigmaResolved([BuddyTokens? tokens]) =>
-      _tok(tokens)?.blurSigma ?? blurSigma;
-
-  static Color barrierResolved([BuddyTokens? tokens]) =>
-      _tok(tokens)?.barrier ?? barrier;
-
   static double cardAlphaOf(BuildContext context) =>
-      cardAlphaResolved(BuddyTokens.maybeOf(context));
+      context.style(SurfaceProps.cardOpacity);
 
   static double overlayAlphaOf(BuildContext context) =>
-      overlayAlphaResolved(BuddyTokens.maybeOf(context));
+      context.style(SurfaceProps.overlayOpacity);
 
   static double blurSigmaOf(BuildContext context) =>
-      blurSigmaResolved(BuddyTokens.maybeOf(context));
+      context.style(SurfaceProps.blur);
 
-  static Color barrierOf(BuildContext context) =>
-      barrierResolved(BuddyTokens.maybeOf(context));
+  static Color barrierOf(BuildContext context) => context.palette.barrier;
 
-  /// Color mixed into glass.
-  static Color tint(ColorScheme scheme) => scheme.brightness == Brightness.light
-      ? lightTint
-      : scheme.surfaceContainerHigh;
-
-  /// How much of [tint] to keep. [overlay] is the modal chrome.
-  static double tintAlpha(
-    ColorScheme scheme, {
-    bool overlay = false,
-    BuddyTokens? tokens,
-  }) =>
-      overlay
-          ? overlayAlphaResolved(tokens)
-          : cardAlphaResolved(tokens);
-
-  /// True when [alpha] is one of the shared glass opacities (or unset).
-  static bool standardAlpha(double? alpha, [BuddyTokens? tokens]) {
-    if (alpha == null) return true;
-    final card = cardAlphaResolved(tokens);
-    final overlay = overlayAlphaResolved(tokens);
-    return alpha == card ||
-        alpha == overlay ||
-        alpha == cardAlpha ||
-        alpha == overlayAlpha;
-  }
-
-  /// Background of every modal surface.
-  static Color overlay(ColorScheme scheme, {BuddyTokens? tokens}) =>
-      tint(scheme).withValues(
-          alpha: tintAlpha(scheme, overlay: true, tokens: tokens));
-
-  /// Background of in-page cards and panels.
-  static Color card(ColorScheme scheme, {BuddyTokens? tokens}) =>
-      tint(scheme)
-          .withValues(alpha: tintAlpha(scheme, tokens: tokens));
-
-  /// Outline drawn around in-page cards and panels.
+  /// A quiet edge, for a line that is drawn by hand.
   static Color cardBorder(ColorScheme scheme) =>
       scheme.outlineVariant.withValues(alpha: .4);
-
-  static ShapeBorder overlayShapeOf([BuddyTokens? tokens]) =>
-      tokens?.overlayShape ??
-      const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(AppShape.card)),
-      );
-
-  static ShapeBorder sheetShapeOf([BuddyTokens? tokens]) =>
-      tokens?.sheetShape ??
-      const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(AppShape.card)),
-      );
-
-  static const overlayShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(AppShape.card)),
-  );
-
-  static const sheetShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(AppShape.card)),
-  );
-
-  static BorderRadius cardRadius(
-          [double radius = AppShape.inner, BuddyTokens? tokens]) {
-    final card = tokens?.control('card');
-    if (card != null) {
-      if (card.shape == ShapeKind.sharp) return BorderRadius.zero;
-      if (card.shape == ShapeKind.stadium) return BorderRadius.circular(999);
-      return card.borderRadius;
-    }
-    return BorderRadius.circular(radius == AppShape.inner
-        ? (tokens?.radiusInner ?? radius)
-        : radius);
-  }
 }

@@ -178,7 +178,6 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
     );
 
     return SoftCard(
-      radius: AppShape.card,
       wash: true,
       padding: const EdgeInsets.all(AppSpacing.md + 2),
       child: Column(
@@ -268,11 +267,9 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             decoration: BoxDecoration(
               color: scheme.surface.withValues(alpha: .55),
               borderRadius: BorderRadius.circular(AppShape.inner),
-              border: ThemeChrome.cardBorders(context)
-                  ? Border.all(
-                      color: scheme.outlineVariant.withValues(alpha: .5),
-                    )
-                  : null,
+              border: Border.fromBorderSide(
+                context.style.line(ShapeProps.cardLine),
+              ),
             ),
             child: Row(
               children: [
@@ -304,7 +301,6 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: SoftCard(
-              showOrb: false,
               padding: const EdgeInsets.all(AppSpacing.sm + 2),
               child: Row(
                 children: [
@@ -470,10 +466,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(
               style: FilledButton.styleFrom(
-                backgroundColor: ThemeChrome.glassFill(
-                  context,
-                  AppColors.dangerOf(context),
-                ),
+                backgroundColor: AppColors.dangerOf(context),
               ),
               onPressed: () => widget.onAction('auth', 'account_delete', {
                 'confirmation': 'DELETE',

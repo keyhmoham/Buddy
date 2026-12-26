@@ -103,7 +103,7 @@ class SearchMediaCard extends StatelessWidget {
     return Material(
       color: context.surfaceColor(SurfaceRole.card),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppShape.cardOf(context)- 2),
+        borderRadius: BorderRadius.circular(AppShape.innerOf(context)- 2),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(

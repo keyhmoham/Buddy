@@ -1,27 +1,18 @@
-import 'dart:ui';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/app_shape.dart';
-import '../tokens/app_surfaces.dart';
-import '../tokens/buddy_tokens.dart';
-import '../customization/default_theme_packs.dart';
-import '../tokens/design_palette.dart';
-import '../theme/liquid_glass_style.dart';
+import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
-import 'liquid_glass.dart';
-import '../theme/pack_ink_well.dart';
-import '../tokens/control_recipe.dart';
+import '../tokens/app_shape.dart';
+import '../tokens/theme_surface.dart';
+import 'surface_box.dart';
 
-/// Frosted glass fill used across the app: a light blur of whatever sits
-/// behind plus a translucent surface tint from [AppSurfaces].
+/// A surface by what it is for: a card on a page, or, as an [overlay], a page
+/// of its own over the others (a sheet, a dialog, a panel).
 ///
-/// Packs that use solid / flat / neo-brutal languages skip frost and clip to
-/// the card recipe's true shape (sharp / cut / stadium), not a Material RRect.
-///
-/// When this surface is the body of content shown inside [showAppSheet],
-/// pass [embedded] so the sheet owns the frost and this widget stays
-/// transparent. Nested cards inside a sheet should leave [embedded] false.
+/// When it is the body of something shown inside `showAppSheet`, pass
+/// [embedded]: the sheet has the fill then, and this stays clear.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -29,308 +20,96 @@ class GlassSurface extends StatelessWidget {
     this.borderRadius,
     this.onTap,
     this.color,
-    this.alpha,
-    this.blur,
+    this.overlay = false,
     this.border = true,
     this.embedded = false,
   });
 
   final Widget child;
+
+  /// The corners of the design; the theme's own card corners when null.
+  /// [BorderRadius.zero] is a surface from edge to edge, a pill stays one.
   final BorderRadius? borderRadius;
   final VoidCallback? onTap;
 
-  /// Tint under the blur; defaults to `surfaceContainerHigh`.
+  /// The fill instead of the surface's own.
   final Color? color;
+  final bool overlay;
 
-  /// Surface tint opacity over the blur; defaults to [AppSurfaces.cardAlpha].
-  final double? alpha;
-
-  /// Backdrop blur strength; defaults to [AppSurfaces.blurSigma].
-  final double? blur;
-
-  /// Soft outline matching [AppSurfaces.cardBorder].
+  /// Whether the theme may draw a line around it.
   final bool border;
 
-  /// Skip frost/fill — the host ([showAppSheet], [FloatingPanelSurface], …)
-  /// already paints glass. Use for content-container bodies shown in a sheet.
+  /// Clear, because what holds it is a surface already.
   final bool embedded;
-
-  OutlinedBorder _shape(
-    BuildContext context,
-    BorderRadius? radius, {
-    bool overlay = false,
-  }) {
-    // In-page cards follow the pack's `card_borders`; modal chrome keeps its
-    // hairline so it still reads against the scrim.
-    final border = this.border && (overlay || ThemeChrome.cardBorders(context));
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
-    final card = tokens?.control('card');
-    // [BorderRadius.zero] asks for a square, edge-to-edge surface (a whole
-    // page or tab), not a card: the pack's card corners must not round it.
-    if (radius == BorderRadius.zero) {
-      return RoundedRectangleBorder(
-        side: border
-            ? BorderSide(color: AppSurfaces.cardBorder(scheme))
-            : BorderSide.none,
-      );
-    }
-    if (radius != null) {
-      final tl = radius.topLeft.x;
-      final uniform = tl == radius.topRight.x &&
-          tl == radius.bottomLeft.x &&
-          tl == radius.bottomRight.x;
-      // Asymmetric radii (sheets / drawers) stay as rounded rects.
-      if (!uniform) {
-        return RoundedRectangleBorder(
-          borderRadius: radius,
-          side: border
-              ? BorderSide(color: AppSurfaces.cardBorder(scheme))
-              : BorderSide.none,
-        );
-      }
-    }
-    // A pill or a circle keeps its own ends, whatever corners the cards have.
-    final pill =
-        radius != null &&
-        radius.topLeft.x > AppShape.card &&
-        LiquidGlassStyle.enabled(context);
-    if (card != null && !pill) {
-      return ThemeChrome.outlinedBorder(
-        card,
-        sideColor: border ? AppSurfaces.cardBorder(scheme) : null,
-        borderWidth: border ? (card.borderWidth > 0 ? card.borderWidth : 1) : 0,
-      );
-    }
-    final corners = radius ??
-        ThemeChrome.softCardCorners(context, AppShape.card - 4);
-    return RoundedRectangleBorder(
-      borderRadius: corners,
-      side: border
-          ? BorderSide(color: AppSurfaces.cardBorder(scheme))
-          : BorderSide.none,
-    );
-  }
-
-  BorderRadius _resolveRadius(BuildContext context, BorderRadius? input) {
-    if (input == null) {
-      return ThemeChrome.softCardCorners(context, AppShape.card - 4);
-    }
-    final tl = input.topLeft.x;
-    final uniform = tl == input.topRight.x &&
-        tl == input.bottomLeft.x &&
-        tl == input.bottomRight.x;
-    if (uniform &&
-        (AppShape.isSentinel(tl) ||
-            (tl - AppShape.card).abs() <= 8 ||
-            (tl - AppShape.inner).abs() <= 8)) {
-      return ThemeChrome.softCardCorners(context, tl);
-    }
-    return AppShape.resolveBorderRadius(context, input);
-  }
 
   @override
   Widget build(BuildContext context) {
-    final tokens = BuddyTokens.maybeOf(context);
-    final card = tokens?.control('card');
-    final ink = card?.ink ??
-        tokens?.language.interaction.ink ??
-        InkKind.ripple;
-
-    if (embedded) {
-      if (onTap == null) return child;
-      final shape = _shape(context, borderRadius);
-      return PackInkWell(
-        onTap: onTap,
-        shape: shape,
-        slot: 'card',
-        child: child,
-      );
-    }
-
-    final scheme = Theme.of(context).colorScheme;
-    final radius = _resolveRadius(context, borderRadius);
-    final sigma = blur ?? AppSurfaces.blurSigmaResolved(tokens);
-    final overlayA = AppSurfaces.overlayAlphaResolved(tokens);
-    final cardA = AppSurfaces.cardAlphaResolved(tokens);
-    // Modal chrome (sheets, drawers, floating panels) is asked for with the
-    // overlay opacity and follows the pack's sheet recipe; anything else is
-    // an in-page card and follows its card recipe. A pack can keep cards
-    // quiet and opaque while its overlays stay frosted glass.
-    final overlay =
-        alpha != null &&
-        (alpha == overlayA || alpha == AppSurfaces.overlayAlpha);
-    final shape = _shape(context, borderRadius ?? radius, overlay: overlay);
-    final slot = overlay ? 'sheet' : 'card';
-    final recipe = tokens?.control(slot);
-    if (tokens?.packId == DefaultThemePacks.skyId) {
-      // Sky keeps glass for the bars that float over a page. A sheet or a
-      // panel is a plain page, a card is a plain card.
-      final p = context.palette;
-      return Material(
-        color: color ?? (overlay ? p.page : p.card),
-        elevation: 0,
-        surfaceTintColor: Colors.transparent,
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        child: onTap == null
-            ? child
-            : InkWell(
-                onTap: onTap,
-                customBorder: shape,
-                splashFactory: ThemeChrome.splashFactory(context, ink: ink),
-                highlightColor: ThemeChrome.pressHighlight(context, ink: ink),
-                splashColor: ThemeChrome.pressSplash(context, ink: ink),
-                child: child,
+    if (embedded && onTap == null) return child;
+    final style = context.style, p = style.palette;
+    final fill = overlay
+        ? p.page.withValues(alpha: style(SurfaceProps.overlayOpacity))
+        : ThemeSurface.colorIn(style, SurfaceRole.card);
+    return SurfaceBox(
+      color: embedded ? Colors.transparent : color ?? fill,
+      shape: style.shapeOf(
+        _corners(context),
+        side: !border || embedded
+            ? BorderSide.none
+            : style.line(
+                overlay ? ShapeProps.floatLine : ShapeProps.cardLine,
               ),
-      );
-    }
-    if (LiquidGlassStyle.enabled(context)) {
-      // Liquid glass. Only surfaces that float (not inside a scroll view)
-      // pay for the backdrop blur; scrolling cards share the same look from
-      // the static fill + rim, which costs no extra layer.
-      final floats = Scrollable.maybeOf(context) == null;
-      final sigmaOk = (blur ?? AppSurfaces.blurSigmaResolved(tokens)) > 0;
-      return LiquidGlass(
-        shape: shape,
-        thick: overlay,
-        blur: floats && sigmaOk,
-        tint: color?.withValues(alpha: .5),
-        child: Material(
-          color: Colors.transparent,
-          elevation: 0,
-          shadowColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          shape: shape,
-          clipBehavior: Clip.antiAlias,
-          child: onTap == null
-              ? child
-              : InkWell(
-                  onTap: onTap,
-                  customBorder: shape,
-                  splashFactory: ThemeChrome.splashFactory(context, ink: ink),
-                  highlightColor:
-                      ThemeChrome.pressHighlight(context, ink: ink),
-                  splashColor: ThemeChrome.pressSplash(context, ink: ink),
-                  child: child,
-                ),
-        ),
-      );
-    }
-    // A card that scrolls with a page sits over the plain page background, so
-    // blurring what is behind it changes nothing you can see, yet every such
-    // card costs a saved layer and a blur pass each frame (a list of them is
-    // the biggest paint cost). Cards inside a scroll view are tinted only;
-    // modal chrome (overlay) and fixed cards keep the frost.
-    final scrolls = !overlay && Scrollable.maybeOf(context) != null;
-    final useBlur =
-        (blur != null && blur! > 0) ||
-        (blur == null && ThemeChrome.wantsGlassBlur(context, slot: slot));
-    final standard = color == null && AppSurfaces.standardAlpha(alpha, tokens);
-    final light = scheme.brightness == Brightness.light && standard;
-    final solidFill =
-        recipe?.fill == FillKind.solid ||
-        recipe?.fill == FillKind.outline ||
-        !useBlur;
-    final fill = solidFill
-        ? (color ??
-              (recipe?.fill == FillKind.solid
-                  ? scheme.surface
-                  : AppSurfaces.card(scheme, tokens: tokens)))
-        : (light
-                  ? AppSurfaces.tint(scheme)
-                  : (color ?? scheme.surfaceContainerHigh))
-              .withValues(
-                alpha: light
-                    ? AppSurfaces.tintAlpha(
-                        scheme,
-                        overlay: overlay,
-                        tokens: tokens,
-                      )
-                    : (alpha ?? cardA),
-              );
-
-    Widget body = Material(
-      color: fill,
-      elevation: 0,
-      shadowColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? child
-          : InkWell(
-              onTap: onTap,
-              customBorder: shape,
-              splashFactory: ThemeChrome.splashFactory(context, ink: ink),
-              highlightColor: ThemeChrome.pressHighlight(
-                context,
-                ink: ink,
-              ),
-              splashColor: ThemeChrome.pressSplash(context, ink: ink),
-              child: child,
-            ),
-    );
-
-    if (!useBlur || solidFill || scrolls) return body;
-
-    return ClipPath(
-      clipper: ShapeBorderClipper(shape: shape),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: RepaintBoundary(child: body),
       ),
+      shadows: overlay || embedded || borderRadius == BorderRadius.zero
+          ? const []
+          : style.shadow(SurfaceProps.cardShadow),
+      onTap: onTap,
+      blurs: overlay || Scrollable.maybeOf(context) == null,
+      child: child,
     );
+  }
+
+  BorderRadius _corners(BuildContext context) {
+    final asked = borderRadius;
+    if (asked == null) return ThemeChrome.cardCorners(context);
+    final r = asked.topLeft.x;
+    final even =
+        r == asked.topRight.x &&
+        r == asked.bottomLeft.x &&
+        r == asked.bottomRight.x;
+    if (!even || r == 0 || overlay) return asked;
+    // A pill or a circle has the ends of the theme's bars.
+    return r > AppShape.card
+        ? BorderRadius.circular(math.min(r, context.style(ShapeProps.bar)))
+        : ThemeChrome.cardCorners(context);
   }
 }
 
-/// Drop-in glass [Card]: same margins/clipping as Material cards, frosted.
+/// A [Card] in the look of the app's surfaces.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
     required this.child,
     this.margin = EdgeInsets.zero,
     this.color,
-    this.clipBehavior = Clip.antiAlias,
-    this.shape,
     this.embedded = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry margin;
   final Color? color;
-  final Clip clipBehavior;
-  final ShapeBorder? shape;
 
-  /// When true the card body stays clear so a host sheet/panel paints glass.
+  /// See [GlassSurface.embedded].
   final bool embedded;
 
   @override
-  Widget build(BuildContext context) {
-    BorderRadius? radius;
-    if (shape is RoundedRectangleBorder) {
-      radius = (shape as RoundedRectangleBorder).borderRadius.resolve(
-            Directionality.maybeOf(context) ?? TextDirection.ltr,
-          );
-    } else if (shape == null) {
-      radius = ThemeChrome.softCardCorners(context, AppShape.card);
-    }
-    return Padding(
-      padding: margin,
-      child: GlassSurface(
-        color: color,
-        borderRadius: radius,
-        border: !embedded,
-        embedded: embedded,
-        child: child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: margin,
+    child: GlassSurface(color: color, embedded: embedded, child: child),
+  );
 }
 
-/// Frosted fill for [Drawer] / side rails. Host [Drawer] must be transparent
-/// (`backgroundColor: Colors.transparent`) so the blur is not painted over
-/// an opaque Material.
+/// The surface of a [Drawer] or a side rail. The drawer around it has to be
+/// clear.
 class GlassDrawerSurface extends StatelessWidget {
   const GlassDrawerSurface({super.key, required this.child});
 
@@ -338,16 +117,12 @@ class GlassDrawerSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = BuddyTokens.maybeOf(context);
-    final corners = ThemeChrome.softCardCorners(context, AppShape.card);
-    final r = corners.topLeft;
-    final side = Directionality.of(context) == TextDirection.rtl
-        ? BorderRadius.only(topLeft: r, bottomLeft: r)
-        : BorderRadius.only(topRight: r, bottomRight: r);
+    final r = Radius.circular(AppShape.innerOf(context));
     return GlassSurface(
-      alpha: AppSurfaces.overlayAlphaResolved(tokens),
-      blur: AppSurfaces.blurSigmaResolved(tokens),
-      borderRadius: side,
+      overlay: true,
+      borderRadius: BorderRadiusDirectional.horizontal(
+        end: r,
+      ).resolve(Directionality.of(context)),
       border: false,
       child: child,
     );

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../design/tokens/buddy_tokens.dart';
-import '../../design/customization/shell_layout.dart';
+import '../../design/customization/feature_slots.dart';
 import '../../design/customization/theme_ui_spec.dart';
+import '../../design/customization/app_style.dart';
 
 /// Layout numbers for the floating glass [WorkspaceHeader] so every host
 /// page can reserve matching top space. Pass [compact] from the same
@@ -41,11 +41,10 @@ abstract final class FloatingAppBarLayout {
   /// Like [contentInset], but collapses when the active theme disables the
   /// floating workspace header / app bar slot.
   static double contentInsetOf(BuildContext context, bool compact) {
-    final ui = BuddyTokens.maybeOf(context)?.ui;
-    if (ui != null &&
-        (ui.isDisabled(FeatureSlots.workspaceHeader) ||
-            ui.isDisabled(ThemeChromeSlots.workspaceHeader) ||
-            ui.isDisabled(ThemeChromeSlots.floatingAppBar))) {
+    final ui = AppStyle.of(context).ui;
+    if (ui.isDisabled(FeatureSlots.workspaceHeader) ||
+        ui.isDisabled(ThemeChromeSlots.workspaceHeader) ||
+        ui.isDisabled(ThemeChromeSlots.floatingAppBar)) {
       return contentGap;
     }
     return contentInset(compact);

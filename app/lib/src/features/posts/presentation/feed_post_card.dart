@@ -4,13 +4,10 @@ import 'package:flutter/services.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
-import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
@@ -170,9 +167,6 @@ class _FeedPostCardState extends State<FeedPostCard> {
     final accentKey =
         post.authorId.isNotEmpty ? post.authorId : (post.serverId ?? post.name);
     final accent = ThemeRoles.identity(context, accentKey);
-    // Kashi sets the post kind inline beside the name, in small caps.
-    final kashi = ThemeChrome.isKashi(context);
-    final flat = context.flatDesign;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       // Soft portal surface — no BackdropFilter; Opacity is safe here.
@@ -181,7 +175,6 @@ class _FeedPostCardState extends State<FeedPostCard> {
         opacity: _busy ? .55 : 1,
         child: SoftCard(
           // Post accent is for avatars / chips only — keep the card surface quiet.
-          radius: AppShape.card - 2,
           padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.md, AppSpacing.md - 2, AppSpacing.sm, AppSpacing.sm),
           child: Column(
@@ -192,9 +185,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     onTap: post.authorId.isEmpty ? null : _openAuthor,
                     customBorder: const CircleBorder(),
                     child: AppAvatar(
-                        flat
-                            ? post.name.replaceFirst('@', '')
-                            : post.initials,
+                        post.name.replaceFirst('@', ''),
                         color: accent,
                         radius: 22,
                         avatar: post.avatar,
@@ -219,10 +210,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                               Icon(AppIcons.badgeCheck,
                                   size: 16, color: scheme.primary),
                             ],
-                            if (kashi && post.tag.isNotEmpty) ...[
-                              const SizedBox(width: 6),
-                              _KindTag(post.tag),
-                            ],
+                            
                           ]),
                           const SizedBox(height: 1),
                           Text(
@@ -289,10 +277,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   Container(
                       height: 96,
                       clipBehavior: Clip.antiAlias,
-                      decoration: softSurfaceDecoration(
-                        scheme,
-                        radius: AppShape.inner,
-                      ),
+                      decoration: ThemeChrome.cardDecoration(context),
                       child: Stack(fit: StackFit.expand, children: [
                         CustomPaint(
                             painter: SparkPainter(accent),
@@ -303,14 +288,14 @@ class _FeedPostCardState extends State<FeedPostCard> {
                             child: MiniTag(post.coin ?? 'CHART', accent))
                       ])),
                 ],
-                if ((!kashi && !flat) || post.workspace != null) ...[
+                if (post.workspace != null) ...[
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (!kashi && !flat) SoftMetaChip(label: post.tag),
+                      
                       if (post.workspace != null)
                         SoftMetaChip(
                           label: post.workspace!,
@@ -331,9 +316,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         label: post.likes,
                         tooltip: post.liked ? context.l10n.unlike : context.l10n.like,
                         active: post.liked,
-                        activeColor: kashi
-                            ? AppColors.dangerOf(context)
-                            : scheme.primary,
+                        activeColor: scheme.primary,
                         onTap: widget.onToggleLike,
                       ),
                       _PostAction(
@@ -455,34 +438,6 @@ class _PostAction extends StatelessWidget {
                       fontSize: AppText.label, fontWeight: FontWeight.w600, color: color)),
             ]),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-
-/// Kashi post kind (POST, UPDATE…): neutral mono caps on a sunken pill.
-class _KindTag extends StatelessWidget {
-  const _KindTag(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(
-        color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        text.toUpperCase(),
-        style: ThemeChrome.numeric(context).copyWith(
-          fontSize: AppText.small,
-          letterSpacing: .8,
-          fontWeight: FontWeight.w500,
-          color: scheme.onSurfaceVariant,
         ),
       ),
     );

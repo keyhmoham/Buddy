@@ -3,7 +3,6 @@ import 'package:pointer_interceptor/pointer_interceptor.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../domain/desk_models.dart';
@@ -129,17 +128,11 @@ class _CardWindowState extends State<CardWindow>
     final shell = ThemeChrome.floatingShell(
       context,
       lift: _dragging ? 8 : (widget.front ? 4 : 0),
-      radius: widget.maximized ? context.radiusInner : null,
       front: widget.front || _dragging,
     );
-    final radius = shell.borderRadius is BorderRadius
-        ? shell.borderRadius as BorderRadius
-        : context.cardBorderRadius;
     final card = DecoratedBox(
       decoration: shell,
       child: GlassSurface(
-      alpha: widget.front ? AppSurfaces.overlayAlphaOf(context) : AppSurfaces.cardAlphaOf(context),
-      borderRadius: radius,
       border: true,
       color: widget.front ? scheme.surfaceContainer : null,
       child: Column(

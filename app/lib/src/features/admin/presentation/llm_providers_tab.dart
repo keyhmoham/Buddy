@@ -200,7 +200,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
   Widget _card(LlmProvider p) {
     final scheme = Theme.of(context).colorScheme;
     return GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

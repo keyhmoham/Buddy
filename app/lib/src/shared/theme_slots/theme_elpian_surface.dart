@@ -5,10 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
-import '../../design/tokens/buddy_tokens.dart';
 import 'theme_elpian_host.dart';
 import 'theme_elpian_sdk.dart';
-import '../../design/customization/theme_pack.dart';
 import 'theme_runtime_scope.dart';
 import '../../design/customization/theme_ui_spec.dart';
 import '../../data/services/buddy_service.dart';
@@ -16,6 +14,8 @@ import '../../elpian/elpian.dart';
 import '../elpian/frontend_presentation.dart';
 import '../elpian/app_frontend_theme.dart';
 import '../ui_kit/kit.dart';
+import '../../design/customization/props/color_props.dart';
+import '../../design/customization/app_style.dart';
 
 /// Renders a theme Elpian source: static JSON tree and/or a live QuickJS
 /// program with the full theme host (`Decillion.env` / `Decillion.api` / core API).
@@ -206,17 +206,11 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
   Map<String, dynamic> _environment(BuildContext context) {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
+    final style = AppStyle.of(context), p = style.palette;
     String hex(Color c) =>
         '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     final session = ThemeRuntimeScope.serviceOf(context)?.session;
     final display = FrontendPresentation.displayOf(context);
-    final partColors = <String, String>{};
-    if (tokens != null) {
-      for (final part in ThemePartId.values) {
-        partColors[part.jsonKey] = hex(tokens.partAccent(part));
-      }
-    }
     return {
       'display': display.name,
       'kind': 'theme',
@@ -224,10 +218,13 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
       'theme': {
         'mode': theme.brightness == Brightness.dark ? 'dark' : 'light',
         'accent': hex(s.primary),
-        'unified': tokens?.unifiedAccent ?? true,
-        'packId': tokens?.packId ?? '',
-        'parts': partColors,
-        'disabled': tokens?.ui.disabled.toList() ?? const <String>[],
+        'unified': true,
+        'packId': style.themeId,
+        'parts': {
+          for (final part in ColorProps.parts)
+            part.partName: hex(style.accentOf(part)),
+        },
+        'disabled': style.ui.disabled.toList(),
         'colors': {
           'primary': hex(s.primary),
           'onPrimary': hex(s.onPrimary),
@@ -236,11 +233,9 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
           'onSurfaceVariant': hex(s.onSurfaceVariant),
           'outline': hex(s.outline),
           'error': hex(s.error),
-          if (tokens != null) ...{
-            'success': hex(tokens.success),
-            'warning': hex(tokens.warning),
-            'danger': hex(tokens.danger),
-          },
+          'success': hex(p.success),
+          'warning': hex(p.warning),
+          'danger': hex(p.danger),
         },
       },
       'user': {

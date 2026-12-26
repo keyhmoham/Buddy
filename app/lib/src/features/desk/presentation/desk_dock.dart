@@ -1,29 +1,22 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/glass_surface.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/tokens/control_recipe.dart';
+import '../../../design/customization/props/shape_props.dart';
 
-BorderRadius _dockWellRadius(BuildContext context, double size, bool selected) {
-  final recipe = context.buttonRecipe;
-  if (recipe.shape == ShapeKind.sharp) return BorderRadius.zero;
-  if (recipe.shape == ShapeKind.stadium) {
-    return BorderRadius.circular(size / 2);
-  }
-  // Follow the pack button / nav radius for both states (never force a circle).
-  final base = recipe.radius <= 0
-      ? (selected ? size * .3 : size * .28)
-      : recipe.radius;
-  final r = base.clamp(4.0, size / 2).toDouble();
-  return BorderRadius.circular(r);
-}
+/// The corners of a button of the dock that is [size] large.
+BorderRadius _dockWellRadius(BuildContext context, double size) =>
+    BorderRadius.circular(
+      math.min(size / 2, context.style(ShapeProps.button)),
+    );
 
 /// The dock pinned to the bottom of the desk: the pinned desk, then the
 /// tools with windows open. A tool shows only its windows (again: all of
@@ -41,11 +34,9 @@ class DeskDock extends StatelessWidget {
     final tools = controller.state.openTools;
     final focus = controller.focusTool;
     final item = compact ? 42.0 : 48.0;
-    final capsule = context.navPillRecipe.borderRadius;
     return GlassSurface(
-      alpha: AppSurfaces.overlayAlphaOf(context),
-      blur: AppSurfaces.blurSigmaOf(context),
-      borderRadius: capsule,
+      overlay: true,
+      borderRadius: BorderRadius.circular(context.style(ShapeProps.bar)),
       child: Padding(
           padding:
               EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: 8),
@@ -166,7 +157,7 @@ class _DockButtonState extends State<_DockButton> {
                   color: widget.selected
                       ? scheme.primary
                       : context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: _dockWellRadius(context, s, widget.selected),
+                  borderRadius: _dockWellRadius(context, s),
                 ),
                 child: Icon(widget.icon,
                     size: s * .5,
@@ -296,16 +287,12 @@ class _DockToolState extends State<_DockTool> {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: _dockWellRadius(
                                     context,
-                                    18,
-                                    false,
-                                  ),
+                                    18),
                                 ),
                                 child: InkWell(
                                   borderRadius: _dockWellRadius(
                                     context,
-                                    18,
-                                    false,
-                                  ),
+                                    18),
                                   onTap: widget.onClose,
                                   child: Padding(
                                     padding: const EdgeInsets.all(2),

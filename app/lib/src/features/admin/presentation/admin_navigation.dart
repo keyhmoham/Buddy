@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/glass_surface.dart';
@@ -56,7 +55,7 @@ class Navigation extends StatelessWidget {
     );
     if (permanent) {
       return GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
+        overlay: true,
         borderRadius: BorderRadius.zero,
         border: false,
         child: list,

@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../glass_pack.dart';
 import 'package:buddy/src/design/widgets/app_fab.dart';
+import 'package:buddy/src/design/standards/contrast.dart';
+import 'package:buddy/src/design/theme/shapes.dart';
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();

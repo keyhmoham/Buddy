@@ -412,7 +412,7 @@ class _Empty extends StatelessWidget {
             decoration: ShapeDecoration(
                 color: ThemeRoles.wellFill(context),
                 shape: RoundedRectangleBorder(
-                    borderRadius: AppShape.borderRadius(context, 28))),
+                    borderRadius: AppShape.borderRadius(context, AppShape.inner))),
             child: Icon(icon, size: 34, color: ThemeRoles.wellInk(context)),
           ),
           const SizedBox(height: 16),

@@ -1,7 +1,6 @@
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/design_palette.dart';
-import '../../../../design/widgets/chat_parts.dart';
 import '../../../../design/widgets/glass_surface.dart';
 import '../../../../core/l10n/inline_text.dart';
 import 'dart:math' as math;
@@ -14,6 +13,9 @@ import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/customization/props/chat_props.dart';
+import '../../../../design/theme/style_context.dart';
+import '../../../../design/customization/props/text_props.dart';
 
 class WorkingIndicator extends StatefulWidget {
   const WorkingIndicator({
@@ -71,7 +73,7 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
             padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
             child: _draft(context, widget.draft.trim()),
           ),
-        const SizedBox(height: ChatMetrics.messageGap),
+        SizedBox(height: context.space(context.style(ChatProps.gap))),
         GlassSurface(
           borderRadius: BorderRadius.circular(AppShape.inner),
           onTap: widget.onOpen,
@@ -135,7 +137,7 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
             key: const ValueKey('live-draft'),
             style: TextStyle(
               fontSize: AppText.body,
-              height: context.flatDesign ? 1.75 : 1.35,
+              height: context.style(TextProps.longLine),
             ),
           ),
         if (shown.pending || shown.surface != null) ...[
@@ -147,67 +149,7 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (context.flatDesign) return _card(context);
-    final scheme = Theme.of(context).colorScheme;
-    final draft = widget.draft.trim();
-    final detail = draft.isNotEmpty
-        ? context.l10n.data('writing')
-        : widget.detail.trim().isEmpty
-        ? context.l10n.data('working')
-        : widget.detail.trim();
-    final muted = TextStyle(
-      fontSize: AppText.small,
-      fontStyle: FontStyle.italic,
-      color: scheme.onSurfaceVariant,
-    );
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 560),
-        margin: const EdgeInsetsDirectional.only(top: 10, start: 38),
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  widget.agent,
-                  style: TextStyle(
-                    fontSize: AppText.small,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.primary,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    detail,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                WorkingDots(controller: _controller, color: scheme.primary),
-                if (widget.waiting > 0) ...[
-                  const SizedBox(width: 8),
-                  Text(context.l10n.waiting2(widget.waiting), style: muted),
-                ],
-              ],
-            ),
-            if (draft.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              _draft(context, draft),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _card(context);
 }
 
 class WorkingDots extends StatelessWidget {

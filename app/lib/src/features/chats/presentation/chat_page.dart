@@ -48,6 +48,8 @@ import '../../workspace/presentation/workspace_library.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/room_message.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 part 'chat_page/agents.dart';
 part 'chat_page/conversation.dart';
@@ -101,7 +103,7 @@ Future<void> showChat(
   // A chat on another messenger has its own page, opened the same way.
   if (chat.isBridged) {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
-    final page = BridgedChatView(dependencies: dependencies, chat: chat);
+    final page = PlaceAccent(ColorProps.chat, child: BridgedChatView(dependencies: dependencies, chat: chat));
     if (wide) {
       return showFloatingPanel(context, page, maxWidth: 720, maxHeight: 860, barrierLabel: context.l10n.closeChat);
     }
@@ -111,7 +113,7 @@ Future<void> showChat(
   if (wide && chat.direct) {
     return showFloatingPanel(
       context,
-      ChatPage(dependencies: dependencies, chat: chat, asModal: true),
+      PlaceAccent(ColorProps.chat, child: ChatPage(dependencies: dependencies, chat: chat, asModal: true)),
       maxWidth: 720,
       maxHeight: 860,
       barrierLabel: context.l10n.closeChat,
@@ -120,7 +122,7 @@ Future<void> showChat(
   return Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
           builder: (_) =>
-              ChatPage(dependencies: dependencies, chat: chat)));
+              PlaceAccent(ColorProps.chat, child: ChatPage(dependencies: dependencies, chat: chat))));
 }
 
 /// One conversation of the messenger, direct or a project room. Direct chats

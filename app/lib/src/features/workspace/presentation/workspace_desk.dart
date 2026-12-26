@@ -25,6 +25,8 @@ import '../../tools/presentation/runtime/tool_media.dart';
 import 'workspace_wallpaper.dart';
 import '../../computer/presentation/computer_session.dart';
 import 'workspace_desk_windows.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 /// The room's desk: tools' frontends as floating card windows (opened by
 /// people from the library and by agents showing results) and the dock. An
@@ -114,9 +116,7 @@ class CenterDesk extends StatelessWidget {
               room == null ? context.l10n.myDesk : '$room desk',
               style: TextStyle(
                 fontSize: AppText.heading,
-                fontWeight: ThemeChrome.isPaper(context)
-                    ? FontWeight.w500
-                    : FontWeight.w700,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
@@ -214,14 +214,14 @@ class CenterDesk extends StatelessWidget {
                                 ? const DeskLayoutSwitch(board: false)
                                 : null,
                           )
-                        : FloatingDesk(
+                        : PlaceAccent(ColorProps.desk, child: FloatingDesk(
                             controller: controller,
                             topInset: topContentInset,
                             underlay: underlay,
                             windowContent: _windowContent,
                             pinPreview: _pinPreview,
                             emptyState: _emptyState(context, widgets: false),
-                          );
+                          ));
                   },
                 ),
               ),

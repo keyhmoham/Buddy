@@ -182,7 +182,6 @@ class AppSwitchCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return GlassSurface(
       color: value ? ThemeRoles.selectedFill(context) : null,
-      alpha: value ? .7 : null,
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       onTap: onChanged == null ? null : () => onChanged!(!value),
       child: Padding(

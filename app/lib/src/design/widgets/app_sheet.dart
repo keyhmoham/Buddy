@@ -3,8 +3,8 @@ import 'dart:ui';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import '../tokens/app_shape.dart';
-import '../tokens/app_surfaces.dart';
+import '../customization/props/props.dart';
+import '../theme/style_context.dart';
 import 'adaptive_sheet.dart';
 import 'glass_surface.dart';
 
@@ -38,15 +38,13 @@ class _AppSheetDragHandle extends StatelessWidget {
     final color =
         sheetTheme.dragHandleColor ??
         theme.colorScheme.onSurfaceVariant.withValues(alpha: .4);
-    // Sky says how large its handle is: it stands 8 from the top, and the
-    // sheet's own content (which drags too) starts 20 from it.
-    final tight = sheetTheme.dragHandleSize != null;
     return Container(
-      height: tight ? 20 : kMinInteractiveDimension,
+      // The sheet's own content, which drags too, starts 20 from the top.
+      height: 20,
       width: double.infinity,
-      padding: tight ? const EdgeInsets.only(top: 8) : EdgeInsets.zero,
+      padding: const EdgeInsets.only(top: 8),
       child: Align(
-        alignment: tight ? Alignment.topCenter : Alignment.center,
+        alignment: Alignment.topCenter,
         child: Semantics(
           label: MaterialLocalizations.of(context).modalBarrierDismissLabel,
           container: true,
@@ -311,15 +309,14 @@ Future<T?> showAppSheet<T>(
   bool fullScreen = true,
 }) => showAdaptiveSheet<T>(
   context,
-  cornerRadius: AppShape.cardOf(context),
+  cornerRadius: context.style(ShapeProps.sheet),
   alwaysExpandable: heightFactor != null,
   initialExtent: fullScreen ? 1 : (heightFactor ?? 1),
   handle: showDragHandle
       ? const _AppSheetDragHandle(key: ValueKey('app-sheet-handle'))
       : null,
   surface: (context, radius, content) => GlassSurface(
-    alpha: AppSurfaces.overlayAlphaOf(context),
-    blur: AppSurfaces.blurSigmaOf(context),
+    overlay: true,
     borderRadius: radius,
     border: false,
     child: content,

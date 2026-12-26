@@ -1,6 +1,5 @@
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../core/l10n/inline_text.dart';
 import '../profile/profile_widgets.dart';
@@ -33,6 +32,8 @@ import '../../../../domain/models/messenger_message.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/chat_summary.dart';
+import '../../../../design/customization/props/text_props.dart';
+import '../../../../design/theme/style_context.dart';
 
 /// The account id [RoomChat] is told is the signed-in person: every message the network says is
 /// the person's own is given this sender.
@@ -85,7 +86,7 @@ Widget bridgedBody(
   BodyFraming framing = BodyFraming.none,
 }) {
   final scheme = Theme.of(context).colorScheme;
-  final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: context.flatDesign ? 1.55 : 1.4);
+  final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: context.style(TextProps.rowLine));
   if (m.redacted) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(AppIcons.blocked, size: 14, color: fg.withValues(alpha: .6)),
@@ -125,8 +126,8 @@ Widget bridgedBody(
             api: api,
             foreground: fg,
             hint: slots?.media,
-            radius: framing == BodyFraming.mediaOnly || (framing == BodyFraming.mediaTop && context.flatDesign)
-                ? (context.flatDesign ? 14 : 15)
+            radius: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop
+                ? 14
                 : framing == BodyFraming.mediaTop ? 0 : null,
             fillWidth: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop ? _framedMediaWidth(context, m, framing) : null,
           ),
@@ -137,9 +138,7 @@ Widget bridgedBody(
         Padding(
           padding: framing != BodyFraming.mediaTop
               ? EdgeInsets.zero
-              : context.flatDesign
-              ? const EdgeInsets.fromLTRB(8, 6, 8, 0)
-              : const EdgeInsets.fromLTRB(11, 6, 11, 0),
+              : const EdgeInsets.fromLTRB(8, 6, 8, 0),
           child: AutoDirection(
           text: m.body,
           child: m.kind == 'emote'
@@ -370,9 +369,8 @@ BodyFraming framingOf(BridgedMessage m, {PluginSlots? slots}) {
 /// How wide a framed picture or video is drawn: as wide as the bubble will be. A long caption makes the bubble as wide as it
 /// gets, so the picture fills it; a short one leaves the picture its usual width and the caption wraps under it.
 double _framedMediaWidth(BuildContext context, BridgedMessage m, BodyFraming framing) {
-  final flat = context.flatDesign;
   // The app's own bubble keeps a thin frame round the picture.
-  final widest = TelegramChat.maxBubble(MediaQuery.sizeOf(context).width, flat: flat) - (flat ? 8 : 0);
+  final widest = TelegramChat.maxBubble(context, MediaQuery.sizeOf(context).width) - 8;
   const usual = 300.0;
   final long = framing == BodyFraming.mediaTop && m.body.trim().length > 90;
   return long ? widest : usual.clamp(0.0, widest);

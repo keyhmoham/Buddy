@@ -13,6 +13,10 @@ import '../../workspace/presentation/workspace_entry.dart' as workspace_entry;
 import 'chat_page.dart';
 import 'messenger_panel.dart';
 import '../../../domain/models/chat_summary.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/customization/props/layout_props.dart';
+import '../../../design/theme/style_context.dart';
 
 /// Full-page chat destination for the desktop shell.
 ///
@@ -146,18 +150,18 @@ class _ChatsPageState extends State<ChatsPage> {
         : _selected == null
         ? const _ChatPlaceholder()
         : _selected!.isBridged
-        ? BridgedChatView(
+        ? PlaceAccent(ColorProps.chat, child: BridgedChatView(
             key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
             dependencies: widget.dependencies,
             chat: _selected!,
             embedded: true,
-          )
-        : ChatPage(
+          ))
+        : PlaceAccent(ColorProps.chat, child: ChatPage(
             key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
             dependencies: widget.dependencies,
             chat: _selected!,
             embedded: true,
-          );
+          ));
     return ColoredBox(
       color: context.surfaceColor(SurfaceRole.page),
       // The list's width is the person's to drag, and the list can be put
@@ -174,6 +178,7 @@ class _ChatsPageState extends State<ChatsPage> {
                 innerWidth: total,
                 leading: true,
                 trailing: false,
+                list: context.style(LayoutProps.listWidth),
               ).leading,
               side: AppPane(child: list),
               main: AppPane(child: detail),

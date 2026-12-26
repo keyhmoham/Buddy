@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../../design/layout/app_layout.dart';
+import '../../../design/customization/props/layout_props.dart';
+import '../../../design/theme/style_context.dart';
 
 /// The library card that floats over the chat from the space bar.
 ///
@@ -78,7 +79,7 @@ class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = math.min(
-            AppLayout.listPaneWidth,
+            context.style(LayoutProps.listWidth),
             math.max(280.0, constraints.maxWidth - 24),
           );
           return Stack(

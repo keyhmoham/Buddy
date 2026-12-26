@@ -25,6 +25,7 @@ import 'package:buddy/src/design/widgets/halo_avatar.dart';
 import 'package:buddy/src/design/widgets/sky_backdrop.dart';
 import 'package:buddy/src/design/tokens/control_recipe.dart';
 import 'package:buddy/src/design/theme/pack_switch.dart';
+import 'package:buddy/src/design/customization/feature_slots.dart';
 
 void main() {
   test('sky pack round-trips JSON and validates', () {

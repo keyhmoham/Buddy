@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../customization/props/props.dart';
+import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_text.dart';
@@ -28,15 +30,15 @@ class IconTile extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: warning ? p.warningSoft : p.soft,
-        borderRadius: BorderRadius.circular(
-          size >= 60 ? AppShape.inner : (size * .32).roundToDouble(),
+        shape: context.style.shape(
+          (size * context.style(ShapeProps.iconTile)).roundToDouble(),
         ),
       ),
       child: Icon(
         icon,
-        size: iconSize,
+        size: context.iconSize(iconSize),
         color: warning ? p.onWarningSoft : p.onSoft,
       ),
     );
@@ -58,7 +60,7 @@ class LetterTile extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: p.avatar,
-        borderRadius: BorderRadius.circular((size * .32).roundToDouble()),
+        borderRadius: context.avatarBorderRadius(size),
       ),
       child: Text(
         text.trim().isEmpty ? '?' : text.trim().characters.first.toUpperCase(),

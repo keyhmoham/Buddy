@@ -2,58 +2,44 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-import 'default_theme_packs.dart';
-import '../tokens/design_language.dart';
+import '../standards/contrast.dart';
+import '../standards/guard.dart';
+import 'design_styles.dart';
+import 'props/props.dart';
 import 'theme_pack.dart';
+import 'theme_resolver.dart';
 
 /// Builds an installable theme from the short brief the assistant sends.
 ///
-/// The assistant never writes a whole pack. It names colours and a style; this
-/// builds the pack on top of Sky and keeps it safe:
-///
-/// * only colours, one palette and a design-language preset are taken. The
-///   shell layout, Elpian surfaces and bridges of a pack (which can hide
-///   screens or run code) are never part of a generated theme, so nothing a
-///   brief says can remove a way back;
-/// * page and card colours are forced to stay readable against the app's own
-///   text colour, in light and in dark, and the accent is nudged until it
-///   reaches 3:1 on the card it sits on.
+/// The brief names colours, a style, and any props of the design by their
+/// paths. The theme made from it is a list of changes like any other, so the
+/// standards hold it: text stays readable and every size within its range.
+/// Pages, programs and bridges a pack can also carry (which can hide screens
+/// or run code) are never taken from a brief, so nothing it says can remove a
+/// way back.
 class AssistantTheme {
   const AssistantTheme._({
     required this.pack,
     required this.mode,
-    required this.adjusted,
+    required this.findings,
   });
 
-  /// The generated pack, ready for [ThemePackController.apply].
+  /// The generated pack, ready for `ThemePackController.apply`.
   final ThemePack pack;
 
   /// Light / dark the brief asked for, or null to leave the person's choice.
   final ThemeMode? mode;
 
-  /// True when a colour had to be changed to keep text readable.
-  final bool adjusted;
+  /// What the standards changed about the brief.
+  final List<Finding> findings;
 
-  /// Text colours the app draws on page and card surfaces.
-  static const _inkLight = Color(0xFF0B0B12);
-  static const _inkDark = Color(0xFFF2F2F7);
+  bool get adjusted => findings.isNotEmpty;
 
-  /// Smallest ratio between that text and a page / card colour.
-  static const minInkContrast = 7.0;
+  static const styles = DesignStyles.names;
 
-  static const styles = <String>[
-    DesignLanguage.materialExpressive,
-    DesignLanguage.material,
-    DesignLanguage.fluent,
-    DesignLanguage.cupertino,
-    DesignLanguage.flat,
-    DesignLanguage.neoBrutal,
-  ];
-
-  /// A brief's `light` / `dark` maps carry `background`, `surface` and
-  /// `surface_high` (also `scaffold`); the brief carries `accent` and optional
-  /// `secondary`, `style`, `mode`, `name`, `description`.
+  /// A brief's `light` / `dark` maps carry `background` and `surface`; the
+  /// brief carries `accent` and optional `secondary`, `style`, `mode`, `name`,
+  /// `description`, and `props`: `{"shape.card": 12, ...}`.
   ///
   /// Throws [FormatException] with a sentence the assistant can act on.
   static AssistantTheme fromBrief(Map<String, dynamic> brief) {
@@ -63,133 +49,118 @@ class AssistantTheme {
     }
     final accent = _color(brief['accent'], 'accent');
     if (accent == null) {
-      throw const FormatException('The theme needs an accent colour, e.g. #7C4DFF.');
+      throw const FormatException(
+        'The theme needs an accent colour, e.g. #7C4DFF.',
+      );
     }
     final secondary = _color(brief['secondary'], 'secondary');
-    final styleRaw = '${brief['style'] ?? ''}'.trim();
-    final style = styles.contains(styleRaw) ? styleRaw : null;
-    if (styleRaw.isNotEmpty && style == null) {
+    final style = '${brief['style'] ?? ''}'.trim();
+    if (style.isNotEmpty && !styles.contains(style)) {
       throw FormatException(
-        'Unknown style "$styleRaw". Use one of: ${styles.join(', ')}.',
+        'Unknown style "$style". Use one of: ${styles.join(', ')}.',
       );
     }
 
-    final json = Map<String, dynamic>.from(
-      jsonDecode(DefaultThemePacks.sky.encode()) as Map,
-    );
-    // A pack from a brief carries colours and one language, nothing that can
-    // move, hide or replace parts of the app.
-    json
-      ..remove('ui')
-      ..remove('shell')
-      ..remove('bridges')
-      ..remove('parts')
-      ..remove('components');
-
-    final id = 'assistant.${_digest(brief)}';
-    json['meta'] = {
-      'id': id,
-      'name': name.length > 40 ? name.substring(0, 40) : name,
-      if ('${brief['description'] ?? ''}'.trim().isNotEmpty)
-        'description': '${brief['description']}'.trim(),
-      'author': 'Decillion',
-      'preview_colors': [
-        colorToHex(accent),
-        if (secondary != null) colorToHex(secondary),
+    final description = '${brief['description'] ?? ''}'.trim();
+    final label = name.length > 40 ? name.substring(0, 40) : name;
+    final pack = ThemePack(
+      meta: ThemePackMeta(
+        id: 'assistant.${_digest(brief)}',
+        name: label,
+        description: description,
+        author: 'Decillion',
+        previewColors: [accent, ?secondary],
+      ),
+      changes: DesignStyles.of(style).merge(
+        ThemeChanges(
+          all: _props(brief['props']),
+          light: _ground(brief, 'light'),
+          dark: _ground(brief, 'dark'),
+        ),
+      ),
+      palettes: [
+        ThemePaletteOption(
+          id: 'accent',
+          label: label,
+          accent: accent,
+          secondary: secondary,
+        ),
       ],
-    };
-    if (style != null) {
-      json['language'] = DesignLanguage.presetOf(style).toJson();
-    }
-    json['palettes'] = [
-      {
-        'id': 'accent',
-        'label': name,
-        'accent': colorToHex(accent),
-        if (secondary != null) 'secondary': colorToHex(secondary),
-      },
-    ];
-
-    final tokens = Map<String, dynamic>.from(json['tokens'] as Map);
-    var adjusted = false;
-    for (final dark in const [false, true]) {
-      final key = dark ? 'dark' : 'light';
-      final base = Map<String, dynamic>.from(tokens[key] as Map);
-      final given = brief[key] is Map
-          ? Map<String, dynamic>.from(brief[key] as Map)
-          : const <String, dynamic>{};
-      Color? pick(List<String> names, String field) {
-        for (final n in names) {
-          final c = _color(given[n], '$key.$n');
-          if (c != null) return c;
-        }
-        return null;
-      }
-
-      final scaffold = pick(const ['background', 'scaffold', 'page'], 'scaffold');
-      final surface = pick(const ['surface', 'card'], 'surface');
-      final high = pick(const ['surface_high', 'surfaceHigh'], 'surface_high');
-      final ink = dark ? _inkDark : _inkLight;
-
-      Color fix(Color c) {
-        final safe = readableSurface(c, dark: dark);
-        if (safe != c) adjusted = true;
-        return safe;
-      }
-
-      final baseScaffold = _color(base['scaffold'], 'scaffold');
-      final baseSurface = _color(base['surface'], 'surface');
-      final baseHigh = _color(base['surface_high'], 'surface_high');
-      final nextScaffold = fix(scaffold ?? baseScaffold ?? (dark ? const Color(0xFF0E0E14) : const Color(0xFFF1F0F7)));
-      final nextSurface = fix(surface ?? baseSurface ?? nextScaffold);
-      final nextHigh = fix(high ?? baseHigh ?? nextSurface);
-      base['scaffold'] = colorToHex(nextScaffold);
-      base['surface'] = colorToHex(nextSurface);
-      base['surface_high'] = colorToHex(nextHigh);
-      // Fields filled by inputs follow the card, so typed text stays readable.
-      base['input_fill'] = colorToHex(fix(
-        scaffold != null || surface != null
-            ? Color.alphaBlend(ink.withValues(alpha: .06), nextSurface)
-            : (_color(base['input_fill'], 'input_fill') ?? nextSurface),
-      ));
-      final onCard = AppTheme.readableOn(nextSurface, accent, 3);
-      if (onCard != accent) adjusted = true;
-      base['accent'] = colorToHex(onCard);
-      if (secondary != null) {
-        base['secondary_accent'] =
-            colorToHex(AppTheme.readableOn(nextSurface, secondary, 3));
-      }
-      tokens[key] = base;
-    }
-    json['tokens'] = tokens;
-
-    final pack = ThemePack.fromJson(json);
+    );
     final err = pack.validate();
     if (err != null) throw FormatException(err);
 
-    final modeRaw = '${brief['mode'] ?? ''}'.trim().toLowerCase();
-    final mode = switch (modeRaw) {
-      'light' => ThemeMode.light,
-      'dark' => ThemeMode.dark,
-      'system' => ThemeMode.system,
-      _ => null,
-    };
-    return AssistantTheme._(pack: pack, mode: mode, adjusted: adjusted);
+    return AssistantTheme._(
+      pack: pack,
+      mode: switch ('${brief['mode'] ?? ''}'.trim().toLowerCase()) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        'system' => ThemeMode.system,
+        _ => null,
+      },
+      findings: {
+        for (final b in Brightness.values)
+          for (final f in ThemeResolver.resolve(pack, b).findings)
+            '${f.name} $b': f,
+      }.values.toList(),
+    );
   }
 
-  /// [c] (made opaque) moved toward white in light mode / black in dark mode
-  /// until the app's text reads on it at [minInkContrast].
+  /// The page and the cards of one light.
+  static Map<String, Object?> _ground(Map<String, dynamic> brief, String key) {
+    final given = brief[key];
+    if (given is! Map) return const {};
+    Color? pick(List<String> names) {
+      for (final n in names) {
+        final c = _color(given[n], '$key.$n');
+        if (c != null) return readableSurface(c, dark: key == 'dark');
+      }
+      return null;
+    }
+
+    final page = pick(const ['background', 'scaffold', 'page']);
+    final card = pick(const ['surface', 'card', 'surface_high']);
+    return {
+      if (page != null) ColorProps.page.path: colorToHex(page),
+      if (card != null) ColorProps.card.path: colorToHex(card),
+    };
+  }
+
+  /// The props a brief names itself. Which places the app has is not one of
+  /// them.
+  static Map<String, Object?> _props(Object? raw) {
+    if (raw == null) return const {};
+    if (raw is! Map) {
+      throw const FormatException(
+        '"props" is a map from the path of a prop to its value.',
+      );
+    }
+    final out = <String, Object?>{};
+    for (final e in raw.entries) {
+      final prop = Props.byPath['${e.key}'];
+      if (prop == null) {
+        throw FormatException('There is no prop "${e.key}".');
+      }
+      if (prop is OrderProp) {
+        throw FormatException('"${e.key}" is for the person to choose.');
+      }
+      out[prop.path] = e.value;
+    }
+    return out;
+  }
+
+  /// [c] without transparency, moved towards white in light and black in dark
+  /// until text of one ink can be read on it.
   @visibleForTesting
   static Color readableSurface(Color c, {required bool dark}) {
-    final ink = dark ? _inkDark : _inkLight;
-    var out = c.a == 1 ? c : Color.alphaBlend(c, dark ? Colors.black : Colors.white);
-    if (AppTheme.contrastRatio(out, ink) >= minInkContrast) return out;
-    final toward = dark ? Colors.black : Colors.white;
-    for (var i = 1; i <= 40; i++) {
-      final next = Color.lerp(out, toward, i / 40)!;
-      if (AppTheme.contrastRatio(next, ink) >= minInkContrast) return next;
+    final far = dark ? Colors.black : Colors.white;
+    final ink = dark ? Colors.white : Colors.black;
+    final solid = c.a == 1 ? c : Color.alphaBlend(c, far);
+    for (var i = 0; i < 40; i++) {
+      final next = Color.lerp(solid, far, i / 40)!;
+      if (contrastRatio(next, ink) >= 9) return next;
     }
-    return toward;
+    return far;
   }
 
   static Color? _color(Object? raw, String field) {
@@ -205,9 +176,8 @@ class AssistantTheme {
 
   /// A stable id from the brief, so the same brief is the same theme.
   static String _digest(Map<String, dynamic> brief) {
-    final text = jsonEncode(brief);
     var h = 0x811c9dc5;
-    for (final u in text.codeUnits) {
+    for (final u in jsonEncode(brief).codeUnits) {
       h = ((h ^ u) * 0x01000193) & 0xffffffff;
     }
     return h.toRadixString(16).padLeft(8, '0');

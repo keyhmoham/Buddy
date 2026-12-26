@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../customization/props/props.dart';
+import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_text.dart';
 import '../tokens/design_palette.dart';
@@ -9,19 +11,23 @@ class RowLine extends StatelessWidget {
   final double inset;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 0,
-    child: OverflowBox(
-      maxHeight: 1,
-      child: Padding(
-        padding: EdgeInsetsDirectional.only(start: 12 + inset, end: 12),
-        child: ColoredBox(
-          color: context.palette.divider,
-          child: const SizedBox(height: 1, width: double.infinity),
+  Widget build(BuildContext context) {
+    if (!context.style(LayoutProps.dividers)) return const SizedBox.shrink();
+    final side = context.space(context.style(SpaceProps.row));
+    return SizedBox(
+      height: 0,
+      child: OverflowBox(
+        maxHeight: 1,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(start: side + inset, end: side),
+          child: ColoredBox(
+            color: context.palette.divider,
+            child: const SizedBox(height: 1, width: double.infinity),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The app's one row: a picture, a name with a line under it, and at its end a
@@ -70,14 +76,14 @@ class AppRow extends StatelessWidget {
   /// The look of the line under a name.
   static TextStyle subtitleStyle(BuildContext context) => TextStyle(
     fontSize: AppText.label,
-    height: 1.55,
+    height: context.style(TextProps.rowLine),
     color: context.palette.secondary,
   );
 
   static TextStyle titleStyle(BuildContext context) => TextStyle(
     fontSize: AppText.body,
-    height: 1.55,
-    fontWeight: FontWeight.w600,
+    height: context.style(TextProps.rowLine),
+    fontWeight: fontWeight(context.style(TextProps.strongWeight)),
     color: context.palette.ink,
   );
 
@@ -99,7 +105,9 @@ class AppRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.space(context.style(SpaceProps.row)),
+          ),
           child: Row(
             children: [
               if (leading != null) ...[
@@ -243,7 +251,10 @@ class RowButton extends StatelessWidget {
         // The colour is 36 high, the tap 48.
         tapTargetSize: MaterialTapTargetSize.padded,
         visualDensity: VisualDensity.standard,
-        shape: const StadiumBorder(),
+        shape: context.style.shape(
+          context.style(ShapeProps.button),
+          side: context.style.line(ShapeProps.buttonLine),
+        ),
         textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
           fontSize: AppText.label,
           fontWeight: FontWeight.w600,

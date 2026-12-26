@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../tokens/design_palette.dart';
 import 'pane_layout.dart';
 import 'split_seam.dart';
 
@@ -128,7 +127,7 @@ class SplitPaneState extends State<SplitPane> {
         // A hidden pane is still laid out at the width it will come back at,
         // so its content never squeezes while it is away.
         final side = _sideWidth(total);
-        final quiet = context.flatDesign && !_near;
+        final quiet = !_near;
 
         // Both panes are always children of one Stack, in a fixed order, so
         // moving or hiding either keeps its State.

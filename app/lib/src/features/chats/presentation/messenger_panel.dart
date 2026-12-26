@@ -9,7 +9,6 @@ import '../../../design/layout/breakpoints.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/theme/liquid_glass_style.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/messenger.dart'
     show BridgedChat, MessengerPlatform, PersonRef;
@@ -386,49 +385,17 @@ class _ChatListState extends _ChatListBase
     final syncNotice = _syncNotice();
 
     if (pageScroll) {
-      final glass = LiquidGlassStyle.enabled(context);
-      // A glass pack paints its card with a shader, which cannot be cut into
-      // lazily built rows, so there the card holds a window of rows that grows
-      // as the end is reached.
-      final list = glass
-          ? SliverToBoxAdapter(
-              child: ChatGroup(
-                children: [
-                  for (final e in shown.take(_glassWindow))
-                    _rowFor(e, dense, grouped: true),
-                ],
-              ),
-            )
-          : DecoratedSliver(
-              decoration: groupCardDecoration(context),
-              sliver: SliverList.separated(
-                itemCount: shown.length,
-                itemBuilder: (context, i) =>
-                    _rowFor(shown[i], dense, grouped: true),
-                separatorBuilder: (context, i) => const RowLine(),
-              ),
-            );
-      final windowed = glass && shown.length > _glassWindow;
+      final list = SliverListCard(
+        itemCount: shown.length,
+        itemBuilder: (context, i) => _rowFor(shown[i], dense, grouped: true),
+      );
       return Scaffold(
         // Host glass ([GlassSurface] / sheet / floating panel) paints the fill;
         // an opaque scaffold would hide the frost.
         backgroundColor: Colors.transparent,
         body: RefreshIndicator(
           onRefresh: _load,
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (n) {
-              if (windowed &&
-                  n.metrics.axis == Axis.vertical &&
-                  n.metrics.extentAfter < 900 &&
-                  _glassWindow < shown.length) {
-                // After this frame: a notification fires during layout.
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) setState(() => _glassWindow += 40);
-                });
-              }
-              return false;
-            },
-            child: CustomScrollView(
+          child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverPadding(
@@ -453,7 +420,6 @@ class _ChatListState extends _ChatListBase
                 ),
               ],
             ),
-          ),
         ),
       );
     }
@@ -482,27 +448,18 @@ class _ChatListState extends _ChatListBase
                   : RefreshIndicator(
                       onRefresh: _load,
                       // The app's own design has one card for the rows, here too.
-                      child: context.flatDesign && !dense
+                      child: !dense
                           ? CustomScrollView(
                               physics: const AlwaysScrollableScrollPhysics(),
                               slivers: [
                                 SliverPadding(
                                   padding: EdgeInsets.only(bottom: listBottom),
-                                  sliver: DecoratedSliver(
-                                    decoration: groupCardDecoration(context),
-                                    sliver: SliverList.separated(
-                                      itemCount: shown.length,
-                                      // Its own ink, or the card would cover the hover.
-                                      itemBuilder: (context, i) => Material(
-                                        type: MaterialType.transparency,
-                                        child: _rowFor(
-                                          shown[i],
-                                          dense,
-                                          grouped: true,
-                                        ),
-                                      ),
-                                      separatorBuilder: (context, i) =>
-                                          const RowLine(),
+                                  sliver: SliverListCard(
+                                    itemCount: shown.length,
+                                    itemBuilder: (context, i) => _rowFor(
+                                      shown[i],
+                                      dense,
+                                      grouped: true,
                                     ),
                                   ),
                                 ),

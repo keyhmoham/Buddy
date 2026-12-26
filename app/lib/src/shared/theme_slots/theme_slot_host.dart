@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/utils/deferred_loader.dart';
-import '../../design/tokens/buddy_tokens.dart';
 import '../../design/customization/theme_ui_spec.dart';
 import '../../design/widgets/page_app_bar.dart';
 import 'theme_elpian_surface.dart' deferred as theme_surface;
+import '../../design/customization/app_style.dart';
 
 /// The Elpian theme surface library, loaded on first use (once).
 final _themeSurface = DeferredLoader(() => theme_surface.loadLibrary());
@@ -14,13 +14,13 @@ Future<void> loadThemeSurfaces() async => _themeSurface.ensure();
 
 /// Reads the active pack's [ThemeUiSpec].
 ThemeUiSpec themeUiOf(BuildContext context) =>
-    BuddyTokens.maybeOf(context)?.ui ?? const ThemeUiSpec();
+    AppStyle.maybeOf(context)?.ui ?? const ThemeUiSpec();
 
 bool themeSlotDisabled(BuildContext context, String slot) =>
-    BuddyTokens.maybeOf(context)?.slotDisabled(slot) ?? false;
+    themeUiOf(context).isDisabled(slot);
 
 ThemeSurfaceSpec? themeSlotSurface(BuildContext context, String slot) =>
-    BuddyTokens.maybeOf(context)?.slotSurface(slot);
+    themeUiOf(context).surfaceFor(slot);
 
 ThemeIslandSpec? themeIslandOf(BuildContext context, String id) =>
     themeUiOf(context).islandFor(id);
@@ -47,8 +47,7 @@ class ThemeSlotHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = BuddyTokens.maybeOf(context);
-    final ui = tokens?.ui ?? const ThemeUiSpec();
+    final ui = themeUiOf(context);
     if (ui.isDisabled(slot)) return const SizedBox.shrink();
 
     final surface = ui.surfaceFor(slot);

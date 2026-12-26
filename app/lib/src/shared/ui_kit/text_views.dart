@@ -54,7 +54,7 @@ List<InlineSpan> inlineSpans(String text, TextStyle base, VizPalette p,
       final href = m.group(8) ?? m.group(9)!;
       final rec = onLink == null ? null : (TapGestureRecognizer()..onTap = () => onLink(href));
       if (rec != null) recognizers?.add(rec);
-      out.add(TextSpan(text: label, style: base.copyWith(color: p.scheme.primary, decoration: TextDecoration.underline, decorationColor: p.scheme.primary), recognizer: rec));
+      out.add(TextSpan(text: label, style: base.copyWith(color: p.link, decoration: TextDecoration.underline, decorationColor: p.scheme.primary), recognizer: rec));
     }
     last = m.end;
   }

@@ -6,7 +6,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/app_inputs.dart';
 import 'login/login_tutorials.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/messenger_login.dart';
@@ -87,7 +86,6 @@ class Unsupported extends StatelessWidget {
   final String message;
   @override
   Widget build(BuildContext context) => SoftCard(
-        radius: AppShape.card,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(AppIcons.info, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(width: 10),

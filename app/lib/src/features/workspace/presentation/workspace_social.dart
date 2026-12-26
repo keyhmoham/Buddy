@@ -5,7 +5,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../domain/models/post.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -280,7 +279,7 @@ class _SocialFeedState extends State<SocialFeed> {
               padding: EdgeInsets.fromLTRB(12, widget.topContentInset, 12, 24),
               // In the app's own design the bar above already names the space.
               children: [
-                if (context.flatDesign) const SizedBox(height: 8) else header,
+                const SizedBox(height: 8),
                 ...postWidgets,
               ],
             )
@@ -302,8 +301,7 @@ class _SocialFeedState extends State<SocialFeed> {
   }
 
   Widget _composer(BuildContext context) {
-    if (context.flatDesign) {
-      final p = context.palette;
+    final p = context.palette;
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
         child: ListCard(
@@ -325,52 +323,5 @@ class _SocialFeedState extends State<SocialFeed> {
           ],
         ),
       );
-    }
-    final shell = ThemeChrome.inputShell(context);
-    return Container(
-    margin: const EdgeInsets.only(bottom: 10),
-    padding: EdgeInsets.symmetric(
-      horizontal: shell.padding.horizontal / 2,
-      vertical: 4,
-    ),
-    decoration: BoxDecoration(
-      color: shell.color,
-      borderRadius: shell.radius,
-      border: Border.all(
-        color: Theme.of(
-          context,
-        ).colorScheme.outlineVariant.withValues(alpha: .5),
-      ),
-    ),
-    child: InkWell(
-      onTap: _publishing ? null : _openComposer,
-      borderRadius: shell.radius,
-      child: Row(
-        children: [
-          const Icon(AppIcons.notebookPen, size: 18),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              _publishing ? context.l10n.publishing : context.l10n.writeAPostForThisWorkspace,
-              style: TextStyle(
-                fontSize: AppText.small,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          IconButton(
-            onPressed: _publishing ? null : _openComposer,
-            icon: _publishing
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(AppIcons.plus, size: 20),
-          ),
-        ],
-      ),
-    ),
-  );
   }
 }

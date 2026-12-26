@@ -260,7 +260,6 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       padding: const EdgeInsets.only(bottom: 16),
       child: SoftCard(
         accent: danger,
-        radius: AppShape.card,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(AppIcons.circleAlert, color: danger, size: 20),
@@ -316,10 +315,9 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
               ),
             ),
           if (d != null && d.kind == 'emoji')
-            SoftCard(radius: AppShape.card, child: Center(child: Text(d.data, style: const TextStyle(fontSize: 56)))),
+            SoftCard(child: Center(child: Text(d.data, style: const TextStyle(fontSize: 56)))),
           if (d != null && d.kind == 'code')
             SoftCard(
-              radius: AppShape.card,
               child: Row(children: [
                 Expanded(child: SelectableText(d.data, textAlign: TextAlign.center, style: text.headlineMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 4, fontWeight: FontWeight.w700))),
                 IconButton(

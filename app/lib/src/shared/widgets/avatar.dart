@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../design/tokens/app_text.dart';
-import '../../design/tokens/design_palette.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../pet/pet_disc.dart';
@@ -63,22 +61,12 @@ class AppAvatar extends StatelessWidget {
     final creature = image == null ? parsePetLook(avatar) : null;
     final face = creature != null
         ? PetDisc(look: creature, size: size, borderRadius: corners)
-        : context.flatDesign
-        ? AvatarFace(
+        : AvatarFace(
             size: size,
             borderRadius: corners,
             backgroundColor: Colors.transparent,
             foregroundImage: picture,
             child: LetterTile(text, size: size),
-          )
-        : AvatarFace(
-            size: size,
-            borderRadius: corners,
-            backgroundColor: color.withValues(alpha: .18),
-            foregroundImage: picture,
-            child: Text(text,
-                style: TextStyle(
-                    color: color, fontWeight: FontWeight.w700, fontSize: AppText.small)),
           );
     return HaloRing(
       identity: ringId,

@@ -93,7 +93,7 @@ class _HtmlDialogState extends State<_HtmlDialog> {
 
   Widget _card(BuildContext context) {
     final style = widget.node.style;
-    final radius = style?.borderRadius ?? AppShape.borderRadius(context, 28);
+    final radius = style?.borderRadius ?? AppShape.borderRadius(context, AppShape.inner);
     Widget content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

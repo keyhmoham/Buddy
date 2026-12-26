@@ -2,10 +2,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../layout/breakpoints.dart';
-import '../tokens/design_palette.dart';
+import '../customization/props/props.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_surfaces.dart';
-import '../tokens/theme_surface.dart';
 import 'app_sheet.dart';
+import 'glass_surface.dart';
 
 /// Slides and fades an edge panel by its own width, in and out. [fromRight]
 /// picks the edge it travels from.
@@ -75,45 +76,30 @@ Future<T?> showDockedPanel<T>({
     barrierDismissible: barrierDismissible,
     barrierLabel: context.l10n.data(barrierLabel),
     barrierColor: AppSurfaces.barrierOf(context),
-    transitionDuration: const Duration(milliseconds: 250),
+    transitionDuration: context.motion(250),
     pageBuilder: (routeContext, animation, __) {
       final size = MediaQuery.sizeOf(routeContext);
       final panelWidth = math.min(width, size.width);
       final full = panelWidth >= size.width - 1;
       final onTrailing = fromRight;
-      final flat = routeContext.flatDesign;
-      final corner = Radius.circular(flat ? 28 : 16);
+      final style = routeContext.style;
+      final corner = Radius.circular(style(ShapeProps.sheet));
       final radius = full
           ? BorderRadius.zero
           : BorderRadius.horizontal(
               left: onTrailing ? corner : Radius.zero,
               right: onTrailing ? Radius.zero : corner,
             );
-      final edgeLine = routeContext.surfaceEdge(SurfaceRole.overlay);
       // The slide child is the panel, so Offset(1, 0) travels [panelWidth],
       // not the window.
-      Widget panel = Material(
-        color: flat
-            ? routeContext.palette.page
-            : routeContext.surfaceColor(SurfaceRole.overlay),
-        elevation: flat ? 0 : 1,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: radius),
-        clipBehavior: Clip.antiAlias,
+      Widget panel = GlassSurface(
+        overlay: true,
+        borderRadius: radius,
+        border: !full,
         child: SizedBox(
           width: panelWidth,
           height: size.height,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: full || flat
-                  ? null
-                  : Border(
-                      left: onTrailing ? edgeLine : BorderSide.none,
-                      right: onTrailing ? BorderSide.none : edgeLine,
-                    ),
-            ),
-            child: AppSheetScope(child: builder(routeContext)),
-          ),
+          child: AppSheetScope(child: builder(routeContext)),
         ),
       );
       panel = _DrawerMotion(

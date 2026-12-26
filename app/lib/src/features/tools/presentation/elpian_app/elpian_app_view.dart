@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/buddy_tokens.dart';
-import '../../../../design/customization/theme_pack.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../elpian/elpian.dart';
 import '../../../../design/widgets/skeleton.dart';
@@ -14,6 +12,8 @@ import '../../../../shared/elpian/app_frontend_theme.dart';
 import '../runtime/tool_media.dart';
 import '../../../../shared/ui_kit/kit.dart' show kitEngine;
 import 'elpian_app_host.dart';
+import '../../../../design/customization/props/color_props.dart';
+import '../../../../design/customization/app_style.dart';
 
 /// An Elpian app: an App UI whose frontend is an Elpian program. Its program
 /// ([entry], e.g. `elpian/app.js`) is served by the app's server through the
@@ -192,18 +192,12 @@ class _ElpianAppViewState extends State<ElpianAppView> {
   Map<String, dynamic> _environment(BuildContext context) {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
+    final style = AppStyle.of(context), p = style.palette;
     String hex(Color c) =>
         '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
     final session = widget.service.session;
     final presentation = FrontendPresentation.maybeOf(context);
     final display = FrontendPresentation.displayOf(context);
-    final partColors = <String, String>{};
-    if (tokens != null) {
-      for (final part in ThemePartId.values) {
-        partColors[part.jsonKey] = hex(tokens.partAccent(part));
-      }
-    }
     return {
       'display': display.name,
       if (display == FrontendDisplay.compact)
@@ -214,10 +208,13 @@ class _ElpianAppViewState extends State<ElpianAppView> {
       'theme': {
         'mode': theme.brightness == Brightness.dark ? 'dark' : 'light',
         'accent': hex(s.primary),
-        'unified': tokens?.unifiedAccent ?? true,
-        'packId': tokens?.packId ?? '',
-        'parts': partColors,
-        'disabled': tokens?.ui.disabled.toList() ?? const <String>[],
+        'unified': true,
+        'packId': style.themeId,
+        'parts': {
+          for (final part in ColorProps.parts)
+            part.partName: hex(style.accentOf(part)),
+        },
+        'disabled': style.ui.disabled.toList(),
         'colors': {
           'primary': hex(s.primary),
           'onPrimary': hex(s.onPrimary),
@@ -247,11 +244,9 @@ class _ElpianAppViewState extends State<ElpianAppView> {
           'onError': hex(s.onError),
           'errorContainer': hex(s.errorContainer),
           'onErrorContainer': hex(s.onErrorContainer),
-          if (tokens != null) ...{
-            'success': hex(tokens.success),
-            'warning': hex(tokens.warning),
-            'danger': hex(tokens.danger),
-          },
+          'success': hex(p.success),
+          'warning': hex(p.warning),
+          'danger': hex(p.danger),
         },
       },
       'user': {

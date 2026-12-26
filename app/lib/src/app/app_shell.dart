@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../features/chats/presentation/chat_page.dart';
 import '../shared/widgets/notifications_menu.dart';
 import '../features/desk/presentation/widgets_library.dart';
@@ -11,7 +13,7 @@ import '../shared/app_dependencies.dart';
 import '../core/l10n/l10n.dart';
 import '../design/layout/app_layout.dart';
 import '../design/layout/breakpoints.dart';
-import '../design/customization/shell_layout.dart';
+import '../design/customization/feature_slots.dart';
 import '../shared/theme_slots/theme_slot_host.dart';
 import '../design/tokens/app_icons.dart';
 import '../design/tokens/app_text.dart';
@@ -25,6 +27,12 @@ import '../features/workspace/presentation/workspace_entry.dart' as workspace_en
 import '../features/chats/presentation/chats_page.dart';
 import '../shared/rich_text/rich_post_content.dart';
 import '../features/feed/presentation/search_feed_screen.dart';
+import '../design/customization/props/color_props.dart';
+import '../design/customization/props/shape_props.dart';
+import '../design/theme/place_accent.dart';
+import '../design/customization/props/layout_props.dart';
+import '../design/theme/style_context.dart';
+import '../design/theme/shapes.dart';
 
 enum _ShellDestination { chats, explore, you }
 
@@ -349,7 +357,7 @@ class _AppShellState extends State<AppShell> {
             color: context.surfaceColor(SurfaceRole.page),
             child: ThemeSlotHost(
               slot: FeatureSlots.homeYou,
-              child: YouSettingsTab(
+              child: PlaceAccent(ColorProps.settings, child: YouSettingsTab(
                 dependencies: widget.dependencies,
                 topInset: 0,
                 bottomInset: 32,
@@ -369,7 +377,7 @@ class _AppShellState extends State<AppShell> {
                     onOpenSpace: _openWorkspace,
                   ),
                 ),
-              ),
+              )),
             ),
           ),
         );
@@ -432,6 +440,15 @@ class _DesktopShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final railLast = context.style(LayoutProps.rail) == Side.end;
+    // One key, so that a theme with the rail on the other side moves it.
+    final rail = AppRail(
+      key: const ValueKey('rail'),
+      destinations: _destinations,
+      selectedIndex: selectedIndex,
+      onSelect: onDestinationSelected,
+      onAssistant: onAssistant,
+    );
     return CallbackShortcuts(
       bindings: _shortcuts,
       child: Focus(
@@ -441,13 +458,9 @@ class _DesktopShell extends StatelessWidget {
           body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppRail(
-                destinations: _destinations,
-                selectedIndex: selectedIndex,
-                onSelect: onDestinationSelected,
-                onAssistant: onAssistant,
-              ),
+              if (!railLast) rail,
               Expanded(child: body),
+              if (railLast) rail,
             ],
           ),
         ),
@@ -480,7 +493,9 @@ class AppRail extends StatelessWidget {
       child: Container(
         width: AppLayout.navigationRailWidth,
         decoration: BoxDecoration(
-          border: BorderDirectional(end: BorderSide(color: p.paneLine)),
+          border: context.style(LayoutProps.rail) == Side.end
+              ? BorderDirectional(start: BorderSide(color: p.paneLine))
+              : BorderDirectional(end: BorderSide(color: p.paneLine)),
         ),
         child: SafeArea(
           child: SingleChildScrollView(
@@ -538,7 +553,9 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final ink = selected ? p.onSoft : p.ink;
+    final ink = selected
+        ? context.style(ColorProps.navigation) ?? p.onSoft
+        : p.ink;
     return Semantics(
       button: true,
       selected: selected,
@@ -546,7 +563,7 @@ class _RailItem extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: context.corners(16),
         child: SizedBox(
           width: 72,
           child: Column(
@@ -556,9 +573,11 @@ class _RailItem extends StatelessWidget {
                 duration: const Duration(milliseconds: 200),
                 width: 56,
                 height: 32,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: selected ? p.soft : p.soft.withValues(alpha: 0),
-                  borderRadius: BorderRadius.circular(16),
+                  shape: context.style.shape(
+                    math.min(16, context.style(ShapeProps.tabs)),
+                  ),
                 ),
                 child: Icon(destination.icon, size: 22, color: ink),
               ),

@@ -107,7 +107,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
               dependencies: widget.dependencies,
               spaceId: session.spaceFor(workspace)?.id ?? '',
             )
-          : RoomChat(
+          : PlaceAccent(ColorProps.chat, child: RoomChat(
               key: ValueKey(
                 '${session.spaceFor(workspace)?.id}/${session.currentRoomId}',
               ),
@@ -139,7 +139,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
               onLoadOlder: session.loadOlderRoomMessages,
               flat: true,
               topContentInset: contentInset,
-            ),
+            )),
     );
     return Stack(
       children: [

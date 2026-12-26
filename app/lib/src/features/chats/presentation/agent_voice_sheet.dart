@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../../shared/pet/decillion_look.dart';
@@ -173,11 +172,7 @@ class AgentVoiceSheet extends StatelessWidget {
                         icon: const Icon(AppIcons.phoneOff),
                         label: Text(context.l10n.end),
                         style: FilledButton.styleFrom(
-                          backgroundColor: ThemeChrome.glassFill(
-                            context,
-                            scheme.error,
-                            ink: scheme.onError,
-                          ),
+                          backgroundColor: scheme.error,
                           foregroundColor: scheme.onError,
                         ),
                       ),

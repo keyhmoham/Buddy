@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../customization/props/props.dart';
+import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/design_palette.dart';
 import 'chat_parts.dart';
@@ -60,7 +62,14 @@ class FloatingChatPill extends StatelessWidget {
             ChatMetrics.side,
             0,
           ),
-          child: Row(
+          child: context.style(ChatProps.bar) == ChatBar.whole
+              ? island(
+                  Row(
+                    children: [?start, Expanded(child: child), ?end],
+                  ),
+                  fill: true,
+                )
+              : Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (start != null) ...[

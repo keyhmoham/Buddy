@@ -2,15 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/theme/liquid_glass_style.dart';
-import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/bot.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/liquid_glass.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../../shared/widgets/chat_avatar.dart';
@@ -60,12 +54,6 @@ class SpaceChatTile extends StatelessWidget {
         mark: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (ThemeChrome.isKashi(context))
-              _TypeTag(
-                space.rooms.length > 1
-                    ? context.l10n.roomsTag(space.rooms.length)
-                    : context.l10n.data('ROOM'),
-              ),
             Semantics(
               label: expanded ? context.l10n.hideRooms : context.l10n.showRooms,
               child: AnimatedRotation(
@@ -192,7 +180,7 @@ class ChatTile extends StatelessWidget {
   final Bot? agent;
   final bool dense;
 
-  /// Drawn inside a [ChatGroup] card: no unread wash, the badge and time
+  /// Drawn inside a list card: no unread wash, the badge and time
   /// carry it.
   final bool grouped;
 
@@ -232,8 +220,6 @@ class ChatTile extends StatelessWidget {
                   color: context.palette.muted,
                 ),
               )
-            : agentRow && ThemeChrome.isKashi(context)
-            ? const _TypeTag('AGENT')
             : null,
         subtitle: ChatListStatus(
           text: _chatPreview(chat, me),
@@ -278,76 +264,4 @@ String _chatPreview(ChatSummary chat, String me) {
     return '${isolated(chat.lastSenderName)}: ${isolated(text)}';
   }
   return text;
-}
-
-/// Kashi kind label (AGENT, ROOM): neutral mono caps on a sunken pill.
-class _TypeTag extends StatelessWidget {
-  const _TypeTag(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-      decoration: BoxDecoration(
-        color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(
-        context.l10n.data(text),
-        style: ThemeChrome.numeric(context).copyWith(
-          fontSize: AppText.small,
-          letterSpacing: .8,
-          fontWeight: FontWeight.w500,
-          color: scheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
-/// The card the chat rows stand on.
-BoxDecoration groupCardDecoration(BuildContext context) =>
-    context.surfaceDecoration(
-      SurfaceRole.card,
-      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-    );
-
-/// A chats card is many screens tall: its glass light is laid out over this
-/// height, as on the app's other glass surfaces, instead of being stretched
-/// over the whole card where it can't be seen.
-const double _cardSheenExtent = 240;
-
-/// The card of rows of the liquid-glass packs; every other pack uses a lazily
-/// built [DecoratedSliver] instead.
-class ChatGroup extends StatelessWidget {
-  const ChatGroup({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(AppShape.innerOf(context));
-    final rows = Column(
-      children: [
-        for (final (i, row) in children.indexed) ...[
-          if (i > 0) const RowLine(),
-          row,
-        ],
-      ],
-    );
-    if (LiquidGlassStyle.enabled(context)) {
-      return LiquidGlass(
-        shape: RoundedRectangleBorder(borderRadius: radius),
-        sheenExtent: _cardSheenExtent,
-        child: ClipRRect(borderRadius: radius, child: rows),
-      );
-    }
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: groupCardDecoration(context),
-      child: rows,
-    );
-  }
 }

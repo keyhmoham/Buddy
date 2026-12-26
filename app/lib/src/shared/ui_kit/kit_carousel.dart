@@ -96,7 +96,7 @@ class _KitCarouselState extends State<KitCarousel> {
                 curve: Curves.easeOutCubic,
                 padding: EdgeInsets.symmetric(horizontal: 6, vertical: i == _page ? 0 : 10),
                 child: ClipRRect(
-                  borderRadius: AppShape.borderRadius(context, 28),
+                  borderRadius: AppShape.borderRadius(context, AppShape.inner),
                   child: widget.children.isNotEmpty ? widget.children[i] : _item(context, items[i]),
                 ),
               ),

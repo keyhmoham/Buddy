@@ -5,7 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/customization/shell_layout.dart';
+import '../../../design/customization/feature_slots.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
@@ -193,7 +193,7 @@ class LibraryPanel extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 7),
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: ThemeChrome.softCardCorners(context, AppShape.inner),
+            borderRadius: ThemeChrome.cardCorners(context),
           ),
           // The library tabs, then (past a divider) the space's
           // facilities; the rail scrolls when the panel is short. The

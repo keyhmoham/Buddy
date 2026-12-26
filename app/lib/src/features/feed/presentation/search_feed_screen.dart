@@ -1,6 +1,5 @@
 import '../../messengers/presentation/bridged_chat_view.dart';
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -10,7 +9,7 @@ import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/layout/split_pane.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/customization/shell_layout.dart';
+import '../../../design/customization/feature_slots.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/customization/theme_ui_spec.dart';
@@ -39,6 +38,9 @@ import 'following_page.dart';
 import '../../../shared/widgets/floating_app_bar_layout.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/customization/props/layout_props.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill
@@ -319,10 +321,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   Widget _feedPane({required bool phone, double topInset = 0}) =>
       LayoutBuilder(
         builder: (context, box) {
-          final pad = math.max(
-            AppMetrics.gutter,
-            (box.maxWidth - 640) / 2,
-          );
+          final pad = AppLayout.columnMargin(context, box.maxWidth);
           final bottom = phone ? 16 + HomeTabBar.occupied(context) : 32.0;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -334,14 +333,14 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                   pad,
                   0,
                 ),
-                child: ExploreSearchHeader(
+                child: PlaceAccent(ColorProps.feed, child: ExploreSearchHeader(
                   controller: exploreSearch,
                   dependencies: widget.dependencies,
                   title: PageTop(
                     title: context.l10n.explore,
                     actions: [_bell()],
                   ),
-                ),
+                )),
               ),
               Expanded(
                 child: SingleChildScrollView(
@@ -352,7 +351,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                   child: exploreSearch.resting
                       ? ThemeSlotHost(
                           slot: ThemeChromeSlots.feedAssistant,
-                          child: ExploreLanding(
+                          child: PlaceAccent(ColorProps.feed, child: ExploreLanding(
                             dependencies: widget.dependencies,
                             search: exploreSearch,
                             today: today,
@@ -361,16 +360,16 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                             shown:
                                 !phone ||
                                 _mobileSlot == FeatureSlots.homeExplore,
-                          ),
+                          )),
                         )
-                      : ExploreResults(
+                      : PlaceAccent(ColorProps.feed, child: ExploreResults(
                           controller: exploreSearch,
                           dependencies: widget.dependencies,
                           onAsk: (q) => unawaited(_openAssistant(draft: q)),
                           onOpenSpace: widget.onOpenWorkspace == null
                               ? null
                               : _enterWorkspace,
-                        ),
+                        )),
                 ),
               ),
             ],
@@ -389,18 +388,18 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     }
     final key = ValueKey('${chat.spaceId}/${chat.roomId}');
     return chat.isBridged
-        ? BridgedChatView(
+        ? PlaceAccent(ColorProps.chat, child: BridgedChatView(
             key: key,
             dependencies: widget.dependencies,
             chat: chat,
             embedded: true,
-          )
-        : ChatPage(
+          ))
+        : PlaceAccent(ColorProps.chat, child: ChatPage(
             key: key,
             dependencies: widget.dependencies,
             chat: chat,
             embedded: true,
-          );
+          ));
   }
 
   /// The bar of a theme pack that draws its own.
@@ -468,7 +467,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         ),
       );
     }
-    return ChatPage(
+    return PlaceAccent(ColorProps.chat, child: ChatPage(
       dependencies: widget.dependencies,
       chat: _buddyChat!,
       embedded: true,
@@ -476,7 +475,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       topInset: topInset,
       onBack: onBack,
       initialDraft: initialDraft,
-    );
+    ));
   }
 
   @override
@@ -657,7 +656,8 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     final page = context.palette.page;
     return [
       // What scrolls under the bar fades into the page before it.
-      Positioned(
+      if (context.style(LayoutProps.navigation) == NavigationLook.floating)
+        Positioned(
         left: 0,
         right: 0,
         bottom: 0,
@@ -749,12 +749,12 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
               child: PageTop(title: context.l10n.you, actions: [_bell()]),
             ),
             Expanded(
-              child: YouSettingsTab(
+              child: PlaceAccent(ColorProps.settings, child: YouSettingsTab(
                 dependencies: widget.dependencies,
                 topInset: 0,
                 bottomInset: 16 + HomeTabBar.occupied(context),
                 onOpenWidgets: _openWidgets,
-              ),
+              )),
             ),
           ],
         ),
@@ -765,12 +765,12 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   /// The posts of the people, agents and spaces the person follows.
   Future<void> _openFollowing() => showPageOrDock(
     context,
-    (_) => FollowingPage(
+    (_) => PlaceAccent(ColorProps.feed, child: FollowingPage(
       model: model,
       dependencies: widget.dependencies,
       onPost: _openComposer,
       onLike: _toggleLike,
-    ),
+    )),
   );
 }
 

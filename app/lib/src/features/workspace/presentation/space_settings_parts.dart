@@ -36,7 +36,7 @@ class SpaceSettingsGroup extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 6, bottom: 6),
             child: Text(label, style: SectionTitle.styleOf(context))),
         GlassSurface(
-          borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+          borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
           child: Column(children: [
             if (empty != null)
               Padding(

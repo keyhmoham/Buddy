@@ -8,6 +8,7 @@ import '../../core/network/cached_image.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/theme/telegram_chat_style.dart';
 import '../../design/widgets/audio_waveform.dart';
+import '../../design/tokens/app_text.dart';
 
 /// An inline playable audio/voice bubble using just_audio: a round play
 /// button, the clip's waveform filling up as it plays (tap or drag it to
@@ -208,7 +209,7 @@ class _AudioBubbleState extends State<AudioBubble> {
           Row(mainAxisSize: MainAxisSize.min, children: [
             Text(_failed ? context.l10n.cannotPlayHere : _time,
                 style: TextStyle(
-                    fontSize: TelegramChat.timeSize,
+                    fontSize: AppText.small,
                     color: muted,
                     fontFeatures: const [FontFeature.tabularFigures()])),
             if (widget.voice) ...[

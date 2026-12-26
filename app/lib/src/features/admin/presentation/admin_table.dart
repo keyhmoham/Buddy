@@ -203,7 +203,7 @@ class AdminDataTable extends StatelessWidget {
       color: context.surfaceColor(SurfaceRole.card),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.cardOf(context)- 4)),
+          borderRadius: BorderRadius.circular(AppShape.innerOf(context)- 4)),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(

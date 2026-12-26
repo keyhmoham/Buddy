@@ -215,7 +215,7 @@ class _PreviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final corners = ThemeChrome.softCardCorners(context);
+    final corners = ThemeChrome.cardCorners(context);
     return Material(
       color: ThemeChrome.cardFillColor(context),
       borderRadius: corners,

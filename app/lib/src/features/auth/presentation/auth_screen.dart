@@ -10,7 +10,6 @@ import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
 import '../../../design/theme/app_settings.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../themes/data/session_theme_sync.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../data/services/buddy_service.dart' show AuthConfig;
@@ -25,6 +24,8 @@ import '../../../design/widgets/app_dialog.dart';
 import 'verify_code_dialog.dart';
 import '../../../design/widgets/sky_backdrop.dart';
 import '../../../design/widgets/soft_card.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 /// Gates the whole app behind authentication. Shows the auth screen until a
 /// session exists, then the main shell.
@@ -113,7 +114,7 @@ class _AuthGateState extends State<AuthGate> {
           return const Scaffold(body: SafeArea(child: SkeletonPage()));
         }
         if (!widget.dependencies.sessionController.isLoggedIn) {
-          return AuthScreen(dependencies: widget.dependencies);
+          return PlaceAccent(ColorProps.auth, child: AuthScreen(dependencies: widget.dependencies));
         }
         return widget.child;
       },
@@ -537,7 +538,6 @@ class _AuthScreenState extends State<AuthScreen>
 
   Widget _panel(BuildContext context) {
     return SoftCard(
-      radius: AppShape.card,
       elevated: true,
       padding: const EdgeInsets.all(20),
       child: Column(

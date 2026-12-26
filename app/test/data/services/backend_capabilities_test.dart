@@ -9,7 +9,7 @@ import 'package:buddy/src/data/services/backend_capabilities.dart';
 void main() {
   test('every admin console action is in the client contract', () {
     final dir = Directory('lib/src/features/admin');
-    final call = RegExp(r"""_Call\(\s*'(\w+)',\s*'(\w+)'""");
+    final call = RegExp(r"""(?:_Call|AdminCall)\(\s*'(\w+)',\s*'(\w+)'""");
     final invoke = RegExp(r"""invokeAction\(\s*'(\w+)',\s*'(\w+)'""");
     final calls = <String>{};
     for (final file in dir.listSync(recursive: true).whereType<File>()) {

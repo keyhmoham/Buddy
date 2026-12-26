@@ -133,9 +133,7 @@ class _SeamState extends State<Seam> {
                   width: _active ? 3 : 1,
                   color: _active
                       ? scheme.primary.withValues(alpha: _dragging ? .9 : .6)
-                      : context.flatDesign
-                      ? context.palette.paneLine
-                      : scheme.outlineVariant.withValues(alpha: .5),
+                      : context.palette.paneLine,
                 ),
                 // The grip, dead center on the line.
                 if (!widget.quiet || _active)

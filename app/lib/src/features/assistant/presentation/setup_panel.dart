@@ -4,7 +4,6 @@ import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/settings_kit.dart';
@@ -88,7 +87,6 @@ class SetupPanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.lg),
           child: SoftCard(
-            radius: AppShape.card,
             wash: true,
             padding: const EdgeInsets.all(AppSpacing.md + 2),
             child: Column(

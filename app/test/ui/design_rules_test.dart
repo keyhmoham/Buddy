@@ -85,7 +85,8 @@ void main() {
           // Drawings, not surfaces.
           'shared/pet/pet_creator.dart',
           // The parts themselves: bubbles, tiles and what lies inside them.
-          'conversation/presentation/widgets/room_chat.dart',
+          'conversation/presentation/widgets/room_chat_working.dart',
+          'conversation/presentation/widgets/room_chat/bubble.dart',
         ],
       ),
       isEmpty,

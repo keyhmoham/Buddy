@@ -303,7 +303,6 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         if (purchases.isNotEmpty) ...[
           const SizedBox(height: 18),
           SoftCard(
-            showOrb: false,
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.sm,
               AppSpacing.md,

@@ -825,7 +825,7 @@ class _SearchResultsState extends State<_SearchResults> {
                   // one card, a row each.
                   final first = identical(rows.first, hit);
                   final last = identical(rows.last, hit);
-                  final r = Radius.circular(AppShape.cardOf(context) - 2);
+                  final r = Radius.circular(AppShape.innerOf(context) - 2);
                   return Container(
                     margin: EdgeInsets.only(bottom: last ? 10 : 0),
                     padding: EdgeInsets.fromLTRB(

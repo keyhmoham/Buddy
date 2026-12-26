@@ -13,7 +13,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/customization/default_theme_packs.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/customization/shell_layout.dart';
+import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_form.dart';
@@ -39,6 +39,9 @@ import 'widgets/privacy_settings_panel.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../design/widgets/quiet_list.dart';
 import 'settings_parts.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/theme/shell_layout_builder.dart';
 
 part 'settings_screen/hub.dart';
 part 'settings_screen/panes.dart';
@@ -179,7 +182,7 @@ class _SettingsScreenState extends _SettingsScreenBase
               isAdmin,
             );
           }
-          final pad = math.max(AppMetrics.gutter, (box.maxWidth - 640) / 2);
+          final pad = AppLayout.columnMargin(context, box.maxWidth);
           return _hubPane(context, pad, isAdmin, paneTop);
         },
       );
@@ -204,7 +207,7 @@ class _SettingsScreenState extends _SettingsScreenBase
     final page = SafeArea(
       child: LayoutBuilder(
         builder: (context, box) {
-          final pad = math.max(AppMetrics.gutter, (box.maxWidth - 640) / 2);
+          final pad = AppLayout.columnMargin(context, box.maxWidth);
           return CustomScrollView(
             key: ValueKey(_pane),
             slivers: [

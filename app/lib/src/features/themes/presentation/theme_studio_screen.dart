@@ -1,204 +1,110 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 
-import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/customization/default_theme_packs.dart';
-import '../../../design/tokens/design_language.dart';
-import '../../../design/customization/shell_layout.dart';
-import '../../../design/customization/theme_pack.dart';
+import '../../../design/customization/design_styles.dart';
+import '../../../design/customization/props/props.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/customization/theme_ui_spec.dart';
+import '../../../design/standards/guard.dart';
+import '../../../design/theme/pack_switch.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
-import '../../../design/widgets/sky_ui.dart';
-import '../../../design/widgets/soft_card.dart';
-import 'theme_studio_parts.dart';
-import '../../../design/tokens/control_recipe.dart';
-import '../../../design/theme/pack_switch.dart';
+import '../../../shared/app_dependencies.dart';
+import 'prop_editor.dart';
+import 'theme_preview.dart';
+import 'theme_studio_model.dart';
+import '../../../design/customization/theme_changes.dart';
 
 Future<void> showThemeStudio(
   BuildContext context,
   AppDependencies dependencies,
-) =>
-    showFloatingPanel(
-      context,
-      ThemeStudioScreen(dependencies: dependencies),
-      maxWidth: 880,
-    );
+) => showFloatingPanel(
+  context,
+  ThemeStudioScreen(dependencies: dependencies),
+  maxWidth: 1040,
+);
 
-/// Professional theme authoring: design-language presets, live control
-/// preview, structured recipe tweaks, and advanced JSON for full packs.
+enum _Step { start, design, parts, file }
+
+/// Makes a theme: what to start from, then every prop of the design with what
+/// the standards allow for it, then the parts it leaves out, and its file.
 class ThemeStudioScreen extends StatefulWidget {
   const ThemeStudioScreen({super.key, required this.dependencies});
-
   final AppDependencies dependencies;
 
   @override
   State<ThemeStudioScreen> createState() => _ThemeStudioScreenState();
 }
 
-class _ThemeStudioScreenState extends State<ThemeStudioScreen>
-    with SingleTickerProviderStateMixin {
-  late final TextEditingController _name;
-  late final TextEditingController _description;
-  late final TextEditingController _json;
-  late final TabController _tabs;
-  ThemePack _draft = DefaultThemePacks.paper;
-  String _baseId = DefaultThemePacks.paperId;
-  String? _error;
+class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
+  ThemeStudioModel? _made;
+  ThemeStudioModel get _model => _made!;
+
+  final _name = TextEditingController();
+  final _description = TextEditingController();
+  final _json = TextEditingController();
+  _Step _step = _Step.start;
+  PropGroup _group = PropGroup.color;
   bool _busy = false;
   bool _publish = true;
 
   @override
-  void initState() {
-    super.initState();
-    _tabs = TabController(length: 3, vsync: this);
-    _name = TextEditingController(text: context.l10n.myTheme);
-    _description = TextEditingController(text: _draft.meta.description);
-    _json = TextEditingController(text: _encode(_draft));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_made != null) return;
+    _name.text = context.l10n.myTheme;
+    _made = ThemeStudioModel(
+      name: _name.text,
+      brightness: Theme.of(context).brightness,
+    );
+    _description.text = _model.description;
   }
 
   @override
   void dispose() {
-    _tabs.dispose();
+    _made?.dispose();
     _name.dispose();
     _description.dispose();
     _json.dispose();
     super.dispose();
   }
 
-  String _encode(ThemePack pack) =>
-      const JsonEncoder.withIndent('  ').convert(pack.toJson());
+  void _open(_Step step) => setState(() {
+    _step = step;
+    if (step == _Step.file) _json.text = _model.json;
+  });
 
-  void _setDraft(ThemePack pack, {bool syncJson = true}) {
-    setState(() {
-      _draft = pack;
-      _error = null;
-      if (syncJson) _json.text = _encode(pack);
-    });
-  }
+  /// With the file open, what is written there is the theme.
+  bool _readFile() => _step != _Step.file || _model.loadJson(_json.text);
 
-  void _loadBase(String id) {
-    final pack = DefaultThemePacks.byId(id);
-    _baseId = id;
-    _description.text = pack.meta.description;
-    _setDraft(pack.copyWith(
-      meta: ThemePackMeta(
-        id: 'user.${DateTime.now().millisecondsSinceEpoch}',
-        name: _name.text.trim().isEmpty ? pack.meta.name : _name.text.trim(),
-        description: _description.text.trim(),
-        author: 'you',
-        previewColors: pack.meta.previewColors,
-      ),
-    ));
-  }
-
-  void _applyLanguage(DesignLanguage language) {
-    final tokens = _draft.tokens;
-    // Align key radii with the language so Material/Fluent/Neo-brutal read
-    // correctly without forcing authors to hand-edit every token.
-    final cardR = language.card.radius;
-    final controlR = language.input.radius;
-    final fabR = language.fab.radius;
-    ThemeTokens align(ThemeTokens t) => ThemeTokens(
-          accent: t.accent,
-          secondaryAccent: t.secondaryAccent,
-          scaffold: t.scaffold,
-          surface: t.surface,
-          surfaceHigh: t.surfaceHigh,
-          inputFill: t.inputFill,
-          success: t.success,
-          warning: t.warning,
-          danger: t.danger,
-          cardAlpha: language.card.fill == FillKind.glass ? t.cardAlpha : 0.98,
-          overlayAlpha:
-              language.sheet.fill == FillKind.glass ? t.overlayAlpha : 0.98,
-          blurSigma: language.card.fill == FillKind.glass ? t.blurSigma : 0,
-          barrier: t.barrier,
-          radiusCard: cardR,
-          radiusInner: language.panelHeader.radius,
-          radiusControl: controlR,
-          radiusFab: fabR.clamp(0, 999),
-          radiusFabSmall: fabR.clamp(0, 999) * .75,
-          radiusFabLarge: fabR.clamp(0, 999) == 999 ? 999 : fabR * 1.4,
-          density: language.id == DesignLanguage.denseModern ||
-                  language.id == DesignLanguage.fluent
-              ? -1
-              : t.density,
-          spacingScale: t.spacingScale,
-          titleWeight: t.titleWeight,
-          labelWeight: t.labelWeight,
-          letterSpacingDisplay: t.letterSpacingDisplay,
-          letterSpacingTitle: t.letterSpacingTitle,
-          fontFamily: t.fontFamily,
-          motionScale: t.motionScale,
-          reduceMotion: t.reduceMotion,
-          fabMistAlpha: t.fabMistAlpha,
-          navHeight: language.controlHeight + 18,
-        );
-    _setDraft(_draft.copyWith(
-      language: language,
-      tokens: ThemeTokenSet(
-        light: align(tokens.light),
-        dark: align(tokens.dark),
-      ),
-    ));
-  }
-
-  ThemePack? _namedDraft() {
-    final err = _draft.validate();
-    if (err != null) {
-      setState(() => _error = err);
-      return null;
-    }
-    return _draft.copyWith(
-      meta: ThemePackMeta(
-        id: _draft.meta.id.startsWith('builtin.')
-            ? 'user.${DateTime.now().millisecondsSinceEpoch}'
-            : _draft.meta.id,
-        name: _name.text.trim().isEmpty ? _draft.meta.name : _name.text.trim(),
-        description: _description.text.trim(),
-        author: _draft.meta.author.isEmpty ? 'you' : _draft.meta.author,
-        previewColors: _draft.meta.previewColors,
-      ),
-    );
-  }
-
-  Future<void> _preview() async {
-    final pack = _namedDraft();
+  Future<void> _tryOn() async {
+    if (!_readFile()) return;
+    final pack = _model.finished();
     if (pack == null) return;
     await ThemePackScope.of(context).apply(pack);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content: Text(
-              context.l10n.preview2(pack.language.label, context.l10n.dataLoose(pack.meta.name)))),
+        content: Text(
+          inLanguage(
+            '${pack.meta.name} is on now.',
+            '«${pack.meta.name}» روشن شد.',
+          ),
+        ),
+      ),
     );
   }
 
   Future<void> _save() async {
-    // If Advanced JSON is open, prefer its contents.
-    if (_tabs.index == 2) {
-      try {
-        final parsed = ThemePack.decode(_json.text);
-        final err = parsed.validate();
-        if (err != null) {
-          setState(() => _error = err);
-          return;
-        }
-        _draft = parsed;
-      } catch (e) {
-        setState(() => _error = e.toString());
-        return;
-      }
-    }
-    final pack = _namedDraft();
+    if (!_readFile()) return;
+    final pack = _model.finished();
     if (pack == null) return;
     setState(() => _busy = true);
     try {
@@ -208,459 +114,392 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen>
         packJson: pack.encode(),
         publish: _publish,
       );
-      await ThemePackScope.of(context).apply(
-        pack,
-        listing: created.listingId,
-        botId: created.themeId,
-      );
       if (!mounted) return;
-      Navigator.pop(context);
+      await ThemePackScope.of(
+        context,
+      ).apply(pack, listing: created.listingId, botId: created.themeId);
+      if (mounted) Navigator.pop(context);
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.toString());
+      if (mounted) _model.error = '$e';
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  void _syncJsonIntoDraft() {
-    try {
-      final parsed = ThemePack.decode(_json.text);
-      final err = parsed.validate();
-      if (err != null) {
-        setState(() => _error = err);
-        return;
-      }
-      _setDraft(parsed, syncJson: false);
-    } catch (e) {
-      setState(() => _error = e.toString());
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                SkyIconBadge(
-                  icon: AppIcons.pencilRuler,
-                  accent: scheme.primary,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.themeStudio,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      Text(
-                        context.l10n.designLanguagesControlRecipesShellLayout,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(AppIcons.close),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: SegmentedChoice<int>(
-              choices: {
-                0: context.l10n.language,
-                1: context.l10n.controls,
-                2: 'JSON',
-              },
-              value: _tabs.index,
-              onChanged: (v) {
-                _tabs.index = v;
-                setState(() {});
-              },
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                0,
-                AppSpacing.lg,
-                AppSpacing.xxl,
-              ),
-              children: [
-                AppFieldLabel(context.l10n.name),
-                TextField(controller: _name),
-                const SizedBox(height: AppSpacing.sm),
-                AppFieldLabel(context.l10n.description),
-                TextField(controller: _description, maxLines: 2),
-                const SizedBox(height: AppSpacing.md),
-                if (_tabs.index == 0) ..._languageTab(scheme),
-                if (_tabs.index == 1) ..._controlsTab(scheme),
-                if (_tabs.index == 2) ..._jsonTab(scheme),
-                if (_error != null) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(_error!, style: TextStyle(color: scheme.error)),
-                ],
-                const SizedBox(height: AppSpacing.md),
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(context.l10n.publishToStore),
-                  subtitle: Text(context.l10n.submitForMarketplaceReview),
-                  trailing: PackSwitch(
-                    value: _publish,
-                    onChanged: (v) => setState(() => _publish = v),
-                  ),
-                  onTap: () => setState(() => _publish = !_publish),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
-                  children: [
-                    OutlinedButton(
-                      onPressed: _busy ? null : _preview,
-                      child: Text(context.l10n.previewOnDevice),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    FilledButton(
-                      onPressed: _busy ? null : _save,
-                      child: Text(_busy ? context.l10n.saving : context.l10n.saveTheme),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _languageTab(ColorScheme scheme) => [
-        AppFieldLabel(context.l10n.startFromBuiltin),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final pack in DefaultThemePacks.all)
-              ChoiceChip(
-                label: Text(context.l10n.dataLoose(pack.meta.name)),
-                selected: _baseId == pack.id,
-                onSelected: (_) => _loadBase(pack.id),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        AppFieldLabel(context.l10n.designLanguage),
-        Text(
-          context.l10n.presetsReshapeButtonsChipsInputsCards,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: [
-            for (final lang in DesignLanguage.presets)
-              FilterChip(
-                label: Text(lang.label),
-                selected: _draft.language.id == lang.id,
-                onSelected: (_) => _applyLanguage(lang),
-              ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        AppFieldLabel(context.l10n.partColours),
-        Text(
-          context.l10n.byDefaultOneSettingsAccentColours,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(context.l10n.unifiedAccent),
-          subtitle: Text(
-            _draft.parts.unified
-                ? context.l10n.allColouredPartsShareTheSelected
-                : context.l10n.perPartOverridesAreActive,
-          ),
-          trailing: PackSwitch(
-            value: _draft.parts.unified,
-            onChanged: (v) => _setDraft(
-              _draft.copyWith(
-                parts: _draft.parts.copyWith(
-                  unified: v,
-                  overrides: v ? const {} : _draft.parts.overrides,
-                ),
-              ),
-            ),
-          ),
-          onTap: () => _setDraft(
-            _draft.copyWith(
-              parts: _draft.parts.copyWith(
-                unified: !_draft.parts.unified,
-                overrides: !_draft.parts.unified
-                    ? const {}
-                    : _draft.parts.overrides,
-              ),
-            ),
-          ),
-        ),
-        if (!_draft.parts.unified) ...[
-          const SizedBox(height: AppSpacing.sm),
-          for (final part in ThemePartId.values)
-            PartAccentRow(
-              part: part,
-              color: _draft.parts.overrides[part]?.accent,
-              fallback: _draft.defaultPalette.accent,
-              onChanged: (color) {
-                final next = Map<ThemePartId, ThemePartColor>.from(
-                  _draft.parts.overrides,
-                );
-                if (color == null) {
-                  next.remove(part);
-                } else {
-                  next[part] = ThemePartColor(accent: color);
-                }
-                _setDraft(
-                  _draft.copyWith(
-                    parts: _draft.parts.copyWith(
-                      unified: false,
-                      overrides: next,
-                    ),
-                  ),
-                );
-              },
-            ),
-        ],
-        const SizedBox(height: AppSpacing.lg),
-        AppFieldLabel(context.l10n.uiComposition),
-        Text(
-          context.l10n.disableBuiltInShellChromeSlots,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        SoftCard(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.transparent,
+    body: ListenableBuilder(
+      listenable: _model,
+      builder: (context, _) => LayoutBuilder(
+        builder: (context, box) {
+          final wide = box.maxWidth >= 760;
+          final gutter = context.metrics.gutter;
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                context.l10n.disabledSlots,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+              _header(context),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter),
+                child: SegmentedChoice<_Step>(
+                  choices: {
+                    _Step.start: inLanguage('Start', 'شروع'),
+                    _Step.design: inLanguage('Design', 'طراحی'),
+                    _Step.parts: inLanguage('Parts', 'بخش‌ها'),
+                    _Step.file: inLanguage('File', 'فایل'),
+                  },
+                  value: _step,
+                  onChanged: _open,
+                ),
               ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final slot in [
-                    ...FeatureSlots.known,
-                    ...ThemeChromeSlots.known,
-                  ])
-                    FilterChip(
-                      label: Text(slot),
-                      selected: _draft.ui.disabled.contains(slot),
-                      onSelected: (on) {
-                        final next = {..._draft.ui.disabled};
-                        if (on) {
-                          next.add(slot);
-                        } else {
-                          next.remove(slot);
-                        }
-                        _setDraft(
-                          _draft.copyWith(
-                            ui: _draft.ui.copyWith(disabled: next),
-                          ),
-                        );
-                      },
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                context.l10n.elpianPanelOnHomeYouExample,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              PackSwitch(
-                value: _draft.ui.surfaces.containsKey(FeatureSlots.homeYou),
-                onChanged: (on) {
-                  final surfaces =
-                      Map<String, ThemeSurfaceSpec>.from(_draft.ui.surfaces);
-                  if (on) {
-                    surfaces[FeatureSlots.homeYou] = const ThemeSurfaceSpec(
-                      slot: FeatureSlots.homeYou,
-                      mode: ThemeSurfaceMode.after,
-                      elpian: ThemeElpianSource(
-                        inline: {
-                          'type': 'Container',
-                          'props': {
-                            'className': 'panel-card',
-                            'padding': 12,
+              SizedBox(height: context.space(12)),
+              Expanded(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 24),
+                        children: [
+                          ...switch (_step) {
+                            _Step.start => _start(context),
+                            _Step.design => _design(context),
+                            _Step.parts => _parts(context),
+                            _Step.file => _file(context),
                           },
-                          'children': [
-                            {
-                              'type': 'Text',
-                              'props': {
-                                'text': 'Theme Elpian panel',
-                                'className': 'primary',
-                              },
-                            },
+                          if (!wide && _step != _Step.file) ...[
+                            SectionTitle(context.l10n.livePreview2),
+                            _preview(),
                           ],
-                        },
+                        ],
                       ),
-                    );
-                  } else {
-                    surfaces.remove(FeatureSlots.homeYou);
-                  }
-                  _setDraft(
-                    _draft.copyWith(ui: _draft.ui.copyWith(surfaces: surfaces)),
-                  );
-                },
+                    ),
+                    if (wide)
+                      SizedBox(
+                        width: 360,
+                        child: SingleChildScrollView(
+                          padding: EdgeInsetsDirectional.only(
+                            end: gutter,
+                            bottom: 24,
+                          ),
+                          child: _preview(),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              _footer(context),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+
+  Widget _header(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 8, 8)),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l10n.themeStudio,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              Text(
+                inLanguage(
+                  'Change any part of the design. The standards keep it '
+                      'readable and easy to use.',
+                  'هر بخش از طراحی را تغییر بده. استانداردها آن را خوانا و '
+                      'راحت نگه می‌دارند.',
+                ),
+                style: AppRow.subtitleStyle(context),
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.lg),
-        AppFieldLabel(context.l10n.livePreview2),
-        LanguagePreview(pack: _draft),
-      ];
+        IconButton(
+          tooltip: context.l10n.close,
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(AppIcons.close),
+        ),
+      ],
+    ),
+  );
 
-  List<Widget> _controlsTab(ColorScheme scheme) => [
-        AppFieldLabel(context.l10n.buttonRecipe),
-        RecipeEditor(
-          recipe: _draft.language.button,
-          onChanged: (r) => _setDraft(_draft.copyWith(
-            language: _draft.language.copyWith(
-              id: DesignLanguage.custom,
-              label: context.l10n.custom,
-              button: r,
-            ),
-          )),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppFieldLabel(context.l10n.cardRecipe),
-        RecipeEditor(
-          recipe: _draft.language.card,
-          onChanged: (r) => _setDraft(_draft.copyWith(
-            language: _draft.language.copyWith(
-              id: DesignLanguage.custom,
-              label: context.l10n.custom,
-              card: r,
-            ),
-          )),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppFieldLabel(context.l10n.toggleRecipe),
-        RecipeEditor(
-          recipe: _draft.language.toggle,
-          onChanged: (r) => _setDraft(_draft.copyWith(
-            language: _draft.language.copyWith(
-              id: DesignLanguage.custom,
-              label: context.l10n.custom,
-              toggle: r,
-            ),
-          )),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppFieldLabel(context.l10n.fabRecipe),
-        RecipeEditor(
-          recipe: _draft.language.fab,
-          onChanged: (r) => _setDraft(_draft.copyWith(
-            language: _draft.language.copyWith(
-              id: DesignLanguage.custom,
-              label: context.l10n.custom,
-              fab: r,
-            ),
-          )),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppFieldLabel(context.l10n.inputRecipe),
-        RecipeEditor(
-          recipe: _draft.language.input,
-          onChanged: (r) => _setDraft(_draft.copyWith(
-            language: _draft.language.copyWith(
-              id: DesignLanguage.custom,
-              label: context.l10n.custom,
-              input: r,
-            ),
-          )),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        AppFieldLabel(context.l10n.chatBubbleRecipe),
-        RecipeEditor(
-          recipe: _draft.language.chatBubble,
-          onChanged: (r) => _setDraft(_draft.copyWith(
-            language: _draft.language.copyWith(
-              id: DesignLanguage.custom,
-              label: context.l10n.custom,
-              chatBubble: r,
-            ),
-          )),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(
-          context.l10n.tipUseTheJsonTabFor,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.lg),
-        LanguagePreview(pack: _draft),
-      ];
+  Widget _preview() => ThemePreview(
+    pack: _model.draft,
+    brightness: _model.scope.brightness ?? _model.brightness,
+    window: _model.scope.window ?? WindowKind.phone,
+  );
 
-  List<Widget> _jsonTab(ColorScheme scheme) => [
-        AppFieldLabel(context.l10n.decillionThemeV1Json),
-        TextField(
-          controller: _json,
-          maxLines: 18,
-          style: const TextStyle(
-            fontFamily: 'monospace',
-            fontSize: AppText.small,
-            height: 1.35,
+  Widget _footer(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_model.error case final error?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(error, style: TextStyle(color: context.palette.danger)),
           ),
-          onChanged: (_) {},
+        Wrap(
+          spacing: context.space(8),
+          runSpacing: context.space(8),
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton(
+              onPressed: _busy ? null : _tryOn,
+              child: Text(context.l10n.previewOnDevice),
+            ),
+            FilledButton(
+              onPressed: _busy ? null : _save,
+              child: Text(_busy ? context.l10n.saving : context.l10n.saveTheme),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: TextButton.icon(
-            onPressed: _syncJsonIntoDraft,
-            icon: const Icon(AppIcons.refreshCw),
-            label: Text(context.l10n.applyJsonToDraft),
+      ],
+    ),
+  );
+
+  // -- Steps ----------------------------------------------------------------
+
+  List<Widget> _start(BuildContext context) => [
+    AppFieldLabel(context.l10n.name),
+    TextField(controller: _name, onChanged: (v) => _model.name = v),
+    SizedBox(height: context.space(8)),
+    AppFieldLabel(context.l10n.description),
+    TextField(
+      controller: _description,
+      maxLines: 2,
+      onChanged: (v) => _model.description = v,
+    ),
+    SectionTitle(context.l10n.startFromBuiltin),
+    _Choices(
+      choices: {
+        for (final pack in DefaultThemePacks.all)
+          pack.id: context.l10n.dataLoose(pack.meta.name),
+      },
+      chosen: _model.baseId,
+      onChosen: (id) {
+        _model.startFrom(DefaultThemePacks.byId(id));
+        _description.text = _model.description;
+      },
+    ),
+    SectionTitle(context.l10n.designLanguage),
+    Text(
+      inLanguage(
+        'Takes on the shapes, sizes and spacing of a known design language. '
+            'Your colours stay.',
+        'شکل‌ها، اندازه‌ها و فاصله‌های یک زبان طراحی شناخته‌شده را می‌گیرد. '
+            'رنگ‌ها همان می‌مانند.',
+      ),
+      style: AppRow.subtitleStyle(context),
+    ),
+    SizedBox(height: context.space(8)),
+    _Choices(
+      choices: {
+        for (final name in DesignStyles.names) name: DesignStyles.labelOf(name),
+      },
+      onChosen: _model.useStyle,
+    ),
+    ListCard(
+      children: [
+        AppRow(
+          title: context.l10n.publishToStore,
+          subtitle: Text(
+            context.l10n.submitForMarketplaceReview,
+            style: AppRow.subtitleStyle(context),
+          ),
+          end: PackSwitch(
+            value: _publish,
+            onChanged: (v) => setState(() => _publish = v),
+          ),
+          onTap: () => setState(() => _publish = !_publish),
+        ),
+      ],
+    ),
+  ];
+
+  List<Widget> _design(BuildContext context) {
+    final props = Props.of(_group).toList();
+    // The colours are many: first what all of them come from.
+    final sections = _group == PropGroup.color
+        ? {
+            '': [
+              for (final p in props)
+                if (!ColorProps.roles.contains(p) &&
+                    !ColorProps.parts.contains(p))
+                  p,
+            ],
+            inLanguage('Each colour', 'تک‌تک رنگ‌ها'): ColorProps.roles,
+            inLanguage(
+              'Accent of one place',
+              'رنگ هر بخش از برنامه',
+            ): ColorProps.parts,
+          }
+        : {'': props};
+    return [
+      _Choices(
+        choices: {for (final g in PropGroup.values) g: g.label},
+        chosen: _group,
+        onChosen: (g) => setState(() => _group = g),
+      ),
+      SizedBox(height: context.space(8)),
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              inLanguage('Counts for', 'برای'),
+              style: AppRow.subtitleStyle(context),
+            ),
+          ),
+          DropdownButton<StudioScope>(
+            value: _model.scope,
+            onChanged: (s) => _model.scope = s ?? StudioScope.all,
+            items: [
+              for (final s in StudioScope.values)
+                DropdownMenuItem(value: s, child: Text(s.label)),
+            ],
+          ),
+        ],
+      ),
+      for (final MapEntry(key: name, value: props) in sections.entries) ...[
+        if (name.isNotEmpty) SectionTitle(name),
+        ListCard(
+          inset: 0,
+          children: [
+            for (final p in props)
+              PropEditor(key: ValueKey(p.path), model: _model, prop: p),
+          ],
+        ),
+      ],
+      if (_model.findings.isNotEmpty) ...[
+        SectionTitle(
+          inLanguage(
+            'Changed to keep the standards',
+            'برای رعایت استانداردها تغییر کرد',
           ),
         ),
-      ];
+        ListCard(
+          inset: 0,
+          children: [for (final f in _model.findings) _FindingRow(f)],
+        ),
+      ],
+    ];
+  }
+
+  List<Widget> _parts(BuildContext context) => [
+    Text(
+      inLanguage(
+        'Parts of the app this theme leaves out. A theme can also draw them '
+            'itself, or add pages of its own, in its file.',
+        'بخش‌هایی از برنامه که این تم نشان نمی‌دهد. تم می‌تواند در فایلش آن‌ها '
+            'را خودش بکشد یا صفحه‌های تازه اضافه کند.',
+      ),
+      style: AppRow.subtitleStyle(context),
+    ),
+    SizedBox(height: context.space(8)),
+    ListCard(
+      inset: 0,
+      children: [
+        for (final (slot, name) in [
+          (
+            ThemeChromeSlots.workspaceRail,
+            inLanguage('Rail of a workspace', 'ستون کناری فضای کار'),
+          ),
+          (
+            ThemeChromeSlots.workspaceHeader,
+            inLanguage('Bar over a workspace', 'نوار بالای فضای کار'),
+          ),
+          (
+            ThemeChromeSlots.feedAssistant,
+            inLanguage('Assistant on the home page', 'دستیار در صفحه‌ی خانه'),
+          ),
+        ])
+          AppRow(
+            title: name,
+            end: PackSwitch(
+              value: !_model.draft.ui.disabled.contains(slot),
+              onChanged: (v) => _model.setPage(slot, shown: v),
+            ),
+          ),
+      ],
+    ),
+  ];
+
+  List<Widget> _file(BuildContext context) => [
+    Text(
+      inLanguage(
+        'This is the whole theme. A change counts once you use it.',
+        'این همه‌ی تم است. هر تغییر بعد از اعمال حساب می‌شود.',
+      ),
+      style: AppRow.subtitleStyle(context),
+    ),
+    SizedBox(height: context.space(8)),
+    TextField(
+      controller: _json,
+      maxLines: 18,
+      textDirection: TextDirection.ltr,
+      style: TextStyle(
+        fontFamily: 'monospace',
+        fontSize: context.text.small,
+        height: 1.35,
+      ),
+    ),
+    Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: () => _model.loadJson(_json.text),
+        icon: const Icon(AppIcons.refreshCw),
+        label: Text(context.l10n.applyJsonToDraft),
+      ),
+    ),
+  ];
 }
 
+class _Choices<T> extends StatelessWidget {
+  const _Choices({required this.choices, required this.onChosen, this.chosen});
+  final Map<T, String> choices;
+  final T? chosen;
+  final ValueChanged<T> onChosen;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: context.space(8),
+    runSpacing: context.space(4),
+    children: [
+      for (final e in choices.entries)
+        ChoiceChip(
+          label: Text(e.value),
+          selected: e.key == chosen,
+          onSelected: (_) => onChosen(e.key),
+        ),
+    ],
+  );
+}
+
+/// What the theme asked for, what it got, and why.
+class _FindingRow extends StatelessWidget {
+  const _FindingRow(this.finding);
+  final Finding finding;
+
+  @override
+  Widget build(BuildContext context) {
+    final prop = Props.byPath[finding.name];
+    return AppRow(
+      title: prop?.label ?? finding.name,
+      titleLines: 2,
+      subtitle: Text(
+        finding.why,
+        textDirection: TextDirection.ltr,
+        style: AppRow.subtitleStyle(context),
+      ),
+      end: prop == null ? null : const Icon(AppIcons.info),
+      onTap: prop == null ? null : () => showStandard(context, prop),
+    );
+  }
+}

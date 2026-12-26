@@ -6,6 +6,8 @@ import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
 import 'elpian_icon.dart';
 import '../../design/widgets/app_fab.dart';
+import '../../design/customization/props/layout_props.dart';
+import '../../design/theme/style_context.dart';
 
 /// `Scaffold`: the Material page structure, with every slot filled from
 /// children.
@@ -102,14 +104,18 @@ class ElpianScaffold {
       return v is bool ? v : fallback;
     }
 
-    return Scaffold(
+    return Builder(
+      builder: (context) => Scaffold(
       appBar: appBar,
       body: bodyWidget,
       drawer: drawer,
       endDrawer: endDrawer,
       floatingActionButton: fab,
       floatingActionButtonLocation:
-          _fabLocation(node.props['floatingActionButtonLocation']),
+          _fabLocation(node.props['floatingActionButtonLocation']) ??
+          (context.style(LayoutProps.fab) == Side.start
+              ? FloatingActionButtonLocation.startFloat
+              : null),
       bottomNavigationBar: bottomNavigationBar,
       bottomSheet: bottomSheet,
       persistentFooterButtons: footerButtons.isEmpty ? null : footerButtons,
@@ -129,6 +135,7 @@ class ElpianScaffold {
       onEndDrawerChanged: e.has('enddrawerchange')
           ? (open) => e.emit('enddrawerchange', data: {'open': open})
           : null,
+    ),
     );
   }
 
@@ -234,13 +241,13 @@ class ElpianFloatingActionButton {
           'surface' => (scheme.surfaceContainerHigh, scheme.primary),
           'filled' => (scheme.primary, scheme.onPrimary),
           _ => (
-            fabTheme.backgroundColor ?? AppFab.containerOf(scheme),
-            fabTheme.foregroundColor ?? AppFab.inkOf(scheme),
+            fabTheme.backgroundColor ?? AppFab.colorsOf(context).$1,
+            fabTheme.foregroundColor ?? AppFab.colorsOf(context).$2,
           ),
         };
         final background = node.style?.backgroundColor ?? bg;
         final foreground = node.style?.color ?? fg;
-        final mistShape = fabTheme.shape ?? AppFab.shapeOf(scheme);
+        final mistShape = fabTheme.shape ?? AppFab.shapeOf(context);
         final iconSize = switch (size) {
           'large' => 36.0,
           'small' => 20.0,

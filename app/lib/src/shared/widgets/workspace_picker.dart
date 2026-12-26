@@ -5,7 +5,6 @@ import '../../core/l10n/l10n.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/app_spacing.dart';
 import '../../design/tokens/app_surfaces.dart';
 import '../../design/tokens/app_text.dart';
@@ -407,10 +406,9 @@ class _DockedHere extends StatelessWidget {
             ),
     );
 
-    final tileCorners = ThemeChrome.softCardCorners(context);
+    final tileCorners = ThemeChrome.cardCorners(context);
     final ringOuter = context.avatarBorderRadius(56);
     final ringInner = context.avatarBorderRadius(48);
-    final paper = ThemeChrome.isPaper(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -445,10 +443,8 @@ class _DockedHere extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: ringOuter,
                           border: Border.all(
-                            color: paper
-                                ? scheme.outlineVariant
-                                : accent.withValues(alpha: .2),
-                            width: paper ? 1 : 1.5,
+                            color: accent.withValues(alpha: .2),
+                            width: 1.5,
                           ),
                         ),
                       ),
@@ -457,13 +453,9 @@ class _DockedHere extends StatelessWidget {
                         height: 48,
                         decoration: BoxDecoration(
                           borderRadius: ringInner,
-                          color: paper ? scheme.surface : null,
-                          border: paper
-                              ? Border.all(color: scheme.outline)
-                              : null,
-                          gradient: paper
-                              ? null
-                              : SweepGradient(
+                          color: null,
+                          border: null,
+                          gradient: SweepGradient(
                                   colors: [
                                     accent,
                                     accent.withValues(alpha: .25),
@@ -563,10 +555,7 @@ class _PortalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final corners = ThemeChrome.softCardCorners(
-      context,
-      dense ? AppShape.inner : AppShape.card,
-    );
+    final corners = ThemeChrome.cardCorners(context);
     final avatarR = dense ? 18.0 : 22.0;
     final glowCorners = context.avatarBorderRadius(72);
     final atmospheric = ThemeChrome.paintsAtmosphere(context);
@@ -751,10 +740,7 @@ class _NewPortalTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final corners = ThemeChrome.softCardCorners(
-      context,
-      dense ? AppShape.inner : AppShape.card,
-    );
+    final corners = ThemeChrome.cardCorners(context);
     final iconSize = dense ? 36.0 : 44.0;
     final iconCorners = context.avatarBorderRadius(iconSize);
     return Material(

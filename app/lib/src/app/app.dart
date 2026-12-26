@@ -20,6 +20,7 @@ import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
 import '../shared/navigation/app_routes.dart';
 import '../design/layout/pane_layout.dart';
+import '../design/customization/theme_changes.dart';
 
 /// A platform's own home (its published frontend), loaded on first use.
 final _platformHome = DeferredLoader(() => platform.loadLibrary());
@@ -109,6 +110,19 @@ class _BuddyAppState extends State<BuddyApp> {
     super.dispose();
   }
 
+  /// The theme in the light and on the window it is seen on.
+  ThemeData _themeIn(BuildContext context, Brightness brightness) =>
+      AppTheme.fromPack(
+        themePacks.pack,
+        brightness,
+        accent: settings.accent,
+        paletteId: settings.paletteId,
+        // Follows the window only where the theme treats windows differently.
+        window: themePacks.pack.changes.windows.isEmpty
+            ? WindowKind.phone
+            : WindowKind.ofWidth(MediaQuery.sizeOf(context).width),
+      );
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: Listenable.merge([settings, themePacks]),
@@ -120,16 +134,8 @@ class _BuddyAppState extends State<BuddyApp> {
           navigatorKey: appNavigatorKey,
           debugShowCheckedModeBanner: false,
           title: PlatformMode.active ? PlatformMode.slug : 'Buddy',
-          theme: AppTheme.lightWith(
-            settings.accent,
-            pack: themePacks.pack,
-            paletteId: settings.paletteId,
-          ),
-          darkTheme: AppTheme.darkWith(
-            settings.accent,
-            pack: themePacks.pack,
-            paletteId: settings.paletteId,
-          ),
+          theme: _themeIn(context, Brightness.light),
+          darkTheme: _themeIn(context, Brightness.dark),
           themeMode: settings.themeMode,
           // Language: the person's choice (null follows the device, then
           // English). Persian is right-to-left, and the framework mirrors

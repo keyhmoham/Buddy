@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_text.dart';
-import '../theme/app_theme.dart';
-import '../tokens/buddy_tokens.dart';
+import '../standards/contrast.dart';
 import '../tokens/design_palette.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/theme_roles.dart';
@@ -56,14 +55,13 @@ class SkyIconBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final a = accent ?? scheme.primary;
-    final packIcon = BuddyTokens.maybeOf(context)?.language.iconSize;
     return Container(
       width: size,
       height: size,
       decoration: context.iconWellDecoration(accent: a, size: size),
       child: Icon(
         icon,
-        size: iconSize ?? packIcon ?? (size * .48),
+        size: iconSize ?? context.iconSize(22),
         color: a,
       ),
     );
@@ -204,7 +202,7 @@ class SoftMetaChip extends StatelessWidget {
         : Color.alphaBlend(accent!.withValues(alpha: .14), p.card);
     final ink = accent == null
         ? p.onSoft
-        : AppTheme.readableOn(fill, accent!, 4.5);
+        : readableOn(fill, accent!, 4.5);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
       decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),

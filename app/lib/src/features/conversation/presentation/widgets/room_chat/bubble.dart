@@ -42,7 +42,7 @@ mixin _RoomChatBubble on _RoomChatBase {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: TelegramChat.nameSize,
+                fontSize: AppText.label,
                 fontWeight: FontWeight.w600,
                 color: tg.name(mine),
               ),
@@ -54,7 +54,7 @@ mixin _RoomChatBubble on _RoomChatBase {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: TelegramChat.nameSize,
+                fontSize: AppText.label,
                 fontStyle: original == null ? FontStyle.italic : FontStyle.normal,
                 color: fg,
               ),
@@ -112,13 +112,12 @@ mixin _RoomChatBubble on _RoomChatBase {
     // Every person's message sits in a bubble (yours tinted, theirs neutral);
     // what an agent writes is long-form and stays plain text on the page, under
     // its name. A direct chat has no avatars or names: it is two people.
-    final flat = context.flatDesign;
-    final boxed = !sender.agent || (flat && !widget.plainAgents);
+    final boxed = !sender.agent || !widget.plainAgents;
     final tg = TelegramChat.of(context);
     // Telegram's own ink on its own bubbles; what an agent writes sits on the page, so it keeps the theme's.
     final fg = boxed ? tg.text(mine) : scheme.onSurface;
     final faint = boxed ? tg.time(mine) : fg.withValues(alpha: .6);
-    final bool direct = widget.receipts || (flat && widget.twoPeople);
+    final bool direct = widget.receipts || widget.twoPeople;
     final images = m.attachments.where((f) => f.isImage && !f.isFolder).toList();
     final hasText = m.body.trim().isNotEmpty;
     // A photo (or photos) alone is the whole bubble: a thin frame, the time on the picture.
@@ -134,33 +133,18 @@ mixin _RoomChatBubble on _RoomChatBase {
         !m.edited;
     final media = m.attachments.where((f) => (f.isImage || f.isVideo) && !f.isFolder).toList();
     final withPhoto = boxed && (media.isNotEmpty || (custom != null && (framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop)));
-    final stampInBody = !flat && custom != null && framing == BodyFraming.plain;
-    // A short plain line carries its time on the same line (as Telegram does), not on a line of its own.
     // The app's own design gives the time a line of its own under every message.
-    final inlineStamp = !flat &&
-        boxed &&
-        !withPhoto &&
-        m.attachments.isEmpty &&
-        m.replyTo.isEmpty &&
-        widget.bodyBuilder == null &&
-        hasText &&
-        !RegExp(r'[`*_#>\[|]').hasMatch(m.body) &&
-        (deps == null || proxyPathIn(m.body) == null) &&
-        m.reactions.isEmpty;
     // What the assistant writes is a page to read: no time under it.
-    final lineStamp = (flat && boxed) || (!flat && !photoOnly && !inlineStamp && !stampInBody);
     final stampReserve = (m.edited ? 64.0 : 34.0) + (mine && widget.receipts ? 20 : 0);
     // The time sits at the end of the text it belongs to: an English message in the Persian app ends on the right, a
     // Persian one in the English app on the left, whatever the app's own direction is.
-    final bodyDir = flat
-        ? Directionality.of(context)
-        : scriptDirectionOf(m.body) ?? Directionality.of(context);
+    final bodyDir = Directionality.of(context);
     final width = MediaQuery.sizeOf(context).width;
     // What an agent writes is long: it takes the line's whole width.
     final bubbleMax = sender.agent
         ? 540.0
-        : TelegramChat.maxBubble(width, flat: flat);
-    final photoWidth = bubbleMax.clamp(200.0, 300.0) - (flat ? 8 : 0);
+        : TelegramChat.maxBubble(context, width);
+    final photoWidth = bubbleMax.clamp(200.0, 300.0) - 8;
 
     Widget stamp({required bool onPhoto}) {
       final ink = onPhoto ? Colors.white : faint;
@@ -179,7 +163,7 @@ mixin _RoomChatBubble on _RoomChatBase {
                       }
                     },
             )
-          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: TelegramChat.timeSize, height: flat ? 1.55 : 1.1, color: ink));
+          : Text(time, textDirection: TextDirection.ltr, style: TextStyle(fontSize: AppText.small, height: 1.55, color: ink));
       final row = Directionality(
         textDirection: onPhoto ? Directionality.of(context) : bodyDir,
         child: Row(
@@ -219,10 +203,10 @@ mixin _RoomChatBubble on _RoomChatBase {
               _actions?.mediaBytes(file) ?? Future.value(Uint8List(0)),
           mine: mine,
           compact: boxed && f.isImage,
-          radius: flat && withPhoto
+          radius: withPhoto
               ? 14
               : photoOnly
-              ? TelegramChat.mediaRadius
+              ? 14
               : 0,
           maxWidth: boxed && (f.isImage || f.isVideo) ? photoWidth : 240,
           overlay: overlay,
@@ -231,9 +215,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     // The text of a bubble keeps its own side padding when a photo takes the frame's edge.
     Widget pad(Widget w) => withPhoto
         ? Padding(
-            padding: flat
-                ? const EdgeInsets.symmetric(horizontal: 8, vertical: 1)
-                : const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
             child: w,
           )
         : w;
@@ -242,17 +224,11 @@ mixin _RoomChatBubble on _RoomChatBase {
     final bubble = Container(
       clipBehavior: withPhoto && !photoOnly ? Clip.antiAlias : Clip.none,
       padding: !boxed
-          ? (flat
-                ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
-                : const EdgeInsets.symmetric(vertical: 2))
-          : flat
-          ? (withPhoto
-                ? const EdgeInsets.all(4)
-                : const EdgeInsets.symmetric(horizontal: 12, vertical: 8))
+          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
           : withPhoto
-          ? (photoOnly ? EdgeInsets.zero : const EdgeInsets.only(bottom: 4))
-          : TelegramChat.padding,
-      decoration: boxed && (flat || !photoOnly)
+                ? const EdgeInsets.all(4)
+                : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: boxed
           ? ThemeChrome.messageBubble(
               context,
               mine: mine,
@@ -263,8 +239,10 @@ mixin _RoomChatBubble on _RoomChatBase {
       child: DefaultTextStyle.merge(
         style: TextStyle(
           color: fg,
-          fontSize: TelegramChat.textSize,
-          height: !flat ? 1.25 : (boxed ? 1.55 : 1.75),
+          fontSize: AppText.body,
+          height: context.style(
+            boxed ? TextProps.rowLine : TextProps.longLine,
+          ),
         ),
         child: Stack(
           children: [
@@ -285,7 +263,7 @@ mixin _RoomChatBubble on _RoomChatBase {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: TelegramChat.nameSize,
+                            fontSize: AppText.label,
                             fontWeight: FontWeight.w600,
                             color: tg.sender(context, m.senderId),
                           ),
@@ -302,51 +280,15 @@ mixin _RoomChatBubble on _RoomChatBase {
             if (m.replyTo.isNotEmpty) pad(_quote(m, fg)),
             if (custom != null)
               withPhoto
-                  ? (photoOnly
-                        ? (flat
-                              ? custom
-                              : Stack(children: [custom, PositionedDirectional(end: 7, bottom: 6, child: stamp(onPhoto: true))]))
-                        : custom)
-                  : stampInBody
-                  ? BubbleStamp(
-                      reserve: (m.edited ? 64 : 34) + (mine && widget.receipts ? 20 : 0),
-                      stamp: stamp(onPhoto: false),
-                      child: pad(custom),
-                    )
+                  ? custom
                   : pad(custom)
             else ...[
               for (var i = 0; i < m.attachments.length; i++)
                 Padding(
-                  padding: EdgeInsets.only(bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : (flat ? 4 : 3)) : 4),
-                  child: attachment(
-                    m,
-                    m.attachments[i],
-                    overlay: !flat && photoOnly && i == m.attachments.length - 1
-                        ? stamp(onPhoto: true)
-                        : null,
-                  ),
+                  padding: EdgeInsets.only(bottom: photoOnly ? (i == m.attachments.length - 1 ? 0 : 4) : 4),
+                  child: attachment(m, m.attachments[i]),
                 ),
-              if (hasText && inlineStamp)
-                // The time rides at the end of the last line (or under it when the line is full): the bubble is only as wide as its text.
-                Directionality(
-                  textDirection: bodyDir,
-                  child: Stack(
-                  children: [
-                    Text.rich(
-                        TextSpan(
-                          children: [
-                            TextSpan(text: m.body.trim()),
-                            WidgetSpan(
-                              alignment: PlaceholderAlignment.bottom,
-                              child: SizedBox(width: (m.edited ? 64 : 34) + (mine && widget.receipts ? 20 : 0), height: 14),
-                            ),
-                          ],
-                        ),
-                      ),
-                    PositionedDirectional(end: 0, bottom: 1, child: stamp(onPhoto: false)),
-                  ],
-                ))
-              else if (hasText)
+              if (hasText)
                 for (final w in _agUiBody(context, m, deps, fg))
                   pad(AutoDirection(text: m.body, child: w)),
             ],
@@ -369,17 +311,15 @@ mixin _RoomChatBubble on _RoomChatBase {
             pad(_reactionChips(m, fg)),
             // The time sits on a line of its own under the content, drawn over this space: the bubble is as wide as its
             // content (at least wide enough for the time), never as wide as the room allows.
-            if (lineStamp)
-              flat
-                  ? SizedBox(height: 20, width: stampReserve + (withPhoto ? 16 : 0))
-                  : pad(SizedBox(height: 16, width: stampReserve)),
+            if (boxed)
+              SizedBox(height: 20, width: stampReserve + (withPhoto ? 16 : 0)),
           ],
         ),
-            if (lineStamp)
+            if (boxed)
               Positioned(
-                left: bodyDir == TextDirection.rtl ? (withPhoto ? (flat ? 8 : 11) : 0) : null,
-                right: bodyDir == TextDirection.ltr ? (withPhoto ? (flat ? 8 : 11) : 0) : null,
-                bottom: flat ? 0 : (withPhoto ? 5 : 1),
+                left: bodyDir == TextDirection.rtl ? (withPhoto ? 8 : 0) : null,
+                right: bodyDir == TextDirection.ltr ? (withPhoto ? 8 : 0) : null,
+                bottom: 0,
                 child: stamp(onPhoto: false),
               ),
           ],
@@ -389,12 +329,12 @@ mixin _RoomChatBubble on _RoomChatBase {
     // Beside someone else's bubble in a group: their picture, at the foot of their run.
     final showAvatar = boxed && !mine && !direct;
     Widget? avatar;
-    if (sender.agent && widget.plainAgents && flat) {
+    if (sender.agent && widget.plainAgents) {
       avatar = null;
     } else if (sender.agent) {
       avatar = SizedBox(
-        width: flat ? 32 : 36,
-        child: (flat ? joinedBelow : continued)
+        width: 32,
+        child: joinedBelow
             ? null
             : _tappableFace(m, BotAvatar(
                 bot:
@@ -408,7 +348,7 @@ mixin _RoomChatBubble on _RoomChatBase {
                       status: '',
                       avatar: _avatarOf(m),
                     ),
-                radius: flat ? 16 : 15,
+                radius: 16,
               )),
       );
     } else if (showAvatar) {
@@ -418,10 +358,8 @@ mixin _RoomChatBubble on _RoomChatBase {
             ? null
             : Builder(
                 builder: (context) {
-                  final faceSize = flat ? 32.0 : 30.0;
-                  final corners = flat
-                      ? BorderRadius.circular(11)
-                      : context.avatarBorderRadius(faceSize);
+                  final faceSize = 32.0;
+                  final corners = context.avatarBorderRadius(faceSize);
                   final picture =
                       _actions?.avatarOf(m) ?? Avatars.of(_avatarOf(m));
                   final face = AvatarFace(
@@ -429,16 +367,8 @@ mixin _RoomChatBubble on _RoomChatBase {
                     borderRadius: corners,
                     foregroundImage: picture,
                     onImageError: picture == null ? null : (_, __) {},
-                    backgroundColor: flat
-                        ? Colors.transparent
-                        : ThemeRoles.wellFill(context),
-                    child: flat
-                        ? LetterTile(sender.name, size: faceSize)
-                        : Icon(
-                            AppIcons.person,
-                            size: 17,
-                            color: ThemeRoles.wellInk(context),
-                          ),
+                    backgroundColor: Colors.transparent,
+                    child: LetterTile(sender.name, size: faceSize),
                   );
                   return _tappableFace(m, face);
                 },
@@ -447,20 +377,18 @@ mixin _RoomChatBubble on _RoomChatBase {
     }
     final row = Padding(
       padding: EdgeInsets.only(
-        top: flat ? ChatMetrics.messageGap : (continued ? 2 : 8),
+        top: context.space(context.style(ChatProps.gap)),
       ),
       child: Row(
         mainAxisAlignment: mine
             ? MainAxisAlignment.end
             : MainAxisAlignment.start,
-        crossAxisAlignment: sender.agent && !flat
-            ? CrossAxisAlignment.start
-            : CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           if (mine) const SizedBox(width: 32),
           if (!mine && avatar != null) ...[
             avatar,
-            SizedBox(width: flat ? 8 : 6),
+            const SizedBox(width: 8),
           ],
           Flexible(
             child: ConstrainedBox(
@@ -470,29 +398,7 @@ mixin _RoomChatBubble on _RoomChatBase {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  if (sender.agent && !boxed && !flat && !continued)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: 4, bottom: 3),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              sender.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: AppText.small,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.tertiary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          MiniTag('AI', scheme.tertiary),
-                        ],
-                      ),
-                    ),
+                  
                   Builder(
                     builder: (bubbleCtx) => GestureDetector(
                       behavior: HitTestBehavior.opaque,
@@ -513,7 +419,7 @@ mixin _RoomChatBubble on _RoomChatBase {
               ),
             ),
           ),
-          if (!flat) SizedBox(width: mine ? 8 : 12),
+          
         ],
       ),
     );

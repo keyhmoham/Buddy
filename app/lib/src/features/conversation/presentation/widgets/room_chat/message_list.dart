@@ -101,12 +101,13 @@ mixin _RoomChatMessageList on _RoomChatBase {
   }) => LayoutBuilder(
     builder: (context, box) {
       // A wide pane keeps the talk in one column that is easy to read.
-      final spare = (box.maxWidth - ChatMetrics.column) / 2;
+      final spare =
+          (box.maxWidth - context.style(LayoutProps.readingWidth)) / 2;
       return ChatList(
-        atEnd: context.flatDesign,
+        atEnd: true,
         controller: _chatScroll,
         cacheExtent: _messageCacheExtent,
-        padding: context.flatDesign && spare > padding.left
+        padding: spare > padding.left
             ? padding.copyWith(left: spare, right: spare)
             : padding,
         children: children,
@@ -114,12 +115,15 @@ mixin _RoomChatMessageList on _RoomChatBase {
     },
   );
 
-  CustomPainter _wall(BuildContext context) => context.flatDesign
-      ? ChatWallPainter(context.palette)
-      : ChatPatternPainter(
+  CustomPainter _wall(BuildContext context) =>
+      switch (context.style(ChatProps.wall)) {
+        ChatWall.glow => ChatWallPainter(context.palette),
+        ChatWall.plain => ChatWallPainter(context.palette, glow: false),
+        ChatWall.pattern => ChatPatternPainter(
           Theme.of(context).colorScheme.primary,
           widget.room,
-        );
+        ),
+      };
 
   Widget _typingRow() {
     final scheme = Theme.of(context).colorScheme;

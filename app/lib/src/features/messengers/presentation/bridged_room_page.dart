@@ -58,6 +58,8 @@ import '../../../domain/models/room_message.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../domain/models/gateway_exception.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';
@@ -121,7 +123,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   void _openThread(String id) {
     if (!mounted || widget.repo.chat(id) == null) return;
     unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl),
+      builder: (_) => PlaceAccent(ColorProps.chat, child: BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl)),
     )));
   }
 
@@ -142,7 +144,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       if (id.isNotEmpty && id != widget.chatId && widget.repo.chat(id) != null) {
         // The network gave the joined chat another id: the page follows it.
         await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-          builder: (_) => BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl),
+          builder: (_) => PlaceAccent(ColorProps.chat, child: BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl)),
         ));
         return;
       }
@@ -274,7 +276,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     }
     if (!mounted) return;
     await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => BridgedChatView(dependencies: deps, chat: summaryOfBridged(chat!, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? '')),
+      builder: (_) => PlaceAccent(ColorProps.chat, child: BridgedChatView(dependencies: deps, chat: summaryOfBridged(chat!, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? ''))),
     ));
   }
 

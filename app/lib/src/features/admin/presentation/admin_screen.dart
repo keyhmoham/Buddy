@@ -938,7 +938,7 @@ class AdminScreenState extends State<AdminScreen> {
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius:
-                          BorderRadius.circular(AppShape.cardOf(context)+ 4),
+                          BorderRadius.circular(AppShape.innerOf(context)+ 4),
                       side: context.surfaceEdge(SurfaceRole.card),
                     ),
                     child: content,

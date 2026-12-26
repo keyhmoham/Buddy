@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../data/workspace_files.dart';
 import '../../../design/widgets/app_dialog.dart';
@@ -164,11 +163,7 @@ Future<bool> confirmFileDelete(
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: ThemeChrome.glassFill(
-                dialog,
-                Theme.of(dialog).colorScheme.error,
-                ink: Theme.of(dialog).colorScheme.onError,
-              ),
+              backgroundColor: Theme.of(dialog).colorScheme.error,
               foregroundColor: Theme.of(dialog).colorScheme.onError,
             ),
             onPressed: () => Navigator.pop(dialog, true),

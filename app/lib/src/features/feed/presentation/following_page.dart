@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
@@ -12,6 +11,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'search_feed_view_model.dart';
+import '../../../design/layout/app_layout.dart';
 
 /// The Following feed as its own page: posts, load-more, and Post.
 class FollowingPage extends StatefulWidget {
@@ -56,7 +56,10 @@ class _FollowingPageState extends State<FollowingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final pad = math.max(16.0, (MediaQuery.sizeOf(context).width - 760) / 2);
+    final pad = AppLayout.columnMargin(
+      context,
+      MediaQuery.sizeOf(context).width,
+    );
     return Scaffold(
       appBar: PageAppBar(
         title: Text(appL10n.data('Following')),
@@ -127,7 +130,7 @@ class _EmptyFeed extends StatelessWidget {
             decoration: ShapeDecoration(
               color: context.surfaceColor(SurfaceRole.inset),
               shape: RoundedRectangleBorder(
-                borderRadius: AppShape.borderRadius(context, 28),
+                borderRadius: AppShape.borderRadius(context, AppShape.inner),
               ),
             ),
             child: Icon(

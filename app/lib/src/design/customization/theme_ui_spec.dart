@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens/app_icons.dart';
-import 'shell_layout.dart';
+import 'feature_slots.dart';
 
 /// How a theme-declared Elpian surface attaches to a shell / chrome slot.
 enum ThemeSurfaceMode {
@@ -246,6 +246,10 @@ abstract final class ThemeChromeSlots {
     callOverlay,
   };
 
+  /// Without these nobody could change the page or leave a call. A theme may
+  /// draw them itself, but not take them away.
+  static const required = <String>{homeTabBar, callOverlay};
+
   static bool isKnown(String id) => known.contains(id);
 }
 
@@ -299,6 +303,7 @@ class ThemeUiSpec {
       disabled.isEmpty && surfaces.isEmpty && islands.isEmpty;
 
   bool isDisabled(String slot) {
+    if (ThemeChromeSlots.required.contains(slot)) return false;
     for (final id in ThemeSlotAliases.equivalents(slot)) {
       if (disabled.contains(id)) return true;
     }

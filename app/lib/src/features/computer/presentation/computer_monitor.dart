@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'space_computer.dart';
+import '../../../design/tokens/design_palette.dart';
 
 /// The colors of a screen: the same in light and dark themes, as a real one.
 abstract final class Screen {
@@ -24,7 +25,7 @@ Color computerStateColor(ComputerState s, [BuildContext? context]) =>
         context != null ? AppColors.dangerOf(context) : AppColors.danger,
       ComputerState.asleep =>
         context != null ? AppColors.warningOf(context) : AppColors.warning,
-      ComputerState.none => AppColors.muted,
+      ComputerState.none => context == null ? Colors.grey : context.palette.muted,
       _ => context != null ? AppColors.cyanOf(context) : AppColors.cyan,
     };
 

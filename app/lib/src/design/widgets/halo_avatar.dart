@@ -1,14 +1,13 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../tokens/buddy_tokens.dart';
+import '../customization/props/props.dart';
 import '../theme/halo_ring_cache.dart';
 import '../theme/theme_chrome.dart';
-import '../customization/theme_pack.dart';
+import '../tokens/design_palette.dart';
 import '../tokens/theme_roles.dart';
 import 'avatar_face.dart';
 
-/// Sweep-gradient **ring** around an avatar — stroke only, never a filled
-/// disc behind the picture. Applied by shared avatar widgets app-wide.
+/// The ring round an avatar, where the theme has one: a line, or the colours
+/// of who it is. Stroke only, never a filled disc behind the picture.
 ///
 /// Pass [identity] (from [HaloRingCache.person] / [HaloRingCache.agent]) so
 /// the same person or agent always gets the same bound colors from the
@@ -33,51 +32,29 @@ class HaloRing extends StatelessWidget {
   /// Ring stroke width (and inset around [child]).
   final double pad;
 
-  /// When set (or derived from the pack), the halo follows avatar corners
-  /// instead of always painting a circle.
+  /// The corners of the avatar; the ring follows them.
   final BorderRadius? borderRadius;
 
   @override
   Widget build(BuildContext context) {
-    // Unified packs: one halo accent (alpha variants only). Legacy multi-hue
-    // identity rings stay only when the pack opts out of unified colouring.
-    final tokens = BuddyTokens.maybeOf(context);
-    // Paper is flat print: no sweep, and no leftover stroke that still reads
-    // as a ring. Cached packs may still say halo_style "ring".
-    if (ThemeChrome.isFlat(context) || tokens?.haloStyle == 'none') return child;
-    final haloAccent = accent ??
-        ThemeRoles.partAccent(context, ThemePartId.halo);
-    final haloSecondary =
-        ThemeRoles.partSecondary(context, ThemePartId.halo);
-    final halo = tokens?.haloStyle ?? 'ring';
-    final solid = halo == 'solid' || halo == 'flat';
-    final colors = solid
-        ? const <Color>[]
-        : (tokens != null &&
-                !tokens.unifiedAccent &&
-                identity.trim().isNotEmpty)
-            ? HaloRingCache.colorsFor(identity)
-            : _accentSweep(haloAccent, haloSecondary);
-    final corners = borderRadius ?? context.avatarBorderRadius(48);
-    final scheme = Theme.of(context).colorScheme;
-    // The pack scales every ring (Sky draws fine lines). The slot around the
-    // avatar stays [pad] wide so layouts do not move; a thinner ring is drawn
-    // flush against the picture, in the outer edge of that slot.
-    final scale = tokens?.haloScale ?? 1;
-    final stroke =
-        solid ? 1.25 : (scale == 1 ? pad : math.min(pad, math.max(1.0, pad * scale)));
+    final ring = context.style(SurfaceProps.avatarRing);
+    if (ring == AvatarRing.none) return child;
+    final line = ring == AvatarRing.line;
     return CustomPaint(
       painter: _HaloRingPainter(
-        colors: colors,
-        solidColor: solid ? scheme.outline : null,
-        stroke: stroke,
-        inset: solid ? null : pad - stroke / 2,
-        borderRadius: corners,
+        colors: line
+            ? const []
+            : identity.trim().isNotEmpty
+            ? HaloRingCache.colorsFor(identity)
+            : _accentSweep(
+                accent ?? ThemeRoles.partAccent(context, ColorProps.halo),
+                context.palette.secondaryAccent,
+              ),
+        solidColor: line ? Theme.of(context).colorScheme.outline : null,
+        stroke: line ? 1.25 : pad,
+        borderRadius: borderRadius ?? context.avatarBorderRadius(48),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(pad),
-        child: child,
-      ),
+      child: Padding(padding: EdgeInsets.all(pad), child: child),
     );
   }
 

@@ -243,7 +243,7 @@ class SharedFileViewer extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           decoration: context.surfaceDecoration(
             SurfaceRole.card,
-            borderRadius: AppShape.borderRadius(context, 28),
+            borderRadius: AppShape.borderRadius(context, AppShape.inner),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

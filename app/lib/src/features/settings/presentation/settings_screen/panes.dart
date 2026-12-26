@@ -24,7 +24,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         // The admin row goes straight to the console, not to a page that
         // only holds its button.
         builder: (_) => pane == _SettingsPane.admin && deps != null
-            ? AdminScreen(dependencies: deps)
+            ? PlaceAccent(ColorProps.admin, child: AdminScreen(dependencies: deps))
             : SettingsScreen._page(pane, dependencies: deps),
       ),
     );
@@ -509,7 +509,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 label: context.l10n.openAdminConsole,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => AdminScreen(dependencies: deps),
+                    builder: (_) => PlaceAccent(ColorProps.admin, child: AdminScreen(dependencies: deps)),
                   ),
                 ),
               ),

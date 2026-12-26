@@ -107,7 +107,7 @@ class _KitKanbanState extends State<KitKanban> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: _over == c ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
-          borderRadius: AppShape.borderRadius(context, 28),
+          borderRadius: AppShape.borderRadius(context, AppShape.inner),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [

@@ -441,7 +441,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
       child: Material(
         color: ThemeChrome.cardFillColor(context),
         shape: RoundedRectangleBorder(
-          borderRadius: ThemeChrome.softCardCorners(context),
+          borderRadius: ThemeChrome.cardCorners(context),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(

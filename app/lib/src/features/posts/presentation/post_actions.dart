@@ -5,7 +5,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../design/widgets/app_dialog.dart';
@@ -28,11 +27,7 @@ Future<bool> confirmDeletePost(BuildContext context) async {
         ),
         FilledButton(
           style: FilledButton.styleFrom(
-            backgroundColor: ThemeChrome.glassFill(
-              context,
-              Theme.of(context).colorScheme.error,
-              ink: Theme.of(context).colorScheme.onError,
-            ),
+            backgroundColor: Theme.of(context).colorScheme.error,
             foregroundColor: Theme.of(context).colorScheme.onError,
           ),
           onPressed: () => Navigator.pop(context, true),
@@ -214,11 +209,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
         ),
         FilledButton.icon(
           style: FilledButton.styleFrom(
-            backgroundColor: ThemeChrome.glassFill(
-              context,
-              scheme.error,
-              ink: scheme.onError,
-            ),
+            backgroundColor: scheme.error,
             foregroundColor: scheme.onError,
           ),
           onPressed: _reason == null

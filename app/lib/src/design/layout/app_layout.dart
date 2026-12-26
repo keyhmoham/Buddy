@@ -2,7 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../customization/props/layout_props.dart';
+import '../theme/style_context.dart';
 import '../tokens/theme_surface.dart';
+import '../widgets/page_parts.dart';
 import 'breakpoints.dart';
 
 /// Shared desktop layout metrics.
@@ -30,14 +33,8 @@ abstract final class AppLayout {
   /// Maximum width for body content on large screens.
   static const double maxContentWidth = 1200;
 
-  /// Maximum width for a single reading column.
-  static const double readingWidth = 760;
-
   /// Modal dialog width cap.
   static const double dialogMaxWidth = 560;
-
-  /// Side sheet / supporting sheet width.
-  static const double sideSheetWidth = 360;
 
   /// Material minimum interactive target.
   static const double minTargetSize = 48;
@@ -46,6 +43,13 @@ abstract final class AppLayout {
   static const Duration motionFast = Duration(milliseconds: 150);
   static const Duration motionMedium = Duration(milliseconds: 300);
   static const Duration motionSlow = Duration(milliseconds: 450);
+
+  /// The space on each side of a page that is [width] wide, so that what is on
+  /// it stays one column that is easy to read.
+  static double columnMargin(BuildContext context, double width) => math.max(
+    context.metrics.gutter,
+    (width - context.style(LayoutProps.readingWidth)) / 2,
+  );
 
   static double pageMargin(AppWindowClass windowClass) => windowClass.margin;
 
@@ -64,17 +68,18 @@ abstract final class AppLayout {
     required double innerWidth,
     required bool leading,
     required bool trailing,
+    double list = listPaneWidth,
   }) {
     if (!leading && !trailing) return (leading: 0, trailing: 0);
     final fixedCount = (leading ? 1 : 0) + (trailing ? 1 : 0);
     final gutters = gutterWidth * fixedCount;
-    final leadPref = leading ? listPaneWidth : 0.0;
+    final leadPref = leading ? list : 0.0;
     final trailPref = trailing ? supportingPaneWidth : 0.0;
     final need = leadPref + trailPref + gutters + flexiblePaneMin;
     if (innerWidth >= need) return (leading: leadPref, trailing: trailPref);
     final share = ((innerWidth - gutters - flexiblePaneMin) / fixedCount).clamp(
       220.0,
-      listPaneWidth,
+      list,
     );
     return (
       leading: leading ? share : 0,

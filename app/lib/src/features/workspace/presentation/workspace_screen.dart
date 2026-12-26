@@ -10,8 +10,7 @@ import '../../../design/layout/breakpoints.dart';
 import '../../../design/layout/feature_visibility.dart';
 import '../../../design/layout/split_pane.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/design_palette.dart';
-import '../../../design/customization/shell_layout.dart';
+import '../../../design/customization/feature_slots.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../domain/models/bot.dart';
@@ -53,6 +52,8 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../domain/models/room_message.dart';
 import 'workspace_explore.dart';
 import 'workspace_desk_windows.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
@@ -284,7 +285,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                             spaceId: spaceId,
                             flat: true,
                           )
-                        : RoomChat(
+                        : PlaceAccent(ColorProps.chat, child: RoomChat(
                             key: ValueKey('$spaceId/${session.currentRoomId}'),
                             room: room!,
                             messages: chatMessages,
@@ -323,7 +324,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                             loadingOlder: chatLoadingOlder,
                             onLoadOlder: session.loadOlderRoomMessages,
                             flat: true,
-                          );
+                          ));
                     final desk = CenterDesk(
                       workspace: workspace,
                       room: room,

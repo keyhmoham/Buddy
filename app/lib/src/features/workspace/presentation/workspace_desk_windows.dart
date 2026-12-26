@@ -10,6 +10,8 @@ import '../../desk/presentation/floating_desk.dart';
 import '../../../shared/files/file_types.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import 'workspace_desk.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 /// A pinned result shown with a tool's app: the app runs once the pin is
 /// opened, not in the preview.
@@ -176,7 +178,7 @@ class DeskFloatLayer extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     return ElpianMediaScope(
       resolver: ToolMedia.forSpace(dependencies.service, spaceId).call,
-      child: FloatingDesk(
+      child: PlaceAccent(ColorProps.desk, child: FloatingDesk(
         controller: controller,
         topInset: pad.top,
         bottomInset: pad.bottom,
@@ -190,7 +192,7 @@ class DeskFloatLayer extends StatelessWidget {
           window: window,
         ),
         pinPreview: (_) => const SizedBox.shrink(),
-      ),
+      )),
     );
   }
 }

@@ -23,6 +23,8 @@ import '../../tools/presentation/mcp_app_view.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import '../../computer/presentation/computer_session.dart';
+import '../../../design/theme/place_accent.dart';
+import '../../../design/customization/props/color_props.dart';
 
 /// Desk surface for a direct chat (per-participant layout from the node).
 class DmDeskPanel extends StatelessWidget {
@@ -179,13 +181,13 @@ class DmDeskPanel extends StatelessWidget {
                       : null,
                   trailing: narrow ? trailing : null,
                 )
-              : FloatingDesk(
+              : PlaceAccent(ColorProps.desk, child: FloatingDesk(
                   controller: controller,
                   topInset: topInset,
                   windowContent: _windowContent,
                   pinPreview: _pinPreview,
                   emptyState: _empty(context),
-                );
+                ));
         },
       ),
     );
@@ -205,7 +207,7 @@ class DmDeskPanel extends StatelessWidget {
     return _DmWindowPortal(
       layer: ElpianMediaScope(
         resolver: ToolMedia.forSpace(dependencies.service, spaceId).call,
-        child: FloatingDesk(
+        child: PlaceAccent(ColorProps.desk, child: FloatingDesk(
           controller: controller,
           topInset: pad.top,
           bottomInset: pad.bottom,
@@ -214,7 +216,7 @@ class DmDeskPanel extends StatelessWidget {
           showDock: false,
           windowContent: _windowContent,
           pinPreview: (_) => const SizedBox.shrink(),
-        ),
+        )),
       ),
       child: surface,
     );

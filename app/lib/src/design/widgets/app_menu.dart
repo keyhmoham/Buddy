@@ -5,6 +5,8 @@ import '../../core/l10n/l10n.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_text.dart';
+import '../customization/props/props.dart';
+import '../theme/style_context.dart';
 import '../tokens/design_palette.dart';
 import '../tokens/app_surfaces.dart';
 import 'glass_surface.dart';
@@ -52,8 +54,8 @@ Future<T?> showAppPicker<T>({
         backgroundColor: Colors.transparent,
         elevation: 0,
         child: GlassSurface(
-          alpha: AppSurfaces.overlayAlphaOf(context),
-          borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+          overlay: true,
+          borderRadius: BorderRadius.circular(context.style(ShapeProps.dialog)),
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: maxWidth,
@@ -138,8 +140,7 @@ Future<T?> showAppMenu<T>({
       ),
       child: FloatingPanelSurface(
         elevation: 4,
-        // A menu is a card over the page, not a page of its own.
-        color: context.flatDesign ? context.palette.card : null,
+        menu: true,
         child: Material(
           type: MaterialType.transparency,
           child: ConstrainedBox(

@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
 import 'gadgets_controller.dart';
 import 'gadget_manager.dart';
 import '../../../shared/widgets/edge_bump_painter.dart';
@@ -57,9 +55,7 @@ class GadgetsEdgeHandle extends StatelessWidget {
                           navigatorKey.currentContext ?? hostContext,
                     ),
                     behavior: HitTestBehavior.opaque,
-                    child: ThemeChrome.isKashi(context)
-                        ? _KashiEdgeTab(onScreen: onScreen)
-                        : CustomPaint(
+                    child: CustomPaint(
                             painter: EdgeBumpPainter(
                               fill: ThemeRoles.selectedFill(context),
                               shadow: scheme.shadow,
@@ -88,43 +84,6 @@ class GadgetsEdgeHandle extends StatelessWidget {
                 ),
               ),
             ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Kashi's gadgets handle: a small hairline tab flush with the right edge
-/// instead of a painted bump.
-class _KashiEdgeTab extends StatelessWidget {
-  const _KashiEdgeTab({required this.onScreen});
-
-  final int onScreen;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      width: 30,
-      height: 52,
-      decoration: BoxDecoration(
-        color: context.surfaceColor(SurfaceRole.card),
-        borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(12)),
-        border: BorderDirectional(
-          start: BorderSide(color: scheme.outlineVariant),
-          top: BorderSide(color: scheme.outlineVariant),
-          bottom: BorderSide(color: scheme.outlineVariant),
-        ),
-      ),
-      alignment: Alignment.center,
-      child: Badge(
-        isLabelVisible: onScreen > 0,
-        smallSize: 7,
-        backgroundColor: scheme.primary,
-        child: Icon(
-          AppIcons.puzzle,
-          size: 18,
-          color: scheme.onSurfaceVariant,
         ),
       ),
     );

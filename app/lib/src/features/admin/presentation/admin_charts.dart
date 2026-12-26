@@ -32,7 +32,7 @@ class AdminLiveChart extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: context.surfaceDecoration(
         SurfaceRole.card,
-        borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+        borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

@@ -1,14 +1,17 @@
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../tokens/app_shape.dart';
+import '../customization/props/props.dart';
+import '../theme/theme_chrome.dart';
 import '../tokens/app_text.dart';
 import '../tokens/design_palette.dart';
 import 'glass_surface.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
 
-/// The measures every page shares.
+/// The measures every page shares, as they are in the app's own design; in a
+/// widget ask for `context.metrics`.
 abstract final class AppMetrics {
   static const gutter = 16.0;
 
@@ -19,6 +22,27 @@ abstract final class AppMetrics {
   static const avatar = 44.0;
   static const rowGap = 12.0;
   static const row = 64.0;
+}
+
+/// [AppMetrics] in the theme that is on.
+@immutable
+class ThemeMetrics {
+  const ThemeMetrics(this._context);
+  final BuildContext _context;
+
+  double get gutter => _context.space(_context.style(SpaceProps.page));
+  double get barTop => _context.space(AppMetrics.barTop);
+  double get bar => _context.style(SizeProps.bar);
+  double get barBottom => _context.space(AppMetrics.barBottom);
+  double get field => _context.style(SizeProps.field);
+  double get tap => _context.style(SizeProps.target);
+  double get avatar => _context.style(SizeProps.avatar);
+  double get rowGap => _context.space(_context.style(SpaceProps.rowGap));
+  double get row => _context.style(SizeProps.row);
+}
+
+extension ThemeMetricsContext on BuildContext {
+  ThemeMetrics get metrics => ThemeMetrics(this);
 }
 
 /// The top of a tab: its name, and at most three round buttons.
@@ -94,9 +118,11 @@ class RoundAction extends StatelessWidget {
         minimumSize: const Size.square(AppMetrics.tap),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: const CircleBorder(),
+        shape: context.style.shape(context.style(ShapeProps.button)),
         backgroundColor: primary ? p.soft : null,
-        foregroundColor: primary ? p.onSoft : p.ink,
+        foregroundColor: primary
+            ? p.onSoft
+            : context.style(ColorProps.topBar) ?? p.ink,
       ),
       icon: Badge(
         isLabelVisible: count > 0,
@@ -191,7 +217,8 @@ class SectionTitle extends StatelessWidget {
   }
 }
 
-/// One card of rows with a line between them, set in past the picture.
+/// Rows that belong together: in one card with a line between them, set in past
+/// the picture, or as the theme holds a list together.
 class ListCard extends StatelessWidget {
   const ListCard({
     super.key,
@@ -204,18 +231,82 @@ class ListCard extends StatelessWidget {
   final double inset;
 
   @override
-  Widget build(BuildContext context) => GlassSurface(
-    borderRadius: BorderRadius.circular(AppShape.inner),
-    child: Column(
+  Widget build(BuildContext context) {
+    final look = context.style(LayoutProps.list);
+    final gap = context.space(context.style(SpaceProps.between));
+    final apart = look == ListLook.apart;
+    final rows = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, c) in children.indexed) ...[
-          if (i > 0) RowLine(inset: inset),
-          c,
+          if (i > 0) ...[
+            if (apart)
+              SizedBox(height: math.max(gap, context.space(8)))
+            else ...[
+              if (gap > 0) SizedBox(height: gap),
+              RowLine(inset: inset),
+            ],
+          ],
+          apart ? GlassSurface(child: c) : c,
         ],
       ],
-    ),
-  );
+    );
+    return switch (look) {
+      ListLook.joined => GlassSurface(child: rows),
+      ListLook.apart => rows,
+      ListLook.plain => Material(
+        type: MaterialType.transparency,
+        child: rows,
+      ),
+    };
+  }
+}
+
+/// [ListCard] for a list with no end in sight: only the rows in view are
+/// built. A sliver.
+class SliverListCard extends StatelessWidget {
+  const SliverListCard({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+  });
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = context.style(LayoutProps.list);
+    final gap = context.space(context.style(SpaceProps.between));
+    if (look == ListLook.apart) {
+      return SliverList.separated(
+        itemCount: itemCount,
+        itemBuilder: (context, i) =>
+            GlassSurface(child: itemBuilder(context, i)),
+        separatorBuilder: (context, _) =>
+            SizedBox(height: math.max(gap, context.space(8))),
+      );
+    }
+    final rows = SliverList.separated(
+      itemCount: itemCount,
+      // Its own ink, or the card would cover the hover.
+      itemBuilder: (context, i) => Material(
+        type: MaterialType.transparency,
+        child: itemBuilder(context, i),
+      ),
+      separatorBuilder: (_, _) => gap > 0
+          ? Padding(
+              padding: EdgeInsets.only(top: gap),
+              child: const RowLine(),
+            )
+          : const RowLine(),
+    );
+    return look == ListLook.plain
+        ? rows
+        : DecoratedSliver(
+            decoration: ThemeChrome.cardDecoration(context),
+            sliver: rows,
+          );
+  }
 }
 
 /// Small choices inside a tab, in one line that scrolls.
@@ -251,10 +342,19 @@ class ChoiceChips extends StatelessWidget {
                 child: Container(
                   height: 32,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    color: on ? p.soft : null,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: on ? p.soft : p.outline),
+                  decoration: ShapeDecoration(
+                    color: on
+                        ? p.soft
+                        : context.style(ShapeProps.chipLine) > 0
+                        ? null
+                        : p.ask,
+                    shape: context.style.shape(
+                      context.style(ShapeProps.chip),
+                      side: context.style.line(
+                        ShapeProps.chipLine,
+                        color: on ? p.soft : p.outline,
+                      ),
+                    ),
                   ),
                   child: Center(
                     widthFactor: 1,
@@ -321,10 +421,15 @@ class WideButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final style = TextButton.styleFrom(
-      minimumSize: const Size.fromHeight(48),
+      minimumSize: Size.fromHeight(
+        math.max(48, context.style(SizeProps.button)),
+      ),
       backgroundColor: quiet ? null : p.soft,
       foregroundColor: quiet ? p.ink : p.onSoft,
-      shape: const StadiumBorder(),
+      shape: context.style.shape(
+        context.style(ShapeProps.button),
+        side: context.style.line(ShapeProps.buttonLine),
+      ),
       textStyle: Theme.of(
         context,
       ).textTheme.labelLarge?.copyWith(fontSize: AppText.body),

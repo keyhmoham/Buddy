@@ -31,7 +31,7 @@ class LibraryRoomCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hall = name == hallRoom;
-    final corners = ThemeChrome.softCardCorners(context);
+    final corners = ThemeChrome.cardCorners(context);
     final well = AppShape.borderRadius(context, AppShape.control);
     return Material(
       color: ThemeChrome.cardFillColor(context, selected: selected),
@@ -153,7 +153,7 @@ class LibraryListCard extends StatelessWidget {
   final AppDependencies? dependencies;
   @override
   Widget build(BuildContext context) {
-    final corners = ThemeChrome.softCardCorners(context);
+    final corners = ThemeChrome.cardCorners(context);
     final well = AppShape.borderRadius(context, AppShape.control);
     return Material(
     color: ThemeChrome.cardFillColor(context),
@@ -241,7 +241,7 @@ class LibraryBotCard extends StatelessWidget {
   final VoidCallback? onRemove;
   @override
   Widget build(BuildContext context) {
-    final corners = ThemeChrome.softCardCorners(context);
+    final corners = ThemeChrome.cardCorners(context);
     return Material(
       color: ThemeChrome.cardFillColor(context),
       borderRadius: corners,
@@ -313,7 +313,7 @@ class AddAppTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final corners = ThemeChrome.softCardCorners(context);
+    final corners = ThemeChrome.cardCorners(context);
     final well = AppShape.borderRadius(context, AppShape.control);
     return Material(
       color: ThemeChrome.cardFillColor(context),
@@ -451,7 +451,7 @@ class AddBotTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final corners = ThemeChrome.softCardCorners(context);
+    final corners = ThemeChrome.cardCorners(context);
     final well = AppShape.borderRadius(context, AppShape.control);
     return Material(
       color: ThemeChrome.cardFillColor(context),
@@ -522,7 +522,7 @@ class LibraryToolCard extends StatelessWidget {
   final String spaceId;
   @override
   Widget build(BuildContext context) {
-    final corners = ThemeChrome.softCardCorners(context);
+    final corners = ThemeChrome.cardCorners(context);
     final well = AppShape.borderRadius(context, AppShape.control);
     return Material(
     color: ThemeChrome.cardFillColor(context),

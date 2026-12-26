@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../design/theme/app_settings.dart';
@@ -8,6 +10,9 @@ import '../../design/customization/theme_pack.dart';
 import '../../design/customization/theme_pack_controller.dart';
 import 'card_frame.dart';
 import 'governance_cards.dart';
+import '../../design/customization/props/shape_props.dart';
+import '../../design/customization/theme_resolver.dart';
+import '../../design/theme/style_context.dart';
 
 /// What the app looked like before a card changed it, for Undo.
 class _Before {
@@ -237,24 +242,21 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget panel(Brightness b) {
-      final t = pack.tokens.forBrightness(b);
-      final dark = b == Brightness.dark;
-      final ink = dark ? const Color(0xFFF2F2F7) : const Color(0xFF0B0B12);
-      final accent = t.accent ?? Theme.of(context).colorScheme.primary;
+      final style = ThemeResolver.resolve(pack, b), p = style.palette;
       return Expanded(
         child: Container(
           height: 84,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: t.scaffold,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: ink.withValues(alpha: .12)),
+            color: p.page,
+            borderRadius: BorderRadius.circular(style.corner(12)),
+            border: Border.all(color: p.outline),
           ),
           child: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: t.surface,
-              borderRadius: BorderRadius.circular(8),
+              color: p.card,
+              borderRadius: BorderRadius.circular(style.corner(8)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -262,7 +264,7 @@ class _Preview extends StatelessWidget {
                 Text(
                   'Aa',
                   style: TextStyle(
-                    color: ink,
+                    color: p.ink,
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -272,8 +274,10 @@ class _Preview extends StatelessWidget {
                   width: 44,
                   height: 12,
                   decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: BorderRadius.circular(6),
+                    color: p.accent,
+                    borderRadius: BorderRadius.circular(
+                      math.min(6, style(ShapeProps.button)),
+                    ),
                   ),
                 ),
               ],

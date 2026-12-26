@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../design/tokens/app_colors.dart';
-import '../../design/tokens/app_shape.dart';
-import '../../design/tokens/buddy_tokens.dart';
-import '../../design/customization/theme_pack.dart';
+import '../../design/customization/props/shape_props.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/customization/props/color_props.dart';
+import '../../design/standards/contrast.dart';
 
 /// Injects the app's colour / shape system into Elpian frontends as a JSON
 /// stylesheet of semantic classes. Guest JS uses `className: 'primary'`,
@@ -15,44 +15,37 @@ class AppFrontendTheme {
     return '#$v';
   }
 
-  /// Semantic classes mapped onto the host [theme] (or [AppColors] when no
-  /// theme is given). Keep the keys stable so guest bundles reference them
+  /// Semantic classes mapped onto the host [theme] (the app's own design when
+  /// none is given). Keep the keys stable so guest bundles reference them
   /// by name.
   static Map<String, String> _tokens(ThemeData? theme) {
+    final style =
+        theme?.extension<AppStyle>() ??
+        AppStyle.standard(theme?.brightness ?? Brightness.dark);
+    final p = style.palette;
     final scheme = theme?.colorScheme;
-    final pack = theme?.extension<BuddyTokens>();
-    final bridges = pack?.bridges.elpian ?? const {};
-    final accent = pack?.accent ?? scheme?.primary ?? AppColors.primary;
-    final secondary = pack?.unifiedAccent == true
-        ? accent
-        : (pack?.cyan ?? scheme?.secondary ?? AppColors.cyan);
-    final controlR = pack?.radiusControl ?? AppShape.control;
-    final cardR = pack?.radiusCard ?? AppShape.card;
     final base = <String, String>{
-      'bg': _hex(theme?.scaffoldBackgroundColor ?? AppColors.background),
-      'nav': _hex(scheme?.surfaceContainer ?? AppColors.navigation),
-      'panel': _hex(scheme?.surfaceContainerHighest ?? AppColors.panel),
-      'card': _hex(scheme?.surface ?? AppColors.card),
-      'border': _hex(scheme?.outlineVariant ?? AppColors.border),
-      'primary': _hex(accent),
-      'accent': _hex(secondary),
-      'secondary': _hex(secondary),
-      'success': _hex(pack?.success ?? AppColors.success),
-      'warning': _hex(pack?.warning ?? AppColors.warning),
-      'danger': _hex(pack?.danger ?? AppColors.danger),
-      'fg': _hex(scheme?.onSurface ?? AppColors.foreground),
-      'muted': _hex(scheme?.onSurfaceVariant ?? AppColors.muted),
-      'onPrimary': _hex(scheme?.onPrimary ?? Colors.white),
-      'radiusControl': controlR.toStringAsFixed(0),
-      'radiusCard': cardR.toStringAsFixed(0),
+      'bg': _hex(p.page),
+      'nav': _hex(scheme?.surfaceContainer ?? p.card),
+      'panel': _hex(scheme?.surfaceContainerHighest ?? p.field),
+      'card': _hex(p.card),
+      'border': _hex(p.outline),
+      'primary': _hex(p.accent),
+      'accent': _hex(p.secondaryAccent),
+      'secondary': _hex(p.secondaryAccent),
+      'success': _hex(p.success),
+      'warning': _hex(p.warning),
+      'danger': _hex(p.danger),
+      'fg': _hex(p.ink),
+      'muted': _hex(p.secondary),
+      'onPrimary': _hex(readableOn(p.accent, p.onUnread, 4.5)),
+      'radiusControl': style(ShapeProps.control).toStringAsFixed(0),
+      'radiusCard': style(ShapeProps.inner).toStringAsFixed(0),
+      // Part accents: guests can target .part-nav, .part-feed, …
+      for (final part in ColorProps.parts)
+        'part-${part.partName}': _hex(style.accentOf(part)),
     };
-    // Part accents — guests can target .part-nav, .part-feed, …
-    if (pack != null) {
-      for (final part in ThemePartId.values) {
-        base['part-${part.jsonKey}'] = _hex(pack.partAccent(part));
-      }
-    }
-    for (final e in bridges.entries) {
+    for (final e in style.bridges.elpian.entries) {
       if (e.value.startsWith('#')) base[e.key] = e.value;
     }
     return base;
@@ -126,11 +119,11 @@ class AppFrontendTheme {
           'styles': {'borderColor': t['border'] ?? '', 'borderWidth': '1'},
         },
         // Fill helpers for part accents (background, not ink).
-        for (final part in ThemePartId.values)
+        for (final part in ColorProps.parts)
           {
-            'selector': '.fill-${part.jsonKey}',
+            'selector': '.fill-${part.partName}',
             'styles': {
-              'backgroundColor': t['part-${part.jsonKey}'] ?? t['primary']!,
+              'backgroundColor': t['part-${part.partName}'] ?? t['primary']!,
               'borderRadius': controlR,
             },
           },

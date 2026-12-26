@@ -1,12 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_surfaces.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/buddy_tokens.dart';
 import '../../../design/tokens/design_palette.dart';
-import '../../../design/customization/shell_layout.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/customization/theme_ui_spec.dart';
@@ -15,12 +12,17 @@ import '../../../shared/pet/pet.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../domain/models/chat_summary.dart';
-import '../../../design/widgets/app_fab.dart';
 import '../../../design/widgets/row_parts.dart';
+import '../../../design/customization/props/surface_props.dart';
+import '../../../design/customization/props/size_props.dart';
+import '../../../design/customization/props/text_props.dart';
+import '../../../design/customization/props/color_props.dart';
+import '../../../design/customization/props/layout_props.dart';
+import '../../../design/customization/props/shape_props.dart';
 
-/// Floating pill of captioned tabs for the phone home. The bar itself is a
-/// capsule; the selected tab is an M3 secondary-container indicator behind its
-/// caption.
+/// The places of the app on a phone: a capsule that floats over the page, or a
+/// bar at its edge, as the theme has it. The chosen place has a soft mark
+/// behind it.
 class HomeTabBar extends StatelessWidget {
   const HomeTabBar({
     super.key,
@@ -31,30 +33,23 @@ class HomeTabBar extends StatelessWidget {
     this.onOpenAssistant,
   });
 
-  /// Fallback height when the pack does not set [BuddyTokens.navHeight].
-  static const height = 64.0;
-
-  /// Width of one tab. The capsule hugs these instead of spanning the screen.
-  static const tabWidth = 72.0;
-
   /// Space between the capsule and the screen edge or home indicator.
   static const floatGap = 12.0;
 
-  static double _barHeight(BuildContext context) {
-    final h = BuddyTokens.maybeOf(context)?.navHeight;
-    return (h == null || h <= 0) ? height : h;
-  }
-
-  /// How far the pill reaches up from the bottom of the screen.
+  /// How far the bar reaches up from the bottom of the screen.
   static double occupied(BuildContext context) {
     if (themeSlotDisabled(context, ThemeChromeSlots.homeTabBar)) return 0;
-    return _barHeight(context) +
-        floatGap +
+    return context.style(SizeProps.navigation) +
+        (_attached(context) ? 0 : floatGap) +
         MediaQuery.viewPaddingOf(context).bottom;
   }
 
+  static bool _attached(BuildContext context) =>
+      context.style(LayoutProps.navigation) == NavigationLook.attached;
+
   final String selectedSlot;
   final ValueChanged<String> onSelect;
+
   /// The assistant's chat. Its avatar is the round button beside the pill; null
   /// (still loading) shows a spark in its place.
   final ChatSummary? assistant;
@@ -63,147 +58,154 @@ class HomeTabBar extends StatelessWidget {
   /// Opens the assistant. Without it there is no round button.
   final VoidCallback? onOpenAssistant;
 
-  static _HomeTabSpec _specFor(ShellTabMeta meta) {
-    if (meta.slot == FeatureSlots.homeAssistant) {
-      return _HomeTabSpec(
-        meta.slot,
-        appL10n.data(meta.label),
-        icon: AppIcons.spark,
+  @override
+  Widget build(BuildContext context) {
+    final style = context.style;
+    final height = style(SizeProps.navigation);
+    final attached = _attached(context);
+    final places = _Places(
+      tabs: homePhoneTabsOf(context),
+      selectedSlot: selectedSlot,
+      onSelect: onSelect,
+      spread: attached,
+    );
+    final assistant = onOpenAssistant == null
+        ? null
+        : _AssistantFab(
+            size: height,
+            floats: !attached,
+            chat: this.assistant,
+            userId: assistantUserId,
+            onTap: onOpenAssistant!,
+          );
+    final first = style(LayoutProps.assistant) == Side.start;
+    final below = MediaQuery.viewPaddingOf(context).bottom;
+    if (attached) {
+      final line = style.line(ShapeProps.floatLine);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          boxShadow: style.shadow(SurfaceProps.floatShadow),
+        ),
+        child: Material(
+          color: context.palette.card,
+          shape: Border(
+            top: line == BorderSide.none
+                ? BorderSide(color: context.palette.paneLine)
+                : line,
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(bottom: below),
+            child: SizedBox(
+              height: height,
+              child: Row(
+                children: [
+                  if (first) ?assistant,
+                  Expanded(child: places),
+                  if (!first) ?assistant,
+                ],
+              ),
+            ),
+          ),
+        ),
       );
     }
-    if (meta.slot == FeatureSlots.homeYou) {
-      return _HomeTabSpec(
-        meta.slot,
-        appL10n.data(meta.label),
-        icon: AppIcons.person,
-      );
-    }
-    if (meta.slot == FeatureSlots.homeChats) {
-      return _HomeTabSpec(
-        meta.slot,
-        appL10n.data(meta.label),
-        icon: AppIcons.chat,
-      );
-    }
-    if (meta.slot == FeatureSlots.homeExplore) {
-      return _HomeTabSpec(
-        meta.slot,
-        appL10n.data(meta.label),
-        icon: AppIcons.compass,
-      );
-    }
-    return _HomeTabSpec(meta.slot, appL10n.data(meta.label), glyph: meta.icon);
+    final corners = BorderRadius.circular(style(ShapeProps.bar));
+    final pill = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: corners,
+        boxShadow: style.shadow(SurfaceProps.floatShadow),
+      ),
+      child: GlassSurface(
+        borderRadius: corners,
+        child: SizedBox(height: height, child: places),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.only(bottom: floatGap + below),
+      child: Center(
+        // A narrow window or a theme with more places scales the pair down
+        // instead of overflowing.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              if (first) ?assistant,
+              pill,
+              if (!first) ?assistant,
+            ],
+          ),
+        ),
+      ),
+    );
   }
+}
+
+/// The places in a row, and the mark that slides to the chosen one.
+class _Places extends StatelessWidget {
+  const _Places({
+    required this.tabs,
+    required this.selectedSlot,
+    required this.onSelect,
+    required this.spread,
+  });
+
+  final List<ShellTabMeta> tabs;
+  final String selectedSlot;
+  final ValueChanged<String> onSelect;
+
+  /// The places share the whole width, instead of each its own.
+  final bool spread;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
-    final nav = tokens?.control('nav_pill');
-    final capsuleRadius = nav?.borderRadius ?? BorderRadius.circular(999);
-    final barH = _barHeight(context);
-    final iconSize = tokens?.language.iconSize ?? 22;
-    final metas = homePhoneTabsOf(context);
-    final tabs = [for (final meta in metas) _specFor(meta)];
-    if (tabs.isEmpty) {
-      tabs.addAll([
-        _HomeTabSpec(
-          FeatureSlots.homeChats,
-          context.l10n.chats,
-          icon: AppIcons.chat,
-        ),
-        _HomeTabSpec(
-          FeatureSlots.homeExplore,
-          context.l10n.explore,
-          icon: AppIcons.compass,
-        ),
-        _HomeTabSpec(
-          FeatureSlots.homeYou,
-          context.l10n.you,
-          icon: AppIcons.person,
-        ),
-      ]);
-    }
-    final selectedIndex = tabs
-        .indexWhere((s) => s.slot == selectedSlot)
-        .clamp(0, tabs.length - 1);
-    final pill = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: capsuleRadius,
-        boxShadow:
-            tokens?.language.shadow.resolve(scheme, accent: scheme.primary) ??
-            AppFab.glowOf(scheme),
-      ),
-      child: GlassSurface(
-        alpha: AppSurfaces.overlayAlphaResolved(tokens),
-        blur: AppSurfaces.blurSigmaResolved(tokens),
-        borderRadius: capsuleRadius,
-        child: SizedBox(
-          height: barH,
-          child: Padding(
-            padding: EdgeInsets.all(5),
+    final style = context.style;
+    final chosen = tabs.indexWhere((t) => t.slot == selectedSlot);
+    return Padding(
+      padding: const EdgeInsets.all(5),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final width = spread
+              ? box.maxWidth / tabs.length
+              : style(SizeProps.navigationTab);
+          return SizedBox(
+            width: width * tabs.length,
             child: Stack(
               children: [
                 // `start`, not `left`: the tabs run right to left in Persian.
                 AnimatedPositionedDirectional(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  start: tabWidth * selectedIndex,
-                  width: tabWidth,
+                  duration: context.motion(260),
+                  curve: context.motionCurve,
+                  start: width * (chosen < 0 ? 0 : chosen),
+                  width: width,
                   top: 0,
                   bottom: 0,
                   child: DecoratedBox(
-                    decoration: AppFab.tabIndicatorOf(scheme, tokens: tokens),
+                    decoration: ShapeDecoration(
+                      color: context.palette.soft,
+                      shape: style.shape(style(ShapeProps.tabs)),
+                    ),
                   ),
                 ),
                 Row(
-                  mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    for (final spec in tabs)
+                    for (final tab in tabs)
                       SizedBox(
-                        width: tabWidth,
+                        width: width,
                         child: _HomeTabButton(
-                          spec: spec,
-                          selected: spec.slot == selectedSlot,
-                          iconSize: iconSize,
-                          onTap: () => onSelect(spec.slot),
+                          tab: tab,
+                          selected: tab.slot == selectedSlot,
+                          onTap: () => onSelect(tab.slot),
                         ),
                       ),
                   ],
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: floatGap + MediaQuery.viewPaddingOf(context).bottom,
-      ),
-      child: Center(
-        // A narrow window or a pack with extra tabs scales the pair down
-        // instead of overflowing.
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              pill,
-              if (onOpenAssistant != null) ...[
-                const SizedBox(width: 10),
-                _AssistantFab(
-                  size: barH,
-                  chat: assistant,
-                  userId: assistantUserId,
-                  onTap: onOpenAssistant!,
-                ),
-              ],
-            ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -214,20 +216,26 @@ class HomeTabBar extends StatelessWidget {
 class _AssistantFab extends StatelessWidget {
   const _AssistantFab({
     required this.size,
+    required this.floats,
     required this.chat,
     required this.userId,
     required this.onTap,
   });
 
   final double size;
+
+  /// A surface of its own over the page, not a part of a bar.
+  final bool floats;
   final ChatSummary? chat;
   final String userId;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tokens = BuddyTokens.maybeOf(context);
+    final style = context.style;
+    final corners = BorderRadius.circular(
+      math.min(size / 2, style(ShapeProps.bar)),
+    );
     final chat = this.chat;
     final avatarRadius = (size - 14) / 2;
     final unread = chat?.unread ?? 0;
@@ -237,16 +245,14 @@ class _AssistantFab extends StatelessWidget {
       label: appL10n.data('Assistant'),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow:
-              tokens?.language.shadow.resolve(scheme, accent: scheme.primary) ??
-              AppFab.glowOf(scheme),
+          borderRadius: corners,
+          boxShadow: floats ? style.shadow(SurfaceProps.floatShadow) : null,
         ),
         child: GlassSurface(
           key: const ValueKey('assistant-fab'),
-          alpha: AppSurfaces.overlayAlphaResolved(tokens),
-          blur: AppSurfaces.blurSigmaResolved(tokens),
-          borderRadius: BorderRadius.circular(size / 2),
+          borderRadius: corners,
+          border: floats,
+          color: floats ? null : Colors.transparent,
           onTap: onTap,
           child: SizedBox(
             width: size,
@@ -288,69 +294,61 @@ class _AssistantFab extends StatelessWidget {
   }
 }
 
-class _HomeTabSpec {
-  const _HomeTabSpec(this.slot, this.label, {this.icon, this.glyph});
-
-  final String slot;
-  final String label;
-  final IconData? icon;
-
-  /// The icon of a tab a theme pack added.
-  final IconData? glyph;
-}
-
 class _HomeTabButton extends StatelessWidget {
   const _HomeTabButton({
-    required this.spec,
+    required this.tab,
     required this.selected,
     required this.onTap,
-    this.iconSize = 22,
   });
 
-  final _HomeTabSpec spec;
+  final ShellTabMeta tab;
   final bool selected;
   final VoidCallback onTap;
-  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
+    final style = context.style, p = style.palette;
     final color = selected
-        ? AppFab.tabIndicatorInkOf(Theme.of(context).colorScheme)
-        : context.palette.ink;
+        ? style(ColorProps.navigation) ?? p.onSoft
+        : p.ink;
+    final name = appL10n.data(tab.label);
+    final named = switch (style(LayoutProps.navigationNames)) {
+      NavigationNames.always => true,
+      NavigationNames.chosen => selected,
+      NavigationNames.never => false,
+    };
     return Semantics(
       button: true,
       selected: selected,
-      label: spec.label,
+      label: name,
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        // A pack can set a nav height shorter than icon + label; scale the
-        // stack down to fit the pill instead of overflowing it.
+        // Text the person made larger scales down to fit the bar instead of
+        // overflowing it.
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (spec.icon case final IconData icon)
-                Icon(icon, size: iconSize, color: color)
-              else
-                Icon(spec.glyph, size: iconSize, color: color),
-              const SizedBox(height: 2),
-              Text(
-                spec.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: AppText.small,
-                  height: 1.4,
-                  fontWeight: selected
-                      ? ThemeChrome.selectedNavWeight(context)
-                      : FontWeight.w500,
-                  color: color,
+              Icon(tab.icon, size: context.iconSize(22), color: color),
+              if (named) ...[
+                const SizedBox(height: 2),
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.text.small,
+                    height: 1.4,
+                    fontWeight: selected
+                        ? fontWeight(style(TextProps.titleWeight))
+                        : FontWeight.w500,
+                    color: color,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

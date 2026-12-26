@@ -3,16 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../customization/props/props.dart';
+import '../theme/theme_chrome.dart';
 import '../tokens/app_shape.dart';
-import '../tokens/app_surfaces.dart';
 import '../tokens/design_palette.dart';
-import 'glass_surface.dart';
+import 'surface_box.dart';
 
 /// Sizes of a chat's page.
 abstract final class ChatMetrics {
-  /// The messages of a wide pane are at most this wide.
-  static const double column = 640;
-
   /// The parts of the header, and the space over them and beside them.
   static const island = 52.0, islandTop = 10.0, side = 12.0;
 
@@ -22,17 +20,15 @@ abstract final class ChatMetrics {
   /// The header with the space over it.
   static const header = islandTop + island;
 
-  static const composer = 56.0, composerBottom = 16.0;
-
-  /// Between two messages.
-  static const messageGap = 6.0;
+  static const composerBottom = 16.0;
 }
 
 /// What a chat's messages lie on: a plain tone with a soft glow near the top
 /// and another near the bottom.
 class ChatWallPainter extends CustomPainter {
-  const ChatWallPainter(this.palette);
+  const ChatWallPainter(this.palette, {this.glow = true});
   final DesignPalette palette;
+  final bool glow;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -54,12 +50,14 @@ class ChatWallPainter extends CustomPainter {
       );
     }
 
+    if (!this.glow) return;
     glow(palette.wallFar, Offset(size.width * .1, size.height * .8));
     glow(palette.wallNear, Offset(size.width * .8, size.height * .1));
   }
 
   @override
   bool shouldRepaint(ChatWallPainter old) =>
+      old.glow != glow ||
       old.palette.wall != palette.wall ||
       old.palette.wallNear != palette.wallNear ||
       old.palette.wallFar != palette.wallFar;
@@ -81,37 +79,19 @@ class ChatIsland extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final corners = BorderRadius.circular(radius);
-    if (!context.flatDesign) {
-      return GlassSurface(
-        alpha: AppSurfaces.cardAlphaOf(context) * .95,
-        blur: AppSurfaces.blurSigmaOf(context),
-        borderRadius: corners,
-        child: child,
-      );
-    }
-    final p = context.palette;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: corners,
-        boxShadow: [
-          if (!dark)
-            const BoxShadow(
-              color: Color(0x141D3C39),
-              blurRadius: 12,
-              offset: Offset(0, 3),
-              // Never under the see-through fill itself.
-              blurStyle: BlurStyle.outer,
+    final style = context.style, p = style.palette;
+    return SurfaceBox(
+      color: solid
+          ? p.card
+          : p.island.withValues(
+              alpha: p.island.a * style(SurfaceProps.barOpacity),
             ),
-        ],
+      shape: style.shape(
+        math.min(radius, style(ShapeProps.bar)),
+        side: style.line(ShapeProps.floatLine),
       ),
-      child: Material(
-        color: solid ? p.card : p.island,
-        borderRadius: corners,
-        clipBehavior: Clip.antiAlias,
-        child: child,
-      ),
+      shadows: style.shadow(SurfaceProps.barShadow, near: .5),
+      child: child,
     );
   }
 }

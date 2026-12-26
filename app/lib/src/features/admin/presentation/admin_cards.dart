@@ -141,7 +141,7 @@ class AdminSectionCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     // Glass Material so list tiles inside the card paint ink on the frost.
     return GlassSurface(
-      borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
+      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 14, 0),
@@ -239,7 +239,7 @@ class AdminHeroCard extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppShape.cardOf(context)+ 4),
+        borderRadius: BorderRadius.circular(AppShape.innerOf(context)+ 4),
       ),
       child: LayoutBuilder(builder: (context, constraints) {
         if (visual == null) return text;

@@ -1,120 +1,50 @@
+import '../customization/prop.dart';
 import 'package:flutter/material.dart';
 
+import '../customization/props/color_props.dart';
+import '../theme/style_context.dart';
 import 'app_colors.dart';
-import 'buddy_tokens.dart';
-import '../customization/default_theme_packs.dart';
-import '../theme/liquid_glass_style.dart';
-import '../customization/theme_pack.dart';
+import 'design_palette.dart';
 import 'theme_surface.dart';
 
-/// Pack-aware colour roles for widgets that used to hardcode Material Accents
-/// or Sky literals. Prefer these over `Colors.green` / `AppColors.primary`.
-///
-/// Decorative accents follow the selected palette (unified by default). Status
-/// colours (success / warning / danger) stay semantic.
+export '../customization/props/color_props.dart' show ColorProps;
+
+/// Colours by what they mark.
 abstract final class ThemeRoles {
-  static BuddyTokens? _tokens(BuildContext context) =>
-      BuddyTokens.maybeOf(context);
+  /// The accent of one place of the app.
+  static Color partAccent(BuildContext context, ColorProp part) =>
+      context.style.accentOf(part);
 
-  /// Accent for a named UI part (falls back to the palette accent).
-  static Color partAccent(BuildContext context, ThemePartId part) {
-    final tokens = _tokens(context);
-    if (tokens != null) return tokens.partAccent(part);
-    return Theme.of(context).colorScheme.primary;
-  }
-
-  /// Secondary for a named UI part (unified packs reuse the accent).
-  static Color partSecondary(BuildContext context, ThemePartId part) {
-    final tokens = _tokens(context);
-    if (tokens != null) return tokens.partSecondary(part);
-    return Theme.of(context).colorScheme.primary;
-  }
-
-  /// Identity / hash accents — a single brand colour when unified.
-  static List<Color> identityPool(BuildContext context) =>
-      [partAccent(context, ThemePartId.identity)];
-
-  /// Stable accent for [key]. Unified packs always return the identity accent
-  /// (one colour for every mark); non-unified packs still use that single
-  /// identity override rather than a rainbow.
+  /// The colour of names and marks. One for everybody: many colours at once
+  /// say nothing.
   static Color identity(BuildContext context, String key) =>
-      partAccent(context, ThemePartId.identity);
+      partAccent(context, ColorProps.identity);
 
-  /// Status / health colour from pack tokens.
+  /// The colour of a state, from the word a service uses for it.
   static Color status(BuildContext context, String status) {
     final s = status.toLowerCase();
-    if (s.contains('error') ||
-        s.contains('fail') ||
-        s.contains('danger') ||
-        s.contains('offline') ||
-        s.contains('dead')) {
+    bool any(List<String> words) => words.any(s.contains);
+    if (any(const ['error', 'fail', 'danger', 'offline', 'dead'])) {
       return AppColors.dangerOf(context);
     }
-    if (s.contains('warn') || s.contains('pending') || s.contains('busy')) {
+    if (any(const ['warn', 'pending', 'busy'])) {
       return AppColors.warningOf(context);
     }
-    if (s.contains('ok') ||
-        s.contains('ready') ||
-        s.contains('live') ||
-        s.contains('success') ||
-        s.contains('online') ||
-        s.contains('active')) {
+    if (any(const ['ok', 'ready', 'live', 'success', 'online', 'active'])) {
       return AppColors.successOf(context);
-    }
-    if (s.contains('info') || s.contains('cyan') || s.contains('secondary')) {
-      // One accent: the shade of it that reads as words.
-      return _tokens(context)?.unifiedAccent ?? true
-          ? Theme.of(context).colorScheme.primary
-          : partAccent(context, ThemePartId.links);
     }
     return Theme.of(context).colorScheme.primary;
   }
 
-  /// Selected-row fill. Paper uses the accent's secondary container tone.
-  static Color selectedFill(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    if (DefaultThemePacks.isFlat(_tokens(context)?.packId)) {
-      return scheme.secondaryContainer;
-    }
-    final accent = partAccent(context, ThemePartId.selection);
-    return Color.alphaBlend(
-      accent.withValues(alpha: .10),
-      _washBase(context, scheme),
-    );
-  }
+  /// Behind what is chosen, and the text on it.
+  static Color selectedFill(BuildContext context) => context.palette.soft;
+  static Color selectedInk(BuildContext context) => context.palette.onSoft;
 
-  /// Ink drawn on [selectedFill] (icons, labels).
-  static Color selectedInk(BuildContext context) {
-    if (DefaultThemePacks.isFlat(_tokens(context)?.packId)) {
-      return Theme.of(context).colorScheme.onSecondaryContainer;
-    }
-    return partAccent(context, ThemePartId.selection);
-  }
-
-  /// What an accent wash is mixed into: the opaque surface, or nothing under
-  /// liquid glass so the wash stays see-through and sits on whatever glass
-  /// or page is behind it.
-  static Color _washBase(BuildContext context, ColorScheme scheme) =>
-      LiquidGlassStyle.enabled(context) ? Colors.transparent : scheme.surface;
-
-  /// Neutral icon / empty-state well. The `inset` surface role.
+  /// Behind an icon that stands for something missing, and the icon.
   static Color wellFill(BuildContext context) =>
-      ThemeSurface.color(context, SurfaceRole.inset);
+      context.surfaceColor(SurfaceRole.inset);
+  static Color wellInk(BuildContext context) => context.palette.secondary;
 
-  /// Ink for [wellFill].
-  static Color wellInk(BuildContext context) =>
-      Theme.of(context).colorScheme.onSurfaceVariant;
-
-  /// Highlighted bubble. Paper uses the accent's primary container tone.
-  static Color bubbleFill(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    if (DefaultThemePacks.isFlat(_tokens(context)?.packId)) {
-      return scheme.primaryContainer;
-    }
-    final accent = partAccent(context, ThemePartId.bubbles);
-    return Color.alphaBlend(
-      accent.withValues(alpha: .12),
-      _washBase(context, scheme),
-    );
-  }
+  /// Behind a message that is marked.
+  static Color bubbleFill(BuildContext context) => context.palette.ask;
 }
