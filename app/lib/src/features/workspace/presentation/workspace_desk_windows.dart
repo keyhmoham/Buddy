@@ -57,7 +57,7 @@ class FilePreview extends StatelessWidget {
     final folder = path.substring(0, path.length - name.length);
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: context.insets(const EdgeInsets.all(10)),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Column(

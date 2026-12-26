@@ -52,7 +52,7 @@ class _ModelsState extends LoadedState<Models> {
                     .toLowerCase()
                     .contains(q)))
         .toList();
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       TextField(
           controller: search,
           onChanged: (_) => setState(() {}),
@@ -142,7 +142,7 @@ class _PlaygroundState extends LoadedState<Playground> {
         asJsonMaps(data['models']).where((m) => m['type'] == 'language').toList();
     if (model.isEmpty && chat.isNotEmpty) model = '${chat.first['id']}';
     final r = result;
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       DeveloperCard(
         title: context.l10n.tryAModel,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

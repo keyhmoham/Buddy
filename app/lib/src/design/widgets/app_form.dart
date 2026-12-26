@@ -86,7 +86,7 @@ class AppFormFrame extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 16)),
           child: Row(children: [
             TextButton(
               style: TextButton.styleFrom(minimumSize: const Size(72, 48)),

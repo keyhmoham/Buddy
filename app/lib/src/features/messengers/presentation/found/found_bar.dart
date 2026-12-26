@@ -53,8 +53,8 @@ class FoundPostBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(icon, size: context.iconSize(19), color: c)),
-              if (n > 0) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: ExcludeSemantics(child: Text(shortCount(context, n), style: TextStyle(fontSize: context.text.label, fontWeight: on ? context.weight(700) : FontWeight.w400, color: c)))),
+              Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)), child: Icon(icon, size: context.iconSize(19), color: c)),
+              if (n > 0) Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 6)), child: ExcludeSemantics(child: Text(shortCount(context, n), style: TextStyle(fontSize: context.text.label, fontWeight: on ? context.weight(700) : FontWeight.w400, color: c)))),
             ]),
           ),
         ),
@@ -63,7 +63,7 @@ class FoundPostBar extends StatelessWidget {
 
     final liked = deeds.did(found, FoundActs.like), reposted = deeds.did(found, FoundActs.repost);
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: context.insets(const EdgeInsets.only(top: 6)),
       child: Row(children: [
         Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.reply, AppIcons.chat, inlineText(context, 'Reply', 'پاسخ'), can.contains(FoundActs.reply) ? () => unawaited(_reply(context)) : () => FoundActions.say(context, inlineText(context, 'Its author limits who can reply.', 'نویسنده پاسخ دادن را محدود کرده است.'))))),
         if (can.contains(FoundActs.repost)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.repost, AppIcons.repeat, inlineText(context, 'Repost', 'بازنشر'), () => unawaited(_repost(context, reposted)), on: reposted))),
@@ -79,7 +79,7 @@ class _RepostSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+        padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 16)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ListTile(leading: const Icon(AppIcons.repeat), title: Text(inlineText(context, 'Repost', 'بازنشر')), onTap: () => Navigator.of(context).pop(FoundActs.repost)),
           ListTile(leading: const Icon(AppIcons.quote), title: Text(inlineText(context, 'Quote with your own words', 'نقل با نوشته‌ی خودتان')), onTap: () => Navigator.of(context).pop(FoundActs.quote)),
@@ -146,10 +146,10 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
     final body = h.message?.body.trim() ?? '';
     final net = networkName(widget.found.source.platform);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+      padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 20)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Text(widget.quote ? inlineText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : inlineText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700))),
-        if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        if (body.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 6)), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
         SizedBox(height: context.space(12)),
         TextField(
           key: const ValueKey('found-reply-text'),
@@ -160,7 +160,7 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
           textDirection: text.isEmpty ? null : textDirectionOf(text),
           decoration: InputDecoration(hintText: inlineText(context, 'Write here', 'اینجا بنویسید')),
         ),
-        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(fontSize: context.text.label, color: scheme.error))),
+        if (_error.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 8)), child: Text(_error, style: TextStyle(fontSize: context.text.label, color: scheme.error))),
         SizedBox(height: context.space(12)),
         Row(children: [
           Expanded(child: Text(inlineText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),

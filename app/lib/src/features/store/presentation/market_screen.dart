@@ -475,7 +475,7 @@ class _MarketScreenState extends State<MarketScreen> {
     return [
       if (categories.length > 1)
         Padding(
-          padding: const EdgeInsets.only(top: 4),
+          padding: context.insets(const EdgeInsets.only(top: 4)),
           child: ChoiceChips(
             labels: [
               context.l10n.all,
@@ -491,7 +491,7 @@ class _MarketScreenState extends State<MarketScreen> {
       if (feed.loadMoreFailed)
         Center(
           child: Padding(
-            padding: const EdgeInsets.only(top: 12),
+            padding: context.insets(const EdgeInsets.only(top: 12)),
             child: RowButton(
               label: context.l10n.couldnTLoadMoreTapTo,
               onPressed: () => _loadMore(feed),

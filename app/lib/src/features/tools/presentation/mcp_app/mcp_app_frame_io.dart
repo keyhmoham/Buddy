@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../design/theme/style_context.dart';
 
 /// Builds the frame running [html]: messages the app posts reach
 /// [onMessage]; [onReady] gets the function that posts to the app.
@@ -107,7 +108,7 @@ class _McpAppWebViewState extends State<_McpAppWebView> {
     if (controller == null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.insets(const EdgeInsets.all(24)),
           child: Text(
               appL10n.data('This app shows its results in its own screen, which runs in the web, Android, iOS and macOS versions of Buddy.'),
               textAlign: TextAlign.center),

@@ -14,7 +14,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
       return const SizedBox.shrink();
     }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 10)),
       child: Center(
         child: widget.loadingOlder
             ? const SizedBox(
@@ -134,7 +134,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
         ? context.l10n.andAreTyping(names[0], names[1])
         : context.l10n.severalPeopleAreTyping;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 6, 4),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(6, 8, 6, 4)),
       child: Text(
         who,
         style: TextStyle(
@@ -150,7 +150,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
     final deps = widget.dependencies;
     final count = widget.messages.where((m) => m.kind != 'log').length;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12)),
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [

@@ -252,7 +252,7 @@ class _DesktopAccountMenu extends StatelessWidget {
         ),
     ];
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -393,7 +393,7 @@ class ProfileMenuBody extends StatelessWidget {
       },
     };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 16)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

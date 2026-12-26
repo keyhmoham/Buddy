@@ -17,7 +17,7 @@ class Preparing extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: context.insets(const EdgeInsets.all(24)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 320),
           child: Column(
@@ -87,7 +87,7 @@ class Problem extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: context.insets(const EdgeInsets.all(24)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
@@ -117,7 +117,7 @@ class Problem extends StatelessWidget {
                 Container(
                   width: double.infinity,
                   constraints: const BoxConstraints(maxHeight: 160),
-                  padding: const EdgeInsets.all(10),
+                  padding: context.insets(const EdgeInsets.all(10)),
                   decoration: BoxDecoration(
                     color: context.surfaceColor(SurfaceRole.inset),
                     borderRadius: context.corners(12),
@@ -172,7 +172,7 @@ class DarkPage extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: context.insets(const EdgeInsets.all(10)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

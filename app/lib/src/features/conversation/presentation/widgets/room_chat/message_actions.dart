@@ -263,14 +263,14 @@ mixin _RoomChatMessageActions on _RoomChatBase {
     }
     if (counts.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: context.insets(const EdgeInsets.only(top: 4)),
       child: Wrap(
         spacing: context.space(4),
         runSpacing: context.space(4),
         children: [
           for (final e in counts.entries)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 9, vertical: 3)),
               decoration: ShapeDecoration(
                 color: TelegramChat.of(context).fill(_isMine(m)).withValues(alpha: .18),
                 shape: const StadiumBorder(),

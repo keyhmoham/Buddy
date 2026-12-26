@@ -9,7 +9,6 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import 'admin_cards.dart';
@@ -107,13 +106,13 @@ Widget buildTalentPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.searchNameUsernameOrSkills,
           onChanged: (_) => state.update(() {}),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: state.filter,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -139,7 +138,7 @@ Widget buildTalentPage(AdminPageContentState state) {
             AdminFilterOption('all', state.context.l10n.all, count: all.length),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminDataTable(
           empty: all.isEmpty
               ? state.context.l10n.noHireableTalentMatchesThisStatus
@@ -160,8 +159,8 @@ Widget buildTalentPage(AdminPageContentState state) {
                   avatar: avatarOf(t),
                 ),
                 Wrap(
-                  spacing: 4,
-                  runSpacing: 4,
+                  spacing: state.context.space(4),
+                  runSpacing: state.context.space(4),
                   children: [
                     for (final skill in stringList(t['skills']).take(3))
                       AdminPageContentTag(skill),
@@ -176,7 +175,7 @@ Widget buildTalentPage(AdminPageContentState state) {
                 AdminStatusPill('${t['status'] ?? 'pending'}'),
                 Wrap(
                   alignment: WrapAlignment.end,
-                  spacing: 4,
+                  spacing: state.context.space(4),
                   children: [
                     if ('${t['status']}' != 'approved')
                       FilledButton.tonalIcon(
@@ -185,7 +184,7 @@ Widget buildTalentPage(AdminPageContentState state) {
                               'account': t['id'],
                               'profile': {'marketStatus': 'approved'},
                             }),
-                        icon: const Icon(AppIcons.check, size: 18),
+                        icon: Icon(AppIcons.check, size: state.context.iconSize(18)),
                         label: AdminText(state.context.l10n.approve),
                       ),
                     if ('${t['status']}' != 'rejected')
@@ -198,7 +197,7 @@ Widget buildTalentPage(AdminPageContentState state) {
                             }),
                         icon: Icon(
                           AppIcons.blocked,
-                          size: 18,
+                          size: state.context.iconSize(18),
                           color: AppColors.dangerOf(state.context),
                         ),
                       ),
@@ -286,7 +285,7 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         state.toolbar(
           AdminSearchField(
             controller: state.search,
@@ -295,7 +294,7 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
           ),
           const [],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: status,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -311,11 +310,11 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
             AdminFilterOption('deleted', state.context.l10n.deleted, count: count('deleted')),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminSectionCard(
           title: state.context.l10n.requests,
           icon: AppIcons.briefcase,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: rows.isEmpty
               ? AdminEmptyState(
                   state.context.l10n.noRequests,
@@ -339,7 +338,7 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
                         ),
                         title: AdminText(
                           '${r['title']}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: state.context.weight(700)),
                         ),
                         subtitle: AdminText(
                           '${r['category']} · ${budget(r)} · @${r['owner_handle'] ?? '—'} · ${adminDate(r['created_at'])}',
@@ -349,12 +348,12 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
                               ? 'removed'
                               : '${r['status']}',
                         ),
-                        childrenPadding: const EdgeInsets.fromLTRB(
+                        childrenPadding: state.context.insets(const EdgeInsets.fromLTRB(
                           16,
                           0,
                           16,
                           14,
-                        ),
+                        )),
                         expandedCrossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AdminKeyValue(state.context.l10n.company, '${r['company'] ?? '—'}'),
@@ -370,35 +369,35 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
                               state.context.l10n.skills,
                               stringList(r['skills']).join(', '),
                             ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: state.context.space(6)),
                           KeyedSubtree(
                             key: PageStorageKey<String>('request:${r['id']}'),
                             child: SelectableText(
                               '${r['description'] ?? ''}',
                               style: TextStyle(
-                                fontSize: AppText.label,
+                                fontSize: state.context.text.label,
                                 color: scheme.onSurface,
                               ),
                             ),
                           ),
                           if ('${r['status']}' != 'deleted') ...[
-                            const SizedBox(height: 10),
+                            SizedBox(height: state.context.space(10)),
                             Align(
                               alignment: AlignmentDirectional.centerEnd,
                               child: '${r['status']}' == 'hidden'
                                   ? OutlinedButton.icon(
                                       onPressed: () => setStatus(r, 'open'),
-                                      icon: const Icon(
+                                      icon: Icon(
                                         AppIcons.undo2,
-                                        size: 18,
+                                        size: state.context.iconSize(18),
                                       ),
                                       label: AdminText(state.context.l10n.restore),
                                     )
                                   : OutlinedButton.icon(
                                       onPressed: () => setStatus(r, 'hidden'),
-                                      icon: const Icon(
+                                      icon: Icon(
                                         AppIcons.eyeOff,
-                                        size: 18,
+                                        size: state.context.iconSize(18),
                                       ),
                                       label: AdminText(state.context.l10n.takeDown),
                                     ),
@@ -409,27 +408,27 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
                   ],
                 ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: state.context.l10n.partnerKeys,
           icon: AppIcons.keyRound,
           subtitle:
               state.context.l10n.partnersReadTheOpenRequestsOn,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                padding: state.context.insets(const EdgeInsets.fromLTRB(8, 8, 8, 4)),
                 child: FilledButton.icon(
                   onPressed: state.createPartnerKey,
-                  icon: const Icon(AppIcons.plus, size: 18),
+                  icon: Icon(AppIcons.plus, size: state.context.iconSize(18)),
                   label: AdminText(state.context.l10n.newPartnerKey),
                 ),
               ),
               if (keys.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: state.context.insets(const EdgeInsets.all(12)),
                   child: AdminText(state.context.l10n.noPartnerKeysYet, style: state.muted()),
                 )
               else
@@ -441,7 +440,7 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
                     ),
                     title: AdminText(
                       '${k['name']}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: state.context.weight(700)),
                     ),
                     subtitle: SelectableText(
                       state.context.l10n.partnerKeyUsage('${k['prefix']}', '${k['last4']}', '${integer(k['requests'])}', '${adminDate(k['last_used_at'])}'),

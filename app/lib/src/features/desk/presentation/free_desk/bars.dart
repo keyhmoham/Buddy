@@ -170,7 +170,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
     color: context.surfaceColor(SurfaceRole.overlay),
     shape: StadiumBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 4, vertical: 2)),
       child: Row(mainAxisSize: MainAxisSize.min, children: children),
     ),
   );

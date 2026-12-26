@@ -5,19 +5,14 @@ import '../l10n/l10n.dart';
 /// (`auth.session_update`).
 Map<String, dynamic> thisDeviceMeta() {
   final platform = defaultTargetPlatform;
-  var label = switch (platform) {
+  final label = kIsWeb ? appL10n.webBrowser : switch (platform) {
     TargetPlatform.iOS => 'iPhone',
     TargetPlatform.android => appL10n.android,
     TargetPlatform.macOS => appL10n.mac,
     TargetPlatform.windows => appL10n.windows,
     TargetPlatform.linux => appL10n.linux,
-    _ => kIsWeb ? appL10n.webBrowser : appL10n.thisDevice,
+    _ => appL10n.thisDevice,
   };
-  String? userAgent;
-  if (kIsWeb) {
-    // Avoid dart:html so the same library builds for mobile.
-    label = appL10n.webBrowser;
-  }
   return {
     'label': label,
     'platform': kIsWeb
@@ -30,6 +25,5 @@ Map<String, dynamic> thisDeviceMeta() {
             TargetPlatform.linux => 'linux',
             _ => 'unknown',
           },
-    if (userAgent != null) 'user_agent': userAgent,
   };
 }

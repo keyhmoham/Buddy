@@ -48,13 +48,16 @@ class IconTile extends StatelessWidget {
 
 /// A letter in place of a missing picture.
 class LetterTile extends StatelessWidget {
-  const LetterTile(this.text, {super.key, this.size = AppMetrics.avatar});
+  const LetterTile(this.text, {super.key, this.size});
   final String text;
-  final double size;
+
+  /// As large as the pictures of rows when null.
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final size = this.size ?? context.metrics.avatar;
     return Container(
       width: size,
       height: size,
@@ -120,7 +123,7 @@ class PlaceTile extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           // Room for the longest name on one line of a phone.
-          padding: const EdgeInsetsDirectional.only(start: 12, end: 6),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 12, end: 6)),
           child: Row(
             children: [
               IconTile(icon, size: 36),

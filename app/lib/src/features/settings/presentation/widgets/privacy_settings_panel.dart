@@ -150,12 +150,12 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
             children: [
               if (_error != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: context.insets(const EdgeInsets.only(bottom: 12)),
                   child: Text(_error!, style: TextStyle(color: scheme.error)),
                 ),
               for (final f in _fields) ...[
                 SoftCard(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+                  padding: context.insets(const EdgeInsets.fromLTRB(4, 4, 4, 12)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -165,12 +165,12 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
                         trailing: const SizedBox.shrink(),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
+                        padding: context.insets(const EdgeInsets.fromLTRB(
                           AppSpacing.sm,
                           0,
                           AppSpacing.sm,
                           0,
-                        ),
+                        )),
                         child: SegmentedChoice<String>(
                           choices: {
                             for (final a in _audiences)
@@ -196,7 +196,7 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
       body: _loading
           ? const SkeletonPage()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 28)),
               children: [body],
             ),
     );

@@ -166,12 +166,12 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
           children: [
             if (d['fake'] == true)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: context.insets(const EdgeInsets.only(bottom: 12)),
                 child: GlassSurface(
                   color: ThemeRoles.selectedFill(context),
                   borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
+                    padding: context.insets(const EdgeInsets.all(12)),
                     child: AdminText(
                       context.l10n.talkingToAFakeGoogleDecillion,
                       style: TextStyle(fontSize: context.text.label),

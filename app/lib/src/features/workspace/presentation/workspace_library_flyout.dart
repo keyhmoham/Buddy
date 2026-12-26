@@ -35,10 +35,7 @@ class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
   @override
   void initState() {
     super.initState();
-    _motion = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 220),
-    );
+    _motion = AnimationController(vsync: this);
     final curve = CurvedAnimation(
       parent: _motion,
       curve: Curves.easeOutCubic,
@@ -50,6 +47,12 @@ class _SpaceLibraryFlyoutState extends State<SpaceLibraryFlyout>
       _present = true;
       _motion.value = 1;
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _motion.duration = context.motion(220);
   }
 
   @override

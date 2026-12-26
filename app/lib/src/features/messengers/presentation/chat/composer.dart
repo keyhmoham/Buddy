@@ -87,7 +87,7 @@ class ChatComposer extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+        padding: context.insets(const EdgeInsets.fromLTRB(10, 4, 10, 10)),
         child: Material(
           color: shell.color,
           elevation: shell.elevation,
@@ -100,8 +100,8 @@ class ChatComposer extends StatelessWidget {
               if (c != null)
                 Container(
                   key: const ValueKey('composer-context'),
-                  margin: const EdgeInsets.fromLTRB(4, 2, 4, 6),
-                  padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6),
+                  margin: context.insets(const EdgeInsets.fromLTRB(4, 2, 4, 6)),
+                  padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6)),
                   decoration: BoxDecoration(
                     color: context.surfaceColor(SurfaceRole.inset),
                     borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
@@ -160,7 +160,7 @@ class ChatComposer extends StatelessWidget {
                           hintMaxLines: 1,
                           filled: false,
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                          contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 8)),
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,
                           focusedBorder: InputBorder.none,

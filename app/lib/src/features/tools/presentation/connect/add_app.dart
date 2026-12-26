@@ -358,7 +358,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
       ),
       const Divider(height: 1),
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 10, 24, 14),
+        padding: context.insets(const EdgeInsets.fromLTRB(24, 10, 24, 14)),
         child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           TextButton(
               onPressed: busy ? null : () => Navigator.of(context).pop(_added),

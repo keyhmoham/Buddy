@@ -45,9 +45,9 @@ class ListingRow extends StatelessWidget {
       builder: (sheet) => Padding(
         padding: EdgeInsets.fromLTRB(
           context.metrics.gutter,
-          4,
+          context.space(4),
           context.metrics.gutter,
-          16,
+          context.space(16),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,7 +73,7 @@ class ListingRow extends StatelessWidget {
             ),
             if (listing.description.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                padding: context.insets(const EdgeInsets.fromLTRB(4, 12, 4, 4)),
                 child: AutoDirection(
                   text: listing.description,
                   child: Text(listing.description),

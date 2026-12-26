@@ -53,7 +53,7 @@ class SetupPanel extends StatelessWidget {
       }
       final children = <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 16, 16, 0)),
           child: LinearProgressIndicator(
             value: required.isEmpty ? 1 : ready / required.length,
           ),
@@ -85,10 +85,10 @@ class SetupPanel extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+          padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.lg)),
           child: SoftCard(
             wash: true,
-            padding: const EdgeInsets.all(AppSpacing.md + 2),
+            padding: context.insets(const EdgeInsets.all(AppSpacing.md + 2)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

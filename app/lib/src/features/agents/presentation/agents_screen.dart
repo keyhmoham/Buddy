@@ -33,7 +33,7 @@ class AgentsScreen extends StatefulWidget {
     super.key,
     required this.dependencies,
     this.query = '',
-    this.padding = const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+    this.padding,
     this.onChanged,
   });
 
@@ -41,7 +41,9 @@ class AgentsScreen extends StatefulWidget {
 
   /// Only the bots with this in their name.
   final String query;
-  final EdgeInsets padding;
+
+  /// The edges of the page when null.
+  final EdgeInsets? padding;
 
   /// The bots are not what they were.
   final VoidCallback? onChanged;
@@ -57,6 +59,10 @@ class AgentsScreen extends StatefulWidget {
 }
 
 class AgentsScreenState extends State<AgentsScreen> {
+  EdgeInsets get _padding =>
+      widget.padding ??
+      EdgeInsets.symmetric(horizontal: context.metrics.gutter);
+
   List<Bot> _bots = [];
   bool _loading = true;
   String? _error;
@@ -408,7 +414,7 @@ class AgentsScreenState extends State<AgentsScreen> {
     final l = context.l10n;
     if (_loading && _bots.isEmpty) {
       return ListView(
-        padding: widget.padding.copyWith(top: 12),
+        padding: _padding.copyWith(top: 12),
         children: [for (var i = 0; i < 5; i++) const SkeletonListTile()],
       );
     }
@@ -423,7 +429,7 @@ class AgentsScreenState extends State<AgentsScreen> {
       onRefresh: _load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: widget.padding,
+        padding: _padding,
         children: [
           if (_error != null)
             NothingHere(

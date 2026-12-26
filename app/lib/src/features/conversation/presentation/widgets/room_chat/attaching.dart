@@ -124,7 +124,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
         ];
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 20)),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,7 +152,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
       onTap: onTap,
       borderRadius: AppShape.borderRadius(context, 16),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -287,7 +287,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
   Widget _draftChip(DraftAttachment d) {
     return Container(
       width: 160,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: AppShape.borderRadius(context, 12),

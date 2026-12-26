@@ -410,7 +410,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
               : RefreshIndicator(
                   onRefresh: _refresh,
                   child: ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: context.insets(const EdgeInsets.only(bottom: 12)),
                     itemCount: rows.length,
                     itemBuilder: (context, i) => _tile(context, rows[i]),
                   ),
@@ -589,7 +589,7 @@ class _Note extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: context.insets(const EdgeInsets.all(16)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

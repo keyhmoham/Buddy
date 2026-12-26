@@ -103,7 +103,7 @@ class _KitTabsState extends State<KitTabs> with TickerProviderStateMixin {
               icon: iconFor(t['icon']) == null
                   ? null
                   : (t['badge'] != null ? Badge(label: Text(asText(t['badge'])), child: Icon(iconFor(t['icon']))) : Icon(iconFor(t['icon']))),
-              iconMargin: const EdgeInsets.only(bottom: 4),
+              iconMargin: context.insets(const EdgeInsets.only(bottom: 4)),
               text: asText(t['label']),
             ),
         ],
@@ -208,12 +208,12 @@ class KitStepper extends StatelessWidget {
               Column(children: [
                 dot(i, 32),
                 if (i < steps.length - 1)
-                  Expanded(child: Container(width: 3, margin: const EdgeInsets.symmetric(vertical: 4), decoration: BoxDecoration(color: doneAt(i) ? s.primary : s.outlineVariant, borderRadius: context.corners(2)))),
+                  Expanded(child: Container(width: 3, margin: context.insets(const EdgeInsets.symmetric(vertical: 4)), decoration: BoxDecoration(color: doneAt(i) ? s.primary : s.outlineVariant, borderRadius: context.corners(2)))),
               ]),
               SizedBox(width: context.space(14)),
               Flexible(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 5, bottom: 18),
+                  padding: context.insets(const EdgeInsets.only(top: 5, bottom: 18)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                     Text(asText(steps[i]['title'] ?? steps[i]['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: state(i) == 'current' ? context.weight(700) : context.weight(500))),
                     if (steps[i]['subtitle'] != null || steps[i]['description'] != null)
@@ -294,7 +294,7 @@ class KitAvatarGroup extends StatelessWidget {
     final step = size * 0.68;
     final n = shown.length + (more > 0 ? 1 : 0);
     if (n == 0) return const SizedBox.shrink();
-    Widget ring(Widget child) => Container(padding: const EdgeInsets.all(2), decoration: BoxDecoration(color: s.surface, shape: BoxShape.circle), child: child);
+    Widget ring(Widget child) => Container(padding: context.insets(const EdgeInsets.all(2)), decoration: BoxDecoration(color: s.surface, shape: BoxShape.circle), child: child);
     return SizedBox(
       width: step * (n - 1) + size + 4,
       height: size + 4,
@@ -344,9 +344,9 @@ class KitPagination extends StatelessWidget {
       SizedBox(width: context.space(4)),
       for (final n in nums)
         n == null
-            ? Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Text('…', style: theme.textTheme.titleMedium?.copyWith(color: s.onSurfaceVariant)))
+            ? Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)), child: Text('…', style: theme.textTheme.titleMedium?.copyWith(color: s.onSurfaceVariant)))
             : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 2)),
                 child: InkResponse(
                   onTap: n == page ? null : () => go(n),
                   radius: 22,
@@ -383,14 +383,14 @@ class KitBreadcrumbs extends StatelessWidget {
         if (i > 0) Icon(AppIcons.chevronForward, size: context.iconSize(18), color: s.onSurfaceVariant),
         i == items.length - 1
             ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 4)),
                 child: Text(asText(items[i]['label']), style: theme.textTheme.labelLarge?.copyWith(fontWeight: context.weight(700))),
               )
             : InkWell(
                 borderRadius: context.corners(12),
                 onTap: () => fire(on, 'select', {'index': i, 'label': asText(items[i]['label'])}),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 4)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (iconFor(items[i]['icon']) != null) ...[Icon(iconFor(items[i]['icon']), size: context.iconSize(16), color: s.primary), SizedBox(width: context.space(4))],
                     Text(asText(items[i]['label']), style: theme.textTheme.labelLarge?.copyWith(color: s.primary)),

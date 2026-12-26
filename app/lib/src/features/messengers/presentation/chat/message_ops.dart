@@ -46,7 +46,7 @@ Future<({double lat, double lng, String name})?> askLocation(BuildContext contex
             TextField(key: const ValueKey('place-point'), controller: c, autofocus: true, decoration: InputDecoration(labelText: context.l10n.locationHint)),
             SizedBox(height: context.space(8)),
             TextField(key: const ValueKey('place-name'), controller: n, decoration: InputDecoration(labelText: context.l10n.placeName)),
-            if (bad) Padding(padding: const EdgeInsets.only(top: 8), child: Text(context.l10n.locationInvalid, style: TextStyle(color: Theme.of(context).colorScheme.error))),
+            if (bad) Padding(padding: context.insets(const EdgeInsets.only(top: 8)), child: Text(context.l10n.locationInvalid, style: TextStyle(color: Theme.of(context).colorScheme.error))),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
@@ -124,7 +124,7 @@ Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository
             height: MediaQuery.sizeOf(context).height * .7,
             child: Column(children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
                 child: TextField(key: const ValueKey('forward-search'), decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), isDense: true), onChanged: (v) => set(() => q = v)),
               ),
               Expanded(
@@ -157,7 +157,7 @@ Future<int?> pickDisappear(BuildContext context, BridgedCaps caps, int current) 
     context,
     Builder(builder: (context) => SafeArea(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.l10n.disappearingMessages, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)))),
+        Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: Text(context.l10n.disappearingMessages, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700)))),
         for (final s in options)
           ListTile(key: ValueKey('ttl-$s'), title: Text(label(s)), trailing: s == current ? const Icon(AppIcons.check) : null, onTap: () => Navigator.pop(context, s)),
       ]),

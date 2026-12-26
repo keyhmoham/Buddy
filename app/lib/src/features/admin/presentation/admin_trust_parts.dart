@@ -115,11 +115,11 @@ Widget copyable(BuildContext context, String label, String value) {
   final scheme = Theme.of(context).colorScheme;
   final text = value.trim().isEmpty ? '—' : value;
   return Padding(
-    padding: const EdgeInsets.only(bottom: 10),
+    padding: context.insets(const EdgeInsets.only(bottom: 10)),
     child: GlassSurface(
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

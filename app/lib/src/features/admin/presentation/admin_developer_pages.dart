@@ -72,7 +72,7 @@ Widget buildDeveloperPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         state.toolbar(
           AdminSearchField(
             controller: state.search,
@@ -81,7 +81,7 @@ Widget buildDeveloperPage(AdminPageContentState state) {
           ),
           const [],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminDataTable(
           empty: state.context.l10n.noOrganizationUsesTheDeveloperApi,
           columns: [
@@ -122,13 +122,13 @@ Widget buildDeveloperPage(AdminPageContentState state) {
               ],
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         state.developerPlatforms(),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSectionCard(
           title: state.context.l10n.latestRequests,
           icon: AppIcons.receiptText,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: state.developerLogs(logs, withOrg: true),
         ),
       ],
@@ -146,7 +146,7 @@ Widget buildDeveloperPlatformsPage(AdminPageContentState state) {
           state.context.l10n.isolatedByDefaultBridgingLetsThat,
       child: platforms.isEmpty
           ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: state.context.insets(const EdgeInsets.symmetric(vertical: 8)),
               child: AdminText(state.context.l10n.noPlatformsYet),
             )
           : AdminDataTable(
@@ -248,7 +248,7 @@ Future<void> buildShowDeveloperOrg(AdminPageContentState state, Map<String, dyna
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 980, maxHeight: 760),
           child: ListView(
-            padding: const EdgeInsets.all(24),
+            padding: context.insets(const EdgeInsets.all(24)),
             children: [
               Row(
                 children: [

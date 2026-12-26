@@ -189,7 +189,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                   session.setMobilePage(value);
                   mobilePages.animateToPage(
                     value,
-                    duration: const Duration(milliseconds: 320),
+                    duration: context.motion(320),
                     curve: Curves.easeOutCubic,
                   );
                 },

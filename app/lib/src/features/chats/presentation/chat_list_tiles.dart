@@ -93,7 +93,7 @@ class _RowMarks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget mark(IconData icon, String label) => Padding(
-      padding: const EdgeInsetsDirectional.only(end: 4),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 4)),
       child: Semantics(
         label: label,
         child: Icon(icon, size: context.iconSize(14), color: context.palette.muted),
@@ -131,7 +131,7 @@ class SpaceRooms extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(start: 34, bottom: 4),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 34, bottom: 4)),
       child: DecoratedBox(
         decoration: BoxDecoration(
           border: BorderDirectional(
@@ -139,7 +139,7 @@ class SpaceRooms extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4)),
           child: Column(
             children: [
               for (final room in rooms)

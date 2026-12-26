@@ -59,7 +59,7 @@ class _PetCreatorState extends State<PetCreator> {
     ];
 
     Widget label(String text) => Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+      padding: context.insets(const EdgeInsets.only(top: AppSpacing.xxs)),
       child: Text(
         text,
         style: TextStyle(
@@ -93,10 +93,10 @@ class _PetCreatorState extends State<PetCreator> {
             children: [
               Container(
                 constraints: const BoxConstraints(minWidth: 72),
-                padding: const EdgeInsets.symmetric(
+                padding: context.insets(const EdgeInsets.symmetric(
                   vertical: 8,
                   horizontal: 10,
-                ),
+                )),
                 decoration: BoxDecoration(
                   color: on ? hex.withValues(alpha: .08) : null,
                   borderRadius: context.corners(14),
@@ -126,10 +126,10 @@ class _PetCreatorState extends State<PetCreator> {
                   top: -8,
                   end: -6,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: context.insets(const EdgeInsets.symmetric(
                       horizontal: 6,
                       vertical: 2,
-                    ),
+                    )),
                     decoration: BoxDecoration(
                       color: AppColors.warningOf(context),
                       borderRadius: context.corners(999),
@@ -163,10 +163,10 @@ class _PetCreatorState extends State<PetCreator> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          padding: const EdgeInsets.only(
+          padding: context.insets(const EdgeInsets.only(
             top: AppSpacing.lg,
             bottom: AppSpacing.sm,
-          ),
+          )),
           decoration: BoxDecoration(
             color: hex.withValues(alpha: .12),
             borderRadius: context.corners(20),
@@ -198,10 +198,10 @@ class _PetCreatorState extends State<PetCreator> {
                   button: true,
                   label: l.petSurprise,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: context.insets(const EdgeInsets.symmetric(
                       vertical: 8,
                       horizontal: AppSpacing.md,
-                    ),
+                    )),
                     decoration: BoxDecoration(
                       color: context.surfaceColor(SurfaceRole.card),
                       borderRadius: context.corners(999),
@@ -237,10 +237,10 @@ class _PetCreatorState extends State<PetCreator> {
                     setState(() => _mood = id);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: context.insets(const EdgeInsets.symmetric(
                       vertical: 5,
                       horizontal: 12,
-                    ),
+                    )),
                     decoration: BoxDecoration(
                       color: _mood == id ? hex.withValues(alpha: .13) : null,
                       borderRadius: context.corners(999),

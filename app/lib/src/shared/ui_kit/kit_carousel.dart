@@ -61,7 +61,7 @@ class _KitCarouselState extends State<KitCarousel> {
           alignment: AlignmentDirectional.bottomStart,
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(20, 40, 20, 18),
+            padding: context.insets(const EdgeInsets.fromLTRB(20, 40, 20, 18)),
             decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xB0000000)])),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
               if (m['title'] != null) Text(asText(m['title']), style: Theme.of(context).textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: context.weight(700))),
@@ -114,7 +114,7 @@ class _KitCarouselState extends State<KitCarousel> {
                   curve: context.motionCurve,
                   width: i == _page ? 20 : 7,
                   height: 7,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  margin: context.insets(const EdgeInsets.symmetric(horizontal: 3)),
                   decoration: BoxDecoration(color: i == _page ? s.primary : s.outlineVariant, borderRadius: context.corners(4)),
                 ),
             ]),

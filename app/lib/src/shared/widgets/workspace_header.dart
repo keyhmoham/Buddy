@@ -296,7 +296,7 @@ class WorkspaceHeader extends StatelessWidget {
             heightFactor: 1,
             child: island(
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -379,7 +379,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
         child: SizedBox(
           height: 64,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
             child: Row(
               children: [
                 if (onOpenLibrary != null)

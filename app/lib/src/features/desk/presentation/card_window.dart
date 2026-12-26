@@ -86,10 +86,18 @@ class CardWindow extends StatefulWidget {
 class _CardWindowState extends State<CardWindow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _life = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 360),
-      reverseDuration: const Duration(milliseconds: 180))
-    ..forward();
+    vsync: this,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _life
+      ..duration = context.motion(360)
+      ..reverseDuration = context.motion(180);
+    if (_life.isDismissed) _life.forward();
+  }
+
   bool _dragging = false;
   bool _holding = false;
 
@@ -141,7 +149,7 @@ class _CardWindowState extends State<CardWindow>
           // The title bar: drag by the label; chrome buttons stay tappable.
           Container(
             height: 56,
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 6, 8)),
             color: (widget.front
                     ? scheme.surfaceContainer
                     : scheme.surfaceContainerLow)

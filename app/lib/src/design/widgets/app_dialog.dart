@@ -130,7 +130,7 @@ class _AlertDialogPane extends StatelessWidget {
     final contentStyle = dialog.contentTextStyle ?? theme.textTheme.bodyMedium;
     final iconPadding =
         dialog.iconPadding ??
-        const EdgeInsets.only(left: 24, top: 24, right: 24);
+        context.insets(const EdgeInsets.only(left: 24, top: 24, right: 24));
     final titlePadding =
         dialog.titlePadding ??
         context.insets(EdgeInsets.fromLTRB(
@@ -148,7 +148,7 @@ class _AlertDialogPane extends StatelessWidget {
           dialog.actions == null ? 20 : 0,
         ));
     final actionsPadding =
-        dialog.actionsPadding ?? const EdgeInsets.fromLTRB(24, 16, 24, 16);
+        dialog.actionsPadding ?? context.insets(const EdgeInsets.fromLTRB(24, 16, 24, 16));
     final children = <Widget>[
       if (dialog.icon != null)
         Padding(

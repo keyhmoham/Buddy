@@ -71,7 +71,7 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
       children: [
         if (widget.draft.trim().isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
+            padding: context.insets(const EdgeInsets.fromLTRB(6, 10, 6, 0)),
             child: _draft(context, widget.draft.trim()),
           ),
         SizedBox(height: context.space(context.style(ChatProps.gap))),
@@ -79,7 +79,7 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
           borderRadius: context.corners(AppShape.inner),
           onTap: widget.onOpen,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
             child: Row(
               children: [
                 Icon(AppIcons.clock, size: context.iconSize(20), color: p.onSoft),
@@ -219,7 +219,7 @@ class LogSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      margin: const EdgeInsets.only(top: 10),
+      margin: context.insets(const EdgeInsets.only(top: 10)),
       decoration: context.surfaceDecoration(
         SurfaceRole.card,
         borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
@@ -231,7 +231,7 @@ class LogSection extends StatelessWidget {
             onTap: onToggle,
             borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8)),
               child: Row(
                 children: [
                   Container(
@@ -276,7 +276,7 @@ class LogSection extends StatelessWidget {
           if (expanded)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+              padding: context.insets(const EdgeInsets.fromLTRB(10, 4, 10, 10)),
               child: body.trim().isEmpty
                   ? Text(
                       context.l10n.noOutput,

@@ -95,7 +95,7 @@ Widget bridgedBody(
     ]);
   }
   Widget node(Map<String, dynamic> n) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
         child: PluginNodeView(
           key: ValueKey('${m.id}|${n.hashCode}'),
           node: n,
@@ -110,7 +110,7 @@ Widget bridgedBody(
     children: [
       if (m.forwarded || m.viewOnce || m.pinned)
         Padding(
-          padding: const EdgeInsets.only(bottom: 3),
+          padding: context.insets(const EdgeInsets.only(bottom: 3)),
           child: Wrap(spacing: context.space(8), children: [
             if (m.forwarded) _flag(AppIcons.forwardTo, context.l10n.forwardedLabel, fg),
             if (m.viewOnce) _flag(AppIcons.filter, context.l10n.viewOnceLabel, fg),
@@ -138,7 +138,7 @@ Widget bridgedBody(
         Padding(
           padding: framing != BodyFraming.mediaTop
               ? EdgeInsets.zero
-              : const EdgeInsets.fromLTRB(8, 6, 8, 0),
+              : context.insets(const EdgeInsets.fromLTRB(8, 6, 8, 0)),
           child: AutoDirection(
           text: m.body,
           child: m.kind == 'emote'
@@ -148,7 +148,7 @@ Widget bridgedBody(
         ),
       if (m.location.isNotEmpty && slots?.body == null)
         Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: context.insets(const EdgeInsets.only(top: 2)),
           child: PlaceBubble(geo: m.location, onOpen: mapLink(m.location) == null || onOpenLink == null ? null : () => onOpenLink(mapLink(m.location)!)),
         ),
       if (m.contact != null && slots?.body == null) ContactBubble(contact: m.contact!, fg: fg, mine: m.sender.me),

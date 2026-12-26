@@ -330,7 +330,7 @@ class _AppError extends StatelessWidget {
           SizedBox(height: context.space(4)),
           Text('$error',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
           SizedBox(height: context.space(12)),
           FilledButton.tonal(onPressed: onRetry, child: const Text('Retry')),
         ]),

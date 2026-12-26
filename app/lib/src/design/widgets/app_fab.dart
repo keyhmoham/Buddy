@@ -89,7 +89,7 @@ class SkyFab extends StatelessWidget {
           ),
           child: Padding(
             padding: label == null
-                ? const EdgeInsets.all(10)
+                ? context.insets(const EdgeInsets.all(10))
                 : context.insetsDirectional(
                     EdgeInsetsDirectional.fromSTEB(12, 10, mini ? 14 : 16, 10),
                   ),

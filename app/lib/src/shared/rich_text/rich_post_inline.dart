@@ -105,7 +105,7 @@ InlineSpan _tokenSpan(
       return WidgetSpan(
           alignment: PlaceholderAlignment.middle,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
             child: ClipRRect(
               borderRadius: context.corners(12),
               child: NetworkContentImage(

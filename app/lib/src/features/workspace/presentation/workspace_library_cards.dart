@@ -40,7 +40,7 @@ class LibraryRoomCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: corners,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
             children: [
               Container(
@@ -169,7 +169,7 @@ class LibraryListCard extends StatelessWidget {
           : null,
       borderRadius: corners,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
         child: Row(
           children: [
             Container(
@@ -255,7 +255,7 @@ class LibraryBotCard extends StatelessWidget {
         ),
         borderRadius: corners,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
             children: [
               BotAvatar(
@@ -322,7 +322,7 @@ class AddAppTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: corners,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
             children: [
               Container(
@@ -409,7 +409,7 @@ class AddBotTile extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: context.insets(const EdgeInsets.all(16)),
                 child: Text(
                   context.l10n.add3(label),
                   style: TextStyle(
@@ -460,7 +460,7 @@ class AddBotTile extends StatelessWidget {
         onTap: () => _pick(context),
         borderRadius: corners,
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
             children: [
               Container(
@@ -534,7 +534,7 @@ class LibraryToolCard extends StatelessWidget {
               openEntityProfile(context, 'Apps', label, dependencies, spaceId),
       borderRadius: corners,
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: context.insets(const EdgeInsets.all(10)),
         child: Row(
           children: [
             if (bot != null)

@@ -147,7 +147,7 @@ class _McpAppViewState extends State<McpAppView> {
     if (_error != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: context.insets(const EdgeInsets.all(20)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(AppIcons.circleAlert, color: scheme.error),
             SizedBox(height: context.space(8)),

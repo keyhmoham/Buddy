@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import '../theme/style_context.dart';
 
 /// The share of the screen a bottom sheet settles at when it is not full
 /// screen: two thirds.
@@ -142,13 +143,16 @@ class _AdaptiveSheetState extends State<AdaptiveSheet>
     super.initState();
     _pos = ValueNotifier(widget.initialExtent.clamp(kSheetDetent, 1.0));
     _expandable = ValueNotifier(widget.alwaysExpandable);
-    _anim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 240),
-    );
+    _anim = AnimationController(vsync: this);
     _pos.addListener(_syncFullness);
     _expandable.addListener(_syncFullness);
     _syncFullness();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _anim.duration = context.motion(240);
   }
 
   @override

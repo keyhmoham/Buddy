@@ -620,9 +620,9 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
     return ListView(
       padding: EdgeInsets.fromLTRB(
         context.metrics.gutter,
-        8,
+        context.space(8),
         context.metrics.gutter,
-        28,
+        context.space(28),
       ),
       children: [
         Align(
@@ -667,7 +667,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
         ),
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.only(top: 16),
+            padding: context.insets(const EdgeInsets.only(top: 16)),
             child: Text(
               _error!,
               textAlign: TextAlign.center,

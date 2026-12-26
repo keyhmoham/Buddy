@@ -17,7 +17,7 @@ class AdminEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 32, horizontal: 20)),
       child: Center(
         child: Column(children: [
           Container(
@@ -52,11 +52,11 @@ class AdminKeyValue extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (color != null) ...[
             Container(
-                margin: const EdgeInsetsDirectional.only(top: 4, end: 10),
+                margin: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 4, end: 10)),
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(

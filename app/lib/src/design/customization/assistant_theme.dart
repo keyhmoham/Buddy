@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../standards/contrast.dart';
 import '../standards/guard.dart';
+import '../standards/rule.dart';
 import 'design_styles.dart';
 import 'props/props.dart';
 import 'theme_pack.dart';
@@ -61,6 +62,7 @@ class AssistantTheme {
       );
     }
 
+    final moved = <Finding>[];
     final description = '${brief['description'] ?? ''}'.trim();
     final label = name.length > 40 ? name.substring(0, 40) : name;
     final pack = ThemePack(
@@ -74,8 +76,8 @@ class AssistantTheme {
       changes: DesignStyles.of(style).merge(
         ThemeChanges(
           all: _props(brief['props']),
-          light: _ground(brief, 'light'),
-          dark: _ground(brief, 'dark'),
+          light: _ground(brief, 'light', moved),
+          dark: _ground(brief, 'dark', moved),
         ),
       ),
       palettes: [
@@ -98,28 +100,50 @@ class AssistantTheme {
         'system' => ThemeMode.system,
         _ => null,
       },
+      // What holds in light and in dark is said once.
       findings: {
-        for (final b in Brightness.values)
-          for (final f in ThemeResolver.resolve(pack, b).findings)
-            '${f.name} $b': f,
+        for (final f in [
+          ...moved,
+          for (final b in Brightness.values)
+            ...ThemeResolver.resolve(pack, b).findings,
+        ])
+          '$f': f,
       }.values.toList(),
     );
   }
 
-  /// The page and the cards of one light.
-  static Map<String, Object?> _ground(Map<String, dynamic> brief, String key) {
+  /// The page and the cards of one light; what had to change about them goes
+  /// into [moved].
+  static Map<String, Object?> _ground(
+    Map<String, dynamic> brief,
+    String key,
+    List<Finding> moved,
+  ) {
     final given = brief[key];
     if (given is! Map) return const {};
-    Color? pick(List<String> names) {
+    Color? pick(ColorProp prop, List<String> names) {
       for (final n in names) {
         final c = _color(given[n], '$key.$n');
-        if (c != null) return readableSurface(c, dark: key == 'dark');
+        if (c == null) continue;
+        final used = readableSurface(c, dark: key == 'dark');
+        if (used != c) {
+          moved.add(
+            Finding(
+              name: prop.path,
+              asked: colorToHex(c),
+              used: colorToHex(used),
+              why: 'In light the ground is light, and in dark it is dark.',
+              source: StandardSource.wcagContrast,
+            ),
+          );
+        }
+        return used;
       }
       return null;
     }
 
-    final page = pick(const ['background', 'scaffold', 'page']);
-    final card = pick(const ['surface', 'card', 'surface_high']);
+    final page = pick(ColorProps.page, const ['background', 'scaffold', 'page']);
+    final card = pick(ColorProps.card, const ['surface', 'card', 'surface_high']);
     return {
       if (page != null) ColorProps.page.path: colorToHex(page),
       if (card != null) ColorProps.card.path: colorToHex(card),

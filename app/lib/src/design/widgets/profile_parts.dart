@@ -96,7 +96,7 @@ class ProfileHero extends StatelessWidget {
           ),
         if (warning.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: context.insets(const EdgeInsets.only(top: 8)),
             child: SoftMetaChip(
               key: const ValueKey('profile-warning'),
               label: warning,
@@ -117,7 +117,7 @@ class ProfileActions extends StatelessWidget {
   Widget build(BuildContext context) => children.isEmpty
       ? const SizedBox.shrink()
       : Padding(
-          padding: const EdgeInsets.only(top: 16),
+          padding: context.insets(const EdgeInsets.only(top: 16)),
           child: Row(
             children: [
               for (final (i, c) in children.indexed) ...[
@@ -162,7 +162,7 @@ class ProfileAction extends StatelessWidget {
                 Icon(icon, size: context.iconSize(22), color: ink),
                 SizedBox(height: context.space(4)),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
                   child: Text(
                     label,
                     maxLines: 1,

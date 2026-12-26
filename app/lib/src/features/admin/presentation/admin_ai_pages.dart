@@ -8,7 +8,6 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import 'admin_cards.dart';
@@ -107,7 +106,7 @@ Widget buildModelsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         state.toolbar(
           AdminSearchField(
             controller: state.search,
@@ -118,17 +117,17 @@ Widget buildModelsPage(AdminPageContentState state) {
             if (vercel.isNotEmpty)
               OutlinedButton.icon(
                 onPressed: () => state.importVercel(vercel),
-                icon: const Icon(AppIcons.download, size: 18),
+                icon: Icon(AppIcons.download, size: state.context.iconSize(18)),
                 label: AdminText(state.context.l10n.importFromVercel),
               ),
             FilledButton.icon(
               onPressed: providers.isEmpty ? null : () => state.showModel(providers),
-              icon: const Icon(AppIcons.plus, size: 18),
+              icon: Icon(AppIcons.plus, size: state.context.iconSize(18)),
               label: AdminText(state.context.l10n.addModel),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: state.filter,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -152,7 +151,7 @@ Widget buildModelsPage(AdminPageContentState state) {
               ),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminDataTable(
           empty: providers.isEmpty
               ? state.context.l10n.addAProviderFirstThenAdd
@@ -173,12 +172,12 @@ Widget buildModelsPage(AdminPageContentState state) {
                       asJsonMap(m['_provider'])['enabled'] == false
                           ? AppIcons.cloudOff
                           : AppIcons.cloudCheck,
-                      size: 18,
+                      size: state.context.iconSize(18),
                       color: asJsonMap(m['_provider'])['enabled'] == false
                           ? Theme.of(state.context).colorScheme.onSurfaceVariant
                           : AppColors.successOf(state.context),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: state.context.space(8)),
                     Expanded(
                       child: primaryCell(
                         '${asJsonMap(m['_provider'])['name']}',
@@ -209,7 +208,7 @@ Widget buildModelsPage(AdminPageContentState state) {
                   style: m['unpriced'] == true
                       ? TextStyle(
                           color: AppColors.warningOf(state.context),
-                          fontWeight: FontWeight.w700,
+                          fontWeight: state.context.weight(700),
                         )
                       : null,
                 ),
@@ -226,7 +225,7 @@ Widget buildModelsPage(AdminPageContentState state) {
                         m['disabled'] == true
                             ? AppIcons.eyeOff
                             : AppIcons.eye,
-                        size: 18,
+                        size: state.context.iconSize(18),
                       ),
                     ),
                     IconButton(
@@ -236,12 +235,12 @@ Widget buildModelsPage(AdminPageContentState state) {
                         provider: asJsonMap(m['_provider']),
                         model: m,
                       ),
-                      icon: const Icon(AppIcons.pencil, size: 18),
+                      icon: Icon(AppIcons.pencil, size: state.context.iconSize(18)),
                     ),
                     IconButton(
                       tooltip: state.context.l10n.removeModel,
                       onPressed: () => state.removeModel(m),
-                      icon: const Icon(AppIcons.trash2, size: 18),
+                      icon: Icon(AppIcons.trash2, size: state.context.iconSize(18)),
                     ),
                   ],
                 ),
@@ -410,7 +409,7 @@ Widget buildDecisionPage(AdminPageContentState state) {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           state.settingStatus(setting),
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           AdminSectionCard(
             title: state.context.l10n.fastDecisionModel,
             icon: AppIcons.zap,
@@ -435,7 +434,7 @@ Widget buildDecisionPage(AdminPageContentState state) {
                           state.decisionBody(setting, enabled: value),
                         ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: state.context.space(20)),
                 state.modelPicker(
                   slot: 'decision',
                   providers: providers,
@@ -479,7 +478,7 @@ Widget buildImageModelPage(AdminPageContentState state) {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           state.settingStatus(setting),
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           AdminSectionCard(
             title: state.context.l10n.imageModel,
             icon: AppIcons.image,
@@ -505,7 +504,7 @@ Widget buildImageModelPage(AdminPageContentState state) {
                           body(on: value),
                         ),
                 ),
-                const SizedBox(height: 20),
+                SizedBox(height: state.context.space(20)),
                 state.modelPicker(
                   slot: 'image',
                   providers: providers,
@@ -549,7 +548,7 @@ Widget buildVoicePage(AdminPageContentState state) {
                   ),
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           state.voiceRoleCard(
             role: 'transcription',
             title: state.context.l10n.transcriptionStt,
@@ -560,7 +559,7 @@ Widget buildVoicePage(AdminPageContentState state) {
             providers: providers,
             showVoiceName: false,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           state.voiceRoleCard(
             role: 'speech',
             title: state.context.l10n.speechTts,
@@ -571,7 +570,7 @@ Widget buildVoicePage(AdminPageContentState state) {
             providers: providers,
             showVoiceName: true,
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           state.voiceRoleCard(
             role: 'live',
             title: state.context.l10n.liveRealtime,
@@ -641,7 +640,7 @@ Widget buildVoiceRoleCard(AdminPageContentState state, {
                         : Theme.of(state.context).colorScheme.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: state.context.space(12)),
           ],
           AppSwitchCard(
             icon: icon,
@@ -662,7 +661,7 @@ Widget buildVoiceRoleCard(AdminPageContentState state, {
                       body(on: value),
                     ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: state.context.space(20)),
           state.modelPicker(
             slot: 'voice-$role',
             providers: providers,
@@ -676,7 +675,7 @@ Widget buildVoiceRoleCard(AdminPageContentState state, {
             ),
           ),
           if (showVoiceName) ...[
-            const SizedBox(height: 18),
+            SizedBox(height: state.context.space(18)),
             TextFormField(
               key: ValueKey('voice-name-$role-$voice'),
               initialValue: voice,
@@ -753,7 +752,7 @@ Widget buildModelPicker(AdminPageContentState state, {
           ],
         ),
         if (shownProvider.isNotEmpty) ...[
-          const SizedBox(height: 18),
+          SizedBox(height: state.context.space(18)),
           AppChoiceField<String>(
             label: state.context.l10n.model,
             hint: models.isEmpty
@@ -781,7 +780,7 @@ Widget buildMemoryModelsPage(AdminPageContentState state) {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           state.settingStatus(setting),
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           state.memorySlot(
             title: state.context.l10n.memoryChatModel,
             icon: AppIcons.notebookPen,
@@ -794,7 +793,7 @@ Widget buildMemoryModelsPage(AdminPageContentState state) {
             listKey: 'chat_models',
             active: setting['chat_active'],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           state.memorySlot(
             title: state.context.l10n.embeddingModel,
             icon: AppIcons.chartScatter,
@@ -808,7 +807,7 @@ Widget buildMemoryModelsPage(AdminPageContentState state) {
             active: setting['embedding_active'],
             confirm: true,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: state.context.space(14)),
           AdminText(
             state.context.l10n.projectsPayForMemoryTokenUse,
             style: state.muted(),
@@ -887,7 +886,7 @@ Widget buildSettingStatus(AdminPageContentState state, Map<String, dynamic> sett
         : scheme.onSurfaceVariant;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: state.context.insets(const EdgeInsets.all(18)),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
         borderRadius: BorderRadius.circular(AppShape.innerOf(state.context)),
@@ -901,9 +900,9 @@ Widget buildSettingStatus(AdminPageContentState state, Map<String, dynamic> sett
                 ? AppIcons.timer
                 : AppIcons.circlePause,
             color: color,
-            size: 28,
+            size: state.context.iconSize(28),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: state.context.space(14)),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -914,12 +913,12 @@ Widget buildSettingStatus(AdminPageContentState state, Map<String, dynamic> sett
                       : partly
                       ? state.context.l10n.partlyInEffect
                       : state.context.l10n.notInEffect,
-                  style: const TextStyle(
-                    fontSize: AppText.lead,
-                    fontWeight: FontWeight.w700,
+                  style: TextStyle(
+                    fontSize: state.context.text.lead,
+                    fontWeight: state.context.weight(700),
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: state.context.space(2)),
                 AdminText(
                   '${setting['status'] ?? 'No status from the node.'}',
                   style: state.muted(),

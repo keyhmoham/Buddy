@@ -22,7 +22,7 @@ Future<void> showMarketingPage(
           icon: AppIcons.info,
         ),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+          padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 28)),
           children: [
             Text(body, style: TextStyle(height: 1.45, fontSize: context.text.body)),
           ],

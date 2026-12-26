@@ -27,7 +27,7 @@ class FleetMetric extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final accent = color ?? scheme.primary;
     return SoftCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         EyebrowLabel(
           label,

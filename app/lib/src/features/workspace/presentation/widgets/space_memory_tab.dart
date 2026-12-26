@@ -212,7 +212,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
+                    padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
                     child: Row(
                       children: [
                         Icon(
@@ -286,7 +286,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                                   ),
                                 )
                               : SingleChildScrollView(
-                                  padding: const EdgeInsets.all(12),
+                                  padding: context.insets(const EdgeInsets.all(12)),
                                   child: RichPostContent(_text.text),
                                 ))
                         : TextField(
@@ -304,7 +304,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
                               filled: false,
-                              contentPadding: const EdgeInsets.all(12),
+                              contentPadding: context.insets(const EdgeInsets.all(12)),
                               hintText:
                                   appL10n.data('# Project memory\n\nDecisions, preferences and ways of working…'),
                             ),

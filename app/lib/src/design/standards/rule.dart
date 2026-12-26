@@ -6,10 +6,6 @@ enum StandardSource {
     'WCAG 2.2, 1.4.3 Contrast (Minimum)',
     'https://www.w3.org/TR/WCAG22/#contrast-minimum',
   ),
-  wcagEnhancedContrast(
-    'WCAG 2.2, 1.4.6 Contrast (Enhanced)',
-    'https://www.w3.org/TR/WCAG22/#contrast-enhanced',
-  ),
   wcagShapes(
     'WCAG 2.2, 1.4.11 Non-text Contrast',
     'https://www.w3.org/TR/WCAG22/#non-text-contrast',

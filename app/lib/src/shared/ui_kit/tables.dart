@@ -83,7 +83,7 @@ class PivotTable extends StatelessWidget {
           onTap: onTap,
           child: Container(
             color: bg,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
             alignment: right ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
             child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style ?? num0),
           ),
@@ -182,7 +182,7 @@ class Leaderboard extends StatelessWidget {
             final me = highlight != null && (name == highlight || asText(r['id']) == highlight);
             final change = asNum(r['change'])?.toInt();
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
               child: Material(
                 color: me ? ThemeRoles.selectedFill(context) : Colors.transparent,
                 borderRadius: AppShape.borderRadius(context, 16),
@@ -190,7 +190,7 @@ class Leaderboard extends StatelessWidget {
                   borderRadius: AppShape.borderRadius(context, 16),
                   onTap: onSelect == null ? null : () => onSelect!({'index': i, 'rank': rank + 1, 'row': r}),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
                     child: Row(children: [
                       Container(
                         width: 28,

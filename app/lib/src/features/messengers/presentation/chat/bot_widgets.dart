@@ -50,11 +50,11 @@ class MessageButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: context.insets(const EdgeInsets.only(top: 6)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         for (final row in rows)
           Padding(
-            padding: const EdgeInsets.only(bottom: 4),
+            padding: context.insets(const EdgeInsets.only(bottom: 4)),
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (var i = 0; i < row.length; i++) ...[
@@ -91,7 +91,7 @@ class _ButtonTile extends StatelessWidget {
           opacity: button.actionable ? 1 : .5,
           child: Container(
             constraints: const BoxConstraints(minHeight: 34),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
             alignment: Alignment.center,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               if (busy)

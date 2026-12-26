@@ -147,14 +147,14 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
           ),
           shadows: style.shadow(SurfaceProps.cardShadow),
         ),
-        const EdgeInsets.all(4),
+        context.insets(const EdgeInsets.all(4)),
       ),
-      TabsLook.separate => (null, const EdgeInsets.symmetric(vertical: 4)),
+      TabsLook.separate => (null, context.insets(const EdgeInsets.symmetric(vertical: 4))),
       TabsLook.underline => (
         ShapeDecoration(
           shape: Border(bottom: BorderSide(color: p.divider)),
         ),
-        const EdgeInsets.only(top: 8),
+        context.insets(const EdgeInsets.only(top: 8)),
       ),
     };
     return Align(
@@ -172,7 +172,7 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
             maxWidth: fill ? constraints.maxWidth : room,
           ),
           height: height + 8,
-          margin: const EdgeInsets.symmetric(vertical: 4),
+          margin: context.insets(const EdgeInsets.symmetric(vertical: 4)),
           padding: inset,
           decoration: track,
           child: fill
@@ -306,7 +306,7 @@ class _FilledTabsState extends State<_FilledTabs> {
         strip.position.ensureVisible(
           box,
           alignment: .5,
-          duration: jump ? Duration.zero : const Duration(milliseconds: 220),
+          duration: jump ? Duration.zero : context.motion(220),
           curve: Curves.easeOutCubic,
         );
       });
@@ -355,7 +355,7 @@ class _FilledTabsState extends State<_FilledTabs> {
           child: AnimatedContainer(
             duration: context.motion(180),
             height: widget.height,
-            padding: const EdgeInsets.symmetric(horizontal: 7),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 7)),
             alignment: Alignment.center,
             decoration: on
                 ? widget.mark

@@ -411,7 +411,7 @@ class _ToolFormState extends State<_ToolForm> {
     final docker = t.runtime == ToolRuntime.docker;
     return [
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: context.insets(const EdgeInsets.all(12)),
         decoration: BoxDecoration(
           color: context.surfaceColor(SurfaceRole.inset),
           borderRadius: AppShape.borderRadius(context, 12),
@@ -548,7 +548,7 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 6),
+        padding: context.insets(const EdgeInsets.only(top: 6)),
         child: Row(children: [
           Text(title, style: SectionTitle.styleOf(context)),
           SizedBox(width: context.space(10)),

@@ -174,8 +174,8 @@ class _VideoBubbleState extends State<VideoBubble> {
                       ),
                       if (length.isNotEmpty)
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 2),
+                          padding: context.insets(const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2)),
                           decoration: BoxDecoration(
                             color: Colors.black54,
                             borderRadius: context.corners(6),

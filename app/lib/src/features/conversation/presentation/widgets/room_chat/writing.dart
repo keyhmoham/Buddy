@@ -74,7 +74,7 @@ mixin _RoomChatWriting on _RoomChatBase {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.all(16),
+                padding: context.insets(const EdgeInsets.all(16)),
                 child: Text(
                   context.l10n.mentionAnAgent,
                   style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700)),

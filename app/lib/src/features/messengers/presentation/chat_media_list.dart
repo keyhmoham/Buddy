@@ -158,7 +158,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
         children: [
           if ((_error ?? '').isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md)),
               child: Text(_error!, maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
             ),
           TextButton(onPressed: () => unawaited(_load()), child: Text(inlineText(context, 'Could not load. Try again', 'بارگیری نشد. دوباره'))),
@@ -177,7 +177,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
     // The next chunk is asked for by itself; the button is only for a chunk that failed.
     final footer = more
         ? Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
+            padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
             child: Center(child: _error == null ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : _errorView(context)),
           )
         : const SizedBox.shrink();
@@ -218,7 +218,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
             );
           }
           return Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs)),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: MessageMediaView(message: _asMessage(it), api: widget.api, foreground: Theme.of(c).colorScheme.onSurface),

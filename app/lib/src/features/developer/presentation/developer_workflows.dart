@@ -328,7 +328,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
     final scheme = Theme.of(context).colorScheme;
     final issues = asJsonMaps(v['issues']);
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: context.insets(const EdgeInsets.only(top: AppSpacing.sm)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -351,7 +351,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
             ),
           for (final i in issues)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: context.insets(const EdgeInsets.only(top: 4)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -519,7 +519,7 @@ class _WorkflowsState extends LoadedState<Workflows> {
 
   @override
   Widget content(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.md),
+    padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
     children: [_editor(context), _runs(context)],
   );
 }

@@ -44,11 +44,11 @@ class FoundPostView extends StatelessWidget {
     return InkWell(
       onTap: main ? null : () => onOpen(h),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (note != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: context.insets(const EdgeInsets.only(bottom: 8)),
               child: Row(children: [
                 Icon(note.$1, size: context.iconSize(14), color: scheme.onSurfaceVariant),
                 SizedBox(width: context.space(6)),
@@ -69,11 +69,11 @@ class FoundPostView extends StatelessWidget {
               ),
             ]),
           ),
-          if (text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: _Text(message: m!, size: main ? 16 : 14, onLink: onLink)),
+          if (text.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: _Text(message: m!, size: main ? 16 : 14, onLink: onLink)),
           FoundPostMedia(post: h, api: api),
-          if (h.card case final FoundCard c when c.url.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: _CardView(card: c, api: api, onTap: () => onLink(c.url))),
-          if (h.quote case final Found q) Padding(padding: const EdgeInsets.only(top: 10), child: _QuoteView(quote: q, api: api, onTap: () => onOpen(q))),
-          if (bar != null && h.can.isNotEmpty) bar!(h) else if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 10), child: FoundCounts(hit: h, size: main ? 13.5 : 12)),
+          if (h.card case final FoundCard c when c.url.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: _CardView(card: c, api: api, onTap: () => onLink(c.url))),
+          if (h.quote case final Found q) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: _QuoteView(quote: q, api: api, onTap: () => onOpen(q))),
+          if (bar != null && h.can.isNotEmpty) bar!(h) else if (FoundCounts.any(h)) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: FoundCounts(hit: h, size: main ? 13.5 : 12)),
         ]),
       ),
     );
@@ -89,7 +89,7 @@ class _NameLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Flexible(child: Text(name, textDirection: textDirectionOf(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: context.weight(700)))),
-        if (verified) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Icon(AppIcons.badgeCheck, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: inlineText(context, 'Verified', 'تأیید شده'))),
+        if (verified) Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 4)), child: Icon(AppIcons.badgeCheck, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: inlineText(context, 'Verified', 'تأیید شده'))),
       ]);
 }
 
@@ -130,7 +130,7 @@ class FoundPostMedia extends StatelessWidget {
     final all = post.album.isNotEmpty ? post.album : [if (media != null) media];
     if (all.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
+      padding: context.insets(const EdgeInsets.only(top: 10)),
       child: SensitiveCover(
         covered: post.sensitive,
         child: ClipRRect(
@@ -225,7 +225,7 @@ class _CardView extends StatelessWidget {
           if (card.picture.isNotEmpty) SizedBox(width: 92, height: 92, child: FoundPicture(url: api.mediaUrlNow(card.picture) ?? '')),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(title, textDirection: textDirectionOf(title), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), height: 1.3)),
                 if (card.text.isNotEmpty) Text(card.text, textDirection: textDirectionOf(card.text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
@@ -259,7 +259,7 @@ class _QuoteView extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: context.insets(const EdgeInsets.all(12)),
         decoration: _frame(context),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
@@ -268,7 +268,7 @@ class _QuoteView extends StatelessWidget {
             Flexible(child: _NameLine(name: q.title, verified: q.verified, size: 13)),
             if (q.message != null) ...[SizedBox(width: context.space(8)), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))],
           ]),
-          if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 6, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, height: 1.4))),
+          if (body.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 6)), child: Text(body, textDirection: textDirectionOf(body), maxLines: 6, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, height: 1.4))),
           FoundPostMedia(post: q, api: api),
         ]),
       ),

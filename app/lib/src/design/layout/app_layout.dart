@@ -40,9 +40,6 @@ abstract final class AppLayout {
   static const double minTargetSize = 48;
 
   /// M3 motion durations.
-  static const Duration motionFast = Duration(milliseconds: 150);
-  static const Duration motionMedium = Duration(milliseconds: 300);
-  static const Duration motionSlow = Duration(milliseconds: 450);
 
   /// The space on each side of a page that is [width] wide, so that what is on
   /// it stays one column that is easy to read.

@@ -343,10 +343,10 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     onTap: () =>
                         unawaited(launchUrl(Uri.parse(kMapCopyrightUrl))),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: context.insets(const EdgeInsets.symmetric(
                         horizontal: 8,
                         vertical: 3,
-                      ),
+                      )),
                       decoration: BoxDecoration(
                         color: scheme.surface.withValues(alpha: 0.85),
                         borderRadius: context.corners(12),
@@ -402,7 +402,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                       Expanded(
                         child: Container(
                           height: 48,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
                           decoration: BoxDecoration(
                             color: scheme.surface.withValues(alpha: 0.94),
                             borderRadius: context.corners(28),
@@ -580,12 +580,12 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
           ),
           if (widget.asLink)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: context.insets(const EdgeInsets.fromLTRB(
                 AppSpacing.md,
                 4,
                 AppSpacing.md,
                 AppSpacing.sm,
-              ),
+              )),
               child: Row(
                 children: [
                   Icon(
@@ -628,10 +628,10 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       key: key,
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: context.insets(const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: 10,
-        ),
+        )),
         child: Row(
           children: [
             CircleAvatar(
@@ -703,7 +703,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
             : !_searched
             ? Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
+                  padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
                   child: Text(
                     l10n.locSearchTip,
                     textAlign: TextAlign.center,
@@ -719,7 +719,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                 ),
               )
             : ListView.separated(
-                padding: const EdgeInsets.only(top: 8),
+                padding: context.insets(const EdgeInsets.only(top: 8)),
                 itemCount: _results.length,
                 separatorBuilder: (_, __) => Divider(
                   height: 1,

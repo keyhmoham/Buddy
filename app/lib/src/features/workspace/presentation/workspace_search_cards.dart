@@ -108,7 +108,7 @@ class SearchMediaCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+        padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 14)),
         child: LayoutBuilder(
           builder: (context, box) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,7 +215,7 @@ class SearchResultCard extends StatelessWidget {
       child: InkWell(
         onTap: open,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 8)),
           child: Row(
             children: [
               section == 'Agents' || section == 'Apps'
@@ -325,7 +325,7 @@ class PostPreview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(22, 14, 8, 4),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(22, 14, 8, 4)),
           child: Row(
             children: [
               Icon(AppIcons.newspaper, color: scheme.primary),
@@ -346,7 +346,7 @@ class PostPreview extends StatelessWidget {
         ),
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
+            padding: context.insets(const EdgeInsets.fromLTRB(22, 4, 22, 22)),
             child: DefaultTextStyle.merge(
               style: TextStyle(fontSize: context.text.body, height: 1.45),
               child: RichPostContent(

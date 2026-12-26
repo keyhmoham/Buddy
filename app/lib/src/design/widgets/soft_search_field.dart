@@ -60,7 +60,7 @@ class SoftSearchField extends StatelessWidget {
           hintText: context.l10n.data(hintText),
           dense: dense,
           prefixIcon: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 14, end: 10)),
             child: Icon(AppIcons.search, size: context.iconSize(20), color: p.muted),
           ),
           suffixIcon: trailing,

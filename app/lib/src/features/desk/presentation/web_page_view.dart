@@ -241,7 +241,7 @@ class _WebPageViewState extends State<WebPageView> {
               top: 12,
               child: AppCard(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: context.insets(const EdgeInsets.all(16)),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -265,7 +265,7 @@ class _WebPageViewState extends State<WebPageView> {
       children: [
         Container(
           height: 34,
-          padding: const EdgeInsetsDirectional.only(start: 12, end: 2),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 12, end: 2)),
           color: context.surfaceColor(SurfaceRole.inset),
           child: Row(
             children: [
@@ -327,7 +327,7 @@ class _Notice extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: context.insets(const EdgeInsets.all(24)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

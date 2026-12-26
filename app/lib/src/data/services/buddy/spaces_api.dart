@@ -41,7 +41,7 @@ mixin SpacesApi on BuddyApi, AuthApi {
     });
     final list = (resp.body as Map?)?['spaces'] as List? ?? [];
     return list
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((row) => Workspace.fromJson(row.cast<String, dynamic>()))
         .toList();
   }

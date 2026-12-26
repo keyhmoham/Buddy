@@ -350,7 +350,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
           )
         else if (rows.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
             child: Text(
               _term.isEmpty
                   ? context.l10n.nothingIsListedForThisFilter
@@ -390,7 +390,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
     final scheme = Theme.of(context).colorScheme;
     final ink = warn ? scheme.error : scheme.onSurfaceVariant;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
       decoration: BoxDecoration(
         color: (warn ? scheme.error : scheme.onSurface).withValues(alpha: .08),
         borderRadius: context.corners(20),
@@ -429,14 +429,14 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
         : FilledButton(
             style: FilledButton.styleFrom(
               minimumSize: const Size(0, 38),
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 18)),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
             onPressed: _busy != null ? null : () => _add(c),
             child: Text(context.l10n.add2),
           );
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: context.insets(const EdgeInsets.only(bottom: 10)),
       child: Material(
         color: ThemeChrome.cardFillColor(context),
         shape: RoundedRectangleBorder(
@@ -449,7 +449,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
             InkWell(
               onTap: () => _toggle(c),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+                padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 12)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -538,7 +538,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
             if (open)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 14)),
                 decoration: BoxDecoration(
                   border: Border(
                     top: BorderSide(
@@ -562,7 +562,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                       SizedBox(height: context.space(4)),
                       for (final t in tools.shown)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 2),
+                          padding: context.insets(const EdgeInsets.only(bottom: 2)),
                           child: Text(
                             '${t.label}${t.description.isEmpty ? '' : ' — ${t.description}'}',
                             maxLines: 2,

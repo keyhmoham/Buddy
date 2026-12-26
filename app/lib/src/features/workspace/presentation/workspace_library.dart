@@ -190,8 +190,8 @@ class LibraryPanel extends StatelessWidget {
       children: [
         Container(
           width: 58,
-          margin: const EdgeInsetsDirectional.fromSTEB(8, 10, 6, 10),
-          padding: const EdgeInsets.symmetric(vertical: 7),
+          margin: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 10, 6, 10)),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: ThemeChrome.cardCorners(context),
@@ -214,13 +214,13 @@ class LibraryPanel extends StatelessWidget {
                             Container(
                               width: 26,
                               height: 1,
-                              margin: const EdgeInsets.symmetric(vertical: 5),
+                              margin: context.insets(const EdgeInsets.symmetric(vertical: 5)),
                               color: Theme.of(
                                 context,
                               ).colorScheme.outlineVariant,
                             ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
                             child: Tooltip(
                               message: context.l10n.data(labels[i]),
                               child: Material(
@@ -263,7 +263,7 @@ class LibraryPanel extends StatelessWidget {
                 Container(
                   width: 26,
                   height: 1,
-                  margin: const EdgeInsets.symmetric(vertical: 5),
+                  margin: context.insets(const EdgeInsets.symmetric(vertical: 5)),
                   color: Theme.of(context).colorScheme.outlineVariant,
                 ),
                 IconButton(
@@ -281,7 +281,7 @@ class LibraryPanel extends StatelessWidget {
         ),
         Expanded(
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(8, 16, 14, 14),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 16, 14, 14)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

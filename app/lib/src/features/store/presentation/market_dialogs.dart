@@ -104,7 +104,7 @@ class _AddToDialogState extends State<_AddToDialog> {
     return Material(
       color: Colors.transparent,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 8, 12),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 16, 8, 12)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -127,7 +127,7 @@ class _AddToDialogState extends State<_AddToDialog> {
               ],
             ),
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 12)),
               child: Text(
                 context.l10n.chooseWhereShouldLiveAWorkspace(widget.listingName),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -181,7 +181,7 @@ class _AddToDialogState extends State<_AddToDialog> {
 
   Widget _choiceTile(_SpaceChoice choice, ColorScheme scheme) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
       leading: Icon(
         choice.direct ? AppIcons.messagesSquare : AppIcons.boxes,
         color: scheme.primary,
@@ -317,7 +317,7 @@ class _PublishDialogState extends State<PublishDialog> {
                 ),
               for (final b in shown)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: context.insets(const EdgeInsets.only(bottom: 6)),
                   child: Material(
                     color: _selected?.id == b.id
                         ? ThemeRoles.selectedFill(context)

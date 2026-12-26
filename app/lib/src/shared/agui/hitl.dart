@@ -65,10 +65,10 @@ class AgUiOption extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 40),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
+                padding: context.insets(const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 8,
-                ),
+                )),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -84,7 +84,7 @@ class AgUiOption extends StatelessWidget {
                       child: Text(
                         label,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: context.text.label,
                           fontWeight: context.weight(600),
                           color: picked ? scheme.onPrimary : scheme.onSurface,
                         ),
@@ -194,7 +194,7 @@ InputDecoration _fieldLook(
     border: border(scheme.outlineVariant),
     enabledBorder: border(scheme.outlineVariant),
     focusedBorder: border(scheme.primary),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+    contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 11)),
   );
 }
 
@@ -267,7 +267,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
               Expanded(
                 child: TextField(
                   controller: _ctrl,
-                  style: const TextStyle(fontSize: 13.5),
+                  style: TextStyle(fontSize: context.text.label),
                   textInputAction: TextInputAction.send,
                   decoration: _fieldLook(
                     context,
@@ -607,7 +607,7 @@ class _AgUiFormState extends State<AgUiForm> {
                   ],
                 ),
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: context.text.label,
                   fontWeight: context.weight(600),
                   color: scheme.onSurfaceVariant,
                 ),
@@ -659,7 +659,7 @@ class _AgUiFormState extends State<AgUiForm> {
                       : TextInputType.text,
                   minLines: f.type == 'textarea' ? 3 : 1,
                   maxLines: f.type == 'textarea' ? 6 : 1,
-                  style: const TextStyle(fontSize: 13.5),
+                  style: TextStyle(fontSize: context.text.label),
                   decoration: _fieldLook(context, hint: f.placeholder),
                   onChanged: (_) => setState(() {}),
                 ),

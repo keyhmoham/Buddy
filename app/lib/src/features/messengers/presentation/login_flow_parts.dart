@@ -38,7 +38,7 @@ class _TutorialCardState extends State<TutorialCard> {
           borderRadius: context.corners(16),
           onTap: () => setState(() => _open = !_open),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+            padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 10, 12)),
             child: Row(children: [
               Icon(AppIcons.circleQuestionMark, size: context.iconSize(20), color: scheme.primary),
               SizedBox(width: context.space(10)),
@@ -49,11 +49,11 @@ class _TutorialCardState extends State<TutorialCard> {
         ),
         if (_open)
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            padding: context.insets(const EdgeInsets.fromLTRB(14, 0, 14, 14)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               for (var i = 0; i < t.steps.length; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: context.insets(const EdgeInsets.only(bottom: 8)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     SizedBox(width: 22, child: Text('${i + 1}.', style: TextStyle(color: scheme.primary, fontWeight: context.weight(600)))),
                     Expanded(child: Text(t.steps[i], style: TextStyle(fontSize: context.text.label, height: 1.4))),
@@ -164,7 +164,7 @@ class _CookiesStepState extends State<CookiesStep> {
       )),
       if (c.jsRequired)
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: context.insets(const EdgeInsets.only(top: 8)),
           child: Text(context.l10n.thisNetworkAlsoNeedsAScript, style: TextStyle(color: scheme.error)),
         ),
       SizedBox(height: context.space(10)),
@@ -195,7 +195,7 @@ class _CookiesStepState extends State<CookiesStep> {
   }
 
   Widget _num(String n, String t) => Padding(
-        padding: const EdgeInsets.only(bottom: 6),
+        padding: context.insets(const EdgeInsets.only(bottom: 6)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
             width: 22,

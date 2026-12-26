@@ -232,7 +232,7 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
           child: SegmentedTabBar(
             controller: controller,
             compact: MediaQuery.sizeOf(context).width < Breakpoints.expanded,
@@ -289,7 +289,7 @@ class _SpacePinsGrid extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 8),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 0, 12, 8)),
           child: Row(
             children: [
               Expanded(
@@ -310,7 +310,7 @@ class _SpacePinsGrid extends StatelessWidget {
         ),
         Expanded(
           child: GridView.builder(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 20)),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 220,
               mainAxisSpacing: 12,
@@ -351,7 +351,7 @@ class _PinCard extends StatelessWidget {
         customBorder: shape,
         onTap: onOpen,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+          padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

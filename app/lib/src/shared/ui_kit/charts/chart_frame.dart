@@ -46,12 +46,12 @@ class ChartFrame extends StatelessWidget {
           Text(title!, style: VizText.title(p)),
         if (subtitle != null && subtitle!.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: context.insets(const EdgeInsets.only(top: 2)),
             child: Text(subtitle!, style: VizText.subtitle(p)),
           ),
         if (legend.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: context.insets(const EdgeInsets.only(top: 8)),
             child: Legend(items: legend),
           ),
         if ((title ?? '').isNotEmpty ||
@@ -121,7 +121,7 @@ class ChartTooltip extends StatelessWidget {
     return IgnorePointer(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 260),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
         decoration: BoxDecoration(
           color: p.dark ? const Color(0xFF262624) : Colors.white,
           borderRadius: context.corners(8),
@@ -137,14 +137,14 @@ class ChartTooltip extends StatelessWidget {
           children: [
             if (header != null && header!.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: context.insets(const EdgeInsets.only(bottom: 4)),
                 child: Text(header!,
                     style: VizText.label(p)
                         .copyWith(fontSize: 12, fontWeight: context.weight(600))),
               ),
             for (final item in items)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 1.5),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 1.5)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

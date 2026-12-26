@@ -7,7 +7,6 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
 import 'admin_cards.dart';
@@ -52,7 +51,7 @@ Widget buildAgentsPage(AdminPageContentState state) {
         state.toolbar(
           AdminText(
             state.context.l10n.agentsOnThisNode(bots.length),
-            style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: state.context.text.body, fontWeight: state.context.weight(700)),
           ),
           [
             OutlinedButton.icon(
@@ -61,18 +60,18 @@ Widget buildAgentsPage(AdminPageContentState state) {
                 'agent_import_samples',
                 const <String, dynamic>{},
               ),
-              icon: const Icon(AppIcons.download, size: 18),
+              icon: Icon(AppIcons.download, size: state.context.iconSize(18)),
               label: AdminText(state.context.l10n.importCatalogue),
             ),
             FilledButton.icon(
               onPressed: () =>
                   state.widget.onAction('bots', 'bot_create', {'kind': 'agent'}),
-              icon: const Icon(AppIcons.plus, size: 18),
+              icon: Icon(AppIcons.plus, size: state.context.iconSize(18)),
               label: AdminText(state.context.l10n.addAgent),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminGrid(
           maxColumns: 2,
           minTileWidth: 340,
@@ -128,13 +127,13 @@ Widget buildAgentsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.searchAgentNameHandleOwnerModel,
           onChanged: (_) => state.update(() {}),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: state.filter,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -166,7 +165,7 @@ Widget buildAgentsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminDataTable(
           empty: bots.isEmpty
               ? state.context.l10n.noAgentsHaveBeenCreatedOn
@@ -211,7 +210,7 @@ List<Widget> buildAgentRow(
       AdminStatusPill(status == 'approved' ? 'listed' : status),
       Wrap(
         alignment: WrapAlignment.end,
-        spacing: 4,
+        spacing: state.context.space(4),
         children: [
           IconButton(
             tooltip: state.context.l10n.editAgent,
@@ -226,7 +225,7 @@ List<Widget> buildAgentRow(
                   {if (b['per_minute'] != null) 'per_minute': b['per_minute']},
               '_kind': 'agent',
             }),
-            icon: const Icon(AppIcons.pencil, size: 18),
+            icon: Icon(AppIcons.pencil, size: state.context.iconSize(18)),
           ),
           if (status == 'pending') ...[
             IconButton.filledTonal(
@@ -237,7 +236,7 @@ List<Widget> buildAgentRow(
               }),
               icon: Icon(
                 AppIcons.check,
-                size: 18,
+                size: state.context.iconSize(18),
                 color: AppColors.successOf(state.context),
               ),
             ),
@@ -250,7 +249,7 @@ List<Widget> buildAgentRow(
               }),
               icon: Icon(
                 AppIcons.blocked,
-                size: 18,
+                size: state.context.iconSize(18),
                 color: AppColors.dangerOf(state.context),
               ),
             ),
@@ -271,7 +270,7 @@ List<Widget> buildAgentRow(
                 status == 'unlisted'
                     ? AppIcons.store
                     : AppIcons.eyeOff,
-                size: 18,
+                size: state.context.iconSize(18),
               ),
             ),
           AppPopupMenuButton<String>(
@@ -362,7 +361,7 @@ Widget buildAppsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         state.toolbar(
           AdminSearchField(
             controller: state.search,
@@ -373,12 +372,12 @@ Widget buildAppsPage(AdminPageContentState state) {
             FilledButton.icon(
               onPressed: () =>
                   state.widget.onAction('tools', 'mcp_register', const {}),
-              icon: const Icon(AppIcons.plus, size: 18),
+              icon: Icon(AppIcons.plus, size: state.context.iconSize(18)),
               label: AdminText(state.context.l10n.addAnApp),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         state.appSection(state.context.l10n.apps2(rows.length), rows, listings, isServer),
       ],
     );
@@ -394,7 +393,7 @@ Widget buildAppSection(
     return AdminSectionCard(
       title: title,
       icon: AppIcons.layoutGrid,
-      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+      padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
       child: rows.isEmpty
           ? AdminEmptyState(
               state.context.l10n.noApps,

@@ -497,7 +497,7 @@ class AppRail extends StatelessWidget {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.only(top: 16, bottom: 16),
+            padding: context.insets(const EdgeInsets.only(top: 16, bottom: 16)),
             child: Column(
               spacing: context.space(14),
               children: [

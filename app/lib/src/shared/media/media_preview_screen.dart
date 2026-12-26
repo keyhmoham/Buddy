@@ -80,6 +80,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
+        toolbarHeight: kToolbarHeight,
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         title: Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -172,8 +173,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     }
     if (file.isPlayableAudio) {
       return Container(
-        margin: const EdgeInsets.all(24),
-        padding: const EdgeInsets.all(20),
+        margin: context.insets(const EdgeInsets.all(24)),
+        padding: context.insets(const EdgeInsets.all(20)),
         decoration: context.surfaceDecoration(
           SurfaceRole.card,
           borderRadius: AppShape.borderRadius(context, 16),
@@ -195,8 +196,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
     }
     // Documents and other binary files: show a card + download.
     return Container(
-      margin: const EdgeInsets.all(24),
-      padding: const EdgeInsets.all(20),
+      margin: context.insets(const EdgeInsets.all(24)),
+      padding: context.insets(const EdgeInsets.all(20)),
       decoration: context.surfaceDecoration(
         SurfaceRole.card,
         borderRadius: AppShape.borderRadius(context, 16),

@@ -64,7 +64,7 @@ class _SsoAdminState extends AdminSettingsFormState<SsoAdmin> {
               else
                 for (final p in providers)
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                    contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
                     leading: AdminAvatar(
                       '${p['name'] ?? p['slug'] ?? 'SSO'}',
                       icon: p['enabled'] == true

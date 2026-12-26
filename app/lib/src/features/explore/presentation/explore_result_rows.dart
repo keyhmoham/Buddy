@@ -55,7 +55,7 @@ class AskRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: context.insets(const EdgeInsets.only(top: 4)),
       child: Material(
         color: p.ask,
         borderRadius: context.corners(AppShape.control),
@@ -66,7 +66,7 @@ class AskRow extends StatelessWidget {
           child: SizedBox(
             height: context.metrics.field,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
               child: Row(
                 children: [
                   Icon(AppIcons.spark, size: context.iconSize(20), color: p.onSoft),
@@ -320,8 +320,8 @@ class _HitRowState extends State<HitRow> {
     _ => null,
   };
 
-  Widget _leading() {
-    const size = AppMetrics.avatar;
+  Widget _leading(BuildContext context) {
+    final size = context.metrics.avatar;
     final hit = this.hit;
     final payload = hit.payload;
     return switch (hit.kind) {
@@ -354,7 +354,7 @@ class _HitRowState extends State<HitRow> {
         : null;
     return AppRow(
       onTap: () => unawaited(_open()),
-      leading: _leading(),
+      leading: _leading(context),
       title: hit.title,
       titleDirection: textDirectionOf(hit.title),
       titleSpan: hit.kind == HitKind.posts

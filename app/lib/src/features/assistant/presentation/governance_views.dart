@@ -32,7 +32,7 @@ class _Section extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return AppCard(
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 14, 16),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 16, 14, 16)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -91,7 +91,7 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 20, horizontal: 8)),
       child: Column(
         children: [
           Container(
@@ -199,7 +199,7 @@ class _SecretsViewState extends State<SecretsView> {
               children: [
                 for (final s in secrets)
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 2),
+                    contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
                     leading: Builder(builder: (context) {
                       const size = 40.0;
                       final corners = context.avatarBorderRadius(size);

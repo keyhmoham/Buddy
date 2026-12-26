@@ -27,7 +27,7 @@ class AppFieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: context.insets(const EdgeInsets.only(bottom: 10)),
       child: LayoutBuilder(
         builder: (context, constraints) =>
             Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -185,7 +185,7 @@ class AppSwitchCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       onTap: onChanged == null ? null : () => onChanged!(!value),
       child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12)),
           child: Row(children: [
             if (icon != null) ...[
               Icon(icon,

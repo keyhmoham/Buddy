@@ -179,7 +179,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
 
     return SoftCard(
       wash: true,
-      padding: const EdgeInsets.all(AppSpacing.md + 2),
+      padding: context.insets(const EdgeInsets.all(AppSpacing.md + 2)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -263,7 +263,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           ),
           SizedBox(height: context.space(AppSpacing.md)),
           Container(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2)),
             decoration: BoxDecoration(
               color: scheme.surface.withValues(alpha: .55),
               borderRadius: context.corners(AppShape.inner),
@@ -299,9 +299,9 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
       children: [
         for (final invite in rows)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: context.insets(const EdgeInsets.only(bottom: 10)),
             child: SoftCard(
-              padding: const EdgeInsets.all(AppSpacing.sm + 2),
+              padding: context.insets(const EdgeInsets.all(AppSpacing.sm + 2)),
               child: Row(
                 children: [
                   Builder(

@@ -429,7 +429,7 @@ class _DockedHere extends StatelessWidget {
             border: Border.all(color: accent.withValues(alpha: .35)),
           ),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 14, 12),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 12, 14, 12)),
             child: Row(
               children: [
                 SizedBox(
@@ -467,7 +467,7 @@ class _DockedHere extends StatelessWidget {
                                   ],
                                 ),
                         ),
-                        padding: const EdgeInsets.all(2.5),
+                        padding: context.insets(const EdgeInsets.all(2.5)),
                         child: ClipRRect(
                           borderRadius: faceCorners,
                           child: ColoredBox(

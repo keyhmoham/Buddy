@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -69,10 +69,10 @@ Widget buildChatReportsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: state.context.space(8),
+          runSpacing: state.context.space(8),
           children: [
             for (final s in statuses)
               ChoiceChip(
@@ -87,13 +87,13 @@ Widget buildChatReportsPage(AdminPageContentState state) {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminSectionCard(
           title: state.context.l10n.reports2,
           icon: AppIcons.flag,
           subtitle:
               state.context.l10n.eachReportCarriesACopyOf,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: reports.isEmpty
               ? AdminEmptyState(
                   state.context.l10n.noReports,
@@ -118,18 +118,18 @@ Widget buildChatReportsPage(AdminPageContentState state) {
                         ),
                         title: AdminText(
                           '${humanKey('${r['reason'] ?? 'other'}')} · ${r['kind'] == 'message' ? 'a message' : 'a chat'}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: state.context.weight(700)),
                         ),
                         subtitle: AdminText(
                           state.context.l10n.aboutBy(person(r['reported']), person(r['reporter']), adminDate(r['created_at'])),
                         ),
                         trailing: AdminStatusPill('${r['status'] ?? 'open'}'),
-                        childrenPadding: const EdgeInsets.fromLTRB(
+                        childrenPadding: state.context.insets(const EdgeInsets.fromLTRB(
                           16,
                           0,
                           16,
                           14,
-                        ),
+                        )),
                         children: [
                           AdminKeyValue(
                             state.context.l10n.where,
@@ -144,7 +144,7 @@ Widget buildChatReportsPage(AdminPageContentState state) {
                               state.context.l10n.decidedBy,
                               '${r['resolved_by'] is Map ? person(r['resolved_by']) : 'An admin'} · ${adminDate(r['resolved_at'])}',
                             ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: state.context.space(8)),
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: AdminText(
@@ -152,12 +152,12 @@ Widget buildChatReportsPage(AdminPageContentState state) {
                               style: SectionTitle.styleOf(state.context),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: state.context.space(6)),
                           for (final m in asJsonMaps(r['evidence']))
                             Container(
                               width: double.infinity,
-                              margin: const EdgeInsets.only(bottom: 6),
-                              padding: const EdgeInsets.all(10),
+                              margin: state.context.insets(const EdgeInsets.only(bottom: 6)),
+                              padding: state.context.insets(const EdgeInsets.all(10)),
                               decoration: BoxDecoration(
                                 color: '${m['id']}' == '${r['message_id']}'
                                     ? scheme.errorContainer
@@ -171,12 +171,12 @@ Widget buildChatReportsPage(AdminPageContentState state) {
                                   AdminText(
                                     '${person(m['sender'])} · ${adminDate(m['created_at'])}${m['edited_at'] != null ? ' · edited' : ''}',
                                     style: TextStyle(
-                                      fontSize: AppText.small,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: state.context.text.small,
+                                      fontWeight: state.context.weight(700),
                                       color: scheme.onSurfaceVariant,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  SizedBox(height: state.context.space(2)),
                                   KeyedSubtree(
                                     key: PageStorageKey<String>(
                                       'evidence:${r['id']}:${m['id']}',
@@ -185,41 +185,41 @@ Widget buildChatReportsPage(AdminPageContentState state) {
                                       '${m['body'] ?? ''}'.isEmpty
                                           ? state.context.l10n.attachmentS("${m['attachments'] ?? 0}")
                                           : '${m['body']}',
-                                      style: const TextStyle(fontSize: AppText.label),
+                                      style: TextStyle(fontSize: state.context.text.label),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: state.context.space(8)),
                           Wrap(
                             alignment: WrapAlignment.end,
-                            spacing: 8,
-                            runSpacing: 8,
+                            spacing: state.context.space(8),
+                            runSpacing: state.context.space(8),
                             children: [
                               if ('${r['status']}' == 'open') ...[
                                 OutlinedButton.icon(
                                   onPressed: () => resolve(r, 'dismissed'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.circleMinus,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.dismiss),
                                 ),
                                 FilledButton.icon(
                                   onPressed: () => resolve(r, 'resolved'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.check,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.markResolved),
                                 ),
                               ] else
                                 OutlinedButton.icon(
                                   onPressed: () => resolve(r, 'open'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.undo2,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.reopen),
                                 ),
@@ -294,10 +294,10 @@ Widget buildPostReportsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: state.context.space(8),
+          runSpacing: state.context.space(8),
           children: [
             for (final s in statuses)
               ChoiceChip(
@@ -312,13 +312,13 @@ Widget buildPostReportsPage(AdminPageContentState state) {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminSectionCard(
           title: state.context.l10n.reports2,
           icon: AppIcons.circleAlert,
           subtitle:
               state.context.l10n.eachReportCarriesACopyOf2,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: reports.isEmpty
               ? AdminEmptyState(
                   state.context.l10n.noReports,
@@ -343,18 +343,18 @@ Widget buildPostReportsPage(AdminPageContentState state) {
                         ),
                         title: AdminText(
                           r['deleted'] == true ? state.context.l10n.reasonOnAPostRemoved(humanKey('${r['reason'] ?? 'other'}')) : state.context.l10n.reasonOnAPost(humanKey('${r['reason'] ?? 'other'}')),
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: state.context.weight(700)),
                         ),
                         subtitle: AdminText(
                           state.context.l10n.byReportedBy(person(r['accused']), person(r['reporter']), adminDate(r['created_at'])),
                         ),
                         trailing: AdminStatusPill('${r['status'] ?? 'open'}'),
-                        childrenPadding: const EdgeInsets.fromLTRB(
+                        childrenPadding: state.context.insets(const EdgeInsets.fromLTRB(
                           16,
                           0,
                           16,
                           14,
-                        ),
+                        )),
                         children: [
                           if ('${r['note'] ?? ''}'.isNotEmpty)
                             AdminKeyValue(state.context.l10n.note, '${r['note']}'),
@@ -363,7 +363,7 @@ Widget buildPostReportsPage(AdminPageContentState state) {
                               state.context.l10n.decidedBy,
                               '${person(r['resolved_by'])} · ${adminDate(r['resolved_at'])}',
                             ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: state.context.space(8)),
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: AdminText(
@@ -371,10 +371,10 @@ Widget buildPostReportsPage(AdminPageContentState state) {
                               style: SectionTitle.styleOf(state.context),
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: state.context.space(6)),
                           Container(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(10),
+                            padding: state.context.insets(const EdgeInsets.all(10)),
                             decoration: BoxDecoration(
                               color: scheme.errorContainer,
                               borderRadius: BorderRadius.circular(AppShape.innerOf(state.context),
@@ -386,30 +386,30 @@ Widget buildPostReportsPage(AdminPageContentState state) {
                               ),
                               child: SelectableText(
                                 '${r['body'] ?? ''}',
-                                style: const TextStyle(fontSize: AppText.label),
+                                style: TextStyle(fontSize: state.context.text.label),
                               ),
                             ),
                           ),
                           if (r['current_body'] != null &&
                               '${r['current_body']}' != '${r['body']}') ...[
-                            const SizedBox(height: 6),
+                            SizedBox(height: state.context.space(6)),
                             AdminKeyValue(
                               state.context.l10n.editedSince,
                               '${r['current_body']}',
                             ),
                           ],
-                          const SizedBox(height: 8),
+                          SizedBox(height: state.context.space(8)),
                           Wrap(
                             alignment: WrapAlignment.end,
-                            spacing: 8,
-                            runSpacing: 8,
+                            spacing: state.context.space(8),
+                            runSpacing: state.context.space(8),
                             children: [
                               if ('${r['status']}' == 'open') ...[
                                 OutlinedButton.icon(
                                   onPressed: () => resolve(r, 'dismissed'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.circleMinus,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.dismiss),
                                 ),
@@ -417,26 +417,26 @@ Widget buildPostReportsPage(AdminPageContentState state) {
                                   OutlinedButton.icon(
                                     onPressed: () =>
                                         resolve(r, 'resolved', remove: true),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       AppIcons.trash2,
-                                      size: 18,
+                                      size: state.context.iconSize(18),
                                     ),
                                     label: AdminText(state.context.l10n.removePost),
                                   ),
                                 FilledButton.icon(
                                   onPressed: () => resolve(r, 'resolved'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.check,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.markResolved),
                                 ),
                               ] else
                                 OutlinedButton.icon(
                                   onPressed: () => resolve(r, 'open'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.undo2,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.reopen),
                                 ),

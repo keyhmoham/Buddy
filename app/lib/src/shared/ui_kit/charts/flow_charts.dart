@@ -50,7 +50,7 @@ class FunnelChart extends StatelessWidget {
           for (final (n, (i, label, v)) in stages.indexed) ...[
             if (n > 0)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
                 child: Center(
                   child: Text(
                     context.l10n.stagePercentContinue(formatValue(stages[n - 1].$3 <= 0 ? 0 : v / stages[n - 1].$3, 'percent:1')),
@@ -62,7 +62,7 @@ class FunnelChart extends StatelessWidget {
               borderRadius: AppShape.borderRadius(context, 16),
               onTap: onSelect == null ? null : () => onSelect!({'index': i, 'row': rows[i], 'label': label, 'value': v}),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 4, horizontal: 2)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
                     Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: 14))),

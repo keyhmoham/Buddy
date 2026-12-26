@@ -24,7 +24,7 @@ class GadgetSectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(6, 12, 6, 6),
+      padding: context.insets(const EdgeInsets.fromLTRB(6, 12, 6, 6)),
       child: Row(children: [
         Icon(icon, size: context.iconSize(14), color: scheme.primary),
         SizedBox(width: context.space(6)),
@@ -109,7 +109,7 @@ class GadgetTile extends StatelessWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 3)),
       child: Material(
         color: onScreen
             ? ThemeRoles.selectedFill(context)
@@ -125,7 +125,7 @@ class GadgetTile extends StatelessWidget {
         child: InkWell(
           onTap: onPrimary,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 4, 10),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 10, 4, 10)),
             child: Row(children: [
               Container(
                 width: 40,
@@ -222,7 +222,7 @@ class _Meta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
         decoration: context.metaChipDecoration(accent: color),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (dot) ...[
@@ -249,7 +249,7 @@ class Notice extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 18, vertical: 24)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           width: 52,

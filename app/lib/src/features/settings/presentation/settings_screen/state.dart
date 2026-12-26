@@ -47,5 +47,5 @@ abstract class _SettingsScreenBase extends State<SettingsScreen> {
   void _choose(void Function(String) setter, String value, String key);
   Future<void> _confirmClearCache();
   Future<void> _openPage(_SettingsPane pane);
-  Widget _buildDetail(BuildContext context, double side, _SettingsPane pane, {VoidCallback? onBack});
+  Widget _buildDetail(BuildContext context, double side, _SettingsPane pane);
 }

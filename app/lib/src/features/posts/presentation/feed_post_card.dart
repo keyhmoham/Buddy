@@ -167,15 +167,15 @@ class _FeedPostCardState extends State<FeedPostCard> {
         post.authorId.isNotEmpty ? post.authorId : (post.serverId ?? post.name);
     final accent = ThemeRoles.identity(context, accentKey);
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
       // Soft portal surface — no BackdropFilter; Opacity is safe here.
       child: AnimatedOpacity(
         duration: context.motion(160),
         opacity: _busy ? .55 : 1,
         child: SoftCard(
           // Post accent is for avatars / chips only — keep the card surface quiet.
-          padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.md, AppSpacing.md - 2, AppSpacing.sm, AppSpacing.sm),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.md, AppSpacing.md - 2, AppSpacing.sm, AppSpacing.sm)),
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -248,7 +248,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   ),
                 ],
                 Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  padding: context.insets(const EdgeInsets.only(top: AppSpacing.sm)),
                   child: DefaultTextStyle.merge(
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                                 height: 1.55,
@@ -423,7 +423,7 @@ class _PostAction extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 7)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               AnimatedSwitcher(
                 duration: context.motion(200),

@@ -184,7 +184,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
       }
       return Center(
           child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: context.insets(const EdgeInsets.all(24)),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(AppIcons.unlink, size: context.iconSize(40), color: scheme.primary),
                 SizedBox(height: context.space(12)),
@@ -310,7 +310,7 @@ class _FrontendError extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: context.insets(const EdgeInsets.all(20)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.circleAlert, color: scheme.error),
           SizedBox(height: context.space(8)),

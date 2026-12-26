@@ -98,7 +98,7 @@ class Pill extends StatelessWidget {
     return AnimatedContainer(
       duration: context.motion(220),
       curve: Curves.easeInOutCubicEmphasized,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 4)),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: context.corners(999),
@@ -369,7 +369,7 @@ class _DeltaChip extends StatelessWidget {
         : p.textSecondary;
     final f = format ?? '+number';
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(4, 2, 8, 2),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(4, 2, 8, 2)),
       decoration: BoxDecoration(
         color: p.tonal(color),
         borderRadius: context.corners(999),
@@ -428,7 +428,7 @@ class Callout extends StatelessWidget {
         };
     final ink = p.onTonal(color);
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 16, 14),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 14, 16, 14)),
       decoration: BoxDecoration(
         color: p.tonal(color),
         borderRadius: AppShape.borderRadius(context, 20),
@@ -448,7 +448,7 @@ class Callout extends StatelessWidget {
           SizedBox(width: context.space(12)),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(top: 5),
+              padding: context.insets(const EdgeInsets.only(top: 5)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,

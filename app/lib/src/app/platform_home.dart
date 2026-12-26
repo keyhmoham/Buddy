@@ -192,7 +192,7 @@ class _PlatformHomeState extends State<PlatformHome>
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: context.insets(const EdgeInsets.all(24)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (failed)
                 Icon(AppIcons.powerOff,
@@ -237,7 +237,7 @@ class _PlatformHomeState extends State<PlatformHome>
         body: SafeArea(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: context.insets(const EdgeInsets.all(24)),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(AppIcons.cloudOff,
                     size: context.iconSize(48),

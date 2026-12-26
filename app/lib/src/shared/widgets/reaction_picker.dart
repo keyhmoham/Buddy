@@ -63,7 +63,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
           if (c == null) return const SizedBox(height: 56, child: Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))));
           if (!c.enabled) {
             return Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
               child: Text(context.l10n.reactionsAreOffHere, textAlign: TextAlign.center),
             );
           }
@@ -115,7 +115,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
                   key: ValueKey('react-category-$i'),
                   onTap: () => setState(() => _category = i),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs)),
                     child: Icon(_icons[i], size: context.iconSize(20), color: i == _category && _query.isEmpty ? scheme.primary : scheme.onSurfaceVariant),
                   ),
                 ),
@@ -146,7 +146,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
         onTap: () => widget.onPick(e),
         child: Container(
           height: 46,
-          margin: const EdgeInsets.all(2),
+          margin: context.insets(const EdgeInsets.all(2)),
           alignment: Alignment.center,
           decoration: BoxDecoration(shape: BoxShape.circle, color: picked ? Theme.of(context).colorScheme.primary.withValues(alpha: .2) : context.surfaceColor(SurfaceRole.inset)),
           child: FittedBox(fit: BoxFit.scaleDown, child: Text(_shown(e), style: TextStyle(fontSize: context.text.title))),

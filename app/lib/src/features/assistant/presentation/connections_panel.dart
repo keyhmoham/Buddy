@@ -384,7 +384,7 @@ class ConnectionsPanel extends StatelessWidget {
           ),
         if ('${s['last_result'] ?? ''}'.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: context.insets(const EdgeInsets.only(top: 8)),
             child: Text(
               context.l10n.lastLook("${s['last_result']}"),
               style: TextStyle(fontSize: context.text.small),

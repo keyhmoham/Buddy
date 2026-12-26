@@ -277,7 +277,7 @@ class RevealTab extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // The tab hangs off the edge the pane left from.
-    final radius = const Radius.circular(12);
+    final radius = Radius.circular(context.corner(12));
     final shape = RoundedRectangleBorder(
       side: context.surfaceEdge(SurfaceRole.overlay),
       borderRadius: BorderRadiusDirectional.only(

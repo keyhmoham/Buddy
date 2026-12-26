@@ -102,7 +102,7 @@ class DetailFrame extends StatelessWidget {
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(64),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                  padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 4)),
                   child: SegmentedTabBar(
                     width: 600,
                     compact: narrow,
@@ -152,7 +152,7 @@ class AdminPageContentTag extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final tint = color ?? scheme.onSurfaceVariant;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 9, vertical: 4)),
       decoration: BoxDecoration(
         color: color == null
             ? context.surfaceColor(SurfaceRole.inset)

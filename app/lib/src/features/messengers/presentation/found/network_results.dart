@@ -112,7 +112,7 @@ class SourcesSheet extends StatelessWidget {
           }
 
           return Padding(
-            padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, 16),
+            padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               SheetTitle(inlineText(context, 'Where to search', 'کجا جستجو شود'), text: inlineText(context, 'Your words go to a network only when you press Search.', 'نوشته‌ی شما فقط وقتی جستجو را بزنید به شبکه‌ها می‌رود.')),
               ListCard(children: [
@@ -250,7 +250,7 @@ class _FoundRowState extends State<FoundRow> {
         if (said.isNotEmpty) markedText(context, said, widget.query, maxLines: long ? 3 : 1, style: quiet),
         if (facts.isNotEmpty) Text(facts, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet),
         if (h.sponsored && h.adInfo.isNotEmpty) Text(h.adInfo, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet),
-        if (long && FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 4), child: FoundCounts(hit: h)),
+        if (long && FoundCounts.any(h)) Padding(padding: context.insets(const EdgeInsets.only(top: 4)), child: FoundCounts(hit: h)),
       ]),
       time: m == null ? '' : foundWhen(context, m.ts),
       end: picture != null
@@ -292,7 +292,7 @@ class _OnPicture extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 5)),
         decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(AppShape.control)),
         child: Text(text, style: TextStyle(color: Colors.white, fontSize: context.text.small)),
       );
@@ -304,7 +304,7 @@ class _Tag extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
         decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: context.corners(AppShape.control)),
         child: Text(text, style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: color)),
       );
@@ -318,7 +318,7 @@ class RecentNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         key: const ValueKey('find-recent-note'),
-        padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+        padding: context.insets(const EdgeInsets.fromLTRB(4, 10, 4, 0)),
         child: Text(
           inlineText(context, 'In ${networks.join(', ')} only recent messages were searched. For older ones, open a chat and choose Search in its menu.',
               'در ${networks.map(isolated).join('، ')} فقط پیام‌های تازه جستجو شد. برای پیام‌های قدیمی‌تر، گفتگو را باز کنید و از منوی آن «جستجو» را بزنید.'),
@@ -334,7 +334,7 @@ class ShowMore extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: context.insets(const EdgeInsets.only(top: 6)),
           child: busy
               ? Padding(padding: context.insets(const EdgeInsets.all(12)), child: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
               : TextButton(onPressed: onTap, child: Text(inlineText(context, 'Show more', 'بیشتر'))),
@@ -351,7 +351,7 @@ class RowSkeleton extends StatelessWidget {
     Widget bar(double w, double h) => Container(width: w, height: h, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(h / 2)));
     return Padding(
       key: const ValueKey('find-skeleton'),
-      padding: const EdgeInsets.only(top: 16),
+      padding: context.insets(const EdgeInsets.only(top: 16)),
       child: ListCard(children: [
         for (final w in const [150.0, 110.0, 180.0])
           SizedBox(
@@ -378,7 +378,7 @@ class FindFailures extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now().millisecondsSinceEpoch;
     return Padding(
-      padding: const EdgeInsets.only(top: 14),
+      padding: context.insets(const EdgeInsets.only(top: 14)),
       child: Column(children: [
         for (final slots in failed)
           Builder(builder: (context) {
@@ -387,7 +387,7 @@ class FindFailures extends StatelessWidget {
             final until = slots.map((x) => x.waitUntil).reduce((a, b) => a > b ? a : b);
             final why = until > now ? inlineText(context, '$net asked to wait until ${foundWhen(context, until)}.', '$net خواسته تا ${foundWhen(context, until)} صبر کنید.') : (s.error.trim().isEmpty ? inlineText(context, '$net did not answer.', '$net پاسخ نداد.') : '$net: ${s.error}');
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 2, horizontal: 4)),
               child: Row(children: [
                 PlatformBadge(platform: s.source.platform, size: 22),
                 SizedBox(width: context.space(10)),
@@ -422,7 +422,7 @@ class QuotaCard extends StatelessWidget {
       line = inlineText(context, '${countOf(context, q.left)} of ${countOf(context, q.total)} free searches left today', '${countOf(context, q.left)} از ${countOf(context, q.total)} جستجوی رایگان امروز مانده');
     }
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: context.insets(const EdgeInsets.only(bottom: 8)),
       child: ListCard(children: [
         AppRow(
           leading: PlatformBadge(platform: slot.source.platform, size: context.metrics.avatar),

@@ -1,17 +1,18 @@
-import 'dart:convert';
-
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
 
-/// A pack whose cards, fields and buttons are liquid glass too. Sky keeps its
-/// glass to the bars that float; an installed pack can still ask for all of it.
-final glassPack = () {
-  final json = jsonDecode(DefaultThemePacks.sky.encode()) as Map;
-  (json['meta'] as Map)['id'] = 'test.glass';
-  (json['graphics'] as Map)
-    ..remove('flat_cards')
-    ..['halo_style'] = 'gradient'
-    ..['halo_scale'] = .5
-    ..['atmosphere'] = 'mist';
-  return ThemePack.decode(jsonEncode(json));
-}();
+/// A theme whose cards, bars and sheets are all glass, on a page that glows.
+final glassPack = ThemePack(
+  meta: const ThemePackMeta(id: 'test.glass', name: 'Glass'),
+  changes: ThemeChanges.of([
+    SurfaceProps.cardOpacity.to(.7),
+    SurfaceProps.overlayOpacity.to(.8),
+    SurfaceProps.barOpacity.to(.7),
+    SurfaceProps.blur.to(24),
+    SurfaceProps.sheen.to(.4),
+    SurfaceProps.backdrop.to(Backdrop.glow),
+    SurfaceProps.avatarRing.to(AvatarRing.colours),
+  ]),
+  palettes: DefaultThemePacks.sky.palettes,
+);

@@ -154,7 +154,7 @@ class StaggerIn extends StatelessWidget {
     final delay = math.min(index, 6) * 28;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 280 + delay),
+      duration: context.motion(280 + delay),
       curve: context.motionCurve,
       builder: (context, t, child) {
         return Transform.translate(
@@ -203,7 +203,7 @@ class SoftMetaChip extends StatelessWidget {
         ? p.onSoft
         : readableOn(fill, accent!, 4.5);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 1)),
       decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
       child: Row(
         mainAxisSize: MainAxisSize.min,

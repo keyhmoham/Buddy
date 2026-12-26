@@ -192,7 +192,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     if (!_scroll.hasClients) return;
     _scroll.animateTo(
       _scroll.position.maxScrollExtent,
-      duration: const Duration(milliseconds: 280),
+      duration: context.motion(280),
       curve: Curves.easeOutCubic,
     );
   });
@@ -373,10 +373,10 @@ class _CommentsSheetState extends State<CommentsSheet> {
           child: _loaded
               ? Container(
                   key: ValueKey(_comments.length),
-                  padding: const EdgeInsets.symmetric(
+                  padding: context.insets(const EdgeInsets.symmetric(
                     horizontal: 8,
                     vertical: 2,
-                  ),
+                  )),
                   decoration: BoxDecoration(
                     color: ThemeRoles.selectedFill(context),
                     borderRadius: context.corners(99),
@@ -404,7 +404,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
   Widget _body(ColorScheme scheme) {
     final preview = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 8)),
       child: SharePostPreview(post: widget.post),
     );
     if (_loading) {
@@ -453,7 +453,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
       onRefresh: _load,
       child: ListView.builder(
         controller: _scroll,
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: context.insets(const EdgeInsets.only(bottom: 12)),
         itemCount: _comments.length + 1,
         itemBuilder: (context, i) {
           if (i == 0) return preview;
@@ -495,7 +495,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: context.insets(const EdgeInsets.only(bottom: 4)),
               child: AppAvatar(
                 initialsOf(_myProfile?.name ?? _myHandle),
                 color: ThemeRoles.identity(context, _me),
@@ -522,10 +522,10 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       : context.l10n.addAComment,
                   filled: true,
                   fillColor: context.surfaceColor(SurfaceRole.inset),
-                  contentPadding: const EdgeInsets.symmetric(
+                  contentPadding: context.insets(const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 11,
-                  ),
+                  )),
                   border: OutlineInputBorder(
                     borderRadius: context.corners(28),
                     borderSide: BorderSide.none,

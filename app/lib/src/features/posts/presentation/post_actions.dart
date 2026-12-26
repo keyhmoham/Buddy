@@ -127,7 +127,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
               SizedBox(height: context.space(12)),
               for (final (key, title, hint, icon) in postReportReasons)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: context.insets(const EdgeInsets.only(bottom: 6)),
                   child: Material(
                     color: _reason == key
                         ? scheme.errorContainer.withValues(alpha: .55)
@@ -139,10 +139,10 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                     child: InkWell(
                       onTap: () => setState(() => _reason = key),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
+                        padding: context.insets(const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
-                        ),
+                        )),
                         child: Row(
                           children: [
                             Icon(

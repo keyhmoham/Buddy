@@ -169,7 +169,7 @@ mixin AuthApi on BuddyApi {
     final list = result['sessions'] as List? ?? const [];
     return (
       sessions: list
-          .whereType<Map>()
+          .whereType<Map<dynamic, dynamic>>()
           .map((e) => DeviceSession.fromJson(e.cast<String, dynamic>()))
           .toList(),
       sessionId: '${result['session_id'] ?? ''}',

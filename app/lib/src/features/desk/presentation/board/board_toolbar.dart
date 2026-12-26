@@ -85,7 +85,7 @@ class BoardColorMenu extends StatelessWidget {
     itemBuilder: (_) => [
       PopupMenuItem<String>(
         enabled: false,
-        padding: const EdgeInsets.all(10),
+        padding: context.insets(const EdgeInsets.all(10)),
         child: SizedBox(
           width: 196,
           child: Wrap(
@@ -105,7 +105,7 @@ class BoardColorMenu extends StatelessWidget {
       ),
     ],
     child: Padding(
-      padding: const EdgeInsets.all(8),
+      padding: context.insets(const EdgeInsets.all(8)),
       child: BoardSwatch(name: value, size: 22),
     ),
   );
@@ -181,7 +181,7 @@ class BoardToolbar extends StatelessWidget {
       color: context.surfaceColor(SurfaceRole.overlay),
       shape: StadiumBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 4)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -291,7 +291,7 @@ class BoardContextBar extends StatelessWidget {
       color: context.surfaceColor(SurfaceRole.overlay),
       shape: StadiumBorder(side: context.surfaceEdge(SurfaceRole.overlay)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -317,7 +317,7 @@ class BoardContextBar extends StatelessWidget {
                     ),
                 ],
                 child: Padding(
-                  padding: const EdgeInsets.all(8),
+                  padding: context.insets(const EdgeInsets.all(8)),
                   child: Icon(shapeIcon(one.shape), size: context.iconSize(20)),
                 ),
               ),

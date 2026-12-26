@@ -92,7 +92,7 @@ class _AccountHubContentState extends _AccountHubContentBase
         widget.area != AccountArea.invitations) {
       return ListView(
         key: PageStorageKey('${widget.area.name}-compact'),
-        padding: const EdgeInsets.only(top: 4, bottom: 28),
+        padding: context.insets(const EdgeInsets.only(top: 4, bottom: 28)),
         children: [
           switch (widget.area) {
             AccountArea.wallet => _walletGroups(),
@@ -109,7 +109,7 @@ class _AccountHubContentState extends _AccountHubContentBase
     key: PageStorageKey(widget.area.name),
     shrinkWrap: widget.shrinkWrap,
     physics: widget.shrinkWrap ? const NeverScrollableScrollPhysics() : null,
-    padding: const EdgeInsets.only(top: 4, bottom: 28),
+    padding: context.insets(const EdgeInsets.only(top: 4, bottom: 28)),
     children: [
       switch (widget.area) {
         AccountArea.invitations => _invitations(),

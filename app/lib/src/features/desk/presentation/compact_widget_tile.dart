@@ -218,12 +218,12 @@ class WindowSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(
                 AppSpacing.md + 4,
                 0,
                 AppSpacing.xs,
                 AppSpacing.xs,
-              ),
+              )),
               child: Row(
                 children: [
                   ToolAvatar(tool: w.tool, name: w.name, size: 34),
@@ -345,7 +345,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
       if (widget.window.argsSummary.isNotEmpty) widget.window.argsSummary,
     ].join('  ·  ');
     Widget label(String title) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xs)),
       child: EyebrowLabel(title),
     );
     return Padding(
@@ -362,7 +362,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SoftCard(
-              padding: const EdgeInsets.all(AppSpacing.sm),
+              padding: context.insets(const EdgeInsets.all(AppSpacing.sm)),
               child: Row(
                 children: [
                   ToolAvatar(
@@ -436,7 +436,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                                 duration: context.motion(180),
                                 curve: context.motionCurve,
                                 width: s == 'pill' ? 76 : 64,
-                                padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+                                padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 8, 6)),
                                 decoration: ThemeChrome.cardDecoration(
                                   context,
                                   selected: selected,

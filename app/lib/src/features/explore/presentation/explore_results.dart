@@ -311,7 +311,7 @@ class _ExploreResultsState extends State<ExploreResults> {
       if (_all && q.isNotEmpty) AskRow(query: q, onAsk: widget.onAsk),
       if (c.scope == ExploreScope.chats && c.chatFilters.length > 1)
         Padding(
-          padding: const EdgeInsets.only(top: 4),
+          padding: context.insets(const EdgeInsets.only(top: 4)),
           child: ChoiceChips(
             labels: [for (final f in c.chatFilters) _filterLabel(context, f)],
             selected: c.chatFilters.indexOf(c.chatFilter).clamp(0, 99),
@@ -436,7 +436,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     };
     if (!orders.every(offered.contains)) return null;
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: context.insets(const EdgeInsets.only(top: 4)),
       child: ChoiceChips(
         labels: [
           inlineText(context, 'Latest', 'تازه‌ترین'),

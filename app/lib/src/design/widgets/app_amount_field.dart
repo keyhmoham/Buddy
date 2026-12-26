@@ -111,7 +111,7 @@ class AppAmountField extends StatelessWidget {
             customBorder: const StadiumBorder(),
             onTap: () => _exact(context),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 Flexible(
                   child: Text(format(value),

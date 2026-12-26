@@ -19,7 +19,7 @@ import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
 import 'package:buddy/src/features/developer/presentation/developer_console.dart';
-import 'package:buddy/src/design/customization/shell_layout.dart';
+import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/app/app_shell.dart' show AppRail;
 import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
 import 'package:buddy/src/features/explore/presentation/explore_market.dart' show openMarket;
@@ -44,7 +44,6 @@ import 'package:buddy/src/features/workspace/presentation/widgets/space_previews
 import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
-import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,

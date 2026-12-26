@@ -392,7 +392,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
     }
 
     Widget heading(String text) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+      padding: context.insets(const EdgeInsets.fromLTRB(4, 18, 4, 8)),
       child: AdminText(
         text,
         style: SectionTitle.styleOf(context),
@@ -432,7 +432,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
                 overflow: TextOverflow.ellipsis,
               ),
               trailing: AdminStatusPill('${run['status'] ?? '—'}'),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              childrenPadding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 14)),
               expandedCrossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if ('${run['error'] ?? ''}'.isNotEmpty)
@@ -456,7 +456,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
                 SizedBox(height: context.space(6)),
                 for (final e in asJsonMaps(run['events']))
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
+                    padding: context.insets(const EdgeInsets.only(bottom: 6)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -514,7 +514,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
         ),
         heading(inlineText(context, 'Memory', 'حافظه')),
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+          padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 8)),
           child: AdminText(
             context.l10n.theAgentsMemoryIsChargedTo,
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),

@@ -70,6 +70,14 @@ Rect _rect(WidgetTester tester, String name) =>
 
 Finder get _handle => find.byKey(const ValueKey('split-handle'));
 
+/// The buttons on the line come up once somebody is near it.
+Future<void> _press(WidgetTester tester, String button) async {
+  await tester.tap(_handle);
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(ValueKey(button)));
+}
+
 void main() {
   setUp(_Probe.created.clear);
 
@@ -181,7 +189,7 @@ void main() {
     final layout = PaneLayout.memory();
     await tester.pumpWidget(_host(layout));
     expect(_rect(tester, 'main').left, 0);
-    await tester.tap(find.byKey(const ValueKey('split-swap')));
+    await _press(tester, 'split-swap');
     await tester.pump();
     expect(_rect(tester, 'side').left, 0);
     expect(_rect(tester, 'side').width, 360);
@@ -193,6 +201,7 @@ void main() {
     await tester.drag(_handle, const Offset(40, 0));
     await tester.pumpAndSettle();
     expect(_rect(tester, 'side').width, 400);
+    // The drag left the pointer near the line: its buttons are still up.
     await tester.tap(find.byKey(const ValueKey('split-swap')));
     await tester.pump();
     expect(_rect(tester, 'side').right, 1000);
@@ -215,7 +224,7 @@ void main() {
       _host(layout, swappable: false, collapsible: true, sideLeading: true),
     );
     expect(_rect(tester, 'main').left, 361);
-    await tester.tap(find.byKey(const ValueKey('split-hide')));
+    await _press(tester, 'split-hide');
     await tester.pump();
     expect(_rect(tester, 'main').left, 0);
     expect(_rect(tester, 'main').right, 1000);

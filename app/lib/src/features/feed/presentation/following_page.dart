@@ -67,7 +67,7 @@ class _FollowingPageState extends State<FollowingPage> {
         title: Text(appL10n.data('Following')),
         actions: [
           Padding(
-            padding: const EdgeInsetsDirectional.only(end: 8),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 8)),
             child: IconButton(
               tooltip: context.l10n.newPost,
               onPressed: () => unawaited(widget.onPost()),

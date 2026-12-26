@@ -176,7 +176,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
         }
         i--;
         blocks.add(Container(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          padding: context.insets(const EdgeInsets.fromLTRB(14, 10, 14, 10)),
           decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16), border: BorderDirectional(start: BorderSide(color: s.primary, width: 3))),
           child: rich(quote.join(' '), body.copyWith(color: s.onSurfaceVariant, fontStyle: FontStyle.italic)),
         ));
@@ -199,11 +199,11 @@ class _KitMarkdownState extends State<KitMarkdown> {
               border: TableBorder(horizontalInside: BorderSide(color: s.outlineVariant.withValues(alpha: .6))),
               children: [
                 TableRow(decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset)), children: [
-                  for (final c in head) Padding(padding: const EdgeInsets.all(10), child: rich(c, body.copyWith(fontWeight: context.weight(700)))),
+                  for (final c in head) Padding(padding: context.insets(const EdgeInsets.all(10)), child: rich(c, body.copyWith(fontWeight: context.weight(700)))),
                 ]),
                 for (final r in rows)
                   TableRow(children: [
-                    for (var k = 0; k < head.length; k++) Padding(padding: const EdgeInsets.all(10), child: rich(k < r.length ? r[k] : '', body)),
+                    for (var k = 0; k < head.length; k++) Padding(padding: context.insets(const EdgeInsets.all(10)), child: rich(k < r.length ? r[k] : '', body)),
                   ]),
               ],
             ),
@@ -231,7 +231,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
               : (RegExp(r'^\d').hasMatch(marker)
                   ? Text('${marker.replaceAll(')', '.')} ', style: body.copyWith(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]))
                   : Padding(
-                      padding: const EdgeInsetsDirectional.only(top: 9, end: 2),
+                      padding: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 9, end: 2)),
                       child: Container(width: 6, height: 6, decoration: BoxDecoration(color: depth == 0 ? s.primary : s.onSurfaceVariant, shape: depth == 0 ? BoxShape.circle : BoxShape.rectangle)),
                     ));
           items.add(Padding(
@@ -325,7 +325,7 @@ class _KitLogViewState extends State<KitLogView> {
       for (final (i, l) in shown.indexed)
         Container(
           color: ['error', 'err', 'fatal', 'critical'].contains(l.$2?.toLowerCase()) ? VizPalette.critical.withValues(alpha: .08) : null,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 1),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 1)),
           child: Text.rich(
             TextSpan(children: [
               if (numbers) TextSpan(text: '${(i + 1).toString().padLeft(4)}  ', style: mono.copyWith(color: p.textMuted)),
@@ -338,7 +338,7 @@ class _KitLogViewState extends State<KitLogView> {
             softWrap: wrap,
           ),
         ),
-      if (shown.isEmpty) Padding(padding: const EdgeInsets.all(12), child: Text(asText(widget.props['emptyText'] ?? 'No log lines'), style: mono.copyWith(color: p.textMuted))),
+      if (shown.isEmpty) Padding(padding: context.insets(const EdgeInsets.all(12)), child: Text(asText(widget.props['emptyText'] ?? 'No log lines'), style: mono.copyWith(color: p.textMuted))),
     ]);
     final maxH = asSize(widget.props['maxHeight'], 320);
     return Container(
@@ -347,7 +347,7 @@ class _KitLogViewState extends State<KitLogView> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         if (widget.props['title'] != null)
           Container(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
             color: context.surfaceColor(SurfaceRole.inset),
             child: Row(children: [
               Icon(AppIcons.terminal, size: context.iconSize(16), color: s.onSurfaceVariant),
@@ -360,7 +360,7 @@ class _KitLogViewState extends State<KitLogView> {
           constraints: BoxConstraints(maxHeight: maxH),
           child: SingleChildScrollView(
             controller: _scroll,
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
             child: wrap ? content : SingleChildScrollView(scrollDirection: Axis.horizontal, child: content),
           ),
         ),
@@ -511,7 +511,7 @@ class _KitDiffViewState extends State<KitDiffView> {
             onTap: () => setState(() => _open.add(start)),
             child: Container(
               color: context.surfaceColor(SurfaceRole.inset),
-              padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 4, horizontal: 12)),
               child: Row(children: [
                 Icon(AppIcons.chevronsUpDown, size: context.iconSize(16), color: s.primary),
                 SizedBox(width: context.space(8)),
@@ -525,7 +525,7 @@ class _KitDiffViewState extends State<KitDiffView> {
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 8)),
           color: context.surfaceColor(SurfaceRole.inset),
           child: Row(children: [
             Icon(AppIcons.fileDiff, size: context.iconSize(16), color: s.onSurfaceVariant),
@@ -538,7 +538,7 @@ class _KitDiffViewState extends State<KitDiffView> {
         ),
         ConstrainedBox(
           constraints: BoxConstraints(maxHeight: asSize(widget.props['maxHeight'], 480)),
-          child: SingleChildScrollView(padding: const EdgeInsets.symmetric(vertical: 4), child: body),
+          child: SingleChildScrollView(padding: context.insets(const EdgeInsets.symmetric(vertical: 4)), child: body),
         ),
       ]),
     );

@@ -53,7 +53,7 @@ class RadialBars extends StatelessWidget {
     final legend = Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       for (final r in rings)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 3)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Swatch(color: r.$4),
             SizedBox(width: context.space(8)),

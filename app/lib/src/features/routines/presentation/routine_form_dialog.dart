@@ -134,7 +134,7 @@ class _RoutineFormDialogState extends State<RoutineFormDialog> {
             )),
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
           decoration: BoxDecoration(
             color: ThemeRoles.wellFill(context),
             borderRadius: BorderRadius.circular(AppShape.controlOf(context)),

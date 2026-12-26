@@ -34,7 +34,7 @@ class AdminSearchField extends StatelessWidget {
             filled: true,
             fillColor: context.surfaceColor(SurfaceRole.inset),
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                context.insets(const EdgeInsets.symmetric(horizontal: 20, vertical: 15)),
             prefixIcon: Padding(
               padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6)),
               child: Icon(AppIcons.search, size: context.iconSize(21)),
@@ -114,7 +114,7 @@ class AdminFilterChips<T> extends StatelessWidget {
                 SizedBox(width: context.space(6)),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 1)),
                   decoration: BoxDecoration(
                       color: option.value == selected
                           ? scheme.onSecondaryContainer.withValues(alpha: .14)
@@ -189,7 +189,7 @@ class AdminDataTable extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 6),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
               child: Align(
                 alignment: col.align == TextAlign.end
                     ? AlignmentDirectional.centerEnd
@@ -212,7 +212,7 @@ class AdminDataTable extends StatelessWidget {
           child: Column(children: [
             Container(
               color: context.surfaceColor(SurfaceRole.inset),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 13)),
               child: Row(children: [
                 for (final col in columns)
                   cell(Text(context.l10n.dataLoose(col.label)), col, header: true),
@@ -240,8 +240,8 @@ class AdminDataTable extends StatelessWidget {
                   onTap: onRowTap == null ? null : () => onRowTap!(rowIndex),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 60),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                    padding: context.insets(const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10)),
                     decoration: BoxDecoration(
                       border: rowIndex == 0
                           ? null

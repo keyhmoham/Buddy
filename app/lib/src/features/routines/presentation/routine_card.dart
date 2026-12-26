@@ -108,7 +108,7 @@ class RoutineCard extends StatelessWidget {
       child: InkWell(
         onTap: onEdit,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 14),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 14)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               width: 44,
@@ -180,8 +180,8 @@ class RoutineCard extends StatelessWidget {
                       SizedBox(height: context.space(10)),
                       Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
+                        padding: context.insets(const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10)),
                         decoration: BoxDecoration(
                           color: status == 'failed'
                               ? AppColors.dangerOf(context).withValues(alpha: .12)
@@ -273,7 +273,7 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
         decoration: BoxDecoration(
             color: color.withValues(alpha: .15),
             borderRadius: context.corners(999)),

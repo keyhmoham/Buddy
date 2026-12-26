@@ -180,7 +180,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
                           ],
                         )
                       : ListView.separated(
-                          padding: const EdgeInsets.only(bottom: 8),
+                          padding: context.insets(const EdgeInsets.only(bottom: 8)),
                           itemCount: _previews.length,
                           separatorBuilder: (_, __) =>
                               SizedBox(height: context.space(10)),
@@ -225,7 +225,7 @@ class _PreviewCard extends StatelessWidget {
         borderRadius: corners,
         onTap: onOpen,
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          padding: context.insets(const EdgeInsets.all(8)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -265,7 +265,7 @@ class _PreviewCard extends StatelessWidget {
                     onPressed: onOpen,
                     style: FilledButton.styleFrom(
                       visualDensity: VisualDensity.compact,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
                     ),
                     child: Text(context.l10n.open),
                   ),

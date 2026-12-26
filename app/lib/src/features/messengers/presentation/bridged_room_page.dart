@@ -491,10 +491,10 @@ class _UnreadDivider extends StatelessWidget {
     final s = Theme.of(context).colorScheme;
     return Padding(
       key: const ValueKey('unread-divider'),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md)),
       child: Row(children: [
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)))),
+        Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.sm)), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)))),
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
       ]),
     );

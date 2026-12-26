@@ -229,11 +229,11 @@ class _BrokersAdminState extends AdminSettingsFormState<BrokersAdmin> {
               children: [
                 for (final b in brokers)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: context.insets(const EdgeInsets.only(bottom: 10)),
                     child: GlassSurface(
                       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
+                        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14)),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

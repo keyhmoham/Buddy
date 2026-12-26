@@ -152,7 +152,7 @@ class _NotifyPrefsPanelState extends State<NotifyPrefsPanel> {
             children: [
               if (_error != null)
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: context.insets(const EdgeInsets.all(12)),
                   child: Text(_error!, style: TextStyle(color: scheme.error)),
                 ),
               QuietList(
@@ -191,7 +191,7 @@ class _NotifyPrefsPanelState extends State<NotifyPrefsPanel> {
       body: _loading
           ? const SkeletonPage()
           : ListView(
-              padding: const EdgeInsets.fromLTRB(8, 4, 8, 28),
+              padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 28)),
               children: [body],
             ),
     );

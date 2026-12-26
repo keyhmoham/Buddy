@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../design/theme/style_context.dart';
 import '../../../design/widgets/code_highlight.dart';
 
 /// Source code with line numbers, highlighted for its [language] (a
@@ -46,10 +47,10 @@ class CodeView extends StatelessWidget {
       return ColoredBox(
         color: palette['background']!,
         child: ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
           itemCount: rows.length,
           itemBuilder: (_, i) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
             child: Text.rich(
               TextSpan(
                 children: [
@@ -72,18 +73,18 @@ class CodeView extends StatelessWidget {
     return ColoredBox(
       color: palette['background']!,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: 10, end: 12),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 10, end: 12)),
               child: numbers,
             ),
             Expanded(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsetsDirectional.only(end: 16),
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 16)),
                 child: SelectableText.rich(
                   TextSpan(style: base, children: highlighted(text, palette)),
                   strutStyle: strut,

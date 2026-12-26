@@ -30,7 +30,7 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
       children: [
         // Balance: the one number people come here for.
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+          padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.lg)),
           child: _balanceCard(
             balance: balance,
             locked: wallet['locked'] ?? account['locked'],
@@ -303,12 +303,12 @@ mixin _AccountHubContentWallet on _AccountHubContentBase {
         if (purchases.isNotEmpty) ...[
           SizedBox(height: context.space(18)),
           SoftCard(
-            padding: const EdgeInsets.fromLTRB(
+            padding: context.insets(const EdgeInsets.fromLTRB(
               AppSpacing.sm,
               AppSpacing.md,
               AppSpacing.sm,
               AppSpacing.md,
-            ),
+            )),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

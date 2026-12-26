@@ -755,7 +755,7 @@ class AdminScreenState extends State<AdminScreen> {
           // On compact screens the app bar carries the title and actions.
           if (!compact)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(28, 22, 20, 14),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(28, 22, 20, 14)),
               child: Row(
                 children: [
                   Container(
@@ -876,6 +876,7 @@ class AdminScreenState extends State<AdminScreen> {
             },
           ),
           appBar: AppBar(
+            toolbarHeight: kToolbarHeight,
             backgroundColor: context.surfaceColor(SurfaceRole.page),
             surfaceTintColor: Colors.transparent,
             titleSpacing: 0,
@@ -931,7 +932,7 @@ class AdminScreenState extends State<AdminScreen> {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10),
+                  padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10)),
                   child: Material(
                     color: context.surfaceColor(SurfaceRole.card),
                     clipBehavior: Clip.antiAlias,

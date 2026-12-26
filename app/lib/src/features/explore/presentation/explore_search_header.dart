@@ -128,7 +128,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
               onPressed: _cancel,
               style: TextButton.styleFrom(
                 foregroundColor: p.accentText,
-                padding: const EdgeInsets.symmetric(horizontal: 6),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
                 minimumSize: const Size(44, 44),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -154,7 +154,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
         SizedBox(
           height: 4,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 1, 18, 1),
+            padding: context.insets(const EdgeInsets.fromLTRB(18, 1, 18, 1)),
             child: c.loading || (net?.busy ?? false)
                 ? const LinearProgressIndicator(
                     key: ValueKey('explore-progress'),

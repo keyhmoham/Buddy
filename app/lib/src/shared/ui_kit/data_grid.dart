@@ -354,12 +354,12 @@ class _DataGridState extends State<DataGrid> {
         children: [
           if (props['title'] != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: context.insets(const EdgeInsets.only(bottom: 8)),
               child: Text('${props['title']}', style: VizText.title(p)),
             ),
           if (searchable)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: context.insets(const EdgeInsets.only(bottom: 8)),
               child: TextField(
                 decoration: InputDecoration(
                   isDense: true,
@@ -376,7 +376,7 @@ class _DataGridState extends State<DataGrid> {
           table,
           if (pageSize > 0 && total > pageSize)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: context.insets(const EdgeInsets.only(top: 6)),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [

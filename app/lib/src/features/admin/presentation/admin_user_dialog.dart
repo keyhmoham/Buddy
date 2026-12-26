@@ -354,7 +354,7 @@ class ActionTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: context.insets(const EdgeInsets.all(18)),
           child: Row(
             children: [
               Container(

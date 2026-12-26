@@ -235,7 +235,7 @@ class _ModelEditorDialogState extends State<ModelEditorDialog> {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 650, maxHeight: 760),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: context.insets(const EdgeInsets.all(24)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -498,8 +498,8 @@ class SaveBar extends StatelessWidget {
           ? const SizedBox(width: double.infinity, key: ValueKey('clean'))
           : Container(
               key: const ValueKey('dirty'),
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 8, 8),
+              margin: context.insets(const EdgeInsets.only(bottom: 16)),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 8, 8, 8)),
               decoration: BoxDecoration(
                 color: scheme.inverseSurface,
                 borderRadius: context.corners(999),

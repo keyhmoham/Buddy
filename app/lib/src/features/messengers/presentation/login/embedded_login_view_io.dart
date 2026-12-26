@@ -159,7 +159,7 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
           context.l10n.signInOnItsOwnPage(widget.networkName),
           style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant),
         ),
-        if (_plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_plan.hint, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+        if (_plan.hint.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 6)), child: Text(_plan.hint, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
         SizedBox(height: context.space(8)),
         SizedBox(
           height: widget.height,
@@ -203,7 +203,7 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
                 )
               : const Center(child: CircularProgressIndicator()),
         ),
-        if (_note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_note!, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        if (_note != null) Padding(padding: context.insets(const EdgeInsets.only(top: 8)), child: Text(_note!, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
         SizedBox(height: context.space(8)),
         Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
           FilledButton(key: const ValueKey('login-force'), onPressed: () => unawaited(_check(true)), child: Text(context.l10n.imSignedIn)),

@@ -14,18 +14,21 @@ abstract final class AppTheme {
       fromPack(DefaultThemePacks.defaultPack, Brightness.light);
 
   /// [accent] and [paletteId] are what the person chose from the accents the
-  /// theme offers; a colour that is none of them is their own.
+  /// theme offers; a colour that is none of them is their own. [highContrast]
+  /// is what they asked their device for.
   static ThemeData fromPack(
     ThemePack pack,
     Brightness brightness, {
     Color? accent,
     String? paletteId,
     WindowKind window = WindowKind.phone,
+    bool highContrast = false,
   }) => fromStyle(
     ThemeResolver.resolve(
       pack,
       brightness,
       window: window,
+      highContrast: highContrast,
       palette: paletteId == null && accent == null
           ? null
           : pack.resolvePalette(

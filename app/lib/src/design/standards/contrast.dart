@@ -18,18 +18,33 @@ double contrastRatio(Color a, Color b) {
   return (math.max(l1, l2) + .05) / (math.min(l1, l2) + .05);
 }
 
+/// The one of black and white that reads better on all of [grounds].
+Color bestInkOn(Iterable<Color> grounds) {
+  double worst(Color ink) =>
+      grounds.map((g) => contrastRatio(ink, g)).reduce(math.min);
+  return worst(_white) >= worst(_black) ? _white : _black;
+}
+
 /// Text or icon colour for content on [background]: [preferred] when it
 /// already reaches [min] contrast, else the nearest shade of it that does,
 /// else whichever of white and black reads best.
-Color readableOn(Color background, Color preferred, double min) {
-  if (contrastRatio(preferred, background) >= min) return preferred;
-  final towards =
-      contrastRatio(_white, background) >= contrastRatio(_black, background)
-      ? _white
-      : _black;
-  for (var i = 1; i <= 20; i++) {
-    final c = Color.lerp(preferred, towards, i / 20)!;
-    if (contrastRatio(c, background) >= min) return c;
+Color readableOn(Color background, Color preferred, double min) =>
+    readableOnAll([background], preferred, min);
+
+/// [readableOn] for one ink on several [grounds].
+Color readableOnAll(Iterable<Color> grounds, Color preferred, double min) =>
+    firstShade(
+      preferred,
+      bestInkOn(grounds),
+      (c) => grounds.every((g) => contrastRatio(c, g) >= min),
+    );
+
+/// The first shade on the way from [from] to [to] that is [good]; [to] when
+/// none is.
+Color firstShade(Color from, Color to, bool Function(Color) good) {
+  for (var i = 0; i < 20; i++) {
+    final c = i == 0 ? from : Color.lerp(from, to, i / 20)!;
+    if (good(c)) return c;
   }
-  return towards;
+  return to;
 }

@@ -26,8 +26,8 @@ mixin _RoomChatBubble on _RoomChatBase {
     final mine = _isMine(m);
     final line = tg.line(mine);
     return Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 2, 6, 3),
+      margin: context.insets(const EdgeInsets.only(bottom: 4)),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 2, 6, 3)),
       decoration: BoxDecoration(
         color: line.withValues(alpha: .1),
         borderRadius: context.corners(4),
@@ -184,7 +184,7 @@ mixin _RoomChatBubble on _RoomChatBase {
       ));
       if (!onPhoto) return row;
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: .42),
           borderRadius: context.corners(10),
@@ -215,7 +215,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     // The text of a bubble keeps its own side padding when a photo takes the frame's edge.
     Widget pad(Widget w) => withPhoto
         ? Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 1)),
             child: w,
           )
         : w;
@@ -224,10 +224,10 @@ mixin _RoomChatBubble on _RoomChatBase {
     final bubble = Container(
       clipBehavior: withPhoto && !photoOnly ? Clip.antiAlias : Clip.none,
       padding: !boxed
-          ? const EdgeInsets.symmetric(horizontal: 6, vertical: 4)
+          ? context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 4))
           : withPhoto
-                ? const EdgeInsets.all(4)
-                : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ? context.insets(const EdgeInsets.all(4))
+                : context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
       decoration: boxed
           ? ThemeChrome.messageBubble(
               context,
@@ -253,7 +253,7 @@ mixin _RoomChatBubble on _RoomChatBase {
             if (boxed && !mine && !direct && !continued)
               pad(
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
+                  padding: context.insets(const EdgeInsets.only(bottom: 2)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -298,7 +298,7 @@ mixin _RoomChatBubble on _RoomChatBase {
             if (deps != null && proxyPathIn(m.body) != null)
               pad(
                 Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: context.insets(const EdgeInsets.only(top: 6)),
                   child: ProxyOpenButton(
                     title: proxyTitle(m.body) ?? context.l10n.sandboxService,
                     service: deps.service,
@@ -493,7 +493,7 @@ mixin _RoomChatBubble on _RoomChatBase {
           widget.onSend != null) {
         out.add(
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: context.insets(const EdgeInsets.only(top: 8)),
             child: AgUiReplyChips(
               key: ValueKey('replies-${m.id}'),
               replies: offered.replies,

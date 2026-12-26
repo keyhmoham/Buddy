@@ -193,7 +193,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         actions: [
           if (url.isNotEmpty)
             Padding(
-              padding: const EdgeInsetsDirectional.only(end: 8),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 8)),
               child: IconButton(tooltip: inlineText(context, 'Open on $net', 'باز کردن در $net'), onPressed: () => unawaited(widget.actions.leave(context, url)), icon: Icon(AppIcons.externalLink, size: context.iconSize(21))),
             ),
         ],
@@ -266,7 +266,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (p != null && p.banner.isNotEmpty) SizedBox(height: 120, child: FoundPicture(url: _api.mediaUrlNow(p.banner) ?? '', cacheWidth: 1200)),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: context.insets(const EdgeInsets.all(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
                 FoundAvatar(found: FoundAt(_source, a), api: _api, radius: 34),
@@ -275,7 +275,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Flexible(child: Text(a.title, textDirection: textDirectionOf(a.title), maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700), fontSize: context.text.heading))),
-                      if (a.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 5), child: Icon(AppIcons.badgeCheck, size: context.iconSize(17), color: scheme.primary, semanticLabel: inlineText(context, 'Verified', 'تأیید شده'))),
+                      if (a.verified) Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 5)), child: Icon(AppIcons.badgeCheck, size: context.iconSize(17), color: scheme.primary, semanticLabel: inlineText(context, 'Verified', 'تأیید شده'))),
                     ]),
                     if (a.handle.isNotEmpty)
                       a.author.isEmpty
@@ -287,13 +287,13 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                   ]),
                 ),
               ]),
-              if (facts.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Wrap(spacing: context.space(16), runSpacing: context.space(6), children: facts)),
-              if (about.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: _aboutText(context, about)),
+              if (facts.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 14)), child: Wrap(spacing: context.space(16), runSpacing: context.space(6), children: facts)),
+              if (about.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 12)), child: _aboutText(context, about)),
               if (a.can.contains(FoundActs.follow) || a.can.contains(FoundActs.like))
-                Padding(padding: const EdgeInsets.only(top: 14), child: _HeadAct(found: FoundAt(_source, a), actions: widget.actions, act: a.can.contains(FoundActs.follow) ? FoundActs.follow : FoundActs.like)),
+                Padding(padding: context.insets(const EdgeInsets.only(top: 14)), child: _HeadAct(found: FoundAt(_source, a), actions: widget.actions, act: a.can.contains(FoundActs.follow) ? FoundActs.follow : FoundActs.like)),
               if (p != null && p.message.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 10),
+                  padding: context.insets(const EdgeInsets.only(top: 10)),
                   child: p.message == 'first'
                       ? _FirstMessage(onSend: (t) => widget.actions.firstMessage(context, FoundAt(_source, a), t))
                       : OutlinedButton.icon(
@@ -305,10 +305,10 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                 ),
               if (p != null && p.act.isNotEmpty && p.actUrl.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 14),
+                  padding: context.insets(const EdgeInsets.only(top: 14)),
                   child: FilledButton(key: const ValueKey('found-page-act'), onPressed: () => unawaited(widget.actions.leave(context, p.actUrl)), child: Text(p.act == 'install' ? inlineText(context, 'Add it on Discord', 'افزودن در دیسکورد') : inlineText(context, 'Join on Discord', 'عضویت در دیسکورد'))),
                 ),
-              if (p != null && _why(context, p).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_why(context, p), style: TextStyle(fontSize: context.text.small, height: 1.45, color: scheme.onSurfaceVariant))),
+              if (p != null && _why(context, p).isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: Text(_why(context, p), style: TextStyle(fontSize: context.text.small, height: 1.45, color: scheme.onSurfaceVariant))),
             ]),
           ),
         ]),
@@ -385,11 +385,11 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         _Label(inlineText(context, 'What it can do', 'چه کارهایی می‌کند')),
         _Box(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 6)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final (name, text) in p.commands)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 7),
+                  padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(name, textDirection: TextDirection.ltr, style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.body, color: scheme.primary)),
                     if (text.isNotEmpty) Text(text, textDirection: textDirectionOf(text), style: TextStyle(fontSize: context.text.label, height: 1.4, color: scheme.onSurfaceVariant)),
@@ -401,14 +401,14 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
       ],
       if (p.tags.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: context.insets(const EdgeInsets.only(top: 12)),
           child: Wrap(spacing: context.space(6), runSpacing: context.space(6), children: [
-            for (final t in p.tags) Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(20)), child: Text(t, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+            for (final t in p.tags) Container(padding: context.insets(const EdgeInsets.symmetric(horizontal: 11, vertical: 5)), decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(20)), child: Text(t, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
           ]),
         ),
       if (p.links.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: context.insets(const EdgeInsets.only(top: 8)),
           child: Wrap(spacing: context.space(4), children: [
             for (final l in p.links) TextButton.icon(onPressed: () => _link(l.url), icon: Icon(AppIcons.link, size: context.iconSize(16)), label: Text(l.label.isEmpty ? (Uri.tryParse(l.url)?.host ?? l.url) : _linkLabel(context, l.label))),
           ]),
@@ -439,7 +439,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
           padding: EdgeInsetsDirectional.only(start: 14.0 * f.depth),
           child: DecoratedBox(
             decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(width: 2, color: Theme.of(context).colorScheme.outlineVariant))),
-            child: Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: box),
+            child: Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 8)), child: box),
           ),
         );
       },
@@ -452,7 +452,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     final error = _error.isNotEmpty ? _error : l.error;
     if (error.isNotEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 28),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 28)),
         child: Column(children: [
           Icon(AppIcons.cloudOff, color: scheme.onSurfaceVariant),
           SizedBox(height: context.space(8)),
@@ -463,7 +463,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     }
     if (_page == null || l.loading) return Padding(padding: context.insets(const EdgeInsets.all(28)), child: const Center(child: SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2.4))));
     if (l.hits.isEmpty && l.asked && _tab.isNotEmpty) {
-      return Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Text(_isPost ? inlineText(context, 'No replies yet.', 'هنوز پاسخی نیست.') : inlineText(context, 'Nothing here yet.', 'هنوز چیزی اینجا نیست.'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)));
+      return Padding(padding: context.insets(const EdgeInsets.symmetric(vertical: 32)), child: Text(_isPost ? inlineText(context, 'No replies yet.', 'هنوز پاسخی نیست.') : inlineText(context, 'Nothing here yet.', 'هنوز چیزی اینجا نیست.'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)));
     }
     return const SizedBox.shrink();
   }
@@ -498,7 +498,7 @@ class _Box extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: context.insets(const EdgeInsets.only(bottom: 8)),
         child: Material(
           color: context.surfaceColor(SurfaceRole.card),
           clipBehavior: Clip.antiAlias,
@@ -513,7 +513,7 @@ class _Label extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 6), child: Text(text, style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: Theme.of(context).colorScheme.onSurfaceVariant)));
+  Widget build(BuildContext context) => Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 6)), child: Text(text, style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700), color: Theme.of(context).colorScheme.onSurfaceVariant)));
 }
 
 /// A network that opens a chat only with a first message: it is written here.

@@ -289,7 +289,7 @@ class TodayCard extends StatelessWidget {
               'کاری منتظر شما نیست',
             );
       return Padding(
-        padding: const EdgeInsets.only(top: 12),
+        padding: context.insets(const EdgeInsets.only(top: 12)),
         child: GlassSurface(
           key: const ValueKey('home-assistant'),
           borderRadius: context.corners(AppShape.inner),
@@ -298,7 +298,7 @@ class TodayCard extends StatelessWidget {
             await controller.load();
           },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
             child: Row(
               children: [
                 TodayRing(done: controller.done, total: controller.total),
@@ -404,7 +404,7 @@ class TodayRing extends StatelessWidget {
           dimension: size,
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(6),
+              padding: context.insets(const EdgeInsets.all(6)),
               child: FittedBox(
                 child: Text(
                   localDigits(context, '$done/$total'),

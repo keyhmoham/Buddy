@@ -166,7 +166,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 6),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 6)),
             child: Row(children: [
               Expanded(
                 child: Column(
@@ -191,7 +191,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
           ),
           if (_error != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+              padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 4)),
               child: Text(_error!,
                   style: TextStyle(fontSize: context.text.small, color: scheme.error)),
             ),
@@ -202,7 +202,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                     child: const Center(child: CircularProgressIndicator()))
                 : ListView(
                     shrinkWrap: true,
-                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
+                    padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 16)),
                     children: [
                       if (main != null)
                         _tile(main,
@@ -213,7 +213,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                         _tile(t, icon: AppIcons.chat),
                       if (_threads.isEmpty)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                          padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 4)),
                           child: Text(
                               context.l10n.noOtherThreadsYetOpenOne,
                               style: TextStyle(

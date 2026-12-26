@@ -134,7 +134,7 @@ class _Label extends StatelessWidget {
       decoration: BoxDecoration(
           color: Colors.black54, borderRadius: context.corners(6)),
       child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
           child: Text(text,
               style: TextStyle(
                   color: Colors.white,

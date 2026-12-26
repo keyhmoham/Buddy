@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/design_palette.dart';
 import 'platform_traits.dart';
 
@@ -16,7 +17,7 @@ class NetworkMark extends StatelessWidget {
     return Semantics(
       label: _nameOf(network),
       child: Container(
-        padding: const EdgeInsets.all(2),
+        padding: context.insets(const EdgeInsets.all(2)),
         decoration: BoxDecoration(color: context.palette.card, shape: BoxShape.circle),
         child: PlatformBadge(platform: network, size: size),
       ),

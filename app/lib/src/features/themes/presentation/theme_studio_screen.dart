@@ -242,7 +242,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
       children: [
         if (_model.error case final error?)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: context.insets(const EdgeInsets.only(bottom: 8)),
             child: Text(error, style: TextStyle(color: context.palette.danger)),
           ),
         Wrap(

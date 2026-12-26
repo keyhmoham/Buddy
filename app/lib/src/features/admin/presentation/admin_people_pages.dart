@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
+import '../../../design/theme/shapes.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
@@ -126,11 +128,11 @@ Widget buildOverviewPage(AdminPageContentState state) {
           ),
         ),
         if (needs.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          SizedBox(height: state.context.space(14)),
           AdminSectionCard(
             title: state.context.l10n.needsYou,
             icon: AppIcons.inbox,
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+            padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 10)),
             child: Column(
               children: [
                 for (final item in needs)
@@ -143,15 +145,13 @@ Widget buildOverviewPage(AdminPageContentState state) {
                       height: 40,
                       decoration: ShapeDecoration(
                         color: item.tone.withValues(alpha: .16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+                        shape: state.context.style.shape(state.context.corner(16)),
                       ),
-                      child: Icon(item.icon, color: item.tone, size: 21),
+                      child: Icon(item.icon, color: item.tone, size: state.context.iconSize(21)),
                     ),
                     title: AdminText(
                       item.text,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: state.context.weight(700)),
                     ),
                     subtitle: AdminText(item.target),
                     trailing: const Icon(AppIcons.chevronForward),
@@ -161,7 +161,7 @@ Widget buildOverviewPage(AdminPageContentState state) {
             ),
           ),
         ],
-        const SizedBox(height: 22),
+        SizedBox(height: state.context.space(22)),
         state.heading(state.context.l10n.platform),
         AdminGrid(
           children: [
@@ -198,7 +198,7 @@ Widget buildOverviewPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 22),
+        SizedBox(height: state.context.space(22)),
         AdminGrid(
           maxColumns: 3,
           minTileWidth: 300,
@@ -272,8 +272,8 @@ Widget buildOverviewPage(AdminPageContentState state) {
                   ? AdminText(state.context.l10n.noHostReadingYet, style: state.muted())
                   : Wrap(
                       alignment: WrapAlignment.spaceAround,
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: state.context.space(8),
+                      runSpacing: state.context.space(8),
                       children: [
                         AdminGauge(
                           size: 96,
@@ -386,13 +386,13 @@ Widget buildUsersPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.searchNameHandleEmailOrUser,
           onChanged: (_) => state.update(() {}),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: state.filter,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -425,7 +425,7 @@ Widget buildUsersPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminDataTable(
           empty: q.isEmpty ? state.context.l10n.noAccountsRegisteredYet : state.context.l10n.noUsersMatch,
           onRowTap: (index) => state.showUser(rows[index]),
@@ -456,12 +456,12 @@ Widget buildUsersPage(AdminPageContentState state) {
                 AdminText(adminDate(a['last_seen'] ?? a['created_at'])),
                 Wrap(
                   alignment: WrapAlignment.end,
-                  spacing: 3,
+                  spacing: state.context.space(3),
                   children: [
                     IconButton(
                       tooltip: state.context.l10n.editProfileAndAccess,
                       onPressed: () => state.editUser(a),
-                      icon: const Icon(AppIcons.pencil, size: 18),
+                      icon: Icon(AppIcons.pencil, size: state.context.iconSize(18)),
                     ),
                     IconButton(
                       tooltip: state.context.l10n.grantCredits,
@@ -470,7 +470,7 @@ Widget buildUsersPage(AdminPageContentState state) {
                         'wallet_mint',
                         {'target': a['id'], '_name': displayName(a)},
                       ),
-                      icon: const Icon(AppIcons.creditCard, size: 18),
+                      icon: Icon(AppIcons.creditCard, size: state.context.iconSize(18)),
                     ),
                     AppPopupMenuButton<String>(
                       tooltip: state.context.l10n.moreActions,
@@ -519,7 +519,7 @@ Widget buildUsersPage(AdminPageContentState state) {
               ],
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: state.context.space(10)),
         AdminText(state.context.l10n.ofUsers(rows.length, accounts.length), style: state.muted()),
       ],
     );
@@ -622,7 +622,7 @@ Widget buildProjectsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.searchTitleIdOrOwnerHandle,
@@ -650,8 +650,8 @@ Widget buildProjectsPage(AdminPageContentState state) {
                   checked: state.sort == value,
                   child: Row(
                     children: [
-                      Icon(icon, size: 18),
-                      const SizedBox(width: 10),
+                      Icon(icon, size: state.context.iconSize(18)),
+                      SizedBox(width: state.context.space(10)),
                       AdminText(label),
                     ],
                   ),
@@ -659,7 +659,7 @@ Widget buildProjectsPage(AdminPageContentState state) {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: state.filter,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -679,7 +679,7 @@ Widget buildProjectsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminDataTable(
           empty: spaces.isEmpty
               ? state.context.l10n.noProjectsCreatedYet
@@ -706,7 +706,7 @@ Widget buildProjectsPage(AdminPageContentState state) {
                           ? AppIcons.house
                           : AppIcons.folder,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: state.context.space(10)),
                     Expanded(
                       child: primaryCell(
                         '${s['name'] ?? s['id']}',
@@ -729,7 +729,7 @@ Widget buildProjectsPage(AdminPageContentState state) {
               ],
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: state.context.space(10)),
         AdminText(
           state.context.l10n.projectsTapARowForOverview(rows.length),
           style: state.muted(),

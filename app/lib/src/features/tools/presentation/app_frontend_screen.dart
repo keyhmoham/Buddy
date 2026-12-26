@@ -99,7 +99,7 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
     if (_error != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.insets(const EdgeInsets.all(24)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(AppIcons.circleAlert,
                 size: context.iconSize(44), color: AppColors.dangerOf(context)),

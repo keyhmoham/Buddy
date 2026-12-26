@@ -79,7 +79,6 @@ class FloatingDesk extends StatefulWidget {
 
 class _FloatingDeskState extends State<FloatingDesk>
     with SingleTickerProviderStateMixin {
-  static const _motion = Duration(milliseconds: 520);
   static const _curve = Curves.easeInOutCubicEmphasized;
   static const _gap = 16.0;
 
@@ -91,7 +90,7 @@ class _FloatingDeskState extends State<FloatingDesk>
   /// Windows that just closed (here, by an agent or by someone else),
   /// fading out where they were.
   final Map<String, (DeskWindow, Rect)> _leaving = {};
-  static const _leave = Duration(milliseconds: 320);
+  static const _leave = 320;
 
   /// The windows and where they were drawn, as of the last change.
   Map<String, DeskWindow> _seen = {};
@@ -117,7 +116,6 @@ class _FloatingDeskState extends State<FloatingDesk>
     _pan =
         AnimationController(
           vsync: this,
-          duration: const Duration(milliseconds: 560),
         )..addListener(() {
           final a = _panTween;
           if (a != null) {
@@ -134,6 +132,12 @@ class _FloatingDeskState extends State<FloatingDesk>
       _seen = {for (final w in c.state.windows) w.id: w};
     }
     c.addListener(_changed);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pan.duration = context.motion(560);
   }
 
   @override
@@ -189,7 +193,7 @@ class _FloatingDeskState extends State<FloatingDesk>
         for (final id in _seen.keys) {
           if (now.containsKey(id) || !_placed.containsKey(id)) continue;
           _leaving[id] = (_seen[id]!, _placed[id]!);
-          Future<void>.delayed(_leave, () {
+          Future<void>.delayed(context.motion(_leave), () {
             if (mounted) setState(() => _leaving.remove(id));
           });
         }
@@ -594,7 +598,7 @@ class _FloatingDeskState extends State<FloatingDesk>
     final movable = focus == null && maximized == null;
     return AnimatedPositioned(
       key: ValueKey(w.id),
-      duration: live ? Duration.zero : _motion,
+      duration: live ? Duration.zero : context.motion(520),
       curve: _curve,
       left: rect.left,
       top: rect.top,
@@ -604,7 +608,7 @@ class _FloatingDeskState extends State<FloatingDesk>
         ignoring: hidden || leaving,
         child: AnimatedOpacity(
           opacity: hidden || leaving ? 0 : 1,
-          duration: leaving ? _leave : _motion,
+          duration: context.motion(leaving ? _leave : 520),
           curve: leaving ? Curves.easeIn : _curve,
           child: AnimatedScale(
             scale: hidden
@@ -612,7 +616,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                 : leaving
                 ? .92
                 : 1,
-            duration: leaving ? _leave : _motion,
+            duration: context.motion(leaving ? _leave : 520),
             curve: leaving ? Curves.easeIn : _curve,
             child: CardWindow(
               window: w,
@@ -713,7 +717,7 @@ class _FocusBanner extends StatelessWidget {
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(6, 4, 4, 4),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(6, 4, 4, 4)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

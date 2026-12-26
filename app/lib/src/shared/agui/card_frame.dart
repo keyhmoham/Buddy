@@ -85,7 +85,7 @@ class AgUiCard extends StatelessWidget {
     final color = agUiToneColor(context, tone);
     final statusColor = agUiToneColor(context, statusTone);
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 14)),
       decoration: context.surfaceDecoration(
         SurfaceRole.card,
         borderRadius: AppShape.borderRadius(context, 16),
@@ -109,7 +109,7 @@ class AgUiCard extends StatelessWidget {
               SizedBox(width: context.space(10)),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 1),
+                  padding: context.insets(const EdgeInsets.only(top: 1)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -118,18 +118,18 @@ class AgUiCard extends StatelessWidget {
                         title,
                         style: TextStyle(
                           fontWeight: context.weight(700),
-                          fontSize: 14.5,
+                          fontSize: context.text.body,
                           height: 1.3,
                           color: scheme.onSurface,
                         ),
                       ),
                       if (subtitle.isNotEmpty)
                         Padding(
-                          padding: const EdgeInsets.only(top: 2),
+                          padding: context.insets(const EdgeInsets.only(top: 2)),
                           child: Text(
                             subtitle,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: context.text.small,
                               height: 1.3,
                               color: scheme.onSurfaceVariant,
                             ),
@@ -142,10 +142,10 @@ class AgUiCard extends StatelessWidget {
               if (status.isNotEmpty) ...[
                 SizedBox(width: context.space(8)),
                 Container(
-                  padding: const EdgeInsets.symmetric(
+                  padding: context.insets(const EdgeInsets.symmetric(
                     horizontal: 10,
                     vertical: 3,
-                  ),
+                  )),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: .14),
                     borderRadius: context.corners(999),
@@ -153,7 +153,7 @@ class AgUiCard extends StatelessWidget {
                   child: Text(
                     status,
                     style: TextStyle(
-                      fontSize: 11.5,
+                      fontSize: context.text.small,
                       fontWeight: context.weight(700),
                       color: statusColor,
                     ),
@@ -185,7 +185,7 @@ class AgUiNote extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-        fontSize: 12,
+        fontSize: context.text.small,
         height: 1.35,
         color: error ? scheme.error : scheme.onSurfaceVariant,
       ),
@@ -212,7 +212,7 @@ class AgUiAnswered extends StatelessWidget {
             child: Text.rich(
               TextSpan(
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: context.text.label,
                   color: scheme.onSurfaceVariant,
                 ),
                 children: [
@@ -280,7 +280,7 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
         opacity: Tween<double>(begin: .45, end: 1).animate(_pulse),
         child: Container(
           width: 260,
-          padding: const EdgeInsets.all(14),
+          padding: context.insets(const EdgeInsets.all(14)),
           decoration: context.surfaceDecoration(
             SurfaceRole.inset,
             borderRadius: AppShape.borderRadius(context, 16),

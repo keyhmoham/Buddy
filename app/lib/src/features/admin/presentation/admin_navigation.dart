@@ -29,10 +29,10 @@ class Navigation extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     const sections = AdminScreenState.sections;
     final list = ListView(
-      padding: const EdgeInsets.fromLTRB(12, 18, 12, 24),
+      padding: context.insets(const EdgeInsets.fromLTRB(12, 18, 12, 24)),
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 8)),
           child: SkySectionHeader(
             icon: AppIcons.shieldUser,
             title: 'Buddy',
@@ -42,7 +42,7 @@ class Navigation extends StatelessWidget {
         ),
         for (var s = 0; s < sections.length; s++) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 18, 16, 6)),
             child: EyebrowLabel(context.l10n.data(sections[s].label), color: scheme.primary),
           ),
           for (var p = 0; p < sections[s].pages.length; p++)
@@ -86,7 +86,7 @@ class _NavTile extends StatelessWidget {
         ? ThemeRoles.selectedInk(context)
         : scheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 1)),
       child: Material(
         color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
         shape: const StadiumBorder(),

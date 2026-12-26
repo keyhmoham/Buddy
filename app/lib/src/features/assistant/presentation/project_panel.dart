@@ -35,7 +35,7 @@ class ProjectAgentsPanel extends StatelessWidget {
       'Credentials',
     ];
     Widget pad(Widget child) =>
-        ListView(padding: const EdgeInsets.all(16), children: [child]);
+        ListView(padding: context.insets(const EdgeInsets.all(16)), children: [child]);
     return DefaultTabController(
       length: tabs.length,
       child: Scaffold(
@@ -209,9 +209,9 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
         SizedBox(height: context.space(8)),
         for (final d in demos.where((d) => d['status'] != 'recording'))
           AppCard(
-            margin: const EdgeInsets.only(bottom: 8),
+            margin: context.insets(const EdgeInsets.only(bottom: 8)),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 6),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 6)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -227,7 +227,7 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
                   ),
                   if ('${d['instructions'] ?? ''}'.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.only(top: 6),
+                      padding: context.insets(const EdgeInsets.only(top: 6)),
                       child: Text(
                         '${d['instructions']}',
                         maxLines: 6,

@@ -254,7 +254,7 @@ class _NetworkGraphState extends State<NetworkGraph> {
             return InteractiveViewer(
               minScale: 0.5,
               maxScale: 4,
-              boundaryMargin: const EdgeInsets.all(120),
+              boundaryMargin: context.insets(const EdgeInsets.all(120)),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTapUp: (d) {

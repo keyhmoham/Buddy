@@ -139,7 +139,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
     final missing = _providers.where((p) => !p.hasKey).length;
     final models = _providers.fold<int>(0, (sum, p) => sum + p.models.length);
     return ListView(
-      padding: const EdgeInsets.only(top: 8, bottom: 48),
+      padding: context.insets(const EdgeInsets.only(top: 8, bottom: 48)),
       children: [
         AdminGrid(children: [
           AdminStatCard(
@@ -202,7 +202,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
     return GlassSurface(
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 14),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 14)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             AdminAvatar(p.name, size: 44, icon: AppIcons.hub),
@@ -443,7 +443,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620, maxHeight: 780),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(24, 22, 20, 18),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(24, 22, 20, 18)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
               Container(
@@ -519,7 +519,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                       _label(context.l10n.modelsAndTokenPricesCreditsPer),
                       for (var i = 0; i < rows.length; i++)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
+                          padding: context.insets(const EdgeInsets.only(bottom: 8)),
                           child: LayoutBuilder(builder: (context, box) {
                             final id = _field(context.l10n.modelId, rows[i].id,
                                 hint: context.l10n.eGGpt54);
@@ -608,7 +608,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
   }
 
   Widget _label(String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: context.insets(const EdgeInsets.only(bottom: 8)),
       child: AdminText(text,
           style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700))));
 

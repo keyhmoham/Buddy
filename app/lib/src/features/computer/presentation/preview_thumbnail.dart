@@ -31,7 +31,7 @@ class PreviewThumbnail extends StatelessWidget {
     Widget dot(Color c) => Container(
       width: 6,
       height: 6,
-      margin: const EdgeInsetsDirectional.only(end: 4),
+      margin: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 4)),
       decoration: BoxDecoration(color: c, shape: BoxShape.circle),
     );
     return Container(
@@ -45,7 +45,7 @@ class PreviewThumbnail extends StatelessWidget {
           // The window's bar.
           Container(
             height: 20,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
             color: context.surfaceColor(SurfaceRole.inset),
             child: Row(
               children: [
@@ -56,7 +56,7 @@ class PreviewThumbnail extends StatelessWidget {
                 Expanded(
                   child: Container(
                     height: 12,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
                     alignment: AlignmentDirectional.centerStart,
                     decoration: BoxDecoration(
                       color: context.surfaceColor(SurfaceRole.insetSoft),

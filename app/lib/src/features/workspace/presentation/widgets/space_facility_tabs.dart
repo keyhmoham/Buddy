@@ -113,7 +113,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
       if (info.diskMb != null) '${_gigabytes(info.diskMb)} disk',
     ].join(' · ');
     return ListView(
-      padding: const EdgeInsets.only(top: 4, bottom: 8),
+      padding: context.insets(const EdgeInsets.only(top: 4, bottom: 8)),
       children: [
         ComputerMonitor(computer: _computer, onOpen: _open),
         SizedBox(height: context.space(14)),

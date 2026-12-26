@@ -108,7 +108,7 @@ class _AvatarEditorState extends State<AvatarEditor> {
       context: context,
       anchor: context,
       builder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

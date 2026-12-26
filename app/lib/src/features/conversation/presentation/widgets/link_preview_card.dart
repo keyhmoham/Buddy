@@ -120,7 +120,7 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
         if (p == null) return const SizedBox.shrink();
         final c = widget.color;
         return Padding(
-          padding: const EdgeInsets.only(top: 6),
+          padding: context.insets(const EdgeInsets.only(top: 6)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 320),
             child: Material(
@@ -136,7 +136,7 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
                   if (p.image != null)
                     AspectRatio(aspectRatio: 1.91, child: Image.memory(p.image!, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => const SizedBox.shrink())),
                   Padding(
-                    padding: const EdgeInsets.all(8),
+                    padding: context.insets(const EdgeInsets.all(8)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       if (p.site.isNotEmpty) Text(p.site, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, color: c.withValues(alpha: .7))),
                       if (p.title.isNotEmpty) Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: c)),

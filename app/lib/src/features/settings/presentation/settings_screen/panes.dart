@@ -36,7 +36,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
     key: ValueKey('settings-${pane.name}'),
     backgroundColor: Colors.transparent,
     appBar: PageAppBar(
-      flush: true,
+      flushIn: context,
       title: Text(_titleOf(pane)),
       leading: BackButton(
         onPressed: onBack ?? () => setState(() => _mobilePane = null),
@@ -176,7 +176,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           GlassSurface(
             borderRadius: context.corners(AppShape.inner),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
               // As many in a line as fit, each line in the same places.
               child: LayoutBuilder(
                 builder: (context, box) {

@@ -553,13 +553,13 @@ class RoomChatState extends _RoomChatBase
                   : messages.isEmpty && widget.loading
                   ? const SkeletonMessages()
                   : _messageList(
-                      padding: const EdgeInsets.all(12),
+                      padding: context.insets(const EdgeInsets.all(12)),
                       children: _messageChildren(context, messages, working),
                     ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 16)),
             child: _composer(),
           ),
         ],

@@ -46,7 +46,7 @@ class _KitKanbanState extends State<KitKanban> {
       final color = p.parse(m['color'] ?? m['status'] ?? m['priority']);
       final body = Container(
         width: colW - 24,
-        padding: const EdgeInsets.all(12),
+        padding: context.insets(const EdgeInsets.all(12)),
         decoration: BoxDecoration(
           color: s.surface,
           borderRadius: AppShape.borderRadius(context, 16),
@@ -57,7 +57,7 @@ class _KitKanbanState extends State<KitKanban> {
           Text(asText(m['title'] ?? m['label']), style: theme.textTheme.titleSmall),
           if (m['subtitle'] != null || m['description'] != null)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: context.insets(const EdgeInsets.only(top: 4)),
               child: Text(asText(m['subtitle'] ?? m['description']), maxLines: 3, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant)),
             ),
           if (tags.isNotEmpty) ...[
@@ -106,7 +106,7 @@ class _KitKanbanState extends State<KitKanban> {
       final content = AnimatedContainer(
         duration: context.motion(180),
         width: colW,
-        padding: const EdgeInsets.all(12),
+        padding: context.insets(const EdgeInsets.all(12)),
         decoration: BoxDecoration(
           color: _over == c ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
           borderRadius: AppShape.borderRadius(context, AppShape.inner),
@@ -117,16 +117,16 @@ class _KitKanbanState extends State<KitKanban> {
             SizedBox(width: context.space(8)),
             Expanded(child: Text(asText(col['title'] ?? col['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: context.weight(700)))),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 2)),
               decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(12)),
               child: Text('${cards.length}', style: theme.textTheme.labelMedium),
             ),
           ]),
           SizedBox(height: context.space(10)),
-          for (var i = 0; i < cards.length; i++) Padding(padding: const EdgeInsets.only(bottom: 8), child: card(c, i, cards[i])),
+          for (var i = 0; i < cards.length; i++) Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: card(c, i, cards[i])),
           if (cards.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 16)),
               child: Center(child: Text(asText(widget.props['emptyText'] ?? 'No cards'), style: theme.textTheme.bodySmall?.copyWith(color: s.onSurfaceVariant))),
             ),
         ]),

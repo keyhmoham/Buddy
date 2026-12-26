@@ -93,7 +93,7 @@ class CalendarHeatmap extends StatelessWidget {
           Text(context.l10n.less, style: VizText.label(p)),
           SizedBox(width: context.space(6)),
           for (final v in [0.0, .25, .5, .75, 1.0])
-            Container(width: 11, height: 11, margin: const EdgeInsets.only(right: 3), decoration: BoxDecoration(color: shade(v * maxV + (v == 0 ? 0 : 1e-9)), borderRadius: context.corners(3))),
+            Container(width: 11, height: 11, margin: context.insets(const EdgeInsets.only(right: 3)), decoration: BoxDecoration(color: shade(v * maxV + (v == 0 ? 0 : 1e-9)), borderRadius: context.corners(3))),
           SizedBox(width: context.space(3)),
           Text(context.l10n.more, style: VizText.label(p)),
         ]),

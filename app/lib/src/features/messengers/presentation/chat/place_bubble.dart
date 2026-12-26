@@ -53,12 +53,12 @@ class PlaceBubble extends StatelessWidget {
               ),
             ),
             // The pin's tip is the place.
-            Center(child: Padding(padding: const EdgeInsets.only(bottom: 34), child: Icon(AppIcons.mapPin, size: context.iconSize(40), color: scheme.primary, shadows: const [Shadow(blurRadius: 5, color: Colors.black45)]))),
+            Center(child: Padding(padding: context.insets(const EdgeInsets.only(bottom: 34)), child: Icon(AppIcons.mapPin, size: context.iconSize(40), color: scheme.primary, shadows: const [Shadow(blurRadius: 5, color: Colors.black45)]))),
             PositionedDirectional(
               start: 4,
               bottom: 3,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 5, vertical: 1)),
                 decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.8), borderRadius: context.corners(5)),
                 child: Text(kMapAttribution, textDirection: TextDirection.ltr, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
               ),
@@ -69,7 +69,7 @@ class PlaceBubble extends StatelessWidget {
                 end: 6,
                 top: 6,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
                   decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.88), borderRadius: context.corners(12)),
                   child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(600), color: scheme.onSurface)),
                 ),
@@ -119,7 +119,7 @@ class ContactBubble extends StatelessWidget {
                 ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.contactCopied), duration: const Duration(seconds: 2)));
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
                 child: Text(context.l10n.contactCopy, textAlign: TextAlign.center, style: TextStyle(fontSize: context.text.body, fontWeight: context.weight(700), color: mine ? fg : scheme.primary)),
               ),
             ),

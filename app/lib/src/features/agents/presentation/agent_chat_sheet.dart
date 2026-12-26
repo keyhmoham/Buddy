@@ -75,7 +75,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (scroll.hasClients) {
         scroll.animateTo(scroll.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+            duration: context.motion(200), curve: Curves.easeOut);
       }
     });
   }
@@ -94,7 +94,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
           height: MediaQuery.sizeOf(context).height * 0.7,
           child: Column(children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 12),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 12)),
               child: Row(children: [
                 Container(
                   width: 40,
@@ -148,7 +148,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
               child: _messages.isEmpty
                   ? Center(
                       child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 28)),
                       child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -163,7 +163,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                     ))
                   : ListView.builder(
                       controller: scroll,
-                      padding: const EdgeInsets.all(16),
+                      padding: context.insets(const EdgeInsets.all(16)),
                       itemCount: _messages.length,
                       itemBuilder: (context, i) {
                         final m = _messages[i];
@@ -173,9 +173,9 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                               ? AlignmentDirectional.centerEnd
                               : AlignmentDirectional.centerStart,
                           child: Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 8),
+                            margin: context.insets(const EdgeInsets.only(bottom: 8)),
+                            padding: context.insets(const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 8)),
                             constraints: const BoxConstraints(maxWidth: 320),
                             decoration: BoxDecoration(
                               color: isUser
@@ -198,7 +198,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                     child: CircularProgressIndicator(strokeWidth: 2)),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 12)),
               child: Row(children: [
                 Expanded(
                   child: TextField(

@@ -69,7 +69,7 @@ class BridgedBubble extends StatelessWidget {
     // A notice from the network (someone joined, a call) is a line, not a bubble.
     if (m.kind == 'notice' && m.sender.id.isEmpty) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.lg),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.lg)),
         child: Center(child: Text(m.body, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: scheme.onSurfaceVariant))),
       );
     }
@@ -96,8 +96,8 @@ class BridgedBubble extends StatelessWidget {
             mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (selecting) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: Icon(selected ? AppIcons.circleCheck : AppIcons.circle, size: context.iconSize(20), color: selected ? scheme.primary : scheme.outline)),
-              if (showAvatar) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: _SenderAvatar(sender: m.sender, api: api, visible: entry.last)),
+              if (selecting) Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: AppSpacing.xs)), child: Icon(selected ? AppIcons.circleCheck : AppIcons.circle, size: context.iconSize(20), color: selected ? scheme.primary : scheme.outline)),
+              if (showAvatar) Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: AppSpacing.xs)), child: _SenderAvatar(sender: m.sender, api: api, visible: entry.last)),
               Flexible(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width * (MediaQuery.sizeOf(context).width > 700 ? .5 : .78)).clamp(240.0, 560.0)),
@@ -130,7 +130,7 @@ class BridgedBubble extends StatelessWidget {
     final children = <Widget>[];
     if (!mine && group && entry.first) {
       children.add(Padding(
-        padding: const EdgeInsets.only(bottom: 2),
+        padding: context.insets(const EdgeInsets.only(bottom: 2)),
         child: Text(m.sender.name.isEmpty ? context.l10n.someone : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: senderColor(scheme, m.sender.id), fontWeight: context.weight(700), fontSize: context.text.label)),
       ));
     }
@@ -159,7 +159,7 @@ class BridgedBubble extends StatelessWidget {
         ));
       }
       if (m.location.isNotEmpty && slots?.body == null) {
-        children.add(Padding(padding: const EdgeInsets.only(top: 2), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(AppIcons.mapPin, size: context.iconSize(16), color: fg), SizedBox(width: context.space(4)), Flexible(child: Text(m.location, style: text))])));
+        children.add(Padding(padding: context.insets(const EdgeInsets.only(top: 2)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(AppIcons.mapPin, size: context.iconSize(16), color: fg), SizedBox(width: context.space(4)), Flexible(child: Text(m.location, style: text))])));
       }
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) {
         children.add(_node(n));
@@ -168,10 +168,10 @@ class BridgedBubble extends StatelessWidget {
     if (!stickerOnly) children.add(_footer(context, fg));
 
     if (stickerOnly) {
-      return Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [...children, Padding(padding: const EdgeInsets.only(top: 2), child: _footer(context, scheme.onSurfaceVariant))]);
+      return Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [...children, Padding(padding: context.insets(const EdgeInsets.only(top: 2)), child: _footer(context, scheme.onSurfaceVariant))]);
     }
     return Container(
-      padding: hasMedia && !caption && slots == null ? const EdgeInsets.all(4) : ThemeChrome.chatBubblePadding(context),
+      padding: hasMedia && !caption && slots == null ? context.insets(const EdgeInsets.all(4)) : ThemeChrome.chatBubblePadding(context),
       decoration: ThemeChrome.chatBubble(context, mine: mine, continued: !entry.first),
       child: DefaultTextStyle.merge(
         style: TextStyle(color: fg),
@@ -202,12 +202,12 @@ class BridgedBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final target = entry.replied;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: context.insets(const EdgeInsets.only(bottom: 4)),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.xs),
         onTap: target == null ? null : () => onOpenQuote?.call(target),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+          padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 4)),
           decoration: BoxDecoration(
             color: fg.withValues(alpha: .08),
             borderRadius: BorderRadius.circular(AppSpacing.xs),
@@ -227,7 +227,7 @@ class BridgedBubble extends StatelessWidget {
     // The time itself always reads 12:05, whatever the app's direction is.
     final dir = scriptDirectionOf(m.body) ?? Directionality.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: context.insets(const EdgeInsets.only(top: 2)),
       child: Directionality(
         textDirection: dir,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -241,7 +241,7 @@ class BridgedBubble extends StatelessWidget {
   Widget _reactions(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 3),
+      padding: context.insets(const EdgeInsets.only(top: 3)),
       child: Wrap(spacing: context.space(4), runSpacing: context.space(4), children: [
         for (final r in m.reactions)
           Semantics(
@@ -253,7 +253,7 @@ class BridgedBubble extends StatelessWidget {
               onTap: onReact == null || !chat.caps.reaction ? null : () => onReact!(r.key),
               onLongPress: onWho == null ? null : () => onWho!(r),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
                 decoration: BoxDecoration(
                   color: r.mine ? scheme.primary.withValues(alpha: .18) : context.surfaceColor(SurfaceRole.inset),
                   borderRadius: context.corners(999),

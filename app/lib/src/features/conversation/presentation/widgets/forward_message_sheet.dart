@@ -197,7 +197,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 8),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 8)),
             child: Row(
               children: [
                 Expanded(
@@ -224,7 +224,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 10)),
             child: _Preview(
               message: message,
               fromName: widget.fromName,
@@ -233,7 +233,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 8)),
             child: TextField(
               controller: _query,
               onChanged: (_) => setState(() {}),
@@ -264,7 +264,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                 : _loadError != null && _chats.isEmpty
                     ? Center(
                         child: Padding(
-                          padding: const EdgeInsets.all(24),
+                          padding: context.insets(const EdgeInsets.all(24)),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -291,7 +291,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                     : chats.isEmpty
                         ? Center(
                             child: Padding(
-                              padding: const EdgeInsets.all(28),
+                              padding: context.insets(const EdgeInsets.all(28)),
                               child: Text(
                                 _q.isEmpty
                                     ? context.l10n.noOtherChatsToForwardTo
@@ -304,7 +304,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                             ),
                           )
                         : ListView.builder(
-                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                            padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
                             itemCount: chats.length,
                             itemBuilder: (context, i) {
                               final c = chats[i];
@@ -331,7 +331,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
   }
 
   Widget _bottomBar(ColorScheme scheme) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+        padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 14)),
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(
@@ -404,7 +404,7 @@ class _Preview extends StatelessWidget {
     final body = message.body.trim();
     final files = message.attachments.length;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)),
       decoration: context.surfaceDecoration(
         SurfaceRole.inset,
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
@@ -443,7 +443,7 @@ class _Preview extends StatelessWidget {
             ),
           ] else if (files > 0)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: context.insets(const EdgeInsets.only(top: 6)),
               child: Text(context.l10n.attachment,
                   style: TextStyle(
                       fontSize: context.text.label,
@@ -490,7 +490,7 @@ class _ChatRow extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
           child: Row(
             children: [
               ChatAvatar(

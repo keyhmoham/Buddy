@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../design/theme/style_context.dart';
 import '../../../shared/agui/agui.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
@@ -33,7 +34,7 @@ class DeskAgUiView extends StatelessWidget {
       return Center(child: Text(context.l10n.emptyAgUiSurface));
     }
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(12),
+      padding: context.insets(const EdgeInsets.all(12)),
       child: AgUiSurfaceView(
         key: ValueKey('agui-${window.id}'),
         surface: AgUiSurface.fromJson(raw),
@@ -91,7 +92,7 @@ class DeskReportView extends StatelessWidget {
     if (!htmlPreviewSupported) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: context.insets(const EdgeInsets.all(16)),
           child: Text(
             context.l10n.thisWebReportNeedsAWeb,
             textAlign: TextAlign.center,

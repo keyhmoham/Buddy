@@ -55,7 +55,7 @@ class RoomWorkNeeds extends StatelessWidget {
                     onDismiss: () => work.dismiss(work.failure!.runId))
                 : null;
     if (row == null) return const SizedBox.shrink();
-    return Padding(padding: const EdgeInsets.only(bottom: 6), child: row);
+    return Padding(padding: context.insets(const EdgeInsets.only(bottom: 6)), child: row);
   }
 
   Widget _answers(BuildContext context, AgentQuestion q) {
@@ -65,7 +65,7 @@ class RoomWorkNeeds extends StatelessWidget {
       color: context.surfaceColor(SurfaceRole.inset),
       borderRadius: context.corners(16),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 8)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -170,7 +170,7 @@ class RoomWorkPanel extends StatelessWidget {
               if (e.kind != 'accepted') e
           ];
           Widget heading(String text) => Padding(
-              padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
+              padding: context.insets(const EdgeInsets.fromLTRB(8, 16, 8, 4)),
               child: Text(text, style: SectionTitle.styleOf(context)));
           return PanelScaffold(
             header: PanelHeader(
@@ -192,11 +192,11 @@ class RoomWorkPanel extends StatelessWidget {
               onClose: () => Navigator.of(context).maybePop(),
             ),
             body: ListView(
-                padding: const EdgeInsets.only(bottom: 24),
+                padding: context.insets(const EdgeInsets.only(bottom: 24)),
                 children: [
                   if (now.isEmpty && done.isEmpty)
                     Padding(
-                        padding: const EdgeInsets.all(32),
+                        padding: context.insets(const EdgeInsets.all(32)),
                         child: Center(
                             child: Text(context.l10n.noAgentHasWorkedInThis,
                                 textAlign: TextAlign.center,
@@ -218,7 +218,7 @@ class RoomWorkPanel extends StatelessWidget {
       _ => (AppIcons.refreshCw, appL10n.data('Working')),
     };
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
       leading: Icon(icon, color: r.blocked ? AppColors.warningOf(context) : null),
       title:
           Text(r.botName, style: TextStyle(fontWeight: context.weight(700))),
@@ -254,7 +254,7 @@ class RoomWorkPanel extends StatelessWidget {
       _ => (AppIcons.circle, scheme.onSurfaceVariant, e.kind),
     };
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+      contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
       leading: Icon(icon, color: color),
       title:
           Text(e.botName, style: TextStyle(fontWeight: context.weight(700))),

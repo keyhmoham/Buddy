@@ -17,7 +17,7 @@ class Notice extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: s.secondaryContainer,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs)),
       child: Row(children: [
         Icon(icon, size: context.iconSize(18), color: s.onSecondaryContainer),
         SizedBox(width: context.space(AppSpacing.xs)),
@@ -34,10 +34,10 @@ class DayChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.sm)),
       child: Center(
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 4)),
           decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(999)),
           child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: context.text.small, fontWeight: context.weight(600))),
         ),
@@ -54,10 +54,10 @@ class UnreadDivider extends StatelessWidget {
     final s = Theme.of(context).colorScheme;
     return Padding(
       key: const ValueKey('unread-divider'),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md)),
       child: Row(children: [
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)))),
+        Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.sm)), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: context.text.small, fontWeight: context.weight(700)))),
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
       ]),
     );
@@ -91,7 +91,7 @@ class AttachSheet extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
+        padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md)),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(context.l10n.sendTo(platformName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700))),
           SizedBox(height: context.space(AppSpacing.sm)),
@@ -105,7 +105,7 @@ class AttachSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppSpacing.sm),
                   onTap: () => Navigator.pop(context, t.$1),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs)),
                     child: Column(children: [
                       Container(
                         width: 56,

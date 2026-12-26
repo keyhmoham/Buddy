@@ -158,7 +158,7 @@ class _AILogPageState extends State<_AILogPage> {
               children: [
                 for (final r in _rows)
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                    contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
                     leading: AdminAvatar(
                       '${r['handle'] ?? r['kind'] ?? 'AI'}',
                       icon: AppIcons.spark,
@@ -296,7 +296,7 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
               children: [
                 for (final t in _templates)
                   ListTile(
-                    contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                    contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
                     leading: AdminAvatar(
                       '${t['name'] ?? t['key'] ?? 'Email'}',
                       icon: AppIcons.mailCheck,

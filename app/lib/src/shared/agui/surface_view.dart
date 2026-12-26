@@ -26,7 +26,7 @@ class AgUiPartError extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -36,7 +36,7 @@ class AgUiPartError extends StatelessWidget {
           Flexible(
             child: Text(
               "This part couldn't be shown",
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),
             ),
           ),
         ],
@@ -93,7 +93,7 @@ class AgUiSurfaceView extends StatelessWidget {
     if (root == null) {
       return Text(
         context.l10n.nothingToShow,
-        style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12),
+        style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.small),
       );
     }
     final title = visibleTitle(surface);
@@ -102,7 +102,7 @@ class AgUiSurfaceView extends StatelessWidget {
     final bare = isFramedRoot(root) || typeOf(root) == 'Card';
     final body = Theme(
       data: Theme.of(context).copyWith(visualDensity: VisualDensity.compact),
-      child: _node(root, '0'),
+      child: _node(context, root, '0'),
     );
     if (bare) {
       return Column(
@@ -111,12 +111,12 @@ class AgUiSurfaceView extends StatelessWidget {
         children: [
           if (title.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: context.insets(const EdgeInsets.only(bottom: 6)),
               child: Text(
                 title,
                 style: TextStyle(
                   fontWeight: context.weight(700),
-                  fontSize: 14,
+                  fontSize: context.text.body,
                   color: scheme.onSurface,
                 ),
               ),
@@ -137,12 +137,12 @@ class AgUiSurfaceView extends StatelessWidget {
           children: [
             if (title.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: context.insets(const EdgeInsets.only(bottom: 10)),
                 child: Text(
                   title,
                   style: TextStyle(
                     fontWeight: context.weight(700),
-                    fontSize: 14,
+                    fontSize: context.text.body,
                     color: scheme.onSurface,
                   ),
                 ),
@@ -156,28 +156,28 @@ class AgUiSurfaceView extends StatelessWidget {
 
   String _stateKey(String path) => messageId.isEmpty ? '' : '$messageId#$path';
 
-  List<Widget> _kids(List<dynamic> kids, String path) => [
-    for (var i = 0; i < kids.length; i++) _node(kids[i], '$path.$i'),
+  List<Widget> _kids(BuildContext context, List<dynamic> kids, String path) => [
+    for (var i = 0; i < kids.length; i++) _node(context, kids[i], '$path.$i'),
   ];
 
   /// One part of the card. A part that cannot be read becomes a small note,
   /// so the rest of the card (and the message) still shows.
-  Widget _node(dynamic raw, String path) {
+  Widget _node(BuildContext context, dynamic raw, String path) {
     try {
-      return _nodeUnsafe(raw, path);
+      return _nodeUnsafe(context, raw, path);
     } catch (e, st) {
       _logPartError('node $path', st, e);
       return const AgUiPartError();
     }
   }
 
-  Widget _nodeUnsafe(dynamic raw, String path) {
+  Widget _nodeUnsafe(BuildContext context, dynamic raw, String path) {
     if (raw == null) return const SizedBox.shrink();
     if (raw is String) {
-      return Text(raw, style: const TextStyle(fontSize: 13.5, height: 1.4));
+      return Text(raw, style: TextStyle(fontSize: context.text.label, height: 1.4));
     }
     if (raw is! Map) {
-      return Text('$raw', style: const TextStyle(fontSize: 12.5));
+      return Text('$raw', style: TextStyle(fontSize: context.text.label));
     }
     final node = Map<String, dynamic>.from(raw);
     final type = typeOf(node);
@@ -192,10 +192,10 @@ class AgUiSurfaceView extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          children: _spaced(_kids(kids, path), gap),
+          children: _spaced(_kids(context, kids, path), gap),
         );
       case 'Row':
-        return _row(kids, path, _gap(props['gap']).toDouble());
+        return _row(context, kids, path, _gap(props['gap']).toDouble());
       case 'Section':
         return Builder(
           builder: (context) {
@@ -208,12 +208,12 @@ class AgUiSurfaceView extends StatelessWidget {
               children: [
                 if ('${props['title'] ?? ''}'.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
+                    padding: context.insets(const EdgeInsets.only(bottom: 4)),
                     child: Text(
                       '${props['title']}'.toUpperCase(),
                       style: TextStyle(
                         fontWeight: context.weight(700),
-                        fontSize: 11.5,
+                        fontSize: context.text.small,
                         letterSpacing: .7,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -221,17 +221,17 @@ class AgUiSurfaceView extends StatelessWidget {
                   ),
                 if (desc.isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
+                    padding: context.insets(const EdgeInsets.only(bottom: 6)),
                     child: Text(
                       desc,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: context.text.label,
                         height: 1.3,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                ..._spaced(_kids(kids, path), _gap(props['gap'] ?? 8)),
+                ..._spaced(_kids(context, kids, path), _gap(props['gap'] ?? 8)),
               ],
             );
           },
@@ -274,17 +274,17 @@ class AgUiSurfaceView extends StatelessWidget {
                         '${props['title']}',
                         style: TextStyle(
                           fontWeight: context.weight(700),
-                          fontSize: 14.5,
+                          fontSize: context.text.body,
                           height: 1.3,
                         ),
                       ),
                     if (subtitle.isNotEmpty)
                       Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                        padding: context.insets(const EdgeInsets.only(top: 2)),
                         child: Text(
                           subtitle,
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: context.text.label,
                             height: 1.3,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -301,12 +301,12 @@ class AgUiSurfaceView extends StatelessWidget {
                     if (recordSource is Map) 'data': recordSource,
                   },
                 ),
-              ..._kids(kids, path),
+              ..._kids(context, kids, path),
             ];
             return AppCard(
               margin: EdgeInsets.zero,
               child: Padding(
-                padding: const EdgeInsets.all(14),
+                padding: context.insets(const EdgeInsets.all(14)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
@@ -330,7 +330,7 @@ class AgUiSurfaceView extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: _spaced(_kids(kids, path), 8),
+              children: _spaced(_kids(context, kids, path), 8),
             ),
           ),
         );
@@ -349,13 +349,13 @@ class AgUiSurfaceView extends StatelessWidget {
           builder: (context) {
             final scheme = Theme.of(context).colorScheme;
             return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
               child: Center(
                 child: Text(
                   '${props['text'] ?? props['title'] ?? 'Nothing here'}',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: context.text.label,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -378,7 +378,7 @@ class AgUiSurfaceView extends StatelessWidget {
               children: [
                 for (var i = 0; i < items.length; i++)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
+                    padding: context.insets(const EdgeInsets.only(bottom: 6)),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -387,7 +387,7 @@ class AgUiSurfaceView extends StatelessWidget {
                           child: Text(
                             ordered ? '${i + 1}.' : '•',
                             style: TextStyle(
-                              fontSize: 13.5,
+                              fontSize: context.text.label,
                               height: 1.4,
                               color: scheme.onSurfaceVariant,
                             ),
@@ -395,7 +395,7 @@ class AgUiSurfaceView extends StatelessWidget {
                         ),
                         Expanded(
                           child: _node(
-                            items[i] is Map
+                            context, items[i] is Map
                                 ? items[i]
                                 : {
                                     'c': 'Text',
@@ -470,7 +470,7 @@ class AgUiSurfaceView extends StatelessWidget {
       case 'Table':
         // Alias → DataGrid (ui_kit).
         return _kit(
-          'DataGrid',
+          context, 'DataGrid',
           {
             ...props,
             if (props['data'] == null && props['rows'] != null)
@@ -487,7 +487,7 @@ class AgUiSurfaceView extends StatelessWidget {
             'Callout' => calloutPropsForKit(props),
             _ => props,
           };
-          return _kit(type, kitProps, kids, path);
+          return _kit(context, type, kitProps, kids, path);
         }
         // A part this app has no widget for: what it holds is still shown,
         // never an error message.
@@ -495,20 +495,20 @@ class AgUiSurfaceView extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            children: _spaced(_kids(kids, path), 8),
+            children: _spaced(_kids(context, kids, path), 8),
           );
         }
         final words = _fallbackText(props);
         return words.isEmpty
             ? const SizedBox.shrink()
-            : Text(words, style: const TextStyle(fontSize: 13.5, height: 1.4));
+            : Text(words, style: TextStyle(fontSize: context.text.label, height: 1.4));
     }
   }
 
   /// A row: tiles (stats, cards, charts…) share the width in equal columns
   /// and wrap when they would be narrower than 140; small things (tags,
   /// buttons) flow and wrap.
-  Widget _row(List<dynamic> kids, String path, double gap) {
+  Widget _row(BuildContext context, List<dynamic> kids, String path, double gap) {
     const tiles = {
       'Stat',
       'Card',
@@ -520,7 +520,7 @@ class AgUiSurfaceView extends StatelessWidget {
       'Callout',
       'KeyValue',
     };
-    final widgets = _kids(kids, path);
+    final widgets = _kids(context, kids, path);
     final tiled =
         kids.isNotEmpty &&
         kids.every(
@@ -625,7 +625,7 @@ class AgUiSurfaceView extends StatelessWidget {
           return const AgUiPartError();
         }
         if (spec.rows.isNotEmpty && spec.series.isNotEmpty) {
-          return _kit('Chart', kitProps, kids);
+          return _kit(context, 'Chart', kitProps, kids);
         }
         final data =
             kitProps['data'] ??
@@ -644,6 +644,7 @@ class AgUiSurfaceView extends StatelessWidget {
   }
 
   Widget _kit(
+    BuildContext context,
     String type,
     Map<String, dynamic> props,
     List<dynamic> kids, [
@@ -654,7 +655,7 @@ class AgUiSurfaceView extends StatelessWidget {
       _logPartError('no kit builder for "$type"', StackTrace.current);
       return const AgUiPartError();
     }
-    final childWidgets = _kids(kids, path);
+    final childWidgets = _kids(context, kids, path);
     return build(props, childWidgets, (event) {
       if (onReply == null) return null;
       return (String e, Map<String, dynamic> data) {

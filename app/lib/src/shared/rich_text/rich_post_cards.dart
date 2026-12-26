@@ -39,7 +39,7 @@ class CalloutCard extends StatelessWidget {
     };
     final label = tone.isEmpty ? context.l10n.note : tone[0].toUpperCase() + tone.substring(1);
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
         borderRadius: context.corners(12),
@@ -54,7 +54,7 @@ class CalloutCard extends StatelessWidget {
                 color: color)),
         for (final line in lines)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: context.insets(const EdgeInsets.only(top: 2)),
             child: Text.rich(inline(context, line,
                 onLinkTap: onLinkTap,
                 headers: headers,
@@ -81,7 +81,7 @@ class InfoCard extends StatelessWidget {
     };
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: context.insets(const EdgeInsets.all(12)),
       decoration: BoxDecoration(
           color: color.withValues(alpha: .08),
           borderRadius: context.corners(16),
@@ -141,7 +141,7 @@ class ForwardedPost extends StatelessWidget {
     final body = '${data['body'] ?? ''}';
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+      padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 6)),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: context.corners(16),
@@ -202,7 +202,7 @@ class ForwardedTag extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(4, 3, 10, 3),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(4, 3, 10, 3)),
             child: Row(children: [
               Builder(builder: (context) {
                 const radius = 10.0;

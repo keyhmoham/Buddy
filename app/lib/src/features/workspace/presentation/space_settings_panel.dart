@@ -405,7 +405,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     return SafeArea(
         child: Column(children: [
       Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 4),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 14, 12, 4)),
           child: Row(children: [
             Expanded(
                 child: Text(context.l10n.workspaceSettings,
@@ -441,7 +441,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     _membersGroup(context),
                   ];
                   return SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
+                      padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 28)),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -463,7 +463,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                 })),
       if (_dirty && !_loading)
         Container(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+          padding: context.insets(const EdgeInsets.fromLTRB(20, 10, 20, 12)),
           decoration: BoxDecoration(
               color: colors.surface,
               border: Border(top: BorderSide(color: colors.outlineVariant))),
@@ -667,7 +667,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
         ),
         if (rooms.isNotEmpty)
           Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+              padding: context.insets(const EdgeInsets.fromLTRB(14, 4, 14, 12)),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -688,7 +688,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       for (final row in rows)
         if (row is Map)
           Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 3)),
               child: Row(children: [
                 Expanded(
                     child: Text(_usageLabel(row),
@@ -725,7 +725,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
   Widget _dangerZone(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      padding: context.insets(const EdgeInsets.fromLTRB(18, 16, 18, 18)),
       decoration: BoxDecoration(
         color: AppColors.dangerOf(context).withValues(alpha: .06),
         borderRadius: context.corners(20),

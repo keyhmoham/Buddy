@@ -225,7 +225,7 @@ class _ThemePoster extends StatelessWidget {
     return GlassSurface(
       borderRadius: context.corners(AppShape.inner),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+        padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 8, 12)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -245,7 +245,7 @@ class _ThemePoster extends StatelessWidget {
             ),
             SizedBox(height: context.space(8)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
               child: Text(
                 name,
                 maxLines: 1,
@@ -255,7 +255,7 @@ class _ThemePoster extends StatelessWidget {
             ),
             if (description.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
                 child: Text(
                   description,
                   maxLines: 2,
@@ -265,7 +265,7 @@ class _ThemePoster extends StatelessWidget {
               ),
             const Spacer(),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
               child: SizedBox(
                 height: 48,
                 child: active

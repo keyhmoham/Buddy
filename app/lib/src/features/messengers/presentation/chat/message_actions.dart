@@ -75,7 +75,7 @@ class _ActionsSheet extends StatelessWidget {
         padding: EdgeInsets.only(bottom: context.space(AppSpacing.sm) + MediaQuery.viewInsetsOf(context).bottom),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+            padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs)),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(previewOf(message), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label)),
@@ -83,7 +83,7 @@ class _ActionsSheet extends StatelessWidget {
           ),
           if (reactions case final choices?)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs)),
               child: ReactionPicker(choices: choices, mine: mine, onPick: (e) => Navigator.pop(context, MessageChoice(MessageActionKind.react, emoji: e))),
             ),
           const Divider(height: 1),
@@ -105,7 +105,7 @@ Future<void> showMessageDetails(BuildContext context, BridgedMessage m, String p
       context,
       SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
+          padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(context.l10n.messageDetails, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700))),
             SizedBox(height: context.space(AppSpacing.sm)),
@@ -129,7 +129,7 @@ Future<void> showReactionPeople(BuildContext context, BridgedReaction r) => show
       context,
       SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
+          padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [_reactionRow(context, r)]),
         ),
       ),
@@ -144,7 +144,7 @@ Widget _reactionRow(BuildContext context, BridgedReaction r) {
     who = r.by.join(', ') + (r.count > r.by.length ? ' and ${r.count - r.by.length} more' : '');
   }
   return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
     child: Row(children: [
       Text(r.key, style: TextStyle(fontSize: context.text.heading)),
       SizedBox(width: context.space(AppSpacing.sm)),
@@ -154,7 +154,7 @@ Widget _reactionRow(BuildContext context, BridgedReaction r) {
 }
 
 Widget _row(BuildContext context, String k, String v) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 3)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SizedBox(width: 84, child: Text(k, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))),
         Expanded(child: Text(v)),

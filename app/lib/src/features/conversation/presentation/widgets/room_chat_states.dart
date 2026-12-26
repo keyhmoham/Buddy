@@ -19,7 +19,7 @@ class MessagesFailed extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: context.insets(const EdgeInsets.all(28)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -57,7 +57,7 @@ class NoMessages extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: context.insets(const EdgeInsets.all(28)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -129,7 +129,7 @@ class EditedLabel extends StatelessWidget {
         onTap: onTap,
         borderRadius: context.corners(6),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 2, vertical: 1)),
           child: label,
         ),
       ),
@@ -145,7 +145,7 @@ class AiTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 5)),
       decoration: BoxDecoration(
         color: p.soft,
         borderRadius: context.corners(6),

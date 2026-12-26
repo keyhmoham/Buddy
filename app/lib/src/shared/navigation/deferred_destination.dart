@@ -62,7 +62,7 @@ class _DeferredDestinationState extends State<DeferredDestination> {
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
             : Padding(
-                padding: const EdgeInsets.all(24),
+                padding: context.insets(const EdgeInsets.all(24)),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

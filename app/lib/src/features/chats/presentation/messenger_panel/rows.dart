@@ -18,7 +18,7 @@ mixin _ChatListRows on _ChatListBase {
     }
     if (!shown) return null;
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: context.insets(const EdgeInsets.only(top: 4)),
       child: ChoiceChips(
         key: const ValueKey('network-badges'),
         labels: [context.l10n.all, for (final b in badges) b.name],
@@ -140,7 +140,7 @@ mixin _ChatListRows on _ChatListBase {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
       key: const ValueKey('messenger-sync-notice'),
-      padding: const EdgeInsets.only(top: 8, bottom: 4),
+      padding: context.insets(const EdgeInsets.only(top: 8, bottom: 4)),
       child: Row(
         children: [
           SizedBox(

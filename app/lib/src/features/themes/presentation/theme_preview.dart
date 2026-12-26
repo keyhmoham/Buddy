@@ -133,10 +133,10 @@ class ThemePreview extends StatelessWidget {
                   ? AlignmentDirectional.centerEnd
                   : AlignmentDirectional.centerStart,
               child: Container(
-                padding: const EdgeInsets.symmetric(
+                padding: context.insets(const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
-                ),
+                )),
                 decoration: ThemeChrome.messageBubble(context, mine: mine),
                 child: Text(
                   text,

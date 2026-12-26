@@ -108,7 +108,7 @@ Widget buildFinancePage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminGrid(
           children: [
             AdminStatCard(
@@ -146,7 +146,7 @@ Widget buildFinancePage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminGrid(
           maxColumns: 2,
           minTileWidth: 360,
@@ -166,7 +166,7 @@ Widget buildFinancePage(AdminPageContentState state) {
               child: Column(
                 children: [
                   AdminStackedBar(slices: destinations, height: 22),
-                  const SizedBox(height: 14),
+                  SizedBox(height: state.context.space(14)),
                   AdminKeyValue(state.context.l10n.platformLlm, money(paid['platform_llm'])),
                   AdminKeyValue(
                     state.context.l10n.platformCompute,
@@ -183,7 +183,7 @@ Widget buildFinancePage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: state.context.l10n.computersProviderBillVsWhatYou,
           icon: AppIcons.arrowLeftRight,
@@ -237,14 +237,14 @@ Widget buildFinancePage(AdminPageContentState state) {
             },
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: state.context.l10n.ledgerCheck,
           icon: balanced ? AppIcons.badgeCheck : AppIcons.circleAlert,
           trailing: IconButton.filledTonal(
             tooltip: state.context.l10n.reconcileWallets,
             onPressed: state.widget.onRefresh,
-            icon: const Icon(AppIcons.refreshCw, size: 19),
+            icon: Icon(AppIcons.refreshCw, size: state.context.iconSize(19)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -252,7 +252,7 @@ Widget buildFinancePage(AdminPageContentState state) {
               Row(
                 children: [
                   AdminStatusPill(balanced ? 'healthy' : 'error'),
-                  const SizedBox(width: 10),
+                  SizedBox(width: state.context.space(10)),
                   Expanded(
                     child: AdminText(
                       balanced
@@ -264,8 +264,8 @@ Widget buildFinancePage(AdminPageContentState state) {
               ),
               for (final issue in issues)
                 Container(
-                  margin: const EdgeInsets.only(top: 10),
-                  padding: const EdgeInsets.all(12),
+                  margin: state.context.insets(const EdgeInsets.only(top: 10)),
+                  padding: state.context.insets(const EdgeInsets.all(12)),
                   decoration: BoxDecoration(
                     color: AppColors.dangerOf(state.context).withValues(alpha: .1),
                     borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
@@ -275,17 +275,17 @@ Widget buildFinancePage(AdminPageContentState state) {
                       Icon(
                         AppIcons.warning,
                         color: AppColors.dangerOf(state.context),
-                        size: 20,
+                        size: state.context.iconSize(20),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: state.context.space(10)),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             AdminText(
                               '${issue['kind']}'.replaceAll('_', ' '),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
+                              style: TextStyle(
+                                fontWeight: state.context.weight(700),
                               ),
                             ),
                             SelectableText(
@@ -371,7 +371,7 @@ Widget buildPurchasesPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: state.context.l10n.purchasesByOutcome,
           icon: AppIcons.chartColumnStacked,
@@ -401,13 +401,13 @@ Widget buildPurchasesPage(AdminPageContentState state) {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.searchEmailProductOrStatus,
           onChanged: (_) => state.update(() {}),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: state.filter,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -420,16 +420,16 @@ Widget buildPurchasesPage(AdminPageContentState state) {
           ],
         ),
         AnimatedSize(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
+          duration: state.context.motion(220),
+          curve: state.context.motionCurve,
           child: state.selected.isEmpty
               ? const SizedBox(width: double.infinity)
               : Container(
-                  margin: const EdgeInsets.only(top: 12),
-                  padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+                  margin: state.context.insets(const EdgeInsets.only(top: 12)),
+                  padding: state.context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8)),
                   decoration: BoxDecoration(
                     color: ThemeRoles.selectedFill(state.context),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: state.context.corners(999),
                   ),
                   child: Row(
                     children: [
@@ -437,12 +437,12 @@ Widget buildPurchasesPage(AdminPageContentState state) {
                         AppIcons.listChecks,
                         color: ThemeRoles.selectedInk(state.context),
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: state.context.space(10)),
                       Expanded(
                         child: AdminText(
                           '${state.selected.length} selected',
                           style: TextStyle(
-                            fontWeight: FontWeight.w700,
+                            fontWeight: state.context.weight(700),
                             color: ThemeRoles.selectedInk(state.context),
                           ),
                         ),
@@ -457,7 +457,7 @@ Widget buildPurchasesPage(AdminPageContentState state) {
                           child: AdminText(state.context.l10n.markSandbox(selectedLive)),
                         ),
                       if (selectedLive > 0 && selectedSandbox > 0)
-                        const SizedBox(width: 8),
+                        SizedBox(width: state.context.space(8)),
                       if (selectedSandbox > 0)
                         FilledButton(
                           onPressed: () => state.labelPurchases(selectedRows, false),
@@ -467,7 +467,7 @@ Widget buildPurchasesPage(AdminPageContentState state) {
                   ),
                 ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminDataTable(
           empty: all.isEmpty
               ? state.context.l10n.creditPackSalesWillAppearHere
@@ -508,8 +508,8 @@ Widget buildPurchasesPage(AdminPageContentState state) {
                   textAlign: TextAlign.end,
                 ),
                 Wrap(
-                  spacing: 5,
-                  runSpacing: 4,
+                  spacing: state.context.space(5),
+                  runSpacing: state.context.space(4),
                   children: [
                     AdminStatusPill('${p['status'] ?? 'pending'}'),
                     if (p['sandbox'] == true) const AdminStatusPill('sandbox'),
@@ -584,13 +584,13 @@ Widget buildPayoutsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: state.context.l10n.queue,
           icon: AppIcons.banknote,
           subtitle:
               state.context.l10n.payCreatorsExternallyThenRecordThe,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: ordered.isEmpty
               ? AdminEmptyState(
                   state.context.l10n.noPayouts,
@@ -616,7 +616,7 @@ Widget buildPayoutsPage(AdminPageContentState state) {
                         ),
                         title: AdminText(
                           '${(p['handle'] ?? '').toString().isEmpty ? p['account_id'] ?? 'Creator' : '@${p['handle']}'}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: state.context.weight(700)),
                         ),
                         subtitle: AdminText(
                           '${money(p['amount'])} · ${adminDate(p['created_at'])} · ${p['method'] ?? 'external'}',
@@ -624,12 +624,12 @@ Widget buildPayoutsPage(AdminPageContentState state) {
                         trailing: AdminStatusPill(
                           '${p['status'] ?? 'pending'}',
                         ),
-                        childrenPadding: const EdgeInsets.fromLTRB(
+                        childrenPadding: state.context.insets(const EdgeInsets.fromLTRB(
                           16,
                           0,
                           16,
                           14,
-                        ),
+                        )),
                         children: [
                           for (final e in asJsonMap(p['destination']).entries)
                             AdminKeyValue(
@@ -649,26 +649,26 @@ Widget buildPayoutsPage(AdminPageContentState state) {
                             mono: true,
                           ),
                           if ('${p['status']}' == 'pending') ...[
-                            const SizedBox(height: 8),
+                            SizedBox(height: state.context.space(8)),
                             Wrap(
                               alignment: WrapAlignment.end,
-                              spacing: 8,
-                              runSpacing: 8,
+                              spacing: state.context.space(8),
+                              runSpacing: state.context.space(8),
                               children: [
                                 OutlinedButton.icon(
                                   onPressed: () =>
                                       state.resolvePayout(p, 'rejected'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.undo2,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.rejectAndReturnFunds),
                                 ),
                                 FilledButton.icon(
                                   onPressed: () => state.resolvePayout(p, 'paid'),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     AppIcons.badgeDollarSign,
-                                    size: 18,
+                                    size: state.context.iconSize(18),
                                   ),
                                   label: AdminText(state.context.l10n.markPaid),
                                 ),

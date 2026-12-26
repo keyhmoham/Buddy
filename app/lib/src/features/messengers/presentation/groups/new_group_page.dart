@@ -255,7 +255,7 @@ class _NewGroupPageState extends State<NewGroupPage> {
       return Scaffold(
         appBar: PageAppBar(title: Text(context.l10n.newRoomOrGroup)),
         body: SafeArea(
-          child: ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+          child: ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
             whereField(),
             SizedBox(height: context.space(AppSpacing.md)),
             AppFieldLabel(context.l10n.workspaceName),
@@ -274,7 +274,7 @@ class _NewGroupPageState extends State<NewGroupPage> {
       appBar: PageAppBar(title: Text(withRoom ? context.l10n.newRoomOrGroup : context.l10n.newGroup)),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
           children: [
             if (multiNet) ...[
               whereField(),
@@ -344,9 +344,9 @@ class _NewGroupPageState extends State<NewGroupPage> {
                 for (final p in _people) InputChip(key: ValueKey('member-${p.id}'), label: Text(p.label), onDeleted: () => setState(() => _people.remove(p))),
               ]),
             SizedBox(height: context.space(AppSpacing.lg)),
-            if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(_error, key: const ValueKey('group-error'), style: TextStyle(color: scheme.error))),
+            if (_error.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)), child: Text(_error, key: const ValueKey('group-error'), style: TextStyle(color: scheme.error))),
             if (problem.isNotEmpty && (_name.text.isNotEmpty || _people.isNotEmpty))
-              Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(problem, key: const ValueKey('group-problem'), style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label))),
+              Padding(padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)), child: Text(problem, key: const ValueKey('group-problem'), style: TextStyle(color: scheme.onSurfaceVariant, fontSize: context.text.label))),
             FilledButton(
               key: const ValueKey('create-group'),
               onPressed: _busy || problem.isNotEmpty ? null : _create,

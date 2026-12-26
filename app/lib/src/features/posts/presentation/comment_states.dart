@@ -20,7 +20,7 @@ class CommentSkeleton extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 6)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -62,7 +62,7 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 36, 32, 24),
+      padding: context.insets(const EdgeInsets.fromLTRB(32, 36, 32, 24)),
       child: Column(
         children: [
           Container(

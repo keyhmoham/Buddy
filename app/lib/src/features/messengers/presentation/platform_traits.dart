@@ -123,7 +123,7 @@ class QrView extends StatelessWidget {
     return Semantics(
       label: context.l10n.qrCodeToScanWithYour,
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: context.insets(const EdgeInsets.all(10)),
         color: Colors.white,
         child: CustomPaint(size: Size.square(size), painter: _QrPainter(qr)),
       ),

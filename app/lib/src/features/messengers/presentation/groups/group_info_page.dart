@@ -235,7 +235,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       context,
       SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(m.name, style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.lead)))),
+          Padding(padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs)), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(m.name, style: TextStyle(fontWeight: context.weight(700), fontSize: context.text.lead)))),
           if (m.canSetRole)
             ListTile(
               key: const ValueKey('member-role'),
@@ -303,7 +303,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               )
             : RefreshIndicator(
                 onRefresh: _load,
-                child: ListView(padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, AppSpacing.xl), children: [
+                child: ListView(padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(AppSpacing.xl)), children: [
                   _header(context, g, chat),
                   if (_searchable(g)) _memberSearch(context),
                   if (_members(g).isNotEmpty) ListCard(children: [for (final m in _members(g)) _memberTile(context, g, m)]),
@@ -321,7 +321,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   bool _searchable(GroupDetails g) => g.members.length > _searchFrom || _more(g);
 
   Widget _memberSearch(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: context.insets(const EdgeInsets.only(bottom: 8)),
         child: SoftSearchField(
           key: const ValueKey('member-search'),
           controller: _find,
@@ -347,7 +347,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       if (_finding) Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), child: const Center(child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))),
       if (note.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
+          padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm)),
           child: Text(note, key: const ValueKey('members-note'), textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
         ),
       if (!_finding && searching && _more(g) && (!_asked || _foundNext.isNotEmpty || _findError.isNotEmpty))
@@ -396,12 +396,12 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
         if (g.can.edit) ProfileAction(key: const ValueKey('edit-group'), icon: AppIcons.pencil, label: context.l10n.edit, onTap: _busy ? null : () => _edit(g)),
         if (g.can.invite) ProfileAction(key: const ValueKey('add-members'), icon: AppIcons.userRoundPlus, label: context.l10n.addPeople, onTap: _busy ? null : () => _add(g)),
       ]),
-      if (g.topic.isNotEmpty && !rich) Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 0), child: Text(g.topic, key: const ValueKey('group-topic-text'), textAlign: TextAlign.center)),
+      if (g.topic.isNotEmpty && !rich) Padding(padding: context.insets(const EdgeInsets.fromLTRB(4, 16, 4, 0)), child: Text(g.topic, key: const ValueKey('group-topic-text'), textAlign: TextAlign.center)),
       if (chat != null) SharedMedia(api: widget.api, chat: chat),
       if (rich) ProfileSection(title: inlineText(context, 'About', 'درباره'), children: profileInfoRows(context, p!, openUrl: (u) => unawaited(openProfileUrl(context, u)))),
       if (!rich && p != null)
         Padding(
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+          padding: context.insets(const EdgeInsets.fromLTRB(4, 12, 4, 0)),
           child: Text(inlineText(context, '$_network shares only the name, picture and topic of a group here.', '$_network فقط نام، تصویر و موضوع گروه را می‌دهد.'),
               key: const ValueKey('profile-thin'), textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
         ),

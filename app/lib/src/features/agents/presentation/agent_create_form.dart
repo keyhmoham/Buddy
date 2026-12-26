@@ -394,7 +394,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
     if (catalog.isEmpty) {
       return [
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: context.insets(const EdgeInsets.all(14)),
           decoration: BoxDecoration(
             color: scheme.errorContainer.withValues(alpha: .5),
             borderRadius: BorderRadius.circular(AppShape.controlOf(context)),

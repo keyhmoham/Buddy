@@ -584,7 +584,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     if (agent == null || build == null || !agent.hasDesk) return;
     await Navigator.of(context).push<void>(MaterialPageRoute(
       builder: (ctx) => Scaffold(
-        appBar: AppBar(title: Text(context.l10n.agentDesk(chat.title)), bottom: PreferredSize(preferredSize: const Size.fromHeight(24), child: Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(onlyYouNotice(_platformName), style: Theme.of(ctx).textTheme.labelSmall)))),
+        appBar: AppBar(toolbarHeight: kToolbarHeight, title: Text(context.l10n.agentDesk(chat.title)), bottom: PreferredSize(preferredSize: const Size.fromHeight(24), child: Padding(padding: context.insets(const EdgeInsets.only(bottom: 6)), child: Text(onlyYouNotice(_platformName), style: Theme.of(ctx).textTheme.labelSmall)))),
         body: build(ctx, agent.spaceId, agent.roomId, chat.title),
       ),
     ));
@@ -813,7 +813,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
             Icon(err == null ? AppIcons.chat : AppIcons.cloudOff, size: context.iconSize(44), color: scheme.outline),
             SizedBox(height: context.space(AppSpacing.sm)),
             Text(err ?? context.l10n.noMessagesYet, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
-            if (err == null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(context.l10n.sayHelloOn(_platformName), style: TextStyle(color: scheme.onSurfaceVariant))),
+            if (err == null) Padding(padding: context.insets(const EdgeInsets.only(top: 4)), child: Text(context.l10n.sayHelloOn(_platformName), style: TextStyle(color: scheme.onSurfaceVariant))),
             if (err != null) TextButton(onPressed: () => unawaited(widget.repo.openChat(chat.id)), child: Text(context.l10n.tryAgain)),
           ]),
         ),
@@ -882,7 +882,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+        padding: context.insets(const EdgeInsets.fromLTRB(10, 4, 10, 10)),
         child: Material(
           color: shell.color,
           elevation: shell.elevation,
@@ -890,7 +890,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
           borderRadius: shell.radius,
           clipBehavior: Clip.antiAlias,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.sm)),
             child: Row(children: [
               Expanded(child: Text(_query.text.trim().isEmpty ? context.l10n.typeToSearch : (_hits.isEmpty ? appL10n.data('No matches in the loaded messages') : '${_hit + 1} of ${_hits.length}'), key: const ValueKey('search-count'), style: TextStyle(color: scheme.onSurfaceVariant))),
               IconButton(tooltip: context.l10n.olderMatch, icon: const Icon(AppIcons.chevronUp), onPressed: _hits.length > 1 ? () => _step(1) : null),

@@ -96,7 +96,7 @@ class _SensitiveCoverState extends State<SensitiveCover> {
     // The picture is not even loaded while it is covered.
     if (widget.compact) return ColoredBox(color: scheme.surfaceContainerHighest, child: Center(child: Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant)));
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 28, horizontal: 16)),
       decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: context.corners(16)),
       child: Column(children: [
         Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant),
@@ -152,7 +152,7 @@ class FoundPostSheet extends StatelessWidget {
     final by = m.sender.me ? inlineText(context, 'You', 'شما') : m.sender.name;
     final body = bridgedBody(context, m, scheme.onSurface, api: api, onOpenLink: (u) => onLink(context, '$u'));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+      padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 20)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
           FoundAvatar(found: found, api: api, radius: 22),
@@ -164,10 +164,10 @@ class FoundPostSheet extends StatelessWidget {
             ]),
           ),
         ]),
-        if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        if (note.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: Text(note, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
         SizedBox(height: context.space(14)),
         SensitiveCover(covered: h.sensitive, child: Align(alignment: AlignmentDirectional.centerStart, child: body)),
-        if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 14), child: FoundCounts(hit: h, size: 13)),
+        if (FoundCounts.any(h)) Padding(padding: context.insets(const EdgeInsets.only(top: 14)), child: FoundCounts(hit: h, size: 13)),
         SizedBox(height: context.space(18)),
         Row(children: [
           if (onOpenChat != null)
@@ -237,17 +237,17 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
     final about = widget.peek.profile?.about.isNotEmpty ?? false ? widget.peek.profile!.about : h.text;
     final members = widget.peek.chat.members > 0 ? widget.peek.chat.members : h.members;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 24)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         FoundAvatar(found: widget.found, api: widget.api, radius: 38),
         SizedBox(height: context.space(12)),
         Text(h.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: context.weight(700))),
         Text([if (h.handle.isNotEmpty) isolated(h.handle), if (members > 0) membersLine(context, h.kind, members, platform: widget.found.source.platform)].join(' · '), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
-        if (about.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(about, textAlign: TextAlign.center)),
-        Padding(padding: const EdgeInsets.only(top: 14), child: Text(_said.isEmpty ? inlineText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        if (about.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 14)), child: Text(about, textAlign: TextAlign.center)),
+        Padding(padding: context.insets(const EdgeInsets.only(top: 14)), child: Text(_said.isEmpty ? inlineText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
         if (widget.onJoin != null)
           Padding(
-            padding: const EdgeInsets.only(top: 16),
+            padding: context.insets(const EdgeInsets.only(top: 16)),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton(

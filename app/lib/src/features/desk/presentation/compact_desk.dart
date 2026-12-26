@@ -74,7 +74,6 @@ class CompactDesk extends StatefulWidget {
 class CompactDeskState extends State<CompactDesk> {
   static const double _gap = 12;
   static const double _side = 16;
-  static const _motion = Duration(milliseconds: 380);
   static const _curve = Curves.easeOutCubic;
 
   final _scroll = ScrollController();
@@ -230,7 +229,7 @@ class CompactDeskState extends State<CompactDesk> {
     }
     _scroll.animateTo(
       math.min(_scroll.position.maxScrollExtent, math.max(0, top - 24)),
-      duration: const Duration(milliseconds: 420),
+      duration: context.motion(420),
       curve: Curves.easeInOutCubic,
     );
   }
@@ -481,7 +480,7 @@ class CompactDeskState extends State<CompactDesk> {
     final at = dragging ? _finger - _grab : rect.topLeft;
     return AnimatedPositioned(
       key: ValueKey(w.id),
-      duration: dragging ? Duration.zero : _motion,
+      duration: dragging ? Duration.zero : context.motion(380),
       curve: _curve,
       left: at.dx,
       top: at.dy,

@@ -91,7 +91,7 @@ class TableEditor extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
                             child: Row(
                               children: [
                                 Expanded(
@@ -203,7 +203,7 @@ class ChartEditor extends StatelessWidget {
       children: [
         for (final (i, (label, value)) in block.points.indexed)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: context.insets(const EdgeInsets.only(bottom: 6)),
             child: Row(
               children: [
                 Expanded(

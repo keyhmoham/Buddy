@@ -117,7 +117,7 @@ class _PollFormState extends State<_PollForm> {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (var i = 0; i < _options.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xs)),
               child: Row(children: [
                 Expanded(child: TextField(key: ValueKey('poll-option-$i'), controller: _options[i], onChanged: (_) => setState(() {}), maxLength: maxLen, buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null, decoration: InputDecoration(labelText: context.l10n.option(i + 1)))),
                 if (_options.length > 2) IconButton(tooltip: context.l10n.removeOption(i + 1), icon: const Icon(AppIcons.close), onPressed: () => setState(() => _options.removeAt(i).dispose())),

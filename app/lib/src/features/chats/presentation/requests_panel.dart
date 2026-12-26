@@ -118,7 +118,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
                           context.l10n.questionsPeopleAndAgentsAskYou,
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: 28),
+                      padding: context.insets(const EdgeInsets.only(bottom: 28)),
                       itemCount: _requests.length,
                       separatorBuilder: (_, __) => SizedBox(height: context.space(8)),
                       itemBuilder: (context, i) => _PacketCard(
@@ -180,7 +180,7 @@ class _PacketCard extends StatelessWidget {
       child: InkWell(
         onTap: onAnswer,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+          padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 14)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stack(clipBehavior: Clip.none, children: [
               AppAvatar(peer.isEmpty ? '?' : peer.substring(0, 2).toUpperCase(),
@@ -189,7 +189,7 @@ class _PacketCard extends StatelessWidget {
                 right: -4,
                 bottom: -4,
                 child: Container(
-                  padding: const EdgeInsets.all(3),
+                  padding: context.insets(const EdgeInsets.all(3)),
                   decoration: BoxDecoration(
                       color: scheme.surface, shape: BoxShape.circle),
                   child: Icon(
@@ -216,8 +216,8 @@ class _PacketCard extends StatelessWidget {
                       ),
                       SizedBox(width: context.space(8)),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 3),
+                        padding: context.insets(const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 3)),
                         decoration: BoxDecoration(
                             color: color.withValues(alpha: .15),
                             borderRadius: context.corners(999)),
@@ -291,7 +291,7 @@ class _ReplyFormState extends State<_ReplyForm> {
       children: [
         Container(
           width: double.infinity,
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
           decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.control),
           child: Text(widget.ask.body,
               style: TextStyle(

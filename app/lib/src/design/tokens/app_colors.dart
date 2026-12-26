@@ -6,7 +6,7 @@ import 'design_palette.dart';
 /// theme; the numbers are for what is drawn outside of it (a picture, a
 /// chart that is exported).
 abstract final class AppColors {
-  static const primary = Color(0xFF3B82F6);
+  static const primary = DesignPalette.standardAccent;
   static const violet = Color(0xFF8B7BFF);
   static const cyan = Color(0xFF58D7FF);
   static const success = Color(0xFF43D39E);

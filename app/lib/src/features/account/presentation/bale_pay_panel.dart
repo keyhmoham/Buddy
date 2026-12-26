@@ -213,7 +213,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
         onClose: () => Navigator.pop(context),
       ),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+        padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.lg)),
         children: [if (_checkout == null) ..._packs(context) else ..._progress(context, _checkout!)],
       ),
     );
@@ -300,7 +300,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
     return [
       SoftCard(
         wash: true,
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -337,7 +337,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
         EyebrowLabel(context.l10n.yourCode),
         const SizedBox(height: AppSpacing.xs + 2),
         SoftCard(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 2),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm + 2)),
           child: Row(
             children: [
               Expanded(
@@ -412,7 +412,7 @@ class _Notice extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final color = error ? scheme.error : scheme.primary;
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm + 2),
+      padding: context.insets(const EdgeInsets.all(AppSpacing.sm + 2)),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .08),
         borderRadius: context.corners(12),

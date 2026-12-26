@@ -68,7 +68,7 @@ Widget buildHealthPage(AdminPageContentState state) {
           actions: [
             FilledButton.tonalIcon(
               onPressed: state.widget.onRefresh,
-              icon: const Icon(AppIcons.refreshCw, size: 18),
+              icon: Icon(AppIcons.refreshCw, size: state.context.iconSize(18)),
               label: const AdminText('Re-check'),
             ),
           ],
@@ -87,7 +87,7 @@ Widget buildHealthPage(AdminPageContentState state) {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminGrid(
           maxColumns: 3,
           minTileWidth: 180,
@@ -114,7 +114,7 @@ Widget buildHealthPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         for (final group in groups.entries) ...[
           AdminSectionCard(
             title: group.key,
@@ -122,7 +122,7 @@ Widget buildHealthPage(AdminPageContentState state) {
               '${group.value.where((c) => adminTone(statusOf(c)) == AdminTone.ok).length}/${group.value.length} ok',
               style: state.muted(),
             ),
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            padding: state.context.insets(const EdgeInsets.fromLTRB(12, 0, 12, 10)),
             child: Column(
               children: [
                 for (final c in group.value)
@@ -133,8 +133,8 @@ Widget buildHealthPage(AdminPageContentState state) {
                       final detail = '${c['detail'] ?? c['message'] ?? ''}';
                       final fix = '${c['fix'] ?? ''}';
                       return Container(
-                        margin: const EdgeInsets.only(top: 6),
-                        padding: const EdgeInsets.all(12),
+                        margin: context.insets(const EdgeInsets.only(top: 6)),
+                        padding: context.insets(const EdgeInsets.all(12)),
                         decoration: BoxDecoration(
                           color: tone == AdminTone.ok
                               ? Colors.transparent
@@ -164,10 +164,10 @@ Widget buildHealthPage(AdminPageContentState state) {
                                       tone != AdminTone.ok) ...[
                                     SizedBox(height: context.space(8)),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(
+                                      padding: context.insets(const EdgeInsets.symmetric(
                                         horizontal: 10,
                                         vertical: 6,
-                                      ),
+                                      )),
                                       decoration: BoxDecoration(
                                         color: ThemeRoles.selectedFill(context),
                                         borderRadius: context.corners(12),
@@ -207,7 +207,7 @@ Widget buildHealthPage(AdminPageContentState state) {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: state.context.space(14)),
         ],
         if (checks.isEmpty && pluginHealth.isEmpty)
           AdminEmptyState(

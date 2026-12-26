@@ -140,7 +140,7 @@ class _LoadedPanelState extends State<LoadedPanel> {
           constraints: BoxConstraints(maxWidth: widget.maxWidth),
           child: error.isNotEmpty && data == null
               ? Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: context.insets(const EdgeInsets.all(24)),
                   child: Text(error, style: TextStyle(color: scheme.error)),
                 )
               : data == null
@@ -171,7 +171,7 @@ class PanelSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 16, 16, 4)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -181,7 +181,7 @@ class PanelSection extends StatelessWidget {
           ),
           if (subtitle != null)
             Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: context.insets(const EdgeInsets.only(top: 2)),
               child: Text(
                 subtitle!,
                 style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant),

@@ -166,9 +166,9 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
       SizedBox(height: context.space(8)),
       for (final r in rows)
         AppCard(
-          margin: const EdgeInsets.only(bottom: 8),
+          margin: context.insets(const EdgeInsets.only(bottom: 8)),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 6),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 6)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -229,7 +229,7 @@ class _Copy extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
+    padding: context.insets(const EdgeInsets.only(bottom: 8)),
     child: Row(
       children: [
         Expanded(
@@ -430,7 +430,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
                 },
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 6),
+                padding: context.insets(const EdgeInsets.only(top: 6)),
                 child: Text(
                   '${s['help'] ?? ''}',
                   style: TextStyle(fontSize: context.text.small),
@@ -447,7 +447,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
               ),
               if (error.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: context.insets(const EdgeInsets.only(top: 8)),
                   child: Text(
                     error,
                     style: TextStyle(

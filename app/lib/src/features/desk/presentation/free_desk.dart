@@ -113,13 +113,18 @@ class _FreeDeskState extends _FreeDeskBase
     super.initState();
     _glide = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 420),
     )..addListener(_glideStep);
     if (c.loaded) {
       _settled = true;
       _known = _ids();
     }
     c.addListener(_changed);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _glide.duration = context.motion(420);
   }
 
   @override

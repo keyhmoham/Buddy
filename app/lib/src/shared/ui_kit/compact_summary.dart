@@ -195,7 +195,7 @@ class _Small extends StatelessWidget {
         centered ? CrossAxisAlignment.center : CrossAxisAlignment.start;
     final icon = _iconOf(s.icon);
     return Padding(
-      padding: const EdgeInsets.all(10),
+      padding: context.insets(const EdgeInsets.all(10)),
       child: Column(
         crossAxisAlignment: align,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -235,7 +235,7 @@ class _Medium extends StatelessWidget {
     final icon = _iconOf(s.icon);
     final hero = s.hero;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -23,7 +23,7 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
     final resp = await readBody('users', 'dm_threads', body: {'limit': 50});
     final list = (resp.body as Map?)?['threads'] as List? ?? [];
     var chats = <ChatSummary>[];
-    for (final row in list.whereType<Map>()) {
+    for (final row in list.whereType<Map<dynamic, dynamic>>()) {
       try {
         final chat = ChatSummary.fromJson(row.cast<String, dynamic>());
         if (includeSaved || !chat.isBuddy) chats.add(chat);

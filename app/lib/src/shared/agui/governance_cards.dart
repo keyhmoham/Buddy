@@ -128,7 +128,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
         if ('${p['reason'] ?? ''}'.isNotEmpty)
           Text(
             '${p['reason']}',
-            style: const TextStyle(fontSize: 13, height: 1.35),
+            style: TextStyle(fontSize: context.text.label, height: 1.35),
           ),
         if (done.isNotEmpty)
           const SizedBox.shrink()
@@ -269,7 +269,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
         if ('${p['reason'] ?? ''}'.isNotEmpty)
           Text(
             '${p['reason']}',
-            style: const TextStyle(fontSize: 13, height: 1.35),
+            style: TextStyle(fontSize: context.text.label, height: 1.35),
           ),
         if ('${p['url'] ?? ''}'.isNotEmpty) _note(context, '${p['url']}'),
         if (a == null || a.spaceId.isEmpty)
@@ -367,7 +367,7 @@ class _AgUiSuggestionState extends State<AgUiSuggestion> {
         if ('${p['detail'] ?? ''}'.isNotEmpty)
           Text(
             '${p['detail']}',
-            style: const TextStyle(fontSize: 13, height: 1.35),
+            style: TextStyle(fontSize: context.text.label, height: 1.35),
           ),
         if (done.isNotEmpty)
           (a?.onOpenTasks != null && done == appL10n.data('Started'))

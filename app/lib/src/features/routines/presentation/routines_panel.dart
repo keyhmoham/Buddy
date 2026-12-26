@@ -305,7 +305,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                               child: ListView.separated(
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 padding:
-                                    const EdgeInsets.only(top: 4, bottom: 24),
+                                    context.insets(const EdgeInsets.only(top: 4, bottom: 24)),
                                 itemCount: shown.length,
                                 separatorBuilder: (_, __) =>
                                     SizedBox(height: context.space(8)),
@@ -322,7 +322,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 12),
+              padding: context.insets(const EdgeInsets.only(top: 8, bottom: 12)),
               child: _NextRunBanner(
                   routine: next, now: _now, onTap: () => _edit(next)),
             ),
@@ -354,7 +354,7 @@ class _NextRunBanner extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
           child: Row(children: [
             Icon(AppIcons.bellRing, color: scheme.primary),
             SizedBox(width: context.space(12)),
@@ -404,7 +404,7 @@ class _Empty extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
+        padding: context.insets(const EdgeInsets.all(32)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
             width: 72,

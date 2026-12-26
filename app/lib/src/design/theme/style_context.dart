@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../customization/app_style.dart';
@@ -47,15 +49,14 @@ extension StyleContext on BuildContext {
     _ => FontWeight.values[weight ~/ 100 - 1],
   };
 
-  /// A movement of [milliseconds] in the design; none for a person who asked
-  /// the device for less movement.
-  Duration motion(int milliseconds) =>
-      MediaQuery.maybeDisableAnimationsOf(this) ?? false
-      ? Duration.zero
-      : Duration(
-          microseconds: (milliseconds * 1000 * style(MotionProps.scale))
-              .round(),
-        );
+  /// A movement of [milliseconds] in the design; over at once for a person who
+  /// asked the device for less movement. Never zero: a scroll view refuses to
+  /// move in no time at all.
+  Duration motion(int milliseconds) {
+    final still = MediaQuery.maybeDisableAnimationsOf(this) ?? false;
+    final length = still ? 0 : milliseconds * 1000 * style(MotionProps.scale);
+    return Duration(microseconds: math.max(1, length.round()));
+  }
 
   Curve get motionCurve => style(MotionProps.curve).curve;
 }

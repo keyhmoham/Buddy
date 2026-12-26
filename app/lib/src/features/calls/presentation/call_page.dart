@@ -384,7 +384,7 @@ class _CallPageState extends State<CallPage> {
             ),
             if (_state == 'active' && CallService.mediaSupported)
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: context.insets(const EdgeInsets.only(bottom: 12)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -423,7 +423,7 @@ class _CallPageState extends State<CallPage> {
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 36),
+              padding: context.insets(const EdgeInsets.fromLTRB(24, 0, 24, 36)),
               child: ended
                   ? FilledButton(
                       onPressed: () => Navigator.of(context).maybePop(),
@@ -508,7 +508,7 @@ class _RoundAction extends StatelessWidget {
             backgroundColor: color,
             foregroundColor: on,
             shape: const CircleBorder(),
-            padding: const EdgeInsets.all(18),
+            padding: context.insets(const EdgeInsets.all(18)),
           ),
           onPressed: onPressed,
           child: Icon(icon, size: context.iconSize(28)),

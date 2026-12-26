@@ -119,7 +119,7 @@ Future<void> showNotificationsMenu(
       barrierLabel: context.l10n.closeNotifications,
       builder: (panelContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.only(top: 20),
+          padding: context.insets(const EdgeInsets.only(top: 20)),
           child: _NotificationsBody(
             dependencies: dependencies,
             onSelect: (n) => Navigator.pop(panelContext, n),
@@ -323,7 +323,7 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
   }
 
   Widget _card(List<Widget> rows) => ListView(
-    padding: const EdgeInsets.only(top: 12, bottom: 24),
+    padding: context.insets(const EdgeInsets.only(top: 12, bottom: 24)),
     children: [ListCard(children: rows)],
   );
 }

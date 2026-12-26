@@ -98,7 +98,7 @@ class _OverviewState extends LoadedState<DeveloperOverview> {
     final total = asJsonMap(asJsonMap(data['usage'])['total']);
     final cap = asJsonNum(settings['accountMonthlyCap']);
     final owner = widget.role == 'owner';
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       DeveloperCard(
         title: context.l10n.callingTheApi,
         icon: AppIcons.link,
@@ -217,7 +217,7 @@ class _UsageState extends LoadedState<Usage> {
     final total = asJsonMap(data['total']);
     final points = asJsonMaps(data['days']);
     final top = points.fold<double>(0, (m, p) => asJsonNum(p['spend']) > m ? asJsonNum(p['spend']) : m);
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       Wrap(spacing: context.space(8), children: [
         for (final d in const [7, 30, 90])
           ChoiceChip(
@@ -250,7 +250,7 @@ class _UsageState extends LoadedState<Usage> {
                     child: Tooltip(
                       message: '${p['day']}: ${usd(p['spend'])}',
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 1),
+                        margin: context.insets(const EdgeInsets.symmetric(horizontal: 1)),
                         height: top == 0 ? 2 : 2 + 76 * asJsonNum(p['spend']) / top,
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -322,7 +322,7 @@ class _LogsState extends LoadedState<Logs> {
   Widget content(BuildContext context) {
     final logs = asJsonMaps(data['logs']);
     final scheme = Theme.of(context).colorScheme;
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       Row(children: [
         Expanded(
           child: TextField(
@@ -395,7 +395,7 @@ class _StorageState extends LoadedState<Storage> {
   Widget content(BuildContext context) {
     final info = asJsonMap(data['info']);
     final files = asJsonMaps(data['files']);
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       DeveloperCard(
         title: context.l10n.storage,
         child: Wrap(spacing: context.space(24), runSpacing: context.space(16), children: [
@@ -479,7 +479,7 @@ class _TeamState extends LoadedState<Team> {
   @override
   Widget content(BuildContext context) {
     if (widget.personal) {
-      return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+      return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
         DeveloperCard(
           title: context.l10n.yourPersonalOrganization,
           child: empty(context,
@@ -489,7 +489,7 @@ class _TeamState extends LoadedState<Team> {
     }
     final members = asJsonMaps(data['members']);
     final manage = data['role'] == 'owner' || data['role'] == 'admin';
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       DeveloperCard(
         title: context.l10n.people,
         trailing: manage

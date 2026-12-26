@@ -571,6 +571,8 @@ class _MaterialTheme {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
+      // 12 above the bar and 8 under it.
+      toolbarHeight: style(SizeProps.bar) + 20 * k,
       centerTitle: style(LayoutProps.titles) == TitlePlace.center,
       titleTextStyle: text.titleLarge!.copyWith(color: p.ink),
     ),

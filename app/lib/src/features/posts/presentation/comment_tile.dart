@@ -82,7 +82,7 @@ class CommentTile extends StatelessWidget {
       duration: context.motion(160),
       opacity: busy ? .55 : 1,
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 2),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 6, 8, 2)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -106,7 +106,7 @@ class CommentTile extends StatelessWidget {
                     onLongPress: onCopy,
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(14, 9, 14, 11),
+                      padding: context.insets(const EdgeInsets.fromLTRB(14, 9, 14, 11)),
                       decoration: BoxDecoration(
                         color: context.surfaceColor(SurfaceRole.inset),
                         borderRadius: BorderRadiusDirectional.only(
@@ -255,7 +255,7 @@ class _TextAction extends StatelessWidget {
         onTap: onTap,
         borderRadius: context.corners(99),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -289,7 +289,7 @@ class _Badge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+    padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 1)),
     decoration: BoxDecoration(
       color: color.withValues(alpha: .14),
       borderRadius: context.corners(99),

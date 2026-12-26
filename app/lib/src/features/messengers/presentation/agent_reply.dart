@@ -125,7 +125,7 @@ class AgentReplyView extends StatelessWidget {
     }
     if (showReplies && onFollowUp != null && parsed.replies.isNotEmpty) {
       children.add(Padding(
-        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        padding: context.insets(const EdgeInsets.only(top: AppSpacing.xs)),
         child: AgUiReplyChips(key: ValueKey('replies-$id'), replies: parsed.replies, onPick: onFollowUp!),
       ));
     }
@@ -178,7 +178,7 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 0),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 0)),
           child: Row(children: [
             Icon(AppIcons.globe, size: context.iconSize(18), color: scheme.primary),
             SizedBox(width: context.space(8)),
@@ -195,10 +195,10 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
         if (_run && htmlPreviewSupported)
           SizedBox(height: 360, child: htmlPreview(key: ValueKey('web-${widget.code.hashCode}'), html: lockedHtml(widget.code), locked: true))
         else
-          Padding(padding: const EdgeInsets.all(8), child: RichPostContent('```html\n${widget.code}\n```')),
+          Padding(padding: context.insets(const EdgeInsets.all(8)), child: RichPostContent('```html\n${widget.code}\n```')),
         if (_run)
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 8)),
             child: Text(context.l10n.runsWithNoNetworkLinksOpen, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
           ),
       ]),

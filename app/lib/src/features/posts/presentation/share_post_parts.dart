@@ -24,7 +24,7 @@ class SharePostPreview extends StatelessWidget {
     final name = post.isForward ? post.forwardName : post.name;
     final text = markupPreview(post.body);
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: context.insets(const EdgeInsets.all(12)),
       decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.inner),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,7 +91,7 @@ class QuickAction extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 12, horizontal: 10)),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -157,7 +157,7 @@ class FeedTarget extends StatelessWidget {
                 children: [
                   AnimatedContainer(
                     duration: context.motion(160),
-                    padding: const EdgeInsets.all(2),
+                    padding: context.insets(const EdgeInsets.all(2)),
                     decoration: BoxDecoration(
                       borderRadius: context.corners(20),
                       border: Border.all(
@@ -236,7 +236,7 @@ class ChatTarget extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
           child: Row(
             children: [
               ChatAvatar(chat: chat, radius: 20),
@@ -300,7 +300,7 @@ class Note extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 20)),
       child: Row(
         children: [
           Icon(icon, size: context.iconSize(18), color: scheme.onSurfaceVariant),

@@ -84,7 +84,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          padding: context.insets(const EdgeInsets.fromLTRB(20, 0, 20, 20)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -160,7 +160,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
         ],
         if (history.previous.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 18),
+            padding: context.insets(const EdgeInsets.only(top: 18)),
             child: Text(
               context.l10n.noEarlierWordingIsKeptFor,
               textAlign: TextAlign.center,
@@ -181,7 +181,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
   }) {
     return AnimatedContainer(
       duration: context.motion(180),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
       decoration: BoxDecoration(
         color: current
             ? ThemeRoles.selectedFill(context)
@@ -200,7 +200,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
             children: [
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
                 decoration: BoxDecoration(
                   color: current
                       ? scheme.primary.withValues(alpha: 0.14)

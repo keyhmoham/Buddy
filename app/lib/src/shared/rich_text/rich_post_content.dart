@@ -46,8 +46,8 @@ class _BlockedMedia extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      margin: context.insets(const EdgeInsets.only(bottom: 8)),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: context.corners(12),
@@ -137,7 +137,7 @@ class RichPostContent extends StatelessWidget {
     final text = source.replaceAll(RegExp(r'\s+'), ' ').trim();
     if (text.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: context.insets(const EdgeInsets.only(bottom: 6)),
       child: Text(text,
           style: _bodyText(context)),
     );
@@ -175,7 +175,7 @@ class _BlockView extends StatelessWidget {
                 ? context.text.lead
                 : context.text.body;
         return Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
+          padding: context.insets(const EdgeInsets.only(top: 8, bottom: 4)),
           child: Text.rich(
               inline(context, _run,
                   onLinkTap: onLinkTap,
@@ -228,7 +228,7 @@ class _BlockView extends StatelessWidget {
         );
       case BlockKind.callout:
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: context.insets(const EdgeInsets.only(bottom: 8)),
           child: CalloutCard(
             tone: block.tone,
             lines: block.inline,
@@ -239,8 +239,8 @@ class _BlockView extends StatelessWidget {
         );
       case BlockKind.quote:
         return Container(
-          margin: const EdgeInsets.only(bottom: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          margin: context.insets(const EdgeInsets.only(bottom: 6)),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: context.corners(12),
@@ -265,8 +265,8 @@ class _BlockView extends StatelessWidget {
         final palette = CodeHighlight.palette(brightness);
         return Container(
           width: double.infinity,
-          margin: const EdgeInsets.only(bottom: 6),
-          padding: const EdgeInsets.all(10),
+          margin: context.insets(const EdgeInsets.only(bottom: 6)),
+          padding: context.insets(const EdgeInsets.all(10)),
           decoration: BoxDecoration(
             color: CodeHighlight.background(brightness),
             borderRadius: context.corners(12),
@@ -275,7 +275,7 @@ class _BlockView extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (block.language.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(bottom: 6),
+                padding: context.insets(const EdgeInsets.only(bottom: 6)),
                 child: Text(block.language,
                     style: TextStyle(
                         fontSize: context.text.small,
@@ -308,7 +308,7 @@ class _BlockView extends StatelessWidget {
         if (grid.isEmpty) return const SizedBox.shrink();
         final columns = grid.fold<int>(0, (n, row) => row.length > n ? row.length : n);
         return Container(
-          margin: const EdgeInsets.only(bottom: 8),
+          margin: context.insets(const EdgeInsets.only(bottom: 8)),
           clipBehavior: Clip.antiAlias,
           decoration: context.surfaceDecoration(
               SurfaceRole.card,
@@ -328,8 +328,8 @@ class _BlockView extends StatelessWidget {
                     children: [
                       for (var c = 0; c < columns; c++)
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 5),
+                          padding: context.insets(const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 5)),
                           child: Text.rich(
                               inline(
                                   context,
@@ -353,7 +353,7 @@ class _BlockView extends StatelessWidget {
         );
       case BlockKind.chart:
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: context.insets(const EdgeInsets.only(bottom: 8)),
           child: ChartWidget(block.chart ?? const {}),
         );
       case BlockKind.image:
@@ -362,7 +362,7 @@ class _BlockView extends StatelessWidget {
         final url = resolveUrl(raw);
         if (url == blockedMediaUrl) return const _BlockedMedia();
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: context.insets(const EdgeInsets.only(bottom: 8)),
           child: ClipRRect(
             borderRadius: AppShape.borderRadius(context, 12),
             child: NetworkContentImage(
@@ -385,7 +385,7 @@ class _BlockView extends StatelessWidget {
         final url = resolveUrl(raw);
         if (url == blockedMediaUrl) return const _BlockedMedia();
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: context.insets(const EdgeInsets.only(bottom: 8)),
           child: LayoutBuilder(
               builder: (context, box) => VideoBubble(
                   url: url,
@@ -399,8 +399,8 @@ class _BlockView extends StatelessWidget {
         final url = resolveUrl(raw);
         if (url == blockedMediaUrl) return const _BlockedMedia();
         return Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(10),
+          margin: context.insets(const EdgeInsets.only(bottom: 8)),
+          padding: context.insets(const EdgeInsets.all(10)),
           decoration: BoxDecoration(
               color: context.surfaceColor(SurfaceRole.inset),
               borderRadius: AppShape.borderRadius(context, 12)),
@@ -417,12 +417,12 @@ class _BlockView extends StatelessWidget {
         );
       case BlockKind.card:
         return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: context.insets(const EdgeInsets.only(bottom: 8)),
           child: InfoCard(block.card ?? const PostCard(CardKind.user, '')),
         );
       case BlockKind.forward:
         return Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: context.insets(const EdgeInsets.only(bottom: 6)),
           child: ForwardedPost(block.data ?? const {},
               headers: headers,
               resolveUrl: resolveUrl,

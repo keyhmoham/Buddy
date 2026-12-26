@@ -112,7 +112,7 @@ class KitSection extends StatelessWidget {
                           color: p.textPrimary))),
                   if (props['subtitle'] != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: context.insets(const EdgeInsets.only(top: 2)),
                       child: Text(asText(props['subtitle']),
                           style: VizText.subtitle(p).copyWith(fontSize: context.text.label)),
                     ),
@@ -167,7 +167,7 @@ class _ExpandableState extends State<Expandable> {
           InkWell(
             onTap: () => setState(() => _open = !_open),
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 14, 12, 14)),
               child: Row(children: [
                 if (icon != null) ...[
                   Icon(icon, size: context.iconSize(20), color: p.scheme.primary),
@@ -215,7 +215,7 @@ class _ExpandableState extends State<Expandable> {
             alignment: Alignment.topCenter,
             child: _open
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    padding: context.insets(const EdgeInsets.fromLTRB(16, 0, 16, 16)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,

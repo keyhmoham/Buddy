@@ -68,7 +68,7 @@ class AgentVoiceSheet extends StatelessWidget {
           type: MaterialType.transparency,
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 20)),
               child: Column(
                 children: [
                   Row(

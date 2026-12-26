@@ -185,7 +185,7 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+      padding: context.insets(const EdgeInsets.fromLTRB(4, 16, 4, 6)),
       child: Row(
         children: [
           Expanded(
@@ -202,7 +202,7 @@ class SectionTitle extends StatelessWidget {
                 onTap: onMore,
                 // The words stand on the title's line; the tap reaches past it.
                 child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 24),
+                  padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 24)),
                   child: Text(
                     more ?? '',
                     style: styleOf(context, color: context.palette.accentText),
@@ -222,12 +222,12 @@ class ListCard extends StatelessWidget {
   const ListCard({
     super.key,
     required this.children,
-    this.inset = AppMetrics.avatar + AppMetrics.rowGap,
+    this.inset,
   });
   final List<Widget> children;
 
-  /// How far past a row's start the line begins.
-  final double inset;
+  /// How far past a row's start the line begins; past the picture when null.
+  final double? inset;
 
   @override
   Widget build(BuildContext context) {
@@ -340,7 +340,7 @@ class ChoiceChips extends StatelessWidget {
               child: Center(
                 child: Container(
                   height: 32,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
                   decoration: ShapeDecoration(
                     color: on
                         ? p.soft
@@ -383,7 +383,7 @@ class SheetTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+    padding: context.insets(const EdgeInsets.fromLTRB(4, 4, 4, 12)),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -463,7 +463,7 @@ class NothingHere extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 56, 24, 20),
+          padding: context.insets(const EdgeInsets.fromLTRB(24, 56, 24, 20)),
           child: Column(
             children: [
               IconTile(icon, size: 64, iconSize: context.iconSize(28)),

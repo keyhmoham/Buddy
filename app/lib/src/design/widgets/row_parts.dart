@@ -6,19 +6,21 @@ import '../tokens/design_palette.dart';
 import 'page_parts.dart';
 
 class RowLine extends StatelessWidget {
-  const RowLine({super.key, this.inset = AppMetrics.avatar + AppMetrics.rowGap});
-  final double inset;
+  const RowLine({super.key, this.inset});
+  /// How far past the start of a row it begins; past the picture when null.
+  final double? inset;
 
   @override
   Widget build(BuildContext context) {
     if (!context.style(LayoutProps.dividers)) return const SizedBox.shrink();
     final side = context.space(context.style(SpaceProps.row));
+    final past = inset ?? context.metrics.avatar + context.metrics.rowGap;
     return SizedBox(
       height: 0,
       child: OverflowBox(
         maxHeight: 1,
         child: Padding(
-          padding: EdgeInsetsDirectional.only(start: side + inset, end: side),
+          padding: EdgeInsetsDirectional.only(start: side + past, end: side),
           child: ColoredBox(
             color: context.palette.divider,
             child: const SizedBox(height: 1, width: double.infinity),
@@ -47,7 +49,7 @@ class AppRow extends StatelessWidget {
     this.count = 0,
     this.onTap,
     this.onLongPress,
-    this.minHeight = AppMetrics.row,
+    this.minHeight,
   });
 
   final String title;
@@ -70,7 +72,7 @@ class AppRow extends StatelessWidget {
   final String time;
   final int count;
   final VoidCallback? onTap, onLongPress;
-  final double minHeight;
+  final double? minHeight;
 
   /// The look of the line under a name.
   static TextStyle subtitleStyle(BuildContext context) => TextStyle(
@@ -102,7 +104,9 @@ class AppRow extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: minHeight),
+        constraints: BoxConstraints(
+          minHeight: minHeight ?? context.metrics.row,
+        ),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: context.space(context.style(SpaceProps.row)),
@@ -115,7 +119,7 @@ class AppRow extends StatelessWidget {
               ],
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,7 +205,7 @@ class UnreadCount extends StatelessWidget {
     return Container(
       height: 20,
       constraints: const BoxConstraints(minWidth: 20),
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
       decoration: BoxDecoration(
         color: p.unread,
         borderRadius: context.corners(10),
@@ -246,7 +250,7 @@ class RowButton extends StatelessWidget {
         disabledBackgroundColor: p.soft,
         disabledForegroundColor: p.onSoft,
         minimumSize: const Size(44, 36),
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
         // The colour is 36 high, the tap 48.
         tapTargetSize: MaterialTapTargetSize.padded,
         visualDensity: VisualDensity.standard,

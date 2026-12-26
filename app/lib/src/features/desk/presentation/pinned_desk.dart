@@ -50,8 +50,8 @@ class PinnedDesk extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg,
-                      AppSpacing.md + 2, AppSpacing.sm, AppSpacing.xs),
+                  padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg,
+                      AppSpacing.md + 2, AppSpacing.sm, AppSpacing.xs)),
                   child: SkySectionHeader(
                     icon: AppIcons.layoutDashboard,
                     title: context.l10n.pinnedDesk,
@@ -69,11 +69,11 @@ class PinnedDesk extends StatelessWidget {
                               context.l10n.pinAWindowFromItsTitle,
                         )
                       : GridView.builder(
-                          padding: const EdgeInsets.fromLTRB(
+                          padding: context.insets(const EdgeInsets.fromLTRB(
                               AppSpacing.md + 4,
                               AppSpacing.xs,
                               AppSpacing.md + 4,
-                              AppSpacing.md + 4),
+                              AppSpacing.md + 4)),
                           gridDelegate:
                               const SliverGridDelegateWithMaxCrossAxisExtent(
                             maxCrossAxisExtent: 240,
@@ -143,8 +143,8 @@ class _PinTileState extends State<_PinTile> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                    AppSpacing.sm, AppSpacing.sm - 2, 4, AppSpacing.xs - 2),
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.sm, AppSpacing.sm - 2, 4, AppSpacing.xs - 2)),
                 child: Row(children: [
                   ToolAvatar(tool: pin.tool, name: pin.name, size: 30),
                   const SizedBox(width: AppSpacing.sm - 2),
@@ -182,7 +182,7 @@ class _PinTileState extends State<_PinTile> {
               // A live preview of the window, scaled to the tile.
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
                   child: Material(
                     color: context.surfaceColor(SurfaceRole.inset),
                     shape: ThemeChrome.cardShape(context),
@@ -202,7 +202,7 @@ class _PinTileState extends State<_PinTile> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm - 2),
+                padding: context.insets(const EdgeInsets.all(AppSpacing.sm - 2)),
                 child: FilledButton.tonalIcon(
                   onPressed: widget.onOpen,
                   icon: Icon(AppIcons.externalLink, size: context.iconSize(18)),

@@ -146,7 +146,7 @@ class SharedFileViewer extends StatelessWidget {
         children: [
           if (showHeader)
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 6),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 6)),
               child: Row(
                 children: [
                   Container(
@@ -239,8 +239,8 @@ class SharedFileViewer extends StatelessWidget {
     if (file.isPlayableAudio) {
       return Center(
         child: Container(
-          margin: const EdgeInsets.all(24),
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          margin: context.insets(const EdgeInsets.all(24)),
+          padding: context.insets(const EdgeInsets.fromLTRB(20, 24, 20, 20)),
           decoration: context.surfaceDecoration(
             SurfaceRole.card,
             borderRadius: AppShape.borderRadius(context, AppShape.inner),
@@ -327,7 +327,7 @@ class _SharedFileWindowState extends State<SharedFileWindow> {
       if (snap.hasError) {
         return Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: context.insets(const EdgeInsets.all(24)),
             child: Text(
               context.l10n.thisFileIsNoLongerAvailable,
               textAlign: TextAlign.center,

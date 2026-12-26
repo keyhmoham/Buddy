@@ -126,7 +126,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
             children: [
               copyable(context, context.l10n.baseUrl, '${d['scim_base_url'] ?? ''}'),
               Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: context.insets(const EdgeInsets.only(bottom: 12)),
                 child: AdminStatusPill(
                   d['scim_configured'] == true ? 'active' : context.l10n.needsSetup,
                 ),
@@ -161,7 +161,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                     for (final o in orgs)
                       ListTile(
                         contentPadding:
-                            const EdgeInsets.symmetric(vertical: 2),
+                            context.insets(const EdgeInsets.symmetric(vertical: 2)),
                         leading: AdminAvatar(
                           '${o['name'] ?? 'Org'}',
                           icon: AppIcons.building2,
@@ -245,7 +245,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                     for (final p in people)
                       ListTile(
                         contentPadding:
-                            const EdgeInsets.symmetric(vertical: 2),
+                            context.insets(const EdgeInsets.symmetric(vertical: 2)),
                         leading: AdminAvatar(
                           '${p['user_name'] ?? p['email'] ?? 'User'}',
                           icon: p['active'] == true

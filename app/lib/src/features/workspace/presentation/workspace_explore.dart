@@ -737,7 +737,7 @@ class _SearchResultsState extends State<_SearchResults> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(2, 14, 2, 10),
+          padding: context.insets(const EdgeInsets.fromLTRB(2, 14, 2, 10)),
           child: Row(
             children: [
               Container(
@@ -796,7 +796,7 @@ class _SearchResultsState extends State<_SearchResults> {
               }
               return ListView.builder(
                 controller: _scroll,
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: context.insets(const EdgeInsets.only(bottom: 12)),
                 itemCount: _items.length + (_hasMore || _loadingMore ? 1 : 0),
                 itemBuilder: (context, index) {
                   if (index >= _items.length) {
@@ -816,7 +816,7 @@ class _SearchResultsState extends State<_SearchResults> {
                   // or a document.
                   if (payload is UploadedFile && deps != null) {
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: context.insets(const EdgeInsets.only(bottom: 10)),
                       child: SearchMediaCard(
                         file: payload,
                         service: deps.service,

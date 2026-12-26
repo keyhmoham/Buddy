@@ -327,7 +327,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
           ),
           SizedBox(height: context.space(8)),
           Text(_error ?? statusLine(_status, widget.networkName), style: text.bodySmall?.copyWith(color: _error != null ? scheme.error : scheme.onSurfaceVariant)),
-          if (_detail != null) Padding(padding: const EdgeInsets.only(top: 4), child: SelectableText(_detail!, key: const ValueKey('remote-detail'), style: text.bodySmall?.copyWith(color: scheme.error))),
+          if (_detail != null) Padding(padding: context.insets(const EdgeInsets.only(top: 4)), child: SelectableText(_detail!, key: const ValueKey('remote-detail'), style: text.bodySmall?.copyWith(color: scheme.error))),
           SizedBox(height: context.space(8)),
           Wrap(spacing: context.space(8), runSpacing: context.space(8), children: [
             if (!over && _error == null) OutlinedButton(key: const ValueKey('remote-force'), onPressed: () => _send(forceMessage), child: Text(context.l10n.imSignedIn)),

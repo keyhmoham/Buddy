@@ -189,7 +189,7 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
         ),
         if (_bio.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 0)),
             child: Text(
               _bio,
               textAlign: TextAlign.center,
@@ -214,7 +214,7 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
         ListCard(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
               child: Row(
                 children: [
                   for (final (value, label) in [
@@ -245,13 +245,13 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
         GlassSurface(
           borderRadius: context.corners(AppShape.inner),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
                     child: TextField(
                       controller: composer,
                       minLines: 1,
@@ -277,7 +277,7 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
           const SkeletonList(itemCount: 2, item: SkeletonPost())
         else if (_posts.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 24),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
             child: PanelEmpty(
               compact: true,
               icon: AppIcons.notebookPen,

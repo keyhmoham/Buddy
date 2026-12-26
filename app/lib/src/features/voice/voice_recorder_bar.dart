@@ -143,7 +143,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
     final file = widget.file;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
       child: Row(
         children: [
           IconButton(

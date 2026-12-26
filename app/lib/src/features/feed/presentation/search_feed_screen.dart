@@ -439,7 +439,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     if (_buddyChat == null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.insets(const EdgeInsets.all(24)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

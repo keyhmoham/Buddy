@@ -217,7 +217,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                   // The paste screen of a cookies step has its own, longer guide (`CookiePaste`).
                   if (!(_step!.type == 'cookies' && (_pasteInstead || widget.signIn == LoginSignIn.pasteOnly)))
                     if (tutorialFor(widget.platform.id, widget.platform.name, _step!.stepId, _step!.type) case final t?)
-                    Padding(padding: const EdgeInsets.only(bottom: 16), child: TutorialCard(key: ValueKey('tutorial-${_step!.stepId}'), tutorial: t, open: _step!.type != 'cookies')),
+                    Padding(padding: context.insets(const EdgeInsets.only(bottom: 16)), child: TutorialCard(key: ValueKey('tutorial-${_step!.stepId}'), tutorial: t, open: _step!.type != 'cookies')),
                   ..._stepBody(context, _step!, traits),
                 ],
               ],
@@ -257,7 +257,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
     final danger = AppColors.dangerOf(context);
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: context.insets(const EdgeInsets.only(bottom: 16)),
       child: SoftCard(
         accent: danger,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -267,7 +267,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
             Expanded(child: Text(e.message, style: TextStyle(fontSize: context.text.body, height: 1.35, fontWeight: context.weight(600)))),
           ]),
           if (e.source == 'bridge' && e.code.isNotEmpty)
-            Padding(padding: const EdgeInsetsDirectional.only(start: 30, top: 4), child: Text(e.code, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+            Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 30, top: 4)), child: Text(e.code, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
           SizedBox(height: context.space(12)),
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -299,7 +299,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           Form(
             key: _form,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (final f in step.fields) Padding(padding: const EdgeInsets.only(bottom: 18), child: _field(f)),
+              for (final f in step.fields) Padding(padding: context.insets(const EdgeInsets.only(bottom: 18)), child: _field(f)),
             ]),
           ),
           SizedBox(width: double.infinity, child: FilledButton(onPressed: _busy ? null : _submitForm, child: _busy ? const Spinner() : Text(context.l10n.continueLabel2))),
@@ -311,7 +311,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
             Center(
               child: DecoratedBox(
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.innerOf(context))),
-                child: Padding(padding: const EdgeInsets.all(6), child: QrView(data: d.data)),
+                child: Padding(padding: context.insets(const EdgeInsets.all(6)), child: QrView(data: d.data)),
               ),
             ),
           if (d != null && d.kind == 'emoji')
@@ -334,7 +334,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           const Center(child: Waiting()),
         ];
       case 'complete':
-        return [Center(child: Padding(padding: const EdgeInsets.all(16), child: Icon(AppIcons.circleCheck, size: context.iconSize(48), color: AppColors.successOf(context))))];
+        return [Center(child: Padding(padding: context.insets(const EdgeInsets.all(16)), child: Icon(AppIcons.circleCheck, size: context.iconSize(48), color: AppColors.successOf(context))))];
       case 'cookies':
         final plan = _pasteInstead || widget.signIn == LoginSignIn.pasteOnly ? const Embeddable.no('chosen') : embedPlan(step.cookies);
         if (plan.ok) return [_signInOnPage(step, plan.plan!, 'cookies')];
@@ -373,7 +373,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(plan.hint, style: TextStyle(fontSize: context.text.small))),
+      if (plan.hint.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: Text(plan.hint, style: TextStyle(fontSize: context.text.small))),
       RemoteWindow(
         key: ValueKey('remote-${step.stepId}'),
         networkName: name,

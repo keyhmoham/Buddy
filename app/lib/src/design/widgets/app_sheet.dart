@@ -42,7 +42,7 @@ class _AppSheetDragHandle extends StatelessWidget {
       // The sheet's own content, which drags too, starts 20 from the top.
       height: 20,
       width: double.infinity,
-      padding: const EdgeInsets.only(top: 8),
+      padding: context.insets(const EdgeInsets.only(top: 8)),
       child: Align(
         alignment: Alignment.topCenter,
         child: Semantics(

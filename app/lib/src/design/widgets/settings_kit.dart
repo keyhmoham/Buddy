@@ -39,7 +39,7 @@ class SettingsCaption extends StatelessWidget {
           children: [
             Expanded(child: SectionTitle(text)),
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+              padding: context.insets(const EdgeInsets.fromLTRB(4, 16, 4, 6)),
               child: trailing,
             ),
           ],
@@ -53,7 +53,7 @@ class SettingsFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+    padding: context.insets(const EdgeInsets.fromLTRB(4, 10, 4, 0)),
     child: Text(text, style: AppRow.subtitleStyle(context)),
   );
 }
@@ -158,7 +158,7 @@ class SettingsInfoRow extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: 56),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
       child: Row(
         children: [
           Text(label, style: AppRow.titleStyle(context)),
@@ -255,7 +255,7 @@ Future<T?> showSettingsChoice<T>(
   maxWidth: 360,
   builder: (context) => SingleChildScrollView(
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 16)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -299,7 +299,7 @@ class SettingsEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 24),
+    padding: context.insets(const EdgeInsets.symmetric(vertical: 24)),
     child: PanelEmpty(
       icon: icon,
       title: title,
@@ -334,7 +334,7 @@ class SettingsError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 12),
+    padding: context.insets(const EdgeInsets.only(top: 12)),
     child: ListCard(
       children: [
         AppRow(

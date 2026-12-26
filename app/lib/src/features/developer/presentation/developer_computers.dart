@@ -71,7 +71,7 @@ class _ComputersState extends LoadedState<Computers> {
   Widget content(BuildContext context) {
     final list = asJsonMaps(data['list']);
     final options = asJsonMap(data['options']);
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       DeveloperCard(
         title: context.l10n.computers,
         trailing: FilledButton.icon(

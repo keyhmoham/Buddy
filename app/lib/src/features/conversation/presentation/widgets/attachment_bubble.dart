@@ -79,7 +79,7 @@ class AttachmentBubble extends StatelessWidget {
       // A project folder attached to the prompt: it stays on that computer.
       return Container(
         constraints: BoxConstraints(maxWidth: maxWidth),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
         decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: AppShape.borderRadius(context, 12)),
@@ -176,7 +176,7 @@ class AttachmentBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final fg = mine ? scheme.onPrimaryContainer : scheme.onSurface;
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10)),
       decoration: BoxDecoration(
         color: mine
             ? scheme.onPrimaryContainer.withValues(alpha: .08)
@@ -233,7 +233,7 @@ class AttachmentBubble extends StatelessWidget {
                     size: context.iconSize(30), color: scheme.onPrimaryContainer),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
+                padding: context.insets(const EdgeInsets.fromLTRB(12, 9, 12, 10)),
                 child: Row(children: [
                   Expanded(
                     child: Column(
@@ -295,7 +295,7 @@ class AttachmentBubble extends StatelessWidget {
                   top: 8,
                   child: Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                     decoration: BoxDecoration(
                       color: Colors.black54,
                       borderRadius: context.corners(6),
@@ -373,7 +373,7 @@ class AttachmentBubble extends StatelessWidget {
                     start: 8,
                     top: 8,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
                       decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(6)),
                       child: Text('GIF', style: TextStyle(color: Colors.white, fontSize: context.text.small, fontWeight: context.weight(700))),
                     ),
@@ -410,7 +410,7 @@ class AttachmentBubble extends StatelessWidget {
         borderRadius: AppShape.borderRadius(context, 12),
         onTap: () => _openExternal(),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Icon(icon, color: scheme.primary, size: context.iconSize(22)),
             SizedBox(width: context.space(8)),
@@ -433,7 +433,7 @@ class AttachmentBubble extends StatelessWidget {
         borderRadius: AppShape.borderRadius(context, 12),
         onTap: () => _open(context),
         child: Padding(
-          padding: const EdgeInsets.all(10),
+          padding: context.insets(const EdgeInsets.all(10)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Container(
               width: 38,

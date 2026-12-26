@@ -79,35 +79,88 @@ class NestedCorners extends Relation {
   }
 }
 
-/// [ink] can be told from [ground]. The ink is moved towards the readable
-/// side until it can; the ground is the designer's.
-class Contrast extends Relation {
-  const Contrast(
-    this.ink,
-    this.ground, {
+/// A relation that holds a contrast: at least [ratio], or what the value
+/// [ratioFrom] asks for when that is more.
+sealed class _ContrastRelation extends Relation {
+  const _ContrastRelation({
     required this.ratio,
     this.ratioFrom,
     required super.why,
     required super.source,
   });
 
-  final String ink;
-  final String ground;
   final double ratio;
-
-  /// The value that holds a stricter ratio, when the designer asked for one.
   final String? ratioFrom;
 
+  double _least(Map<String, Object?> values) => switch (values[ratioFrom]) {
+    final num asked => math.max(asked.toDouble(), ratio),
+    _ => ratio,
+  };
+}
+
+/// Some ink can be read on [ground]. A ground halfway between light and dark
+/// takes no ink at a high contrast, so it is moved to the side it is nearer
+/// to; and when it has to share its ink with the ground [like], to that one.
+class Ground extends _ContrastRelation {
+  const Ground(
+    this.ground, {
+    this.like,
+    required super.ratio,
+    super.ratioFrom,
+    required super.why,
+    required super.source,
+  });
+
+  final String ground;
+  final String? like;
+
   @override
-  Iterable<String> get reads => [ink, ground, ?ratioFrom];
+  Iterable<String> get reads => [ground, ?like, ?ratioFrom];
 
   @override
   Map<String, Object?> repair(Map<String, Object?> values) {
-    final i = values[ink], g = values[ground];
-    if (i is! Color || g is! Color) return const {};
-    final asked = ratioFrom == null ? null : values[ratioFrom];
-    final min = asked is num ? math.max(asked.toDouble(), ratio) : ratio;
-    final ok = readableOn(g, i, min);
+    final g = values[ground];
+    if (g is! Color) return const {};
+    final other = values[like];
+    final ink = bestInkOn([if (other is Color) other else g]);
+    final to = other is Color
+        ? other
+        : Color.fromARGB(
+            255,
+            255 - (ink.r * 255).round(),
+            255 - (ink.g * 255).round(),
+            255 - (ink.b * 255).round(),
+          );
+    final min = _least(values);
+    final ok = firstShade(g, to, (c) => contrastRatio(ink, c) >= min);
+    return ok == g ? const {} : {ground: ok};
+  }
+}
+
+/// [ink] can be told from each of [grounds]. The ink is moved towards the
+/// readable side until it can; the grounds are the designer's.
+class Contrast extends _ContrastRelation {
+  const Contrast(
+    this.ink,
+    this.grounds, {
+    required super.ratio,
+    super.ratioFrom,
+    required super.why,
+    required super.source,
+  });
+
+  final String ink;
+  final List<String> grounds;
+
+  @override
+  Iterable<String> get reads => [ink, ...grounds, ?ratioFrom];
+
+  @override
+  Map<String, Object?> repair(Map<String, Object?> values) {
+    final i = values[ink];
+    final on = [for (final g in grounds) ?(values[g] as Color?)];
+    if (i is! Color || on.isEmpty) return const {};
+    final ok = readableOnAll(on, i, _least(values));
     return ok == i ? const {} : {ink: ok};
   }
 }

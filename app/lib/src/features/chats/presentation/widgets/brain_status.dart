@@ -100,7 +100,7 @@ class _BrainStatusBarState extends State<BrainStatusBar> {
       children: [
         if (_thinking)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 16, 4)),
             child: Row(
               children: [
                 SizedBox(
@@ -121,9 +121,9 @@ class _BrainStatusBarState extends State<BrainStatusBar> {
           ),
         for (final login in _logins)
           Card(
-            margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+            margin: context.insets(const EdgeInsets.fromLTRB(12, 6, 12, 6)),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+              padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
               child: McpLoginCardView(
                 key: ValueKey('login:${login.bot}'),
                 service: widget.dependencies.service,

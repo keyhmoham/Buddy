@@ -43,7 +43,7 @@ class PhoneNumberField extends StatelessWidget {
           },
           child: Container(
             height: 52,
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
             decoration: BoxDecoration(
               border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
               borderRadius: context.corners(12),
@@ -93,7 +93,7 @@ class _CountryListState extends State<_CountryList> {
       height: 420,
       child: Column(children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          padding: context.insets(const EdgeInsets.fromLTRB(12, 8, 12, 4)),
           child: TextField(
             autofocus: false,
             decoration: InputDecoration(prefixIcon: const Icon(AppIcons.search), hintText: appL10n.data('Search')),

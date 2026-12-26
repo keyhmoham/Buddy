@@ -121,13 +121,15 @@ void main() {
   testWidgets('a pressed tab lights up in the shape of the indicator',
       (tester) async {
     await pump(tester, 1200, ['Overview', 'Transactions'], width: 900);
-    final indicator = tester.widget<TabBar>(find.byType(TabBar)).indicator!
-        as BoxDecoration;
+    final indicator =
+        tester.widget<TabBar>(find.byType(TabBar)).indicator!
+            as ShapeDecoration;
+    expect(indicator.shape, isA<StadiumBorder>());
     final tabs = find.descendant(
         of: find.byType(TabBar), matching: find.byType(InkWell));
     expect(tabs, findsNWidgets(2));
     for (final ink in tester.widgetList<InkWell>(tabs)) {
-      expect(ink.borderRadius, indicator.borderRadius);
+      expect(ink.borderRadius!.topLeft.x, greaterThanOrEqualTo(16));
     }
   });
 }

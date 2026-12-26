@@ -31,7 +31,7 @@ class AdminLiveChart extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final tone = color ?? AppColors.cyanOf(context);
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: context.insets(const EdgeInsets.all(20)),
       decoration: context.surfaceDecoration(
         SurfaceRole.card,
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
@@ -292,7 +292,7 @@ class AdminLegend extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       for (final s in slices)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 5)),
           child: Row(children: [
             Container(
                 width: 12,
@@ -382,14 +382,14 @@ class AdminBarList extends StatelessWidget {
     final top = shown.isEmpty ? 0.0 : math.max(shown.first.value, 0.0);
     if (shown.isEmpty || top <= 0) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
         child: Text(context.l10n.dataLoose(empty), style: TextStyle(color: scheme.onSurfaceVariant)),
       );
     }
     return Column(children: [
       for (final item in shown)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 6)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
@@ -615,7 +615,7 @@ class AdminColumnChart extends StatelessWidget {
             for (var i = 0; i < columns.length; i++)
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 2)),
                   child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [

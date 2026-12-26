@@ -45,7 +45,7 @@ class KitChat extends StatelessWidget {
               final mine = me.contains(role);
               if (role == 'system') {
                 return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
                   child: Center(child: Text(asText(m['text']), style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant))),
                 );
               }
@@ -54,7 +54,7 @@ class KitChat extends StatelessWidget {
               const big = Radius.circular(20), small = Radius.circular(6);
               final bubble = Container(
                 constraints: BoxConstraints(maxWidth: maxBubble),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
                 decoration: BoxDecoration(
                   color: mine ? ThemeRoles.bubbleFill(context) : context.surfaceColor(SurfaceRole.inset),
                   borderRadius: BorderRadiusDirectional.only(
@@ -126,7 +126,7 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
         decoration: BoxDecoration(color: widget.bg, borderRadius: AppShape.borderRadius(context, 20)),
         child: AnimatedBuilder(
           animation: _a,
@@ -135,7 +135,7 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
               Container(
                 width: 7,
                 height: 7,
-                margin: const EdgeInsets.symmetric(horizontal: 2),
+                margin: context.insets(const EdgeInsets.symmetric(horizontal: 2)),
                 decoration: BoxDecoration(
                   color: widget.color.withValues(alpha: 0.35 + 0.65 * (0.5 + 0.5 * math.sin((_a.value - i * 0.18) * 2 * math.pi)).clamp(0, 1)),
                   shape: BoxShape.circle,

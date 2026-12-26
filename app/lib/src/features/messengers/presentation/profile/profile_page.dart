@@ -9,6 +9,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../data/local_messenger/room_sync.dart' show isLocalChat;
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../data/services/messenger_api.dart';
+import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_menu.dart';
@@ -188,11 +189,11 @@ class _ProfilePageState extends State<ProfilePage> {
                 child: _error.isEmpty
                     ? const CircularProgressIndicator()
                     : Column(mainAxisSize: MainAxisSize.min, children: [
-                        Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(_error, textAlign: TextAlign.center)),
+                        Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Text(_error, textAlign: TextAlign.center)),
                         TextButton(onPressed: _load, child: Text(context.l10n.tryAgain)),
                       ]),
               )
-            : RefreshIndicator(onRefresh: _load, child: ListView(padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, AppSpacing.xl), children: _body(context, p))),
+            : RefreshIndicator(onRefresh: _load, child: ListView(padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(AppSpacing.xl)), children: _body(context, p))),
       ),
     );
   }
@@ -230,7 +231,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ProfileSection(title: rows.isEmpty ? '' : inlineText(context, 'About', 'درباره'), children: rows),
       if (!p.rich)
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 4, vertical: 12)),
           child: Text(
             inlineText(context, '$network shares only a name here. Nothing more is known about this person.', '$network فقط نام را می‌دهد. اطلاعات بیشتری در دسترس نیست.'),
             key: const ValueKey('profile-thin'),

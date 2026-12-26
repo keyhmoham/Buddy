@@ -70,7 +70,7 @@ class _Transport extends StatelessWidget {
         if (waveSeed != null)
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
               child: AudioWaveform(
                 seed: waveSeed!,
                 height: 34,
@@ -314,7 +314,7 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 460),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.insets(const EdgeInsets.all(24)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

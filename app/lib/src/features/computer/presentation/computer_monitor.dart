@@ -120,7 +120,7 @@ class ComputerMonitor extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+                padding: context.insets(const EdgeInsets.fromLTRB(6, 6, 6, 4)),
                 decoration: BoxDecoration(
                   color: Screen.bezel,
                   borderRadius: context.corners(16),
@@ -231,7 +231,7 @@ class OffScreen extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: context.insets(const EdgeInsets.all(12)),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -292,7 +292,7 @@ class BusyScreen extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: context.insets(const EdgeInsets.all(12)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -414,7 +414,7 @@ class _DesktopTrouble extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: context.insets(const EdgeInsets.all(16)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

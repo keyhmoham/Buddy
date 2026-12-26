@@ -101,7 +101,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
     return Scaffold(
       appBar: PageAppBar(
         title: Padding(
-          padding: const EdgeInsetsDirectional.only(end: AppSpacing.md),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: AppSpacing.md)),
           child: SoftSearchField(
             key: const ValueKey('chat-search-field'),
             controller: _field,
@@ -116,7 +116,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       ),
       body: SafeArea(
         child: ListView.builder(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+          padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xl)),
           itemCount: hits.length + 1,
           itemBuilder: (context, i) => i < hits.length ? _row(context, hits[i]) : _foot(context, hits.isEmpty),
         ),
@@ -131,7 +131,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
       key: ValueKey('chat-hit-${m.id}'),
       onTap: () => Navigator.of(context).pop(m),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(child: Text(m.sender.me ? context.l10n.you : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(700)))),
@@ -170,7 +170,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
                     ? inlineText(context, 'Search older messages', 'جستجو در پیام‌های قدیمی‌تر')
                     : inlineText(context, 'Show more', 'بیشتر');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+      padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0)),
       child: Column(children: [
         if (note.isNotEmpty) Text(note, key: const ValueKey('chat-search-note'), textAlign: TextAlign.center, style: TextStyle(fontSize: context.text.label, color: Theme.of(context).colorScheme.onSurfaceVariant)),
         if (action.isNotEmpty && widget.api is ChatSearcher) TextButton(key: const ValueKey('chat-search-more'), onPressed: () => unawaited(_search()), child: Text(action)),

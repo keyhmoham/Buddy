@@ -235,12 +235,12 @@ class _ConnectedMessengersPageState extends State<ConnectedMessengersPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: PageAppBar(
-        flush: true,
+        flushIn: context,
         title: Text(context.l10n.messengers),
         actions: [goToAddMessenger(context, _add)],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, AppSpacing.xl),
+        padding: EdgeInsets.fromLTRB(context.metrics.gutter, 0, context.metrics.gutter, context.space(AppSpacing.xl)),
         child: MessengersPanel(repo: widget.repo, api: widget.api, agents: widget.agents, addKey: _add),
       ),
     );

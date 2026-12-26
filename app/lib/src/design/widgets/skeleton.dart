@@ -271,7 +271,7 @@ class SkeletonCard extends StatelessWidget {
     return Skeleton(
       child: Container(
         height: height,
-        padding: const EdgeInsets.all(14),
+        padding: context.insets(const EdgeInsets.all(14)),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
           border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
@@ -302,7 +302,7 @@ class SkeletonPost extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Skeleton(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -412,7 +412,7 @@ class SkeletonMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Skeleton(
         child: Padding(
-          padding: const EdgeInsets.only(top: 10),
+          padding: context.insets(const EdgeInsets.only(top: 10)),
           child: Row(
             mainAxisAlignment:
                 mine ? MainAxisAlignment.end : MainAxisAlignment.start,

@@ -102,7 +102,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 8)),
                 child: Text(
                   context.l10n.project,
                   style: Theme.of(ctx).textTheme.titleMedium,
@@ -185,9 +185,9 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
               if (folders.isEmpty) Text(context.l10n.nothingSharedYet),
               for (final f in folders)
                 AppCard(
-                  margin: const EdgeInsets.only(bottom: 8),
+                  margin: context.insets(const EdgeInsets.only(bottom: 8)),
                   child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 4),
+                    padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 8, 4, 4)),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

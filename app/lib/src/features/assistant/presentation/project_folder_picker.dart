@@ -98,7 +98,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 8, 8, 0)),
               child: Row(
                 children: [
                   Expanded(
@@ -119,7 +119,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
               height: 44,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
                 children: [
                   _crumb(l10n.workspaceFolder, parts.isEmpty, () => _open('')),
                   for (var i = 0; i < parts.length; i++) ...[
@@ -146,7 +146,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
             Expanded(child: _list_(context)),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -194,7 +194,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
         borderRadius: context.corners(12),
         onTap: current ? null : onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
           child: Text(
             label,
             style: TextStyle(
@@ -212,7 +212,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
     if (note.isNotEmpty || (dirs.isEmpty && !loading)) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.insets(const EdgeInsets.all(24)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -238,7 +238,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
       );
     }
     return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
       children: [
         for (final d in dirs)
           ListTile(

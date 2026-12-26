@@ -414,7 +414,7 @@ class _PlatformsState extends LoadedState<Platforms> {
     final platforms = asJsonMaps(data['platforms']);
     final scheme = Theme.of(context).colorScheme;
     if (platform.isEmpty) {
-      return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+      return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
         DeveloperCard(
           title: context.l10n.noPlatformYet,
           icon: AppIcons.layers,
@@ -429,7 +429,7 @@ class _PlatformsState extends LoadedState<Platforms> {
       ]);
     }
     final users = asJsonMaps(data['users']);
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       _picker(context, platforms),
       DeveloperCard(
         title: '${platform['name']}',
@@ -560,7 +560,7 @@ class _PlatformState extends LoadedState<Platform> {
     final total = namespaces.fold<int>(
         0, (sum, n) => sum + asJsonMaps(n['actions']).length);
     final scheme = Theme.of(context).colorScheme;
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       DeveloperCard(
         title: context.l10n.platformCollection,
         icon: AppIcons.hub,

@@ -152,7 +152,7 @@ Future<T?> showAppMenu<T>({
               namesRoute: true,
               explicitChildNodes: true,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
                 child: ListBody(children: [for (final entry in items) entry]),
               ),
             ),

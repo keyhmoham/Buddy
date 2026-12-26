@@ -361,7 +361,7 @@ class _LivePreviewState extends State<LivePreview> {
         children: [
           Container(
             height: 56,
-            padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 16, end: 4)),
             decoration: BoxDecoration(
               color: context.surfaceColor(SurfaceRole.pane),
               border: Border(

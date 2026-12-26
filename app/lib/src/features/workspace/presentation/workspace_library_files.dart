@@ -122,7 +122,7 @@ class _LibraryFilesListState extends State<LibraryFilesList> {
     if (_files.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: context.insets(const EdgeInsets.all(18)),
           child: Text(
             context.l10n.noFilesInThisWorkspaceYet,
             textAlign: TextAlign.center,

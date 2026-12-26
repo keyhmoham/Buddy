@@ -152,7 +152,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
             SizedBox(width: context.space(AppSpacing.xs)),
             FilledButton.tonal(key: const ValueKey('people-find'), onPressed: q.isEmpty || _finding ? null : _find, child: _finding ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.find)),
           ]),
-          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: Text(_error, key: const ValueKey('people-error'), style: TextStyle(color: scheme.error, fontSize: context.text.label))),
+          if (_error.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: AppSpacing.xs)), child: Text(_error, key: const ValueKey('people-error'), style: TextStyle(color: scheme.error, fontSize: context.text.label))),
         ]),
         if (_picked.isNotEmpty)
           Wrap(spacing: context.space(AppSpacing.xs), runSpacing: context.space(AppSpacing.xs), children: [
@@ -170,7 +170,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
   Widget _section(BuildContext context, String title, List<PersonRef> people) {
     final scheme = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: context.weight(700), fontSize: context.text.label))),
+      Padding(padding: context.insets(const EdgeInsets.only(bottom: 4)), child: Text(title, style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: context.weight(700), fontSize: context.text.label))),
       for (final p in people)
         CheckboxListTile(
           key: ValueKey('person-${p.id}'),

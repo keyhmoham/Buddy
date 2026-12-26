@@ -16,7 +16,7 @@ class MarkdownPage extends StatelessWidget {
   final String source;
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(22, 18, 22, 32),
+    padding: context.insets(const EdgeInsets.fromLTRB(22, 18, 22, 32)),
     child: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 820),
@@ -71,10 +71,10 @@ class _ZoomableState extends State<Zoomable> {
             transformationController: _transform,
             minScale: .5,
             maxScale: 12,
-            boundaryMargin: const EdgeInsets.all(200),
+            boundaryMargin: context.insets(const EdgeInsets.all(200)),
             child: Center(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: context.insets(const EdgeInsets.all(16)),
                 child: widget.child,
               ),
             ),
@@ -273,13 +273,13 @@ class _FontPreviewState extends State<FontPreview> {
       );
     }
     return ListView(
-      padding: const EdgeInsets.all(24),
+      padding: context.insets(const EdgeInsets.all(24)),
       children: [
         Text(widget.name, style: TextStyle(fontFamily: family, fontSize: 34)),
         SizedBox(height: context.space(18)),
         for (final size in const [12.0, 18.0, 24.0, 36.0, 54.0])
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: context.insets(const EdgeInsets.only(bottom: 14)),
             child: Text(
               context.l10n.theQuickBrownFoxJumpsOver,
               style: TextStyle(fontFamily: family, fontSize: size),
@@ -310,7 +310,7 @@ class HexView extends StatelessWidget {
         Container(
           width: double.infinity,
           color: context.surfaceColor(SurfaceRole.inset),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
           child: Text(
             bytes.length > _limit
                 ? context.l10n.binaryFileSizeTruncated(formatBytes(bytes.length), formatBytes(_limit))
@@ -320,7 +320,7 @@ class HexView extends StatelessWidget {
         ),
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.all(12),
+            padding: context.insets(const EdgeInsets.all(12)),
             itemCount: rows,
             itemBuilder: (_, r) {
               final line = shown.sublist(
@@ -374,7 +374,7 @@ class FileMessage extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: context.insets(const EdgeInsets.all(24)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

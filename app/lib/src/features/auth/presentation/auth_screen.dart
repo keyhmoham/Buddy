@@ -484,7 +484,7 @@ class _AuthScreenState extends State<AuthScreen>
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: context.insets(const EdgeInsets.all(24)),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: AnimatedBuilder(
@@ -540,7 +540,7 @@ class _AuthScreenState extends State<AuthScreen>
   Widget _panel(BuildContext context) {
     return SoftCard(
       elevated: true,
-      padding: const EdgeInsets.all(20),
+      padding: context.insets(const EdgeInsets.all(20)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -642,7 +642,7 @@ class _AuthScreenState extends State<AuthScreen>
               children: [
                 const Expanded(child: Divider()),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
                   child: Text(inLanguage('OR', 'یا')),
                 ),
                 const Expanded(child: Divider()),

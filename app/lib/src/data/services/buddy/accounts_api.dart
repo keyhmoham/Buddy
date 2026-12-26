@@ -188,7 +188,7 @@ mixin AccountsApi on BuddyApi {
       'message_count': m['message_count'] ?? 0,
       'file_count': m['file_count'] ?? 0,
       'am_member': m['am_member'] ?? false,
-      'recent_messages': m['recent_messages'] ?? const [],
+      'recent_messages': m['recent_messages'] ?? const <dynamic>[],
     });
   }
 

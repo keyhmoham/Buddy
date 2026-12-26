@@ -181,7 +181,7 @@ class _GadgetManagerState extends State<GadgetManager> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 6),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 14, 10, 6)),
             child: Row(children: [
               Container(
                 width: 40,
@@ -237,12 +237,12 @@ class _GadgetManagerState extends State<GadgetManager> {
               height: 44,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: context.insets(const EdgeInsets.symmetric(horizontal: 14)),
                 children: [
                   for (final f in _Filter.values)
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 3, vertical: 4),
+                      padding: context.insets(const EdgeInsets.symmetric(
+                          horizontal: 3, vertical: 4)),
                       child: ChoiceChip(
                         label: Text(_filterLabel(f)),
                         selected: _filter == f,

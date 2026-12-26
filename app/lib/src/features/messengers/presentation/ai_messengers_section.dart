@@ -346,7 +346,7 @@ class _Numbered extends StatelessWidget {
         SizedBox(height: context.space(8)),
         for (var i = 0; i < items.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: context.insets(const EdgeInsets.only(bottom: 8)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -404,12 +404,12 @@ class _Bulleted extends StatelessWidget {
         SizedBox(height: context.space(8)),
         for (final t in items)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: context.insets(const EdgeInsets.only(bottom: 8)),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(top: 3),
+                  padding: context.insets(const EdgeInsets.only(top: 3)),
                   child: Icon(
                     AppIcons.warning,
                     size: context.iconSize(16),

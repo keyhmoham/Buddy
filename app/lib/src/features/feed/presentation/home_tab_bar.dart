@@ -164,7 +164,7 @@ class _Places extends StatelessWidget {
     final style = context.style;
     final chosen = tabs.indexWhere((t) => t.slot == selectedSlot);
     return Padding(
-      padding: const EdgeInsets.all(5),
+      padding: context.insets(const EdgeInsets.all(5)),
       child: LayoutBuilder(
         builder: (context, box) {
           final width = spread

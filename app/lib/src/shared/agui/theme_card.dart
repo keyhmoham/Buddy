@@ -246,14 +246,14 @@ class _Preview extends StatelessWidget {
       return Expanded(
         child: Container(
           height: 84,
-          padding: const EdgeInsets.all(8),
+          padding: context.insets(const EdgeInsets.all(8)),
           decoration: BoxDecoration(
             color: p.page,
             borderRadius: BorderRadius.circular(style.corner(12)),
             border: Border.all(color: p.outline),
           ),
           child: Container(
-            padding: const EdgeInsets.all(8),
+            padding: context.insets(const EdgeInsets.all(8)),
             decoration: BoxDecoration(
               color: p.card,
               borderRadius: BorderRadius.circular(style.corner(8)),
@@ -266,7 +266,7 @@ class _Preview extends StatelessWidget {
                   style: TextStyle(
                     color: p.ink,
                     fontWeight: context.weight(700),
-                    fontSize: 14,
+                    fontSize: context.text.body,
                   ),
                 ),
                 const Spacer(),
@@ -288,7 +288,7 @@ class _Preview extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
       child: Row(
         children: [
           panel(Brightness.light),

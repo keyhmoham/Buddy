@@ -24,10 +24,21 @@ void main() {
     expect(round.contains(const Offset(218, 12)), isFalse);
   });
 
-  test('bubble width follows the screen less 80dp, within bounds', () {
-    expect(TelegramChat.maxBubble(400), 320);
-    expect(TelegramChat.maxBubble(2000), 480);
-    expect(TelegramChat.maxBubble(200), 240);
+  testWidgets('a message takes its share of the window, within bounds', (
+    tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      Builder(
+        builder: (c) {
+          context = c;
+          return const SizedBox();
+        },
+      ),
+    );
+    expect(TelegramChat.maxBubble(context, 390), closeTo(290, 1));
+    expect(TelegramChat.maxBubble(context, 2000), 480);
+    expect(TelegramChat.maxBubble(context, 200), 240);
   });
 
   test('sender colours are stable per sender', () {

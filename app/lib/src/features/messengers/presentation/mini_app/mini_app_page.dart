@@ -35,7 +35,7 @@ Future<void> showMiniApp(BuildContext context, {required String title, required 
       barrierDismissible: false,
       builder: (_) => Dialog(
         clipBehavior: Clip.antiAlias,
-        insetPadding: const EdgeInsets.all(24),
+        insetPadding: context.insets(const EdgeInsets.all(24)),
         child: SizedBox(
           width: 440,
           height: size.height - 48 < 820 ? size.height - 48 : 820,
@@ -315,6 +315,7 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
         appBar: _state.fullscreen
             ? null
             : AppBar(
+                toolbarHeight: kToolbarHeight,
                 backgroundColor: header,
                 foregroundColor: onHeader,
                 surfaceTintColor: Colors.transparent,
@@ -371,7 +372,7 @@ class _Silent extends StatelessWidget {
   Widget build(BuildContext context) => Material(
         color: Theme.of(context).colorScheme.errorContainer,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          padding: context.insets(const EdgeInsets.fromLTRB(16, 8, 8, 8)),
           child: Row(children: [
             Expanded(child: Text(context.l10n.miniAppNotStarting, style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer))),
             TextButton(onPressed: onBrowser, child: Text(context.l10n.openInBrowser)),
@@ -389,7 +390,7 @@ class _Failed extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: context.insets(const EdgeInsets.all(24)),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(message, textAlign: TextAlign.center),
             SizedBox(height: context.space(16)),
@@ -437,14 +438,14 @@ class _BottomButtons extends StatelessWidget {
       final first = pos == 'top' || pos == 'left';
       final kids = first ? [second, main] : [main, second];
       content = vertical
-          ? Column(mainAxisSize: MainAxisSize.min, children: [for (final k in kids) Padding(padding: const EdgeInsets.only(bottom: 8), child: SizedBox(width: double.infinity, child: k))])
-          : Row(children: [for (final k in kids) Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: k))]);
+          ? Column(mainAxisSize: MainAxisSize.min, children: [for (final k in kids) Padding(padding: context.insets(const EdgeInsets.only(bottom: 8)), child: SizedBox(width: double.infinity, child: k))])
+          : Row(children: [for (final k in kids) Expanded(child: Padding(padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)), child: k))]);
     } else {
       content = SizedBox(width: double.infinity, child: main ?? second);
     }
     return Material(
       color: state.bottomBarColor ?? scheme.surfaceContainer,
-      child: SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(12, 10, 12, 10), child: content)),
+      child: SafeArea(top: false, child: Padding(padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)), child: content)),
     );
   }
 }

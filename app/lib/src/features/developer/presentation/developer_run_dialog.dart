@@ -93,7 +93,7 @@ class _RunDialogState extends State<RunDialog> {
       final op = '${s['operation'] ?? ''}';
       final err = '${s['error'] ?? ''}';
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 3)),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

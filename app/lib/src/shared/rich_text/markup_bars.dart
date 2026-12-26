@@ -46,10 +46,10 @@ class Palette extends StatelessWidget {
               child: InkWell(
                 onTap: () => onAdd(k),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
+                  padding: context.insets(const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 9,
-                  ),
+                  )),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -98,7 +98,7 @@ class FormatBar extends StatelessWidget {
           color: ThemeRoles.wellFill(context),
           borderRadius: context.corners(16),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
         child: Wrap(
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 0,
@@ -131,7 +131,7 @@ class FormatBar extends StatelessWidget {
               () => controller.insert('@'),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
               child: Text(
                 context.l10n.selectTextThenFormatIt,
                 style: TextStyle(

@@ -124,7 +124,7 @@ class ThemeCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+            padding: context.insets(const EdgeInsets.fromLTRB(8, 8, 8, 10)),
             child: Column(
               children: [
                 Container(

@@ -169,7 +169,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
         if (mobilePages.hasClients)
           mobilePages.animateToPage(
             0,
-            duration: const Duration(milliseconds: 320),
+            duration: context.motion(320),
             curve: Curves.easeOutCubic,
           );
       }

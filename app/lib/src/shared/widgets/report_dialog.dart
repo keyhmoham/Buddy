@@ -133,7 +133,7 @@ class _ReportDialogState extends State<_ReportDialog> {
         color: context.surfaceColor(SurfaceRole.page),
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: context.insets(const EdgeInsets.fromLTRB(20, 16, 20, 16)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

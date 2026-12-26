@@ -71,7 +71,7 @@ class ProgressView extends StatelessWidget {
           ),
           if (label != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: context.insets(const EdgeInsets.only(top: 6)),
               child: Text(label, style: VizText.subtitle(p)),
             ),
         ],
@@ -86,7 +86,7 @@ class ProgressView extends StatelessWidget {
       children: [
         if (label != null || text != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: context.insets(const EdgeInsets.only(bottom: 8)),
             child: Row(
               children: [
                 if (label != null)
@@ -327,7 +327,7 @@ class RatingView extends StatelessWidget {
           ),
         if (asBool(props['showValue']))
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 6),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6)),
             child: Text(formatValue(v, 'number:1'), style: VizText.value(p)),
           ),
       ],

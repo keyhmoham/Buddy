@@ -193,7 +193,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
     return [
       if (waiting)
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: context.insets(const EdgeInsets.only(top: 12)),
           child: SearchNetworksRow(
             query: q,
             search: _search,

@@ -123,7 +123,7 @@ abstract class LoadedState<T extends Loaded> extends State<T> {
     if (error != null) {
       return Center(
           child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: context.insets(const EdgeInsets.all(24)),
               child: Text(error!, textAlign: TextAlign.center)));
     }
     return RefreshIndicator(
@@ -149,9 +149,9 @@ class DeveloperCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.md)),
       child: SoftCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: context.insets(const EdgeInsets.all(AppSpacing.md)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             if (icon != null) ...[
@@ -201,7 +201,7 @@ class Figure extends StatelessWidget {
 }
 
 Widget empty(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+    padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.sm)),
     child: Text(text,
         style: TextStyle(
             color: Theme.of(context).colorScheme.onSurfaceVariant,

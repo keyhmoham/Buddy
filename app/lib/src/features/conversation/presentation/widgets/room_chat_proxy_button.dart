@@ -58,7 +58,7 @@ class ProxyOpenButton extends StatelessWidget {
           borderRadius: AppShape.borderRadius(context, 12),
           onTap: () => _open(context),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

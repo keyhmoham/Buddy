@@ -89,7 +89,7 @@ class _KeysState extends LoadedState<Keys> {
   @override
   Widget content(BuildContext context) {
     final keys = asJsonMaps(data['keys']);
-    return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
+    return ListView(padding: context.insets(const EdgeInsets.all(AppSpacing.md)), children: [
       DeveloperCard(
         title: context.l10n.apiKeys,
         trailing: FilledButton.icon(

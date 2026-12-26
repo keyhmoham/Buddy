@@ -234,13 +234,13 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
   Widget _invitesBanner(ColorScheme scheme) {
     if (_invites.isEmpty) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
+      padding: context.insets(const EdgeInsets.fromLTRB(
+          AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0)),
       child: Column(
         children: [
           for (final invite in _invites)
             Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
               child: SoftCard(
                 wash: true,
                 child: Row(
@@ -280,7 +280,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
         : _error != null
             ? Center(
                 child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    padding: context.insets(const EdgeInsets.all(AppSpacing.xl)),
                     child: Text(context.l10n.couldNotLoad3('$_error'),
                         textAlign: TextAlign.center)))
             : Column(
@@ -296,8 +296,8 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+            padding: context.insets(const EdgeInsets.fromLTRB(
+                AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm)),
             child: SkySectionHeader(
               icon: page.selectedIcon,
               title: context.l10n.data(page.label),
@@ -333,8 +333,8 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, 0),
+                padding: context.insets(const EdgeInsets.fromLTRB(
+                    AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, 0)),
                 child: Row(
                   children: [
                     if (Navigator.of(context).canPop())
@@ -356,8 +356,8 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
+                padding: context.insets(const EdgeInsets.fromLTRB(
+                    AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs)),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: SegmentedTabBar(
@@ -402,10 +402,10 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                 borderRadius: BorderRadius.zero,
                 border: false,
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(12, 18, 12, 24),
+                  padding: context.insets(const EdgeInsets.fromLTRB(12, 18, 12, 24)),
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                      padding: context.insets(const EdgeInsets.fromLTRB(12, 4, 12, 8)),
                       child: SkySectionHeader(
                         icon: AppIcons.code,
                         title: context.l10n.developerApi,
@@ -415,7 +415,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                     ),
                     for (var s = 0; s < _sections.length; s++) ...[
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+                        padding: context.insets(const EdgeInsets.fromLTRB(16, 18, 16, 6)),
                         child: EyebrowLabel(context.l10n.data(_sections[s].label),
                             color: scheme.primary),
                       ),
@@ -432,7 +432,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10),
+                padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(0, 10, 10, 10)),
                 child: Material(
                   color: context.surfaceColor(SurfaceRole.card),
                   clipBehavior: Clip.antiAlias,
@@ -469,7 +469,7 @@ class _DevNavTile extends StatelessWidget {
         ? ThemeRoles.selectedInk(context)
         : scheme.onSurfaceVariant;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 1)),
       child: Material(
         color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
         shape: const StadiumBorder(),

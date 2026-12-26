@@ -200,8 +200,8 @@ class AdminPageContentState extends State<AdminPageContent> {
         children: [
           if (errors.isNotEmpty)
             Container(
-              margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(16),
+              margin: context.insets(const EdgeInsets.only(bottom: 16)),
+              padding: context.insets(const EdgeInsets.all(16)),
               decoration: BoxDecoration(
                 color: Theme.of(context).colorScheme.errorContainer,
                 borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
@@ -524,7 +524,7 @@ class AdminPageContentState extends State<AdminPageContent> {
   void showUser(Map<String, dynamic> account, {int tab = 0}) => buildShowUser(this, account, tab: tab);
 
   Widget heading(String text) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+    padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 12)),
     child: AdminText(
       text,
       style: TextStyle(

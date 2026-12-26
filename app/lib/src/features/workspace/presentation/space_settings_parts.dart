@@ -32,17 +32,17 @@ class SpaceSettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(top: 18),
+      padding: context.insets(const EdgeInsets.only(top: 18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-            padding: const EdgeInsetsDirectional.only(start: 6, bottom: 6),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6, bottom: 6)),
             child: Text(label, style: SectionTitle.styleOf(context))),
         GlassSurface(
           borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
           child: Column(children: [
             if (empty != null)
               Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                  padding: context.insets(const EdgeInsets.fromLTRB(16, 14, 16, 6)),
                   child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(empty!,
@@ -60,7 +60,7 @@ class SpaceSettingsGroup extends StatelessWidget {
         ),
         if (footer != null)
           Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
+              padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6, top: 6)),
               child: Text(footer!,
                   style:
                       TextStyle(fontSize: context.text.small, color: colors.onSurfaceVariant))),
@@ -105,7 +105,7 @@ class SpaceSettingsRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
         child: Row(children: [
           lead,
           SizedBox(width: context.space(12)),
@@ -120,7 +120,7 @@ class SpaceSettingsRow extends StatelessWidget {
                         color: accent ? colors.primary : null)),
                 if (subtitle != null)
                   Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: context.insets(const EdgeInsets.only(top: 2)),
                       child: Text(subtitle!,
                           style: TextStyle(
                               fontSize: context.text.small,
@@ -144,7 +144,7 @@ class StatsStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
       decoration:
           context.surfaceDecoration(SurfaceRole.card, radius: AppShape.inner),
       child: Row(children: [

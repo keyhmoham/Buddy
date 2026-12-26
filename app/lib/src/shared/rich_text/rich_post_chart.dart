@@ -39,8 +39,8 @@ class ChartWidget extends StatelessWidget {
       }
     } else {
       final rawLabels =
-          data['labels'] is List ? data['labels'] as List : const [];
-      final raw = data['values'] is List ? data['values'] as List : const [];
+          data['labels'] is List ? data['labels'] as List : const <dynamic>[];
+      final raw = data['values'] is List ? data['values'] as List : const <dynamic>[];
       for (var i = 0; i < raw.length; i++) {
         add(i < rawLabels.length ? '${rawLabels[i]}' : '${i + 1}',
             _chartNum(raw[i]));
@@ -54,7 +54,7 @@ class ChartWidget extends StatelessWidget {
       return SizedBox(
         width: width,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: context.insets(const EdgeInsets.all(12)),
           decoration: context.surfaceDecoration(
               SurfaceRole.card,
               borderRadius: context.corners(16)),
@@ -91,7 +91,7 @@ class ChartWidget extends StatelessWidget {
             else
               for (var i = 0; i < values.length; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: context.insets(const EdgeInsets.only(bottom: 6)),
                   child: Row(children: [
                     SizedBox(
                       width: 72,

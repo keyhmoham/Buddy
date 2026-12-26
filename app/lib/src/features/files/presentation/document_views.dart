@@ -218,7 +218,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
     Widget cell(String text, {TextStyle? style, Color? fill}) => Container(
       constraints: const BoxConstraints(minWidth: 64, maxWidth: 260),
       color: fill,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 5)),
       child: Text(
         text,
         maxLines: 3,
@@ -278,7 +278,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
         if (widget.sheets.length > 1 || sheet.rows.length > _maxRows)
           Container(
             color: context.surfaceColor(SurfaceRole.inset),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 4)),
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: context.space(6),
@@ -293,7 +293,7 @@ class _SpreadsheetViewState extends State<SpreadsheetView> {
                   ),
                 if (sheet.rows.length > _maxRows)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
                     child: Text(
                       context.l10n.firstOfRows(_maxRows, sheet.rows.length),
                       style: TextStyle(
@@ -325,7 +325,7 @@ class SlidesView extends StatelessWidget {
     return ColoredBox(
       color: context.surfaceColor(SurfaceRole.page),
       child: ListView.separated(
-        padding: const EdgeInsets.all(18),
+        padding: context.insets(const EdgeInsets.all(18)),
         itemCount: slides.length,
         separatorBuilder: (_, __) => SizedBox(height: context.space(18)),
         itemBuilder: (context, i) {
@@ -341,7 +341,7 @@ class SlidesView extends StatelessWidget {
               AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Container(
-                  padding: const EdgeInsets.all(24),
+                  padding: context.insets(const EdgeInsets.all(24)),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: context.corners(12),
@@ -374,7 +374,7 @@ class SlidesView extends StatelessWidget {
                           SizedBox(height: context.space(16)),
                           for (final p in s.paragraphs.skip(1))
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
+                              padding: context.insets(const EdgeInsets.only(bottom: 8)),
                               child: Text(
                                 '•  $p',
                                 style: TextStyle(
@@ -408,13 +408,13 @@ class ArchiveListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ListView.separated(
-      padding: const EdgeInsets.all(12),
+      padding: context.insets(const EdgeInsets.all(12)),
       itemCount: items.length + 1,
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (context, i) {
         if (i == 0) {
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: context.insets(const EdgeInsets.only(bottom: 8)),
             child: Text(
               context.l10n.entriesInThisArchive(items.length),
               style: TextStyle(color: scheme.onSurfaceVariant),

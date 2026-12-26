@@ -173,7 +173,7 @@ class FloatingChatHeader extends StatelessWidget {
     final p = context.palette;
     const size = 40.0;
     final face = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
       child: LayoutBuilder(
         builder: (context, box) => Row(
         children: [

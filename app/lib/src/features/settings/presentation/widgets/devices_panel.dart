@@ -190,7 +190,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
       children: [
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
             child: Text(_error!, style: TextStyle(color: scheme.error)),
           ),
         if (!widget.embedded) ...[
@@ -299,10 +299,10 @@ class _DeviceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(
+      contentPadding: context.insets(const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.xs,
-      ),
+      )),
       leading: Icon(
         session.current ? AppIcons.smartphone : AppIcons.monitorSmartphone,
         color: scheme.primary,

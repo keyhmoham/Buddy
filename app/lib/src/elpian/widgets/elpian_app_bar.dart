@@ -76,7 +76,7 @@ class ElpianAppBar {
       scrolledUnderElevation:
           numProp(node, 'scrolledUnderElevation')?.toDouble(),
       titleSpacing: numProp(node, 'titleSpacing')?.toDouble(),
-      toolbarHeight: style?.height,
+      toolbarHeight: style?.height ?? kToolbarHeight,
       backgroundColor: style?.backgroundColor,
       foregroundColor: style?.color,
     );

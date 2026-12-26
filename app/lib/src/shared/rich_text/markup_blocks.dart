@@ -42,7 +42,7 @@ class BlockCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: context.insets(const EdgeInsets.only(bottom: 8)),
       child: Focus(
         skipTraversal: true,
         canRequestFocus: false,
@@ -61,7 +61,7 @@ class BlockCard extends StatelessWidget {
               width: active ? 1.5 : 1,
             ),
           ),
-          padding: const EdgeInsets.fromLTRB(6, 4, 6, 10),
+          padding: context.insets(const EdgeInsets.fromLTRB(6, 4, 6, 10)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -72,7 +72,7 @@ class BlockCard extends StatelessWidget {
                     child: MouseRegion(
                       cursor: SystemMouseCursors.grab,
                       child: Padding(
-                        padding: const EdgeInsets.all(6),
+                        padding: context.insets(const EdgeInsets.all(6)),
                         child: Icon(
                           AppIcons.gripVertical,
                           size: context.iconSize(18),
@@ -105,7 +105,7 @@ class BlockCard extends StatelessWidget {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(8, 2, 8, 0),
+                padding: context.insets(const EdgeInsets.fromLTRB(8, 2, 8, 0)),
                 child: _editor(context, scheme),
               ),
             ],
@@ -202,7 +202,7 @@ class BlockCard extends StatelessWidget {
       border: InputBorder.none,
       enabledBorder: InputBorder.none,
       focusedBorder: InputBorder.none,
-      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+      contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
     );
     Widget text(
       MarkupTextController c, {
@@ -253,7 +253,7 @@ class BlockCard extends StatelessWidget {
         );
       case DesignKind.quote:
         return Container(
-          padding: const EdgeInsetsDirectional.only(start: 12),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 12)),
           decoration: BoxDecoration(
             border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
           ),
@@ -285,7 +285,7 @@ class BlockCard extends StatelessWidget {
             color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: context.corners(12),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
           child: Focus(
             onFocusChange: (has) {
               if (has) onFocus(null);
@@ -324,7 +324,7 @@ class BlockCard extends StatelessWidget {
         );
       case DesignKind.divider:
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
           child: Divider(
             height: 1,
             color: scheme.outlineVariant.withValues(alpha: .8),

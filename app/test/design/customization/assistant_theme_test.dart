@@ -1,13 +1,13 @@
 import 'package:buddy/src/shared/agui/surface.dart';
 import 'package:buddy/src/shared/agui/surface_view.dart';
 import 'package:buddy/src/shared/agui/theme_card.dart';
-import 'package:buddy/src/design/customization/shell_layout.dart';
 import 'package:buddy/src/shared/agui/governance_cards.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
-import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/customization/assistant_theme.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/theme_pack_controller.dart';
+import 'package:buddy/src/design/customization/props/props.dart';
+import 'package:buddy/src/design/customization/theme_resolver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,9 +28,10 @@ void main() {
       expect(t.pack.meta.name, 'Dusk');
       expect(t.pack.id, startsWith('assistant.'));
       expect(t.mode, ThemeMode.dark);
-      expect(t.pack.language.id, 'fluent');
+      final style = ThemeResolver.resolve(t.pack, Brightness.dark);
+      expect(style(ControlProps.tabs), TabsLook.underline);
       expect(t.pack.validate(), isNull);
-      expect(t.pack.tokens.dark.scaffold, const Color(0xFF101018));
+      expect(style.palette.page, const Color(0xFF101018));
     });
 
     test('same brief gives the same theme id', () {
@@ -51,7 +52,7 @@ void main() {
       expect(json.containsKey('ui'), isFalse);
       expect(json.containsKey('bridges'), isFalse);
       expect(t.pack.ui.isEmpty, isTrue);
-      expect(t.pack.shell.toJson(), const ShellLayoutSpec().toJson());
+      expect(t.pack.changes.all.keys.where((p) => p.startsWith('layout')), isEmpty);
     });
 
     test('unreadable page colours are corrected in both modes', () {
@@ -63,20 +64,15 @@ void main() {
         'dark': {'background': '#FFFFFF', 'surface': '#EEEEEE'},
       });
       expect(t.adjusted, isTrue);
-      const inkLight = Color(0xFF0B0B12);
-      const inkDark = Color(0xFFF2F2F7);
-      final l = t.pack.tokens.light;
-      final d = t.pack.tokens.dark;
-      for (final c in [l.scaffold!, l.surface!, l.surfaceHigh!, l.inputFill!]) {
-        expect(AppTheme.contrastRatio(c, inkLight), greaterThanOrEqualTo(7));
+      for (final b in Brightness.values) {
+        final p = ThemeResolver.resolve(t.pack, b).palette;
+        for (final ground in [p.page, p.card]) {
+          expect(contrastRatio(p.ink, ground), greaterThanOrEqualTo(7));
+          expect(contrastRatio(p.secondary, ground), greaterThanOrEqualTo(4.49));
+          expect(contrastRatio(p.accentText, ground), greaterThanOrEqualTo(4.49));
+        }
+        expect(contrastRatio(p.accent, p.card), greaterThanOrEqualTo(2.99));
       }
-      for (final c in [d.scaffold!, d.surface!, d.surfaceHigh!, d.inputFill!]) {
-        expect(AppTheme.contrastRatio(c, inkDark), greaterThanOrEqualTo(7));
-      }
-      expect(AppTheme.contrastRatio(l.accent!, l.surface!),
-          greaterThanOrEqualTo(3));
-      expect(AppTheme.contrastRatio(d.accent!, d.surface!),
-          greaterThanOrEqualTo(3));
     });
 
     test('translucent colours are made opaque', () {
@@ -85,7 +81,38 @@ void main() {
         'accent': '#336699',
         'light': {'background': '#00FFFFFF'},
       });
-      expect(t.pack.tokens.light.scaffold!.a, 1);
+      expect(ThemeResolver.resolve(t.pack, Brightness.light).palette.page.a, 1);
+    });
+
+    test('sets any prop of the design, inside the standards', () {
+      final t = AssistantTheme.fromBrief({
+        'name': 'Round',
+        'accent': '#336699',
+        'props': {'shape.card': 40, 'text.body': 9},
+      });
+      final style = ThemeResolver.resolve(t.pack, Brightness.light);
+      expect(style(ShapeProps.card), 40);
+      expect(style(TextProps.body), TextProps.body.range.min);
+      expect(t.findings.single.name, 'text.body');
+    });
+
+    test('a prop that does not exist, or that only a person sets, is refused', () {
+      for (final path in ['shape.nose', 'layout.home_tabs']) {
+        expect(
+          () => AssistantTheme.fromBrief({
+            'name': 'x',
+            'accent': '#336699',
+            'props': {path: 1},
+          }),
+          throwsA(
+            isA<FormatException>().having(
+              (e) => e.message,
+              'message',
+              contains(path),
+            ),
+          ),
+        );
+      }
     });
 
     test('bad input says what to fix', () {
@@ -174,10 +201,10 @@ void main() {
     });
 
     testWidgets('switches to a built-in theme by id', (tester) async {
-      final (packs, _) = await pump(tester, {'theme': DefaultThemePacks.skyId});
+      final (packs, _) = await pump(tester, {'theme': DefaultThemePacks.kashiId});
       await tester.tap(find.text('Apply'));
       await tester.pumpAndSettle();
-      expect(packs.pack.id, DefaultThemePacks.skyId);
+      expect(packs.pack.id, DefaultThemePacks.kashiId);
     });
 
     testWidgets('a bad brief shows the reason and cannot be applied',

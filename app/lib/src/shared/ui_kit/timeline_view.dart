@@ -71,7 +71,7 @@ class KeyValueList extends StatelessWidget {
     final vertical = props['layout'] == 'vertical' || columns > 1;
     Widget entry((String, Widget) e) => vertical
         ? Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 6)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -84,7 +84,7 @@ class KeyValueList extends StatelessWidget {
             ),
           )
         : Container(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),
             decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: p.grid))),
             child: Row(children: [
@@ -164,7 +164,7 @@ class TimelineView extends StatelessWidget {
                   SizedBox(width: context.space(10)),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(bottom: 14, top: 2),
+                      padding: context.insets(const EdgeInsets.only(bottom: 14, top: 2)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
@@ -189,7 +189,7 @@ class TimelineView extends StatelessWidget {
                           if (field(rows[i], sf) != null ||
                               field(rows[i], 'subtitle') != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: 2),
+                              padding: context.insets(const EdgeInsets.only(top: 2)),
                               child: Text(
                                   asText(field(rows[i], sf) ??
                                       field(rows[i], 'subtitle')),
@@ -198,7 +198,7 @@ class TimelineView extends StatelessWidget {
                             ),
                           if (field(rows[i], 'status') != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: 6),
+                              padding: context.insets(const EdgeInsets.only(top: 6)),
                               child: Pill(
                                   text: asText(field(rows[i], 'status')),
                                   color: p.status(

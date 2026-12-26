@@ -41,7 +41,7 @@ Future<bool> showAgentConsent(BuildContext context, {required String platformNam
 }
 
 Widget _bullet(BuildContext context, IconData icon, String text) => Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: context.insets(const EdgeInsets.only(bottom: 12)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: context.iconSize(20), color: Theme.of(context).colorScheme.primary),
         SizedBox(width: context.space(12)),
@@ -124,7 +124,7 @@ class _AskSheetState extends State<_AskSheet> {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (widget.selectedCount != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: context.insets(const EdgeInsets.only(bottom: 10)),
               child: Chip(avatar: Icon(AppIcons.check, size: context.iconSize(16)), label: Text(widget.selectedCount == 1 ? context.l10n.aboutTheMessageYouChose : context.l10n.aboutCountMessages('${widget.selectedCount}'))),
             ),
           Wrap(spacing: context.space(8), runSpacing: context.space(4), children: [
@@ -225,7 +225,7 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
         constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width * .92).clamp(260.0, 620.0)),
         child: Container(
           key: ValueKey('agent-${e.runId}'),
-          margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.sm),
+          margin: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.sm)),
           padding: ThemeChrome.chatBubblePadding(context),
           // The pack's own bubble, in its agent tint: never mistaken for a message that was sent.
           decoration: ThemeChrome.chatBubble(context, mine: false, agent: true),

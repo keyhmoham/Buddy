@@ -124,7 +124,7 @@ class _KitCalendarState extends State<KitCalendar> {
                                   Container(
                                     width: 5,
                                     height: 5,
-                                    margin: const EdgeInsetsDirectional.only(top: 3, start: 1, end: 1),
+                                    margin: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 3, start: 1, end: 1)),
                                     decoration: BoxDecoration(color: sel ? s.onPrimary : colorOf(e), shape: BoxShape.circle),
                                   ),
                               ]),
@@ -156,8 +156,8 @@ class _KitCalendarState extends State<KitCalendar> {
         SizedBox(height: context.space(12)),
         for (final e in listed)
           Container(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            margin: context.insets(const EdgeInsets.only(bottom: 6)),
+            padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)),
             decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 4, height: 32, decoration: BoxDecoration(color: colorOf(e), borderRadius: context.corners(2))),

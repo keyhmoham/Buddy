@@ -295,7 +295,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
                 _publish,
           },
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
             child: Column(
               children: [
                 _header(wide, box.maxWidth < 520),
@@ -311,7 +311,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
                         ? const SizedBox(width: double.infinity)
                         : Container(
                             alignment: AlignmentDirectional.centerStart,
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding: context.insets(const EdgeInsets.only(bottom: 8)),
                             child: FormatBar(
                               controller: _activeText!,
                               onLink: _insertLink,
@@ -331,10 +331,10 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsetsDirectional.only(
+                                    padding: context.insetsDirectional(const EdgeInsetsDirectional.only(
                                       start: 4,
                                       bottom: 6,
-                                    ),
+                                    )),
                                     child: Text(
                                       context.l10n.livePreview,
                                       style: SectionTitle.styleOf(context),
@@ -413,7 +413,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
 
   Widget _designer(ColorScheme scheme) => ReorderableListView.builder(
     buildDefaultDragHandles: false,
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: context.insets(const EdgeInsets.only(bottom: 12)),
     itemCount: _blocks.length,
     onReorder: (from, to) => setState(() {
       final b = _blocks.removeAt(from);
@@ -557,7 +557,7 @@ class _Preview extends StatelessWidget {
               ),
             )
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: context.insets(const EdgeInsets.all(16)),
               child: DefaultTextStyle.merge(
                 style: TextStyle(fontSize: context.text.body, height: 1.45),
                 child: RichPostContent(markup),

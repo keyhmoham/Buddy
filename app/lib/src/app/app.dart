@@ -117,6 +117,7 @@ class _BuddyAppState extends State<BuddyApp> {
         brightness,
         accent: settings.accent,
         paletteId: settings.paletteId,
+        highContrast: MediaQuery.highContrastOf(context),
         // Follows the window only where the theme treats windows differently.
         window: themePacks.pack.changes.windows.isEmpty
             ? WindowKind.phone

@@ -120,7 +120,7 @@ class _BoardItemViewState extends State<BoardItemView> {
       case DeskItemKind.note:
         final ink = BoardInk.of(scheme, item.color, fallback: 'yellow');
         return Container(
-          padding: const EdgeInsets.all(12),
+          padding: context.insets(const EdgeInsets.all(12)),
           decoration: BoxDecoration(
             color: ink.soft,
             borderRadius: context.corners(6),

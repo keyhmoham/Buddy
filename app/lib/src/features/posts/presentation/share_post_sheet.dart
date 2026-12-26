@@ -219,7 +219,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 4),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 14, 8, 4)),
             child: Row(
               children: [
                 Expanded(
@@ -240,7 +240,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
             child: CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  padding: context.insets(const EdgeInsets.fromLTRB(16, 4, 16, 0)),
                   sliver: SliverList.list(
                     children: [
                       SharePostPreview(post: post),
@@ -294,7 +294,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                 ),
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
                     child: _loading && _spaces.isEmpty
                         ? Skeleton(
                             child: Wrap(
@@ -391,7 +391,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                   ),
                 ),
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  padding: context.insets(const EdgeInsets.fromLTRB(16, 12, 16, 8)),
                   sliver: SliverToBoxAdapter(
                     child: ShareSectionLabel(context.l10n.sendToAChat),
                   ),
@@ -414,7 +414,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+                    padding: context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 12)),
                     sliver: SliverList.builder(
                       itemCount: chats.length,
                       itemBuilder: (context, i) {
@@ -445,7 +445,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
     duration: context.motion(180),
     alignment: Alignment.bottomCenter,
     child: Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+      padding: context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 14)),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: scheme.outlineVariant.withValues(alpha: .5)),

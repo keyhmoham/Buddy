@@ -341,7 +341,7 @@ class TaskRow extends StatelessWidget {
             context.metrics.gutter,
             0,
             context.metrics.gutter,
-            16,
+            context.space(16),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -350,12 +350,12 @@ class TaskRow extends StatelessWidget {
               SheetTitle('${task['title']}', text: _state(context)),
               if (detail.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                  padding: context.insets(const EdgeInsets.fromLTRB(4, 0, 4, 16)),
                   child: AutoDirection(text: detail, child: Text(detail)),
                 ),
               for (final (i, (label, act)) in _acts(context).indexed)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
+                  padding: context.insets(const EdgeInsets.only(top: 8)),
                   child: WideButton(
                     label: label,
                     quiet: i > 0,
@@ -466,7 +466,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
       color: ThemeRoles.selectedFill(context),
       borderRadius: context.corners(16),
       child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
+        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
         child: Row(
           children: [
             Icon(

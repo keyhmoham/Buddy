@@ -56,12 +56,12 @@ class DeskDock extends StatelessWidget {
                 Container(
                   width: 1,
                   height: item * .7,
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  margin: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
                   color: scheme.outlineVariant,
                 ),
                 if (tools.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: context.insets(const EdgeInsets.symmetric(horizontal: 8)),
                     child: Text(context.l10n.openAppsShowUpHere,
                         style: Theme.of(context)
                             .textTheme
@@ -86,7 +86,7 @@ class DeskDock extends StatelessWidget {
                   child: focus == null
                       ? const SizedBox.shrink()
                       : Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 6),
+                          padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 6)),
                           child: _DockButton(
                             size: item,
                             icon: AppIcons.panelsTopLeft,
@@ -240,7 +240,7 @@ class _DockToolState extends State<_DockTool> {
     final s = widget.size;
     final lifted = _hover || widget.selected;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: context.insets(const EdgeInsets.symmetric(horizontal: 4)),
       child: Tooltip(
         message:
             '${widget.name} · ${widget.count == 1 ? '1 window' : '${widget.count} windows'}',
@@ -295,7 +295,7 @@ class _DockToolState extends State<_DockTool> {
                                     18),
                                   onTap: widget.onClose,
                                   child: Padding(
-                                    padding: const EdgeInsets.all(2),
+                                    padding: context.insets(const EdgeInsets.all(2)),
                                     child: Icon(AppIcons.close,
                                         size: context.iconSize(13),
                                         color: scheme.onInverseSurface),
@@ -331,7 +331,7 @@ class _DockToolState extends State<_DockTool> {
                                   width: 4,
                                   height: 4,
                                   margin:
-                                      const EdgeInsets.symmetric(horizontal: 1),
+                                      context.insets(const EdgeInsets.symmetric(horizontal: 1)),
                                   decoration: BoxDecoration(
                                       color: scheme.onSurfaceVariant,
                                       shape: BoxShape.circle),

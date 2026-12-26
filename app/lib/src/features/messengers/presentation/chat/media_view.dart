@@ -247,7 +247,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 260),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Container(
               width: 40,
@@ -317,7 +317,7 @@ class _Pill extends StatelessWidget {
   final String label;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
         decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: context.iconSize(14), color: Colors.white),
@@ -336,7 +336,7 @@ class ImageViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: TextStyle(fontSize: context.text.body)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
+        appBar: AppBar(toolbarHeight: kToolbarHeight, backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: TextStyle(fontSize: context.text.body)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
         body: Dismissible(
           key: const ValueKey('viewer'),
           direction: DismissDirection.vertical,

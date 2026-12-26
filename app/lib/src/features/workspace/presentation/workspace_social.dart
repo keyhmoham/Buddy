@@ -196,7 +196,7 @@ class _SocialFeedState extends State<SocialFeed> {
   Widget build(BuildContext context) {
     final workspace = widget.workspace;
     final header = Padding(
-      padding: const EdgeInsets.all(18),
+      padding: context.insets(const EdgeInsets.all(18)),
       child: Row(
         children: [
           Expanded(
@@ -228,7 +228,7 @@ class _SocialFeedState extends State<SocialFeed> {
     } else if (posts.isEmpty) {
       postWidgets.add(
         Padding(
-          padding: const EdgeInsets.all(28),
+          padding: context.insets(const EdgeInsets.all(28)),
           child: Center(
             child: Text(
               context.l10n.noPostsInThisWorkspaceYet,
@@ -286,7 +286,7 @@ class _SocialFeedState extends State<SocialFeed> {
               ],
             )
           : ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: context.insets(const EdgeInsets.symmetric(horizontal: 12)),
               children: postWidgets,
             ),
     );
@@ -305,7 +305,7 @@ class _SocialFeedState extends State<SocialFeed> {
   Widget _composer(BuildContext context) {
     final p = context.palette;
       return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
+        padding: context.insets(const EdgeInsets.only(bottom: 10)),
         child: ListCard(
           children: [
             AppRow(

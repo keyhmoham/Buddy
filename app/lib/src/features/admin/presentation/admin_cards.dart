@@ -39,7 +39,7 @@ class AdminStatCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final accent = tone ?? scheme.primary;
     final body = Padding(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      padding: context.insets(const EdgeInsets.fromLTRB(18, 16, 18, 16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           if (icon != null) ...[
@@ -144,7 +144,7 @@ class AdminSectionCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 14, 0),
+          padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 14, 0)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
             if (icon != null) ...[
               Icon(icon, size: context.iconSize(20), color: scheme.primary),
@@ -236,7 +236,7 @@ class AdminHeroCard extends StatelessWidget {
           ],
         ]);
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: context.insets(const EdgeInsets.all(24)),
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)+ 4),
@@ -268,7 +268,7 @@ class AdminStatusPill extends StatelessWidget {
     final color = adminToneColor(context, adminTone(normalized));
     final label = normalized.isEmpty ? 'unknown' : normalized;
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4)),
       decoration: BoxDecoration(
           color: color.withValues(alpha: .15),
           borderRadius: context.corners(999)),

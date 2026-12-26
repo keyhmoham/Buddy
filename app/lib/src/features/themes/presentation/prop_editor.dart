@@ -205,7 +205,7 @@ class _NumberEditor extends StatelessWidget {
         ),
         for (final n in rule.also)
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 8),
+            padding: context.insetsDirectional(const EdgeInsetsDirectional.only(start: 8)),
             child: ChoiceChip(
               label: Text(numberLabel(rule, n)),
               selected: special && value == n,
@@ -262,7 +262,7 @@ class _ColorWell extends StatelessWidget {
         },
         customBorder: context.style.shape(context.corner(12)),
         child: Padding(
-          padding: const EdgeInsets.all(6),
+          padding: context.insets(const EdgeInsets.all(6)),
           child: DecoratedBox(
             decoration: ShapeDecoration(
               color: color,

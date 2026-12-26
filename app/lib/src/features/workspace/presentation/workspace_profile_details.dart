@@ -30,7 +30,7 @@ class FactsRow extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
+              padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
               child: Column(
                 children: [
                   Text(
@@ -80,7 +80,7 @@ class PersonProfileDetail extends StatelessWidget {
       if (posts.isEmpty) _EmptyNote(context.l10n.noPostsYet2),
       for (final p in posts.take(5))
         Padding(
-          padding: const EdgeInsets.all(12),
+          padding: context.insets(const EdgeInsets.all(12)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -179,7 +179,7 @@ class BotProfileDetail extends StatelessWidget {
             title: context.l10n.entities,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: context.insets(const EdgeInsets.symmetric(vertical: 12)),
                 child: Wrap(
                   spacing: context.space(8),
                   runSpacing: context.space(8),

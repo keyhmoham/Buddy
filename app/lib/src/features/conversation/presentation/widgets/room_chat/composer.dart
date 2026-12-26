@@ -30,8 +30,8 @@ mixin _RoomChatComposer on _RoomChatBase {
     final target = editing ?? _replyTo!;
     final who = _isMine(target) ? 'yourself' : _senderOf(target).name;
     return Container(
-      margin: const EdgeInsets.fromLTRB(4, 2, 4, 6),
-      padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6),
+      margin: context.insets(const EdgeInsets.fromLTRB(4, 2, 4, 6)),
+      padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6)),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
         borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
@@ -112,7 +112,7 @@ mixin _RoomChatComposer on _RoomChatBase {
       if (widget.composerBar case final Widget bar) return bar;
       return Container(
         constraints: const BoxConstraints(minHeight: _composerHeight),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
         decoration: BoxDecoration(
           color: context.palette.card,
           borderRadius: BorderRadius.circular(
@@ -157,7 +157,7 @@ mixin _RoomChatComposer on _RoomChatBase {
           children: [
             if (_drafts.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(4, 2, 4, 6),
+                padding: context.insets(const EdgeInsets.fromLTRB(4, 2, 4, 6)),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Wrap(
@@ -169,7 +169,7 @@ mixin _RoomChatComposer on _RoomChatBase {
               ),
             if (_mentions.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(6, 2, 6, 4),
+                padding: context.insets(const EdgeInsets.fromLTRB(6, 2, 6, 4)),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Wrap(
@@ -225,7 +225,7 @@ mixin _RoomChatComposer on _RoomChatBase {
                 constraints: BoxConstraints(maxHeight: math.min(300, MediaQuery.sizeOf(context).height * .38)),
                 child: SingleChildScrollView(
                   key: const ValueKey('bot-keyboard'),
-                  padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
+                  padding: context.insets(const EdgeInsets.fromLTRB(2, 4, 2, 6)),
                   child: widget.keyboardPanel!,
                 ),
               ),
@@ -236,7 +236,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     final deps = widget.dependencies;
     final banner = widget.suggestions && deps != null
         ? Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: context.insets(const EdgeInsets.only(bottom: 6)),
             child: SuggestionBanner(
               dependencies: deps,
               onOpenTasks: () => showTasksPanel(context, deps),
@@ -295,7 +295,7 @@ mixin _RoomChatComposer on _RoomChatBase {
         hintMaxLines: 1,
         filled: false,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        contentPadding: context.insets(const EdgeInsets.symmetric(horizontal: 4, vertical: 8)),
         hintStyle: TextStyle(
           fontSize: context.text.body,
           fontWeight: FontWeight.w400,

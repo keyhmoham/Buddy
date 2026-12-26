@@ -25,7 +25,7 @@ Widget buildSandboxesPage(AdminPageContentState state) {
     Widget list(List<Map<String, dynamic>> values, String empty) =>
         values.isEmpty
         ? Padding(
-            padding: const EdgeInsets.all(12),
+            padding: state.context.insets(const EdgeInsets.all(12)),
             child: AdminText(empty, style: state.muted()),
           )
         : Column(
@@ -38,7 +38,7 @@ Widget buildSandboxesPage(AdminPageContentState state) {
                   ),
                   title: AdminText(
                     '${asJsonMap(row['project'])['name'] ?? row['machine'] ?? row['name'] ?? 'Unknown machine'}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: state.context.weight(700)),
                   ),
                   subtitle: SelectableText(
                     state.context.l10n.started2("${row['id']}", adminDate(row['started_at'] ?? row['created_at'])),
@@ -53,9 +53,9 @@ Widget buildSandboxesPage(AdminPageContentState state) {
                     else
                       TextButton.icon(
                         onPressed: () => state.terminateSandbox(row),
-                        icon: const Icon(
+                        icon: Icon(
                           AppIcons.power,
-                          size: 18,
+                          size: state.context.iconSize(18),
                         ),
                         label: AdminText(state.context.l10n.terminate),
                       ),
@@ -106,21 +106,21 @@ Widget buildSandboxesPage(AdminPageContentState state) {
           ],
         ),
         if (stray.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           AdminSectionCard(
             title: state.context.l10n.notUsedByAProject,
             icon: AppIcons.warning,
             subtitle:
                 state.context.l10n.theseRunAtTheProviderBut,
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
             child: list(stray, state.context.l10n.none),
           ),
         ],
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: state.context.l10n.projectsComputers,
           icon: AppIcons.folder,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: list(mine, state.context.l10n.noProjectComputerIsRunningRight),
         ),
       ],
@@ -177,7 +177,7 @@ Widget buildStoragePage(AdminPageContentState state) {
     Widget list(List<Map<String, dynamic>> values, String empty) =>
         values.isEmpty
         ? Padding(
-            padding: const EdgeInsets.all(12),
+            padding: state.context.insets(const EdgeInsets.all(12)),
             child: AdminText(empty, style: state.muted()),
           )
         : Column(
@@ -190,7 +190,7 @@ Widget buildStoragePage(AdminPageContentState state) {
                   ),
                   title: AdminText(
                     '${asJsonMap(v['project'])['name'] ?? v['name'] ?? v['id']}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+                    style: TextStyle(fontWeight: state.context.weight(700)),
                   ),
                   subtitle: SelectableText(
                     [
@@ -249,27 +249,27 @@ Widget buildStoragePage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.searchByProjectVolumeNameOr,
           onChanged: (_) => state.update(() {}),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: state.context.l10n.projects(used.length),
           icon: AppIcons.folder,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: list(used, state.context.l10n.noVolumeHoldsAProjectS),
         ),
         if (unused.isNotEmpty) ...[
-          const SizedBox(height: 16),
+          SizedBox(height: state.context.space(16)),
           AdminSectionCard(
             title: state.context.l10n.noProject(unused.length),
             icon: AppIcons.brushCleaning,
             subtitle:
                 state.context.l10n.nothingOnThisNodeUsesThese,
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
             child: list(unused, state.context.l10n.none),
           ),
         ],
@@ -333,7 +333,7 @@ Widget buildCategoriesPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         state.toolbar(
           AdminSearchField(
             controller: state.search,
@@ -343,32 +343,32 @@ Widget buildCategoriesPage(AdminPageContentState state) {
           [
             FilledButton.icon(
               onPressed: () => state.addCategory(enabled),
-              icon: const Icon(AppIcons.plus, size: 18),
+              icon: Icon(AppIcons.plus, size: state.context.iconSize(18)),
               label: AdminText(state.context.l10n.addCategory),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         AdminSectionCard(
           title: 'Built-in',
           icon: AppIcons.package,
           subtitle: state.context.l10n.selectedCategoriesAreOfferedWhenListing,
           child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: state.context.space(8),
+            runSpacing: state.context.space(8),
             children: [
               for (final e in builtIn.entries)
                 if (match(e.key))
                   FilterChip(
                     selected: enabled.contains(e.key),
-                    avatar: Icon(e.value, size: 18),
+                    avatar: Icon(e.value, size: state.context.iconSize(18)),
                     label: AdminText(label(e.key)),
                     onSelected: (_) => toggle(e.key),
                   ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminSectionCard(
           title: state.context.l10n.custom,
           icon: AppIcons.tag,
@@ -380,8 +380,8 @@ Widget buildCategoriesPage(AdminPageContentState state) {
                   style: state.muted(),
                 )
               : Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                  spacing: state.context.space(8),
+                  runSpacing: state.context.space(8),
                   children: [
                     for (final id in custom)
                       if (match(id))
@@ -389,10 +389,10 @@ Widget buildCategoriesPage(AdminPageContentState state) {
                           label: AdminText(label(id)),
                           avatar: Icon(
                             AppIcons.tag,
-                            size: 18,
+                            size: state.context.iconSize(18),
                             color: scheme.primary,
                           ),
-                          deleteIcon: const Icon(AppIcons.close, size: 18),
+                          deleteIcon: Icon(AppIcons.close, size: state.context.iconSize(18)),
                           deleteButtonTooltipMessage: state.context.l10n.remove,
                           onDeleted: () => toggle(id),
                         ),

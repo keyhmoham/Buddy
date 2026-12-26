@@ -63,7 +63,7 @@ class _AppPairsEditorState extends State<AppPairsEditor> {
       AppFieldLabel(widget.label, hint: widget.hint),
       for (var i = 0; i < rows.length; i++)
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: context.insets(const EdgeInsets.only(bottom: 8)),
           child: Row(children: [
             Expanded(
               child: TextField(

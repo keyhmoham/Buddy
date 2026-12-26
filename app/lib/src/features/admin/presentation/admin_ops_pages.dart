@@ -7,7 +7,6 @@ import '../../../design/theme/pack_switch.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_inputs.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
@@ -21,7 +20,7 @@ import 'admin_widgets.dart';
 Widget buildLiveChip(AdminPageContentState state, String period) => FilterChip(
     selected: state.live,
     showCheckmark: false,
-    avatar: Icon(state.live ? AppIcons.radio : AppIcons.pause, size: 18),
+    avatar: Icon(state.live ? AppIcons.radio : AppIcons.pause, size: state.context.iconSize(18)),
     label: AdminText(state.live ? state.context.l10n.live(period) : state.context.l10n.paused),
     onSelected: (value) => state.update(() => state.live = value),
   );
@@ -48,23 +47,23 @@ Widget buildNodePage(AdminPageContentState state) {
                 '${node['id'] ?? 'This node'}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: AppText.lead,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontSize: state.context.text.lead,
+                  fontWeight: state.context.weight(700),
                 ),
               ),
             ),
             state.liveChip('5s'),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminSectionCard(
           title: state.context.l10n.resources,
           icon: AppIcons.gauge,
           child: Wrap(
             alignment: WrapAlignment.spaceAround,
-            spacing: 12,
-            runSpacing: 12,
+            spacing: state.context.space(12),
+            runSpacing: state.context.space(12),
             children: [
               AdminGauge(
                 label: state.context.l10n.cpuLoad,
@@ -79,7 +78,7 @@ Widget buildNodePage(AdminPageContentState state) {
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminGrid(
           children: [
             AdminStatCard(
@@ -113,7 +112,7 @@ Widget buildNodePage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         LayoutBuilder(
           builder: (context, constraints) {
             final narrow = constraints.maxWidth < 700;
@@ -150,14 +149,14 @@ Widget buildNodePage(AdminPageContentState state) {
             );
           },
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminSectionCard(
           title: state.context.l10n.moduleHealth,
           icon: AppIcons.shieldPlus,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: plugins.isEmpty
               ? Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: state.context.insets(const EdgeInsets.all(12)),
                   child: AdminText(state.context.l10n.noTelemetryYet, style: state.muted()),
                 )
               : Column(
@@ -174,7 +173,7 @@ Widget buildNodePage(AdminPageContentState state) {
                         ),
                         title: AdminText(
                           '${p['name']}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: state.context.weight(700)),
                         ),
                         subtitle: AdminText('${p['message'] ?? ''}'),
                         trailing: AdminStatusPill(
@@ -184,14 +183,14 @@ Widget buildNodePage(AdminPageContentState state) {
                   ],
                 ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminSectionCard(
           title: state.context.l10n.mesh,
           icon: AppIcons.hub,
-          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
           child: nodes.isEmpty
               ? Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: state.context.insets(const EdgeInsets.all(12)),
                   child: AdminText(
                     state.context.l10n.thisNodeIsNotFederatedWith,
                     style: state.muted(),
@@ -209,7 +208,7 @@ Widget buildNodePage(AdminPageContentState state) {
                         ),
                         title: AdminText(
                           '${n['id']}${n['id'] == mesh['local_node'] ? ' (s node)' : ''}${n['is_central'] == true ? ' · central' : ''}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: TextStyle(fontWeight: state.context.weight(700)),
                         ),
                         subtitle: AdminText(
                           state.context.l10n.lastSeen("${n['url'] ?? ''}", adminDate(n['last_seen'])),
@@ -282,13 +281,13 @@ Widget buildNodePluginsPage(AdminPageContentState state) {
             ),
           ],
         ),
-        const SizedBox(height: 18),
+        SizedBox(height: state.context.space(18)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.searchNamespacesAndAdapters,
           onChanged: (_) => state.update(() {}),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: state.context.space(12)),
         AdminFilterChips<String>(
           selected: state.filter,
           onSelected: (v) => state.update(() => state.filter = v),
@@ -315,11 +314,11 @@ Widget buildNodePluginsPage(AdminPageContentState state) {
               ),
           ],
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: state.context.space(16)),
         for (final group in groups.entries) ...[
           AdminSectionCard(
             title: group.key,
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            padding: state.context.insets(const EdgeInsets.fromLTRB(8, 0, 8, 8)),
             child: Column(
               children: [
                 for (final p in group.value)
@@ -332,7 +331,7 @@ Widget buildNodePluginsPage(AdminPageContentState state) {
                     ),
                     title: AdminText(
                       '${p['name']}${p['version'] == null ? '' : '  v${p['version']}'}',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                      style: TextStyle(fontWeight: state.context.weight(700)),
                     ),
                     subtitle: AdminText(
                       [
@@ -384,7 +383,7 @@ Widget buildNodePluginsPage(AdminPageContentState state) {
               ],
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: state.context.space(14)),
         ],
         if (groups.isEmpty)
           AdminEmptyState(
@@ -476,12 +475,12 @@ Widget buildLogsPage(AdminPageContentState state) {
                   );
                 }
               },
-              icon: const Icon(AppIcons.copy, size: 18),
+              icon: Icon(AppIcons.copy, size: state.context.iconSize(18)),
             ),
           ],
         ),
         if (recent.isNotEmpty) ...[
-          const SizedBox(height: 14),
+          SizedBox(height: state.context.space(14)),
           AdminSectionCard(
             title: state.context.l10n.eventsPerMinute,
             icon: AppIcons.chartNoAxesCombined,
@@ -511,13 +510,13 @@ Widget buildLogsPage(AdminPageContentState state) {
             ),
           ),
         ],
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         AdminSearchField(
           controller: state.search,
           hint: state.context.l10n.filterByText,
           onChanged: (_) => state.update(() {}),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: state.context.space(14)),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppShape.innerOf(state.context)- 4),
           child: Container(
@@ -526,7 +525,7 @@ Widget buildLogsPage(AdminPageContentState state) {
             child: Column(
               children: [
                 Container(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                  padding: state.context.insets(const EdgeInsets.fromLTRB(16, 10, 16, 10)),
                   color: const Color(0xFF0D1A2B),
                   child: Row(
                     children: [
@@ -543,9 +542,9 @@ Widget buildLogsPage(AdminPageContentState state) {
                             shape: BoxShape.circle,
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        SizedBox(width: state.context.space(6)),
                       ],
-                      const SizedBox(width: 8),
+                      SizedBox(width: state.context.space(8)),
                       Expanded(
                         child: AdminText(
                           '${rows.length} lines${all.length >= 500 ? ' · showing latest' : ''}',
@@ -553,7 +552,7 @@ Widget buildLogsPage(AdminPageContentState state) {
                             color: Theme.of(
                               state.context,
                             ).colorScheme.onSurfaceVariant,
-                            fontSize: AppText.small,
+                            fontSize: state.context.text.small,
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -574,7 +573,7 @@ Widget buildLogsPage(AdminPageContentState state) {
                           ),
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.all(14),
+                          padding: state.context.insets(const EdgeInsets.all(14)),
                           itemCount: rows.length,
                           itemBuilder: (_, index) {
                             final line = rows[index];
@@ -593,7 +592,7 @@ Widget buildLogsPage(AdminPageContentState state) {
                               style: TextStyle(
                                 color: color,
                                 fontFamily: 'monospace',
-                                fontSize: AppText.small,
+                                fontSize: state.context.text.small,
                                 height: 1.55,
                               ),
                             );
@@ -604,7 +603,7 @@ Widget buildLogsPage(AdminPageContentState state) {
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: state.context.space(8)),
         AdminText(
           state.live ? state.context.l10n.updatedAtLive(TimeOfDay.now().format(state.context)) : state.context.l10n.updatedAtPaused(TimeOfDay.now().format(state.context)),
           style: state.muted(),

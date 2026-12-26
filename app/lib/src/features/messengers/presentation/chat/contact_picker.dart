@@ -110,7 +110,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
                 Text(phone, textDirection: TextDirection.ltr, style: TextStyle(color: scheme.onSurfaceVariant)),
               ])),
             ]),
-            if (how.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.sm), child: Text(how, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+            if (how.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: AppSpacing.sm)), child: Text(how, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -143,13 +143,13 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
       final l = _letter(c.person.label);
       if (l != letter) {
         letter = l;
-        items.add(Padding(padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: context.weight(700), fontSize: context.text.label))));
+        items.add(Padding(padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4)), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: context.weight(700), fontSize: context.text.label))));
       }
       items.add(InkWell(
         key: ValueKey('contact-${c.person.id}'),
         onTap: () => _choose(c.person.label, c.phone),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8),
+          padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8)),
           child: Row(children: [
             AppAvatar(_letter(c.person.label), color: senderColor(scheme, c.person.id), radius: 22, image: c.person.avatar.isEmpty ? null : _image(c.person.avatar)),
             SizedBox(width: context.space(AppSpacing.sm)),
@@ -171,7 +171,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(60),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+            padding: context.insets(const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm)),
             child: TextField(
               key: const ValueKey('contact-search'),
               controller: _query,
@@ -185,7 +185,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.xl)),
             children: [
               ListTile(
                 key: const ValueKey('contact-by-number'),
@@ -197,14 +197,14 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
               Divider(height: 1, color: scheme.outlineVariant),
               if (_loading) Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.xl)), child: const Center(child: CircularProgressIndicator(strokeWidth: 2))),
               if (!_loading && _failed)
-                Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Column(children: [
+                Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Column(children: [
                   Text(l10n.contactLoadFailed, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
                   TextButton(onPressed: _load, child: Text(l10n.retry)),
                 ])),
               if (!_loading && !_failed && _all.isEmpty)
-                Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(l10n.contactNone(widget.platformName), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
+                Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Text(l10n.contactNone(widget.platformName), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
               if (!_loading && _all.isNotEmpty && shown.isEmpty)
-                Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(l10n.contactNoMatch, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
+                Padding(padding: context.insets(const EdgeInsets.all(AppSpacing.lg)), child: Text(l10n.contactNoMatch, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant))),
               ...items,
             ],
           ),
