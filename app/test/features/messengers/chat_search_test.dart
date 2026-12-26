@@ -14,6 +14,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../explore/fake_finder.dart';
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 /// Searching inside one chat, going to a message, and finding a member of a group.
 void main() {

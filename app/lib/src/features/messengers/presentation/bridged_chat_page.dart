@@ -12,14 +12,12 @@ import '../../../data/services/messenger_api.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../domain/models/reaction_choices.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/floating_chat_header.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
@@ -35,6 +33,10 @@ import 'chat_clear.dart';
 import 'profile/profile_page.dart';
 import '../../../data/messenger_plugins/plugin_contract.dart';
 import '../../../data/messenger_plugins/plugin_host.dart';
+import '../../../domain/models/messenger_message.dart';
+import '../../../design/widgets/app_sheet.dart';
+import 'bridged_chat_parts.dart';
+import '../../../domain/models/gateway_exception.dart';
 
 /// One chat of a connected messenger.
 ///
@@ -185,7 +187,6 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     _showJump.value = away;
   }
 
-
   bool _onScrollNote(ScrollNotification n) {
     return false;
   }
@@ -326,7 +327,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     final extra = [for (final e in entries) if (!(caps.poll && _isPollDialog(e.action))) e];
     final choice = await showAppSheet<String>(
       context,
-      _AttachSheet(photos: caps.files, files: caps.files, poll: caps.poll, extra: extra, platformName: _platformName),
+      AttachSheet(photos: caps.files, files: caps.files, poll: caps.poll, extra: extra, platformName: _platformName),
     );
     if (choice == null || !mounted) return;
     switch (choice) {
@@ -703,8 +704,8 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
                     ),
                   ]),
                 ),
-                if (chat.request) _Notice(icon: AppIcons.mail, text: context.l10n.thisIsAMessageRequestNothing),
-                if (chat.blocked) _Notice(icon: AppIcons.blocked, text: context.l10n.youBlockedThisChat),
+                if (chat.request) Notice(icon: AppIcons.mail, text: context.l10n.thisIsAMessageRequestNothing),
+                if (chat.blocked) Notice(icon: AppIcons.blocked, text: context.l10n.youBlockedThisChat),
                 if (_searching) _searchBar(scheme) else if (!chat.blocked) _composerBar(chat),
               ]),
             ),
@@ -834,9 +835,9 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
         final e = reversed[i];
         switch (e) {
           case DayEntry():
-            return _DayChip(label: dayLabel(e.day));
+            return DayChip(label: dayLabel(e.day));
           case UnreadEntry():
-            return _UnreadDivider(count: e.count);
+            return UnreadDivider(count: e.count);
           case AgentEntry():
             return AgentExchangeCard(
               exchange: e.exchange,
@@ -917,123 +918,5 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       );
 }
 
-class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-  @override
-  Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
-    return Container(
-      width: double.infinity,
-      color: s.secondaryContainer,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xs),
-      child: Row(children: [
-        Icon(icon, size: 18, color: s.onSecondaryContainer),
-        const SizedBox(width: AppSpacing.xs),
-        Expanded(child: Text(text, style: TextStyle(color: s.onSecondaryContainer, fontSize: AppText.label))),
-      ]),
-    );
-  }
-}
-
-class _DayChip extends StatelessWidget {
-  const _DayChip({required this.label});
-  final String label;
-  @override
-  Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(999)),
-          child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: AppText.small, fontWeight: FontWeight.w600)),
-        ),
-      ),
-    );
-  }
-}
-
-class _UnreadDivider extends StatelessWidget {
-  const _UnreadDivider({required this.count});
-  final int count;
-  @override
-  Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
-    return Padding(
-      key: const ValueKey('unread-divider'),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md),
-      child: Row(children: [
-        Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: AppText.small, fontWeight: FontWeight.w700))),
-        Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-      ]),
-    );
-  }
-}
-
 bool _isPollDialog(PluginAction a) => a is PluginDialog && a.kind == 'poll';
 
-class _AttachSheet extends StatelessWidget {
-  const _AttachSheet({required this.photos, required this.files, required this.poll, required this.extra, required this.platformName});
-  final bool photos, files, poll;
-  final List<ComposerEntry> extra;
-  final String platformName;
-
-  static IconData _icon(String name) => switch (name) {
-        'poll' => AppIcons.chartBar,
-        'location' => AppIcons.mapPin,
-        'link' => AppIcons.link,
-        'star' => AppIcons.starFilled,
-        'bolt' => AppIcons.zap,
-        'gift' => AppIcons.gift,
-        _ => AppIcons.puzzle,
-      };
-
-  @override
-  Widget build(BuildContext context) {
-    final tiles = <(String, IconData, String)>[
-      if (photos) ('media', AppIcons.images, appL10n.data('Photo or video')),
-      if (files) ('file', AppIcons.file, appL10n.data('File')),
-      if (poll) ('poll', AppIcons.chartBar, appL10n.data('Poll')),
-      for (final e in extra) ('plugin:${e.id}', _icon(e.icon), e.label),
-    ];
-    final scheme = Theme.of(context).colorScheme;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.l10n.sendTo(platformName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: AppSpacing.sm),
-          if (tiles.isEmpty) Text(context.l10n.thisChatTakesTextOnly, style: TextStyle(color: scheme.onSurfaceVariant)),
-          Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
-            for (final t in tiles)
-              SizedBox(
-                width: 96,
-                child: InkWell(
-                  key: ValueKey('attach-${t.$1}'),
-                  borderRadius: BorderRadius.circular(AppSpacing.sm),
-                  onTap: () => Navigator.pop(context, t.$1),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                    child: Column(children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(20)),
-                        child: Icon(t.$2, color: scheme.onPrimaryContainer),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(t.$3, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: AppText.label)),
-                    ]),
-                  ),
-                ),
-              ),
-          ]),
-        ]),
-      ),
-    );
-  }
-}

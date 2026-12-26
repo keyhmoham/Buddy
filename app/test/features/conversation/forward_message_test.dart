@@ -1,5 +1,4 @@
 import 'package:buddy/src/shared/app_dependencies.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/forward_message_sheet.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
@@ -7,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 
 class _Service extends FakeBuddyService {
   final sent = <({String space, String room, String body, List<String> files})>[];

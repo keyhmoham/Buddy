@@ -6,12 +6,14 @@ import '../../design/tokens/app_icons.dart';
 import '../rich_text/rich_post_content.dart';
 import '../ui_kit/kit.dart';
 import '../../design/widgets/glass_surface.dart';
-import '../../design/widgets/overlay_panels.dart';
 import 'card_frame.dart';
 import 'governance_cards.dart';
 import 'hitl.dart';
 import 'surface.dart';
 import 'theme_card.dart';
+import '../ui_kit/charts/chart_spec.dart';
+import '../../design/widgets/app_sheet.dart';
+import '../ui_kit/timeline_view.dart';
 
 /// Renders an [AgUiSurface] in chat (or compact desk) by reusing the App UI
 /// kit builders — one component vocabulary, no parallel widget set.

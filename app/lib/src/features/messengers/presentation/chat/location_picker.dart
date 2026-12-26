@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -12,36 +11,9 @@ import '../../../../core/map/map_config.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_text.dart';
+import 'device_location.dart';
 
 export '../../../../core/map/geocoder.dart' show MapPlace;
-
-/// Where the person is: a point and how far off it may be, in metres.
-typedef Fix = ({double lat, double lng, double accuracy});
-
-/// Why the person's position is not known.
-enum FixProblem { off, denied }
-
-class FixException implements Exception {
-  const FixException(this.problem);
-  final FixProblem problem;
-}
-
-/// The device's position (the browser's on the web). Throws [FixException] when the position is off or not allowed.
-Future<Fix> deviceFix() async {
-  if (!await Geolocator.isLocationServiceEnabled())
-    throw const FixException(FixProblem.off);
-  var p = await Geolocator.checkPermission();
-  if (p == LocationPermission.denied) p = await Geolocator.requestPermission();
-  if (p == LocationPermission.denied || p == LocationPermission.deniedForever)
-    throw const FixException(FixProblem.denied);
-  final pos = await Geolocator.getCurrentPosition(
-    locationSettings: const LocationSettings(
-      accuracy: LocationAccuracy.high,
-      timeLimit: Duration(seconds: 20),
-    ),
-  );
-  return (lat: pos.latitude, lng: pos.longitude, accuracy: pos.accuracy);
-}
 
 /// The place picker: a map with a pin in the middle, the way Telegram's is. Drag the map to put the pin where the place is and send it,
 /// send where you are now, or search for a place by name. Returns the place to send, or null when the person went back.

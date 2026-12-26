@@ -12,11 +12,11 @@ import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
-import 'charts/cartesian_chart.dart' show ChartSelect;
 import 'charts/chart_frame.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
+import 'charts/chart_spec.dart';
 
 double? _aggregate(List<double> vs, String how) {
   if (how == 'count') return vs.length.toDouble();

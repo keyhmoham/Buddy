@@ -5,10 +5,6 @@ import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../design/tokens/design_palette.dart';
 import '../../../domain/models/bot.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -24,6 +20,10 @@ import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/tool_create_form.dart';
 import '../../tools/presentation/tool_screen.dart';
 import 'agent_create_form.dart';
+import '../../../design/widgets/app_menu.dart';
+import 'agent_chat_sheet.dart';
+import '../../../design/widgets/row_parts.dart';
+import 'agent_profile_form.dart';
 
 /// The agents and apps the signed-in person created, as the body of the Bots
 /// tab of the Store page. They stay editable after they were created.
@@ -261,7 +261,7 @@ class AgentsScreenState extends State<AgentsScreen> {
     }
     if (!mounted) return;
     final edited = await showAppForm<(String, String)>(
-        context, _ProfileForm(name: bot.name, description: description));
+        context, ProfileForm(name: bot.name, description: description));
     if (edited == null || !mounted) return;
     final (name, about) = edited;
     try {
@@ -334,7 +334,7 @@ class AgentsScreenState extends State<AgentsScreen> {
   Future<void> _chat(Bot bot) async {
     await showAdaptivePanel<void>(
       context,
-      _AgentChatSheet(
+      AgentChatSheet(
         dependencies: widget.dependencies,
         bot: bot,
       ),
@@ -476,17 +476,17 @@ class AgentsScreenState extends State<AgentsScreen> {
 /// What a bot is and how it is: "Agent · Running".
 String botLine(Bot bot) => [
   bot.isAgent ? appL10n.agent : bot.toolModeLabel,
-  if (bot.status.isNotEmpty) _statusLabel(bot.status),
+  if (bot.status.isNotEmpty) statusLabel(bot.status),
 ].join(' · ');
 
-Color _statusColor(BuildContext context, String status) => switch (status) {
+Color statusColor(BuildContext context, String status) => switch (status) {
       'running' => AppColors.successOf(context),
       'paused' => AppColors.warningOf(context),
       'failed' => AppColors.dangerOf(context),
       _ => Theme.of(context).colorScheme.onSurfaceVariant,
     };
 
-String _statusLabel(String status) => switch (status) {
+String statusLabel(String status) => switch (status) {
       'running' => appL10n.running,
       'paused' => appL10n.paused,
       'stopped' => appL10n.stopped,
@@ -499,17 +499,17 @@ String _statusLabel(String status) => switch (status) {
 ///
 /// Uses a finite breathe animation (not [AnimationController.repeat]) so
 /// widget tests that call [WidgetTester.pumpAndSettle] can complete.
-class _LiveDot extends StatefulWidget {
-  const _LiveDot({required this.color, this.size = 7});
+class LiveDot extends StatefulWidget {
+  const LiveDot({required this.color, this.size = 7});
 
   final Color color;
   final double size;
 
   @override
-  State<_LiveDot> createState() => _LiveDotState();
+  State<LiveDot> createState() => _LiveDotState();
 }
 
-class _LiveDotState extends State<_LiveDot> with SingleTickerProviderStateMixin {
+class _LiveDotState extends State<LiveDot> with SingleTickerProviderStateMixin {
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -570,267 +570,3 @@ String _initials(String name, String fallback) {
       .toUpperCase();
 }
 
-/// The name and description of a bot that has no form of its own (a tool
-/// made before tools had one form).
-class _ProfileForm extends StatefulWidget {
-  const _ProfileForm({required this.name, required this.description});
-
-  final String name;
-  final String description;
-
-  @override
-  State<_ProfileForm> createState() => _ProfileFormState();
-}
-
-class _ProfileFormState extends State<_ProfileForm> {
-  late final name = TextEditingController(text: widget.name);
-  late final description = TextEditingController(text: widget.description);
-
-  @override
-  void dispose() {
-    name.dispose();
-    description.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AppFormFrame(
-        icon: AppIcons.pencil,
-        title: context.l10n.editApp,
-        subtitle: context.l10n.itsNameAndWhatPeopleAnd,
-        submit: context.l10n.saveChanges,
-        onSubmit: () {
-          if (name.text.trim().isEmpty) {
-            ScaffoldMessenger.maybeOf(context)
-                ?.showSnackBar(SnackBar(content: Text(context.l10n.nameTheApp)));
-            return;
-          }
-          Navigator.pop(context, (name.text.trim(), description.text.trim()));
-        },
-        children: [
-          TextField(
-              controller: name,
-              autofocus: true,
-              decoration: InputDecoration(labelText: context.l10n.name)),
-          TextField(
-              controller: description,
-              minLines: 2,
-              maxLines: 2,
-              decoration: InputDecoration(
-                  labelText: context.l10n.description, alignLabelWithHint: true)),
-        ],
-      );
-}
-
-/// Chat sheet for talking to an agent (message.ask).
-class _AgentChatSheet extends StatefulWidget {
-  const _AgentChatSheet({required this.dependencies, required this.bot});
-
-  final AppDependencies dependencies;
-  final Bot bot;
-
-  @override
-  State<_AgentChatSheet> createState() => _AgentChatSheetState();
-}
-
-class _AgentChatSheetState extends State<_AgentChatSheet> {
-  final controller = TextEditingController();
-  final scroll = ScrollController();
-  final List<Map<String, String>> _messages = [];
-  bool _sending = false;
-
-  @override
-  void dispose() {
-    controller.dispose();
-    scroll.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    final text = controller.text.trim();
-    if (text.isEmpty || _sending) return;
-    // History is the prior turns (excluding the current message being sent);
-    // otherwise the current prompt would be replayed twice to the model.
-    final history = [
-      for (final m in _messages)
-        if (m['role'] == 'user' || m['role'] == 'agent')
-          {
-            'role': m['role'] == 'user' ? 'user' : 'assistant',
-            'content': m['body'] ?? '',
-          },
-    ];
-    setState(() {
-      _messages.add({'role': 'user', 'body': text});
-      _sending = true;
-    });
-    controller.clear();
-    try {
-      final reply = await widget.dependencies.service
-          .askBot(widget.bot.id, text, history: history);
-      if (!mounted) return;
-      setState(() {
-        _messages.add({'role': 'agent', 'body': reply});
-        _sending = false;
-      });
-      _scrollToBottom();
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _messages.add({'role': 'agent', 'body': inLanguage('Error: $e', 'خطا: $e')});
-        _sending = false;
-      });
-    }
-  }
-
-  void _scrollToBottom() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (scroll.hasClients) {
-        scroll.animateTo(scroll.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
-      }
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final bot = widget.bot;
-    final statusColor = _statusColor(context, bot.status);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: MediaQuery.sizeOf(context).height * 0.7,
-          child: Column(children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 8, 12),
-              child: Row(children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: statusColor.withValues(alpha: .14),
-                    borderRadius: AppShape.borderRadius(context, 12),
-                    border: Border.all(
-                        color: statusColor.withValues(alpha: .28)),
-                  ),
-                  child: Icon(AppIcons.bot,
-                      size: 20, color: statusColor),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(bot.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: AppText.lead,
-                                letterSpacing: -.3,
-                                fontWeight: FontWeight.w700)),
-                        const SizedBox(height: 2),
-                        Row(children: [
-                          if (bot.status == 'running') ...[
-                            _LiveDot(color: AppColors.successOf(context), size: 5),
-                            const SizedBox(width: 5),
-                          ],
-                          Text(_statusLabel(bot.status),
-                              style: TextStyle(
-                                  fontSize: AppText.small,
-                                  fontWeight: FontWeight.w600,
-                                  color: statusColor)),
-                        ]),
-                      ]),
-                ),
-                IconButton.filledTonal(
-                  tooltip: context.l10n.close,
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(AppIcons.close),
-                ),
-              ]),
-            ),
-            Divider(
-                height: 1,
-                color: scheme.outlineVariant.withValues(alpha: .5)),
-            Expanded(
-              child: _messages.isEmpty
-                  ? Center(
-                      child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
-                      child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(AppIcons.messagesSquare,
-                                size: 36, color: scheme.onSurfaceVariant),
-                            const SizedBox(height: 10),
-                            Text(context.l10n.askAnything(bot.name),
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    color: scheme.onSurfaceVariant)),
-                          ]),
-                    ))
-                  : ListView.builder(
-                      controller: scroll,
-                      padding: const EdgeInsets.all(16),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, i) {
-                        final m = _messages[i];
-                        final isUser = m['role'] == 'user';
-                        return Align(
-                          alignment: isUser
-                              ? AlignmentDirectional.centerEnd
-                              : AlignmentDirectional.centerStart,
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 8),
-                            constraints: const BoxConstraints(maxWidth: 320),
-                            decoration: BoxDecoration(
-                              color: isUser
-                                  ? ThemeRoles.bubbleFill(context)
-                                  : context.surfaceColor(SurfaceRole.inset),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Text(m['body'] ?? ''),
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            if (_sending)
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2)),
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-              child: Row(children: [
-                Expanded(
-                  child: TextField(
-                    controller: controller,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _send(),
-                    decoration: InputDecoration(
-                      hintText: context.l10n.message,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filled(
-                    onPressed: _send, icon: const Icon(AppIcons.send)),
-              ]),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}

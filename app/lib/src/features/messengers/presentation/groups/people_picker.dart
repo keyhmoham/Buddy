@@ -8,10 +8,12 @@ import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../design/widgets/app_form.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../chat/message_bubble.dart' show senderColor;
+import '../../../../domain/models/messenger_login.dart';
+import '../../../../domain/models/messenger_group.dart';
+import '../../../../domain/models/gateway_exception.dart';
 
 /// Who a person adds to a group: people of one network, found through that network's bridge.
 /// A person is found by typing who they are (a phone number, a username: what the network

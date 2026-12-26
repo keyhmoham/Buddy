@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_text.dart';
 import 'sky_ui.dart';
+import 'soft_card.dart';
 
 /// Slim metric cell used across account, settings, and panel strips:
 /// quiet label, large value, optional live accent. Quiet pack surface.

@@ -9,13 +9,13 @@ import '../../design/tokens/app_shape.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../design/widgets/sky_ui.dart';
 import '../core/elpian_services.dart';
 import '../core/event_dispatcher.dart';
 import '../core/node_events.dart';
 import '../css/css_properties.dart';
 import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
+import '../../design/widgets/halo_avatar.dart';
 
 Widget _styled(ElpianNode node, Widget w) =>
     node.style == null ? w : CSSProperties.applyStyle(w, node.style);

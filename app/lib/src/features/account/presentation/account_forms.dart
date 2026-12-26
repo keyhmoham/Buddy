@@ -6,6 +6,10 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../shared/widgets/backend_action_ui.dart';
+import '../../../design/widgets/app_password_field.dart';
+import '../../../design/widgets/app_amount_field.dart';
+import '../../../design/widgets/app_tags_field.dart';
+import '../../../core/utils/json_read.dart';
 
 /// Opens the purpose-built form for an account action, falling back to the
 /// generic action form. Returns the request body, or null when cancelled.
@@ -41,8 +45,6 @@ Future<Map<String, dynamic>?> showAccountActionForm(
   return showAppForm<Map<String, dynamic>>(context, form);
 }
 
-Map<String, dynamic> _asMap(dynamic v) =>
-    v is Map ? v.map((k, x) => MapEntry('$k', x)) : <String, dynamic>{};
 
 class _ProfileForm extends StatefulWidget {
   const _ProfileForm({required this.initial});
@@ -52,7 +54,7 @@ class _ProfileForm extends StatefulWidget {
 }
 
 class _ProfileFormState extends State<_ProfileForm> {
-  late final Map<String, dynamic> profile = _asMap(widget.initial['profile']);
+  late final Map<String, dynamic> profile = asJsonMap(widget.initial['profile']);
   late final first = TextEditingController(
       text: '${profile['firstName'] ?? profile['first_name'] ?? ''}');
   late final last = TextEditingController(

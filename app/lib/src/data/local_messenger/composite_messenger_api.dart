@@ -11,6 +11,10 @@ import 'engine.dart';
 import 'local_messenger_hub.dart';
 import 'room_sync.dart';
 import '../../domain/models/reaction_choices.dart';
+import '../../domain/models/messenger_message.dart';
+import '../../domain/models/messenger_login.dart';
+import '../../domain/models/messenger_group.dart';
+import '../../domain/models/gateway_exception.dart';
 
 /// What the app talks to: the node's messenger features, plus the networks that run on this device.
 /// A chat id that starts `lc_` (and a login process or id that starts `acct_`) belongs to the engine;

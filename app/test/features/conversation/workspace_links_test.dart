@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/core/network/session_store.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/workspace_links.dart';
 import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 
 const fileId = '00000000000000010000000000000001';
 

@@ -1,4 +1,3 @@
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/features/messengers/presentation/login_flow_sheet.dart';
 import 'package:buddy/src/features/messengers/presentation/platform_traits.dart';
 import 'package:flutter/foundation.dart';
@@ -6,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 LoginStep step(String type, {String id = 's1', String process = 'p1', List<LoginField> fields = const [], LoginDisplay? display, String instructions = '', LoginCookies? cookies}) =>
     LoginStep(processId: process, stepId: id, type: type, fields: fields, display: display, instructions: instructions, cookies: cookies);

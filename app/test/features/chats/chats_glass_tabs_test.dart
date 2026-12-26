@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 
 void main() {
   testWidgets('chats lie on one plain card, under the shared tab bar with small counts', (tester) async {

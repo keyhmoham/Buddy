@@ -9,6 +9,7 @@ import '../tokens/app_surfaces.dart';
 import '../tokens/design_language.dart';
 import 'shell_layout.dart';
 import 'theme_ui_spec.dart';
+import '../tokens/control_recipe.dart';
 
 /// Schema version for installable theme packs (`decillion.theme/v1`).
 const themePackSchema = 'decillion.theme/v1';

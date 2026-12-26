@@ -9,13 +9,17 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/design_palette.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../core/l10n/inline_text.dart';
 import 'today_controller.dart';
 import 'assistant_common.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/docked_panel.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../core/utils/json_read.dart';
 
 /// Opens the day and its tasks: a page on phones, a panel at the side on
 /// wider screens.
@@ -431,13 +435,13 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
 
   Future<void> _load() async {
     try {
-      final out = jsonMap(
+      final out = asJsonMap(
         await widget.dependencies.service.invokeAction(
           'proactive',
           'suggestion_latest',
         ),
       );
-      if (mounted) setState(() => task = jsonMap(out['task']));
+      if (mounted) setState(() => task = asJsonMap(out['task']));
     } catch (_) {
       // No proactive namespace on this node: no banner.
     }

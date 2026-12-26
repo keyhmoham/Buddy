@@ -9,6 +9,8 @@ import '../../core/l10n/inline_text.dart';
 import 'glass_surface.dart';
 import 'sky_ui.dart' show SoftMetaChip;
 import 'page_parts.dart';
+import 'page_tiles.dart';
+import 'row_parts.dart';
 
 /// The picture at the top of a profile.
 const profileAvatarSize = 96.0;

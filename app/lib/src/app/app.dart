@@ -6,7 +6,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../shared/app_dependencies.dart';
 import '../core/utils/deferred_loader.dart';
 import '../core/l10n/l10n.dart';
-import '../design/layout/split_pane.dart';
 import '../core/platform/platform_mode.dart';
 import '../design/theme/app_settings.dart';
 import '../design/theme/app_theme.dart';
@@ -20,6 +19,7 @@ import '../features/gadgets/presentation/gadgets_overlay.dart';
 import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
 import '../shared/navigation/app_routes.dart';
+import '../design/layout/pane_layout.dart';
 
 /// A platform's own home (its published frontend), loaded on first use.
 final _platformHome = DeferredLoader(() => platform.loadLibrary());

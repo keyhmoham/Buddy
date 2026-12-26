@@ -1,0 +1,144 @@
+import 'dart:math' as math;
+import 'package:buddy/src/elpian/core/lenient.dart';
+import 'package:flutter/material.dart';
+import '../../design/tokens/app_icons.dart';
+import '../../design/tokens/app_shape.dart';
+import '../../design/tokens/theme_roles.dart';
+import '../../design/tokens/theme_surface.dart';
+import 'charts/viz_canvas.dart';
+import 'data_widgets.dart';
+import 'palette.dart';
+import 'text_views.dart';
+import 'values.dart';
+import 'app_widgets.dart';
+
+/// A chat thread: the person's messages on the right (primary container),
+/// others on the left with avatars, consecutive messages grouped, system
+/// notes centered, light markdown, a typing indicator and suggestion chips
+/// (`select` `{text}`).
+class KitChat extends StatelessWidget {
+  const KitChat({super.key, required this.props, required this.on});
+  final Map<String, dynamic> props;
+  final KitOn on;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    final p = VizPalette.of(context);
+    final msgs = asRows(props['messages']);
+    final me = {'user', 'me', 'self', asText(props['me'])};
+    final avatars = asBool(props['showAvatars'], true);
+    return LayoutBuilder(builder: (context, box) {
+      final w = widthIn(box, 360);
+      final maxBubble = w * 0.78;
+      return SizedBox(
+        width: w,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < msgs.length; i++)
+            () {
+              final m = msgs[i];
+              final role = asText(m['role'] ?? m['from'] ?? 'assistant');
+              final mine = me.contains(role);
+              if (role == 'system') {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Center(child: Text(asText(m['text']), style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant))),
+                );
+              }
+              final prevSame = i > 0 && asText(msgs[i - 1]['role'] ?? msgs[i - 1]['from'] ?? 'assistant') == role;
+              final nextSame = i < msgs.length - 1 && asText(msgs[i + 1]['role'] ?? msgs[i + 1]['from'] ?? 'assistant') == role;
+              const big = Radius.circular(20), small = Radius.circular(6);
+              final bubble = Container(
+                constraints: BoxConstraints(maxWidth: maxBubble),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: mine ? ThemeRoles.bubbleFill(context) : context.surfaceColor(SurfaceRole.inset),
+                  borderRadius: BorderRadiusDirectional.only(
+                    topStart: !mine && prevSame ? small : big,
+                    bottomStart: !mine && nextSame ? small : (mine ? big : small),
+                    topEnd: mine && prevSame ? small : big,
+                    bottomEnd: mine && nextSame ? small : (mine ? small : big),
+                  ),
+                ),
+                child: Text.rich(
+                  TextSpan(children: inlineSpans(asText(m['text']), theme.textTheme.bodyMedium!.copyWith(color: s.onSurface, height: 1.4), p)),
+                ),
+              );
+              final meta = (!nextSame && (m['time'] != null || (!mine && m['name'] != null)))
+                  ? Padding(
+                      padding: EdgeInsetsDirectional.only(top: 3, start: mine ? 0 : (avatars ? 40 : 4), end: 4),
+                      child: Text([if (!mine && m['name'] != null) asText(m['name']), if (m['time'] != null) asText(m['time'])].join(' · '),
+                          style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
+                    )
+                  : null;
+              return Padding(
+                padding: EdgeInsets.only(top: prevSame ? 2 : 10),
+                child: Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
+                  Row(mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    if (!mine && avatars) ...[
+                      nextSame ? const SizedBox(width: 32) : KitAvatar(name: asText(m['name'] ?? role), url: looseStr(m['avatar']), size: 32),
+                      const SizedBox(width: 8),
+                    ],
+                    bubble,
+                  ]),
+                  ?meta,
+                ]),
+              );
+            }(),
+          if (asBool(props['typing']))
+            Padding(
+              padding: EdgeInsetsDirectional.only(top: 10, start: avatars ? 40 : 0),
+              child: Align(alignment: AlignmentDirectional.centerStart, child: _Typing(color: s.onSurfaceVariant, bg: context.surfaceColor(SurfaceRole.inset))),
+            ),
+          if (asList(props['suggestions']).isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
+              for (final t in asList(props['suggestions']))
+                ActionChip(label: Text(asText(t)), avatar: const Icon(AppIcons.spark, size: 16), onPressed: () => fire(on, 'select', {'text': asText(t)})),
+            ]),
+          ],
+        ]),
+      );
+    });
+  }
+}
+
+class _Typing extends StatefulWidget {
+  const _Typing({required this.color, required this.bg});
+  final Color color, bg;
+
+  @override
+  State<_Typing> createState() => _TypingState();
+}
+
+class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
+  late final AnimationController _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat();
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: widget.bg, borderRadius: AppShape.borderRadius(context, 20)),
+        child: AnimatedBuilder(
+          animation: _a,
+          builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < 3; i++)
+              Container(
+                width: 7,
+                height: 7,
+                margin: const EdgeInsets.symmetric(horizontal: 2),
+                decoration: BoxDecoration(
+                  color: widget.color.withValues(alpha: 0.35 + 0.65 * (0.5 + 0.5 * math.sin((_a.value - i * 0.18) * 2 * math.pi)).clamp(0, 1)),
+                  shape: BoxShape.circle,
+                ),
+              ),
+          ]),
+        ),
+      );
+}

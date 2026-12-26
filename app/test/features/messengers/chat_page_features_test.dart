@@ -5,13 +5,14 @@ import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_chat_page.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/attachments.dart';
 import 'package:buddy/src/data/messenger_plugins/plugin_host.dart';
-import 'package:buddy/src/design/widgets/overlay_panels.dart' show AppPopupMenuButton;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/design/widgets/app_menu.dart';
 
 final base = DateTime.now().subtract(const Duration(minutes: 30)).millisecondsSinceEpoch;
 int at(int minutes) => base + minutes * 60 * 1000;

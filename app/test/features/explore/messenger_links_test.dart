@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
 import 'fake_finder.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 
 String? read(String url) {
   final l = messengerLinkOf(Uri.parse(url));

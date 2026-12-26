@@ -6,12 +6,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../data/services/messenger_api.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../domain/models/messenger.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../core/l10n/inline_text.dart';
@@ -19,6 +17,10 @@ import 'ai_messengers_section.dart';
 import 'login_flow_sheet.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
+import '../../../domain/models/messenger_login.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../domain/models/gateway_exception.dart';
 
 /// Which messengers are connected, and how to connect more. The list is the
 /// gateway's, so a network the server does not run is not offered, and one it

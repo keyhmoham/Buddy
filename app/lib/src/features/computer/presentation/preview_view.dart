@@ -9,16 +9,15 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../desk/presentation/desk_controller.dart';
-import '../../desk/presentation/web/web_page_frame.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'computer_view.dart';
 import 'space_computer.dart';
+import 'computer_monitor.dart';
+import 'preview_states.dart';
 
 /// The proxy a preview gateway path (/v1/proxy/<id>/…) goes through.
 String? proxyIdOf(String page) =>
@@ -330,7 +329,7 @@ class _LivePreviewState extends State<LivePreview> {
         showStrip: widget.onClose == null && !widget.frameless,
         claimGestures: widget.onClose != null,
       ),
-      _Phase.preparing => _Preparing(
+      _Phase.preparing => Preparing(
         step: _computer == null || _computer!.state == ComputerState.awake
             ? context.l10n.starting2(_name)
             : context.l10n.wakingTheComputer,
@@ -338,7 +337,7 @@ class _LivePreviewState extends State<LivePreview> {
             ? context.l10n.makingSureItIsRunningAnd
             : context.l10n.itSleptWhileNothingUsedIt,
       ),
-      _Phase.unavailable => _Problem(
+      _Phase.unavailable => Problem(
         icon: AppIcons.cloudOff,
         title: context.l10n.notAvailableRightNow,
         text: _problem,
@@ -346,7 +345,7 @@ class _LivePreviewState extends State<LivePreview> {
         primary: (appL10n.data('Try again'), _prepare),
         secondary: (appL10n.data('Show anyway'), _show),
       ),
-      _Phase.asleep => _Problem(
+      _Phase.asleep => Problem(
         icon: AppIcons.moon,
         title: context.l10n.theComputerFellAsleep,
         text: context.l10n.nothingWasUsingItSoIt,
@@ -430,290 +429,6 @@ class _LivePreviewState extends State<LivePreview> {
       ),
     );
   }
-}
-
-class _Preparing extends StatelessWidget {
-  const _Preparing({required this.step, required this.detail});
-  final String step;
-  final String detail;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: ThemeRoles.wellFill(context),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Icon(
-                  AppIcons.rocket,
-                  color: ThemeRoles.wellInk(context),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                step,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: AppText.body,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                detail,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: AppText.label,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 18),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: const LinearProgressIndicator(minHeight: 4),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Problem extends StatelessWidget {
-  const _Problem({
-    required this.icon,
-    required this.title,
-    required this.text,
-    required this.primary,
-    this.secondary,
-    this.log = '',
-  });
-  final IconData icon;
-  final String title;
-  final String text;
-  final String log;
-  final (String, VoidCallback) primary;
-  final (String, VoidCallback)? secondary;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 36, color: scheme.onSurfaceVariant),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: AppText.body,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                text,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: AppText.label,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-              if (log.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  constraints: const BoxConstraints(maxHeight: 160),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: context.surfaceColor(SurfaceRole.inset),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: SingleChildScrollView(
-                    child: SelectableText(
-                      log,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: AppText.small,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 16),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  if (secondary != null)
-                    OutlinedButton(
-                      onPressed: secondary!.$2,
-                      child: Text(secondary!.$1),
-                    ),
-                  FilledButton(onPressed: primary.$2, child: Text(primary.$1)),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A preview drawn as a small browser window: the page live (looked at,
-/// not used) while the computer is awake, a dark screen while it sleeps.
-class PreviewThumbnail extends StatelessWidget {
-  const PreviewThumbnail({
-    super.key,
-    required this.service,
-    required this.preview,
-    required this.state,
-  });
-
-  final BuddyService service;
-  final PublishedPreview preview;
-  final ComputerState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final live = state == ComputerState.awake && webPageFrameSupported;
-    Widget dot(Color c) => Container(
-      width: 6,
-      height: 6,
-      margin: const EdgeInsetsDirectional.only(end: 4),
-      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-    );
-    return Container(
-      decoration: context.surfaceDecoration(
-        SurfaceRole.inset,
-        borderRadius: AppShape.borderRadius(context, 12),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          // The window's bar.
-          Container(
-            height: 20,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            color: context.surfaceColor(SurfaceRole.inset),
-            child: Row(
-              children: [
-                dot(const Color(0xFFFF5F57)),
-                dot(const Color(0xFFFEBC2E)),
-                dot(const Color(0xFF28C840)),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Container(
-                    height: 12,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    alignment: AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(
-                      color: context.surfaceColor(SurfaceRole.insetSoft),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      ':${preview.port}',
-                      style: TextStyle(
-                        fontSize: AppText.small,
-                        height: 1,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          AspectRatio(
-            aspectRatio: 16 / 10,
-            child: live
-                ? ColoredBox(
-                    color: Colors.white,
-                    child: WebPageView(
-                      key: ValueKey('thumb-${preview.page}'),
-                      service: service,
-                      page: preview.page,
-                      showStrip: false,
-                      interactive: false,
-                    ),
-                  )
-                : _DarkPage(state: state),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DarkPage extends StatelessWidget {
-  const _DarkPage({required this.state});
-  final ComputerState state;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      gradient: LinearGradient(
-        begin: AlignmentDirectional.topStart,
-        end: AlignmentDirectional.bottomEnd,
-        colors: [Color(0xFF0D1117), Color(0xFF07090C)],
-      ),
-    ),
-    child: Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (state.changing)
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              else
-                const Icon(
-                  AppIcons.power,
-                  size: 20,
-                  color: Color(0x40FFFFFF),
-                ),
-              const SizedBox(height: 6),
-              Text(
-                state.changing
-                    ? state.label
-                    : state == ComputerState.awake
-                    ? context.l10n.opensInTheApp
-                    : context.l10n.asleepWakesWhenOpened,
-                style: const TextStyle(color: Color(0x99E8ECEF), fontSize: AppText.small),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// Copies a preview's address (without the sign-in it is opened with).

@@ -19,6 +19,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
 import 'fake_finder.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 Found channel(String id, String title, {String ad = '', int members = 1200}) => Found(kind: 'channels', id: id, title: title, handle: '@$id', members: members, open: 'peek', ad: ad);
 Found post(String id, String text, {String warning = '', BridgedMedia? media}) =>

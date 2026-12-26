@@ -1,32 +1,45 @@
-part of 'developer_console.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/page_app_bar.dart';
+import '../../tools/presentation/elpian_app/elpian_app_view.dart';
+import '../../../design/widgets/quiet_list.dart';
+import 'developer_format.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'developer_parts.dart';
+import '../../../core/utils/json_read.dart';
 
-// ── platforms: the organization's product environments ──────────────────────
-
-class _Platforms extends _Loaded {
-  const _Platforms({super.key, required super.service, required super.org});
+class Platforms extends Loaded {
+  const Platforms({super.key, required super.service, required super.org});
   @override
-  State<_Platforms> createState() => _PlatformsState();
+  State<Platforms> createState() => _PlatformsState();
 }
 
-class _PlatformsState extends _LoadedState<_Platforms> {
+class _PlatformsState extends LoadedState<Platforms> {
   /// The id of the platform shown (null: the first).
   String? selected;
 
   @override
-  Future<_Json> fetch() async {
-    final platforms = _maps((await call('platforms_list'))['platforms']);
+  Future<Json> fetch() async {
+    final platforms = asJsonMaps((await call('platforms_list'))['platforms']);
     if (platforms.isEmpty) return {'platforms': platforms};
     final p = platforms.firstWhere((p) => p['id'] == selected,
         orElse: () => platforms.first);
     selected = '${p['id']}';
-    final _Json ref = {'platform': selected};
+    final Json ref = {'platform': selected};
     final stats = await call('platform_stats', ref);
     final users = await call('platform_users', {...ref, 'limit': 50});
-    final frontend = _map(p['frontend']);
-    _Json build = const {};
+    final frontend = asJsonMap(p['frontend']);
+    Json build = const {};
     if (frontend.isNotEmpty && frontend['ui'] != 'web') {
       try {
-        build = _map((await call('platform_client_status', ref))['build']);
+        build = asJsonMap((await call('platform_client_status', ref))['build']);
       } catch (_) {
         // An older node: no platform apps.
       }
@@ -48,16 +61,16 @@ class _PlatformsState extends _LoadedState<_Platforms> {
     await reload();
   }
 
-  Future<void> _rename(_Json platform) async {
-    final name = await _ask(context, context.l10n.renamePlatform, context.l10n.name,
+  Future<void> _rename(Json platform) async {
+    final name = await ask(context, context.l10n.renamePlatform, context.l10n.name,
         initial: '${platform['name']}');
     if (name == null || name.trim().isEmpty) return;
     await change(() => call('platform_rename',
         {'platform': '${platform['id']}', 'name': name.trim()}));
   }
 
-  Future<void> _delete(_Json platform) async {
-    final ok = await _confirm(
+  Future<void> _delete(Json platform) async {
+    final ok = await confirm(
         context,
         context.l10n.delete("${platform['name']}"),
         context.l10n.newSignUpsToStopAnd("${platform['slug']}"),
@@ -71,15 +84,15 @@ class _PlatformsState extends _LoadedState<_Platforms> {
   /// Picks an app the space agents built and publishes it as the platform's
   /// frontend.
   Future<void> _publishFrontend() async {
-    final List<_Json> apps;
+    final List<Json> apps;
     try {
-      apps = _maps((await call('platform_frontend_apps'))['apps']);
+      apps = asJsonMaps((await call('platform_frontend_apps'))['apps']);
     } catch (e) {
-      if (mounted) _snack(context, '$e');
+      if (mounted) snack(context, '$e');
       return;
     }
     if (!mounted) return;
-    final picked = await showAppDialog<_Json>(
+    final picked = await showAppDialog<Json>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.publishAFrontend),
@@ -111,7 +124,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
       ),
     );
     if (picked == null || !mounted) return;
-    final ok = await _confirm(
+    final ok = await confirm(
         context,
         context.l10n.publish2("${picked['title']}"),
         context.l10n.thePlatformSPeopleWillOpen,
@@ -124,13 +137,13 @@ class _PlatformsState extends _LoadedState<_Platforms> {
   /// Opens the published frontend as the platform's people see it: an
   /// Elpian app runs here natively; a web app opens in the browser (signed
   /// out, as a visitor, until signed in on the page).
-  Future<void> _openFrontend(_Json frontend) async {
+  Future<void> _openFrontend(Json frontend) async {
     final url = '${frontend['url']}';
     if (frontend['ui'] == 'web') {
       final base = widget.service.client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
       final ok = await launchUrl(Uri.parse('$base$url'),
           mode: LaunchMode.externalApplication);
-      if (!ok && mounted) _snack(context, context.l10n.couldNotOpen2(base, url));
+      if (!ok && mounted) snack(context, context.l10n.couldNotOpen2(base, url));
       return;
     }
     final title = '${frontend['title']}';
@@ -150,7 +163,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
   }
 
   Future<void> _unpublishFrontend() async {
-    final ok = await _confirm(context, context.l10n.takeTheFrontendDown,
+    final ok = await confirm(context, context.l10n.takeTheFrontendDown,
         context.l10n.thePlatformSPeopleWillNo,
         action: context.l10n.takeDown);
     if (!ok) return;
@@ -158,11 +171,11 @@ class _PlatformsState extends _LoadedState<_Platforms> {
         () => call('platform_frontend_unpublish', {'platform': selected}));
   }
 
-  Widget _frontendCard(BuildContext context, _Json platform) {
+  Widget _frontendCard(BuildContext context, Json platform) {
     final scheme = Theme.of(context).colorScheme;
-    final frontend = _map(platform['frontend']);
+    final frontend = asJsonMap(platform['frontend']);
     if (frontend.isEmpty) {
-      return _Card(
+      return DeveloperCard(
         title: context.l10n.frontend,
         icon: AppIcons.appWindow,
         trailing: FilledButton.icon(
@@ -174,10 +187,10 @@ class _PlatformsState extends _LoadedState<_Platforms> {
             style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
       );
     }
-    final wiring = _map(frontend['wiring']);
-    final agents = _maps(wiring['agents']);
-    final tools = _maps(wiring['apps']);
-    return _Card(
+    final wiring = asJsonMap(frontend['wiring']);
+    final agents = asJsonMaps(wiring['agents']);
+    final tools = asJsonMaps(wiring['apps']);
+    return DeveloperCard(
       title: context.l10n.frontend,
       icon: AppIcons.appWindow,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -254,19 +267,19 @@ class _PlatformsState extends _LoadedState<_Platforms> {
 
   /// The platform's own Android app: the lightweight Elpian client built
   /// for its published Elpian frontend, which anyone can install.
-  Widget? _clientCard(BuildContext context, _Json platform) {
-    final frontend = _map(platform['frontend']);
+  Widget? _clientCard(BuildContext context, Json platform) {
+    final frontend = asJsonMap(platform['frontend']);
     if (frontend.isEmpty || frontend['ui'] == 'web') return null;
     final scheme = Theme.of(context).colorScheme;
-    final client = _map(platform['client']);
-    final build = _map(data['clientBuild']);
+    final client = asJsonMap(platform['client']);
+    final build = asJsonMap(data['clientBuild']);
     final state = '${build['state'] ?? 'none'}';
     final base =
         widget.service.client.baseUrl.replaceFirst(RegExp(r'/+$'), '');
     final link = client.isEmpty ? '' : '$base${client['url']}';
     final building = state == 'building';
     final godot = _godot ?? client['godot'] == true;
-    return _Card(
+    return DeveloperCard(
       title: context.l10n.androidApp,
       icon: Icons.android_rounded,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -353,24 +366,24 @@ class _PlatformsState extends _LoadedState<_Platforms> {
   }
 
   Future<void> _create() async {
-    final name = await _ask(context, context.l10n.newPlatform, context.l10n.name,
+    final name = await ask(context, context.l10n.newPlatform, context.l10n.name,
         hint: context.l10n.acme, action: context.l10n.next);
     if (name == null || name.trim().isEmpty || !mounted) return;
-    final slug = await _ask(context, context.l10n.slug, context.l10n.urlSlug,
+    final slug = await ask(context, context.l10n.slug, context.l10n.urlSlug,
         hint: 'acme', action: context.l10n.create);
     if (slug == null || slug.trim().isEmpty) return;
     await change(() async {
       final made = await call(
           'platform_create', {'name': name.trim(), 'slug': slug.trim()});
-      final id = _map(made['platform'])['id'];
+      final id = asJsonMap(made['platform'])['id'];
       if (id != null) selected = '$id';
     });
   }
 
   /// The organization's platforms, one chosen, and a way to add another.
-  Widget _picker(BuildContext context, List<_Json> platforms) {
+  Widget _picker(BuildContext context, List<Json> platforms) {
     final scheme = Theme.of(context).colorScheme;
-    return _Card(
+    return DeveloperCard(
       title: context.l10n.platforms,
       icon: AppIcons.layers,
       trailing: FilledButton.icon(
@@ -395,12 +408,12 @@ class _PlatformsState extends _LoadedState<_Platforms> {
 
   @override
   Widget content(BuildContext context) {
-    final platform = _map(data['platform']);
-    final platforms = _maps(data['platforms']);
+    final platform = asJsonMap(data['platform']);
+    final platforms = asJsonMaps(data['platforms']);
     final scheme = Theme.of(context).colorScheme;
     if (platform.isEmpty) {
       return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
-        _Card(
+        DeveloperCard(
           title: context.l10n.noPlatformYet,
           icon: AppIcons.layers,
           trailing: FilledButton.icon(
@@ -413,10 +426,10 @@ class _PlatformsState extends _LoadedState<_Platforms> {
         ),
       ]);
     }
-    final users = _maps(data['users']);
+    final users = asJsonMaps(data['users']);
     return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
       _picker(context, platforms),
-      _Card(
+      DeveloperCard(
         title: '${platform['name']}',
         icon: AppIcons.layers,
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -436,9 +449,9 @@ class _PlatformsState extends _LoadedState<_Platforms> {
         ]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 24, runSpacing: 16, children: [
-            _Figure(context.l10n.users, _count(data['users'] is num ? data['users'] : users.length)),
-            _Figure(context.l10n.spaces, _count(data['spaces'])),
-            _Figure(context.l10n.agentsApps, _count(data['bots'])),
+            Figure(context.l10n.users, count(data['users'] is num ? data['users'] : users.length)),
+            Figure(context.l10n.spaces, count(data['spaces'])),
+            Figure(context.l10n.agentsApps, count(data['bots'])),
           ]),
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -457,11 +470,11 @@ class _PlatformsState extends _LoadedState<_Platforms> {
       ),
       _frontendCard(context, platform),
       ?_clientCard(context, platform),
-      _Card(
+      DeveloperCard(
         title: context.l10n.localUsers,
         icon: AppIcons.people,
         child: users.isEmpty
-            ? _empty(context,
+            ? empty(context,
                 context.l10n.noPlatformLocalAccountsYetThey)
             : Column(children: [
                 for (final u in users)
@@ -476,11 +489,11 @@ class _PlatformsState extends _LoadedState<_Platforms> {
   }
 }
 
-String _frontendSubtitle(_Json a) {
-  final wiring = _map(a['wiring']);
+String _frontendSubtitle(Json a) {
+  final wiring = asJsonMap(a['wiring']);
   final names = [
-    for (final x in _maps(wiring['agents'])) '${x['name']}',
-    for (final x in _maps(wiring['apps'])) '${x['display_name'] ?? x['name']}',
+    for (final x in asJsonMaps(wiring['agents'])) '${x['name']}',
+    for (final x in asJsonMaps(wiring['apps'])) '${x['display_name'] ?? x['name']}',
   ];
   return [
     if ('${a['space_name'] ?? ''}'.isNotEmpty) '${a['space_name']}',
@@ -489,15 +502,13 @@ String _frontendSubtitle(_Json a) {
   ].join(' · ');
 }
 
-// ── platform API collection ──────────────────────────────────────────────────
-
-class _Platform extends _Loaded {
-  const _Platform({required super.service});
+class Platform extends Loaded {
+  const Platform({required super.service});
   @override
-  State<_Platform> createState() => _PlatformState();
+  State<Platform> createState() => _PlatformState();
 }
 
-class _PlatformState extends _LoadedState<_Platform> {
+class _PlatformState extends LoadedState<Platform> {
   final search = TextEditingController();
   String ns = 'all';
 
@@ -509,7 +520,7 @@ class _PlatformState extends _LoadedState<_Platform> {
 
   @override
   /// Expo has no developer.platform_catalog; list actions via admin.actions_list.
-  Future<_Json> fetch() async {
+  Future<Json> fetch() async {
     final raw = await widget.service.invokeAction('admin', 'actions_list');
     final map = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
     final namespaces = <Map<String, dynamic>>[];
@@ -532,23 +543,23 @@ class _PlatformState extends _LoadedState<_Platform> {
 
   @override
   Widget content(BuildContext context) {
-    final namespaces = _maps(data['namespaces']);
+    final namespaces = asJsonMaps(data['namespaces']);
     final names = [for (final n in namespaces) '${n['name']}']..sort();
     final q = search.text.toLowerCase().trim();
     final shown = namespaces.where((n) {
       if (ns != 'all' && n['name'] != ns) return false;
       if (q.isEmpty) return true;
       final hay = StringBuffer('${n['name']}');
-      for (final a in _maps(n['actions'])) {
+      for (final a in asJsonMaps(n['actions'])) {
         hay.write(' ${a['name']} ${a['summary']} ${a['path']}');
       }
       return hay.toString().toLowerCase().contains(q);
     }).toList();
     final total = namespaces.fold<int>(
-        0, (sum, n) => sum + _maps(n['actions']).length);
+        0, (sum, n) => sum + asJsonMaps(n['actions']).length);
     final scheme = Theme.of(context).colorScheme;
     return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
-      _Card(
+      DeveloperCard(
         title: context.l10n.platformCollection,
         icon: AppIcons.hub,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -567,7 +578,7 @@ class _PlatformState extends _LoadedState<_Platform> {
                   height: 1.45)),
           const SizedBox(height: AppSpacing.sm),
           Text(
-              context.l10n.actionsAcrossNamespacesNodeAdministrationAdm(_count(total), namespaces.length),
+              context.l10n.actionsAcrossNamespacesNodeAdministrationAdm(count(total), namespaces.length),
               style: TextStyle(
                   fontSize: AppText.label, color: scheme.onSurfaceVariant)),
         ]),
@@ -587,18 +598,18 @@ class _PlatformState extends _LoadedState<_Platform> {
               onSelected: (_) => setState(() => ns = t)),
       ]),
       const SizedBox(height: AppSpacing.md),
-      if (shown.isEmpty) _empty(context, context.l10n.noActionsMatch),
+      if (shown.isEmpty) empty(context, context.l10n.noActionsMatch),
       for (final n in shown)
-        _Card(
+        DeveloperCard(
           title: '${n['name']}',
           icon: AppIcons.folderOpen,
-          trailing: Text('${_maps(n['actions']).length}',
+          trailing: Text('${asJsonMaps(n['actions']).length}',
               style: TextStyle(
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurfaceVariant)),
           child: Column(
             children: [
-              for (final a in _maps(n['actions']))
+              for (final a in asJsonMaps(n['actions']))
                 if (q.isEmpty ||
                     '${a['name']} ${a['summary']} ${a['path']}'
                         .toLowerCase()

@@ -12,13 +12,16 @@ import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/messenger.dart';
-import '../../../../domain/models/space.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../bridged_summary.dart';
 import '../chat/attachments.dart';
 import 'people_picker.dart';
+import '../../../../domain/models/chat_summary.dart';
+import '../../../../domain/models/messenger_login.dart';
+import '../../../../domain/models/messenger_group.dart';
+import '../../../../domain/models/gateway_exception.dart';
 
 /// Reads a picture for a group: from the system dialog; a test gives its own.
 typedef AvatarPicker = Future<PickedAttachment?> Function();

@@ -12,12 +12,12 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/video_bubble.dart';
 import '../../../../data/messenger_plugins/plugin_contract.dart';
 import 'animated_media.dart';
+import '../../../../domain/models/messenger_message.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;

@@ -14,10 +14,10 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/widgets/avatar_face.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import 'call_page.dart' deferred as call_page;
 import 'call_service.dart';
+import '../../../design/widgets/halo_avatar.dart';
 
 /// The call screen, loaded when a call is first answered.
 final _callPage = DeferredLoader(() => call_page.loadLibrary());

@@ -4,13 +4,13 @@ import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../chat/media_view.dart' show showImageViewer, showVideoViewer;
 import '../chat/message_text.dart';
 import '../row_avatar.dart';
 import '../../../../core/l10n/inline_text.dart';
 import 'found_sheets.dart';
+import '../../../../domain/models/messenger_message.dart';
 
 /// A post of a network as Buddy draws it: who wrote it, the text with its links, every picture, the video, the web page it
 /// points to and the post it quotes. [main] is the post its page is about: larger, and not a way to itself.

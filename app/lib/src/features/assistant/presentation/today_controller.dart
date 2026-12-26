@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import '../../../core/utils/active_timer.dart';
+import '../../../core/utils/json_read.dart';
 
 /// The statuses the Today card filters its tasks by.
 enum TodayFilter { needsYou, working, suggested, done }
@@ -48,7 +49,7 @@ class TodayController extends ChangeNotifier {
     Map<String, dynamic> body = const {},
   ]) async {
     try {
-      return jsonMap(
+      return asJsonMap(
         await dependencies.service.invokeAction(ns, action, body: body),
       );
     } catch (_) {
@@ -65,7 +66,7 @@ class TodayController extends ChangeNotifier {
     loaded = true;
     available = results[0] != null;
     tasks = jsonList(results[0]?['tasks']);
-    brief = jsonMap(results[1]?['brief']);
+    brief = asJsonMap(results[1]?['brief']);
     notifyListeners();
   }
 
@@ -111,5 +112,5 @@ class TodayController extends ChangeNotifier {
   }
 
   /// The brief's parts, for the highlights.
-  Map<String, dynamic> get briefContent => jsonMap(brief['content']);
+  Map<String, dynamic> get briefContent => asJsonMap(brief['content']);
 }

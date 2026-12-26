@@ -12,6 +12,8 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../core/l10n/inline_text.dart';
 import 'chat/media_view.dart';
+import '../../../domain/models/messenger_message.dart';
+import '../../../domain/models/gateway_exception.dart';
 
 /// One drawer tab's worth of what a chat has shared: the node's kinds that belong to the tab (for example audio then voice),
 /// read page by page in that order. Nothing is stored: the node reads the chat's history from its network each time.

@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
+import 'package:buddy/src/features/chats/presentation/chat_list_tiles.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 
 /// The Chats tab with thousands of chats: it must build only what is on screen, and one chat's
 /// update must rebuild one row.

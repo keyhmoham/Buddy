@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'package:buddy/src/data/services/bale_pay_gateway.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/domain/models/bale_pay.dart';
-import 'package:buddy/src/domain/models/messenger.dart' show GatewayException;
 import 'package:crypto/crypto.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 // A real Ed25519 identity: 32-byte seed, then its public key (64 bytes in hex).
 Future<Session> makeSession() async {

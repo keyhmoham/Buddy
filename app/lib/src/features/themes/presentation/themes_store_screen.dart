@@ -16,6 +16,7 @@ import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import 'theme_studio_screen.dart';
+import '../../../design/widgets/row_parts.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
 class ThemesStoreScreen extends StatefulWidget {

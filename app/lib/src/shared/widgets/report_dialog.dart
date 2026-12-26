@@ -6,7 +6,8 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../data/services/buddy_service.dart';
-import '../../design/widgets/overlay_panels.dart';
+import '../../design/widgets/app_dialog.dart';
+import '../../design/widgets/docked_panel.dart';
 
 /// Why something is reported (`spaces.message_report` / `users.dm_report`).
 /// Expo DM reasons: spam|harassment|inappropriate|scam|other (no abuse).

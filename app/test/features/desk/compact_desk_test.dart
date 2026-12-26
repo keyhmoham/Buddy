@@ -8,6 +8,8 @@ import 'package:buddy/src/features/desk/domain/desk_models.dart';
 import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
 import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/shared/elpian/frontend_presentation.dart';
+import 'package:buddy/src/features/desk/presentation/compact_widget_tile.dart';
+import 'package:buddy/src/features/desk/presentation/compact_board.dart';
 
 Map<String, dynamic> window(String id, String tool, int order,
         {String shape = '', String size = ''}) =>

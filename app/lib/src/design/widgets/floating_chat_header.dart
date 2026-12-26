@@ -6,8 +6,8 @@ import '../../core/l10n/l10n.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/design_palette.dart';
 import 'chat_parts.dart';
-import 'page_parts.dart';
-import 'overlay_panels.dart' show AppPopupMenuButton, MenuAction;
+import 'app_menu.dart';
+import 'row_parts.dart';
 
 /// The parts that float over the top of a chat: a round [start] one (back), a
 /// [child] in the middle (the title, or what selecting and searching needs)

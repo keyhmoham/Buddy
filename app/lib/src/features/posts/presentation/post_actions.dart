@@ -7,9 +7,9 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../domain/models/feed_post.dart';
-import '../../../shared/rich_text/rich_post_parser.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../shared/rich_text/rich_post_preview.dart';
 
 /// Asks before deleting a post; true when the user confirmed.
 Future<bool> confirmDeletePost(BuildContext context) async {

@@ -2,6 +2,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../data/repositories/agent_overlay_repository.dart';
 import '../../../../domain/models/reaction_choices.dart';
+import '../../../../domain/models/messenger_message.dart';
 
 /// What a chat's list is made of, oldest first: messages grouped by who sent them, day
 /// separators, and the person's own agent exchanges, which sit in the same time order

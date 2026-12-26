@@ -4,9 +4,11 @@ import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import 'admin_widgets.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'admin_cards.dart';
+import 'admin_table.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
 Widget adminAILogPage(AppDependencies deps) => _Padded(_AILogPage(deps));

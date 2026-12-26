@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/node_messenger_api.dart';
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/local_messenger/composite_messenger_api.dart';
 import 'package:buddy/src/data/local_messenger/host_policy.dart';
 import 'package:buddy/src/data/local_messenger/local_messenger_hub.dart';
@@ -13,6 +12,7 @@ import 'package:http/testing.dart';
 
 import 'engine_test.dart' show FakePlugin;
 import 'host_test.dart' show FakeNet, MemKv;
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 http.Response json(Object body, [int status = 200]) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 

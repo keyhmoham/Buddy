@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
 import 'package:buddy/src/features/messengers/presentation/login_flow_sheet.dart';
@@ -11,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 
 /// Buddy's theme makes bare bottom sheets and dialogs transparent on purpose: a
 /// sheet must be opened through the app's own helpers, which draw the glass.

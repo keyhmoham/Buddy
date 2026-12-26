@@ -7,7 +7,7 @@ import '../../../../design/tokens/theme_roles.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
-import '../../../../design/widgets/sky_ui.dart';
+import '../../../../design/widgets/halo_avatar.dart';
 
 /// Compact Orbit-style row of agents, people and tools already loaded for a
 /// workspace — avatars in a short overlapping strip.

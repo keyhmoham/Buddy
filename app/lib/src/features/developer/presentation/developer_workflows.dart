@@ -1,6 +1,17 @@
-part of 'developer_console.dart';
-
-// ── the workflow installer ───────────────────────────────────────────────────
+import 'dart:async';
+import 'dart:convert';
+import 'package:file_selector/file_selector.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/quiet_list.dart';
+import 'developer_run_dialog.dart';
+import 'developer_format.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'developer_parts.dart';
+import '../../../core/utils/json_read.dart';
 
 /// A small installer to start from: a space with an agent, and a web page
 /// written to the space's computer and served.
@@ -54,9 +65,9 @@ String? _jsonProblem(String text, {bool object = true}) {
   }
 }
 
-bool _active(dynamic status) => status == 'running' || status == 'cancelling';
+bool active(dynamic status) => status == 'running' || status == 'cancelling';
 
-IconData _statusIcon(String status) => switch (status) {
+IconData statusIcon(String status) => switch (status) {
   'succeeded' => AppIcons.circleCheck,
   'planned' => AppIcons.clipboardCheck,
   'reused' => AppIcons.rotateCcw,
@@ -68,7 +79,7 @@ IconData _statusIcon(String status) => switch (status) {
   _ => AppIcons.circle,
 };
 
-Color _statusColor(BuildContext context, String status) {
+Color statusColor(BuildContext context, String status) {
   final scheme = Theme.of(context).colorScheme;
   return switch (status) {
     'succeeded' || 'planned' || 'reused' => Colors.green.shade600,
@@ -78,22 +89,22 @@ Color _statusColor(BuildContext context, String status) {
   };
 }
 
-class _Workflows extends _Loaded {
-  const _Workflows({super.key, required super.service, required super.org});
+class Workflows extends Loaded {
+  const Workflows({super.key, required super.service, required super.org});
   @override
-  State<_Workflows> createState() => _WorkflowsState();
+  State<Workflows> createState() => _WorkflowsState();
 }
 
-class _WorkflowsState extends _LoadedState<_Workflows> {
+class _WorkflowsState extends LoadedState<Workflows> {
   final _doc = TextEditingController();
   final _inputs = TextEditingController(text: '{}');
   final Map<String, TextEditingController> _secrets = {};
-  _Json? _validation;
+  Json? _validation;
   String _busy = '';
   Timer? _poll;
 
   @override
-  Future<_Json> fetch() => call('workflow_runs', {'limit': 30});
+  Future<Json> fetch() => call('workflow_runs', {'limit': 30});
 
   @override
   Future<void> reload() async {
@@ -105,7 +116,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
   void _schedulePoll() {
     _poll?.cancel();
     if (!mounted) return;
-    if (_maps(data['runs']).any((r) => _active(r['status']))) {
+    if (asJsonMaps(data['runs']).any((r) => active(r['status']))) {
       _poll = Timer(const Duration(seconds: 3), reload);
     }
   }
@@ -143,7 +154,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
     try {
       text = '${(await call('workflow_guide'))['content'] ?? ''}';
     } catch (e) {
-      if (mounted) _snack(context, '$e');
+      if (mounted) snack(context, '$e');
       return;
     }
     if (!mounted) return;
@@ -211,26 +222,26 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
       if (!mounted) return;
       setState(() {
         _validation = v;
-        for (final s in _maps(v['secrets'])) {
+        for (final s in asJsonMaps(v['secrets'])) {
           _secrets.putIfAbsent('${s['name']}', TextEditingController.new);
         }
       });
     } catch (e) {
-      if (mounted && !quiet) _snack(context, '$e');
+      if (mounted && !quiet) snack(context, '$e');
     } finally {
       if (mounted) setState(() => _busy = '');
     }
   }
 
-  _Json? _request() {
+  Json? _request() {
     _useDecillionDocument();
     final problem = _jsonProblem(_doc.text) ?? _jsonProblem(_inputs.text);
     if (problem != null) {
-      _snack(context, problem);
+      snack(context, problem);
       return null;
     }
     final declared = {
-      for (final s in _maps(_validation?['secrets'])) '${s['name']}',
+      for (final s in asJsonMaps(_validation?['secrets'])) '${s['name']}',
     };
     return {
       'workflow': _doc.text,
@@ -256,7 +267,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
           };
     if (req == null) return;
     if (mode == 'run' && resume.isEmpty) {
-      final ok = await _confirm(
+      final ok = await confirm(
         context,
         'Run this workflow?',
         'It acts as you: it can create and change spaces, agents, apps, '
@@ -279,16 +290,16 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
       unawaited(reload());
       await _show(run);
     } catch (e) {
-      if (mounted) _snack(context, '$e');
+      if (mounted) snack(context, '$e');
     } finally {
       if (mounted) setState(() => _busy = '');
     }
   }
 
-  Future<void> _show(_Json run) async {
+  Future<void> _show(Json run) async {
     await showAppDialog<void>(
       context: context,
-      builder: (context) => _RunDialog(
+      builder: (context) => RunDialog(
         service: widget.service,
         org: widget.org,
         run: run,
@@ -301,11 +312,11 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
     if (mounted) await reload();
   }
 
-  Future<void> _openRun(_Json run) async {
+  Future<void> _openRun(Json run) async {
     try {
       await _show(await call('workflow_run_get', {'id': run['id']}));
     } catch (e) {
-      if (mounted) _snack(context, '$e');
+      if (mounted) snack(context, '$e');
     }
   }
 
@@ -313,7 +324,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
     final v = _validation;
     if (v == null) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
-    final issues = _maps(v['issues']);
+    final issues = asJsonMaps(v['issues']);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.sm),
       child: Column(
@@ -367,8 +378,8 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
   }
 
   Widget _editor(BuildContext context) {
-    final secrets = _maps(_validation?['secrets']);
-    return _Card(
+    final secrets = asJsonMaps(_validation?['secrets']);
+    return DeveloperCard(
       title: 'Installer',
       icon: AppIcons.network,
       trailing: Wrap(
@@ -477,8 +488,8 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
   }
 
   Widget _runs(BuildContext context) {
-    final runs = _maps(data['runs']);
-    return _Card(
+    final runs = asJsonMaps(data['runs']);
+    return DeveloperCard(
       title: 'Runs',
       icon: AppIcons.history,
       trailing: IconButton(
@@ -487,15 +498,15 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
         icon: const Icon(AppIcons.refreshCw),
       ),
       child: runs.isEmpty
-          ? _empty(context, 'No runs yet. Plan or run a workflow above.')
+          ? empty(context, 'No runs yet. Plan or run a workflow above.')
           : Column(
               children: [
                 for (final r in runs)
                   QuietTile(
-                    icon: _statusIcon('${r['status']}'),
+                    icon: statusIcon('${r['status']}'),
                     label: '${r['name']}',
                     subtitle:
-                        '${r['status']} · ${r['mode']} · ${_date(r['started_at'])}${'${r['key'] ?? ''}'.isEmpty ? '' : ' · API key'}',
+                        '${r['status']} · ${r['mode']} · ${developerDate(r['started_at'])}${'${r['key'] ?? ''}'.isEmpty ? '' : ' · API key'}',
                     trailing: const Icon(AppIcons.chevronForward),
                     onTap: () => _openRun(r),
                   ),
@@ -509,244 +520,4 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
     padding: const EdgeInsets.all(AppSpacing.md),
     children: [_editor(context), _runs(context)],
   );
-}
-
-/// One run: its steps, outputs and log, followed while it is going.
-class _RunDialog extends StatefulWidget {
-  const _RunDialog({
-    required this.service,
-    required this.org,
-    required this.run,
-    required this.onResume,
-  });
-  final BuddyService service;
-  final String org;
-  final _Json run;
-  final void Function(String id) onResume;
-
-  @override
-  State<_RunDialog> createState() => _RunDialogState();
-}
-
-class _RunDialogState extends State<_RunDialog> {
-  late _Json _run = widget.run;
-  Timer? _poll;
-  bool _cancelling = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _follow();
-  }
-
-  @override
-  void dispose() {
-    _poll?.cancel();
-    super.dispose();
-  }
-
-  void _follow() {
-    _poll?.cancel();
-    if (!_active(_run['status'])) return;
-    _poll = Timer(const Duration(seconds: 2), () async {
-      try {
-        final r = await widget.service.developer('workflow_run_get', {
-          'org': widget.org,
-          'id': _run['id'],
-        });
-        if (!mounted) return;
-        setState(() => _run = r);
-      } catch (_) {}
-      if (mounted) _follow();
-    });
-  }
-
-  Future<void> _cancel() async {
-    setState(() => _cancelling = true);
-    try {
-      final r = await widget.service.developer('workflow_run_cancel', {
-        'org': widget.org,
-        'id': _run['id'],
-      });
-      if (mounted)
-        setState(() => _run = {..._run, 'status': r['status'] ?? 'cancelling'});
-      _follow();
-    } catch (e) {
-      if (mounted) _snack(context, '$e');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final status = '${_run['status']}';
-    final report = _map(_run['report']);
-    final steps = _maps(report['steps']);
-    final rollback = _maps(report['rollback']);
-    final events = _maps(report['events']);
-    final outputs = _map(report['outputs']);
-    final counts = _map(report['counts']);
-    final error = '${_run['error'] ?? report['error'] ?? ''}';
-
-    Widget stepTile(_Json s) {
-      final st = '${s['status']}';
-      final op = '${s['operation'] ?? ''}';
-      final err = '${s['error'] ?? ''}';
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(_statusIcon(st), size: 18, color: _statusColor(context, st)),
-            const SizedBox(width: AppSpacing.xs),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: '${s['path']}',
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        TextSpan(
-                          text:
-                              '  ${s['action'] ?? s['kind'] ?? ''}${op.isEmpty ? '' : ' · $op'}',
-                          style: TextStyle(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                    style: const TextStyle(fontSize: AppText.label),
-                  ),
-                  if ('${s['reason'] ?? ''}'.isNotEmpty)
-                    Text(
-                      '${s['reason']}',
-                      style: TextStyle(
-                        fontSize: AppText.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  if (err.isNotEmpty)
-                    SelectableText(
-                      err,
-                      style: TextStyle(fontSize: AppText.label, color: scheme.error),
-                    ),
-                ],
-              ),
-            ),
-            if (s['duration_ms'] is num && (s['duration_ms'] as num) > 0)
-              Text(
-                '${((s['duration_ms'] as num) / 1000).toStringAsFixed(1)}s',
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
-              ),
-          ],
-        ),
-      );
-    }
-
-    return AlertDialog(
-      title: Row(
-        children: [
-          Icon(_statusIcon(status), color: _statusColor(context, status)),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(child: Text('${_run['name']} · $status')),
-          if (_active(status))
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-        ],
-      ),
-      content: SizedBox(
-        width: 760,
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Text(
-              '${_run['mode'] == 'plan' ? 'Plan' : 'Run'} ${_run['id']} · started ${_date(_run['started_at'])}'
-              '${counts.isEmpty ? '' : ' · ${counts['created'] ?? 0} created, ${counts['updated'] ?? 0} updated, ${counts['unchanged'] ?? 0} unchanged'}',
-              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
-            ),
-            if (error.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
-              SelectableText(error, style: TextStyle(color: scheme.error)),
-            ],
-            const SizedBox(height: AppSpacing.sm),
-            Text('Steps', style: Theme.of(context).textTheme.titleSmall),
-            if (steps.isEmpty)
-              _empty(context, _active(status) ? 'Starting…' : 'No steps ran.'),
-            for (final s in steps) stepTile(s),
-            if (rollback.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                'Rolled back',
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              for (final s in rollback) stepTile(s),
-            ],
-            if (outputs.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text('Outputs', style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 4),
-              SelectableText(
-                const JsonEncoder.withIndent('  ').convert(outputs),
-                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
-              ),
-            ],
-            if (events.isNotEmpty)
-              ExpansionTile(
-                tilePadding: EdgeInsets.zero,
-                title: Text(
-                  'Log (${events.length})',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                children: [
-                  for (final e in events)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: SelectableText(
-                        '${e['level']}  ${'${e['path'] ?? ''}'.isEmpty ? '' : '${e['path']}  '}${e['message']}',
-                        style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontSize: AppText.small,
-                          color: e['level'] == 'error'
-                              ? scheme.error
-                              : scheme.onSurface,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-          ],
-        ),
-      ),
-      actions: [
-        if (_active(status))
-          TextButton(
-            onPressed: _cancelling ? null : _cancel,
-            child: Text(_cancelling ? 'Cancelling…' : 'Cancel run'),
-          ),
-        if (_run['mode'] == 'run' &&
-            const {
-              'failed',
-              'cancelled',
-              'rolled_back',
-              'interrupted',
-            }.contains(status))
-          TextButton(
-            onPressed: () => widget.onResume('${_run['id']}'),
-            child: const Text('Resume'),
-          ),
-        FilledButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Close'),
-        ),
-      ],
-    );
-  }
 }

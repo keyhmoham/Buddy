@@ -16,7 +16,6 @@ import '../../../../design/theme/telegram_chat_style.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/reaction_choices.dart';
-import '../../../../domain/models/space.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import '../../../assistant/presentation/assistant_common.dart' show askText;
@@ -30,6 +29,10 @@ import 'media_view.dart';
 import 'message_text.dart';
 import 'timeline.dart';
 import '../../../../shared/widgets/chat_avatar.dart';
+import '../../../../domain/models/messenger_message.dart';
+import '../../../../domain/models/room_message.dart';
+import '../../../../domain/models/messenger_group.dart';
+import '../../../../domain/models/chat_summary.dart';
 
 /// The account id [RoomChat] is told is the signed-in person: every message the network says is
 /// the person's own is given this sender.

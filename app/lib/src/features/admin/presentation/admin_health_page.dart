@@ -1,0 +1,219 @@
+import 'package:flutter/material.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/tokens/theme_roles.dart';
+import '../../../design/widgets/app_inputs.dart';
+import 'admin_widgets.dart';
+import 'admin_page_content.dart';
+import 'admin_tone.dart';
+import 'admin_format.dart';
+import 'admin_charts.dart';
+import 'admin_cards.dart';
+import '../../../core/utils/json_read.dart';
+
+Widget buildHealthPage(AdminPageContentState state) {
+    final report = asJsonMap(state.widget.results['admin.health']);
+    final checks = asJsonMaps(report['checks']);
+    final pluginHealth = asJsonMaps(
+      asJsonMap(state.widget.results['admin.plugins_health'])['health'],
+    );
+    final counts = asJsonMap(report['counts']);
+    String statusOf(Map<String, dynamic> c) =>
+        '${c['status'] ?? (c['ok'] == true ? 'ok' : 'fail')}';
+    final groups = <String, List<Map<String, dynamic>>>{};
+    for (final check in checks) {
+      (groups['${check['group'] ?? 'Platform'}'] ??= []).add(check);
+    }
+    if (pluginHealth.isNotEmpty) groups['Module health'] = pluginHealth;
+    for (final rows in groups.values) {
+      rows.sort(
+        (a, b) => healthRank(statusOf(a)).compareTo(healthRank(statusOf(b))),
+      );
+    }
+    final fail = counts.isNotEmpty
+        ? integer(counts['fail'])
+        : checks.where((c) => '${c['status']}' == 'fail').length;
+    final warn = counts.isNotEmpty
+        ? integer(counts['warn'])
+        : checks.where((c) => '${c['status']}' == 'warn').length;
+    final ok = counts.isNotEmpty
+        ? integer(counts['ok'])
+        : checks.where((c) => '${c['status']}' == 'ok').length;
+    final total = ok + warn + fail;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AdminHeroCard(
+          tone: fail > 0
+              ? AppColors.dangerOf(state.context)
+              : warn > 0
+              ? AppColors.warningOf(state.context)
+              : AppColors.successOf(state.context),
+          icon: fail > 0
+              ? AppIcons.shieldAlert
+              : warn > 0
+              ? AppIcons.lightbulb
+              : AppIcons.badgeCheck,
+          title: fail > 0
+              ? '$fail ${fail == 1 ? 'check needs' : 'checks need'} fixing'
+              : warn > 0
+              ? state.context.l10n.workingWithToReview(warn)
+              : state.context.l10n.healthyDeployment,
+          message: total == 0
+              ? state.context.l10n.reCheckTheDeploymentToLoad
+              : state.context.l10n.checkedSecretsAreNeverShownOnly(adminDate(report['generated_at'])),
+          actions: [
+            FilledButton.tonalIcon(
+              onPressed: state.widget.onRefresh,
+              icon: const Icon(AppIcons.refreshCw, size: 18),
+              label: const AdminText('Re-check'),
+            ),
+          ],
+          visual: AdminDonutChart(
+            size: 140,
+            center: total == 0 ? '—' : '${(ok / total * 100).round()}%',
+            caption: 'healthy',
+            slices: [
+              AdminChartSlice(state.context.l10n.healthy, ok.toDouble(), AppColors.successOf(state.context)),
+              AdminChartSlice(
+                state.context.l10n.worthALook,
+                warn.toDouble(),
+                AppColors.warningOf(state.context),
+              ),
+              AdminChartSlice(state.context.l10n.needFixing, fail.toDouble(), AppColors.dangerOf(state.context)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        AdminGrid(
+          maxColumns: 3,
+          minTileWidth: 180,
+          children: [
+            AdminStatCard(
+              label: state.context.l10n.needFixing,
+              value: '$fail',
+              hint: fail > 0 ? state.context.l10n.brokenOrUnsafe : state.context.l10n.nothingBroken,
+              icon: AppIcons.circleX,
+              tone: fail > 0 ? AppColors.dangerOf(state.context) : AppColors.successOf(state.context),
+            ),
+            AdminStatCard(
+              label: state.context.l10n.worthALook,
+              value: '$warn',
+              hint: state.context.l10n.worksButSomethingIsUnset,
+              icon: AppIcons.circleAlert,
+              tone: warn > 0 ? AppColors.warningOf(state.context) : null,
+            ),
+            AdminStatCard(
+              label: state.context.l10n.healthy,
+              value: '$ok',
+              icon: AppIcons.circleCheck,
+              tone: AppColors.successOf(state.context),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        for (final group in groups.entries) ...[
+          AdminSectionCard(
+            title: group.key,
+            trailing: AdminText(
+              '${group.value.where((c) => adminTone(statusOf(c)) == AdminTone.ok).length}/${group.value.length} ok',
+              style: state.muted(),
+            ),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+            child: Column(
+              children: [
+                for (final c in group.value)
+                  Builder(
+                    builder: (context) {
+                      final tone = adminTone(statusOf(c));
+                      final color = adminToneColor(context, tone);
+                      final detail = '${c['detail'] ?? c['message'] ?? ''}';
+                      final fix = '${c['fix'] ?? ''}';
+                      return Container(
+                        margin: const EdgeInsets.only(top: 6),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: tone == AdminTone.ok
+                              ? Colors.transparent
+                              : color.withValues(alpha: .08),
+                          borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(adminToneIcon(tone), color: color, size: 22),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  AdminText(
+                                    '${c['label'] ?? c['name'] ?? c['id']}',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  if (detail.isNotEmpty) ...[
+                                    const SizedBox(height: 3),
+                                    AdminText(detail, style: state.muted()),
+                                  ],
+                                  if (fix.isNotEmpty &&
+                                      tone != AdminTone.ok) ...[
+                                    const SizedBox(height: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: ThemeRoles.selectedFill(context),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            AppIcons.wrench,
+                                            size: 16,
+                                            color: ThemeRoles.selectedInk(context),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Flexible(
+                                            child: AdminText(
+                                              'Fix: $fix',
+                                              style: TextStyle(
+                                                fontSize: AppText.small,
+                                                color:
+                                                    ThemeRoles.selectedInk(context),
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (checks.isEmpty && pluginHealth.isEmpty)
+          AdminEmptyState(
+            state.context.l10n.noHealthReport,
+            state.context.l10n.reCheckTheDeploymentToLoad,
+            icon: AppIcons.activity,
+          ),
+      ],
+    );
+  }

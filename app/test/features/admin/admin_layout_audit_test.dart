@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
-import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';
 
 import 'admin_fixtures.dart';
+import 'package:buddy/src/features/admin/presentation/admin_table.dart';
 
 const pages = [
   'Overview',

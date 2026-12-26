@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/app_dependencies.dart';
-import '../../../design/widgets/overlay_panels.dart' show showPageOrDock;
 import 'market_screen.dart';
 import '../../themes/presentation/themes_store_screen.dart';
+import '../../../design/widgets/docked_panel.dart';
 
 /// Agents, apps and the person's own bots, on a page of their own.
 Future<void> showMarketPage(

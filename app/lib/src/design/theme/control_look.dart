@@ -2,8 +2,8 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../tokens/design_language.dart';
 import 'theme_chrome.dart';
+import '../tokens/control_recipe.dart';
 
 /// Resolved graphical look for one control slot under the active pack.
 ///

@@ -5,10 +5,11 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../design/widgets/sky_ui.dart';
 import 'assistant_common.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../core/utils/json_read.dart';
 
 /// Where the person reaches their assistant and what it does on its own:
 /// Slack, Teams and SMS, background research and the morning brief. Accounts
@@ -35,7 +36,7 @@ class ConnectionsPanel extends StatelessWidget {
     final service = dependencies.service;
     Future<Map<String, dynamic>> safe(String ns, String action) => service
         .invokeAction(ns, action)
-        .then(jsonMap)
+        .then(asJsonMap)
         .catchError((_) => <String, dynamic>{'missing': true});
     final results = await Future.wait([
       safe('google', 'status'),
@@ -55,8 +56,8 @@ class ConnectionsPanel extends StatelessWidget {
     embedded: embedded,
     load: _load,
     build: (context, data, reload) {
-      final channels = jsonMap(data['channels']);
-      final settings = jsonMap(jsonMap(data['proactive'])['settings']);
+      final channels = asJsonMap(data['channels']);
+      final settings = asJsonMap(asJsonMap(data['proactive'])['settings']);
       if (embedded) {
         return _embeddedBody(context, channels, settings, reload);
       }
@@ -82,7 +83,7 @@ class ConnectionsPanel extends StatelessWidget {
     Map<String, dynamic> c,
     Future<void> Function() reload,
   ) {
-    final offered = jsonMap(c['offered']);
+    final offered = asJsonMap(c['offered']);
     final bindings = jsonList(c['bindings']);
     final available = _channelNames.keys
         .where((k) => offered[k] == true)
@@ -156,7 +157,7 @@ class ConnectionsPanel extends StatelessWidget {
     Future<void> Function() reload,
   ) {
     final scheme = Theme.of(context).colorScheme;
-    final offered = jsonMap(channels['offered']);
+    final offered = asJsonMap(channels['offered']);
     final bindings = jsonList(channels['bindings']);
     final available = _channelNames.keys
         .where((k) => offered[k] == true)

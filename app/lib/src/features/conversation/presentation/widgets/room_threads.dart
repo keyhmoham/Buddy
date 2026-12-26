@@ -5,9 +5,11 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_roles.dart';
-import '../../../../domain/models/space.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../design/widgets/overlay_panels.dart';
+import '../../../../design/widgets/app_dialog.dart';
+import '../../../../domain/models/room_message.dart';
+import '../../../../design/widgets/app_menu.dart';
 
 /// Opens the room's conversation threads and returns the one picked (the
 /// main thread, another thread, or a new one), or null when dismissed.

@@ -6,10 +6,10 @@ import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../domain/models/space.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../domain/models/room_message.dart';
 
 /// Opens a sheet of the current body and every earlier wording of [message].
 Future<void> showMessageEditHistory(

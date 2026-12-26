@@ -10,6 +10,8 @@ import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
 import 'package:buddy/src/domain/models/widget_dsl.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 
 /// Deterministic in-memory `BuddyService` used by widget tests. It stands
 /// in for the backend gateway so tests exercise the real UI with stable data,

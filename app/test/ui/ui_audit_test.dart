@@ -20,7 +20,6 @@ import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart'
 import 'package:buddy/src/features/store/presentation/market_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/app/app_shell.dart';
@@ -28,6 +27,10 @@ import 'package:buddy/src/app/app_shell.dart';
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import 'package:buddy/src/shared/navigation/app_routes.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
   if (phone) {

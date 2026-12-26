@@ -10,7 +10,6 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/space.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../design/widgets/overlay_panels.dart';
@@ -18,6 +17,7 @@ import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../domain/models/room_message.dart';
 
 /// Opens the questions people and agents asked the caller and are waiting on
 /// (the message namespace's asks), to answer them one by one.

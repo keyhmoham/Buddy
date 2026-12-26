@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/features/messengers/presentation/login/embedded_login.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 
 /// Real steps captured from the node's bridges (the same fixtures the Expo client tests against).
 LoginStep fixture(String name) {

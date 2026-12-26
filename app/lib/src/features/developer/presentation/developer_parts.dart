@@ -1,0 +1,208 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_spacing.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../data/services/buddy_service.dart';
+import '../../../design/widgets/app_inputs.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'developer_format.dart';
+import '../../../design/widgets/soft_card.dart';
+
+void snack(BuildContext context, String text) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+Future<String?> ask(BuildContext context, String title, String label,
+    {String hint = '', String action = 'Save', String initial = ''}) async {
+  final controller = TextEditingController(text: initial);
+  final value = await showAppDialog<String>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: InputDecoration(
+              labelText: label,
+              hintText: hint,
+              border: const OutlineInputBorder()),
+          onSubmitted: (v) => Navigator.pop(context, v)),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(context.l10n.cancel)),
+        FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: Text(context.l10n.data(action))),
+      ],
+    ),
+  );
+  controller.dispose();
+  return value;
+}
+
+Future<bool> confirm(BuildContext context, String title, String body,
+    {String action = 'Continue'}) async {
+  final ok = await showAppDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.cancel)),
+        FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.data(action))),
+      ],
+    ),
+  );
+  return ok == true;
+}
+
+/// Loads one view of the console and shows it once it is there.
+abstract class Loaded extends StatefulWidget {
+  const Loaded({super.key, required this.service, this.org = 'personal'});
+  final BuddyService service;
+  final String org;
+}
+
+abstract class LoadedState<T extends Loaded> extends State<T> {
+  Json data = const {};
+  bool loading = true;
+  String? error;
+
+  Future<Json> fetch();
+  Widget content(BuildContext context);
+
+  Future<Json> call(String action, [Json body = const {}]) =>
+      widget.service.developer(action, {'org': widget.org, ...body});
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  Future<void> reload() async {
+    try {
+      final d = await fetch();
+      if (!mounted) return;
+      setState(() {
+        data = d;
+        loading = false;
+        error = null;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          loading = false;
+          error = '$e';
+        });
+      }
+    }
+  }
+
+  /// Runs a change, reports its error, and reloads.
+  Future<void> change(Future<void> Function() fn) async {
+    try {
+      await fn();
+    } catch (e) {
+      if (mounted) snack(context, '$e');
+    }
+    await reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const SkeletonList();
+    if (error != null) {
+      return Center(
+          child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(error!, textAlign: TextAlign.center)));
+    }
+    return RefreshIndicator(
+      onRefresh: reload,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1040),
+          child: content(context),
+        ),
+      ),
+    );
+  }
+}
+
+class DeveloperCard extends StatelessWidget {
+  const DeveloperCard({required this.title, required this.child, this.trailing, this.icon});
+  final String title;
+  final Widget child;
+  final Widget? trailing;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: SoftCard(
+        radius: AppShape.card,
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            if (icon != null) ...[
+              SkyIconBadge(icon: icon!, size: 34),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+            Expanded(
+                child: Text(title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700, letterSpacing: -.2))),
+            if (trailing != null) trailing!,
+          ]),
+          const SizedBox(height: AppSpacing.sm),
+          child,
+        ]),
+      ),
+    );
+  }
+}
+
+class Figure extends StatelessWidget {
+  const Figure(this.label, this.value, {this.hint = ''});
+  final String label;
+  final String value;
+  final String hint;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 200,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(label,
+            style: TextStyle(
+                fontSize: AppText.small,
+                fontWeight: FontWeight.w600,
+                color: scheme.onSurfaceVariant)),
+        Text(value,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w700, letterSpacing: -.4)),
+        if (hint.isNotEmpty)
+          Text(hint,
+              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
+      ]),
+    );
+  }
+}
+
+Widget empty(BuildContext context, String text) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+    child: Text(text,
+        style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            height: 1.35)));

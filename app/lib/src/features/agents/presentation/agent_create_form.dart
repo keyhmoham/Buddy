@@ -10,6 +10,7 @@ import '../../../shared/pet/pet_look.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/skeleton.dart';
+import '../../../design/widgets/app_amount_field.dart';
 
 /// Result of the structured agent creation form (tools have their own form:
 /// features/tools/presentation/tool_create_form.dart). Sent to the backend which

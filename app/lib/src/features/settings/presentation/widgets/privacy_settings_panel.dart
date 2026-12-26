@@ -11,7 +11,8 @@ import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../design/widgets/sky_ui.dart';
+import '../../../../design/widgets/soft_card.dart';
+import '../../../../design/widgets/quiet_list.dart';
 
 const _audiences = [
   ('everyone', 'Everyone'),

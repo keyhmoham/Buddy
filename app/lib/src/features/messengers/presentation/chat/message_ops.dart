@@ -4,8 +4,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../data/repositories/messenger_repository.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../network_mark.dart';
+import '../../../../design/widgets/app_sheet.dart';
 
 /// Reads a place the person typed: "35.7, 51.4", "geo:35.7,51.4" or a map link that carries the point ("@35.7,51.4", "?q=35.7,51.4",
 /// "ll=…", "mlat=…&mlon=…"). Null when there is none, or it is not on Earth.

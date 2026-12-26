@@ -3,36 +3,21 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../shared/app_dependencies.dart';
-import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/design_palette.dart';
-import '../../../domain/models/bot.dart';
 import '../../../domain/models/messenger_find.dart';
-import '../../../domain/models/post.dart';
-import '../../../domain/models/space.dart';
-import '../../../shared/widgets/avatar.dart';
-import '../../../shared/widgets/bot_avatar.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/overlay_panels.dart';
-import '../../assistant/presentation/assistant_common.dart';
-import '../../assistant/presentation/tasks_panel.dart';
-import '../../messengers/presentation/row_avatar.dart';
-import '../../workspace/presentation/workspace_entry.dart' as entry;
-import 'explore_market.dart' as store;
 import 'explore_search.dart';
 import '../../../core/l10n/inline_text.dart';
 import '../../messengers/presentation/found/found_actions.dart';
-import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
-import '../../../shared/navigation/app_routes.dart';
-import '../../../shared/widgets/chat_avatar.dart';
+import 'explore_result_rows.dart';
+import '../../../design/widgets/page_tiles.dart';
+import '../../../design/widgets/row_parts.dart';
 
 /// One answer as the page lists it, from Buddy ([ExploreHit]), from a messenger
 /// ([FoundAt]) or from the messages this device keeps ([KeptMessage]).
-typedef _Answer = Object;
+typedef Answer = Object;
 
 /// The answers of a search: a card for each kind of thing, with Buddy's own and
 /// the messengers' in one list.
@@ -96,10 +81,10 @@ class _ExploreResultsState extends State<ExploreResults> {
       : '';
 
   /// Names that begin with the words first; the rest keeps its order.
-  List<_Answer> _bestFirst(List<_Answer> all) {
+  List<Answer> _bestFirst(List<Answer> all) {
     final q = c.query.trim().toLowerCase();
     if (q.isEmpty) return all;
-    bool starts(_Answer a) => switch (a) {
+    bool starts(Answer a) => switch (a) {
       ExploreHit(:final title) => title.toLowerCase().startsWith(q),
       FoundAt(:final hit) => hit.title.toLowerCase().startsWith(q),
       _ => false,
@@ -108,7 +93,7 @@ class _ExploreResultsState extends State<ExploreResults> {
   }
 
   /// Buddy's answers and the messengers', taking turns.
-  static List<_Answer> _turns(List<_Answer> a, List<_Answer> b) => [
+  static List<Answer> _turns(List<Answer> a, List<Answer> b) => [
     for (var i = 0; i < a.length || i < b.length; i++) ...[
       if (i < a.length) a[i],
       if (i < b.length) b[i],
@@ -116,7 +101,7 @@ class _ExploreResultsState extends State<ExploreResults> {
   ];
 
   /// The person's chats, spaces and servers whose names match, each once.
-  List<_Answer> _chats() {
+  List<Answer> _chats() {
     final own = _own([HitKind.chats]);
     final ids = {for (final h in own) h.id};
     final joined = <FoundAt>[
@@ -140,7 +125,7 @@ class _ExploreResultsState extends State<ExploreResults> {
       h.payload is Map && (h.payload as Map)['member'] != false;
 
   /// Matching messages: this device's own and the messengers', newest first.
-  List<_Answer> _messages() {
+  List<Answer> _messages() {
     final kept =
         c.findKinds.contains(FindKinds.messages) ||
             (net != null && (_all || c.scope == ExploreScope.chats) && c.showsOwn)
@@ -151,22 +136,22 @@ class _ExploreResultsState extends State<ExploreResults> {
       for (final f in _hits(FindKinds.messages))
         if (seen.add('${f.hit.chatId}/${f.hit.message?.id}')) f,
     ];
-    int at(_Answer a) => switch (a) {
+    int at(Answer a) => switch (a) {
       KeptMessage(:final message) => message.ts,
       FoundAt(:final hit) => hit.message?.ts ?? 0,
       _ => 0,
     };
     // Without a second list the order stays as it came.
     if (kept.isEmpty || found.isEmpty) return [...kept, ...found];
-    return <_Answer>[...kept, ...found]..sort((a, b) => at(b).compareTo(at(a)));
+    return <Answer>[...kept, ...found]..sort((a, b) => at(b).compareTo(at(a)));
   }
 
-  List<_Answer> _channels(String kind) => [
+  List<Answer> _channels(String kind) => [
     for (final f in _hits(kind))
       if (!_all || !(f.hit.joined || _chatOf(f).isNotEmpty)) f,
   ];
 
-  List<_Answer> _people() => _bestFirst(
+  List<Answer> _people() => _bestFirst(
     _turns(_own([HitKind.people]), [
       for (final f in _hits(FindKinds.people))
         // On the first tab a person whose chat is listed is there already.
@@ -178,7 +163,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     ]),
   );
 
-  List<_Section> _sections(BuildContext context) {
+  List<ExploreSection> _sections(BuildContext context) {
     String t(String en, String fa) => inlineText(context, en, fa);
     final popular = c.query.trim().isEmpty;
     if (_all) {
@@ -186,15 +171,15 @@ class _ExploreResultsState extends State<ExploreResults> {
       // Room for messages beside the chats when there are both.
       final named = messages.isEmpty ? chats.length : 2;
       return [
-        _Section(
+        ExploreSection(
           net != null && net!.submitted == null
               ? t('Your chats', 'گفتگوهای شما')
               : t('Chats and messages', 'گفتگوها و پیام‌ها'),
           [...chats.take(named), ...messages, ...chats.skip(named)],
           tab: ExploreScope.chats,
         ),
-        _Section(t('People', 'افراد'), _people(), tab: ExploreScope.people),
-        _Section(
+        ExploreSection(t('People', 'افراد'), _people(), tab: ExploreScope.people),
+        ExploreSection(
           t('Channels', 'کانال‌ها'),
           _bestFirst(
             _turns(
@@ -210,13 +195,13 @@ class _ExploreResultsState extends State<ExploreResults> {
           ),
           tab: ExploreScope.channels,
         ),
-        _Section(
+        ExploreSection(
           t('Posts', 'پست‌ها'),
           _turns(_own([HitKind.posts]), _hits(FindKinds.posts)),
           tab: ExploreScope.posts,
           kinds: const [FindKinds.posts],
         ),
-        _Section(
+        ExploreSection(
           t('Apps', 'برنامه‌ها'),
           _bestFirst(
             _turns(_own([HitKind.agents, HitKind.apps, HitKind.themes]), [
@@ -226,10 +211,10 @@ class _ExploreResultsState extends State<ExploreResults> {
           ),
           tab: ExploreScope.apps,
         ),
-        _Section(t('Your tasks', 'کارهای شما'), _own([HitKind.tasks])),
+        ExploreSection(t('Your tasks', 'کارهای شما'), _own([HitKind.tasks])),
       ];
     }
-    _Section kind(String k) => _Section(
+    ExploreSection kind(String k) => ExploreSection(
       findKindLabel(context, k, popular: popular),
       _channels(k),
       kinds: [k],
@@ -237,7 +222,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     return switch (c.scope) {
       ExploreScope.chats => [
         if (c.showsOwn)
-          _Section(
+          ExploreSection(
             t('Chats', 'گفتگوها'),
             _chats(),
             kinds: const [FindKinds.joined],
@@ -245,14 +230,14 @@ class _ExploreResultsState extends State<ExploreResults> {
         if (c.findKinds.contains(FindKinds.media))
           kind(FindKinds.media)
         else
-          _Section(
+          ExploreSection(
             t('Messages', 'پیام‌ها'),
             _messages(),
             kinds: const [FindKinds.messages],
           ),
       ],
       ExploreScope.people => [
-        _Section(
+        ExploreSection(
           t('People', 'افراد'),
           _people(),
           kinds: const [FindKinds.people],
@@ -260,13 +245,13 @@ class _ExploreResultsState extends State<ExploreResults> {
       ],
       ExploreScope.channels => [
         for (final k in findKindsOf(c.scope)) kind(k),
-        _Section(t('Public spaces', 'فضاهای عمومی'), [
+        ExploreSection(t('Public spaces', 'فضاهای عمومی'), [
           for (final h in _own([HitKind.spaces]))
             if (!_isMember(h)) h,
         ]),
       ],
       ExploreScope.posts => [
-        _Section(
+        ExploreSection(
           t('From those you follow', 'از دنبال‌شده‌ها'),
           _own([HitKind.posts]),
         ),
@@ -274,9 +259,9 @@ class _ExploreResultsState extends State<ExploreResults> {
       ],
       _ => [
         for (final k in findKindsOf(c.scope)) kind(k),
-        _Section(t('Agents', 'عامل‌ها'), _own([HitKind.agents])),
-        _Section(t('Apps', 'برنامه‌ها'), _own([HitKind.apps])),
-        _Section(t('Themes', 'پوسته‌ها'), _own([HitKind.themes])),
+        ExploreSection(t('Agents', 'عامل‌ها'), _own([HitKind.agents])),
+        ExploreSection(t('Apps', 'برنامه‌ها'), _own([HitKind.apps])),
+        ExploreSection(t('Themes', 'پوسته‌ها'), _own([HitKind.themes])),
       ],
     };
   }
@@ -322,7 +307,7 @@ class _ExploreResultsState extends State<ExploreResults> {
       if (s.state == FindState.failed) (failed[s.source.key] ??= []).add(s);
     }
     final out = <Widget>[
-      if (_all && q.isNotEmpty) _AskRow(query: q, onAsk: widget.onAsk),
+      if (_all && q.isNotEmpty) AskRow(query: q, onAsk: widget.onAsk),
       if (c.scope == ExploreScope.chats && c.chatFilters.length > 1)
         Padding(
           padding: const EdgeInsets.only(top: 4),
@@ -464,7 +449,7 @@ class _ExploreResultsState extends State<ExploreResults> {
 
   List<Widget> _section(
     BuildContext context,
-    _Section s,
+    ExploreSection s,
     List<FindSlot> slots,
     String q,
   ) {
@@ -525,7 +510,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     ];
   }
 
-  Widget _row(BuildContext context, _Answer a, String q) => switch (a) {
+  Widget _row(BuildContext context, Answer a, String q) => switch (a) {
     FoundAt() => FoundRow(
       key: ValueKey(_idOf(a)),
       found: a,
@@ -535,8 +520,8 @@ class _ExploreResultsState extends State<ExploreResults> {
       busy: _opening == _idOf(a),
       onTap: () => unawaited(_open(a)),
     ),
-    KeptMessage() => _KeptRow(kept: a, actions: _actions, query: q),
-    _ => _HitRow(
+    KeptMessage() => KeptRow(kept: a, actions: _actions, query: q),
+    _ => HitRow(
       hit: a as ExploreHit,
       query: q,
       dependencies: widget.dependencies,
@@ -546,367 +531,3 @@ class _ExploreResultsState extends State<ExploreResults> {
   };
 }
 
-class _Section {
-  const _Section(this.title, this.answers, {this.tab, this.kinds = const []});
-  final String title;
-  final List<_Answer> answers;
-
-  /// The tab that has all of them.
-  final ExploreScope? tab;
-
-  /// What its messengers' answers are of, for their next pages and allowances.
-  final List<String> kinds;
-}
-
-/// The way to ask Buddy the same words.
-class _AskRow extends StatelessWidget {
-  const _AskRow({required this.query, required this.onAsk});
-  final String query;
-  final ValueChanged<String> onAsk;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    return Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Material(
-        color: p.ask,
-        borderRadius: BorderRadius.circular(AppShape.control),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: const ValueKey('explore-ask-row'),
-          onTap: () => onAsk(query),
-          child: SizedBox(
-            height: AppMetrics.field,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                children: [
-                  Icon(AppIcons.spark, size: 20, color: p.onSoft),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      inlineText(
-                        context,
-                        'Ask Buddy: “${isolated(query)}”',
-                        'از بادی بپرسید: «${isolated(query)}»',
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: FontWeight.w600,
-                        color: p.onSoft,
-                      ),
-                    ),
-                  ),
-                  Icon(AppIcons.chevronForward, size: 16, color: p.onSoft),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Sends the words to the messengers. Until this, or Search on the keyboard,
-/// they stay on the device.
-class SearchNetworksRow extends StatelessWidget {
-  const SearchNetworksRow({
-    required this.query,
-    required this.search,
-    required this.dependencies,
-  });
-  final String query;
-  final NetworkSearch search;
-  final AppDependencies dependencies;
-
-  @override
-  Widget build(BuildContext context) {
-    final on = [
-      for (final s in search.sourcesOf(search.kinds))
-        if (search.isOn(s)) s,
-    ];
-    return ListCard(
-      children: [
-        AppRow(
-          key: const ValueKey('explore-search-networks'),
-          leading: const IconTile(AppIcons.search),
-          title: inlineText(
-            context,
-            'Search your messengers for “${isolated(query)}”',
-            'جستجوی «${isolated(query)}» در پیام‌رسان‌ها',
-          ),
-          subtitle: Text(
-            on.isEmpty
-                ? inlineText(
-                    context,
-                    'None is chosen. Tap to choose.',
-                    'هیچ‌کدام انتخاب نشده. برای انتخاب بزنید.',
-                  )
-                : sourcesLine(context, on),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppRow.subtitleStyle(context),
-          ),
-          end: const RowArrow(),
-          onTap: on.isEmpty
-              ? () => unawaited(
-                  showAppSheet<void>(
-                    context,
-                    SourcesSheet(search: search, dependencies: dependencies),
-                  ),
-                )
-              : search.submit,
-        ),
-      ],
-    );
-  }
-}
-
-/// A message this device keeps. Finding it sent nothing anywhere.
-class _KeptRow extends StatelessWidget {
-  const _KeptRow({
-    required this.kept,
-    required this.actions,
-    required this.query,
-  });
-  final KeptMessage kept;
-  final FoundActions actions;
-  final String query;
-
-  @override
-  Widget build(BuildContext context) {
-    final repo = actions.search.repo;
-    final chat = repo.chat(kept.chatId);
-    if (chat == null) return const SizedBox.shrink();
-    final m = kept.message;
-    final by = m.sender.me
-        ? inlineText(context, 'You', 'شما')
-        : (chat.kind == 'dm' ? '' : m.sender.name);
-    final text = m.body.isEmpty
-        ? (m.media?.name ?? '')
-        : m.body.replaceAll(RegExp(r'\s*\n\s*'), ' ');
-    return AppRow(
-      onTap: () => unawaited(actions.openKept(context, kept)),
-      leading: RowAvatar(
-        name: chat.title,
-        url: chat.avatar.isEmpty ? null : repo.api.mediaUrlNow(chat.avatar),
-        network: chat.platform,
-      ),
-      title: chat.title,
-      titleDirection: textDirectionOf(chat.title),
-      titleSpan: markedSpan(context, chat.title, query),
-      subtitle: SizedBox(
-        width: double.infinity,
-        child: markedText(
-          context,
-          by.isEmpty ? text : '$by: $text',
-          query,
-          maxLines: 1,
-          style: AppRow.subtitleStyle(context),
-        ),
-      ),
-      time: foundWhen(context, m.ts),
-    );
-  }
-}
-
-/// One of Buddy's own answers.
-class _HitRow extends StatefulWidget {
-  const _HitRow({
-    required this.hit,
-    required this.query,
-    required this.dependencies,
-    required this.controller,
-    this.onOpenSpace,
-  });
-
-  final ExploreHit hit;
-  final String query;
-  final AppDependencies dependencies;
-  final ExploreSearchController controller;
-  final ValueChanged<String>? onOpenSpace;
-
-  @override
-  State<_HitRow> createState() => _HitRowState();
-}
-
-class _HitRowState extends State<_HitRow> {
-  ExploreHit get hit => widget.hit;
-  AppDependencies get dependencies => widget.dependencies;
-  ExploreSearchController get controller => widget.controller;
-  bool _acting = false;
-
-  MarketListing? get _listing =>
-      hit.payload is MarketListing ? hit.payload as MarketListing : null;
-
-  bool get _installed =>
-      _listing != null && controller.installedBotIds.contains(_listing!.botId);
-
-  bool get _suggested => switch (hit.payload) {
-    {'task': {'status': 'suggested'}} => true,
-    _ => false,
-  };
-
-  Future<void> _entity(String section) => entry.showExploreEntity(
-    context,
-    dependencies,
-    section: section,
-    title: hit.title,
-    id: hit.id,
-  );
-
-  Future<void> _open() async {
-    final p = hit.payload;
-    switch (hit.kind) {
-      case HitKind.chats:
-        if (p is ChatSummary) await AppRoutes.current.openChat(context, dependencies, p);
-      case HitKind.posts:
-        if (p is SocialPost) {
-          await entry.showExplorePost(context, dependencies, p);
-        }
-      case HitKind.people:
-        await _entity('Users');
-      case HitKind.spaces:
-        final open = widget.onOpenSpace;
-        if (p is Map && p['member'] != false && open != null) {
-          open(hit.title);
-        } else {
-          await _entity('Spaces');
-        }
-      case HitKind.agents:
-        await _entity('Agents');
-      case HitKind.apps:
-        await _entity('Apps');
-      case HitKind.themes:
-        await _act();
-      case HitKind.tasks:
-        await showTasksPanel(context, dependencies);
-        await controller.today.load();
-    }
-  }
-
-  /// What the row's button does.
-  Future<void> _act() async {
-    if (_acting) return;
-    setState(() => _acting = true);
-    try {
-      final listing = _listing;
-      switch (hit.kind) {
-        case HitKind.agents || HitKind.apps when listing != null:
-          if (await store.addListing(context, dependencies, listing)) {
-            controller.markInstalled(listing.botId);
-          }
-        case HitKind.themes when listing != null:
-          await store.applyListingTheme(context, dependencies, listing);
-        case HitKind.tasks:
-          final out = await runAction(
-            context,
-            dependencies,
-            'proactive',
-            'task_start',
-            {'id': hit.id},
-          );
-          if (out != null) {
-            await controller.today.load();
-            await controller.reload();
-          }
-        default:
-          break;
-      }
-    } finally {
-      if (mounted) setState(() => _acting = false);
-    }
-  }
-
-  String? _action(BuildContext context) => switch (hit.kind) {
-    HitKind.agents || HitKind.apps when !_installed => inlineText(
-      context,
-      'Get',
-      'دریافت',
-    ),
-    HitKind.themes => inlineText(context, 'Apply', 'اعمال'),
-    HitKind.tasks when _suggested => context.l10n.start,
-    _ => null,
-  };
-
-  Widget _leading() {
-    const size = AppMetrics.avatar;
-    final hit = this.hit;
-    final payload = hit.payload;
-    return switch (hit.kind) {
-      HitKind.agents || HitKind.apps => BotAvatar.fromFields(
-        id: hit.id.isEmpty ? hit.title : hit.id,
-        name: hit.title,
-        kind: hit.kind == HitKind.apps ? 'tool' : 'agent',
-        avatar: hit.avatar,
-        radius: size / 2,
-      ),
-      HitKind.tasks => const IconTile(AppIcons.check, warning: true),
-      HitKind.themes => const IconTile(AppIcons.palette),
-      HitKind.chats when payload is ChatSummary => WithNetwork(
-        network: payload.network,
-        child: ChatAvatar(chat: payload, radius: size / 2),
-      ),
-      _ => AvatarPicture(
-        avatar: hit.avatar,
-        size: size,
-        fallback: LetterTile(hit.title),
-      ),
-    };
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final action = _action(context);
-    final chat = hit.payload is ChatSummary
-        ? hit.payload! as ChatSummary
-        : null;
-    return AppRow(
-      onTap: () => unawaited(_open()),
-      leading: _leading(),
-      title: hit.title,
-      titleDirection: textDirectionOf(hit.title),
-      titleSpan: hit.kind == HitKind.posts
-          ? null
-          : markedSpan(context, hit.title, widget.query),
-      subtitle: hit.subtitle.isEmpty
-          ? null
-          : SizedBox(
-              width: double.infinity,
-              child: hit.kind == HitKind.posts
-                  ? markedText(
-                      context,
-                      hit.subtitle,
-                      widget.query,
-                      maxLines: 1,
-                      style: AppRow.subtitleStyle(context),
-                    )
-                  : Text(
-                      hit.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textDirection: textDirectionOf(hit.subtitle),
-                      textAlign: Directionality.of(context) == TextDirection.rtl
-                          ? TextAlign.right
-                          : TextAlign.left,
-                      style: AppRow.subtitleStyle(context),
-                    ),
-            ),
-      time: hit.at == null
-          ? ''
-          : foundWhen(context, hit.at!.millisecondsSinceEpoch),
-      count: chat?.unread ?? 0,
-      end: action == null
-          ? null
-          : RowButton(
-              label: action,
-              busy: _acting,
-              onPressed: () => unawaited(_act()),
-            ),
-    );
-  }
-}

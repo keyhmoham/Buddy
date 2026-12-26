@@ -1,0 +1,96 @@
+import '../../../../design/tokens/app_icons.dart';
+import '../../../../design/tokens/app_text.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../../design/tokens/app_shape.dart';
+import '../../../../data/services/buddy_service.dart';
+import 'workspace_links.dart';
+
+String? proxyPathIn(String body) {
+  final m = RegExp(r'/v1/proxy/[0-9a-fA-F]{32}/').firstMatch(body);
+  return m?.group(0);
+}
+
+String? proxyTitle(String body) {
+  final m = RegExp(r'\*\*(.+?)\*\*').firstMatch(body);
+  return m?.group(1)?.trim();
+}
+
+class ProxyOpenButton extends StatelessWidget {
+  const ProxyOpenButton({
+    required this.title,
+    required this.service,
+    required this.page,
+  });
+
+  final String title;
+  final BuddyService service;
+  final String page;
+
+  Future<void> _open(BuildContext context) async {
+    try {
+      await openWorkspacePage(context, service, page, title: title);
+    } catch (_) {
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n.couldNotOpenPreviewTryAgain,
+            ),
+          ),
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final target = workspacePageTarget(context);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Material(
+        color: scheme.primary,
+        borderRadius: AppShape.borderRadius(context, 12),
+        child: InkWell(
+          borderRadius: AppShape.borderRadius(context, 12),
+          onTap: () => _open(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  switch (target) {
+                    WorkspacePageTarget.desk => AppIcons.layoutDashboard,
+                    WorkspacePageTarget.screen => AppIcons.externalLink,
+                    WorkspacePageTarget.browser => AppIcons.externalLink,
+                  },
+                  size: 16,
+                  color: scheme.onPrimary,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    switch (target) {
+                      WorkspacePageTarget.desk => context.l10n.openOnTheDesk,
+                      WorkspacePageTarget.screen => context.l10n.openPage,
+                      WorkspacePageTarget.browser => context.l10n.openInBrowser,
+                    },
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: AppText.small,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

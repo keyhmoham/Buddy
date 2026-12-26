@@ -35,6 +35,17 @@ import 'structured_views.dart';
 import 'tables.dart';
 import 'text_views.dart';
 import 'values.dart';
+import 'charts/chart_spec.dart';
+import 'kit_carousel.dart';
+import 'timeline_view.dart';
+import 'kit_chat.dart';
+import 'kit_clock.dart';
+import 'charts/calendar_heatmap.dart';
+import 'charts/word_cloud.dart';
+import 'charts/radial_charts.dart';
+import 'kit_kanban.dart';
+import 'kit_calendar.dart';
+import 'progress_widgets.dart';
 
 export 'app_widgets.dart';
 export 'charts/cartesian_chart.dart';

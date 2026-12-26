@@ -6,6 +6,8 @@ import '../tokens/app_shape.dart';
 import '../tokens/design_language.dart';
 import 'shell_layout.dart';
 import 'theme_pack.dart';
+import '../tokens/shadow_recipe.dart';
+import '../tokens/control_recipe.dart';
 
 /// Built-in packs shipped with the app (Paper default + design-language samples).
 abstract final class DefaultThemePacks {

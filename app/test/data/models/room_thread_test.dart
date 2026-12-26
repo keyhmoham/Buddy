@@ -1,5 +1,5 @@
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 
 void main() {
   test('a thread reads its title, room and newest message', () {

@@ -3,11 +3,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../data/services/buddy_service.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../desk/presentation/web/web_page_frame.dart';
 import 'attachment_bubble.dart';
 import '../../../computer/presentation/proxy_webview.dart';
+import '../../../../design/widgets/app_dialog.dart';
 
 /// Resolve server report links through the current signed-in workspace client.
 /// Never attach credentials to an arbitrary external URL from model output.

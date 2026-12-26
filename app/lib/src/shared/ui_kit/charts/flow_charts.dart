@@ -10,9 +10,9 @@ import '../../../design/tokens/app_shape.dart';
 import '../data_widgets.dart' show Pill;
 import '../palette.dart';
 import '../values.dart';
-import 'cartesian_chart.dart' show ChartSelect;
 import 'chart_frame.dart';
 import 'viz_canvas.dart';
+import 'chart_spec.dart';
 
 String? _s(Object? v) => v == null ? null : '$v';
 

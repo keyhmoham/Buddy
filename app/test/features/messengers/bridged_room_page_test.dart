@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 
 /// A network's chat is drawn by the same screen as a Decillion direct chat.
 void main() {

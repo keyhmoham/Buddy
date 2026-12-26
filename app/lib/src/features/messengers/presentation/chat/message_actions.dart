@@ -6,11 +6,12 @@ import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/reaction_choices.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/reaction_picker.dart';
 import 'media_view.dart';
 import 'people_names.dart';
 import 'timeline.dart';
+import '../../../../domain/models/messenger_message.dart';
+import '../../../../design/widgets/app_sheet.dart';
 
 enum MessageActionKind { react, reply, copy, edit, delete, select, askAgent, details }
 

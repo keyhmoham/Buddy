@@ -7,7 +7,6 @@ import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../design/widgets/segmented_tab_bar.dart';
@@ -22,6 +21,7 @@ import 'found_post.dart';
 import 'found_sheets.dart';
 import 'network_results.dart';
 import 'network_search.dart';
+import '../../../../domain/models/gateway_exception.dart';
 
 /// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, drawn by Buddy. Everything
 /// tapped on it opens another such page; the network itself is only a button in the bar.

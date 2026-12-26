@@ -15,12 +15,16 @@ import 'package:buddy/src/design/tokens/theme_roles.dart';
 import 'package:buddy/src/design/customization/theme_ui_spec.dart';
 import 'package:buddy/src/shared/widgets/avatar.dart';
 import 'package:buddy/src/design/widgets/liquid_glass.dart';
-import 'package:buddy/src/design/widgets/sky_ui.dart';
 import 'package:buddy/src/shared/theme_slots/theme_slot_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../glass_pack.dart';
+import 'package:buddy/src/design/widgets/soft_card.dart';
+import 'package:buddy/src/design/widgets/halo_avatar.dart';
+import 'package:buddy/src/design/widgets/sky_backdrop.dart';
+import 'package:buddy/src/design/tokens/control_recipe.dart';
+import 'package:buddy/src/design/theme/pack_switch.dart';
 
 void main() {
   test('sky pack round-trips JSON and validates', () {

@@ -16,6 +16,7 @@ import '../../../../data/messenger_plugins/plugin_contract.dart';
 import 'media_view.dart';
 import 'message_text.dart';
 import 'timeline.dart';
+import '../../../../domain/models/messenger_message.dart';
 
 /// One message of a bridged chat, drawn with the app's own chat bubble (so every theme
 /// pack gives it its shape, fill and border).

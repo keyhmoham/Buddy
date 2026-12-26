@@ -2,31 +2,31 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
-import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/layout/breakpoints.dart';
-import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/overlay_panels.dart';
-import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../core/l10n/inline_text.dart';
 import 'admin_widgets.dart';
-
-part 'admin_ai_pages.dart';
-part 'admin_catalog_pages.dart';
-part 'admin_editors.dart';
-part 'admin_finance_pages.dart';
-part 'admin_ops_pages.dart';
-part 'admin_people_pages.dart';
+import 'admin_ops_pages.dart';
+import 'admin_ai_pages.dart';
+import 'admin_health_page.dart';
+import 'admin_prompt_editor.dart';
+import 'admin_editors.dart';
+import 'admin_finance_pages.dart';
+import 'admin_model_editors.dart';
+import 'admin_people_pages.dart';
+import 'admin_machine_editor.dart';
+import 'admin_format.dart';
+import 'admin_developer_pages.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'admin_talent_pages.dart';
+import 'admin_catalog_pages.dart';
+import 'admin_cards.dart';
+import 'admin_reports_pages.dart';
+import 'admin_storage_pages.dart';
+import '../../../core/utils/json_read.dart';
 
 typedef AdminAction =
     Future<void> Function(
@@ -80,15 +80,18 @@ class AdminPageContent extends StatefulWidget {
   final String oauthRedirectUri;
 
   @override
-  State<AdminPageContent> createState() => _AppPageContentState();
+  State<AdminPageContent> createState() => AdminPageContentState();
 }
 
-class _AppPageContentState extends State<AdminPageContent> {
+class AdminPageContentState extends State<AdminPageContent> {
+  /// A change one of the pages makes to what this one holds.
+  void update(VoidCallback change) => setState(change);
+
   final search = TextEditingController();
 
   /// A provider picked on a model picker that offers no model for it yet:
   /// shown, but not saved (the node takes a provider only with a model).
-  final Map<String, String> _pickedProvider = {};
+  final Map<String, String> pickedProvider = {};
   String filter = 'all';
 
   /// Which chat reports are listed (the page starts with the open ones).
@@ -156,19 +159,19 @@ class _AppPageContentState extends State<AdminPageContent> {
 
   void _sampleNode() {
     if (widget.page != 'Node · Host') return;
-    final resources = _map(
-      _map(widget.results['admin.node_stats'])['resources'],
+    final resources = asJsonMap(
+      asJsonMap(widget.results['admin.node_stats'])['resources'],
     );
     if (resources.isEmpty) return;
-    final cores = _number(resources['cpu_cores'], fallback: 1);
-    final load = _doubleList(resources['load_avg']);
+    final cores = asJsonNum(resources['cpu_cores'], fallback: 1);
+    final load = doubleList(resources['load_avg']);
     cpu.add(
       ((load.isEmpty ? 0 : load.first) / (cores == 0 ? 1 : cores) * 100).clamp(
         0,
         100,
       ),
     );
-    memory.add(_number(resources['mem_used_percent']).clamp(0, 100));
+    memory.add(asJsonNum(resources['mem_used_percent']).clamp(0, 100));
     if (cpu.length > 60) cpu.removeAt(0);
     if (memory.length > 60) memory.removeAt(0);
   }
@@ -186,7 +189,7 @@ class _AppPageContentState extends State<AdminPageContent> {
       return const SkeletonPage();
     }
     final errors = widget.results.entries
-        .where((entry) => _map(entry.value).containsKey('error'))
+        .where((entry) => asJsonMap(entry.value).containsKey('error'))
         .toList();
     final gutter = MediaQuery.sizeOf(context).width < 600 ? 16.0 : 28.0;
     return RefreshIndicator(
@@ -214,7 +217,7 @@ class _AppPageContentState extends State<AdminPageContent> {
                   Expanded(
                     child: AdminText(
                       errors
-                          .map((e) => '${e.key}: ${_map(e.value)['error']}')
+                          .map((e) => '${e.key}: ${asJsonMap(e.value)['error']}')
                           .join('\n'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
@@ -267,109 +270,109 @@ class _AppPageContentState extends State<AdminPageContent> {
     ),
   };
 
-  Widget _overview() => _buildOverviewPage(this);
+  Widget _overview() => buildOverviewPage(this);
 
-  Widget _users() => _buildUsersPage(this);
+  Widget _users() => buildUsersPage(this);
 
-  void _editUser(Map<String, dynamic> a) => _buildEditUser(this, a);
+  void editUser(Map<String, dynamic> a) => buildEditUser(this, a);
 
-  Widget _projects() => _buildProjectsPage(this);
+  Widget _projects() => buildProjectsPage(this);
 
-  Widget _agents() => _buildAgentsPage(this);
+  Widget _agents() => buildAgentsPage(this);
 
-  List<Widget> _agentRow(
+  List<Widget> agentRow(
     Map<String, dynamic> b,
     Map<String, dynamic>? listing,
   ) =>
-      _buildAgentRow(this, b, listing);
+      buildAgentRow(this, b, listing);
 
-  Widget _apps() => _buildAppsPage(this);
+  Widget _apps() => buildAppsPage(this);
 
-  Widget _appSection(
+  Widget appSection(
     String title,
     List<Map<String, dynamic>> rows,
     List<Map<String, dynamic>> listings,
     bool Function(Map<String, dynamic>) isServer,
   ) =>
-      _buildAppSection(this, title, rows, listings, isServer);
+      buildAppSection(this, title, rows, listings, isServer);
 
   /// The OAuth client people sign in to an MCP server with, for providers
   /// that will not register Buddy by themselves. Its secret is never shown;
   /// leaving it empty keeps the saved one.
-  Future<void> _mcpClient(Map<String, dynamic> server, String name) async => _buildMcpClient(this, server, name);
+  Future<void> mcpClient(Map<String, dynamic> server, String name) async => buildMcpClient(this, server, name);
 
-  Widget _talent() => _buildTalentPage(this);
+  Widget _talent() => buildTalentPage(this);
 
-  void _setPeriod(String value) => _buildSetPeriod(this, value);
+  void setPeriod(String value) => buildSetPeriod(this, value);
 
   /// Requests for talent people posted, which partners read through their
   /// API key, and the partner keys themselves.
-  Widget _talentRequests() => _buildTalentRequestsPage(this);
+  Widget _talentRequests() => buildTalentRequestsPage(this);
 
-  Future<void> _createPartnerKey() async => _buildCreatePartnerKey(this);
+  Future<void> createPartnerKey() async => buildCreatePartnerKey(this);
 
-  Future<void> _revokePartnerKey(Map<String, dynamic> key) async => _buildRevokePartnerKey(this, key);
+  Future<void> revokePartnerKey(Map<String, dynamic> key) async => buildRevokePartnerKey(this, key);
 
   /// The developer API across every organization: what each spent and called
   /// in the last days, and the latest requests (read-only).
-  Widget _developer() => _buildDeveloperPage(this);
+  Widget _developer() => buildDeveloperPage(this);
 
   /// Platforms and the boolean bridge onto main Buddy.
-  Widget _developerPlatforms() => _buildDeveloperPlatformsPage(this);
+  Widget developerPlatforms() => buildDeveloperPlatformsPage(this);
 
-  Widget _developerLogs(
+  Widget developerLogs(
     List<Map<String, dynamic>> logs, {
     bool withOrg = false,
   }) =>
-      _buildDeveloperLogs(this, logs, withOrg: withOrg);
+      buildDeveloperLogs(this, logs, withOrg: withOrg);
 
-  Future<void> _showDeveloperOrg(Map<String, dynamic> org) async => _buildShowDeveloperOrg(this, org);
+  Future<void> showDeveloperOrg(Map<String, dynamic> org) async => buildShowDeveloperOrg(this, org);
 
-  Widget _finance() => _buildFinancePage(this);
+  Widget _finance() => buildFinancePage(this);
 
-  Widget _purchases() => _buildPurchasesPage(this);
+  Widget _purchases() => buildPurchasesPage(this);
 
-  Future<void> _labelPurchases(
+  Future<void> labelPurchases(
     List<Map<String, dynamic>> purchases,
     bool sandbox,
   ) async =>
-      _buildLabelPurchases(this, purchases, sandbox);
+      buildLabelPurchases(this, purchases, sandbox);
 
-  Widget _payouts() => _buildPayoutsPage(this);
+  Widget _payouts() => buildPayoutsPage(this);
 
-  void _resolvePayout(Map<String, dynamic> p, String status) => _buildResolvePayout(this, p, status);
+  void resolvePayout(Map<String, dynamic> p, String status) => buildResolvePayout(this, p, status);
 
-  Widget _models() => _buildModelsPage(this);
+  Widget _models() => buildModelsPage(this);
 
   /// Disabling hides a model from new agents, the pickers and the developer
   /// API; agents already on it keep running. The provider is saved whole.
-  Future<void> _setModelDisabled(Map<String, dynamic> model, bool disabled) => _buildSetModelDisabled(this, model, disabled);
+  Future<void> setModelDisabled(Map<String, dynamic> model, bool disabled) => buildSetModelDisabled(this, model, disabled);
 
   /// Brings Vercel AI Gateway's catalog into a Vercel provider at Vercel's
   /// price plus a markup; importing again updates the models in place.
-  Future<void> _importVercel(List<Map<String, dynamic>> vercel) async => _buildImportVercel(this, vercel);
+  Future<void> importVercel(List<Map<String, dynamic>> vercel) async => buildImportVercel(this, vercel);
 
-  Future<void> _showModel(
+  Future<void> showModel(
     List<Map<String, dynamic>> providers, {
     Map<String, dynamic>? provider,
     Map<String, dynamic>? model,
   }) async =>
-      _buildShowModel(this, providers, provider: provider, model: model);
+      buildShowModel(this, providers, provider: provider, model: model);
 
-  Future<void> _removeModel(Map<String, dynamic> model) async => _buildRemoveModel(this, model);
+  Future<void> removeModel(Map<String, dynamic> model) async => buildRemoveModel(this, model);
 
-  Widget _decision() => _buildDecisionPage(this);
+  Widget _decision() => buildDecisionPage(this);
 
   /// The node's image model: agents make images with their image tool using
   /// this one model, whatever model they run on, charged at its prices.
-  Widget _imageModel() => _buildImageModelPage(this);
+  Widget _imageModel() => buildImageModelPage(this);
 
   /// Live voice chat models (Admin → AI → Voice): transcription hears the
   /// person, speech speaks Buddy's reply. Mark models Speech / Transcription
   /// (or Live) on the Models page so they appear here.
-  Widget _voice() => _buildVoicePage(this);
+  Widget _voice() => buildVoicePage(this);
 
-  Widget _voiceRoleCard({
+  Widget voiceRoleCard({
     required String role,
     required String title,
     required IconData icon,
@@ -378,14 +381,14 @@ class _AppPageContentState extends State<AdminPageContent> {
     required List<Map<String, dynamic>> providers,
     required bool showVoiceName,
   }) =>
-      _buildVoiceRoleCard(this, role: role, title: title, icon: icon, subtitle: subtitle, roles: roles, providers: providers, showVoiceName: showVoiceName);
+      buildVoiceRoleCard(this, role: role, title: title, icon: icon, subtitle: subtitle, roles: roles, providers: providers, showVoiceName: showVoiceName);
 
   /// Provider then model, each picked with chips. The node takes a provider
   /// only with one of its models, so picking a provider picks its first
   /// model too and saves both; a provider with no model for this purpose is
   /// shown with a hint and not saved. Options the node no longer offers stay
   /// visible (marked unavailable) so the current choice shows.
-  Widget _modelPicker({
+  Widget modelPicker({
     required String slot,
     required List<Map<String, dynamic>> providers,
     required String providerId,
@@ -394,11 +397,11 @@ class _AppPageContentState extends State<AdminPageContent> {
     required void Function(String providerId, String modelId) onSelect,
     bool allowNone = false,
   }) =>
-      _buildModelPicker(this, slot: slot, providers: providers, providerId: providerId, modelId: modelId, modelsOf: modelsOf, onSelect: onSelect, allowNone: allowNone);
+      buildModelPicker(this, slot: slot, providers: providers, providerId: providerId, modelId: modelId, modelsOf: modelsOf, onSelect: onSelect, allowNone: allowNone);
 
-  Widget _memoryModels() => _buildMemoryModelsPage(this);
+  Widget _memoryModels() => buildMemoryModelsPage(this);
 
-  Widget _memorySlot({
+  Widget memorySlot({
     required String title,
     required IconData icon,
     required String hint,
@@ -410,9 +413,9 @@ class _AppPageContentState extends State<AdminPageContent> {
     dynamic active,
     bool confirm = false,
   }) =>
-      _buildMemorySlot(this, title: title, icon: icon, hint: hint, providers: providers, setting: setting, providerKey: providerKey, modelKey: modelKey, listKey: listKey, active: active, confirm: confirm);
+      buildMemorySlot(this, title: title, icon: icon, hint: hint, providers: providers, setting: setting, providerKey: providerKey, modelKey: modelKey, listKey: listKey, active: active, confirm: confirm);
 
-  Future<bool> _confirm(String title, String message, String action) async =>
+  Future<bool> showConfirm(String title, String message, String action) async =>
       await showAppDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -433,37 +436,37 @@ class _AppPageContentState extends State<AdminPageContent> {
       ) ==
       true;
 
-  Widget _health() => _buildHealthPage(this);
+  Widget _health() => buildHealthPage(this);
 
-  Widget _liveChip(String period) => _buildLiveChip(this, period);
+  Widget liveChip(String period) => buildLiveChip(this, period);
 
-  Widget _node() => _buildNodePage(this);
+  Widget _node() => buildNodePage(this);
 
-  Widget _nodePlugins() => _buildNodePluginsPage(this);
+  Widget _nodePlugins() => buildNodePluginsPage(this);
 
-  Widget _logs() => _buildLogsPage(this);
+  Widget _logs() => buildLogsPage(this);
 
-  Widget _sandboxes() => _buildSandboxesPage(this);
+  Widget _sandboxes() => buildSandboxesPage(this);
 
-  Future<void> _terminateSandbox(Map<String, dynamic> row) async => _buildTerminateSandbox(this, row);
+  Future<void> terminateSandbox(Map<String, dynamic> row) async => buildTerminateSandbox(this, row);
 
-  Widget _chatReports() => _buildChatReportsPage(this);
+  Widget _chatReports() => buildChatReportsPage(this);
 
-  Widget _postReports() => _buildPostReportsPage(this);
+  Widget _postReports() => buildPostReportsPage(this);
 
-  Widget _storage() => _buildStoragePage(this);
+  Widget _storage() => buildStoragePage(this);
 
-  Widget _pricing() => _PricingEditor(
-    key: ValueKey(jsonEncode(_map(widget.results['settings.get'])['pricing'])),
-    settings: _map(widget.results['settings.get']),
+  Widget _pricing() => PricingEditor(
+    key: ValueKey(jsonEncode(asJsonMap(widget.results['settings.get'])['pricing'])),
+    settings: asJsonMap(widget.results['settings.get']),
     onSave: (pricing) =>
         widget.onDirectAction('settings', 'update', {'pricing': pricing}),
     onModels: () => widget.onNavigate(context.l10n.models),
   );
 
-  Widget _machine() => _MachineEditor(
-    key: ValueKey(jsonEncode(_map(widget.results['settings.get'])['machine'])),
-    settings: _map(widget.results['settings.get']),
+  Widget _machine() => MachineEditor(
+    key: ValueKey(jsonEncode(asJsonMap(widget.results['settings.get'])['machine'])),
+    settings: asJsonMap(widget.results['settings.get']),
     onSave: (machine) =>
         widget.onDirectAction('settings', 'update', {'machine': machine}),
   );
@@ -472,7 +475,7 @@ class _AppPageContentState extends State<AdminPageContent> {
   /// agents (the default) or DeepSeek Harness. Agents move on their next turn.
   Widget _agenticEngine() {
     final current =
-        '${_map(widget.results['settings.get'])['agentic_engine'] ?? 'deepagents'}';
+        '${asJsonMap(widget.results['settings.get'])['agentic_engine'] ?? 'deepagents'}';
     const engines = {'deepagents': 'Deep agents', 'harness': 'DeepSeek Harness'};
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,26 +504,26 @@ class _AppPageContentState extends State<AdminPageContent> {
     );
   }
 
-  Widget _agentInstructions() => _PromptEditor(
+  Widget _agentInstructions() => PromptEditor(
     key: ValueKey(
-      _map(widget.results['settings.get'])['universal_system_prompt'],
+      asJsonMap(widget.results['settings.get'])['universal_system_prompt'],
     ),
     value:
-        '${_map(widget.results['settings.get'])['universal_system_prompt'] ?? ''}',
+        '${asJsonMap(widget.results['settings.get'])['universal_system_prompt'] ?? ''}',
     onSave: (value) => widget.onDirectAction('settings', 'update', {
       'universal_system_prompt': value,
     }),
   );
 
-  Widget _categories() => _buildCategoriesPage(this);
+  Widget _categories() => buildCategoriesPage(this);
 
-  Future<void> _addCategory(List<String> enabled) async => _buildAddCategory(this, enabled);
+  Future<void> addCategory(List<String> enabled) async => buildAddCategory(this, enabled);
 
-  void _showProject(Map<String, dynamic> project) => _buildShowProject(this, project);
+  void showProject(Map<String, dynamic> project) => buildShowProject(this, project);
 
-  void _showUser(Map<String, dynamic> account, {int tab = 0}) => _buildShowUser(this, account, tab: tab);
+  void showUser(Map<String, dynamic> account, {int tab = 0}) => buildShowUser(this, account, tab: tab);
 
-  Widget _heading(String text) => Padding(
+  Widget heading(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
     child: AdminText(
       text,
@@ -532,7 +535,7 @@ class _AppPageContentState extends State<AdminPageContent> {
     ),
   );
 
-  Widget _personCell(
+  Widget personCell(
     String name,
     String secondary, {
     IconData? icon,
@@ -541,13 +544,13 @@ class _AppPageContentState extends State<AdminPageContent> {
     children: [
       AdminAvatar(name, size: 34, icon: icon, avatar: avatar),
       const SizedBox(width: 10),
-      Expanded(child: _primaryCell(name, secondary)),
+      Expanded(child: primaryCell(name, secondary)),
     ],
   );
 
   /// A toolbar whose [actions] sit beside [main] on wide screens and wrap
   /// below it on narrow ones, so neither side gets squeezed.
-  Widget _toolbar(Widget main, List<Widget> actions) => LayoutBuilder(
+  Widget toolbar(Widget main, List<Widget> actions) => LayoutBuilder(
     builder: (context, constraints) {
       if (constraints.maxWidth >= 640) {
         return Row(
@@ -576,7 +579,7 @@ class _AppPageContentState extends State<AdminPageContent> {
 
   /// A list row whose actions trail on wide screens and move under the text
   /// on narrow ones, so the title keeps its width.
-  Widget _adaptiveTile({
+  Widget adaptiveTile({
     Widget? leading,
     required Widget title,
     Widget? subtitle,
@@ -613,25 +616,25 @@ class _AppPageContentState extends State<AdminPageContent> {
     },
   );
 
-  Widget _settingStatus(Map<String, dynamic> setting) => _buildSettingStatus(this, setting);
+  Widget settingStatus(Map<String, dynamic> setting) => buildSettingStatus(this, setting);
 
-  Map<String, dynamic> _decisionBody(
+  Map<String, dynamic> decisionBody(
     Map<String, dynamic> setting, {
     bool? enabled,
     String? provider,
     String? model,
   }) =>
-      _buildDecisionBody(this, setting, enabled: enabled, provider: provider, model: model);
+      buildDecisionBody(this, setting, enabled: enabled, provider: provider, model: model);
 
-  Map<String, dynamic> _memoryBody(Map<String, dynamic> setting) => _buildMemoryBody(this, setting);
+  Map<String, dynamic> memoryBody(Map<String, dynamic> setting) => buildMemoryBody(this, setting);
 
-  List<Map<String, dynamic>> _decisionModels(
+  List<Map<String, dynamic>> decisionModels(
     List<Map<String, dynamic>> providers,
     String providerId,
   ) =>
-      _buildDecisionModels(this, providers, providerId);
+      buildDecisionModels(this, providers, providerId);
 
-  TextStyle _muted() => TextStyle(
+  TextStyle muted() => TextStyle(
     color: Theme.of(context).colorScheme.onSurfaceVariant,
     fontSize: AppText.small,
     height: 1.35,

@@ -13,6 +13,7 @@ import '../../../../design/theme/theme_chrome.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/messenger.dart';
 import 'timeline.dart';
+import '../../../../domain/models/messenger_message.dart';
 
 /// What is being written in answer to, or in place of, another message.
 class ComposerContext {

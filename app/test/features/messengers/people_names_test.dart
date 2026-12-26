@@ -5,6 +5,7 @@ import 'package:buddy/src/features/messengers/presentation/chat/people_names.dar
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 
 BridgedMessage _msg(String id, String senderId, String name, {bool me = false}) => BridgedMessage(
       id: id,

@@ -7,13 +7,14 @@ import '../../../core/l10n/l10n.dart';
 import '../../../data/services/messenger_api.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../domain/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../core/l10n/inline_text.dart';
 import 'found/found_sheets.dart' show foundWhen;
 import 'found/network_results.dart' show markedText;
+import '../../../domain/models/messenger_message.dart';
+import '../../../design/widgets/soft_search_field.dart';
+import '../../../domain/models/gateway_exception.dart';
 
 /// Searches one chat. What the chat already holds answers while the person types; the network is asked only when they press
 /// search. Where it has no search of its own the node reads the chat back a stretch at a time, and the page says how far.

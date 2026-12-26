@@ -13,6 +13,8 @@ import 'room_sync.dart';
 import 'rpc.dart';
 import 'sandbox_html.dart';
 import '../../core/storage/secure_kv_store.dart';
+import '../../domain/models/messenger_message.dart';
+import '../../domain/models/messenger_login.dart';
 
 /// The room of agents the node linked to a chat (`messenger.local_rooms_sync` answers it for each entry it kept).
 class RoomLink {

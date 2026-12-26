@@ -10,6 +10,7 @@ import '../../../design/widgets/sky_ui.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
+import '../../../design/widgets/soft_card.dart';
 
 /// The pinned desk: card windows people pinned, kept as shortcuts, in a grid.
 /// Each shows a live preview of its frontend; opening one puts it back on the

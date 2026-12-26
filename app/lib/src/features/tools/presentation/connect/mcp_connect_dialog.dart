@@ -8,9 +8,9 @@ import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../data/services/buddy_service.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_sign_in.dart';
+import '../../../../design/widgets/app_dialog.dart';
 
 /// Asks the person to connect their own account to the tool [botId] in the
 /// project [spaceId]: sign in with the provider (OAuth), with an OAuth client

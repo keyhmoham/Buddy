@@ -6,10 +6,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../data/gadgets_api.dart';
 import 'gadgets_controller.dart';
 import 'gadgets_panel.dart';
+import '../../../design/widgets/app_menu.dart';
 
 /// A floating app gadget: the same content stack as an App UI, but
 /// **frameless** (no window chrome, glass pad or title bar) so the screen can

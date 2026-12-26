@@ -13,6 +13,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fakes.dart';
 import 'message_ops_test.dart' show rich;
 import 'themed.dart';
+import 'package:buddy/src/features/messengers/presentation/chat/device_location.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
 
 void main() {
   bubbleTests();

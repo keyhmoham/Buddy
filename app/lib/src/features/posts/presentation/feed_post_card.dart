@@ -17,7 +17,6 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/mini_tag.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/spark_painter.dart';
 import '../../../core/l10n/inline_text.dart';
@@ -27,9 +26,13 @@ import 'post_actions.dart';
 import '../../../shared/rich_text/post_editor.dart';
 import 'post_media_grid.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
-import '../../../shared/rich_text/rich_post_parser.dart';
 import 'share_post_sheet.dart';
 import '../../../core/utils/counts.dart';
+import '../../../shared/rich_text/rich_post_preview.dart';
+import '../../../design/widgets/soft_card.dart';
+import '../../../shared/rich_text/rich_post_cards.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/row_parts.dart';
 
 /// A post as the feed shows it: its author (or, for a shared post, who
 /// shared it with a "Forwarded from" tag naming the original author), its

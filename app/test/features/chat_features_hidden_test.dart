@@ -1,11 +1,11 @@
 import 'package:buddy/src/design/layout/feature_visibility.dart';
-import 'package:buddy/src/design/layout/split_pane.dart';
 import 'package:buddy/src/shared/library_presence.dart';
-import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../fake_buddy_service.dart';
 import 'desk/compact_desk_test.dart' show fakeDesk, window;
+import 'package:buddy/src/design/layout/pane_layout.dart';
+import 'package:buddy/src/features/conversation/presentation/widgets/room_chat_chrome.dart';
 
 class _Files extends FakeBuddyService {
   _Files(this.pages);

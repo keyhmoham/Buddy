@@ -8,8 +8,9 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/tokens/theme_surface.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../data/services/remote_browser.dart';
+import '../../../../domain/models/messenger_login.dart';
+import '../../../../domain/models/gateway_exception.dart';
 
 /// The node's sign-in browser as a live window: the person signs in on the network's own page,
 /// shown as a picture that each new frame replaces; a click, a scroll or a key goes to the

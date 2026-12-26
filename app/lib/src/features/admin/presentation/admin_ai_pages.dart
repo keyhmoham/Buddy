@@ -1,26 +1,44 @@
-part of 'admin_page_content.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/widgets/app_inputs.dart';
+import 'admin_widgets.dart';
+import 'admin_page_content.dart';
+import 'admin_table.dart';
+import 'admin_tone.dart';
+import 'admin_editors.dart';
+import 'admin_format.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'admin_model_editors.dart';
+import 'admin_charts.dart';
+import 'admin_cards.dart';
+import '../../../core/utils/json_read.dart';
 
-Widget _buildModelsPage(_AppPageContentState state) {
-    final response = _map(state.widget.results['llm.llm_providers_list']).isNotEmpty
-        ? _map(state.widget.results['llm.llm_providers_list'])
-        : _map(state.widget.results['llm.llm_models']);
-    final providers = _listOfMaps(response['providers']);
+Widget buildModelsPage(AdminPageContentState state) {
+    final response = asJsonMap(state.widget.results['llm.llm_providers_list']).isNotEmpty
+        ? asJsonMap(state.widget.results['llm.llm_providers_list'])
+        : asJsonMap(state.widget.results['llm.llm_models']);
+    final providers = asJsonMaps(response['providers']);
     final models = <Map<String, dynamic>>[];
     for (final provider in providers) {
-      for (final raw in _listOfMaps(provider['models'])) {
+      for (final raw in asJsonMaps(provider['models'])) {
         models.add({...raw, '_provider': provider});
       }
     }
     final q = state.search.text.trim().toLowerCase();
     final shown = models.where((m) {
-      final provider = _map(m['_provider']);
+      final provider = asJsonMap(m['_provider']);
       final matches = switch (state.filter) {
         'all' => true,
         'unpriced' => m['unpriced'] == true,
         'disabled' => m['disabled'] == true,
         _ =>
           '${provider['id']}' == state.filter ||
-              _modelPurpose(m).toLowerCase() == state.filter,
+              modelPurpose(m).toLowerCase() == state.filter,
       };
       return matches &&
           (q.isEmpty ||
@@ -30,12 +48,12 @@ Widget _buildModelsPage(_AppPageContentState state) {
     }).toList();
     final palette = adminPalette(state.context);
     final purposeColor = {
-      for (var i = 0; i < _modelKinds.length; i++)
-        _modelKinds[i].$2: palette[i % palette.length],
+      for (var i = 0; i < modelKinds.length; i++)
+        modelKinds[i].$2: palette[i % palette.length],
     };
     final present = [
-      for (final k in _modelKinds)
-        if (models.any((m) => _modelPurpose(m) == k.$2)) k.$2,
+      for (final k in modelKinds)
+        if (models.any((m) => modelPurpose(m) == k.$2)) k.$2,
     ];
     final unpriced = models.where((m) => m['unpriced'] == true).length;
     final disabled = models.where((m) => m['disabled'] == true).length;
@@ -59,7 +77,7 @@ Widget _buildModelsPage(_AppPageContentState state) {
                     AdminChartSlice(
                       purpose,
                       models
-                          .where((m) => _modelPurpose(m) == purpose)
+                          .where((m) => modelPurpose(m) == purpose)
                           .length
                           .toDouble(),
                       purposeColor[purpose]!,
@@ -77,9 +95,9 @@ Widget _buildModelsPage(_AppPageContentState state) {
                   for (final m in models)
                     AdminChartSlice(
                       '${m['name'] ?? m['id']}',
-                      _number(m['output_price']),
-                      purposeColor[_modelPurpose(m)]!,
-                      display: _modelPrice(m['output_price']),
+                      asJsonNum(m['output_price']),
+                      purposeColor[modelPurpose(m)]!,
+                      display: modelPrice(m['output_price']),
                     ),
                 ],
               ),
@@ -87,21 +105,21 @@ Widget _buildModelsPage(_AppPageContentState state) {
           ],
         ),
         const SizedBox(height: 18),
-        state._toolbar(
+        state.toolbar(
           AdminSearchField(
             controller: state.search,
             hint: state.context.l10n.searchProviderOrModel,
-            onChanged: (_) => state.setState(() {}),
+            onChanged: (_) => state.update(() {}),
           ),
           [
             if (vercel.isNotEmpty)
               OutlinedButton.icon(
-                onPressed: () => state._importVercel(vercel),
+                onPressed: () => state.importVercel(vercel),
                 icon: const Icon(AppIcons.download, size: 18),
                 label: AdminText(state.context.l10n.importFromVercel),
               ),
             FilledButton.icon(
-              onPressed: providers.isEmpty ? null : () => state._showModel(providers),
+              onPressed: providers.isEmpty ? null : () => state.showModel(providers),
               icon: const Icon(AppIcons.plus, size: 18),
               label: AdminText(state.context.l10n.addModel),
             ),
@@ -110,14 +128,14 @@ Widget _buildModelsPage(_AppPageContentState state) {
         const SizedBox(height: 12),
         AdminFilterChips<String>(
           selected: state.filter,
-          onSelected: (v) => state.setState(() => state.filter = v),
+          onSelected: (v) => state.update(() => state.filter = v),
           options: [
             AdminFilterOption('all', state.context.l10n.all, count: models.length),
             for (final purpose in present)
               AdminFilterOption(
                 purpose.toLowerCase(),
                 purpose,
-                count: models.where((m) => _modelPurpose(m) == purpose).length,
+                count: models.where((m) => modelPurpose(m) == purpose).length,
               ),
             if (unpriced > 0)
               AdminFilterOption('unpriced', state.context.l10n.needsAPrice, count: unpriced),
@@ -149,41 +167,41 @@ Widget _buildModelsPage(_AppPageContentState state) {
                 Row(
                   children: [
                     Icon(
-                      _map(m['_provider'])['enabled'] == false
+                      asJsonMap(m['_provider'])['enabled'] == false
                           ? AppIcons.cloudOff
                           : AppIcons.cloudCheck,
                       size: 18,
-                      color: _map(m['_provider'])['enabled'] == false
+                      color: asJsonMap(m['_provider'])['enabled'] == false
                           ? Theme.of(state.context).colorScheme.onSurfaceVariant
                           : AppColors.successOf(state.context),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _primaryCell(
-                        '${_map(m['_provider'])['name']}',
-                        _map(m['_provider'])['enabled'] == false
+                      child: primaryCell(
+                        '${asJsonMap(m['_provider'])['name']}',
+                        asJsonMap(m['_provider'])['enabled'] == false
                             ? 'disabled'
                             : 'enabled',
                       ),
                     ),
                   ],
                 ),
-                _primaryCell(
+                primaryCell(
                   '${m['name'] ?? m['id']}',
                   [
                     if (m['name'] != null) '${m['id']}',
                     if (m['disabled'] == true) 'disabled',
                     if ('${m['source'] ?? ''}'.isNotEmpty)
                       m['markup'] is num
-                          ? 'from ${m['source']} +${compactDecimal(_number(m['markup']))}%'
+                          ? 'from ${m['source']} +${compactDecimal(asJsonNum(m['markup']))}%'
                           : m['unpriced'] == true
                           ? 'from ${m['source']}'
                           : 'from ${m['source']}, priced by hand',
                   ].join(' · '),
                 ),
-                _Tag(_modelPurpose(m), color: purposeColor[_modelPurpose(m)]),
+                AdminPageContentTag(modelPurpose(m), color: purposeColor[modelPurpose(m)]),
                 AdminText(
-                  _modelPriceText(m),
+                  modelPriceText(m),
                   textAlign: TextAlign.end,
                   style: m['unpriced'] == true
                       ? TextStyle(
@@ -200,7 +218,7 @@ Widget _buildModelsPage(_AppPageContentState state) {
                           ? state.context.l10n.enableModel
                           : state.context.l10n.disableModel,
                       onPressed: () =>
-                          state._setModelDisabled(m, m['disabled'] != true),
+                          state.setModelDisabled(m, m['disabled'] != true),
                       icon: Icon(
                         m['disabled'] == true
                             ? AppIcons.eyeOff
@@ -210,16 +228,16 @@ Widget _buildModelsPage(_AppPageContentState state) {
                     ),
                     IconButton(
                       tooltip: state.context.l10n.editModel,
-                      onPressed: () => state._showModel(
+                      onPressed: () => state.showModel(
                         providers,
-                        provider: _map(m['_provider']),
+                        provider: asJsonMap(m['_provider']),
                         model: m,
                       ),
                       icon: const Icon(AppIcons.pencil, size: 18),
                     ),
                     IconButton(
                       tooltip: state.context.l10n.removeModel,
-                      onPressed: () => state._removeModel(m),
+                      onPressed: () => state.removeModel(m),
                       icon: const Icon(AppIcons.trash2, size: 18),
                     ),
                   ],
@@ -231,12 +249,12 @@ Widget _buildModelsPage(_AppPageContentState state) {
     );
   }
 
-Future<void> _buildSetModelDisabled(_AppPageContentState state, Map<String, dynamic> model, bool disabled) {
-    final provider = _map(model['_provider']);
+Future<void> buildSetModelDisabled(AdminPageContentState state, Map<String, dynamic> model, bool disabled) {
+    final provider = asJsonMap(model['_provider']);
     return state.widget.onDirectAction('llm', 'llm_provider_set', {
       ...provider,
       'models': [
-        for (final m in _listOfMaps(provider['models']))
+        for (final m in asJsonMaps(provider['models']))
           if ('${m['id']}' == '${model['id']}')
             ({...m}..remove('disabled'))
               ..addAll({if (disabled) 'disabled': true})
@@ -246,15 +264,15 @@ Future<void> _buildSetModelDisabled(_AppPageContentState state, Map<String, dyna
     });
   }
 
-Future<void> _buildImportVercel(_AppPageContentState state, List<Map<String, dynamic>> vercel) async {
+Future<void> buildImportVercel(AdminPageContentState state, List<Map<String, dynamic>> vercel) async {
     final last = [
       for (final p in vercel)
-        for (final m in _listOfMaps(p['models']))
-          if (m['markup'] is num) _number(m['markup']),
+        for (final m in asJsonMaps(p['models']))
+          if (m['markup'] is num) asJsonNum(m['markup']),
     ];
     final picked = await showAppDialog<(String, double)>(
       context: state.context,
-      builder: (_) => _ImportVercelDialog(
+      builder: (_) => ImportVercelDialog(
         providers: vercel,
         markup: last.isEmpty ? null : last.first.toDouble(),
       ),
@@ -271,10 +289,10 @@ Future<void> _buildImportVercel(_AppPageContentState state, List<Map<String, dyn
     }
     await state.widget.onRefresh();
     if (!state.mounted) return;
-    final r = _map(result);
-    final skipped = _map(r['skipped']);
-    final needPrice = _stringList(r['need_price']);
-    final gone = _stringList(r['gone']);
+    final r = asJsonMap(result);
+    final skipped = asJsonMap(r['skipped']);
+    final needPrice = stringList(r['need_price']);
+    final gone = stringList(r['gone']);
     await showAppDialog<void>(
       context: state.context,
       builder: (context) => AlertDialog(
@@ -286,13 +304,13 @@ Future<void> _buildImportVercel(_AppPageContentState state, List<Map<String, dyn
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AdminText(
-                context.l10n.addedUpdatedUnchangedAtVercelS(_integer(r['added']), _integer(r['updated']), _integer(r['unchanged']), compactDecimal(_number(r['markup']))),
+                context.l10n.addedUpdatedUnchangedAtVercelS(integer(r['added']), integer(r['updated']), integer(r['unchanged']), compactDecimal(asJsonNum(r['markup']))),
               ),
               if (skipped.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 AdminText(
                   state.context.l10n.skippedList(skipped.entries.map((e) => '${e.value} ${e.key}').join(', ')),
-                  style: state._muted(),
+                  style: state.muted(),
                 ),
               ],
               if (needPrice.isNotEmpty) ...[
@@ -306,7 +324,7 @@ Future<void> _buildImportVercel(_AppPageContentState state, List<Map<String, dyn
                 const SizedBox(height: 8),
                 AdminText(
                   context.l10n.importedBeforeAreNoLongerListed(gone.length, gone.take(8).join(', '), gone.length > 8 ? '…' : ''),
-                  style: state._muted(),
+                  style: state.muted(),
                 ),
               ],
             ],
@@ -322,8 +340,8 @@ Future<void> _buildImportVercel(_AppPageContentState state, List<Map<String, dyn
     );
   }
 
-Future<void> _buildShowModel(
-  _AppPageContentState state,
+Future<void> buildShowModel(
+  AdminPageContentState state,
     List<Map<String, dynamic>> providers, {
     Map<String, dynamic>? provider,
     Map<String, dynamic>? model,
@@ -336,7 +354,7 @@ Future<void> _buildShowModel(
         );
     await showAppDialog<void>(
       context: state.context,
-      builder: (_) => _ModelEditorDialog(
+      builder: (_) => ModelEditorDialog(
         providers: providers,
         provider: selected,
         model: model,
@@ -346,8 +364,8 @@ Future<void> _buildShowModel(
     );
   }
 
-Future<void> _buildRemoveModel(_AppPageContentState state, Map<String, dynamic> model) async {
-    final provider = _map(model['_provider']);
+Future<void> buildRemoveModel(AdminPageContentState state, Map<String, dynamic> model) async {
+    final provider = asJsonMap(model['_provider']);
     final confirmed = await showAppDialog<bool>(
       context: state.context,
       builder: (context) => AlertDialog(
@@ -371,15 +389,15 @@ Future<void> _buildRemoveModel(_AppPageContentState state, Map<String, dynamic> 
     if (confirmed != true) return;
     await state.widget.onDirectAction('llm', 'llm_provider_set', {
       ...provider,
-      'models': _listOfMaps(
+      'models': asJsonMaps(
         provider['models'],
       ).where((item) => '${item['id']}' != '${model['id']}').toList(),
     });
   }
 
-Widget _buildDecisionPage(_AppPageContentState state) {
-    final setting = _map(state.widget.results['llm.llm_decision_get']);
-    final providers = _listOfMaps(setting['providers']);
+Widget buildDecisionPage(AdminPageContentState state) {
+    final setting = asJsonMap(state.widget.results['llm.llm_decision_get']);
+    final providers = asJsonMaps(setting['providers']);
     final enabled = setting['enabled'] == true;
     final providerId = '${setting['provider_id'] ?? ''}';
     final modelId = '${setting['model_id'] ?? ''}';
@@ -388,7 +406,7 @@ Widget _buildDecisionPage(_AppPageContentState state) {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          state._settingStatus(setting),
+          state.settingStatus(setting),
           const SizedBox(height: 16),
           AdminSectionCard(
             title: state.context.l10n.fastDecisionModel,
@@ -411,20 +429,20 @@ Widget _buildDecisionPage(_AppPageContentState state) {
                       : (value) => state.widget.onDirectAction(
                           'llm',
                           'llm_decision_set',
-                          state._decisionBody(setting, enabled: value),
+                          state.decisionBody(setting, enabled: value),
                         ),
                 ),
                 const SizedBox(height: 20),
-                state._modelPicker(
+                state.modelPicker(
                   slot: 'decision',
                   providers: providers,
                   providerId: providerId,
                   modelId: modelId,
-                  modelsOf: (id) => state._decisionModels(providers, id),
+                  modelsOf: (id) => state.decisionModels(providers, id),
                   onSelect: (provider, model) => state.widget.onDirectAction(
                     'llm',
                     'llm_decision_set',
-                    state._decisionBody(setting, provider: provider, model: model),
+                    state.decisionBody(setting, provider: provider, model: model),
                   ),
                 ),
               ],
@@ -435,9 +453,9 @@ Widget _buildDecisionPage(_AppPageContentState state) {
     );
   }
 
-Widget _buildImageModelPage(_AppPageContentState state) {
-    final setting = _map(state.widget.results['llm.llm_image_get']);
-    final providers = _listOfMaps(setting['providers']);
+Widget buildImageModelPage(AdminPageContentState state) {
+    final setting = asJsonMap(state.widget.results['llm.llm_image_get']);
+    final providers = asJsonMaps(setting['providers']);
     final enabled = setting['enabled'] == true;
     final providerId = '${setting['provider_id'] ?? ''}';
     final modelId = '${setting['model_id'] ?? ''}';
@@ -446,7 +464,7 @@ Widget _buildImageModelPage(_AppPageContentState state) {
       'provider_id': provider ?? providerId,
       'model_id': model ?? modelId,
     };
-    List<Map<String, dynamic>> imageModels(String id) => _listOfMaps(
+    List<Map<String, dynamic>> imageModels(String id) => asJsonMaps(
       providers.cast<Map<String, dynamic>?>().firstWhere(
         (p) => '${p?['id']}' == id,
         orElse: () => null,
@@ -457,7 +475,7 @@ Widget _buildImageModelPage(_AppPageContentState state) {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          state._settingStatus(setting),
+          state.settingStatus(setting),
           const SizedBox(height: 16),
           AdminSectionCard(
             title: state.context.l10n.imageModel,
@@ -485,7 +503,7 @@ Widget _buildImageModelPage(_AppPageContentState state) {
                         ),
                 ),
                 const SizedBox(height: 20),
-                state._modelPicker(
+                state.modelPicker(
                   slot: 'image',
                   providers: providers,
                   providerId: providerId,
@@ -505,10 +523,10 @@ Widget _buildImageModelPage(_AppPageContentState state) {
     );
   }
 
-Widget _buildVoicePage(_AppPageContentState state) {
-    final setting = _map(state.widget.results['llm.llm_voice_get']);
-    final roles = _map(setting['roles']);
-    final providers = _listOfMaps(setting['providers']);
+Widget buildVoicePage(AdminPageContentState state) {
+    final setting = asJsonMap(state.widget.results['llm.llm_voice_get']);
+    final roles = asJsonMap(setting['roles']);
+    final providers = asJsonMaps(setting['providers']);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 760),
       child: Column(
@@ -529,7 +547,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
             ),
           ),
           const SizedBox(height: 16),
-          state._voiceRoleCard(
+          state.voiceRoleCard(
             role: 'transcription',
             title: state.context.l10n.transcriptionStt,
             icon: AppIcons.mic,
@@ -540,7 +558,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
             showVoiceName: false,
           ),
           const SizedBox(height: 16),
-          state._voiceRoleCard(
+          state.voiceRoleCard(
             role: 'speech',
             title: state.context.l10n.speechTts,
             icon: AppIcons.volume2,
@@ -551,7 +569,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
             showVoiceName: true,
           ),
           const SizedBox(height: 16),
-          state._voiceRoleCard(
+          state.voiceRoleCard(
             role: 'live',
             title: state.context.l10n.liveRealtime,
             icon: AppIcons.waves,
@@ -566,7 +584,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
     );
   }
 
-Widget _buildVoiceRoleCard(_AppPageContentState state, {
+Widget buildVoiceRoleCard(AdminPageContentState state, {
     required String role,
     required String title,
     required IconData icon,
@@ -575,7 +593,7 @@ Widget _buildVoiceRoleCard(_AppPageContentState state, {
     required List<Map<String, dynamic>> providers,
     required bool showVoiceName,
   }) {
-    final r = _map(roles[role]);
+    final r = asJsonMap(roles[role]);
     final enabled = r['enabled'] == true;
     final active = r['active'] == true;
     final providerId = '${r['provider_id'] ?? ''}';
@@ -600,8 +618,8 @@ Widget _buildVoiceRoleCard(_AppPageContentState state, {
             (x) => '${x?['id']}' == id,
             orElse: () => null,
           );
-      final byRole = _map(p?['models']);
-      return _listOfMaps(byRole[role]);
+      final byRole = asJsonMap(p?['models']);
+      return asJsonMaps(byRole[role]);
     }
 
     return AdminSectionCard(
@@ -642,7 +660,7 @@ Widget _buildVoiceRoleCard(_AppPageContentState state, {
                     ),
           ),
           const SizedBox(height: 20),
-          state._modelPicker(
+          state.modelPicker(
             slot: 'voice-$role',
             providers: providers,
             providerId: providerId,
@@ -678,7 +696,7 @@ Widget _buildVoiceRoleCard(_AppPageContentState state, {
     );
   }
 
-Widget _buildModelPicker(_AppPageContentState state, {
+Widget buildModelPicker(AdminPageContentState state, {
     required String slot,
     required List<Map<String, dynamic>> providers,
     required String providerId,
@@ -687,7 +705,7 @@ Widget _buildModelPicker(_AppPageContentState state, {
     required void Function(String providerId, String modelId) onSelect,
     bool allowNone = false,
   }) {
-    final picked = state._pickedProvider[slot];
+    final picked = state.pickedProvider[slot];
     final shownProvider = picked ?? providerId;
     final models = modelsOf(shownProvider);
     final shownModel = picked != null ? '' : modelId;
@@ -715,10 +733,10 @@ Widget _buildModelPicker(_AppPageContentState state, {
             if (v == shownProvider) return;
             final offered = modelsOf(v);
             if (v.isEmpty || offered.isNotEmpty) {
-              state.setState(() => state._pickedProvider.remove(slot));
+              state.update(() => state.pickedProvider.remove(slot));
               onSelect(v, v.isEmpty ? '' : '${offered.first['id']}');
             } else {
-              state.setState(() => state._pickedProvider[slot] = v);
+              state.update(() => state.pickedProvider[slot] = v);
             }
           },
           choices: [
@@ -741,7 +759,7 @@ Widget _buildModelPicker(_AppPageContentState state, {
             value: shownModel,
             onChanged: (v) {
               if (v == shownModel) return;
-              state.setState(() => state._pickedProvider.remove(slot));
+              state.update(() => state.pickedProvider.remove(slot));
               onSelect(shownProvider, v);
             },
             choices: choices(models, shownModel, AppIcons.brain),
@@ -751,17 +769,17 @@ Widget _buildModelPicker(_AppPageContentState state, {
     );
   }
 
-Widget _buildMemoryModelsPage(_AppPageContentState state) {
-    final setting = _map(state.widget.results['llm.llm_memory_get']);
-    final providers = _listOfMaps(setting['providers']);
+Widget buildMemoryModelsPage(AdminPageContentState state) {
+    final setting = asJsonMap(state.widget.results['llm.llm_memory_get']);
+    final providers = asJsonMaps(setting['providers']);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 760),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          state._settingStatus(setting),
+          state.settingStatus(setting),
           const SizedBox(height: 16),
-          state._memorySlot(
+          state.memorySlot(
             title: state.context.l10n.memoryChatModel,
             icon: AppIcons.notebookPen,
             hint:
@@ -774,7 +792,7 @@ Widget _buildMemoryModelsPage(_AppPageContentState state) {
             active: setting['chat_active'],
           ),
           const SizedBox(height: 16),
-          state._memorySlot(
+          state.memorySlot(
             title: state.context.l10n.embeddingModel,
             icon: AppIcons.chartScatter,
             hint:
@@ -790,14 +808,14 @@ Widget _buildMemoryModelsPage(_AppPageContentState state) {
           const SizedBox(height: 14),
           AdminText(
             state.context.l10n.projectsPayForMemoryTokenUse,
-            style: state._muted(),
+            style: state.muted(),
           ),
         ],
       ),
     );
   }
 
-Widget _buildMemorySlot(_AppPageContentState state, {
+Widget buildMemorySlot(AdminPageContentState state, {
     required String title,
     required IconData icon,
     required String hint,
@@ -815,12 +833,12 @@ Widget _buildMemorySlot(_AppPageContentState state, {
         (p) => '${p?['id']}' == id,
         orElse: () => null,
       );
-      return _listOfMaps(provider?[listKey] ?? provider?['models']);
+      return asJsonMaps(provider?[listKey] ?? provider?['models']);
     }
 
     Future<void> save(Map<String, dynamic> body) async {
       if (confirm &&
-          !await state._confirm(
+          !await state.showConfirm(
             state.context.l10n.reIndexEveryProject,
             state.context.l10n.changingTheEmbeddingModelRebuildsEvery,
             state.context.l10n.changeModel,
@@ -837,7 +855,7 @@ Widget _buildMemorySlot(_AppPageContentState state, {
       trailing: active == null
           ? null
           : AdminStatusPill(active == true ? 'active' : 'off'),
-      child: state._modelPicker(
+      child: state.modelPicker(
         slot: providerKey,
         allowNone: true,
         providers: providers,
@@ -845,7 +863,7 @@ Widget _buildMemorySlot(_AppPageContentState state, {
         modelId: '${setting[modelKey] ?? ''}',
         modelsOf: modelsOf,
         onSelect: (provider, model) => save({
-          ...state._memoryBody(setting),
+          ...state.memoryBody(setting),
           providerKey: provider,
           modelKey: model,
         }),
@@ -853,7 +871,7 @@ Widget _buildMemorySlot(_AppPageContentState state, {
     );
   }
 
-Widget _buildSettingStatus(_AppPageContentState state, Map<String, dynamic> setting) {
+Widget buildSettingStatus(AdminPageContentState state, Map<String, dynamic> setting) {
     final scheme = Theme.of(state.context).colorScheme;
     final active = setting['active'] == true;
     final partly =
@@ -901,7 +919,7 @@ Widget _buildSettingStatus(_AppPageContentState state, Map<String, dynamic> sett
                 const SizedBox(height: 2),
                 AdminText(
                   '${setting['status'] ?? 'No status from the node.'}',
-                  style: state._muted(),
+                  style: state.muted(),
                 ),
               ],
             ),
@@ -911,8 +929,8 @@ Widget _buildSettingStatus(_AppPageContentState state, Map<String, dynamic> sett
     );
   }
 
-Map<String, dynamic> _buildDecisionBody(
-  _AppPageContentState state,
+Map<String, dynamic> buildDecisionBody(
+  AdminPageContentState state,
     Map<String, dynamic> setting, {
     bool? enabled,
     String? provider,
@@ -923,15 +941,15 @@ Map<String, dynamic> _buildDecisionBody(
     'model_id': model ?? setting['model_id'] ?? '',
   };
 
-Map<String, dynamic> _buildMemoryBody(_AppPageContentState state, Map<String, dynamic> setting) => {
+Map<String, dynamic> buildMemoryBody(AdminPageContentState state, Map<String, dynamic> setting) => {
     'chat_provider_id': setting['chat_provider_id'] ?? '',
     'chat_model_id': setting['chat_model_id'] ?? '',
     'embedding_provider_id': setting['embedding_provider_id'] ?? '',
     'embedding_model_id': setting['embedding_model_id'] ?? '',
   };
 
-List<Map<String, dynamic>> _buildDecisionModels(
-  _AppPageContentState state,
+List<Map<String, dynamic>> buildDecisionModels(
+  AdminPageContentState state,
     List<Map<String, dynamic>> providers,
     String providerId,
   ) {
@@ -939,5 +957,5 @@ List<Map<String, dynamic>> _buildDecisionModels(
       (p) => '${p?['id']}' == providerId,
       orElse: () => null,
     );
-    return _listOfMaps(provider?['decision_models'] ?? provider?['models']);
+    return asJsonMaps(provider?['decision_models'] ?? provider?['models']);
   }

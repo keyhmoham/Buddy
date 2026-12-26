@@ -5,8 +5,8 @@ import 'package:flutter/rendering.dart';
 
 import '../../../shared/app_dependencies.dart';
 import 'gadget.dart';
-import 'gadget_manager.dart';
 import 'gadgets_controller.dart';
+import 'gadgets_edge_handle.dart';
 
 /// App-wide host for account-scoped App UI gadgets as universal floating
 /// gadgets. Mounted above the shell navigator (see [BuddyApp]) so gadgets

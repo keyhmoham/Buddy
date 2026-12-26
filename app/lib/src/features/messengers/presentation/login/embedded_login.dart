@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../../../../core/l10n/l10n.dart';
-import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_login.dart';
 
 /// The logic of signing in inside the app: a `cookies` step the bridge describes (the page to
 /// open, the cookies and values it wants, a script to run, the address that means "signed in")

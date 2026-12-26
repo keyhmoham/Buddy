@@ -1,6 +1,5 @@
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/design/widgets/floating_chat_header.dart';
@@ -11,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fake_buddy_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
 
 /// A network's chat and a direct chat are laid out the same: the header, the Desk and Chat tabs and
 /// the composer sit at the same places on the same screen.

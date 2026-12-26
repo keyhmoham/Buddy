@@ -5,7 +5,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
-import '../../computer/presentation/computer_view.dart';
 import '../../computer/presentation/preview_view.dart';
 import '../../desk/domain/desk_models.dart';
 import '../../desk/presentation/compact_desk.dart';
@@ -23,6 +22,7 @@ import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../tools/presentation/mcp_app_view.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
+import '../../computer/presentation/computer_session.dart';
 
 /// Desk surface for a direct chat (per-participant layout from the node).
 class DmDeskPanel extends StatelessWidget {

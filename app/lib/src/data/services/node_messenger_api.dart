@@ -9,6 +9,10 @@ import '../../core/l10n/l10n.dart';
 import '../../core/network/api_client.dart';
 import 'messenger_api.dart';
 import '../../domain/models/reaction_choices.dart';
+import '../../domain/models/messenger_message.dart';
+import '../../domain/models/messenger_login.dart';
+import '../../domain/models/messenger_group.dart';
+import '../../domain/models/gateway_exception.dart';
 
 /// The messenger features of the Decillion node, as the app uses them.
 ///

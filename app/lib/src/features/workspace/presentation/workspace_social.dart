@@ -1,7 +1,22 @@
-part of 'workspace_screen.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/tokens/design_palette.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../domain/models/post.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../posts/presentation/feed_post_card.dart';
+import '../../../shared/rich_text/post_editor.dart';
+import '../../posts/domain/feed_post_mapper.dart';
+import 'workspace_wallpaper.dart';
+import '../../../design/widgets/row_parts.dart';
 
-class _SocialFeed extends StatefulWidget {
-  const _SocialFeed({
+class SocialFeed extends StatefulWidget {
+  const SocialFeed({
     super.key,
     required this.workspace,
     this.dependencies,
@@ -15,10 +30,10 @@ class _SocialFeed extends StatefulWidget {
   final bool flat;
   final double topContentInset;
   @override
-  State<_SocialFeed> createState() => _SocialFeedState();
+  State<SocialFeed> createState() => _SocialFeedState();
 }
 
-class _SocialFeedState extends State<_SocialFeed> {
+class _SocialFeedState extends State<SocialFeed> {
   static const _pageSize = 20;
   List<SocialPost> posts = [];
   bool loading = true;
@@ -40,7 +55,7 @@ class _SocialFeedState extends State<_SocialFeed> {
   }
 
   @override
-  void didUpdateWidget(covariant _SocialFeed oldWidget) {
+  void didUpdateWidget(covariant SocialFeed oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.workspace != widget.workspace ||
         oldWidget.spaceId != widget.spaceId) {
@@ -274,8 +289,8 @@ class _SocialFeedState extends State<_SocialFeed> {
               children: postWidgets,
             ),
     );
-    if (widget.flat) return _Panel(flat: true, child: body);
-    return _Panel(
+    if (widget.flat) return WorkspacePanel(flat: true, child: body);
+    return WorkspacePanel(
       flat: widget.flat,
       child: Column(
         children: [
@@ -359,4 +374,3 @@ class _SocialFeedState extends State<_SocialFeed> {
   );
   }
 }
-

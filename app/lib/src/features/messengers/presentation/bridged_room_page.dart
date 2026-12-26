@@ -16,12 +16,9 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_find.dart';
-import '../../../domain/models/space.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../workspace/presentation/workspace_screen.dart' show DirectChatLibrary;
 import '../../../data/local_messenger/room_sync.dart' show isLocalChat;
 import '../../desk_host/presentation/chat_shell.dart';
 import '../../conversation/presentation/widgets/body_framing.dart';
@@ -53,6 +50,20 @@ import '../../../data/messenger_plugins/plugin_host.dart';
 import 'chat_clear.dart';
 import 'chat_media_list.dart';
 import 'chat_search_screen.dart';
+import '../../conversation/presentation/widgets/room_chat_chrome.dart';
+import '../../../domain/models/messenger_message.dart';
+import '../../../domain/models/messenger_group.dart';
+import '../../workspace/presentation/workspace_library.dart';
+import '../../../domain/models/room_message.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../domain/models/gateway_exception.dart';
+
+part 'bridged_room_page/agents.dart';
+part 'bridged_room_page/bots.dart';
+part 'bridged_room_page/library.dart';
+part 'bridged_room_page/sending.dart';
+part 'bridged_room_page/state.dart';
 
 /// One chat of a connected messenger, drawn by the same screen as a Decillion direct chat
 /// ([RoomChat]): the same bubbles, composer, attachments, voice notes, replies, reactions,
@@ -99,14 +110,14 @@ class BridgedRoomPage extends StatefulWidget {
   State<BridgedRoomPage> createState() => _BridgedRoomPageState();
 }
 
-class _BridgedRoomPageState extends State<BridgedRoomPage> {
-  /// What was typed and not sent, per chat, until the app closes.
-  static final Map<String, String> _drafts = {};
-
-  final _input = TextEditingController();
-  final _chrome = RoomChatChrome();
-  late final BridgedChatActions _actions = BridgedChatActions(repo: widget.repo, api: widget.api, chatId: widget.chatId, onError: (e) => _snack(_errorText(e)), onForwarded: (t) => _snack(context.l10n.forwardedTo(t)), onThreadStarted: _openThread);
+class _BridgedRoomPageState extends _BridgedRoomPageBase
+    with
+        _BridgedRoomPageSending,
+        _BridgedRoomPageAgents,
+        _BridgedRoomPageBots,
+        _BridgedRoomPageLibrary {
   /// A thread started under a message is a chat of its own: it opens next to this one.
+  @override
   void _openThread(String id) {
     if (!mounted || widget.repo.chat(id) == null) return;
     unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
@@ -114,21 +125,11 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     )));
   }
 
-  // How the next send goes (set from the Send button's long-press menu, used once).
-  bool _silentNext = false, _viewOnceNext = false, _videoNoteNext = false;
-  int _scheduleNext = 0;
-  AgentChatController? _agent;
-  List<Bot> _mentionable = const [];
-  String _botsFor = '';
-  late final int _unreadAtOpen;
-  String _lastSeen = '';
-  bool _prefetching = false;
-  String _pressing = '';
-  bool _joining = false;
-
+  @override
   BridgedChat? get _chat => widget.repo.chat(widget.chatId);
 
   /// Set while the chat is only looked at, from a search, and can be joined.
+  @override
   Future<String> Function()? get _join => widget.repo.visitOf(widget.chatId)?.join;
 
   Future<void> _joinChat() async {
@@ -152,8 +153,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
   }
 
-  BridgedPresence? _presence;
-
   /// Whether the other person is around, for the line under their name.
   Future<void> _loadPresence() async {
     final chat = _chat;
@@ -166,6 +165,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
   }
 
+  @override
   String get _platformName {
     if (widget.platformName != null) return widget.platformName!;
     final chat = _chat;
@@ -196,51 +196,12 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     _makeAgent();
   }
 
-  /// The chat's agent thread and twin room, once the chat is known (it may not be in the list yet when the page opens).
-  void _makeAgent() {
-    final chat = _chat;
-    final agents = widget.agents;
-    // A chat that is only looked at gets no twin room and no agents until it is joined.
-    if (_agent != null || agents == null || chat == null || _join != null) return;
-    _agent = AgentChatController(agents, platform: chat.platform, chatId: chat.id)..addListener(_agentChanged);
-    unawaited(_agent!.load());
-  }
-
-  /// Scrolls to a message a search found. One too far back to scroll to is shown by itself.
-  Future<void> _goTo(BridgedMessage m) async {
-    final there = await widget.repo.loadUntil(widget.chatId, m);
-    if (!mounted) return;
-    if (there) {
-      // The rows that were just read are laid out with the next frame.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _chrome.reveal?.call(m.id));
-      WidgetsBinding.instance.scheduleFrame();
-      return;
-    }
-    final note = inlineText(context, 'This message is too far back to scroll to, or was deleted since.', 'این پیام خیلی قدیمی‌تر از آن است که بتوان به آن رفت، یا پس از آن حذف شده است.');
-    final chat = _chat;
-    if (chat == null || (m.body.isEmpty && m.media == null)) return _snack(note);
-    await showAppSheet<void>(
-      context,
-      FoundPostSheet(
-        found: FoundAt(FindSource(platform: chat.platform, name: _platformName, offers: const []), Found(kind: FindKinds.messages, id: m.id, title: chat.title, avatar: chat.avatar, message: m)),
-        api: widget.api,
-        note: note,
-        onLink: (_, u) {
-          final link = Uri.tryParse(u);
-          if (link != null) unawaited(_openUrl(link));
-        },
-      ),
-    );
-  }
-
   Future<void> _searchChat() async {
     final m = await Navigator.of(context).push<BridgedMessage>(MaterialPageRoute(builder: (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: widget.chatId)));
     if (m != null && mounted) await _goTo(m);
   }
 
-  /// Opens links to other chats and people of a messenger, as Explore does. Made with the first such link.
-  NetworkSearch? _links;
-
+  @override
   Future<bool> _openHere(Uri u) async {
     final api = widget.api;
     if (api is! MessengerFinder || messengerLinkOf(u) == null) return false;
@@ -263,45 +224,8 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     super.dispose();
   }
 
-  void _saveDraft() {
-    if (_input.text.trim().isEmpty) {
-      _drafts.remove(widget.chatId);
-    } else {
-      _drafts[widget.chatId] = _input.text;
-    }
-  }
-
   void _redraw() {
     if (mounted) setState(() {});
-  }
-
-  /// The twin room became known: the agents that can be mentioned are the ones in it.
-  void _agentChanged() {
-    if (!mounted) return;
-    final a = _agent;
-    // A chat that runs on the device is never seen by the node, so it cannot run a mention: the @ list stays empty there
-    // rather than let "@agent …" go to the network as plain text.
-    if (a != null && a.hasDesk && _botsFor != a.spaceId && !isLocalChat(widget.chatId)) {
-      _botsFor = a.spaceId;
-      unawaited(_loadMentionable(a.spaceId));
-      unawaited(_loadLibrary(a.spaceId));
-    }
-    setState(() {});
-  }
-
-  Future<void> _loadMentionable(String spaceId) async {
-    final service = widget.dependencies.service;
-    try {
-      final out = <Bot>[];
-      final assistant = await service.fetchDmAssistant();
-      if (assistant != null) out.add(assistant);
-      for (final b in await service.fetchSpaceBots(spaceId)) {
-        if (b.isAgent && !out.any((o) => o.id == b.id || o.accountId == b.accountId)) out.add(b);
-      }
-      if (mounted) setState(() => _mentionable = out);
-    } catch (_) {
-      // Without them the @ button says there are none; the chat itself works.
-    }
   }
 
   void _changed() {
@@ -318,340 +242,14 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     }
   }
 
+  @override
   void _snack(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
+  @override
   String _errorText(Object e) => e is GatewayException ? e.message : '$e';
-
-  /// What the person does with a button under a message or a key of a bot's keyboard.
-  Future<void> _pressButton(BridgedMessage m, BridgedButton b) async {
-    final chat = _chat;
-    if (chat == null || _pressing.isNotEmpty) return;
-    switch (b.kind) {
-      case 'url':
-        final u = Uri.tryParse(b.url);
-        if (u != null && (u.scheme == 'https' || u.scheme == 'http')) {
-          await _openUrl(u);
-        } else {
-          _snack(context.l10n.couldNotOpenThatLink);
-        }
-      case 'copy':
-        await Clipboard.setData(ClipboardData(text: b.url));
-        _snack(context.l10n.copied);
-      case 'text':
-        try {
-          await widget.repo.send(chat.id, b.text);
-        } catch (e) {
-          _snack(_errorText(e));
-        }
-      case 'callback' || 'webapp':
-        setState(() => _pressing = b.id);
-        try {
-          final r = await widget.repo.pressButton(chat.id, m.id, b.id);
-          await _showPressResult(r);
-        } catch (e) {
-          _snack(_errorText(e));
-        } finally {
-          if (mounted) setState(() => _pressing = '');
-        }
-      default:
-        _snack(context.l10n.buttonNotAvailable);
-    }
-  }
-
-  Future<void> _showPressResult(ButtonResult r) async {
-    if (!mounted) return;
-    final u = r.url.isEmpty ? null : Uri.tryParse(r.url);
-    if (u != null && (u.scheme == 'https' || u.scheme == 'http')) {
-      // A mini app opens inside the app, with Telegram's Web Apps bridge; a plain link in the browser.
-      if (r.webApp) {
-        await showMiniApp(context, title: _chat?.title ?? '', signedUrl: r.url, full: r.full, openExternal: _openUrl);
-      } else {
-        await _openUrl(u);
-      }
-    }
-    if (r.text.isEmpty || !mounted) return;
-    if (r.alert) {
-      await showDialog<void>(context: context, builder: (c) => AlertDialog(content: Text(r.text), actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(context.l10n.close))]));
-    } else {
-      _snack(r.text);
-    }
-  }
-
-  /// The Send button's long-press choices that this chat's network has.
-  List<(IconData, String, String)> _sendMenu(BridgedChat chat) => [
-        if (chat.caps.silent) (AppIcons.bellOff, context.l10n.sendSilently, 'silent'),
-        if (chat.caps.schedule) (AppIcons.clockArrowUp, context.l10n.scheduleMessage, 'schedule'),
-        if (chat.caps.viewOnce && _actions.pending.values.any((f) => f.mime.startsWith('image/') || f.mime.startsWith('video/'))) (AppIcons.filter, context.l10n.sendViewOnce, 'viewonce'),
-        if (chat.caps.videoNote && _actions.pending.values.any((f) => f.mime.startsWith('video/'))) (AppIcons.circleDot, context.l10n.sendRoundVideo, 'videonote'),
-      ];
-
-  Future<bool> _sendOption(String key) async {
-    switch (key) {
-      case 'silent':
-        _silentNext = true;
-      case 'viewonce':
-        _viewOnceNext = true;
-      case 'videonote':
-        _videoNoteNext = true;
-      case 'schedule':
-        final at = await askScheduleTime(context);
-        if (at == null) return false;
-        _scheduleNext = at.millisecondsSinceEpoch;
-      default:
-        return false;
-    }
-    return true;
-  }
-
-  Future<void> _sendLocation() async {
-    final chat = _chat;
-    if (chat == null) return;
-    final p = await pickLocation(context, asLink: chat.caps.locationAs.isNotEmpty);
-    if (p == null) return;
-    try {
-      await widget.repo.sendRich(chat.id, 'location', lat: p.lat, lng: p.lng, name: p.name, address: p.address);
-    } catch (e) {
-      _snack(_errorText(e));
-    }
-  }
-
-  Future<void> _sendContact() async {
-    final chat = _chat;
-    if (chat == null) return;
-    final c = await pickContact(context, api: widget.api, platformId: chat.platform, platformName: _platformName, login: chat.loginId, how: chat.caps.contactAs);
-    if (c == null) return;
-    try {
-      await widget.repo.sendRich(chat.id, 'contact', name: c.name, phone: c.phone);
-    } catch (e) {
-      _snack(_errorText(e));
-    }
-  }
-
-  Future<void> _setDisappear(BridgedChat chat) async {
-    final s = await pickDisappear(context, chat.caps, chat.disappearAfter);
-    if (s == null) return;
-    try {
-      await widget.repo.setDisappear(chat.id, s);
-    } catch (e) {
-      _snack(_errorText(e));
-    }
-  }
-
-  /// Opens the bot's menu app.
-  Future<void> _openBotMenu(BridgedChat chat) async {
-    try {
-      await _showPressResult(await widget.repo.pressButton(chat.id, '', 'menu'));
-    } catch (e) {
-      _snack(_errorText(e));
-    }
-  }
-
-  Future<void> _openUrl(Uri u) async {
-    // A link to a Telegram mini app opens it in the app, as Telegram does, and one to a chat or a person of a connected
-    // messenger opens that; any other link, or one the network will not open, goes on to the browser.
-    final chat = _chat;
-    final app = chat != null && chat.platform == 'telegram' ? telegramMiniAppLink(u) : null;
-    if (chat != null && app != null) {
-      try {
-        final r = await widget.repo.pressButton(chat.id, '', 'app:$app');
-        if (r.webApp && r.url.isNotEmpty && mounted) {
-          await showMiniApp(context, title: _miniAppTitle(u), signedUrl: r.url, openExternal: _openPlain);
-          return;
-        }
-      } catch (_) {}
-    }
-    if (!mounted || await _openHere(u)) return;
-    await _openPlain(u);
-  }
-
-  String _miniAppTitle(Uri u) => u.pathSegments.isEmpty ? '' : u.pathSegments.first;
-
-  Future<void> _openPlain(Uri u) async {
-    try {
-      if (widget.openUrl != null) {
-        await widget.openUrl!(u);
-      } else {
-        await launchUrl(u, mode: LaunchMode.externalApplication);
-      }
-    } catch (_) {
-      _snack(context.l10n.couldNotOpenThatLink);
-    }
-  }
-
-  // ── sending ────────────────────────────────────────────────────────────────
-
-  Future<void> _send(String body, List<String> mentions, List<String> attachments, {String replyTo = ''}) async {
-    final chat = _chat;
-    if (chat == null) return;
-    final files = [for (final id in attachments) if (_actions.pending[id] != null) _actions.pending[id]!];
-    final silent = _silentNext, viewOnce = _viewOnceNext, videoNote = _videoNoteNext, at = _scheduleNext;
-    _silentNext = _viewOnceNext = _videoNoteNext = false;
-    _scheduleNext = 0;
-    try {
-      var reply = replyTo;
-      var captioned = false;
-      for (final f in files) {
-        var w = 0, h = 0;
-        if (f.mime.startsWith('image/')) (w, h) = await _imageSize(f.bytes!);
-        final caption = files.length == 1 && chat.caps.caption && body.isNotEmpty;
-        await widget.repo.sendMedia(chat.id, f.bytes!,
-            name: f.name, mime: f.mime, caption: caption ? body : '', replyTo: reply, voice: f.voice, width: w, height: h, durationMs: f.durationMs, silent: silent, scheduleAt: at, viewOnce: viewOnce && f.mime.startsWith('image/') || viewOnce && f.mime.startsWith('video/'), videoNote: videoNote && f.mime.startsWith('video/'));
-        captioned = captioned || caption;
-        reply = '';
-        _actions.pending.remove(f.id);
-      }
-      if (body.isNotEmpty && !captioned) await widget.repo.send(chat.id, body, replyTo: reply, silent: silent, scheduleAt: at);
-      if (at > 0) _snack(context.l10n.scheduledFor(MaterialLocalizations.of(context).formatShortDate(DateTime.fromMillisecondsSinceEpoch(at)) + ' ' + TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(at)).format(context)));
-      _drafts.remove(widget.chatId);
-    } catch (e) {
-      _snack(_errorText(e));
-      rethrow;
-    }
-  }
-
-  static Future<(int, int)> _imageSize(Uint8List bytes) async {
-    try {
-      final codec = await ui.instantiateImageCodec(bytes);
-      final frame = await codec.getNextFrame();
-      final size = (frame.image.width, frame.image.height);
-      frame.image.dispose();
-      codec.dispose();
-      return size;
-    } catch (_) {
-      return (0, 0);
-    }
-  }
-
-  Future<void> _edit(RoomMessage m, String body) async {
-    try {
-      await widget.repo.send(widget.chatId, body, editOf: m.id);
-    } catch (e) {
-      _snack(_errorText(e));
-      rethrow;
-    }
-  }
-
-  Future<void> _delete(RoomMessage m) async {
-    try {
-      await widget.repo.deleteMessage(widget.chatId, m.id);
-    } catch (e) {
-      _snack(_errorText(e));
-    }
-  }
-
-  Future<void> _newPoll() async {
-    final chat = _chat;
-    if (chat == null) return;
-    final draft = await showPollForm(context, chat.caps);
-    if (draft == null || !mounted) return;
-    try {
-      await widget.repo.startPoll(chat.id, question: draft.question, answers: draft.answers, maxSelections: draft.multiple ? draft.answers.length : 1, hidden: draft.hidden);
-    } on GatewayException catch (e) {
-      _snack(e.message);
-    }
-  }
-
-  // ── what a plugin asked for ───────────────────────────────────────────────
-
-  Future<void> _onPlugin(BridgedMessage m, String handler, Map<String, dynamic> data) async {
-    final chat = _chat;
-    final host = widget.plugins;
-    if (chat == null || host == null) return;
-    final actions = await host.act(handler, data, m, chat);
-    for (final a in actions) {
-      if (!mounted) return;
-      await _run(a, m);
-    }
-  }
-
-  Future<void> _run(PluginAction a, BridgedMessage? m) async {
-    final chat = _chat;
-    if (chat == null) return;
-    try {
-      switch (a) {
-        case PluginVote(:final poll, :final answers):
-          await widget.repo.vote(chat.id, poll, answers);
-        case PluginOpenUrl(:final url):
-          await _openUrl(url);
-        case PluginCopy(:final text, :final toast):
-          await Clipboard.setData(ClipboardData(text: text));
-          _snack(toast.isEmpty ? context.l10n.copied : toast);
-        case PluginDialog():
-          if (chat.caps.poll) await _newPoll();
-        case PluginReact(:final message, :final key):
-          final target = widget.repo.messagesOf(chat.id).where((x) => x.id == message).firstOrNull ?? m;
-          if (target != null) await _actions.react(roomMessageOf(target), key);
-      }
-    } catch (e) {
-      _snack(_errorText(e));
-    }
-  }
-
-  void _prefetch(List<BridgedMessage> msgs, BridgedChat chat) {
-    final host = widget.plugins;
-    if (host == null || _prefetching) return;
-    final todo = [for (final m in msgs.reversed) if (!host.known(m, chat)) m].take(60).toList();
-    if (todo.isEmpty) return;
-    _prefetching = true;
-    unawaited(host.prefetch(todo, chat).catchError((Object _) {}).whenComplete(() {
-      _prefetching = false;
-      if (mounted) setState(() {});
-    }));
-  }
-
-  /// What the network's plugins add to the attach menu, asked once when the chat opens.
-  List<ComposerEntry> _entries = const [];
-
-  Future<void> _loadEntries() async {
-    final chat = _chat;
-    final host = widget.plugins;
-    if (chat == null || host == null) return;
-    try {
-      final all = await host.composerEntries(chat);
-      // The sheet has its own Poll tile wherever the chat takes polls, and the generic plugin offers
-      // the same dialog: one tile for it, not two.
-      final keep = [for (final e in all) if (!(chat.caps.poll && e.action is PluginDialog && (e.action as PluginDialog).kind == 'poll')) e];
-      if (mounted) setState(() => _entries = keep);
-    } catch (_) {
-      // The menu just has no extras.
-    }
-  }
-
-  // ── agents ─────────────────────────────────────────────────────────────────
-
-  Future<void> _ask() async {
-    final chat = _chat;
-    final agent = _agent;
-    if (chat == null || agent == null) return;
-    if (!mounted) return;
-    final choice = await showAskAgentSheet(context, platformName: _platformName, agents: agent.choices);
-    if (choice == null) return;
-    final messages = widget.repo.messagesOf(chat.id);
-    final shown = agentContextFor(chat, _platformName, messages);
-    final n = (shown['messages'] as List).length;
-    await agent.ask(choice.instruction, shown, agent: choice.agent, computer: choice.computer, about: context.l10n.theLatestMessages(n));
-    if (agent.error != null && mounted) _snack(agent.error!);
-  }
-
-  Future<void> _followUp(AgentExchange from, String text) async {
-    final chat = _chat;
-    final agent = _agent;
-    if (chat == null || agent == null || text.trim().isEmpty) return;
-    final shown = agentContextFor(chat, _platformName, widget.repo.messagesOf(chat.id));
-    await agent.ask(text.trim(), shown, agent: from.agentId, computer: from.computer, about: context.l10n.yourAnswer2);
-    if (agent.error != null && mounted) _snack(agent.error!);
-  }
-
-  Future<void> _sendAsMe(String text) async {
-    try {
-      await widget.repo.send(widget.chatId, text);
-    } on GatewayException catch (e) {
-      _snack(e.message);
-    }
-  }
 
   /// The profile of the chat, or of one person seen in it ([userId]); a group's page also manages the group.
   Future<void> _openProfile(BridgedChat chat, {String userId = ''}) async {
@@ -694,129 +292,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       _snack(_errorText(e));
     }
   }
-
-  // ── library (the same drawer a direct chat has) ───────────────────────────
-
-  List<Bot> _apps = const [];
-  List<Bot> _allBots = const [];
-  Map<String, ({String auth, bool connected, String name})> _connections = const {};
-  int _libraryTab = 1;
-  final _shell = ChatShellController();
-
-  Future<void> _loadLibrary(String spaceId) async {
-    final service = widget.dependencies.service;
-    try {
-      final bots = await service.fetchSpaceBots(spaceId);
-      var all = const <Bot>[];
-      var connections = const <String, ({String auth, bool connected, String name})>{};
-      try {
-        all = await service.fetchBots();
-      } catch (_) {}
-      try {
-        connections = await service.toolConnections(spaceId);
-      } catch (_) {}
-      if (!mounted) return;
-      setState(() {
-        _apps = [for (final b in bots) if (b.isTool && !b.isSandbox) b];
-        _allBots = all;
-        _connections = connections;
-      });
-    } catch (_) {}
-  }
-
-  Future<void> _reloadLibrary() async {
-    final a = _agent;
-    if (a == null || !a.hasDesk) return;
-    await _loadMentionable(a.spaceId);
-    await _loadLibrary(a.spaceId);
-  }
-
-  Future<void> _addLibraryBot(Bot bot) async {
-    final space = _agent?.spaceId ?? '';
-    if (space.isEmpty) return;
-    try {
-      await widget.dependencies.service.addBotToSpace(space, bot.id);
-      if (bot.kind == 'tool' && mounted) {
-        await connectMcpToolIfNeeded(context, widget.dependencies.service, botId: bot.id, spaceId: space, name: bot.name);
-      }
-      await _reloadLibrary();
-    } catch (e) {
-      _snack(context.l10n.couldNotAdd(e));
-    }
-  }
-
-  Future<void> _removeLibraryBot(Bot bot) async {
-    final space = _agent?.spaceId ?? '';
-    if (space.isEmpty) return;
-    try {
-      await widget.dependencies.service.removeBotFromSpace(space, bot.id);
-      await _reloadLibrary();
-    } catch (e) {
-      _snack(context.l10n.couldNotRemove2(e));
-    }
-  }
-
-  Future<void> _addLibraryApp() async {
-    final space = _agent?.spaceId ?? '';
-    if (space.isEmpty) return;
-    final added = await showAddApp(context, widget.dependencies.service, spaceId: space);
-    if (added) await _reloadLibrary();
-  }
-
-  Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
-    final space = _agent?.spaceId ?? '';
-    if (space.isEmpty) return;
-    final ok = await connectMcpTool(context, widget.dependencies.service, botId: bot.id, spaceId: space, name: bot.name, reconnect: reconnect);
-    if (ok && mounted) await _reloadLibrary();
-  }
-
-  Widget _library(BridgedChat chat, {bool card = false}) {
-    final a = _agent;
-    return DirectChatLibrary(
-      title: chat.title,
-      tab: _libraryTab,
-      // Switching tab only changes what the drawer lists; it must stay open.
-      onTab: (t) => setState(() => _libraryTab = t),
-      dependencies: widget.dependencies,
-      spaceId: a?.spaceId ?? '',
-      roomId: a?.roomId ?? '',
-      agents: _mentionable,
-      apps: _apps,
-      allBots: _allBots,
-      onAddBot: _addLibraryBot,
-      onRemoveBot: _removeLibraryBot,
-      onAddApp: _addLibraryApp,
-      onOpenApp: (bot) {
-        if (bot.isUnifiedTool) _shell.openApp(bot.id, bot.name);
-      },
-      appConnections: _connections,
-      onConnectApp: _connectLibraryApp,
-      card: card,
-      probe: isLocalChat(chat.id)
-          ? () => probeRoomLibrary(widget.dependencies.service, a?.spaceId ?? '', a?.roomId ?? '')
-          : () => probeMessengerLibrary(widget.api, chat.id),
-      // A messenger chat's media is read from its network, not from the Decillion room's files.
-      mediaBuilder: isLocalChat(chat.id)
-          ? null
-          : (context, tab) => ChatMediaList(
-              key: ValueKey('${chat.id}-$tab'),
-              api: widget.api,
-              chat: chat,
-              kinds: _mediaKinds[tab] ?? const ['media'],
-            ),
-    );
-  }
-
-  /// Which of the node's kinds each drawer tab (3 Docs, 4 Links, 5 GIFs, 6 Media, 7 Audio) lists.
-  static const _mediaKinds = <int, List<String>>{
-    3: ['files'],
-    4: ['links'],
-    5: ['gif'],
-    6: ['media'],
-    7: ['audio', 'voice'],
-  };
-
-  // ── build ──────────────────────────────────────────────────────────────────
 
   List<RoomChatEntry> _extras(BridgedChat chat, List<BridgedMessage> msgs) {
     final agent = _agent;
@@ -947,28 +422,6 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
     );
   }
 
-  Widget? _keyboardBar(BridgedChat chat) {
-    if (!chat.caps.replyKeyboard) return null;
-    final k = widget.repo.keyboardOf(chat.id);
-    if (k == null) return null;
-    // A key of the keyboard answers the message that set it.
-    BridgedMessage? owner;
-    for (final m in widget.repo.messagesOf(chat.id).reversed) {
-      if (m.keyboard != null) {
-        owner = m;
-        break;
-      }
-    }
-    final from = owner;
-    if (from == null) return null;
-    return BotKeyboardPanel(
-      // A keyboard set by another message opens again by itself.
-      key: ValueKey('kb-${chat.id}-${from.id}'),
-      keyboard: k,
-      onKey: (b) => unawaited(_pressButton(from, b)),
-    );
-  }
-
   /// The direct chat's own options menu (same widget, same rows), with what a network chat adds.
   Widget _menu(BridgedChat chat) => AppPopupMenuButton<String>(
         tooltip: context.l10n.chatOptions,
@@ -994,6 +447,18 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         },
       );
 }
+
+/// What was typed and not sent, per chat, until the app closes.
+final Map<String, String> _drafts = {};
+
+/// Which of the node's kinds each drawer tab (3 Docs, 4 Links, 5 GIFs, 6 Media, 7 Audio) lists.
+const _mediaKinds = <int, List<String>>{
+  3: ['files'],
+  4: ['links'],
+  5: ['gif'],
+  6: ['media'],
+  7: ['audio', 'voice'],
+};
 
 /// Where the composer stands in a chat that is only looked at: one button that joins it.
 class _JoinBar extends StatelessWidget {

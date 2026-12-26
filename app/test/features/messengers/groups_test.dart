@@ -12,6 +12,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 const wa = MessengerPlatform(
   id: 'whatsapp',

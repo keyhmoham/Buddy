@@ -7,6 +7,10 @@ import 'package:buddy/src/domain/models/bale_pay.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/domain/models/reaction_choices.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 BridgedMessage msg(String id, String text, {int ts = 1, bool me = false, String chat = 'chat1', String name = 'Dana', String kind = 'text', bool redacted = false, BridgedMedia? media}) =>
     BridgedMessage(

@@ -3,16 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/rich_text/rich_post_content.dart';
 import '../data/workspace_files.dart';
 import '../domain/documents.dart';
 import '../../../shared/files/file_types.dart';
@@ -21,6 +17,9 @@ import 'document_views.dart';
 import 'file_actions.dart';
 import 'html_preview/html_preview.dart';
 import '../../../shared/media/media_players.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_sheet.dart';
+import 'file_views.dart';
 
 /// "1.4 MB".
 String formatBytes(int bytes) {
@@ -240,7 +239,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
           ),
           Expanded(
             child: _error != null
-                ? _Message(
+                ? FileMessage(
                     icon: AppIcons.circleAlert,
                     title: context.l10n.couldNotOpen3(_name),
                     detail: '$_error',
@@ -455,22 +454,22 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
         FileKind.markdown =>
           _source
               ? CodeView(source: _text(bytes), language: 'markdown')
-              : _MarkdownPage(_text(bytes)),
+              : MarkdownPage(_text(bytes)),
         FileKind.svg =>
           _source
               ? CodeView(source: _text(bytes), language: 'xml')
-              : _Zoomable(
+              : Zoomable(
                   child: SvgPicture.memory(
                     bytes,
                     errorBuilder: (_, __, ___) =>
                         Text(context.l10n.thisPictureCouldNotBeDrawn),
                   ),
                 ),
-        FileKind.image => _Zoomable(
+        FileKind.image => Zoomable(
           child: Image.memory(
             bytes,
             gaplessPlayback: true,
-            errorBuilder: (_, __, ___) => _Message(
+            errorBuilder: (_, __, ___) => FileMessage(
               icon: AppIcons.imageOff,
               title: context.l10n.thisPictureCouldNotBeShown,
             ),
@@ -486,7 +485,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
           name: _name,
           color: _type.color,
         ),
-        FileKind.pdf => _PdfView(bytes: bytes, name: widget.path),
+        FileKind.pdf => PdfView(bytes: bytes, name: widget.path),
         FileKind.document => DocumentPageView(
           blocks: FileType.extensionOf(_name) == 'odt'
               ? readOdt(bytes)
@@ -510,415 +509,18 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
           items: readArchive(bytes, _name),
           size: formatBytes,
         ),
-        FileKind.font => _FontPreview(bytes: bytes, name: _name),
-        FileKind.binary => _HexView(bytes),
+        FileKind.font => FontPreview(bytes: bytes, name: _name),
+        FileKind.binary => HexView(bytes),
       };
     } on DocumentUnreadable catch (e) {
-      return _Message(
+      return FileMessage(
         icon: _type.icon,
         title: context.l10n.cannotShow(_name),
         detail: e.message,
       );
     } catch (_) {
-      return _HexView(bytes);
+      return HexView(bytes);
     }
   }
 }
 
-/// Markdown laid out as the app's messages and posts are.
-class _MarkdownPage extends StatelessWidget {
-  const _MarkdownPage(this.source);
-  final String source;
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: const EdgeInsets.fromLTRB(22, 18, 22, 32),
-    child: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 820),
-        // Read as a page: a little larger than a message.
-        child: MediaQuery.withClampedTextScaling(
-          minScaleFactor: 1.15,
-          maxScaleFactor: 1.6,
-          child: SelectionArea(child: RichPostContent(source)),
-        ),
-      ),
-    ),
-  );
-}
-
-/// A picture on a checkerboard, zoomed and panned with the fingers, the
-/// wheel or the buttons.
-class _Zoomable extends StatefulWidget {
-  const _Zoomable({required this.child});
-  final Widget child;
-  @override
-  State<_Zoomable> createState() => _ZoomableState();
-}
-
-class _ZoomableState extends State<_Zoomable> {
-  final _transform = TransformationController();
-
-  @override
-  void dispose() {
-    _transform.dispose();
-    super.dispose();
-  }
-
-  void _zoom(double by) {
-    final scale = (_transform.value.getMaxScaleOnAxis() * by).clamp(.5, 12.0);
-    setState(() => _transform.value = Matrix4.diagonal3Values(scale, scale, 1));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: CustomPaint(
-            painter: _Checkerboard(
-              Theme.of(context).colorScheme.surfaceContainerLow,
-              Theme.of(context).colorScheme.surfaceContainerHigh,
-            ),
-          ),
-        ),
-        Positioned.fill(
-          child: InteractiveViewer(
-            transformationController: _transform,
-            minScale: .5,
-            maxScale: 12,
-            boundaryMargin: const EdgeInsets.all(200),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: widget.child,
-              ),
-            ),
-          ),
-        ),
-        PositionedDirectional(
-          end: 10,
-          bottom: 10,
-          child: Material(
-            color: context.surfaceColor(SurfaceRole.overlay),
-            borderRadius: BorderRadius.circular(16),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: context.l10n.zoomOut,
-                  onPressed: () => _zoom(1 / 1.4),
-                  icon: const Icon(AppIcons.zoomOut, size: 19),
-                ),
-                IconButton(
-                  tooltip: context.l10n.fit,
-                  onPressed: () =>
-                      setState(() => _transform.value = Matrix4.identity()),
-                  icon: const Icon(AppIcons.expand, size: 19),
-                ),
-                IconButton(
-                  tooltip: context.l10n.zoomIn,
-                  onPressed: () => _zoom(1.4),
-                  icon: const Icon(AppIcons.zoomIn, size: 19),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Checkerboard extends CustomPainter {
-  _Checkerboard(this.a, this.b);
-  final Color a, b;
-  @override
-  void paint(Canvas canvas, Size size) {
-    const cell = 12.0;
-    canvas.drawRect(Offset.zero & size, Paint()..color = a);
-    final paint = Paint()..color = b;
-    for (var y = 0.0; y < size.height; y += cell) {
-      for (
-        var x = ((y / cell).floor().isEven ? 0.0 : cell);
-        x < size.width;
-        x += cell * 2
-      ) {
-        canvas.drawRect(Rect.fromLTWH(x, y, cell, cell), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Checkerboard old) => old.a != a || old.b != b;
-}
-
-/// A PDF as pages of a book, with the page number and zoom.
-class _PdfView extends StatefulWidget {
-  const _PdfView({required this.bytes, required this.name});
-  final Uint8List bytes;
-  final String name;
-  @override
-  State<_PdfView> createState() => _PdfViewState();
-}
-
-class _PdfViewState extends State<_PdfView> {
-  final _controller = PdfViewerController();
-  int _page = 1, _pages = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: PdfViewer.data(
-            widget.bytes,
-            sourceName: widget.name,
-            controller: _controller,
-            params: PdfViewerParams(
-              margin: 12,
-              backgroundColor: context.surfaceColor(SurfaceRole.page),
-              onViewerReady: (doc, controller) =>
-                  setState(() => _pages = doc.pages.length),
-              onPageChanged: (page) {
-                if (page != null) setState(() => _page = page);
-              },
-              errorBannerBuilder: (context, error, stack, ref) => _Message(
-                icon: AppIcons.fileText,
-                title: context.l10n.thisPdfCouldNotBeOpened,
-                detail: '$error',
-              ),
-            ),
-          ),
-        ),
-        if (_pages > 0)
-          Positioned(
-            bottom: 12,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Material(
-                color: context.surfaceColor(SurfaceRole.overlay),
-                borderRadius: BorderRadius.circular(20),
-                elevation: 2,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: context.l10n.previousPage,
-                      onPressed: _page <= 1
-                          ? null
-                          : () => _controller.goToPage(pageNumber: _page - 1),
-                      icon: const Icon(AppIcons.chevronBack),
-                    ),
-                    Text(
-                      '$_page / $_pages',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: context.l10n.nextPage,
-                      onPressed: _page >= _pages
-                          ? null
-                          : () => _controller.goToPage(pageNumber: _page + 1),
-                      icon: const Icon(AppIcons.chevronForward),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      tooltip: context.l10n.zoomOut,
-                      onPressed: () => _controller.zoomDown(),
-                      icon: const Icon(AppIcons.zoomOut, size: 19),
-                    ),
-                    IconButton(
-                      tooltip: context.l10n.zoomIn,
-                      onPressed: () => _controller.zoomUp(),
-                      icon: const Icon(AppIcons.zoomIn, size: 19),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-/// A font file: its name and a sample set in it.
-class _FontPreview extends StatefulWidget {
-  const _FontPreview({required this.bytes, required this.name});
-  final Uint8List bytes;
-  final String name;
-  @override
-  State<_FontPreview> createState() => _FontPreviewState();
-}
-
-class _FontPreviewState extends State<_FontPreview> {
-  String? _family;
-  bool _failed = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadFont();
-  }
-
-  Future<void> _loadFont() async {
-    final family =
-        'workspace-font-${widget.name.hashCode}-${widget.bytes.length}';
-    try {
-      await (FontLoader(
-        family,
-      )..addFont(Future.value(ByteData.sublistView(widget.bytes)))).load();
-      if (mounted) setState(() => _family = family);
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_failed) return _HexView(widget.bytes);
-    final family = _family;
-    if (family == null) {
-      return const Padding(
-        padding: EdgeInsets.all(24),
-        child: SkeletonParagraph(lines: 4, lineHeight: 24),
-      );
-    }
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text(widget.name, style: TextStyle(fontFamily: family, fontSize: 34)),
-        const SizedBox(height: 18),
-        for (final size in const [12.0, 18.0, 24.0, 36.0, 54.0])
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Text(
-              context.l10n.theQuickBrownFoxJumpsOver,
-              style: TextStyle(fontFamily: family, fontSize: size),
-            ),
-          ),
-        Text(
-          context.l10n.abcdefghijklmnopqrstuvwxyzAbcdefghijklmnopqr,
-          style: TextStyle(fontFamily: family, fontSize: AppText.heading, height: 1.5),
-        ),
-      ],
-    );
-  }
-}
-
-/// Bytes as a hex dump (the first part of a large file).
-class _HexView extends StatelessWidget {
-  const _HexView(this.bytes);
-  final Uint8List bytes;
-  static const _limit = 64 * 1024;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final shown = bytes.length > _limit ? bytes.sublist(0, _limit) : bytes;
-    final rows = (shown.length / 16).ceil();
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          color: context.surfaceColor(SurfaceRole.inset),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Text(
-            bytes.length > _limit
-                ? context.l10n.binaryFileSizeTruncated(formatBytes(bytes.length), formatBytes(_limit))
-                : context.l10n.binaryFileSize(formatBytes(bytes.length)),
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
-          ),
-        ),
-        Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.all(12),
-            itemCount: rows,
-            itemBuilder: (_, r) {
-              final line = shown.sublist(
-                r * 16,
-                (r * 16 + 16).clamp(0, shown.length),
-              );
-              final hex = [
-                for (final b in line) b.toRadixString(16).padLeft(2, '0'),
-              ].join(' ');
-              final ascii = String.fromCharCodes([
-                for (final b in line) b >= 32 && b < 127 ? b : 46,
-              ]);
-              return Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${(r * 16).toRadixString(16).padLeft(8, '0')}  ',
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                    TextSpan(text: hex.padRight(49)),
-                    TextSpan(
-                      text: ' $ascii',
-                      style: TextStyle(color: scheme.primary),
-                    ),
-                  ],
-                ),
-                softWrap: false,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({
-    required this.icon,
-    required this.title,
-    this.detail = '',
-    this.onRetry,
-  });
-  final IconData icon;
-  final String title;
-  final String detail;
-  final VoidCallback? onRetry;
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 40, color: scheme.outline),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            if (detail.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                detail,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
-              ),
-            ],
-            if (onRetry != null) ...[
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(AppIcons.refreshCw, size: 18),
-                label: Text(context.l10n.tryAgain),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}

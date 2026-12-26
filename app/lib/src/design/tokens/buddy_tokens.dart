@@ -7,6 +7,7 @@ import 'design_language.dart';
 import '../customization/shell_layout.dart';
 import '../customization/theme_pack.dart';
 import '../customization/theme_ui_spec.dart';
+import 'control_recipe.dart';
 
 /// Host design tokens registered on [ThemeData.extensions].
 ///

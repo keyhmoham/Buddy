@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 
 void main() {
   FakeMessengerApi withChats() => FakeMessengerApi()

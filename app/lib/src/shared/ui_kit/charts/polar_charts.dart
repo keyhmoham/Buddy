@@ -9,8 +9,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
-import 'cartesian_chart.dart' show ChartSelect;
 import 'chart_frame.dart';
+import 'chart_spec.dart';
 
 class _Slice {
   _Slice(this.label, this.value, this.color, this.index);

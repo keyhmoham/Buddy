@@ -1,0 +1,139 @@
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import '../tokens/app_icons.dart';
+import '../tokens/app_shape.dart';
+import '../tokens/app_text.dart';
+import '../tokens/design_palette.dart';
+import 'glass_surface.dart';
+import 'row_parts.dart';
+import 'page_parts.dart';
+
+/// An icon on a soft square, where a row has no picture.
+class IconTile extends StatelessWidget {
+  const IconTile(
+    this.icon, {
+    super.key,
+    this.size = 44,
+    this.iconSize = 20,
+    this.warning = false,
+  });
+  final IconData icon;
+  final double size, iconSize;
+  final bool warning;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: warning ? p.warningSoft : p.soft,
+        borderRadius: BorderRadius.circular(
+          size >= 60 ? AppShape.inner : (size * .32).roundToDouble(),
+        ),
+      ),
+      child: Icon(
+        icon,
+        size: iconSize,
+        color: warning ? p.onWarningSoft : p.onSoft,
+      ),
+    );
+  }
+}
+
+/// A letter in place of a missing picture.
+class LetterTile extends StatelessWidget {
+  const LetterTile(this.text, {super.key, this.size = AppMetrics.avatar});
+  final String text;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: p.avatar,
+        borderRadius: BorderRadius.circular((size * .32).roundToDouble()),
+      ),
+      child: Text(
+        text.trim().isEmpty ? '?' : text.trim().characters.first.toUpperCase(),
+        style: TextStyle(
+          fontSize: size >= 36
+              ? AppText.lead * math.max(1, size / 60)
+              : size * .42,
+          fontWeight: FontWeight.w700,
+          color: p.onAvatar,
+        ),
+      ),
+    );
+  }
+}
+
+/// A tick after a name the network has checked.
+class VerifiedMark extends StatelessWidget {
+  const VerifiedMark({super.key, required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Semantics(
+      label: label,
+      child: Container(
+        width: 14,
+        height: 14,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
+        child: Icon(AppIcons.check, size: 11, color: p.card),
+      ),
+    );
+  }
+}
+
+/// A place to go, as a white tile with its icon.
+class PlaceTile extends StatelessWidget {
+  const PlaceTile({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GlassSurface(
+      borderRadius: BorderRadius.circular(AppShape.inner),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          // Room for the longest name on one line of a phone.
+          padding: const EdgeInsetsDirectional.only(start: 12, end: 6),
+          child: Row(
+            children: [
+              IconTile(icon, size: 36),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppRow.titleStyle(context).copyWith(height: 1.25),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}

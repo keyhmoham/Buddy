@@ -5,14 +5,14 @@ import 'package:flutter/material.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/messenger.dart' show GatewayException;
 import '../../../../domain/models/messenger_find.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../network_mark.dart';
 import '../../../../core/l10n/inline_text.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
+import '../../../../design/widgets/app_sheet.dart';
+import '../../../../domain/models/gateway_exception.dart';
 
 /// What the person can do with a post, with its counts: answer, repost or quote, like, and delete one of their own.
 class FoundPostBar extends StatelessWidget {

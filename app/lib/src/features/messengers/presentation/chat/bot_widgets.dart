@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/room_work.dart';
+import '../../../../domain/models/messenger_message.dart';
 
 /// A bot's commands as the entries of the composer's "/" list.
 List<PromptCommand> botPromptCommands(BotInfo? bot) => [

@@ -5,6 +5,7 @@ import '../../../shared/widgets/avatar.dart' show decodedAt;
 import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/page_parts.dart';
 import 'network_mark.dart';
+import '../../../design/widgets/page_tiles.dart';
 
 /// The picture at the start of a row, with the badge of its messenger at the
 /// corner. Without a picture it is the first letter of [name].

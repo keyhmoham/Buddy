@@ -6,6 +6,8 @@ import '../services/messenger_api.dart';
 import '../../domain/models/messenger.dart';
 import '../repositories/messenger_repository.dart';
 import 'plugin_contract.dart';
+import '../../domain/models/messenger_message.dart';
+import '../../domain/models/gateway_exception.dart';
 
 /// The messenger plugins, as the app sees them.
 ///

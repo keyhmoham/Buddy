@@ -10,13 +10,15 @@ import '../../../design/tokens/app_text.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/settings_kit.dart';
 import 'ai_messengers.dart';
 import 'login_flow_sheet.dart';
 import 'network_mark.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
+import '../../../domain/models/messenger_login.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../domain/models/gateway_exception.dart';
 
 /// Opens one of the person's chats (the host knows how: a page on phones, a panel on wide screens).
 typedef OpenBridgedChat = FutureOr<void> Function(BridgedChat chat);

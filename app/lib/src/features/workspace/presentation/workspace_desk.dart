@@ -1,4 +1,30 @@
-part of 'workspace_screen.dart';
+import 'package:flutter/material.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../elpian/core/media.dart' show ElpianMediaScope;
+import '../../computer/presentation/preview_view.dart';
+import '../../desk/domain/desk_models.dart';
+import '../../desk/presentation/compact_desk.dart';
+import '../../../shared/ui_kit/compact_summary.dart';
+import '../../desk/presentation/desk_controller.dart';
+import '../../desk/presentation/desk_layout_switch.dart';
+import '../../desk/presentation/desk_report_view.dart';
+import '../../desk/presentation/floating_desk.dart';
+import '../../desk/presentation/free_desk.dart';
+import '../../../shared/elpian/frontend_presentation.dart';
+import '../../files/presentation/file_viewer.dart';
+import '../../conversation/presentation/widgets/shared_file_viewer.dart';
+import '../../tools/data/tools_api.dart';
+import '../../../domain/models/tool_models.dart';
+import '../../tools/presentation/elpian_app/elpian_app_view.dart';
+import '../../tools/presentation/mcp_app_view.dart';
+import '../../tools/presentation/tool_frontend_view.dart';
+import '../../tools/presentation/runtime/tool_media.dart';
+import 'workspace_wallpaper.dart';
+import '../../computer/presentation/computer_session.dart';
+import 'workspace_desk_windows.dart';
 
 /// The room's desk: tools' frontends as floating card windows (opened by
 /// people from the library and by agents showing results) and the dock. An
@@ -7,8 +33,8 @@ part of 'workspace_screen.dart';
 /// one floats a card over the whole screen. Elsewhere on a wide surface the
 /// windows themselves are the floating cards. On that desktop, [underlay]
 /// holds the left/right panels under the windows so cards can float over them.
-class _CenterDesk extends StatelessWidget {
-  const _CenterDesk({
+class CenterDesk extends StatelessWidget {
+  const CenterDesk({
     required this.workspace,
     required this.room,
     required this.pointer,
@@ -56,7 +82,7 @@ class _CenterDesk extends StatelessWidget {
   Widget _pinPreview(DeskPin p) => p.isAgui || p.isHtmlReport || p.isElpianReport
       ? DeskKindPreview(pin: p)
       : p.isWeb
-      ? _WebPinPreview(title: p.label)
+      ? WebPinPreview(title: p.label)
       : p.isComputer
       ? const CompactSummaryView(
           summary: CompactSummary(
@@ -66,9 +92,9 @@ class _CenterDesk extends StatelessWidget {
           ),
         )
       : p.isFile
-      ? _FilePreview(path: p.fileId.isEmpty ? p.filePath : p.label)
+      ? FilePreview(path: p.fileId.isEmpty ? p.filePath : p.label)
       : p.isApp
-      ? _AppPinPreview(name: p.name)
+      ? AppPinPreview(name: p.name)
       : _frontend(p.tool, p.shown);
 
   Widget _emptyState(
@@ -82,7 +108,7 @@ class _CenterDesk extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: 150, child: _MachineFace(pointer: pointer)),
+            SizedBox(height: 150, child: MachineFace(pointer: pointer)),
             const SizedBox(height: 8),
             Text(
               room == null ? context.l10n.myDesk : '$room desk',
@@ -124,7 +150,7 @@ class _CenterDesk extends StatelessWidget {
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(
-                  painter: _WorkspacePatternPainter(workspace),
+                  painter: WorkspacePatternPainter(workspace),
                 ),
               ),
             ),
@@ -327,7 +353,7 @@ class DeskSurfaceContent extends StatelessWidget {
                 ))
         : w.isFile
         ? (FrontendPresentation.isCompact(context)
-              ? _FilePreview(path: w.fileId.isEmpty ? w.filePath : w.label)
+              ? FilePreview(path: w.fileId.isEmpty ? w.filePath : w.label)
               : w.fileId.isNotEmpty
               ? SharedFileWindow(
                   key: ValueKey('shared-${w.id}-${w.fileId}'),
@@ -360,227 +386,5 @@ class DeskSurfaceContent extends StatelessWidget {
                   args: w.args,
                 ))
         : _frontend(w.tool, w.shown);
-  }
-}
-
-/// A pinned result shown with a tool's app: the app runs once the pin is
-/// opened, not in the preview.
-/// A pinned web page: it loads when opened, not in the preview.
-class _WebPinPreview extends StatelessWidget {
-  const _WebPinPreview({required this.title});
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(AppIcons.globe, color: scheme.primary, size: 32),
-          const SizedBox(height: 8),
-          Text(
-            title.isEmpty ? context.l10n.webPage : title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          Text(
-            context.l10n.anInteractivePageOfTheSpace,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A workspace file's icon, name and folder: a pinned file, or a file
-/// window as a phone-board widget.
-class _FilePreview extends StatelessWidget {
-  const _FilePreview({required this.path});
-  final String path;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final name = path.split('/').last;
-    final type = FileType.of(name);
-    final folder = path.substring(0, path.length - name.length);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(type.icon, color: type.color, size: 32),
-              const SizedBox(height: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 220),
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Text(
-                folder,
-                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AppPinPreview extends StatelessWidget {
-  const _AppPinPreview({required this.name});
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(AppIcons.miniApps, color: scheme.primary, size: 32),
-          const SizedBox(height: 8),
-          Text(
-            name.isEmpty ? context.l10n.thisApp : name,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          Text(
-            context.l10n.opensWithItsOwnInterface,
-            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MachineFace extends StatelessWidget {
-  const _MachineFace({required this.pointer});
-  final Offset pointer;
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final dx = ((pointer.dx - size.width / 2) / size.width).clamp(-.5, .5) * 18;
-    final dy =
-        ((pointer.dy - size.height / 3) / size.height).clamp(-.4, .4) * 12;
-    return Center(
-      child: Transform.translate(
-        offset: Offset(dx, dy),
-        child: Transform.rotate(
-          angle: dx / 800,
-          child: Container(
-            width: 168,
-            height: 168,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: ThemeChrome.paintsAtmosphere(context)
-                  ? [
-                      BoxShadow(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.primary.withValues(alpha: .28),
-                        blurRadius: 48,
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Image.asset(
-              'assets/images/only_orb.webp',
-              width: 168,
-              height: 168,
-              filterQuality: FilterQuality.medium,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Floating cards for the desktop workspace, on the root overlay so they
-/// move over the library, the chat, the room desk and the rest of the window.
-/// Empty space does not take taps. Only windows opened from the widget grid,
-/// the library, or an agent are shown; the grid itself stays in the desk pane.
-class _DeskFloatLayer extends StatelessWidget {
-  const _DeskFloatLayer({
-    required this.controller,
-    required this.dependencies,
-    required this.spaceId,
-    required this.roomId,
-  });
-
-  final DeskController controller;
-  final AppDependencies dependencies;
-  final String spaceId;
-  final String roomId;
-
-  @override
-  Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
-    return ElpianMediaScope(
-      resolver: ToolMedia.forSpace(dependencies.service, spaceId).call,
-      child: FloatingDesk(
-        controller: controller,
-        topInset: pad.top,
-        bottomInset: pad.bottom,
-        captureSurface: false,
-        onlyPresented: true,
-        showDock: false,
-        windowContent: (context, window) => DeskSurfaceContent(
-          dependencies: dependencies,
-          spaceId: spaceId,
-          roomId: roomId,
-          window: window,
-        ),
-        pinPreview: (_) => const SizedBox.shrink(),
-      ),
-    );
-  }
-}
-
-/// Hosts [_DeskFloatLayer] on the root overlay for as long as this widget
-/// is mounted (the desktop pane layout).
-class _DeskWindowPortal extends StatefulWidget {
-  const _DeskWindowPortal({required this.layer, required this.child});
-
-  final Widget layer;
-  final Widget child;
-
-  @override
-  State<_DeskWindowPortal> createState() => _DeskWindowPortalState();
-}
-
-class _DeskWindowPortalState extends State<_DeskWindowPortal> {
-  final OverlayPortalController _portal = OverlayPortalController();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _portal.show();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return OverlayPortal(
-      controller: _portal,
-      overlayLocation: OverlayChildLocation.rootOverlay,
-      // A nested overlay so tooltips and menus inside a card do not
-      // target the root theater. From inside this portal that walk
-      // asserts node.depth > theater.depth and the page behind the
-      // card becomes the red error screen.
-      overlayChildBuilder: (context) => Overlay.wrap(child: widget.layer),
-      child: widget.child,
-    );
   }
 }

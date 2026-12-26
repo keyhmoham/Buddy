@@ -10,12 +10,12 @@ import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/buddy_service.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../data/workspace_files.dart';
 import '../../../shared/files/file_types.dart';
 import 'file_actions.dart';
 import 'file_viewer.dart' show formatBytes;
+import '../../../design/widgets/app_menu.dart';
 
 /// The largest file uploaded from here.
 const _uploadLimit = 48 << 20;

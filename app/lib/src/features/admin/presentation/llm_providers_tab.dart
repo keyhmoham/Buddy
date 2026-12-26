@@ -4,16 +4,17 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/status_tag.dart';
 import 'admin_widgets.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'admin_cards.dart';
+import '../../../design/theme/pack_switch.dart';
 
 /// Admin panel section managing the node's LLM providers: API keys (owned by
 /// the admin's account), the models agents can choose as their backbone and the

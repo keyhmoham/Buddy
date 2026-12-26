@@ -6,6 +6,8 @@ import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/domain/models/gateway_exception.dart';
 
 /// An API whose writes wait until the test lets them through, and can be made to refuse.
 class _Slow extends FakeMessengerApi {

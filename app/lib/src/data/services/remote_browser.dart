@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../../core/l10n/l10n.dart';
-import '../../domain/models/messenger.dart';
+import '../../domain/models/messenger_login.dart';
 
 /// The wire side of the node's sign-in browser (see `RemoteWindow`): where to connect, how big
 /// to ask the page to be, and the messages both ways. Pure, so it is tested without a socket.

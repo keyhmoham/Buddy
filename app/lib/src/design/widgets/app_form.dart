@@ -6,7 +6,8 @@ import '../tokens/app_text.dart';
 import 'app_inputs.dart';
 import 'page_parts.dart';
 import 'glass_surface.dart';
-import 'overlay_panels.dart';
+import 'app_dialog.dart';
+import 'app_sheet.dart';
 
 /// Shows [form] as a frosted bottom sheet on phones and as a glass dialog
 /// elsewhere, and returns what the form pops with.

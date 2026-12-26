@@ -3,9 +3,9 @@ import 'dart:typed_data';
 import 'package:flutter/widgets.dart';
 
 import '../../../domain/models/reaction_choices.dart';
-import '../../../domain/models/space.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../data/services/buddy_service.dart';
+import '../../../domain/models/room_message.dart';
 
 /// What a chat does with a message beyond sending it: react, hide, keep its files, store an
 /// upload, show an attachment. [RoomChat] asks this instead of calling the Decillion service,

@@ -1,7 +1,6 @@
 // A narrow desk (a phone) switches between the widget grid and the free
 // whiteboard the wide desktop desk shows; the choice is kept on the device.
 import 'package:buddy/src/shared/app_dependencies.dart';
-import 'package:buddy/src/design/layout/split_pane.dart';
 import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
 import 'package:buddy/src/features/desk/presentation/desk_controller.dart';
 import 'package:buddy/src/features/desk/presentation/desk_dock.dart';
@@ -15,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
 import 'compact_desk_test.dart' show fakeDesk, window;
+import 'package:buddy/src/design/layout/pane_layout.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

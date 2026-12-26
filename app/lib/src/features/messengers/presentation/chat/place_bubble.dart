@@ -9,11 +9,11 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/map/map_config.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../shared/widgets/avatar.dart';
 import 'location_picker.dart' show debugTiles;
 import 'message_bubble.dart' show senderColor;
 import 'message_ops.dart' show parsePlace;
+import '../../../../domain/models/messenger_message.dart';
 
 /// A shared place in a chat, the way Telegram shows it: a small map with a pin on it. Tap opens the full map.
 class PlaceBubble extends StatelessWidget {

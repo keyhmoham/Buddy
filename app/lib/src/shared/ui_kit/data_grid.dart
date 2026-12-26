@@ -10,11 +10,11 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_text.dart';
-import 'charts/cartesian_chart.dart' show ChartSelect;
 import 'charts/polar_charts.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
+import 'charts/chart_spec.dart';
 
 class GridColumn {
   GridColumn({

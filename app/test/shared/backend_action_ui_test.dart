@@ -106,27 +106,4 @@ void main() {
             .onPressed,
         isNull);
   });
-
-  testWidgets('record lists render as structured tables', (tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: BackendResultView(results: {
-          'users.accounts_list': {
-            'accounts': [
-              {'handle': 'maya', 'role': 'admin'},
-              {'handle': 'alex', 'role': 'user'},
-            ],
-          },
-        }),
-      ),
-    ));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('accounts'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(DataTable), findsOneWidget);
-    expect(find.text('maya'), findsOneWidget);
-    expect(find.text('admin'), findsOneWidget);
-  });
 }

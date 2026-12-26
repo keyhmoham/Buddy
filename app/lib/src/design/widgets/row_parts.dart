@@ -1,0 +1,270 @@
+import 'package:flutter/material.dart';
+import '../tokens/app_icons.dart';
+import '../tokens/app_text.dart';
+import '../tokens/design_palette.dart';
+import 'page_parts.dart';
+
+class RowLine extends StatelessWidget {
+  const RowLine({super.key, this.inset = AppMetrics.avatar + AppMetrics.rowGap});
+  final double inset;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 0,
+    child: OverflowBox(
+      maxHeight: 1,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: 12 + inset, end: 12),
+        child: ColoredBox(
+          color: context.palette.divider,
+          child: const SizedBox(height: 1, width: double.infinity),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The app's one row: a picture, a name with a line under it, and at its end a
+/// time, a button or an arrow.
+class AppRow extends StatelessWidget {
+  const AppRow({
+    super.key,
+    required this.title,
+    this.titleColor,
+    this.titleSpan,
+    this.titleDirection,
+    this.titleLines = 1,
+    this.leading,
+    this.mark,
+    this.subtitle,
+    this.end,
+    this.time = '',
+    this.count = 0,
+    this.onTap,
+    this.onLongPress,
+    this.minHeight = AppMetrics.row,
+  });
+
+  final String title;
+  final Color? titleColor;
+
+  /// [title] with some of its words marked.
+  final InlineSpan? titleSpan;
+  final TextDirection? titleDirection;
+  final int titleLines;
+  final Widget? leading;
+
+  /// Right after the name: a tick, a tag.
+  final Widget? mark;
+  final Widget? subtitle;
+
+  /// A button or an arrow; it stands in the middle of the row.
+  final Widget? end;
+
+  /// When it happened, on the name's line, with what is unread under it.
+  final String time;
+  final int count;
+  final VoidCallback? onTap, onLongPress;
+  final double minHeight;
+
+  /// The look of the line under a name.
+  static TextStyle subtitleStyle(BuildContext context) => TextStyle(
+    fontSize: AppText.label,
+    height: 1.55,
+    color: context.palette.secondary,
+  );
+
+  static TextStyle titleStyle(BuildContext context) => TextStyle(
+    fontSize: AppText.body,
+    height: 1.55,
+    fontWeight: FontWeight.w600,
+    color: context.palette.ink,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final style = titleStyle(context).copyWith(color: titleColor);
+    final name = titleSpan == null
+        ? Text(title, textDirection: titleDirection, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: style)
+        : Text.rich(
+            titleSpan!,
+            textDirection: titleDirection,
+            maxLines: titleLines,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          );
+    return InkWell(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: minHeight),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              if (leading != null) ...[
+                leading!,
+                const SizedBox(width: AppMetrics.rowGap),
+              ],
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(child: name),
+                          if (mark != null) ...[const SizedBox(width: 5), mark!],
+                        ],
+                      ),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 1),
+                        subtitle!,
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              if (time.isNotEmpty || count > 0) ...[
+                const SizedBox(width: AppMetrics.rowGap),
+                RowEnd(time: time, count: count),
+              ],
+              if (end != null) ...[
+                const SizedBox(width: AppMetrics.rowGap),
+                end!,
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A row's time, and the number of new messages under it.
+class RowEnd extends StatelessWidget {
+  const RowEnd({super.key, required this.time, this.count = 0, this.marks});
+  final String time;
+  final int count;
+
+  /// Before the time: muted, pinned.
+  final Widget? marks;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return SizedBox(
+      height: 44,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ?marks,
+              Text(
+                time,
+                style: TextStyle(
+                  fontSize: AppText.label,
+                  height: 1.55,
+                  color: p.muted,
+                ),
+              ),
+            ],
+          ),
+          if (count > 0) ...[
+            const SizedBox(height: 3),
+            UnreadCount(count),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class UnreadCount extends StatelessWidget {
+  const UnreadCount(this.count, {super.key});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      height: 20,
+      constraints: const BoxConstraints(minWidth: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: p.unread,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          countLabel(context, count),
+          style: TextStyle(
+            fontSize: AppText.small,
+            height: 1.2,
+            fontWeight: FontWeight.w700,
+            color: p.onUnread,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The quiet button at the end of a row, for something a tap on the row does
+/// not do: join, follow, get.
+class RowButton extends StatelessWidget {
+  const RowButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.busy = false,
+  });
+  final String label;
+  final VoidCallback? onPressed;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return TextButton(
+      onPressed: busy ? null : onPressed,
+      style: TextButton.styleFrom(
+        backgroundColor: p.soft,
+        foregroundColor: p.onSoft,
+        disabledBackgroundColor: p.soft,
+        disabledForegroundColor: p.onSoft,
+        minimumSize: const Size(44, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        // The colour is 36 high, the tap 48.
+        tapTargetSize: MaterialTapTargetSize.padded,
+        visualDensity: VisualDensity.standard,
+        shape: const StadiumBorder(),
+        textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: AppText.label,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      child: busy
+          ? SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: p.onSoft),
+            )
+          : Text(label, maxLines: 1),
+    );
+  }
+}
+
+/// The arrow of a row that leads to another page.
+class RowArrow extends StatelessWidget {
+  const RowArrow({super.key, this.size = 18});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      Icon(AppIcons.chevronForward, size: size, color: context.palette.muted);
+}

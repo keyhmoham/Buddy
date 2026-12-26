@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
 
 const rich = BridgedCaps(
   reply: true,

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_shape.dart';
 import 'buddy_tokens.dart';
-import 'design_language.dart';
+import 'control_recipe.dart';
 
 /// Shared surface colour and frost. Overlays (sheets, dialogs, floating
 /// panels) use translucent glass; **in-page** cards stay quiet — a single

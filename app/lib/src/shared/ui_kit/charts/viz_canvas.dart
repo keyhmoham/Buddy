@@ -7,8 +7,8 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import 'cartesian_chart.dart' show ChartSelect;
 import 'chart_frame.dart';
+import 'chart_spec.dart';
 
 /// What sits under the pointer: the mark's [index] (for hover painting),
 /// its tooltip, and the `select` event's data.

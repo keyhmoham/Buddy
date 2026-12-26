@@ -7,10 +7,10 @@ import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/theme/theme_chrome.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import 'assistant_common.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/theme/pack_switch.dart';
 
 /// Standing responsibilities: an instruction an agent runs, as the person,
 /// when an event from a service, an app, an API or the clock matches. The

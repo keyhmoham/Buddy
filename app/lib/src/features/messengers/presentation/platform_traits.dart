@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../domain/models/messenger.dart';
 import '../../../shared/ui_kit/qr_encoder.dart';
+import '../../../domain/models/messenger_login.dart';
 
 /// How one network looks and is explained in the app. These are hardcoded on
 /// purpose, one entry per network, because they are the app's own words and

@@ -1,0 +1,629 @@
+import 'package:flutter/material.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_colors.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../design/tokens/theme_surface.dart';
+import '../../../domain/models/bot.dart';
+import '../../../shared/widgets/bot_avatar.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../design/widgets/app_menu.dart';
+import 'workspace_screen.dart';
+
+class LibraryRoomCard extends StatelessWidget {
+  const LibraryRoomCard({
+    required this.name,
+    required this.index,
+    required this.selected,
+    required this.onTap,
+    this.dependencies,
+    this.spaceId = '',
+  });
+  final String name;
+  final int index;
+  final bool selected;
+  final VoidCallback onTap;
+  final AppDependencies? dependencies;
+  final String spaceId;
+  @override
+  Widget build(BuildContext context) {
+    final hall = name == hallRoom;
+    final corners = ThemeChrome.softCardCorners(context);
+    final well = AppShape.borderRadius(context, AppShape.control);
+    return Material(
+      color: ThemeChrome.cardFillColor(context, selected: selected),
+      borderRadius: corners,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: corners,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Theme.of(context).colorScheme.primary,
+                      Theme.of(context).colorScheme.tertiary,
+                    ],
+                  ),
+                  borderRadius: well,
+                ),
+                child: Center(
+                  child: hall
+                      ? const Icon(
+                          AppIcons.feed,
+                          color: Colors.white,
+                          size: 19,
+                        )
+                      : Text(
+                          name.characters.first.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: AppColors.successOf(context),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            hall
+                                ? context.l10n.workspaceFeedLiveNow
+                                : context.l10n.activeNew(4 + index * 3, 12 + index),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: AppText.small,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: context.l10n.roomProfile,
+                onPressed: () => openEntityProfile(
+                  context,
+                  'Rooms',
+                  name,
+                  dependencies,
+                  spaceId,
+                ),
+                icon: const Icon(AppIcons.info, size: 17),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LibraryListCard extends StatelessWidget {
+  const LibraryListCard({
+    required this.label,
+    required this.icon,
+    required this.kind,
+    required this.index,
+    this.subtitle,
+    this.dependencies,
+  });
+  final String label;
+  final IconData icon;
+  final int kind, index;
+  final String? subtitle;
+  final AppDependencies? dependencies;
+  @override
+  Widget build(BuildContext context) {
+    final corners = ThemeChrome.softCardCorners(context);
+    final well = AppShape.borderRadius(context, AppShape.control);
+    return Material(
+    color: ThemeChrome.cardFillColor(context),
+    borderRadius: corners,
+    child: InkWell(
+      onTap: kind == 1 || kind == 2
+          ? () => openEntityProfile(
+              context,
+              kind == 1 ? 'Agents' : 'Apps',
+              label,
+              dependencies,
+            )
+          : null,
+      borderRadius: corners,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: context.surfaceColor(SurfaceRole.inset),
+                borderRadius: well,
+              ),
+              child: Icon(icon, size: 17),
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: AppText.small,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle ??
+                        (kind == 1
+                            ? (index == 0
+                                  ? appL10n.data('Running · 4 tasks')
+                                  : appL10n.data('Ready to deploy'))
+                            : kind == 7
+                            ? '${index + 1}:${20 + index * 7} · voice note'
+                            : kind == 3
+                            ? '${2 + index * 3} pages · edited today'
+                            : appL10n.data('Saved in this workspace')),
+                    style: TextStyle(
+                      fontSize: AppText.small,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: () {},
+              icon: const Icon(AppIcons.moreHorizontal, size: 17),
+            ),
+          ],
+        ),
+      ),
+    ),
+    );
+  }
+}
+
+class LibraryBotCard extends StatelessWidget {
+  const LibraryBotCard({
+    required this.bot,
+    this.dependencies,
+    this.spaceId = '',
+    this.onRemove,
+  });
+  final Bot bot;
+  final AppDependencies? dependencies;
+  final String spaceId;
+  final VoidCallback? onRemove;
+  @override
+  Widget build(BuildContext context) {
+    final corners = ThemeChrome.softCardCorners(context);
+    return Material(
+      color: ThemeChrome.cardFillColor(context),
+      borderRadius: corners,
+      child: InkWell(
+        onTap: () => openEntityProfile(
+          context,
+          'Agents',
+          bot.name,
+          dependencies,
+          spaceId,
+        ),
+        borderRadius: corners,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              BotAvatar(
+                bot: bot,
+                radius: 18,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      bot.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${bot.kind} · ${bot.vmType} · ${bot.status}',
+                      style: TextStyle(
+                        fontSize: AppText.small,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (onRemove != null)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  tooltip: context.l10n.removeFromWorkspace,
+                  onPressed: onRemove,
+                  icon: const Icon(AppIcons.close, size: 17),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A tile that opens a picker of candidate bots (not yet in the workspace) and
+/// adds the selected one.
+/// Opens "Add an app": an MCP server from the catalog or by its address,
+/// with each person's sign-in right after when it needs one.
+class AddAppTile extends StatelessWidget {
+  const AddAppTile({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final corners = ThemeChrome.softCardCorners(context);
+    final well = AppShape.borderRadius(context, AppShape.control);
+    return Material(
+      color: ThemeChrome.cardFillColor(context),
+      borderRadius: corners,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: corners,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: context.surfaceColor(SurfaceRole.inset),
+                  borderRadius: well,
+                ),
+                child: Icon(
+                  AppIcons.link,
+                  size: 19,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l10n.addAnApp,
+                      style: const TextStyle(
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      context.l10n.mcpServerWithSignIn,
+                      style: const TextStyle(fontSize: AppText.small),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AddBotTile extends StatelessWidget {
+  const AddBotTile({
+    required this.label,
+    required this.icon,
+    required this.candidates,
+    required this.onAdd,
+    this.userId = '',
+  });
+  final String label;
+  final IconData icon;
+  final List<Bot> candidates;
+  final ValueChanged<Bot> onAdd;
+  final String userId;
+
+  void _pick(BuildContext context) {
+    if (candidates.isEmpty) {
+      showAppDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(context.l10n.nothingToAdd),
+          content: Text(
+            context.l10n.noBotsOfThisTypeAre,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(appL10n.data('OK')),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    showAppPicker<Bot>(
+      context: context,
+      anchor: context,
+      showDragHandle: false,
+      builder: (context) => SafeArea(
+        child: SizedBox(
+          height: 420,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  context.l10n.add3(label),
+                  style: const TextStyle(
+                    fontSize: AppText.lead,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: candidates.length,
+                  separatorBuilder: (_, __) => const Divider(height: 1),
+                  itemBuilder: (context, i) {
+                    final b = candidates[i];
+                    return ListTile(
+                      leading: BotAvatar(
+                        bot: b,
+                        radius: 16,
+                      ),
+                      title: Text(b.name, style: const TextStyle(fontSize: AppText.label)),
+                      subtitle: Text(
+                        '${b.kind} · ${b.vmType}',
+                        style: const TextStyle(fontSize: AppText.small),
+                      ),
+                      trailing: const Icon(AppIcons.plus),
+                      onTap: () => Navigator.pop(context, b),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ).then((b) {
+      if (b != null) onAdd(b);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final corners = ThemeChrome.softCardCorners(context);
+    final well = AppShape.borderRadius(context, AppShape.control);
+    return Material(
+      color: ThemeChrome.cardFillColor(context),
+      borderRadius: corners,
+      child: InkWell(
+        onTap: () => _pick(context),
+        borderRadius: corners,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: .14),
+                  borderRadius: well,
+                ),
+                child:
+                    Icon(icon, size: 19, color: AppColors.primaryOf(context)),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    fontSize: AppText.small,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(AppIcons.plus, size: 18),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class LibraryToolCard extends StatelessWidget {
+  const LibraryToolCard({
+    required this.label,
+    required this.icon,
+    this.bot,
+    this.subtitle,
+    this.onTap,
+    this.onRemove,
+    this.onConnect,
+    this.connected = true,
+    this.dependencies,
+    this.spaceId = '',
+  });
+  final String label;
+  final IconData icon;
+  final Bot? bot;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final VoidCallback? onRemove;
+
+  /// Signs the caller's own account in to an app each person connects;
+  /// null for an app everyone shares.
+  final VoidCallback? onConnect;
+  final bool connected;
+  final AppDependencies? dependencies;
+  final String spaceId;
+  @override
+  Widget build(BuildContext context) {
+    final corners = ThemeChrome.softCardCorners(context);
+    final well = AppShape.borderRadius(context, AppShape.control);
+    return Material(
+    color: ThemeChrome.cardFillColor(context),
+    borderRadius: corners,
+    child: InkWell(
+      onTap:
+          onTap ??
+          () =>
+              openEntityProfile(context, 'Apps', label, dependencies, spaceId),
+      borderRadius: corners,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            if (bot != null)
+              BotAvatar(
+                bot: bot!,
+                radius: 18,
+              )
+            else
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.primary.withValues(alpha: .14),
+                  borderRadius: well,
+                ),
+                child: Icon(icon, size: 19, color: AppColors.primaryOf(context)),
+              ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: AppText.small,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: connected
+                              ? AppColors.successOf(context)
+                              : AppColors.warningOf(context),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          subtitle ?? context.l10n.connected,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppText.small,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            if (onConnect != null)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: connected
+                    ? context.l10n.reconnectYourAccount
+                    : context.l10n.connectYourAccount,
+                onPressed: onConnect,
+                icon: Icon(
+                  connected ? AppIcons.refreshCw : AppIcons.logIn,
+                  size: 17,
+                  color: connected ? null : AppColors.warningOf(context),
+                ),
+              ),
+            if (onRemove != null)
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                tooltip: context.l10n.removeFromWorkspace,
+                onPressed: onRemove,
+                icon: const Icon(AppIcons.close, size: 17),
+              ),
+          ],
+        ),
+      ),
+    ),
+    );
+  }
+}

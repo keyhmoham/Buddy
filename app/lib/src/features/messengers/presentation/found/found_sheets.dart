@@ -6,13 +6,13 @@ import '../../../../core/network/cached_image.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../chat/room_adapter.dart';
 import '../network_mark.dart';
 import '../row_avatar.dart';
 import '../../../../core/l10n/inline_text.dart';
 import 'network_search.dart';
+import '../../../../domain/models/gateway_exception.dart';
 
 String _lang(BuildContext context) => Localizations.localeOf(context).languageCode;
 

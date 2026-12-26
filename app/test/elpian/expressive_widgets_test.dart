@@ -9,6 +9,7 @@ import 'package:buddy/src/elpian/widgets/elpian_material.dart';
 import 'package:buddy/src/shared/ui_kit/kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/shared/ui_kit/progress_widgets.dart';
 
 /// Renders [tree] with the kit engine in the app's theme.
 Future<void> pumpTree(WidgetTester tester, Map<String, dynamic> tree,

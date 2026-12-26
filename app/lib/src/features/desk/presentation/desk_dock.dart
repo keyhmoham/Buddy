@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_surfaces.dart';
-import '../../../design/tokens/design_language.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/tokens/control_recipe.dart';
 
 BorderRadius _dockWellRadius(BuildContext context, double size, bool selected) {
   final recipe = context.buttonRecipe;

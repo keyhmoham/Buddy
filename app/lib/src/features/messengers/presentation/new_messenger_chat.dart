@@ -3,12 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../domain/models/messenger.dart';
-import '../../../domain/models/space.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_inputs.dart';
 import 'bridged_summary.dart';
 import 'platform_traits.dart';
+import '../../../domain/models/chat_summary.dart';
+import '../../../domain/models/messenger_login.dart';
+import '../../../domain/models/gateway_exception.dart';
 
 /// Starts a chat on a connected messenger: which messenger and account, and who.
 /// Returns the new chat as a row of the Chats list, or null when it was not made.

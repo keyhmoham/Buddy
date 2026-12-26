@@ -5,11 +5,12 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import 'assistant_common.dart';
 import 'governance_views.dart';
 import 'responsibilities_view.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../core/utils/json_read.dart';
 
 /// A project's agents settings: what they own (responsibilities), what they
 /// were shown (demonstrations), who holds the computer, where it may
@@ -306,7 +307,7 @@ class _ComputerControlViewState extends State<ComputerControlView> {
   @override
   Widget build(BuildContext context) {
     final status = '${state['status'] ?? ''}';
-    final h = jsonMap(state['handover']);
+    final h = asJsonMap(state['handover']);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

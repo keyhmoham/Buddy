@@ -1,4 +1,22 @@
-part of 'workspace_screen.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/tokens/app_text.dart';
+import '../../../design/tokens/theme_surface.dart';
+import '../../../domain/models/post.dart';
+import '../../../domain/models/uploaded_file.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/segmented_tab_bar.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../../shared/rich_text/rich_post_preview.dart';
+import 'workspace_profile.dart';
+import '../../../domain/models/chat_summary.dart';
+import 'workspace_search_cards.dart';
 
 /// The Explore panel's key: where its search, sections and results are (for
 /// tests and anything that needs to tell it from the page under it).
@@ -14,7 +32,7 @@ Future<void> showExplore(
   ValueChanged<String>? onOpenSpace,
 }) => showFloatingPanel(
   context,
-  _SearchPanel(
+  SearchPanel(
     key: exploreKey,
     workspace: '',
     dependencies: dependencies,
@@ -26,8 +44,8 @@ Future<void> showExplore(
   barrierLabel: context.l10n.closeExplore,
 );
 
-class _SearchPanel extends StatefulWidget {
-  const _SearchPanel({
+class SearchPanel extends StatefulWidget {
+  const SearchPanel({
     super.key,
     required this.workspace,
     this.spaceId = '',
@@ -46,10 +64,10 @@ class _SearchPanel extends StatefulWidget {
   final String initialQuery;
   final ValueChanged<String>? onOpenSpace;
   @override
-  State<_SearchPanel> createState() => _SearchPanelState();
+  State<SearchPanel> createState() => _SearchPanelState();
 }
 
-class _SearchPanelState extends State<_SearchPanel>
+class _SearchPanelState extends State<SearchPanel>
     with SingleTickerProviderStateMixin {
   late final TabController tabs;
   int localSection = 0;
@@ -212,12 +230,12 @@ class _SearchSectionNav extends StatelessWidget {
       selectedIndex: selected,
       onTap: onSelect,
       labels: [for (final s in sections) context.l10n.data(s)],
-      icons: [for (final section in sections) _sectionIcon(section)],
+      icons: [for (final section in sections) sectionIcon(section)],
     ),
   );
 }
 
-IconData _sectionIcon(String section) => switch (section) {
+IconData sectionIcon(String section) => switch (section) {
   'Users' => AppIcons.people,
   'Agents' => AppIcons.bot,
   'Apps' => AppIcons.puzzle,
@@ -505,7 +523,7 @@ class _SearchResultsState extends State<_SearchResults> {
     if (payload is SocialPost) {
       return () => showFloatingPanel(
         context,
-        _PostPreview(post: payload, dependencies: deps),
+        PostPreview(post: payload, dependencies: deps),
         maxWidth: 640,
         maxHeight: 700,
         barrierLabel: context.l10n.closePost,
@@ -528,7 +546,7 @@ class _SearchResultsState extends State<_SearchResults> {
       'Spaces',
       'Rooms',
     ].contains(widget.section)) {
-      return () => _openEntityProfile(
+      return () => openEntityProfile(
         context,
         widget.section,
         hit.title,
@@ -727,7 +745,7 @@ class _SearchResultsState extends State<_SearchResults> {
                   color: context.surfaceColor(SurfaceRole.inset),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(_sectionIcon(section), size: 19),
+                child: Icon(sectionIcon(section), size: 19),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -786,7 +804,7 @@ class _SearchResultsState extends State<_SearchResults> {
                   final payload = hit.payload;
                   // A post shows in full, as the feed shows it.
                   if (payload is SocialPost && deps != null) {
-                    return _SearchPostCard(
+                    return SearchPostCard(
                       key: ValueKey('post-${payload.id}'),
                       post: payload,
                       dependencies: deps,
@@ -797,7 +815,7 @@ class _SearchResultsState extends State<_SearchResults> {
                   if (payload is UploadedFile && deps != null) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
-                      child: _SearchMediaCard(
+                      child: SearchMediaCard(
                         file: payload,
                         service: deps.service,
                       ),
@@ -823,7 +841,7 @@ class _SearchResultsState extends State<_SearchResults> {
                         bottom: last ? r : Radius.zero,
                       ),
                     ),
-                    child: _SearchResultCard(
+                    child: SearchResultCard(
                       section: section,
                       title: hit.title,
                       avatar: hit.avatar,
@@ -845,345 +863,6 @@ class _SearchResultsState extends State<_SearchResults> {
   }
 }
 
-/// A post found by search, in full as the feed shows it; liking it here
-/// likes it.
-class _SearchPostCard extends StatefulWidget {
-  const _SearchPostCard({
-    super.key,
-    required this.post,
-    required this.dependencies,
-  });
-  final SocialPost post;
-  final AppDependencies dependencies;
-
-  @override
-  State<_SearchPostCard> createState() => _SearchPostCardState();
-}
-
-class _SearchPostCardState extends State<_SearchPostCard> {
-  late SocialPost _post = widget.post;
-  bool _deleted = false;
-
-  Future<void> _toggleLike() async {
-    final was = _post;
-    final liked = !was.likedByMe;
-    setState(
-      () => _post = was.withLike(
-        likes: liked ? was.likes + 1 : (was.likes > 0 ? was.likes - 1 : 0),
-        likedByMe: liked,
-      ),
-    );
-    try {
-      if (liked) {
-        await widget.dependencies.service.likePost(was.id);
-      } else {
-        await widget.dependencies.service.unlikePost(was.id);
-      }
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _post = was);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => _deleted
-      ? const SizedBox.shrink()
-      : FeedPostCard(
-          post: feedPostFromServer(_post),
-          dependencies: widget.dependencies,
-          onToggleLike: _toggleLike,
-          onEdited: (body) => setState(
-            () => _post = _post.copyWith(body: body, editedAt: DateTime.now()),
-          ),
-          onDeleted: () => setState(() => _deleted = true),
-        );
-}
-
-/// A file found by search, on a card made for its kind: a video under a
-/// play button, audio with its waveform, a picture or GIF, a link or a
-/// document; with its name and when it was shared.
-class _SearchMediaCard extends StatelessWidget {
-  const _SearchMediaCard({required this.file, required this.service});
-  final UploadedFile file;
-  final BuddyService service;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final type = FileType.of(file.name);
-    final kind = file.isGif
-        ? 'GIF'
-        : file.isImage
-        ? context.l10n.image
-        : file.isVideo
-        ? context.l10n.video
-        : file.isPlayableAudio
-        ? context.l10n.audio2
-        : type.kind.name[0].toUpperCase() + type.kind.name.substring(1);
-    final when = file.createdAt == null ? '' : _timeAgo(file.createdAt!);
-    return Material(
-      color: context.surfaceColor(SurfaceRole.card),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppShape.cardOf(context)- 2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-        child: LayoutBuilder(
-          builder: (context, box) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    file.isVideo
-                        ? AppIcons.clapperboard
-                        : file.isPlayableAudio
-                        ? AppIcons.audioLines
-                        : file.isGif
-                        ? AppIcons.clapperboard
-                        : file.isImage
-                        ? AppIcons.image
-                        : type.icon,
-                    size: 16,
-                    color: type.color,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      file.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppText.label,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    [
-                      kind,
-                      file.humanSize,
-                      if (when.isNotEmpty) when,
-                    ].join(' · '),
-                    style: TextStyle(
-                      fontSize: AppText.small,
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              AttachmentBubble(
-                file: file,
-                headers: service.authHeaders(),
-                resolveUrl: (f) => service.fileContentUrl(f.id),
-                fetchBytes: (f) => service.downloadFile(f.id),
-                maxWidth: math.min(box.maxWidth, 520),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One search result as a compact row: its icon, name and a line about it.
-class _SearchResultCard extends StatelessWidget {
-  const _SearchResultCard({
-    required this.section,
-    required this.title,
-    this.subtitle,
-    this.feed = false,
-    required this.index,
-    this.onOpen,
-    this.spaceId = '',
-    this.avatar = '',
-    this.dependencies,
-  });
-  final String section, title;
-
-  /// The picture of what was found, shown over its icon ("" if none).
-  final String avatar;
-
-  /// What the result says about itself (the generic blurb otherwise).
-  final String? subtitle;
-
-  /// A feed search result: [onOpen] opens it.
-  final bool feed;
-  final VoidCallback? onOpen;
-  final int index;
-  final String spaceId;
-  final AppDependencies? dependencies;
-
-  VoidCallback? _open(BuildContext context) => feed
-      ? onOpen
-      : _hasProfile
-      ? () => _openEntityProfile(context, section, title, dependencies, spaceId)
-      : null;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = ThemeRoles.identity(context, '$section::$title');
-    final open = _open(context);
-    return Material(
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: open,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-          child: Row(
-            children: [
-              section == 'Agents' || section == 'Apps'
-                  ? BotAvatar.fromFields(
-                      id: title,
-                      name: title,
-                      kind: section == 'Apps' ? 'tool' : 'agent',
-                      avatar: avatar,
-                      radius: 18,
-                    )
-                  : Builder(builder: (context) {
-                      const radius = 18.0;
-                      final size = radius * 2;
-                      final corners = context.avatarBorderRadius(size);
-                      final picture = Avatars.of(avatar);
-                      return HaloRing(
-                        accent: color,
-                        borderRadius: corners,
-                        child: AvatarFace(
-                          size: size,
-                          borderRadius: corners,
-                          backgroundColor: color.withValues(alpha: .18),
-                          foregroundImage: picture,
-                          onImageError:
-                              picture == null ? null : (_, __) {},
-                          child: Icon(
-                            _sectionIcon(section),
-                            color: color,
-                            size: 18,
-                          ),
-                        ),
-                      );
-                    }),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle ?? _description(),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: AppText.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (open != null)
-                Icon(
-                  AppIcons.chevronForward,
-                  size: 20,
-                  color: scheme.onSurfaceVariant,
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  String _description() => switch (section) {
-    'Users' => appL10n.personOnBuddy,
-    'Agents' => appL10n.agent,
-    'Apps' => appL10n.app,
-    'Rooms' => appL10n.room2,
-    'Workspaces' || 'Spaces' => appL10n.space,
-    'Documents' => appL10n.document,
-    'Messages' => appL10n.message2,
-    'Links' => appL10n.link2,
-    'Media' => appL10n.media,
-    'GIFs' => 'GIF',
-    'Posts' => appL10n.post,
-    _ => appL10n.result,
-  };
-  bool get _hasProfile => const [
-    'Users',
-    'Agents',
-    'Apps',
-    'Workspaces',
-    'Spaces',
-    'Rooms',
-  ].contains(section);
-}
-
-/// A post found by the feed's search, rendered in full.
-class _PostPreview extends StatelessWidget {
-  const _PostPreview({required this.post, this.dependencies});
-  final SocialPost post;
-  final AppDependencies? dependencies;
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(22, 14, 8, 4),
-          child: Row(
-            children: [
-              Icon(AppIcons.newspaper, color: scheme.primary),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  context.l10n.post,
-                  style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
-                ),
-              ),
-              IconButton(
-                tooltip: context.l10n.close,
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(AppIcons.close),
-              ),
-            ],
-          ),
-        ),
-        Flexible(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
-            child: DefaultTextStyle.merge(
-              style: const TextStyle(fontSize: AppText.body, height: 1.45),
-              child: RichPostContent(
-                post.body,
-                headers: dependencies?.service.authHeaders() ?? const {},
-                resolveUrl: dependencies?.service.resolveContentUrl,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-
-
 /// Opens what an inline Explore result names: a person, agent, app or space
 /// profile. [section] is one of Users, Agents, Apps, Spaces.
 Future<void> showExploreEntity(
@@ -1192,7 +871,7 @@ Future<void> showExploreEntity(
   required String section,
   required String title,
   String id = '',
-}) async => _openEntityProfile(context, section, title, dependencies, '', id);
+}) async => openEntityProfile(context, section, title, dependencies, '', id);
 
 /// Opens a post found by an inline Explore search.
 Future<void> showExplorePost(
@@ -1201,7 +880,7 @@ Future<void> showExplorePost(
   SocialPost post,
 ) => showFloatingPanel(
   context,
-  _PostPreview(post: post, dependencies: dependencies),
+  PostPreview(post: post, dependencies: dependencies),
   maxWidth: 640,
   maxHeight: 700,
   barrierLabel: context.l10n.closePost,

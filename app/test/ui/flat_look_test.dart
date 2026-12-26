@@ -1,12 +1,13 @@
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
-import 'package:buddy/src/design/widgets/overlay_panels.dart';
 import 'package:buddy/src/design/widgets/page_parts.dart';
 import 'package:buddy/src/design/widgets/glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/messengers/themed.dart';
+import 'package:buddy/src/design/widgets/app_sheet.dart';
+import 'package:buddy/src/design/widgets/row_parts.dart';
 
 /// In the app's own design only what floats over a scrolling page is glass:
 /// cards, buttons, switches and sheets are plain fills.

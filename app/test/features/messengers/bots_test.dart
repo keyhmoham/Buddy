@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 
 BridgedMessage withButtons(String id, String text, {List<List<BridgedButton>> buttons = const [], BridgedKeyboard? keyboard, int ts = 1, bool me = false}) => BridgedMessage(
       id: id,

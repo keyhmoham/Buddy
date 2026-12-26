@@ -19,6 +19,7 @@ import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/download_helper.dart';
 import '../../../../core/utils/file_ids.dart';
+import '../../../../design/widgets/app_sheet.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide

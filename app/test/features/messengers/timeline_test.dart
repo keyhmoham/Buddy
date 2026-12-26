@@ -1,6 +1,7 @@
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/timeline.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/domain/models/messenger_message.dart';
 
 BridgedMessage m(String id, int ts, {String from = 'a', bool me = false, String kind = 'text', String body = 'hi', String reply = '', BridgedMedia? media, BridgedPoll? poll, bool redacted = false}) =>
     BridgedMessage(id: id, chatId: 'c', sender: BridgedSender(id: from, name: from, me: me), kind: kind, body: body, ts: ts, replyTo: reply, media: media, poll: poll, redacted: redacted);

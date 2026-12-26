@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import 'assistant_common.dart';
+import '../../../core/utils/json_read.dart';
 
 /// Asks the person on this device before a change to their computer.
 typedef HostConfirm = Future<bool> Function(String tool, String summary);
@@ -41,7 +42,7 @@ class HostAgent {
   /// administrator's choice, off by default).
   Future<bool> allowed() async {
     try {
-      final out = jsonMap(
+      final out = asJsonMap(
         await dependencies.service.invokeAction('hostaccess', 'status'),
       );
       return out['host_enabled'] == true;
@@ -62,7 +63,7 @@ class HostAgent {
   /// Registers this computer with [folders] shared and starts answering.
   Future<void> start(List<String> folders) async {
     if (!supported) return;
-    final out = jsonMap(
+    final out = asJsonMap(
       await dependencies.service.invokeAction(
         'hostaccess',
         'register',
@@ -74,7 +75,7 @@ class HostAgent {
         },
       ),
     );
-    final host = jsonMap(out['host']);
+    final host = asJsonMap(out['host']);
     _host = '${host['id']}';
     _folders = jsonStrings(host['folders']);
     final prefs = await SharedPreferences.getInstance();
@@ -105,7 +106,7 @@ class HostAgent {
     var backoff = 1;
     while (_running) {
       try {
-        final out = jsonMap(
+        final out = asJsonMap(
           await dependencies.service.invokeAction(
             'hostaccess',
             'next',
@@ -114,7 +115,7 @@ class HostAgent {
           ),
         );
         backoff = 1;
-        final call = jsonMap(out['call']);
+        final call = asJsonMap(out['call']);
         if (call.isNotEmpty) await _answer(call);
       } catch (_) {
         // An administrator may have turned host access off: stop answering.
@@ -132,7 +133,7 @@ class HostAgent {
     String output = '';
     String failure = '';
     try {
-      final args = jsonMap(jsonDecode('${call['args'] ?? '{}'}'));
+      final args = asJsonMap(jsonDecode('${call['args'] ?? '{}'}'));
       output = await _run('${call['tool']}', args);
     } catch (e) {
       failure = errorText(e);

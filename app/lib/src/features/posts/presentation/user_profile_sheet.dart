@@ -17,6 +17,7 @@ import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../domain/feed_post_mapper.dart';
+import '../../../design/widgets/row_parts.dart';
 
 /// The signed-in person's profile in the settings: who they are, what they
 /// have, a field that publishes a post, and their posts.

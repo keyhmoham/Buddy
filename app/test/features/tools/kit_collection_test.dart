@@ -7,6 +7,7 @@ import 'package:buddy/src/shared/ui_kit/kit.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/shared/ui_kit/kit_calendar.dart';
 
 final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 

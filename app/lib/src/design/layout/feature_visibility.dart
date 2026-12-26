@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'split_pane.dart' show PaneLayout;
+import 'pane_layout.dart';
 
 /// A chat shows a feature (its desk, routines, work) only when it has something in it. A person can also put one away
 /// by hand; it then stays away until something new is put in it, which is what [stamp] stands for: the desk's version,

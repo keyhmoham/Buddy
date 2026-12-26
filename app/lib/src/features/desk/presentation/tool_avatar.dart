@@ -6,7 +6,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../shared/widgets/avatar.dart';
-import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/halo_avatar.dart';
 
 /// A tool's mark: an icon that fits its name, on a tonal well whose hue is
 /// derived from the **active pack palette** (stable per tool id).

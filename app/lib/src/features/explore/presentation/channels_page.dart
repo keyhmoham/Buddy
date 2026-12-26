@@ -7,13 +7,10 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/row_avatar.dart';
-import 'explore_results.dart' show SearchNetworksRow;
 import '../../../core/l10n/inline_text.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
@@ -21,6 +18,10 @@ import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/chat_avatar.dart';
+import 'explore_result_rows.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/soft_search_field.dart';
 
 /// The channels and groups of the person's messengers: what is popular, the
 /// feeds, and those they are in.

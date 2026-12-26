@@ -5,11 +5,11 @@ import 'package:buddy/src/design/theme/liquid_glass_style.dart';
 import 'package:buddy/src/design/theme/theme_chrome.dart';
 import 'package:buddy/src/design/widgets/liquid_glass.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
-import 'package:buddy/src/design/widgets/sky_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../glass_pack.dart';
+import 'package:buddy/src/design/widgets/app_fab.dart';
 
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
@@ -101,27 +101,6 @@ void main() {
       const SkyFab(onPressed: _noop, icon: Icons.add),
     );
     expect(find.byType(LiquidGlass), findsNothing);
-  });
-
-  testWidgets('the filled stage card (Wallet) is accent glass in Sky', (
-    tester,
-  ) async {
-    const card = FeatureStageCard(
-      title: 'Wallet',
-      subtitle: 'Credits',
-      icon: Icons.wallet,
-      filled: true,
-      onTap: _noop,
-    );
-    for (final b in Brightness.values) {
-      final sky = AppTheme.fromPack(glassPack, b);
-      await _pump(tester, sky, card);
-      final glass = tester.widget<LiquidGlass>(find.byType(LiquidGlass));
-      expect(glass.accent, isNotNull, reason: '$b');
-      expect(glass.fill, isFalse, reason: 'the Material paints the fill');
-      expect(_materialColor(tester, find.byType(FeatureStageCard)).a,
-          lessThan(1));
-    }
   });
 
   testWidgets('glassFill only touches liquid-glass packs', (tester) async {

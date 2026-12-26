@@ -14,6 +14,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
+import 'package:buddy/src/design/layout/pane_layout.dart';
 
 /// The desktop panes of the dashboard tabs: each pair of neighbors is joined
 /// by one handle that resizes it, the chat/desk pairs can trade places, and

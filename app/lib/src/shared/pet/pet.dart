@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../../design/theme/app_settings.dart';
 import 'pet_look.dart';
+import 'pet_painters.dart';
 
 /// How the creature feels; it moves as the mood says. Ported one to one from
 /// the Expo client's `ui/pet/Pet.tsx`.
@@ -670,7 +671,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
           -u * 0.03,
           CustomPaint(
             size: Size(u * 0.8, u * 0.42),
-            painter: _ArchPainter(_headphone, stroke2),
+            painter: ArchPainter(_headphone, stroke2),
           ),
         ),
         _at(
@@ -748,7 +749,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
             angle: 6 * math.pi / 180,
             child: CustomPaint(
               size: Size(u * 0.4, u * 0.4),
-              painter: _TrianglePainter(_witch),
+              painter: TrianglePainter(_witch),
             ),
           ),
         ),
@@ -767,7 +768,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
             angle: -6 * math.pi / 180,
             child: CustomPaint(
               size: Size(u * 0.34, u * 0.36),
-              painter: _TrianglePainter(_party),
+              painter: TrianglePainter(_party),
             ),
           ),
         ),
@@ -821,7 +822,7 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
             opacity: 0.9,
             child: CustomPaint(
               size: Size(u * 0.15, u * 0.075),
-              painter: _SmilePainter(faceColor, math.max(1.5, u * 0.03)),
+              painter: SmilePainter(faceColor, math.max(1.5, u * 0.03)),
             ),
           ),
         ),
@@ -837,92 +838,3 @@ class _PetState extends State<Pet> with TickerProviderStateMixin {
   }
 }
 
-/// A "U": the left, right and bottom borders of a box with round bottom
-/// corners, as the Expo client draws its smile.
-class _SmilePainter extends CustomPainter {
-  const _SmilePainter(this.color, this.width);
-  final Color color;
-  final double width;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final outer = math.min(size.width / 2, size.height);
-    final center = Offset(size.width / 2, size.height - outer);
-    final radius = outer - width / 2;
-    final path = Path()
-      ..moveTo(center.dx - radius, 0)
-      ..lineTo(center.dx - radius, center.dy)
-      ..arcTo(
-        Rect.fromCircle(center: center, radius: radius),
-        math.pi,
-        -math.pi,
-        false,
-      )
-      ..lineTo(center.dx + radius, 0);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SmilePainter o) => o.color != color || o.width != width;
-}
-
-/// The headphone band: the top, left and right borders of a box whose top
-/// corners are as round as half its width.
-class _ArchPainter extends CustomPainter {
-  const _ArchPainter(this.color, this.width);
-  final Color color;
-  final double width;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = size.width / 2;
-    final path = Path()
-      ..moveTo(width / 2, size.height)
-      ..lineTo(width / 2, r)
-      ..arcTo(
-        Rect.fromCircle(center: Offset(r, r), radius: r - width / 2),
-        math.pi,
-        math.pi,
-        false,
-      )
-      ..lineTo(size.width - width / 2, size.height);
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_ArchPainter o) => o.color != color || o.width != width;
-}
-
-/// A cone: apex at the top middle, base along the bottom (the "zero width box
-/// with a coloured bottom border" of the Expo client).
-class _TrianglePainter extends CustomPainter {
-  const _TrianglePainter(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      Path()
-        ..moveTo(size.width / 2, 0)
-        ..lineTo(size.width, size.height)
-        ..lineTo(0, size.height)
-        ..close(),
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_TrianglePainter o) => o.color != color;
-}

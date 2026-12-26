@@ -9,6 +9,8 @@ import 'package:buddy/src/features/workspace/presentation/widgets/space_facility
 import '../../fake_buddy_service.dart';
 
 import '../../navigation.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
+import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 
 /// Answers the facility tabs' actions and records what they sent.
 class _Service extends FakeBuddyService {

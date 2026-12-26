@@ -10,14 +10,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buddy/src/app/app.dart';
 import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/feed/presentation/search_feed_screen.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/shared/navigation/app_routes.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 
 Future<void> openAtlas(WidgetTester tester) async {
   await tester.tap(

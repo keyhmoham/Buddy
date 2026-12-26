@@ -6,9 +6,9 @@ import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/admin/presentation/admin_forms.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
-import 'package:buddy/src/features/admin/presentation/admin_widgets.dart';
 
 import 'admin_fixtures.dart';
+import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
 
 /// Writes screenshots when ADMIN_SHOTS names a directory.
 final shots = Platform.environment['ADMIN_SHOTS'];

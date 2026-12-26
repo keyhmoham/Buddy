@@ -8,7 +8,7 @@ import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../design/widgets/sky_ui.dart';
+import '../../../../design/widgets/quiet_list.dart';
 
 const _categories = [
   ('rooms', 'Rooms', 'Messages in project rooms', AppIcons.messagesSquare),

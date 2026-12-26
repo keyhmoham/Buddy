@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/buddy_tokens.dart';
-import '../../design/widgets/page_parts.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../domain/models/bot.dart';
-import '../../domain/models/space.dart';
 import 'avatar.dart';
 import 'bot_avatar.dart';
-import '../../design/widgets/sky_ui.dart';
+import '../../domain/models/chat_summary.dart';
+import '../../design/widgets/page_tiles.dart';
+import '../../design/widgets/halo_avatar.dart';
 
 /// A chat's picture: the person or agent of a direct chat, or the room's
 /// initial for a project room.

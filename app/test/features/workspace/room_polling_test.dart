@@ -7,11 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buddy/src/app/app.dart';
 import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
 
 import '../../fake_buddy_service.dart';
 import '../../navigation.dart';
+import 'package:buddy/src/domain/models/chat_summary.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 
 typedef _Page = ({
   List<RoomMessage> messages,

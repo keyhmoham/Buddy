@@ -10,6 +10,9 @@ import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../core/l10n/inline_text.dart';
 import '../chat_media_list.dart';
+import '../../../../domain/models/messenger_message.dart';
+import '../../../../design/widgets/page_tiles.dart';
+import '../../../../design/widgets/row_parts.dart';
 
 /// The newest pictures of a chat on its profile, with a way to all of them and
 /// to its links. Draws nothing until the network answered, and nothing when it

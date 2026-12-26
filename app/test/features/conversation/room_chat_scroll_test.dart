@@ -1,8 +1,8 @@
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/features/conversation/presentation/room_chat_scroll.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 
 RoomMessage _msg(String id, String body) => RoomMessage(
       id: id,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/page_parts.dart';
 import 'platform_traits.dart';
+import '../../../design/widgets/row_parts.dart';
 
 /// A row for a messenger or one of its accounts, with the messenger's round
 /// logo where other rows have an icon.

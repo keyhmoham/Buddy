@@ -1,7 +1,6 @@
 import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/domain/models/bot.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/features/workspace/presentation/workspace_entry.dart' as entry;
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import '../messengers/themed.dart';
+import 'package:buddy/src/domain/models/room_message.dart';
 
 /// From a chat to the profile of who is in it, and from the profile to a chat.
 void main() {

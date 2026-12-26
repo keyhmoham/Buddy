@@ -1,0 +1,144 @@
+import 'package:flutter/material.dart';
+import '../../../core/utils/billing_units.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../domain/models/bot.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../core/l10n/inline_text.dart';
+import '../../../shared/widgets/bot_avatar.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/row_parts.dart';
+
+/// Something published: a tap tells all about it, Get adds it to a space.
+class ListingRow extends StatelessWidget {
+  const ListingRow({required this.listing, required this.onGet});
+
+  final MarketListing listing;
+  final VoidCallback onGet;
+
+  String _kind(BuildContext context) => context.l10n.data(listing.kindLabel);
+
+  String _installs(BuildContext context) => inlineText(
+    context,
+    '${shortCount(context, listing.installs)} ${listing.installs == 1 ? 'install' : 'installs'}',
+    '${shortCount(context, listing.installs)} نصب',
+  );
+
+  /// Its kind, what it costs if it does, and how many have it (what it is
+  /// about, while nobody has).
+  String _line(BuildContext context) => [
+    _kind(context),
+    if (listing.price > 0) _priceLabel(context, listing),
+    if (listing.installs > 0)
+      _installs(context)
+    else if (listing.description.isNotEmpty)
+      isolated(listing.description)
+    else if (listing.category.isNotEmpty)
+      context.l10n.dataLoose(listing.category),
+  ].join(' · ');
+
+  void _showAll(BuildContext context) => showAppSheet<void>(
+    context,
+    Builder(
+      builder: (sheet) => Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppMetrics.gutter,
+          4,
+          AppMetrics.gutter,
+          16,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                _ListingArt(listing: listing, radius: 32),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: SheetTitle(
+                    listing.name,
+                    text: [
+                      _kind(context),
+                      if (listing.category.isNotEmpty)
+                        context.l10n.dataLoose(listing.category),
+                      _priceLabel(context, listing),
+                      if (listing.installs > 0) _installs(context),
+                    ].join(' · '),
+                  ),
+                ),
+              ],
+            ),
+            if (listing.description.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+                child: AutoDirection(
+                  text: listing.description,
+                  child: Text(listing.description),
+                ),
+              ),
+            const SizedBox(height: 16),
+            WideButton(
+              label: context.l10n.addToASpace,
+              icon: AppIcons.plus,
+              onPressed: () {
+                Navigator.of(sheet).pop();
+                onGet();
+              },
+            ),
+          ],
+        ),
+      ),
+    ),
+    fullScreen: false,
+  );
+
+  @override
+  Widget build(BuildContext context) => AppRow(
+    leading: _ListingArt(listing: listing, radius: AppMetrics.avatar / 2),
+    title: listing.name,
+    titleDirection: scriptDirectionOf(listing.name),
+    subtitle: Text(
+      _line(context),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppRow.subtitleStyle(context),
+    ),
+    end: RowButton(
+      label: inlineText(context, 'Get', 'دریافت'),
+      onPressed: onGet,
+    ),
+    onTap: () => _showAll(context),
+  );
+}
+
+class _ListingArt extends StatelessWidget {
+  const _ListingArt({required this.listing, required this.radius});
+
+  final MarketListing listing;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return BotAvatar(
+      bot:
+          listing.bot ??
+          Bot(
+            id: listing.botId,
+            ownerId: listing.publisherId,
+            accountId: '',
+            name: listing.name,
+            kind: listing.isApp ? 'tool' : 'agent',
+            vmType: '',
+            status: '',
+            avatar: listing.avatar,
+          ),
+      radius: radius,
+    );
+  }
+}
+
+String _priceLabel(BuildContext context, MarketListing listing) =>
+    listing.price == 0
+    ? context.l10n.free
+    : localDigits(context, formatLedgerCredits(listing.price));

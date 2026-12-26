@@ -12,9 +12,9 @@ import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/avatar_face.dart';
-import '../../../design/widgets/sky_ui.dart';
 import 'call_service.dart';
 import 'rtc_session.dart';
+import '../../../design/widgets/halo_avatar.dart';
 
 /// Full-screen call UI: ringing / active / ended with WebRTC media when
 /// [CallService.mediaSupported].

@@ -15,14 +15,16 @@ import '../../themes/data/session_theme_sync.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../data/services/buddy_service.dart' show AuthConfig;
 import '../../../shared/widgets/app_brand.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/links/marketing_links.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'verify_code_dialog.dart';
+import '../../../design/widgets/sky_backdrop.dart';
+import '../../../design/widgets/soft_card.dart';
 
 /// Gates the whole app behind authentication. Shows the auth screen until a
 /// session exists, then the main shell.
@@ -448,7 +450,7 @@ class _AuthScreenState extends State<AuthScreen>
     Session? signedIn;
     final done = await showAppDialog<bool>(
       context: context,
-      builder: (context) => _VerifyCodeDialog(
+      builder: (context) => VerifyCodeDialog(
         email: address,
         initialDelivery: delivery,
         resend: () => service.sendVerification(address),
@@ -695,133 +697,3 @@ class _AuthScreenState extends State<AuthScreen>
   }
 }
 
-/// Takes the emailed code: stays open on a wrong code (the reason shown under
-/// the field) and can ask for a new one after a short wait.
-class _VerifyCodeDialog extends StatefulWidget {
-  const _VerifyCodeDialog({
-    required this.email,
-    required this.initialDelivery,
-    required this.resend,
-    required this.verify,
-  });
-
-  final String email;
-  final String initialDelivery;
-  final Future<String> Function() resend;
-  final Future<void> Function(String code) verify;
-
-  @override
-  State<_VerifyCodeDialog> createState() => _VerifyCodeDialogState();
-}
-
-class _VerifyCodeDialogState extends State<_VerifyCodeDialog> {
-  static const _cooldown = 60;
-  final _code = TextEditingController();
-  late String _delivery = widget.initialDelivery;
-  Timer? _timer;
-  int _wait = _cooldown;
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _startWait();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _code.dispose();
-    super.dispose();
-  }
-
-  void _startWait() {
-    _timer?.cancel();
-    _wait = _cooldown;
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) return t.cancel();
-      setState(() => _wait--);
-      if (_wait <= 0) t.cancel();
-    });
-  }
-
-  /// The code as typed or pasted: no spaces ("123 456").
-  static String clean(String raw) => raw.replaceAll(RegExp(r'\s+'), '');
-
-  Future<void> _submit() async {
-    final code = clean(_code.text);
-    if (code.isEmpty || _busy) return;
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      await widget.verify(code);
-      if (mounted) Navigator.pop(context, true);
-    } catch (error) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = context.l10n.verificationFailed(error);
-        });
-      }
-    }
-  }
-
-  Future<void> _resend() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final delivery = await widget.resend();
-      if (!mounted) return;
-      setState(() => _delivery = delivery);
-      _startWait();
-    } catch (error) {
-      if (mounted) _error = context.l10n.verificationFailed(error);
-    }
-    if (mounted) setState(() => _busy = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fa = Localizations.localeOf(context).languageCode == 'fa';
-    return AlertDialog(
-      title: Text(context.l10n.verifyEmail),
-      content: TextField(
-        controller: _code,
-        autofocus: true,
-        keyboardType: TextInputType.number,
-        autofillHints: const [AutofillHints.oneTimeCode],
-        onSubmitted: (_) => _submit(),
-        decoration: InputDecoration(
-          labelText: _delivery == 'log'
-              ? context.l10n.n6DigitCodeAskTheNode
-              : context.l10n.n6DigitCodeSentTo(widget.email),
-          errorText: _error,
-          errorMaxLines: 4,
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _busy || _wait > 0 ? null : _resend,
-          child: Text(
-            _wait > 0
-                ? (fa ? 'ارسال دوباره (${_wait}s)' : 'Resend (${_wait}s)')
-                : (fa ? 'ارسال دوباره' : 'Resend'),
-          ),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, false),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _submit,
-          child: Text(context.l10n.continueLabel2),
-        ),
-      ],
-    );
-  }
-}

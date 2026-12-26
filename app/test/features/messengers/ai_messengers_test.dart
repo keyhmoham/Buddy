@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
 
 MessengerPlatform _platform(
   String id,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../design/theme/app_theme.dart';
 import '../core/event_enabled_widget.dart';
 import '../core/node_events.dart';
 import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
 import 'elpian_icon.dart';
+import '../../design/widgets/app_fab.dart';
 
 /// `Scaffold`: the Material page structure, with every slot filled from
 /// children.

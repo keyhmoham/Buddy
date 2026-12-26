@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:buddy/src/design/widgets/sky_ui.dart';
 import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
@@ -12,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
 import '../admin/admin_fixtures.dart' show loadFonts;
+import 'package:buddy/src/design/widgets/quiet_list.dart';
 
 final _shots = Platform.environment['UI_SHOTS'];
 

@@ -8,10 +8,10 @@ import '../../../../data/services/messenger_api.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/app_text.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import 'message_bubble.dart' show senderColor;
+import '../../../../domain/models/messenger_group.dart';
 
 /// A person to send as a contact card.
 class ContactShare {

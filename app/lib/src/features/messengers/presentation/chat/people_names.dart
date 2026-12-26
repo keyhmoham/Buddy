@@ -1,4 +1,5 @@
 import '../../../../domain/models/messenger.dart';
+import '../../../../domain/models/messenger_message.dart';
 
 /// Display names for the people in a bridged chat, by the sender id the network gave them.
 ///

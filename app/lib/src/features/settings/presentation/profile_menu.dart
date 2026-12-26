@@ -21,11 +21,15 @@ import 'widgets/devices_panel.dart'
     deferred as devices_ui;
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/settings_kit.dart' show shortAccountId;
 import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/navigation/app_routes.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../design/widgets/docked_panel.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/row_parts.dart';
+import '../../../design/widgets/app_sheet.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());

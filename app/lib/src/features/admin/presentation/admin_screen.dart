@@ -5,13 +5,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_surfaces.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/sky_ui.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
 import 'admin_ai_email_pages.dart';
 import 'admin_forms.dart';
@@ -19,48 +16,10 @@ import 'admin_page_content.dart';
 import 'admin_trust_pages.dart';
 import 'admin_widgets.dart';
 import 'llm_providers_tab.dart';
+import 'admin_navigation.dart';
+import 'admin_sections.dart';
 
 typedef JsonMap = Map<String, dynamic>;
-
-class _Call {
-  const _Call(this.namespace, this.action, [this.body = const {}]);
-  final String namespace;
-  final String action;
-  final JsonMap body;
-  String get label => '$namespace.$action';
-}
-
-class _Page {
-  const _Page(
-    this.label,
-    this.hint,
-    this.icon,
-    this.selectedIcon, {
-    this.calls = const [],
-    this.actions = const [],
-    this.providers = false,
-    this.custom,
-  });
-  final String label;
-  final String hint;
-  final IconData icon;
-  final IconData selectedIcon;
-  final List<_Call> calls;
-  final List<_Call> actions;
-  final bool providers;
-
-  /// A page that loads and saves on its own.
-  final Widget Function(AppDependencies deps)? custom;
-
-  /// Whether the page leaves loading to itself.
-  bool get standalone => providers || custom != null;
-}
-
-class _Section {
-  const _Section(this.label, this.pages);
-  final String label;
-  final List<_Page> pages;
-}
 
 /// Complete platform administration console. Its hierarchy mirrors the web
 /// console and every card talks to the backend action used by that page.
@@ -69,256 +28,256 @@ class AdminScreen extends StatefulWidget {
   final AppDependencies dependencies;
 
   @override
-  State<AdminScreen> createState() => _AppScreenState();
+  State<AdminScreen> createState() => AdminScreenState();
 }
 
-class _AppScreenState extends State<AdminScreen> {
-  static const sections = <_Section>[
-    _Section('Operate', [
-      _Page(
+class AdminScreenState extends State<AdminScreen> {
+  static const sections = <AdminSection>[
+    AdminSection('Operate', [
+      AdminPage(
         'Overview',
         'What needs attention',
         AppIcons.layoutDashboard,
         AppIcons.layoutDashboard,
         calls: [
-          _Call('admin', 'stats'),
-          _Call('admin', 'health'),
-          _Call('admin', 'runs_list'),
-          _Call('admin', 'node_stats'),
-          _Call('finance', 'payouts_list'),
-          _Call('market', 'catalog', {'status': 'all'}),
+          AdminCall('admin', 'stats'),
+          AdminCall('admin', 'health'),
+          AdminCall('admin', 'runs_list'),
+          AdminCall('admin', 'node_stats'),
+          AdminCall('finance', 'payouts_list'),
+          AdminCall('market', 'catalog', {'status': 'all'}),
         ],
       ),
-      _Page(
+      AdminPage(
         'Users',
         'Accounts, wallets and roles',
         AppIcons.people,
         AppIcons.people,
-        calls: [_Call('users', 'accounts_list'), _Call('admin', 'admins_list')],
+        calls: [AdminCall('users', 'accounts_list'), AdminCall('admin', 'admins_list')],
         actions: [
-          _Call('users', 'account_update'),
-          _Call('users', 'account_password'),
-          _Call('users', 'account_delete'),
-          _Call('finance', 'wallet_mint'),
-          _Call('finance', 'admin_account'),
+          AdminCall('users', 'account_update'),
+          AdminCall('users', 'account_password'),
+          AdminCall('users', 'account_delete'),
+          AdminCall('finance', 'wallet_mint'),
+          AdminCall('finance', 'admin_account'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Projects',
         'Workspaces, machines and spend',
         AppIcons.folder,
         AppIcons.folder,
         calls: [
-          _Call('spaces', 'space_list_all'),
-          _Call('admin', 'admins_list'),
+          AdminCall('spaces', 'space_list_all'),
+          AdminCall('admin', 'admins_list'),
         ],
         actions: [
-          _Call('spaces', 'space_detail', {'admin': true}),
-          _Call('spaces', 'admin_work_log'),
-          _Call('spaces', 'admin_files'),
-          _Call('spaces', 'space_delete'),
-          _Call('finance', 'budget_set'),
+          AdminCall('spaces', 'space_detail', {'admin': true}),
+          AdminCall('spaces', 'admin_work_log'),
+          AdminCall('spaces', 'admin_files'),
+          AdminCall('spaces', 'space_delete'),
+          AdminCall('finance', 'budget_set'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Chat reports',
         'Messages and chats people reported',
         AppIcons.flag,
         AppIcons.flag,
         calls: [
-          _Call('users', 'admin_chat_reports', {'status': 'open'}),
+          AdminCall('users', 'admin_chat_reports', {'status': 'open'}),
         ],
-        actions: [_Call('users', 'admin_chat_report_resolve')],
+        actions: [AdminCall('users', 'admin_chat_report_resolve')],
       ),
-      _Page(
+      AdminPage(
         'Post reports',
         'Feed posts people reported',
         AppIcons.circleAlert,
         AppIcons.circleAlert,
         calls: [
-          _Call('posts', 'admin_post_reports', {'status': 'open'}),
+          AdminCall('posts', 'admin_post_reports', {'status': 'open'}),
         ],
-        actions: [_Call('posts', 'admin_post_report_resolve')],
+        actions: [AdminCall('posts', 'admin_post_report_resolve')],
       ),
     ]),
-    _Section('Catalog', [
-      _Page(
+    AdminSection('Catalog', [
+      AdminPage(
         'Agents',
         'Create, price and approve agents',
         AppIcons.bot,
         AppIcons.bot,
         calls: [
-          _Call('admin', 'bots_list'),
-          _Call('bots', 'agent_samples'),
-          _Call('market', 'catalog', {'status': 'all'}),
-          _Call('market', 'stats'),
+          AdminCall('admin', 'bots_list'),
+          AdminCall('bots', 'agent_samples'),
+          AdminCall('market', 'catalog', {'status': 'all'}),
+          AdminCall('market', 'stats'),
         ],
         actions: [
-          _Call('bots', 'agent_import_samples'),
-          _Call('bots', 'bot_create'),
-          _Call('bots', 'bot_edit'),
-          _Call('bots', 'bot_delete'),
-          _Call('market', 'publish'),
-          _Call('market', 'approve'),
-          _Call('market', 'deny'),
-          _Call('market', 'unpublish'),
+          AdminCall('bots', 'agent_import_samples'),
+          AdminCall('bots', 'bot_create'),
+          AdminCall('bots', 'bot_edit'),
+          AdminCall('bots', 'bot_delete'),
+          AdminCall('market', 'publish'),
+          AdminCall('market', 'approve'),
+          AdminCall('market', 'deny'),
+          AdminCall('market', 'unpublish'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Apps',
         'Apps, MCP servers and what they cost',
         AppIcons.layoutGrid,
         AppIcons.layoutGrid,
         calls: [
-          _Call('admin', 'bots_list'),
-          _Call('tools', 'mcp_directory_list'),
-          _Call('market', 'catalog', {'status': 'all'}),
+          AdminCall('admin', 'bots_list'),
+          AdminCall('tools', 'mcp_directory_list'),
+          AdminCall('market', 'catalog', {'status': 'all'}),
         ],
         actions: [
-          _Call('tools', 'mcp_register'),
-          _Call('tools', 'mcp_update'),
-          _Call('tools', 'mcp_delete'),
-          _Call('tools', 'mcp_oauth_get'),
-          _Call('tools', 'mcp_oauth_set'),
-          _Call('market', 'publish'),
-          _Call('market', 'unpublish'),
+          AdminCall('tools', 'mcp_register'),
+          AdminCall('tools', 'mcp_update'),
+          AdminCall('tools', 'mcp_delete'),
+          AdminCall('tools', 'mcp_oauth_get'),
+          AdminCall('tools', 'mcp_oauth_set'),
+          AdminCall('market', 'publish'),
+          AdminCall('market', 'unpublish'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Connector apps',
         'Google, Composio and Arcade, in the Apps catalog',
         AppIcons.hub,
         AppIcons.hub,
         custom: adminConnectorAppsPage,
       ),
-      _Page(
+      AdminPage(
         'Talent',
         'People listed for hire',
         AppIcons.idCard,
         AppIcons.idCard,
-        calls: [_Call('users', 'accounts_list'), _Call('talent', 'list_mine')],
-        actions: [_Call('users', 'account_update')],
+        calls: [AdminCall('users', 'accounts_list'), AdminCall('talent', 'list_mine')],
+        actions: [AdminCall('users', 'account_update')],
       ),
-      _Page(
+      AdminPage(
         'Talent requests',
         'Jobs people post and partner keys',
         AppIcons.briefcase,
         AppIcons.briefcase,
         calls: [
-          _Call('talent', 'admin_requests'),
-          _Call('talent', 'partner_keys'),
+          AdminCall('talent', 'admin_requests'),
+          AdminCall('talent', 'partner_keys'),
         ],
         actions: [
-          _Call('talent', 'admin_request_status'),
-          _Call('talent', 'partner_key_create'),
-          _Call('talent', 'partner_key_revoke'),
+          AdminCall('talent', 'admin_request_status'),
+          AdminCall('talent', 'partner_key_create'),
+          AdminCall('talent', 'partner_key_revoke'),
         ],
       ),
     ]),
-    _Section('Money', [
-      _Page(
+    AdminSection('Money', [
+      AdminPage(
         'Finance · Overview',
         'Revenue, costs and reconciliation',
         AppIcons.wallet,
         AppIcons.wallet,
         calls: [
-          _Call('finance', 'overview'),
-          _Call('finance', 'costs'),
-          _Call('finance', 'provider_costs'),
-          _Call('finance', 'reconcile'),
+          AdminCall('finance', 'overview'),
+          AdminCall('finance', 'costs'),
+          AdminCall('finance', 'provider_costs'),
+          AdminCall('finance', 'reconcile'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Finance · Purchases',
         'Store transactions and environments',
         AppIcons.receiptText,
         AppIcons.receiptText,
-        calls: [_Call('finance', 'purchases_list')],
-        actions: [_Call('finance', 'purchases_label')],
+        calls: [AdminCall('finance', 'purchases_list')],
+        actions: [AdminCall('finance', 'purchases_label')],
       ),
-      _Page(
+      AdminPage(
         'Finance · Payouts',
         'Review and resolve payout requests',
         AppIcons.banknote,
         AppIcons.banknote,
-        calls: [_Call('finance', 'payouts_list')],
-        actions: [_Call('finance', 'payout_resolve')],
+        calls: [AdminCall('finance', 'payouts_list')],
+        actions: [AdminCall('finance', 'payout_resolve')],
       ),
-      _Page(
+      AdminPage(
         'Developer API',
         'Organizations, platforms and requests',
         AppIcons.code,
         AppIcons.code,
         calls: [
-          _Call('developer', 'admin_orgs'),
-          _Call('developer', 'admin_logs', {'limit': 100}),
-          _Call('developer', 'admin_platforms'),
+          AdminCall('developer', 'admin_orgs'),
+          AdminCall('developer', 'admin_logs', {'limit': 100}),
+          AdminCall('developer', 'admin_platforms'),
         ],
         actions: [
-          _Call('developer', 'admin_org'),
-          _Call('developer', 'admin_platform_access'),
+          AdminCall('developer', 'admin_org'),
+          AdminCall('developer', 'admin_platform_access'),
         ],
       ),
     ]),
-    _Section('AI', [
-      _Page(
+    AdminSection('AI', [
+      AdminPage(
         'Providers',
         'Endpoints and API keys',
         AppIcons.keyRound,
         AppIcons.keyRound,
         providers: true,
       ),
-      _Page(
+      AdminPage(
         'Models',
         'Model list and token prices',
         AppIcons.brain,
         AppIcons.brain,
-        calls: [_Call('llm', 'llm_providers_list')],
+        calls: [AdminCall('llm', 'llm_providers_list')],
         actions: [
-          _Call('llm', 'llm_provider_set'),
-          _Call('llm', 'llm_import_vercel'),
+          AdminCall('llm', 'llm_provider_set'),
+          AdminCall('llm', 'llm_import_vercel'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Decision model',
         'App selection and work decisions',
         AppIcons.split,
         AppIcons.split,
-        calls: [_Call('llm', 'llm_decision_get')],
-        actions: [_Call('llm', 'llm_decision_set')],
+        calls: [AdminCall('llm', 'llm_decision_get')],
+        actions: [AdminCall('llm', 'llm_decision_set')],
       ),
-      _Page(
+      AdminPage(
         'Image model',
         'What agents make images with',
         AppIcons.image,
         AppIcons.image,
-        calls: [_Call('llm', 'llm_image_get')],
-        actions: [_Call('llm', 'llm_image_set')],
+        calls: [AdminCall('llm', 'llm_image_get')],
+        actions: [AdminCall('llm', 'llm_image_set')],
       ),
-      _Page(
+      AdminPage(
         'Voice',
         'Speech and transcription for Talk',
         AppIcons.speech,
         AppIcons.speech,
-        calls: [_Call('llm', 'llm_voice_get')],
-        actions: [_Call('llm', 'llm_voice_set')],
+        calls: [AdminCall('llm', 'llm_voice_get')],
+        actions: [AdminCall('llm', 'llm_voice_set')],
       ),
-      _Page(
+      AdminPage(
         'Memory models',
         'Learning and semantic recall',
         AppIcons.brain,
         AppIcons.brain,
-        calls: [_Call('llm', 'llm_memory_get')],
-        actions: [_Call('llm', 'llm_memory_set')],
+        calls: [AdminCall('llm', 'llm_memory_get')],
+        actions: [AdminCall('llm', 'llm_memory_set')],
       ),
-      _Page(
+      AdminPage(
         'AI log',
         'What people asked their Decillion assistant',
         AppIcons.scrollText,
         AppIcons.scrollText,
         custom: adminAILogPage,
       ),
-      _Page(
+      AdminPage(
         'Email templates',
         'Site emails and wording',
         AppIcons.mail,
@@ -326,8 +285,8 @@ class _AppScreenState extends State<AdminScreen> {
         custom: adminEmailTemplatesPage,
       ),
     ]),
-    _Section('Governance', [
-      _Page(
+    AdminSection('Governance', [
+      AdminPage(
         'Host access',
         'Agents on people\'s own computers (off by default)',
         AppIcons.monitor,
@@ -335,8 +294,8 @@ class _AppScreenState extends State<AdminScreen> {
         custom: adminHostAccessPage,
       ),
     ]),
-    _Section('Channels', [
-      _Page(
+    AdminSection('Channels', [
+      AdminPage(
         'Slack, Teams, SMS',
         'Where people reach their agents',
         AppIcons.messagesSquare,
@@ -344,15 +303,15 @@ class _AppScreenState extends State<AdminScreen> {
         custom: adminChannelsPage,
       ),
     ]),
-    _Section('Enterprise', [
-      _Page(
+    AdminSection('Enterprise', [
+      AdminPage(
         'Single sign-on',
         'OpenID Connect providers',
         AppIcons.shieldCheck,
         AppIcons.shieldCheck,
         custom: adminSsoPage,
       ),
-      _Page(
+      AdminPage(
         'Directory',
         'SCIM, organizations and workload identity',
         AppIcons.building2,
@@ -360,115 +319,115 @@ class _AppScreenState extends State<AdminScreen> {
         custom: adminDirectoryPage,
       ),
     ]),
-    _Section('System', [
-      _Page(
+    AdminSection('System', [
+      AdminPage(
         'Health',
         'Deployment checklist',
         AppIcons.activity,
         AppIcons.activity,
-        calls: [_Call('admin', 'health'), _Call('admin', 'plugins_health')],
+        calls: [AdminCall('admin', 'health'), AdminCall('admin', 'plugins_health')],
       ),
-      _Page(
+      AdminPage(
         'Node · Host',
         'Host, mesh and live telemetry',
         AppIcons.server,
         AppIcons.server,
         calls: [
-          _Call('admin', 'node_stats'),
-          _Call('admin', 'telemetry'),
-          _Call('federation', 'node_info'),
-          _Call('federation', 'nodes_list'),
+          AdminCall('admin', 'node_stats'),
+          AdminCall('admin', 'telemetry'),
+          AdminCall('federation', 'node_info'),
+          AdminCall('federation', 'nodes_list'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Node · Modules',
         'Runtime modules and active adapters',
         AppIcons.puzzle,
         AppIcons.puzzle,
         calls: [
-          _Call('admin', 'plugins_list'),
-          _Call('admin', 'plugins_health'),
-          _Call('admin', 'wiring'),
+          AdminCall('admin', 'plugins_list'),
+          AdminCall('admin', 'plugins_health'),
+          AdminCall('admin', 'wiring'),
         ],
         actions: [
-          _Call('admin', 'plugins_load'),
-          _Call('admin', 'plugins_unload'),
-          _Call('admin', 'plugins_stop'),
-          _Call('admin', 'plugins_set_active'),
+          AdminCall('admin', 'plugins_load'),
+          AdminCall('admin', 'plugins_unload'),
+          AdminCall('admin', 'plugins_stop'),
+          AdminCall('admin', 'plugins_set_active'),
         ],
       ),
-      _Page(
+      AdminPage(
         'Node · Logs',
         'Server event stream',
         AppIcons.newspaper,
         AppIcons.newspaper,
         calls: [
-          _Call('admin', 'logs', {'limit': 500}),
+          AdminCall('admin', 'logs', {'limit': 500}),
         ],
       ),
-      _Page(
+      AdminPage(
         'Sandboxes',
         'Machines running at the provider',
         AppIcons.monitor,
         AppIcons.monitor,
-        calls: [_Call('spaces', 'admin_sandboxes')],
-        actions: [_Call('spaces', 'admin_terminate_sandbox')],
+        calls: [AdminCall('spaces', 'admin_sandboxes')],
+        actions: [AdminCall('spaces', 'admin_terminate_sandbox')],
       ),
-      _Page(
+      AdminPage(
         'Storage',
         'Volumes and project files',
         AppIcons.database,
         AppIcons.database,
-        calls: [_Call('spaces', 'admin_storage')],
+        calls: [AdminCall('spaces', 'admin_storage')],
       ),
-      _Page(
+      AdminPage(
         'Settings · Pricing',
         'Runtime and resource rates',
         AppIcons.tag,
         AppIcons.tag,
-        calls: [_Call('settings', 'get')],
+        calls: [AdminCall('settings', 'get')],
         actions: [
-          _Call('settings', 'update', {'pricing': <String, dynamic>{}}),
+          AdminCall('settings', 'update', {'pricing': <String, dynamic>{}}),
         ],
       ),
-      _Page(
+      AdminPage(
         'Settings · Machine',
         'Computer size, reserve and ceiling',
         AppIcons.cpu,
         AppIcons.cpu,
-        calls: [_Call('settings', 'get')],
+        calls: [AdminCall('settings', 'get')],
         actions: [
-          _Call('settings', 'update', {'machine': <String, dynamic>{}}),
+          AdminCall('settings', 'update', {'machine': <String, dynamic>{}}),
         ],
       ),
-      _Page(
+      AdminPage(
         'Settings · Agentic engine',
         'What every agent on this node runs on',
         AppIcons.brain,
         AppIcons.brain,
-        calls: [_Call('settings', 'get')],
+        calls: [AdminCall('settings', 'get')],
         actions: [
-          _Call('settings', 'update', {'agentic_engine': ''}),
+          AdminCall('settings', 'update', {'agentic_engine': ''}),
         ],
       ),
-      _Page(
+      AdminPage(
         'Settings · Agent instructions',
         'Universal system instructions',
         AppIcons.fileText,
         AppIcons.fileText,
-        calls: [_Call('settings', 'get')],
+        calls: [AdminCall('settings', 'get')],
         actions: [
-          _Call('settings', 'update', {'universal_system_prompt': ''}),
+          AdminCall('settings', 'update', {'universal_system_prompt': ''}),
         ],
       ),
-      _Page(
+      AdminPage(
         'Settings · Categories',
         'Marketplace categories',
         AppIcons.shapes,
         AppIcons.shapes,
-        calls: [_Call('settings', 'get')],
+        calls: [AdminCall('settings', 'get')],
         actions: [
-          _Call('settings', 'update', {'categories': <String>[]}),
+          AdminCall('settings', 'update', {'categories': <String>[]}),
         ],
       ),
     ]),
@@ -488,7 +447,7 @@ class _AppScreenState extends State<AdminScreen> {
   int _generation = 0;
   Future<void>? _refreshing;
 
-  _Page get current => sections[section].pages[page];
+  AdminPage get current => sections[section].pages[page];
 
   @override
   void initState() {
@@ -535,7 +494,7 @@ class _AppScreenState extends State<AdminScreen> {
   }
 
   Future<void> _fetch(
-    _Page selected,
+    AdminPage selected,
     int generation, {
     required bool keepOnError,
   }) async {
@@ -637,7 +596,7 @@ class _AppScreenState extends State<AdminScreen> {
     return v is num ? v.toInt() : 0;
   }
 
-  Future<void> runAction(_Call call) async {
+  Future<void> runAction(AdminCall call) async {
     final body = await showAdminActionForm(
       context,
       namespace: call.namespace,
@@ -758,14 +717,14 @@ class _AppScreenState extends State<AdminScreen> {
   }
 
   Future<void> openSearch() async {
-    final entries = <(int, int, _Page)>[
+    final entries = <(int, int, AdminPage)>[
       for (var s = 0; s < sections.length; s++)
         for (var p = 0; p < sections[s].pages.length; p++)
           (s, p, sections[s].pages[p]),
     ];
     final picked = await showSearch<(int, int)?>(
       context: context,
-      delegate: _AdminSearch(entries),
+      delegate: AdminSearch(entries),
     );
     if (picked != null) select(picked.$1, picked.$2);
   }
@@ -892,7 +851,7 @@ class _AppScreenState extends State<AdminScreen> {
                         onRefresh: refresh,
                         onLiveRefresh: () => refresh(background: true),
                         onAction: (namespace, action, body) =>
-                            runAction(_Call(namespace, action, body)),
+                            runAction(AdminCall(namespace, action, body)),
                         onDirectAction: runDirectAction,
                         onNavigate: navigateToLabel,
                         onQuery: setQuery,
@@ -909,7 +868,7 @@ class _AppScreenState extends State<AdminScreen> {
       if (compact) {
         return Scaffold(
           backgroundColor: context.surfaceColor(SurfaceRole.page),
-          drawer: _Navigation(
+          drawer: Navigation(
             selectedSection: section,
             selectedPage: page,
             onSelect: (s, p) {
@@ -964,7 +923,7 @@ class _AppScreenState extends State<AdminScreen> {
             children: [
               SizedBox(
                 width: 288,
-                child: _Navigation(
+                child: Navigation(
                   permanent: true,
                   selectedSection: section,
                   selectedPage: page,
@@ -994,166 +953,3 @@ class _AppScreenState extends State<AdminScreen> {
   );
 }
 
-/// The console's sections as a Material 3 navigation drawer: section
-/// headings with pill-shaped destinations that fill in when selected.
-class _Navigation extends StatelessWidget {
-  const _Navigation({
-    required this.selectedSection,
-    required this.selectedPage,
-    required this.onSelect,
-    this.permanent = false,
-  });
-  final int selectedSection;
-  final int selectedPage;
-  final void Function(int, int) onSelect;
-  final bool permanent;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    const sections = _AppScreenState.sections;
-    final list = ListView(
-      padding: const EdgeInsets.fromLTRB(12, 18, 12, 24),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: SkySectionHeader(
-            icon: AppIcons.shieldUser,
-            title: 'Buddy',
-            subtitle: context.l10n.adminConsole,
-            dense: true,
-          ),
-        ),
-        for (var s = 0; s < sections.length; s++) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
-            child: EyebrowLabel(context.l10n.data(sections[s].label), color: scheme.primary),
-          ),
-          for (var p = 0; p < sections[s].pages.length; p++)
-            _NavTile(
-              page: sections[s].pages[p],
-              selected: s == selectedSection && p == selectedPage,
-              onTap: () => onSelect(s, p),
-            ),
-        ],
-      ],
-    );
-    if (permanent) {
-      return GlassSurface(
-        alpha: AppSurfaces.overlayAlphaOf(context),
-        borderRadius: BorderRadius.zero,
-        border: false,
-        child: list,
-      );
-    }
-    return Drawer(
-      backgroundColor: Colors.transparent,
-      child: GlassDrawerSurface(child: SafeArea(child: list)),
-    );
-  }
-}
-
-class _NavTile extends StatelessWidget {
-  const _NavTile({
-    required this.page,
-    required this.selected,
-    required this.onTap,
-  });
-  final _Page page;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = selected
-        ? ThemeRoles.selectedInk(context)
-        : scheme.onSurfaceVariant;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 1),
-      child: Material(
-        color: selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
-        shape: const StadiumBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Semantics(
-            selected: selected,
-            button: true,
-            child: SizedBox(
-              height: 48,
-              child: Row(
-                children: [
-                  const SizedBox(width: 16),
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    child: Icon(
-                      selected ? page.selectedIcon : page.icon,
-                      key: ValueKey(selected),
-                      size: 22,
-                      color: color,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AdminText(
-                      context.l10n.data(page.label),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: AppText.body,
-                        color: selected ? color : scheme.onSurface,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AdminSearch extends SearchDelegate<(int, int)?> {
-  _AdminSearch(this.entries);
-  final List<(int, int, _Page)> entries;
-  @override
-  List<Widget> buildActions(BuildContext context) => [
-    IconButton(
-      onPressed: () => query = '',
-      icon: const Icon(AppIcons.close),
-    ),
-  ];
-  @override
-  Widget buildLeading(BuildContext context) => IconButton(
-    onPressed: () => close(context, null),
-    icon: const Icon(AppIcons.chevronBack),
-  );
-  @override
-  Widget buildResults(BuildContext context) => buildSuggestions(context);
-  @override
-  Widget buildSuggestions(BuildContext context) {
-    final q = query.toLowerCase().trim();
-    final shown = entries.where(
-      (e) =>
-          q.isEmpty || '${context.l10n.data(e.$3.label)} ${context.l10n.data(e.$3.hint)} ${e.$3.label}'.toLowerCase().contains(q),
-    );
-    return ListView(
-      children: [
-        for (final e in shown)
-          ListTile(
-            leading: Icon(e.$3.icon),
-            title: AdminText(context.l10n.data(e.$3.label)),
-            subtitle: AdminText(context.l10n.data(e.$3.hint)),
-            onTap: () => close(context, (e.$1, e.$2)),
-          ),
-      ],
-    );
-  }
-}

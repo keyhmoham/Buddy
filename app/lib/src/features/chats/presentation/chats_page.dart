@@ -8,11 +8,11 @@ import '../../../design/layout/breakpoints.dart';
 import '../../../design/layout/split_pane.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../domain/models/space.dart';
 import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../workspace/presentation/workspace_entry.dart' as workspace_entry;
 import 'chat_page.dart';
 import 'messenger_panel.dart';
+import '../../../domain/models/chat_summary.dart';
 
 /// Full-page chat destination for the desktop shell.
 ///

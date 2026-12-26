@@ -12,10 +12,13 @@ import '../../domain/models/app_notification.dart';
 import '../../core/l10n/inline_text.dart';
 import 'avatar.dart';
 import '../../design/widgets/page_parts.dart';
-import '../../design/widgets/overlay_panels.dart';
 import '../../design/widgets/panel_empty.dart';
 import '../../design/widgets/segmented_tab_bar.dart';
 import '../../design/widgets/skeleton.dart';
+import '../../design/widgets/app_sheet.dart';
+import '../../design/widgets/docked_panel.dart';
+import '../../design/widgets/row_parts.dart';
+import '../../design/widgets/page_tiles.dart';
 
 /// The way to the notifications from the top of a page, with how many are
 /// unread.

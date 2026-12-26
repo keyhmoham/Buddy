@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/domain/models/messenger_login.dart';
+import 'package:buddy/src/domain/models/messenger_group.dart';
 
 /// The profile of a person, a group or a channel: what the network answers is shown, what it does not say is not.
 void main() {

@@ -15,8 +15,8 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
-import '../../workspace/presentation/workspace_screen.dart';
 import 'deferred_desk_panel.dart';
+import '../../workspace/presentation/workspace_library_flyout.dart';
 
 /// What a host can ask of the shell.
 class ChatShellController {

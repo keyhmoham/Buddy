@@ -10,8 +10,8 @@ import 'package:flutter/material.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
-import 'cartesian_chart.dart' show ChartSelect;
 import 'chart_frame.dart';
+import 'chart_spec.dart';
 
 class _GNode {
   _GNode(this.id, this.label, this.group, this.size, this.row);

@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/l10n/l10n.dart';
 import '../../domain/models/messenger.dart';
 import '../services/buddy_service.dart';
+import '../../domain/models/messenger_message.dart';
 
 /// Asking the person's agents about a messenger chat.
 ///

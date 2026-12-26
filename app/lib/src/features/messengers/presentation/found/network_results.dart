@@ -7,7 +7,6 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/app_text.dart';
 import '../../../../design/tokens/design_palette.dart';
-import '../../../../design/theme/theme_chrome.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../chat/media_view.dart' show durationLabel, humanSize;
@@ -18,6 +17,9 @@ import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
 import '../../../../shared/navigation/app_routes.dart';
+import '../../../../design/widgets/page_tiles.dart';
+import '../../../../design/widgets/row_parts.dart';
+import '../../../../design/theme/pack_switch.dart';
 
 String findKindLabel(BuildContext context, String kind, {bool popular = false}) => switch (kind) {
       FindKinds.people => inlineText(context, 'People', 'افراد'),

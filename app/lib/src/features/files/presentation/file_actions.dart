@@ -4,8 +4,8 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../core/utils/context_extensions.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../data/workspace_files.dart';
+import '../../../design/widgets/app_dialog.dart';
 
 /// Makes a change to the workspace's files. It does not wake the computer:
 /// only when the node says the change needs it (a very large file, or what

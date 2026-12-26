@@ -8,7 +8,7 @@ import '../pet/pet.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
 import 'avatar.dart';
-import '../../design/widgets/sky_ui.dart';
+import '../../design/widgets/halo_avatar.dart';
 
 /// Turn a name into up to two initials (the Expo client's `initialsOf`).
 String initialsOf(String? name) {

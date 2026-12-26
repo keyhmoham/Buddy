@@ -1,4 +1,30 @@
-part of 'workspace_screen.dart';
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import '../../../shared/app_dependencies.dart';
+import '../../../core/l10n/l10n.dart';
+import '../../../design/tokens/app_icons.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/tokens/design_palette.dart';
+import '../../../design/theme/theme_chrome.dart';
+import '../../../domain/models/bot.dart';
+import '../../../domain/models/post.dart';
+import '../../../domain/models/profile.dart';
+import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/bot_avatar.dart';
+import '../../../design/widgets/page_parts.dart';
+import '../../../design/widgets/profile_parts.dart';
+import '../../../design/widgets/overlay_panels.dart';
+import '../../../design/widgets/panel_empty.dart';
+import '../../../design/widgets/skeleton.dart';
+import '../../../core/l10n/inline_text.dart' show inlineText;
+import '../../tools/presentation/connect/mcp_connect_dialog.dart';
+import '../../../shared/navigation/app_routes.dart';
+import '../../../design/widgets/page_tiles.dart';
+import 'workspace_format.dart';
+import '../../../design/widgets/row_parts.dart';
+import 'workspace_profile_details.dart';
 
 /// Opens the profile of the account [accountId] (known as [handle]): who
 /// they are, their posts, and following them.
@@ -7,11 +33,11 @@ void showAccountProfile(
   AppDependencies dependencies, {
   required String accountId,
   String handle = '',
-}) => _openEntityProfile(context, 'Users', handle, dependencies, '', accountId);
+}) => openEntityProfile(context, 'Users', handle, dependencies, '', accountId);
 
 /// [section] says what kind of thing it is, always by the same word: Users, Agents, Apps, Spaces or Rooms. It is never shown,
 /// so it is not translated.
-void _openEntityProfile(
+void openEntityProfile(
   BuildContext context,
   String section,
   String title, [
@@ -536,7 +562,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
       return [
         (b.status.isEmpty ? '—' : b.status, appL10n.data('Status'), null),
         ('${b.installs}', appL10n.data('Installs'), null),
-        (_fmtDuration(b.uptimeSec), appL10n.data('Uptime'), null),
+        (fmtDuration(b.uptimeSec), appL10n.data('Uptime'), null),
       ];
     }
     final s = _space;
@@ -656,7 +682,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
         else ...[
           if (stats.isNotEmpty) ...[
             const SizedBox(height: 12),
-            ListCard(children: [_FactsRow(stats)]),
+            ListCard(children: [FactsRow(stats)]),
           ],
           ProfileSection(
             title: inlineText(context, 'About', 'درباره'),
@@ -670,13 +696,13 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
           ),
         ],
         if (_user case final u?)
-          _PersonProfileDetail(user: u, posts: _posts, dependencies: deps)
+          PersonProfileDetail(user: u, posts: _posts, dependencies: deps)
         else if (_bot case final b?)
-          _BotProfileDetail(bot: b, dependencies: deps)
+          BotProfileDetail(bot: b, dependencies: deps)
         else if (_space case final s?)
-          _WorkspaceProfileDetail(space: s, dependencies: deps)
+          WorkspaceProfileDetail(space: s, dependencies: deps)
         else if (_room case final r?)
-          _RoomProfileDetail(room: r, dependencies: deps),
+          RoomProfileDetail(room: r, dependencies: deps),
       ],
     );
   }
@@ -802,311 +828,5 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
       maxHeight: 560,
       barrierLabel: context.l10n.closeProfile,
     );
-  }
-}
-
-/// A few numbers side by side, each over what it counts.
-class _FactsRow extends StatelessWidget {
-  const _FactsRow(this.facts);
-  final List<(String, String, VoidCallback?)> facts;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final (value, label, onTap) in facts)
-        Expanded(
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Column(
-                children: [
-                  Text(
-                    localDigits(context, appL10n.data(value)),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(
-                    appL10n.data(label),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppRow.subtitleStyle(context),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-class _EmptyNote extends StatelessWidget {
-  const _EmptyNote(this.text);
-  final String text;
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: AppMetrics.row,
-    child: Center(child: Text(text, style: AppRow.subtitleStyle(context))),
-  );
-}
-
-class _PersonProfileDetail extends StatelessWidget {
-  const _PersonProfileDetail({
-    required this.user,
-    required this.posts,
-    this.dependencies,
-  });
-  final UserProfile user;
-  final List<SocialPost> posts;
-  final AppDependencies? dependencies;
-  @override
-  Widget build(BuildContext context) => ProfileSection(
-    title: context.l10n.recentPosts,
-    children: [
-      if (posts.isEmpty) _EmptyNote(context.l10n.noPostsYet2),
-      for (final p in posts.take(5))
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              RichPostContent(
-                p.body,
-                headers: dependencies?.service.authHeaders() ?? const {},
-                resolveUrl: dependencies?.service.resolveContentUrl,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                agoOf(context, p.createdAt),
-                style: AppRow.subtitleStyle(context),
-              ),
-            ],
-          ),
-        ),
-    ],
-  );
-}
-
-/// The detail of an agent or an app (tool): both are bots on a VM.
-class _BotProfileDetail extends StatelessWidget {
-  const _BotProfileDetail({required this.bot, this.dependencies});
-  final BotProfile bot;
-  final AppDependencies? dependencies;
-  @override
-  Widget build(BuildContext context) {
-    final deps = dependencies;
-    final cpu = bot.resources['cpu'] as num?;
-    final ram = bot.resources['memory_mb'] as num?;
-    final disk = bot.resources['disk_mb'] as num?;
-    final costPerMinute = bot.cost['per_minute'] as num?;
-    final category = bot.listing['category'] as String? ?? '';
-    Widget row(IconData icon, String label, String value) => ProfileRow(
-      icon: icon,
-      label: label,
-      value: localDigits(context, value),
-      copy: false,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ProfileSection(
-          title: context.l10n.runtime,
-          children: [
-            if (bot.vmType.isNotEmpty)
-              row(AppIcons.activity, 'VM', bot.vmType.toUpperCase()),
-            row(
-              AppIcons.layoutGrid,
-              context.l10n.frontend,
-              bot.hasFrontend ? 'Elpian' : appL10n.data('None'),
-            ),
-            if (bot.imageRef.isNotEmpty)
-              ProfileRow(
-                icon: AppIcons.layers,
-                label: context.l10n.image,
-                value: bot.imageRef,
-              ),
-            if (cpu != null) row(AppIcons.brain, 'CPU', '$cpu vCPU'),
-            if (ram != null) row(AppIcons.brain, 'RAM', '$ram MB'),
-            if (disk != null)
-              row(AppIcons.brain, context.l10n.disk, '$disk MB'),
-          ],
-        ),
-        ProfileSection(
-          title: context.l10n.usage,
-          children: [
-            row(AppIcons.chartColumn, context.l10n.tokens, '${bot.tokens}'),
-            if (costPerMinute != null)
-              row(
-                AppIcons.wallet,
-                inlineText(context, 'Cost per minute', 'هزینه‌ی هر دقیقه'),
-                '$costPerMinute',
-              ),
-          ],
-        ),
-        if (bot.listing.isNotEmpty)
-          ProfileSection(
-            title: context.l10n.marketplace,
-            children: [
-              row(
-                AppIcons.store,
-                context.l10n.price,
-                bot.price == 0 ? appL10n.data('Free') : '${bot.price}',
-              ),
-              if (category.isNotEmpty)
-                row(
-                  AppIcons.shapes,
-                  context.l10n.category,
-                  appL10n.dataLoose(category),
-                ),
-            ],
-          ),
-        if (bot.entities.isNotEmpty)
-          ProfileSection(
-            title: context.l10n.entities,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final key in bot.entities) SoftMetaChip(label: key),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        if (bot.ownerHandle.isNotEmpty)
-          ProfileSection(
-            children: [
-              ProfileRow(
-                icon: AppIcons.person,
-                label: context.l10n.owner,
-                value: '@${bot.ownerHandle}',
-                onTap: deps == null || bot.ownerId.isEmpty
-                    ? null
-                    : () => showAccountProfile(
-                        context,
-                        deps,
-                        accountId: bot.ownerId,
-                        handle: bot.ownerHandle,
-                      ),
-              ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-class _WorkspaceProfileDetail extends StatelessWidget {
-  const _WorkspaceProfileDetail({required this.space, this.dependencies});
-  final SpaceProfile space;
-  final AppDependencies? dependencies;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ProfileSection(
-        title: context.l10n.community,
-        children: [
-          _FactsRow([
-            ('${space.agentCount}', context.l10n.agents, null),
-            ('${space.fileCount}', context.l10n.files, null),
-          ]),
-        ],
-      ),
-      ProfileSection(
-        title: context.l10n.rooms,
-        children: [
-          if (space.rooms.isEmpty) _EmptyNote(context.l10n.noRoomsYet),
-          for (final r in space.rooms)
-            AppRow(
-              leading: const IconTile(AppIcons.messagesSquare),
-              title: r,
-              titleDirection: scriptDirectionOf(r),
-              end: const RowArrow(),
-              onTap: () => _openEntityProfile(
-                context,
-                'Rooms',
-                r,
-                dependencies,
-                space.id,
-              ),
-            ),
-        ],
-      ),
-    ],
-  );
-}
-
-class _RoomProfileDetail extends StatelessWidget {
-  const _RoomProfileDetail({required this.room, this.dependencies});
-  final RoomProfile room;
-  final AppDependencies? dependencies;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ProfileSection(
-        children: [
-          ProfileRow(
-            icon: AppIcons.hub,
-            label: context.l10n.workspace,
-            value: room.spaceName.isEmpty ? '—' : room.spaceName,
-            copy: false,
-            onTap: room.spaceId.isEmpty
-                ? null
-                : () => _openEntityProfile(
-                    context,
-                    'Workspaces',
-                    room.spaceName,
-                    dependencies,
-                    '',
-                    room.spaceId,
-                  ),
-          ),
-          ProfileRow(
-            icon: AppIcons.folders,
-            label: context.l10n.files,
-            value: localDigits(context, '${room.fileCount}'),
-            copy: false,
-          ),
-        ],
-      ),
-      ProfileSection(
-        title: context.l10n.recentRoomActivity,
-        children: [
-          if (room.recentMessages.isEmpty)
-            _EmptyNote(context.l10n.noMessagesYet2),
-          for (final m in room.recentMessages)
-            AppRow(
-              leading: LetterTile(_sender(m)),
-              title: _sender(m),
-              titleDirection: TextDirection.ltr,
-              subtitle: Text(
-                m['body'] as String? ?? '',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textDirection: scriptDirectionOf(m['body'] as String? ?? ''),
-                style: AppRow.subtitleStyle(context),
-              ),
-              time: agoOf(
-                context,
-                DateTime.tryParse(m['created_at'] as String? ?? ''),
-              ),
-            ),
-        ],
-      ),
-    ],
-  );
-
-  static String _sender(Map<String, dynamic> m) {
-    final handle = m['sender_handle'] as String? ?? '';
-    return handle.isNotEmpty
-        ? '@$handle'
-        : _short(m['sender_id'] as String? ?? '?', 8);
   }
 }

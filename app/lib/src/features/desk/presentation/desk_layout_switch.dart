@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../design/layout/split_pane.dart' show PaneLayout;
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import 'compact_desk.dart' show compactDeskWidth;
+import '../../../design/layout/pane_layout.dart';
 
 /// Whether a desk too narrow for the free whiteboard (a phone, or a narrow
 /// desk pane) shows it anyway, in place of the widget grid. The person picks

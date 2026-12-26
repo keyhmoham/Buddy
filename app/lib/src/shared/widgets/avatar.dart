@@ -7,8 +7,8 @@ import '../../design/theme/theme_chrome.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
 import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/page_parts.dart';
-import '../../design/widgets/sky_ui.dart';
+import '../../design/widgets/page_tiles.dart';
+import '../../design/widgets/halo_avatar.dart';
 
 export '../../design/widgets/avatar_face.dart';
 

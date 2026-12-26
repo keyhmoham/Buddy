@@ -1,12 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
@@ -17,44 +12,19 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/overlay_panels.dart';
-import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_ui.dart';
-import '../../tools/presentation/elpian_app/elpian_app_view.dart';
-
-part 'developer_pages.dart';
-part 'developer_platform.dart';
-part 'developer_workflows.dart';
-
-/// Where the developer API answers, set at build time
-/// (`--dart-define=DEVELOPER_API_BASE=https://api.example.com/v1`). Empty
-/// when the node's admin has not given it its own host.
-const String kDeveloperApiBase = String.fromEnvironment('DEVELOPER_API_BASE');
-
-typedef _Json = Map<String, dynamic>;
-
-_Json _map(dynamic v) =>
-    v is Map ? v.map((k, x) => MapEntry('$k', x)) : <String, dynamic>{};
-List<_Json> _maps(dynamic v) =>
-    v is List ? [for (final x in v) if (x is Map) _map(x)] : const [];
-double _num(dynamic v) =>
-    v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
-String _usd(dynamic units) => formatLedgerUsd(_num(units));
-String _count(dynamic v) {
-  final n = _num(v);
-  if (n >= 1e6) return '${(n / 1e6).toStringAsFixed(1)}M';
-  if (n >= 1e3) return '${(n / 1e3).toStringAsFixed(1)}K';
-  return n.round().toString();
-}
-
-String _date(dynamic v) {
-  final t = DateTime.tryParse('${v ?? ''}')?.toLocal();
-  if (t == null || t.year < 2000) return '—';
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}';
-}
+import 'developer_platform.dart';
+import '../../../design/widgets/soft_card.dart';
+import 'developer_format.dart';
+import 'developer_playground.dart';
+import 'developer_keys.dart';
+import 'developer_computers.dart';
+import 'developer_workflows.dart';
+import 'developer_pages.dart';
+import 'developer_parts.dart';
+import '../../../core/utils/json_read.dart';
 
 /// The developer console: the person's organizations and, for the one
 /// picked, its API keys, usage, request logs, models, team, computers,
@@ -129,8 +99,8 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
     ]),
   ];
 
-  List<_Json> _orgs = const [];
-  List<_Json> _invites = const [];
+  List<Json> _orgs = const [];
+  List<Json> _invites = const [];
   String _org = 'personal';
   bool _loading = true;
   String? _error;
@@ -157,8 +127,8 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
       final r = await widget.service.developer('orgs_list');
       if (!mounted) return;
       setState(() {
-        _orgs = _maps(r['orgs']);
-        _invites = _maps(r['invites']);
+        _orgs = asJsonMaps(r['orgs']);
+        _invites = asJsonMaps(r['invites']);
         if (!_orgs.any((o) => '${o['id']}' == _org)) _org = 'personal';
         _loading = false;
         _error = null;
@@ -173,37 +143,37 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
     }
   }
 
-  _Json get _current =>
+  Json get _current =>
       _orgs.firstWhere((o) => '${o['id']}' == _org, orElse: () => const {});
 
   Future<void> _createOrg() async {
-    final name = await _ask(context, context.l10n.newOrganization, context.l10n.name,
+    final name = await ask(context, context.l10n.newOrganization, context.l10n.name,
         hint: context.l10n.acmeLabs, action: context.l10n.create);
     if (name == null || name.trim().isEmpty) return;
     try {
       final r = await widget.service
           .developer('org_create', {'name': name.trim()});
-      _org = '${_map(r['org'])['id']}';
+      _org = '${asJsonMap(r['org'])['id']}';
       await _loadOrgs();
     } catch (e) {
-      if (mounted) _snack(context, '$e');
+      if (mounted) snack(context, '$e');
     }
   }
 
-  Future<void> _respond(_Json invite, bool accept) async {
+  Future<void> _respond(Json invite, bool accept) async {
     try {
       await widget.service.developer(
           'invite_respond', {'org': invite['org'], 'accept': accept});
       await _loadOrgs();
     } catch (e) {
-      if (mounted) _snack(context, '$e');
+      if (mounted) snack(context, '$e');
     }
   }
 
   Widget _pageBody(String org, bool personal) {
     final role = '${_current['role'] ?? 'owner'}';
     return switch (('$_section', '$_page')) {
-      ('0', '0') => _Overview(
+      ('0', '0') => DeveloperOverview(
           key: ValueKey('overview$org'),
           service: widget.service,
           org: org,
@@ -211,29 +181,29 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
           role: role,
           onOrgsChanged: _loadOrgs),
       ('0', '1') =>
-        _Keys(key: ValueKey('keys$org'), service: widget.service, org: org),
-      ('0', '2') => _Team(
+        Keys(key: ValueKey('keys$org'), service: widget.service, org: org),
+      ('0', '2') => Team(
           key: ValueKey('team$org'),
           service: widget.service,
           org: org,
           personal: personal),
       ('1', '0') =>
-        _Usage(key: ValueKey('usage$org'), service: widget.service, org: org),
+        Usage(key: ValueKey('usage$org'), service: widget.service, org: org),
       ('1', '1') =>
-        _Logs(key: ValueKey('logs$org'), service: widget.service, org: org),
-      ('2', '0') => _Models(service: widget.service),
-      ('2', '1') => _Playground(
+        Logs(key: ValueKey('logs$org'), service: widget.service, org: org),
+      ('2', '0') => Models(service: widget.service),
+      ('2', '1') => Playground(
           key: ValueKey('play$org'), service: widget.service, org: org),
-      ('3', '0') => _Computers(
+      ('3', '0') => Computers(
           key: ValueKey('computers$org'), service: widget.service, org: org),
-      ('3', '1') => _Storage(
+      ('3', '1') => Storage(
           key: ValueKey('storage$org'), service: widget.service, org: org),
-      ('4', '0') => _Platforms(
+      ('4', '0') => Platforms(
           key: ValueKey('platforms$org'),
           service: widget.service,
           org: org),
-      ('4', '1') => _Platform(service: widget.service),
-      ('4', '2') => _Workflows(
+      ('4', '1') => Platform(service: widget.service),
+      ('4', '2') => Workflows(
           key: ValueKey('workflows$org'), service: widget.service, org: org),
       _ => const SizedBox.shrink(),
     };
@@ -540,199 +510,27 @@ class _DevNavTile extends StatelessWidget {
 
 // ── shared bits ──────────────────────────────────────────────────────────────
 
-void _snack(BuildContext context, String text) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+// ── overview ─────────────────────────────────────────────────────────────────
 
-Future<String?> _ask(BuildContext context, String title, String label,
-    {String hint = '', String action = 'Save', String initial = ''}) async {
-  final controller = TextEditingController(text: initial);
-  final value = await showAppDialog<String>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: InputDecoration(
-              labelText: label,
-              hintText: hint,
-              border: const OutlineInputBorder()),
-          onSubmitted: (v) => Navigator.pop(context, v)),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: Text(context.l10n.data(action))),
-      ],
-    ),
-  );
-  controller.dispose();
-  return value;
-}
+// ── keys ─────────────────────────────────────────────────────────────────────
 
-Future<bool> _confirm(BuildContext context, String title, String body,
-    {String action = 'Continue'}) async {
-  final ok = await showAppDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
-      content: Text(body),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel)),
-        FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.data(action))),
-      ],
-    ),
-  );
-  return ok == true;
-}
+// ── usage ────────────────────────────────────────────────────────────────────
 
-/// Loads one view of the console and shows it once it is there.
-abstract class _Loaded extends StatefulWidget {
-  const _Loaded({super.key, required this.service, this.org = 'personal'});
-  final BuddyService service;
-  final String org;
-}
+// ── logs ─────────────────────────────────────────────────────────────────────
 
-abstract class _LoadedState<T extends _Loaded> extends State<T> {
-  _Json data = const {};
-  bool loading = true;
-  String? error;
+// ── models ───────────────────────────────────────────────────────────────────
 
-  Future<_Json> fetch();
-  Widget content(BuildContext context);
+// ── playground ───────────────────────────────────────────────────────────────
 
-  Future<_Json> call(String action, [_Json body = const {}]) =>
-      widget.service.developer(action, {'org': widget.org, ...body});
+// ── computers ────────────────────────────────────────────────────────────────
 
-  @override
-  void initState() {
-    super.initState();
-    reload();
-  }
+// ── storage ──────────────────────────────────────────────────────────────────
 
-  Future<void> reload() async {
-    try {
-      final d = await fetch();
-      if (!mounted) return;
-      setState(() {
-        data = d;
-        loading = false;
-        error = null;
-      });
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          loading = false;
-          error = '$e';
-        });
-      }
-    }
-  }
+// ── team ─────────────────────────────────────────────────────────────────────
 
-  /// Runs a change, reports its error, and reloads.
-  Future<void> change(Future<void> Function() fn) async {
-    try {
-      await fn();
-    } catch (e) {
-      if (mounted) _snack(context, '$e');
-    }
-    await reload();
-  }
+// ── platforms: the organization's product environments ──────────────────────
 
-  @override
-  Widget build(BuildContext context) {
-    if (loading) return const SkeletonList();
-    if (error != null) {
-      return Center(
-          child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(error!, textAlign: TextAlign.center)));
-    }
-    return RefreshIndicator(
-      onRefresh: reload,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1040),
-          child: content(context),
-        ),
-      ),
-    );
-  }
-}
+// ── platform API collection ──────────────────────────────────────────────────
 
-class _Card extends StatelessWidget {
-  const _Card({required this.title, required this.child, this.trailing, this.icon});
-  final String title;
-  final Widget child;
-  final Widget? trailing;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: SoftCard(
-        radius: AppShape.card,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            if (icon != null) ...[
-              SkyIconBadge(icon: icon!, size: 34),
-              const SizedBox(width: AppSpacing.sm),
-            ],
-            Expanded(
-                child: Text(title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700, letterSpacing: -.2))),
-            if (trailing != null) trailing!,
-          ]),
-          const SizedBox(height: AppSpacing.sm),
-          child,
-        ]),
-      ),
-    );
-  }
-}
-
-class _Figure extends StatelessWidget {
-  const _Figure(this.label, this.value, {this.hint = ''});
-  final String label;
-  final String value;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      width: 200,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label,
-            style: TextStyle(
-                fontSize: AppText.small,
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurfaceVariant)),
-        Text(value,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w700, letterSpacing: -.4)),
-        if (hint.isNotEmpty)
-          Text(hint,
-              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
-      ]),
-    );
-  }
-}
-
-Widget _empty(BuildContext context, String text) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-    child: Text(text,
-        style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-            height: 1.35)));
+// ── the workflow installer ───────────────────────────────────────────────────
 

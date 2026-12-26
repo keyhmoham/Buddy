@@ -11,11 +11,13 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../domain/models/bale_pay.dart';
-import '../../../domain/models/messenger.dart' show GatewayException;
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/sky_ui.dart';
+import '../../../design/widgets/soft_card.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../domain/models/gateway_exception.dart';
 
 /// Opens the Bale checkout. [onCredited] runs once the credits are in the
 /// wallet, so the wallet behind it can reload.

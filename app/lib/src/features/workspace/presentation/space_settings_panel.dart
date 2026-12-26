@@ -7,24 +7,22 @@ import '../../../core/utils/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/tokens/theme_surface.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../domain/models/profile.dart';
 import '../../../domain/models/space.dart';
 import '../../../design/widgets/app_form.dart';
-import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../shared/widgets/backend_action_ui.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/mini_tag.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../conversation/presentation/widgets/new_room_dialog.dart';
+import '../../../design/widgets/app_dialog.dart';
+import 'space_settings_dialogs.dart';
+import 'space_settings_parts.dart';
+import '../../../design/theme/pack_switch.dart';
 
 /// The one settings panel of a workspace (space): profile & visibility,
 /// stats, rooms, members & invites, usage & budget, and — as the very last
@@ -273,7 +271,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
   Future<void> _invite() async {
     final invitee = await showAppDialog<AccountInvite>(
       context: context,
-      builder: (_) => _InviteDialog(dependencies: widget.dependencies),
+      builder: (_) => InviteDialog(dependencies: widget.dependencies),
     );
     if (invitee == null || !mounted) return;
     setState(() => _busy = true);
@@ -556,7 +554,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       const SizedBox(height: 16),
       p == null
           ? const SkeletonBox(height: 64)
-          : _StatsStrip(items: [
+          : StatsStrip(items: [
               (context.l10n.members, p.memberCount),
               (context.l10n.rooms, p.roomCount),
               (context.l10n.agents, p.agentCount),
@@ -569,11 +567,11 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
   // ── general ──────────────────────────────────────────────────────────────
 
   Widget _generalGroup(BuildContext context) {
-    return _Group(
+    return SpaceSettingsGroup(
       label: context.l10n.overview,
       footer: _isOwner ? null : context.l10n.onlyTheWorkspaceOwnerCanChange,
       children: [
-        _Row(
+        SpaceSettingsRow(
           icon: AppIcons.globe,
           title: context.l10n.publicWorkspace,
           subtitle: context.l10n.anyoneCanDiscoverAndJoinPrivate,
@@ -586,12 +584,12 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
   // ── rooms ────────────────────────────────────────────────────────────────
 
   Widget _roomsGroup(BuildContext context) {
-    return _Group(
+    return SpaceSettingsGroup(
       label: context.l10n.rooms,
       empty: _rooms.isEmpty ? context.l10n.noRoomsYet : null,
       children: [
         for (final room in _rooms)
-          _Row(
+          SpaceSettingsRow(
             icon: AppIcons.hash,
             title: room.name,
             subtitle: room.topic.isEmpty ? null : room.topic,
@@ -605,7 +603,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                 : null,
           ),
         if (_canManage)
-          _Row(
+          SpaceSettingsRow(
             icon: AppIcons.plus,
             title: context.l10n.newRoom,
             accent: true,
@@ -619,12 +617,12 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
 
   Widget _membersGroup(BuildContext context) {
     final humanMembers = _members.where((m) => m['kind'] != 'bot').toList();
-    return _Group(
+    return SpaceSettingsGroup(
       label: context.l10n.members,
       empty: humanMembers.isEmpty ? context.l10n.noMembersYetInviteSomeoneTo : null,
       children: [
         for (final m in humanMembers)
-          _MemberTile(
+          MemberTile(
             member: m,
             isMe: m['member_id'] == _me,
             isOwner: (m['role'] as String? ?? '') == 'owner',
@@ -632,7 +630,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
             onRole: (role) => _setRole(m, role),
             onRemove: () => _removeMember(m),
           ),
-        _Row(
+        SpaceSettingsRow(
           icon: AppIcons.userRoundPlus,
           title: context.l10n.inviteMember,
           accent: true,
@@ -650,10 +648,10 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     final totalIn = (_usage['total_in'] as num?)?.toInt() ?? 0;
     final totalOut = (_usage['total_out'] as num?)?.toInt() ?? 0;
     final totalCost = (_usage['total_cost'] as num?)?.toInt() ?? 0;
-    return _Group(
+    return SpaceSettingsGroup(
       label: context.l10n.llmUsage,
       children: [
-        _Row(
+        SpaceSettingsRow(
           icon: AppIcons.zap,
           title: totalIn > 0 || totalOut > 0
               ? (totalCost > 0
@@ -784,425 +782,6 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
 }
 
 // ── shared building blocks ──────────────────────────────────────────────────
-
-class _Group extends StatelessWidget {
-  const _Group({
-    required this.label,
-    required this.children,
-    this.footer,
-    this.empty,
-  });
-
-  final String label;
-  final List<Widget> children;
-  final String? footer;
-
-  /// Shown above the rows when the list has no entries yet.
-  final String? empty;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-            padding: const EdgeInsetsDirectional.only(start: 6, bottom: 6),
-            child: Text(label, style: SectionTitle.styleOf(context))),
-        GlassSurface(
-          borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
-          child: Column(children: [
-            if (empty != null)
-              Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
-                  child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(empty!,
-                          style: TextStyle(
-                              fontSize: AppText.small, color: colors.onSurfaceVariant)))),
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0)
-                Divider(
-                    height: 1,
-                    indent: 56,
-                    color: colors.outlineVariant.withValues(alpha: .6)),
-              children[i],
-            ],
-          ]),
-        ),
-        if (footer != null)
-          Padding(
-              padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
-              child: Text(footer!,
-                  style:
-                      TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant))),
-      ]),
-    );
-  }
-}
-
-/// One line of a [_Group]: a small icon well, title, optional subtitle and a
-/// trailing widget; tappable when [onTap] is given.
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.title,
-    this.icon,
-    this.leading,
-    this.subtitle,
-    this.trailing,
-    this.onTap,
-    this.accent = false,
-  });
-
-  final String title;
-  final IconData? icon;
-  final Widget? leading;
-  final String? subtitle;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final lead = leading ??
-        Container(
-          width: 32,
-          height: 32,
-          decoration: ShapeDecoration(
-              color: ThemeRoles.wellFill(context),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12))),
-          child: Icon(icon, size: 18, color: ThemeRoles.wellInk(context)),
-        );
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(children: [
-          lead,
-          const SizedBox(width: 12),
-          Expanded(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                Text(title,
-                    style: TextStyle(
-                        fontSize: AppText.body,
-                        fontWeight: accent ? FontWeight.w700 : FontWeight.w700,
-                        color: accent ? colors.primary : null)),
-                if (subtitle != null)
-                  Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(subtitle!,
-                          style: TextStyle(
-                              fontSize: AppText.small,
-                              height: 1.3,
-                              color: colors.onSurfaceVariant))),
-              ])),
-          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
-        ]),
-      ),
-    );
-  }
-}
-
-/// The workspace's counts in one compact strip.
-class _StatsStrip extends StatelessWidget {
-  const _StatsStrip({required this.items});
-
-  final List<(String, int)> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration:
-          context.surfaceDecoration(SurfaceRole.card, radius: AppShape.inner),
-      child: Row(children: [
-        for (final (label, value) in items)
-          Expanded(
-              child: Column(children: [
-            Text('$value',
-                style: const TextStyle(
-                    fontSize: AppText.heading, letterSpacing: -.4, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 2),
-            Text(label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: AppText.small,
-                    fontWeight: FontWeight.w600,
-                    color: colors.onSurfaceVariant)),
-          ])),
-      ]),
-    );
-  }
-}
-
-class _MemberTile extends StatelessWidget {
-  const _MemberTile({
-    required this.member,
-    required this.isMe,
-    required this.isOwner,
-    required this.canManage,
-    required this.onRole,
-    required this.onRemove,
-  });
-
-  final Map<String, dynamic> member;
-  final bool isMe;
-  final bool isOwner;
-  final bool canManage;
-  final ValueChanged<String> onRole;
-  final VoidCallback onRemove;
-
-  String get _handle => member['handle'] as String? ?? 'user';
-  String get _role => member['role'] as String? ?? 'member';
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final roleColor = switch (_role) {
-      'owner' => AppColors.cyanOf(context),
-      'admin' => AppColors.warningOf(context),
-      _ => Theme.of(context).colorScheme.onSurfaceVariant,
-    };
-    return _Row(
-      leading: AppAvatar(_handle.isEmpty ? '?' : _handle[0].toUpperCase(),
-          color: colors.primary,
-          radius: 16,
-          avatar: '${member['avatar'] ?? ''}',
-          identity: '${member['id'] ?? member['account_id'] ?? ''}'),
-      title: '@$_handle',
-      subtitle: null,
-      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (isMe) ...[
-          MiniTag(context.l10n.you, AppColors.primaryOf(context)),
-          const SizedBox(width: 6),
-        ],
-        MiniTag(
-            switch (_role) {
-              'owner' => context.l10n.owner,
-              'admin' => context.l10n.admin,
-              'member' => context.l10n.member,
-              _ => _role,
-            },
-            roleColor),
-        if (canManage && !isOwner && !isMe)
-          AppPopupMenuButton<String>(
-            tooltip: context.l10n.manageMember,
-            onSelected: (value) {
-              if (value == 'remove') {
-                onRemove();
-              } else {
-                onRole(value);
-              }
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                  value: 'member', child: Text(context.l10n.setAsMember)),
-              PopupMenuItem(
-                  value: 'admin', child: Text(context.l10n.setAsAdmin)),
-              PopupMenuItem(
-                  value: 'guest', child: Text(context.l10n.setAsGuest)),
-              const PopupMenuDivider(),
-              PopupMenuItem(
-                value: 'remove',
-                child: Text(context.l10n.removeFromWorkspace,
-                    style: TextStyle(color: AppColors.dangerOf(context))),
-              ),
-            ],
-          ),
-      ]),
-    );
-  }
-}
-
-/// Result of the invite dialog.
-class AccountInvite {
-  const AccountInvite(
-      {required this.id, required this.handle, this.role = 'member'});
-  final String id;
-  final String handle;
-  final String role;
-}
-
-class _InviteDialog extends StatefulWidget {
-  const _InviteDialog({required this.dependencies});
-  final AppDependencies dependencies;
-  @override
-  State<_InviteDialog> createState() => _InviteDialogState();
-}
-
-class _InviteDialogState extends State<_InviteDialog> {
-  final controller = TextEditingController();
-  List<Map<String, dynamic>> _results = const [];
-  bool _searching = false;
-  String? _inviteeId;
-  String _role = 'member';
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _search(String query) async {
-    if (query.trim().isEmpty) {
-      setState(() => _results = const []);
-      return;
-    }
-    setState(() => _searching = true);
-    try {
-      final users =
-          await widget.dependencies.service.searchUsers(query.trim(), limit: 8);
-      if (!mounted) return;
-      setState(() {
-        _results = users
-            .map((u) => {'id': u.id, 'handle': u.handle, 'avatar': u.avatar})
-            .toList();
-        _searching = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _searching = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(context.l10n.inviteToWorkspace),
-      content: SizedBox(
-        width: 380,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(
-            controller: controller,
-            autofocus: true,
-            onChanged: _search,
-            decoration: InputDecoration(
-                labelText: context.l10n.searchByHandle,
-                prefixIcon: const Icon(AppIcons.search)),
-          ),
-          const SizedBox(height: 14),
-          if (_searching)
-            const SkeletonList(itemCount: 2, padding: EdgeInsets.zero)
-          else if (_results.isNotEmpty)
-            ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 180),
-                child: ListView(shrinkWrap: true, children: [
-                  for (final user in _results)
-                    RadioListTile<String>(
-                      dense: true,
-                      value: user['id'] as String,
-                      groupValue: _inviteeId,
-                      onChanged: (v) => setState(() => _inviteeId = v),
-                      title: Text('@${user['handle']}',
-                          style: const TextStyle(fontSize: AppText.label)),
-                      secondary: AppAvatar(
-                          '${user['handle'] ?? '?'}'.isEmpty
-                              ? '?'
-                              : '${user['handle']}'[0].toUpperCase(),
-                          color: Theme.of(context).colorScheme.primary,
-                          radius: 14,
-                          avatar: '${user['avatar'] ?? ''}',
-                          identity: '${user['id'] ?? ''}'),
-                    ),
-                ])),
-          const SizedBox(height: 6),
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Text(appL10n.data('Role: '), style: TextStyle(fontSize: AppText.small)),
-              for (final role in const ['member', 'admin', 'guest'])
-                ChoiceChip(
-                  label: Text(role, style: const TextStyle(fontSize: AppText.small)),
-                  selected: _role == role,
-                  onSelected: (_) => setState(() => _role = role),
-                ),
-            ],
-          ),
-        ]),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.cancel)),
-        FilledButton(
-          onPressed: _inviteeId == null
-              ? null
-              : () {
-                  final user = _results.firstWhere((u) => u['id'] == _inviteeId,
-                      orElse: () => const {});
-                  Navigator.pop(
-                      context,
-                      AccountInvite(
-                          id: _inviteeId!,
-                          handle: user['handle'] as String? ?? '',
-                          role: _role));
-                },
-          child: Text(context.l10n.sendInvite),
-        ),
-      ],
-    );
-  }
-}
-
-class _PromptDialog extends StatefulWidget {
-  const _PromptDialog({
-    required this.title,
-    required this.label,
-    required this.confirmLabel,
-  });
-  final String title;
-  final String label;
-  final String confirmLabel;
-  @override
-  State<_PromptDialog> createState() => _PromptDialogState();
-}
-
-class _PromptDialogState extends State<_PromptDialog> {
-  final controller = TextEditingController();
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: 360,
-        child: TextField(
-          controller: controller,
-          autofocus: true,
-          onSubmitted: (v) {
-            if (v.trim().isNotEmpty) Navigator.pop(context, v.trim());
-          },
-          decoration: InputDecoration(labelText: widget.label),
-        ),
-      ),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.cancel)),
-        FilledButton(
-          onPressed: () {
-            final v = controller.text.trim();
-            if (v.isNotEmpty) Navigator.pop(context, v);
-          },
-          child: Text(widget.confirmLabel),
-        ),
-      ],
-    );
-  }
-}
 
 /// Open the space settings panel as a responsive floating panel.
 Future<void> showSpaceSettings(

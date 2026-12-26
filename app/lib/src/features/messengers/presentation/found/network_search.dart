@@ -5,10 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../data/services/messenger_api.dart';
-import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../data/repositories/messenger_repository.dart';
 import 'found_deeds.dart';
+import '../../../../domain/models/gateway_exception.dart';
 
 /// One place a search can go: an account of the person on a network, or a network that answers without one.
 class FindSource {

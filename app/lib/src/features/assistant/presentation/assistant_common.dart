@@ -4,18 +4,17 @@ import '../../../shared/app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
+import '../../../design/widgets/app_dialog.dart';
+import '../../../core/utils/json_read.dart';
 
 /// Shared plumbing for the assistant's panels: JSON helpers, a loader that
 /// shows errors in place, and calls that report failures in a snack bar.
 
-Map<String, dynamic> jsonMap(dynamic v) =>
-    v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
 
 List<Map<String, dynamic>> jsonList(dynamic v) =>
-    v is List ? [for (final e in v) jsonMap(e)] : const [];
+    v is List ? [for (final e in v) asJsonMap(e)] : const [];
 
 List<String> jsonStrings(dynamic v) =>
     v is List ? [for (final e in v) '$e'] : const [];
@@ -38,7 +37,7 @@ Future<Map<String, dynamic>?> runAction(
 ]) async {
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
-    final out = jsonMap(
+    final out = asJsonMap(
       await deps.service.invokeAction(namespace, action, body: body),
     );
     if (done != null) messenger?.showSnackBar(SnackBar(content: Text(done)));

@@ -8,8 +8,10 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../design/widgets/sky_ui.dart';
 import 'assistant_common.dart';
+import '../../../design/widgets/soft_card.dart';
+import '../../../design/widgets/quiet_list.dart';
+import '../../../core/utils/json_read.dart';
 
 /// The setup checklist: what the person's assistant depends on, each Ready,
 /// Not checked or Needs setup from the node's real answer, with how to fix
@@ -35,7 +37,7 @@ class SetupPanel extends StatelessWidget {
   Widget build(BuildContext context) => LoadedPanel(
     title: context.l10n.setup,
     embedded: embedded,
-    load: () async => jsonMap(
+    load: () async => asJsonMap(
       await dependencies.service.invokeAction(
         'proactive',
         'setup_check',
