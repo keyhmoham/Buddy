@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import 'phone_countries.dart';
 
@@ -49,7 +50,7 @@ class PhoneNumberField extends StatelessWidget {
               Text(country.flag, style: const TextStyle(fontSize: 22)),
               const SizedBox(width: 6),
               Text(country.dialLabel, style: const TextStyle(fontSize: 15)),
-              const Icon(Icons.arrow_drop_down_rounded),
+              const Icon(AppIcons.chevronDown),
             ]),
           ),
         ),
@@ -93,7 +94,7 @@ class _CountryListState extends State<_CountryList> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           child: TextField(
             autofocus: false,
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Search'),
+            decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), hintText: 'Search'),
             onChanged: (v) => setState(() => _q = v),
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../data/models/messenger.dart';
 import '../../data/models/space.dart';
 import '../../shared/widgets/app_form.dart';
@@ -96,7 +97,7 @@ class _NewMessengerChatFormState extends State<NewMessengerChatForm> {
   Widget build(BuildContext context) {
     final info = _platform.startChat;
     return AppFormFrame(
-      icon: Icons.chat_bubble_outline_rounded,
+      icon: AppIcons.chat,
       title: context.l10n.newMessengerChat,
       subtitle: context.l10n.messageSomeoneOnOneOfYour,
       submit: context.l10n.startChat,

@@ -7,11 +7,9 @@ import '../../app_dependencies.dart';
 import '../../core/deferred/deferred_loader.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_shape.dart';
-import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/shell_layout.dart';
 import '../../core/theme/shell_layout_builder.dart';
-import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_ui_spec.dart';
 import '../../data/models/bot.dart' show Wallet;
 import '../../features/account/presentation/account_panel.dart';
@@ -23,6 +21,7 @@ import '../../features/settings/presentation/settings_screen.dart'
 import '../../features/settings/presentation/widgets/devices_panel.dart'
     deferred as devices_ui;
 import 'avatar_editor.dart';
+import 'design/page_parts.dart';
 import 'overlay_panels.dart';
 import 'settings_kit.dart' show shortAccountId;
 import 'sky_ui.dart';
@@ -129,14 +128,14 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
       topInset: widget.topInset,
       bottomInset: widget.bottomInset,
       onOpenDeveloper: () => unawaited(
-        dispatchProfileAction(context, deps, ProfileAction.developer),
+        dispatchProfileAction(context, deps, AccountAction.developer),
       ),
       onLogOut: () =>
-          unawaited(dispatchProfileAction(context, deps, ProfileAction.logout)),
+          unawaited(dispatchProfileAction(context, deps, AccountAction.logout)),
       profileItems: [
         if (widget.onOpenWidgets != null)
           QuietTile(
-            icon: Icons.widgets_outlined,
+            icon: AppIcons.miniApps,
             label: context.l10n.widgetsWindows,
             onTap: widget.onOpenWidgets,
           ),
@@ -156,7 +155,7 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
   }
 }
 
-enum ProfileAction { wallet, devices, developer, admin, settings, logout }
+enum AccountAction { wallet, devices, developer, admin, settings, logout }
 
 /// Opens the profile menu. On desktop it is a small menu of the shortcuts
 /// Settings does not cover (wallet, developer API, and admin API), pinned to
@@ -170,9 +169,9 @@ Future<void> showProfileMenu(
   BuildContext? anchor,
 }) async {
   final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
-  final ProfileAction? action;
+  final AccountAction? action;
   if (!compact) {
-    action = await showAppPicker<ProfileAction>(
+    action = await showAppPicker<AccountAction>(
       context: context,
       anchor: anchor,
       maxWidth: 248,
@@ -187,7 +186,7 @@ Future<void> showProfileMenu(
     }
     return;
   }
-  action = await showAppSheet<ProfileAction>(
+  action = await showAppSheet<AccountAction>(
     context,
     ConstrainedBox(
       constraints: BoxConstraints(
@@ -218,102 +217,40 @@ class _DesktopAccountMenu extends StatelessWidget {
   const _DesktopAccountMenu({required this.showAdmin, required this.onSelect});
 
   final bool showAdmin;
-  final ValueChanged<ProfileAction> onSelect;
+  final ValueChanged<AccountAction> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final items = <({ProfileAction action, IconData icon, String label})>[
+    final items = <({AccountAction action, IconData icon, String label})>[
       (
-        action: ProfileAction.wallet,
-        icon: Icons.account_balance_wallet_rounded,
+        action: AccountAction.wallet,
+        icon: AppIcons.wallet,
         label: appL10n.data('Wallet'),
       ),
       (
-        action: ProfileAction.developer,
-        icon: Icons.api_rounded,
+        action: AccountAction.developer,
+        icon: AppIcons.code,
         label: appL10n.data('Developer API'),
       ),
       if (showAdmin)
         (
-          action: ProfileAction.admin,
-          icon: Icons.admin_panel_settings_rounded,
+          action: AccountAction.admin,
+          icon: AppIcons.shieldUser,
           label: appL10n.data('Admin API'),
         ),
     ];
     return Padding(
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final item in items)
-            _AccountShortcut(
+            QuietTile(
               icon: item.icon,
               label: item.label,
               onTap: () => onSelect(item.action),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _AccountShortcut extends StatelessWidget {
-  const _AccountShortcut({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          hoverColor: scheme.primary.withValues(alpha: .06),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8),
-            child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: .12),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, size: 18, color: scheme.primary),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -.1,
-                    ),
-                  ),
-                ),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 16,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -330,22 +267,22 @@ BuildContext? _navContext(BuildContext fallback) {
 Future<void> dispatchProfileAction(
   BuildContext context,
   AppDependencies dependencies,
-  ProfileAction action,
+  AccountAction action,
 ) async {
   try {
     switch (action) {
-      case ProfileAction.wallet:
+      case AccountAction.wallet:
         final ctx = _navContext(context);
         if (ctx == null) return;
         await showAccountPanel(ctx, dependencies, AccountArea.wallet);
         return;
-      case ProfileAction.devices:
+      case AccountAction.devices:
         await _devicesPanel.ensure();
         final ctx = _navContext(context);
         if (ctx == null) return;
         await devices_ui.showDevicesPanel(ctx, dependencies);
         return;
-      case ProfileAction.developer:
+      case AccountAction.developer:
         await _developerConsole.ensure();
         final ctx = _navContext(context);
         if (ctx == null) return;
@@ -356,7 +293,7 @@ Future<void> dispatchProfileAction(
           ),
         );
         return;
-      case ProfileAction.admin:
+      case AccountAction.admin:
         await _adminConsole.ensure();
         final ctx = _navContext(context);
         if (ctx == null) return;
@@ -366,7 +303,7 @@ Future<void> dispatchProfileAction(
           ),
         );
         return;
-      case ProfileAction.settings:
+      case AccountAction.settings:
         await _settingsScreen.ensure();
         final ctx = _navContext(context);
         if (ctx == null) return;
@@ -377,7 +314,7 @@ Future<void> dispatchProfileAction(
           ),
         );
         return;
-      case ProfileAction.logout:
+      case AccountAction.logout:
         await dependencies.sessionController.logout();
         return;
     }
@@ -390,9 +327,7 @@ Future<void> dispatchProfileAction(
   }
 }
 
-/// Profile menu body: identity masthead, the Wallet feature stage,
-/// then a quiet list for the rest — no raw icon grid. Settings lives only on
-/// the masthead icon (no duplicate list row).
+/// The menu's body on a phone: the account, then its places, then log out.
 class ProfileMenuBody extends StatelessWidget {
   const ProfileMenuBody({
     super.key,
@@ -403,79 +338,83 @@ class ProfileMenuBody extends StatelessWidget {
 
   final AppDependencies dependencies;
   final bool showAdmin;
-  final ValueChanged<ProfileAction> onSelect;
+  final ValueChanged<AccountAction> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final session = dependencies.sessionController.session;
     final handle = session?.handle ?? 'guest';
-    final initials = handle.isEmpty ? '?' : handle[0].toUpperCase();
     final entries = profileEntriesOf(context).toSet();
-    final showWallet = entries.contains(FeatureSlots.profileWallet);
-    final showSettings = entries.contains(FeatureSlots.profileSettings);
-    final showAdminEntry =
-        showAdmin && entries.contains(FeatureSlots.profileAdmin);
     final islands = themeUiOf(context).islandsFor(ThemeIslandPlacement.profile);
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.sm,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _IdentityMasthead(
-            dependencies: dependencies,
-            handle: handle,
-            initials: initials,
-            accountId: session?.accountId ?? '',
-            loggedIn: session?.isLoggedIn ?? false,
-            role: showAdmin ? context.l10n.admin : null,
-            onOpenSettings: showSettings
-                ? () => onSelect(ProfileAction.settings)
-                : null,
-          ),
-          if (showWallet) ...[
-            const SizedBox(height: AppSpacing.sm),
-            ThemeSlotHost(
-              slot: FeatureSlots.profileWallet,
-              child: FeatureStageCard(
-                filled: true,
-                highlight: _WalletBalance(dependencies: dependencies),
-                title: context.l10n.wallet,
-                subtitle: '',
-                icon: Icons.account_balance_wallet_rounded,
-                accent: scheme.primary,
-                secondary: scheme.tertiary,
-                onTap: () => onSelect(ProfileAction.wallet),
+          ListCard(
+            children: [
+              AppRow(
+                leading: AvatarEditor(
+                  service: dependencies.service,
+                  avatar: dependencies.sessionController.avatar,
+                  initials: handle.isEmpty ? '?' : handle[0].toUpperCase(),
+                  radius: AppMetrics.avatar / 2,
+                  subject: context.l10n.profilePicture,
+                  enabled: session?.isLoggedIn ?? false,
+                  identity: session?.accountId ?? '',
+                  onChanged: dependencies.sessionController.setAvatar,
+                ),
+                title: '@$handle',
+                titleDirection: TextDirection.ltr,
+                mark: showAdmin
+                    ? SoftMetaChip(label: context.l10n.admin)
+                    : null,
+                subtitle: Text(
+                  session == null
+                      ? context.l10n.signedOut
+                      : shortAccountId(session.accountId),
+                  style: AppRow.subtitleStyle(context),
+                ),
               ),
-            ),
-          ],
-          const SizedBox(height: AppSpacing.md),
+            ],
+          ),
+          const SizedBox(height: 12),
           QuietList(
             children: [
+              if (entries.contains(FeatureSlots.profileWallet))
+                ThemeSlotHost(
+                  slot: FeatureSlots.profileWallet,
+                  child: QuietTile(
+                    icon: AppIcons.wallet,
+                    label: context.l10n.wallet,
+                    trailing: _WalletBalance(dependencies: dependencies),
+                    onTap: () => onSelect(AccountAction.wallet),
+                  ),
+                ),
+              if (entries.contains(FeatureSlots.profileSettings))
+                QuietTile(
+                  icon: AppIcons.settings,
+                  label: context.l10n.settings,
+                  onTap: () => onSelect(AccountAction.settings),
+                ),
               QuietTile(
-                icon: Icons.devices_outlined,
+                icon: AppIcons.monitorSmartphone,
                 label: context.l10n.devices,
-                onTap: () => onSelect(ProfileAction.devices),
+                onTap: () => onSelect(AccountAction.devices),
               ),
               QuietTile(
-                icon: Icons.api_rounded,
+                icon: AppIcons.code,
                 label: context.l10n.developerApi,
-                onTap: () => onSelect(ProfileAction.developer),
+                onTap: () => onSelect(AccountAction.developer),
               ),
-              if (showAdminEntry)
+              if (showAdmin && entries.contains(FeatureSlots.profileAdmin))
                 ThemeSlotHost(
                   slot: FeatureSlots.profileAdmin,
                   child: QuietTile(
-                    icon: Icons.admin_panel_settings_outlined,
+                    icon: AppIcons.shieldUser,
                     label: context.l10n.adminConsole,
-                    onTap: () => onSelect(ProfileAction.admin),
+                    onTap: () => onSelect(AccountAction.admin),
                   ),
                 ),
               for (final island in islands)
@@ -489,12 +428,16 @@ class ProfileMenuBody extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xs),
-          QuietTile(
-            icon: Icons.logout_rounded,
-            label: context.l10n.logOut,
-            danger: true,
-            onTap: () => onSelect(ProfileAction.logout),
+          const SizedBox(height: 12),
+          QuietList(
+            children: [
+              QuietTile(
+                icon: AppIcons.logOut,
+                label: context.l10n.logOut,
+                danger: true,
+                onTap: () => onSelect(AccountAction.logout),
+              ),
+            ],
           ),
         ],
       ),
@@ -502,137 +445,7 @@ class ProfileMenuBody extends StatelessWidget {
   }
 }
 
-/// Soft identity card — avatar + handle, with Settings as the only chrome
-/// control (profile & account live inside Settings).
-class _IdentityMasthead extends StatelessWidget {
-  const _IdentityMasthead({
-    required this.dependencies,
-    required this.handle,
-    required this.initials,
-    required this.accountId,
-    required this.loggedIn,
-    required this.onOpenSettings,
-    this.role,
-  });
-
-  /// Small tag beside the handle (e.g. Admin).
-  final String? role;
-
-  final AppDependencies dependencies;
-  final String handle;
-  final String initials;
-  final String accountId;
-  final bool loggedIn;
-  final VoidCallback? onOpenSettings;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SoftCard(
-      accent: scheme.primary,
-      radius: AppShape.inner,
-      wash: true,
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        AppSpacing.md,
-        AppSpacing.sm + 2,
-        AppSpacing.sm,
-        AppSpacing.sm + 2,
-      ),
-      child: Row(
-        children: [
-          AvatarEditor(
-            service: dependencies.service,
-            avatar: dependencies.sessionController.avatar,
-            initials: initials,
-            // Kashi: initials on a lapis tint rather than a solid disc.
-            filled: !ThemeChrome.isKashi(context),
-            radius: 24,
-            subject: context.l10n.profilePicture,
-            enabled: loggedIn,
-            identity: accountId,
-            onChanged: dependencies.sessionController.setAvatar,
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        '@$handle',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -.2,
-                              color: scheme.onSurface,
-                            ),
-                      ),
-                    ),
-                    if (role != null) ...[
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: scheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          role!,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.onPrimaryContainer,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  accountId.isEmpty
-                      ? context.l10n.signedOut
-                      : shortAccountId(accountId),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: ThemeChrome.numeric(
-                    context,
-                    Theme.of(context).textTheme.bodySmall,
-                  ).copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-          if (onOpenSettings != null)
-            IconButton.filledTonal(
-              tooltip: context.l10n.settings,
-              onPressed: onOpenSettings,
-              style: ThemeChrome.isKashi(context)
-                  ? IconButton.styleFrom(
-                      backgroundColor: scheme.surfaceContainerHigh,
-                      foregroundColor: scheme.onSurfaceVariant,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    )
-                  : null,
-              icon: const Icon(Icons.settings_outlined, size: 20),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Live credit balance for the Wallet card. Shows nothing until it loads,
+/// The credits left, at the end of the Wallet row. Nothing until they load,
 /// and nothing if the wallet cannot be read.
 class _WalletBalance extends StatefulWidget {
   const _WalletBalance({required this.dependencies});
@@ -646,62 +459,16 @@ class _WalletBalance extends StatefulWidget {
 class _WalletBalanceState extends State<_WalletBalance> {
   late final Future<Wallet> _wallet = widget.dependencies.service.fetchWallet();
 
-  static String _group(int n) {
-    final s = n.abs().toString();
-    final out = StringBuffer(n < 0 ? '-' : '');
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 == 0) out.write(',');
-      out.write(s[i]);
-    }
-    return out.toString();
-  }
-
   @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<Wallet>(
-      future: _wallet,
-      builder: (context, snap) {
-        final w = snap.data;
-        if (w == null) return const SizedBox.shrink();
-        final ink = DefaultTextStyle.of(context).style.color;
-        return Semantics(
-          label: context.l10n.creditsAvailable(w.available),
-          excludeSemantics: true,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                _group(w.available),
-                style: ThemeChrome.numeric(context).copyWith(
-                  fontSize: 30,
-                  height: 1,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -1,
-                  color: ink,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                context.l10n.data('credits'),
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: ink?.withValues(alpha: .8),
-                ),
-              ),
-              if (w.locked > 0) ...[
-                const Spacer(),
-                Text(
-                  '${_group(w.locked)} held',
-                  style: ThemeChrome.numeric(
-                    context,
-                  ).copyWith(fontSize: 12, color: ink?.withValues(alpha: .8)),
-                ),
-              ],
-            ],
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => FutureBuilder<Wallet>(
+    future: _wallet,
+    builder: (context, snap) {
+      final w = snap.data;
+      if (w == null) return const SizedBox.shrink();
+      return Text(
+        context.l10n.creditsAvailable(w.available),
+        style: AppRow.subtitleStyle(context),
+      );
+    },
+  );
 }

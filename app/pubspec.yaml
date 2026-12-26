@@ -39,7 +39,6 @@ dependencies:
   webview_flutter: ^4.14.1
   webview_flutter_web: ^0.2.3+4
   flutter_svg: ^2.3.0
-  path_parsing: ^1.1.0
   flutter_inappwebview: ^6.1.5
   highlight: ^0.7.0
   # 2.4 is the newest that builds on the web image's Flutter (3.44).
@@ -107,6 +106,10 @@ flutter:
           weight: 700
         - asset: assets/fonts/Vazirmatn-ExtraBold.ttf
           weight: 800
+    # The app's icons, drawn by tool/icons/build.py (partly from Lucide, ISC).
+    - family: BuddyLines
+      fonts:
+        - asset: assets/fonts/BuddyLines.ttf
     - family: IBMPlexMono
       fonts:
         - asset: assets/fonts/IBMPlexMono-Regular.ttf

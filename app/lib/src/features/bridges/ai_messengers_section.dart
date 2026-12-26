@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/messenger.dart';
 import '../../data/repositories/messenger_repository.dart';
 import '../../shared/widgets/app_form.dart';
+import '../../shared/widgets/design/page_parts.dart';
 import '../../shared/widgets/settings_kit.dart';
 import 'ai_messengers.dart';
 import 'login_flow_sheet.dart';
@@ -97,7 +99,8 @@ class AiMessengersGroup extends StatelessWidget {
                 network: ai.id,
                 title: ai.name,
                 subtitle: ai.words(code).tagline,
-                status: _StatusLine(standing: s, copy: copy),
+                state: s.connected ? copy.connected : (s.available ? '' : copy.unavailable),
+                alert: !s.connected && !s.available,
                 onTap: () => unawaited(
                   showAiMessenger(
                     context,
@@ -107,7 +110,7 @@ class AiMessengersGroup extends StatelessWidget {
                     onOpenChat: onOpenChat,
                   ),
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded, size: 20),
+                trailing: const RowArrow(),
               );
             },
           ),
@@ -269,7 +272,7 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
     }
 
     return AppFormFrame(
-      icon: Icons.auto_awesome_rounded,
+      icon: AppIcons.spark,
       title: ai.name,
       subtitle: '${words.routeName}. ${words.tagline}.',
       submit: submit,
@@ -405,7 +408,7 @@ class _Bulleted extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 3),
                   child: Icon(
-                    Icons.warning_amber_rounded,
+                    AppIcons.warning,
                     size: 16,
                     color: color,
                   ),

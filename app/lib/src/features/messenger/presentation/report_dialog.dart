@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -135,7 +136,7 @@ class _ReportDialogState extends State<_ReportDialog> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(children: [
-                  Icon(Icons.flag_outlined, color: scheme.onSurfaceVariant),
+                  Icon(AppIcons.flag, color: scheme.onSurfaceVariant),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -155,7 +156,7 @@ class _ReportDialogState extends State<_ReportDialog> {
       );
     }
     return AlertDialog(
-        icon: const Icon(Icons.flag_outlined),
+        icon: const Icon(AppIcons.flag),
         title: Text(widget.chat ? context.l10n.reportThisChat : context.l10n.reportThisMessage),
         content: SizedBox(width: 420, child: SingleChildScrollView(child: form)),
         actions: actions);

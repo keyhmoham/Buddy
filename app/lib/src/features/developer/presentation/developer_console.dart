@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -84,46 +85,46 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
   static const _sections = [
     _DevSection('Workspace', [
       _DevPage('Overview', 'Balance, caps and how to call the API',
-          Icons.space_dashboard_outlined, Icons.space_dashboard_rounded),
+          AppIcons.layoutDashboard, AppIcons.layoutDashboard),
       _DevPage('API keys', 'Secrets that call the developer host',
-          Icons.key_outlined, Icons.key_rounded),
-      _DevPage('Team', 'People in this organization', Icons.group_outlined,
-          Icons.group_rounded),
+          AppIcons.keyRound, AppIcons.keyRound),
+      _DevPage('Team', 'People in this organization', AppIcons.people,
+          AppIcons.people),
     ]),
     _DevSection('Metering', [
       _DevPage('Usage', 'Spend and volume over time',
-          Icons.query_stats_outlined, Icons.query_stats_rounded),
+          AppIcons.chartLine, AppIcons.chartLine),
       _DevPage('Logs', 'Recent requests for this organization',
-          Icons.receipt_long_outlined, Icons.receipt_long_rounded),
+          AppIcons.receiptText, AppIcons.receiptText),
     ]),
     _DevSection('Models', [
-      _DevPage('Catalog', 'Models this node offers', Icons.memory_outlined,
-          Icons.memory_rounded),
+      _DevPage('Catalog', 'Models this node offers', AppIcons.brain,
+          AppIcons.brain),
       _DevPage('Playground', 'Try a model against this organization',
-          Icons.science_outlined, Icons.science_rounded),
+          AppIcons.flaskConical, AppIcons.flaskConical),
     ]),
     _DevSection('Compute', [
       _DevPage('Computers', 'Linux machines driven through the API',
-          Icons.computer_outlined, Icons.computer_rounded),
+          AppIcons.monitor, AppIcons.monitor),
       _DevPage('Storage', 'Files uploaded through the API',
-          Icons.cloud_outlined, Icons.cloud_rounded),
+          AppIcons.cloud, AppIcons.cloud),
     ]),
     _DevSection('Build', [
       _DevPage(
           'Platforms',
           'Your isolated product environments and their users',
-          Icons.layers_outlined,
-          Icons.layers_rounded),
+          AppIcons.layers,
+          AppIcons.layers),
       _DevPage(
           'Platform API',
           'Every non-admin action for a full Buddy client',
-          Icons.hub_outlined,
-          Icons.hub_rounded),
+          AppIcons.hub,
+          AppIcons.hub),
       _DevPage(
           'Workflows',
           'Install a whole product from one JSON document',
-          Icons.account_tree_outlined,
-          Icons.account_tree_rounded),
+          AppIcons.network,
+          AppIcons.network),
     ]),
   ];
 
@@ -338,7 +339,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                   IconButton(
                     tooltip: context.l10n.close,
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(AppIcons.close),
                   ),
               ],
             ),
@@ -370,11 +371,11 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                       IconButton(
                         tooltip: context.l10n.back,
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back_rounded),
+                        icon: const Icon(AppIcons.chevronBack),
                       ),
                     Expanded(
                       child: SkySectionHeader(
-                        icon: Icons.api_rounded,
+                        icon: AppIcons.code,
                         title: context.l10n.developerApi,
                         subtitle: context.l10n.keysModelsAndThePlatformCollection,
                         dense: true,
@@ -436,7 +437,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
                       child: SkySectionHeader(
-                        icon: Icons.api_rounded,
+                        icon: AppIcons.code,
                         title: context.l10n.developerApi,
                         subtitle: context.l10n.buildOnThisNode,
                         dense: true,

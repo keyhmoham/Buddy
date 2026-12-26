@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_surface.dart';
 import 'app_widgets.dart' show KitOn;
@@ -225,7 +226,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
           final task = m.group(3);
           final done = task != null && task.toLowerCase().contains('x');
           final bullet = task != null
-              ? Icon(done ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded, size: 18, color: done ? s.primary : s.onSurfaceVariant)
+              ? Icon(done ? AppIcons.squareCheck : AppIcons.square, size: 18, color: done ? s.primary : s.onSurfaceVariant)
               : (RegExp(r'^\d').hasMatch(marker)
                   ? Text('${marker.replaceAll(')', '.')} ', style: body.copyWith(color: s.onSurfaceVariant, fontFeatures: const [FontFeature.tabularFigures()]))
                   : Padding(
@@ -348,7 +349,7 @@ class _KitLogViewState extends State<KitLogView> {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
             color: context.surfaceColor(SurfaceRole.inset),
             child: Row(children: [
-              Icon(Icons.terminal_rounded, size: 16, color: s.onSurfaceVariant),
+              Icon(AppIcons.terminal, size: 16, color: s.onSurfaceVariant),
               const SizedBox(width: 8),
               Expanded(child: Text(asText(widget.props['title']), style: theme.textTheme.labelLarge)),
               Text('${shown.length} lines', style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
@@ -511,7 +512,7 @@ class _KitDiffViewState extends State<KitDiffView> {
               color: context.surfaceColor(SurfaceRole.inset),
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
               child: Row(children: [
-                Icon(Icons.unfold_more_rounded, size: 16, color: s.primary),
+                Icon(AppIcons.chevronsUpDown, size: 16, color: s.primary),
                 const SizedBox(width: 8),
                 Text(context.l10n.unchangedLines(count), style: theme.textTheme.labelMedium?.copyWith(color: s.primary)),
               ]),
@@ -526,7 +527,7 @@ class _KitDiffViewState extends State<KitDiffView> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           color: context.surfaceColor(SurfaceRole.inset),
           child: Row(children: [
-            Icon(Icons.difference_rounded, size: 16, color: s.onSurfaceVariant),
+            Icon(AppIcons.fileDiff, size: 16, color: s.onSurfaceVariant),
             const SizedBox(width: 8),
             Expanded(child: Text(asText(widget.props['title'] ?? widget.props['file'] ?? 'Changes'), overflow: TextOverflow.ellipsis, style: theme.textTheme.labelLarge?.copyWith(fontFamily: 'monospace'))),
             Text('+$adds', style: theme.textTheme.labelLarge?.copyWith(color: VizPalette.good, fontWeight: FontWeight.w700)),

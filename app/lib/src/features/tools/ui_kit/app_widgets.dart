@@ -10,6 +10,7 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -266,9 +267,9 @@ class _KitCalendarState extends State<KitCalendar> {
               maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
         ),
         const SizedBox(width: 12),
-        IconButton.filledTonal(onPressed: () => _go(-1), icon: const Icon(Icons.chevron_left_rounded), tooltip: context.l10n.previousMonth),
+        IconButton.filledTonal(onPressed: () => _go(-1), icon: const Icon(AppIcons.chevronBack), tooltip: context.l10n.previousMonth),
         const SizedBox(width: 4),
-        IconButton.filledTonal(onPressed: () => _go(1), icon: const Icon(Icons.chevron_right_rounded), tooltip: context.l10n.nextMonth),
+        IconButton.filledTonal(onPressed: () => _go(1), icon: const Icon(AppIcons.chevronForward), tooltip: context.l10n.nextMonth),
       ]),
       const SizedBox(height: 8),
       grid,
@@ -357,7 +358,7 @@ class _KitKanbanState extends State<KitKanban> {
             const SizedBox(height: 8),
             Row(children: [
               if (m['due'] != null) ...[
-                Icon(Icons.schedule_rounded, size: 14, color: s.onSurfaceVariant),
+                Icon(AppIcons.clock, size: 14, color: s.onSurfaceVariant),
                 const SizedBox(width: 4),
                 Text(asText(m['due']), style: theme.textTheme.labelSmall?.copyWith(color: s.onSurfaceVariant)),
               ],
@@ -590,9 +591,9 @@ class KitStepper extends StatelessWidget {
     Widget dot(int i, double size) {
       final st = state(i);
       final (Color bg, Color fg, Widget child) = switch (st) {
-        'done' || 'complete' || 'completed' => (s.primary, s.onPrimary, Icon(Icons.check_rounded, size: size * 0.6, color: s.onPrimary)),
+        'done' || 'complete' || 'completed' => (s.primary, s.onPrimary, Icon(AppIcons.check, size: size * 0.6, color: s.onPrimary)),
         'current' || 'active' => (s.primary, s.onPrimary, Text('${i + 1}', style: TextStyle(color: s.onPrimary, fontWeight: FontWeight.w700))),
-        'error' || 'failed' => (s.error, s.onError, Icon(Icons.priority_high_rounded, size: size * 0.6, color: s.onError)),
+        'error' || 'failed' => (s.error, s.onError, Icon(AppIcons.circleAlert, size: size * 0.6, color: s.onError)),
         _ => (context.surfaceColor(SurfaceRole.inset), s.onSurfaceVariant, Text('${i + 1}', style: TextStyle(color: s.onSurfaceVariant, fontWeight: FontWeight.w600))),
       };
       return InkResponse(
@@ -745,7 +746,7 @@ class KitChat extends StatelessWidget {
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.end, children: [
               for (final t in asList(props['suggestions']))
-                ActionChip(label: Text(asText(t)), avatar: const Icon(Icons.auto_awesome_rounded, size: 16), onPressed: () => _fire(on, 'select', {'text': asText(t)})),
+                ActionChip(label: Text(asText(t)), avatar: const Icon(AppIcons.spark, size: 16), onPressed: () => _fire(on, 'select', {'text': asText(t)})),
             ]),
           ],
         ]),
@@ -999,7 +1000,7 @@ class KitEmptyState extends StatelessWidget {
           width: compact ? 56 : 80,
           height: compact ? 56 : 80,
           decoration: BoxDecoration(color: ThemeRoles.wellFill(context), borderRadius: BorderRadius.circular(compact ? 20 : 28)),
-          child: Icon(iconFor(props['icon']) ?? Icons.inbox_rounded, size: compact ? 28 : 38, color: ThemeRoles.wellInk(context)),
+          child: Icon(iconFor(props['icon']) ?? AppIcons.inbox, size: compact ? 28 : 38, color: ThemeRoles.wellInk(context)),
         ),
         SizedBox(height: compact ? 10 : 16),
         Text(asText(props['title'] ?? 'Nothing here yet'), textAlign: TextAlign.center, style: (compact ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)?.copyWith(fontWeight: FontWeight.w700)),
@@ -1014,7 +1015,7 @@ class KitEmptyState extends StatelessWidget {
           SizedBox(height: compact ? 12 : 20),
           FilledButton.tonalIcon(
             onPressed: on('action') == null ? null : () => _fire(on, 'action', {}),
-            icon: Icon(iconFor(props['actionIcon']) ?? Icons.add_rounded),
+            icon: Icon(iconFor(props['actionIcon']) ?? AppIcons.plus),
             label: Text(asText(props['action'])),
           ),
         ],
@@ -1086,7 +1087,7 @@ class KitPagination extends StatelessWidget {
       }
     }
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      IconButton.filledTonal(onPressed: page > 1 ? () => go(page - 1) : null, icon: const Icon(Icons.chevron_left_rounded), tooltip: context.l10n.previous),
+      IconButton.filledTonal(onPressed: page > 1 ? () => go(page - 1) : null, icon: const Icon(AppIcons.chevronBack), tooltip: context.l10n.previous),
       const SizedBox(width: 4),
       for (final n in nums)
         n == null
@@ -1107,7 +1108,7 @@ class KitPagination extends StatelessWidget {
                 ),
               ),
       const SizedBox(width: 4),
-      IconButton.filledTonal(onPressed: page < pages ? () => go(page + 1) : null, icon: const Icon(Icons.chevron_right_rounded), tooltip: context.l10n.next),
+      IconButton.filledTonal(onPressed: page < pages ? () => go(page + 1) : null, icon: const Icon(AppIcons.chevronForward), tooltip: context.l10n.next),
     ]);
   }
 }
@@ -1126,7 +1127,7 @@ class KitBreadcrumbs extends StatelessWidget {
     final items = _items(props['items'], 'label');
     return Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 2, runSpacing: 4, children: [
       for (var i = 0; i < items.length; i++) ...[
-        if (i > 0) Icon(Icons.chevron_right_rounded, size: 18, color: s.onSurfaceVariant),
+        if (i > 0) Icon(AppIcons.chevronForward, size: 18, color: s.onSurfaceVariant),
         i == items.length - 1
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),

@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/theme_chrome.dart';
-import 'sky_ui.dart';
+import '../../core/theme/app_text.dart';
+import '../../core/theme/design_palette.dart';
+import 'design/page_parts.dart';
 
-/// Soft empty state for modal panels and tab lists: a [SkyIconBadge],
-/// a short headline, and one supporting line. Cheap to paint (no blur).
-///
-/// Pass [compact] for side rails and narrow panes (smaller badge + type).
+/// Nothing to show in a panel, a tab or a pane: an icon, what is missing, and
+/// a line on it. [compact] is for side rails and narrow panes.
 class PanelEmpty extends StatelessWidget {
   const PanelEmpty({
     super.key,
@@ -15,7 +13,7 @@ class PanelEmpty extends StatelessWidget {
     required this.title,
     required this.message,
     this.compact = false,
-    this.accent,
+    this.warning = false,
   });
 
   final IconData icon;
@@ -23,43 +21,40 @@ class PanelEmpty extends StatelessWidget {
   final String message;
   final bool compact;
 
-  /// Optional badge accent; defaults to the scheme primary.
-  final Color? accent;
+  /// Something went wrong: an amber icon.
+  final bool warning;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final badge = compact ? 40.0 : 56.0;
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-            horizontal: compact ? AppSpacing.md : AppSpacing.xl - 4),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          SkyIconBadge(
-            icon: icon,
-            size: badge,
-            accent: accent ?? scheme.primary,
-            secondary: scheme.tertiary,
+  Widget build(BuildContext context) => Center(
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconTile(
+            icon,
+            size: compact ? 44 : 64,
+            iconSize: compact ? 20 : 28,
+            warning: warning,
           ),
-          SizedBox(height: compact ? AppSpacing.sm - 2 : AppSpacing.md),
-          Text(title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: compact ? 13 : 17,
-                  letterSpacing: -.3,
-                  fontWeight: ThemeChrome.isPaper(context)
-                      ? FontWeight.w500
-                      : FontWeight.w800,
-                  color: scheme.onSurface)),
-          SizedBox(height: compact ? AppSpacing.xxs : AppSpacing.xs - 2),
-          Text(message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                  fontSize: compact ? 11 : 13,
-                  height: 1.35,
-                  color: scheme.onSurfaceVariant)),
-        ]),
+          SizedBox(height: compact ? 10 : 14),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: compact ? AppText.body : AppText.lead,
+              fontWeight: FontWeight.w700,
+              height: 1.5,
+              color: context.palette.ink,
+            ),
+          ),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppRow.subtitleStyle(context),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }

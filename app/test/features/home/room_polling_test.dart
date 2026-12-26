@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,7 +108,7 @@ void main() {
       ];
     await open(tester, service);
     // Work lives in the header's 3-dot menu.
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.tap(find.byIcon(AppIcons.more));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
@@ -125,7 +126,7 @@ void main() {
     await tester.enterText(composer, 'Keep my instruction');
     // An empty composer shows the microphone; the send button appears once the field has text.
     await tester.pump();
-    await tester.tap(find.widgetWithIcon(IconButton, Icons.send_rounded).last);
+    await tester.tap(find.widgetWithIcon(IconButton, AppIcons.send).last);
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(composer).controller!.text,
         'Keep my instruction');

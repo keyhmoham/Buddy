@@ -9,6 +9,7 @@ import '../../../core/network/session_controller.dart';
 import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
 import '../../../core/settings/app_settings.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/session_theme_sync.dart';
 import '../../../core/theme/theme_pack_controller.dart';
@@ -545,7 +546,7 @@ class _AuthScreenState extends State<AuthScreen>
             SegmentedTabBar(
               controller: tabs,
               labels: [appL10n.data('Log in'), appL10n.data('Create account')],
-              icons: const [Icons.login_rounded, Icons.person_add_alt_rounded],
+              icons: const [AppIcons.logIn, AppIcons.userRoundPlus],
             ),
           const SizedBox(height: 20),
           if (!_creating) ...[
@@ -554,7 +555,7 @@ class _AuthScreenState extends State<AuthScreen>
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: context.l10n.handleOrEmail,
-                prefixIcon: const Icon(Icons.person_outline),
+                prefixIcon: const Icon(AppIcons.person),
               ),
             ),
             const SizedBox(height: 12),
@@ -564,7 +565,7 @@ class _AuthScreenState extends State<AuthScreen>
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: context.l10n.handle,
-                prefixIcon: const Icon(Icons.alternate_email),
+                prefixIcon: const Icon(AppIcons.at),
               ),
             ),
             const SizedBox(height: 12),
@@ -574,7 +575,7 @@ class _AuthScreenState extends State<AuthScreen>
               keyboardType: TextInputType.emailAddress,
               decoration: InputDecoration(
                 labelText: context.l10n.email,
-                prefixIcon: const Icon(Icons.mail_outline),
+                prefixIcon: const Icon(AppIcons.mail),
               ),
             ),
             const SizedBox(height: 12),
@@ -585,7 +586,7 @@ class _AuthScreenState extends State<AuthScreen>
                 decoration: InputDecoration(
                   labelText: context.l10n.inviteCode,
                   helperText: context.l10n.thisNodeTakesNewPeopleBy,
-                  prefixIcon: const Icon(Icons.key_outlined),
+                  prefixIcon: const Icon(AppIcons.keyRound),
                 ),
               ),
               const SizedBox(height: 12),
@@ -597,9 +598,9 @@ class _AuthScreenState extends State<AuthScreen>
             onSubmitted: (_) => _submit(),
             decoration: InputDecoration(
               labelText: context.l10n.password,
-              prefixIcon: const Icon(Icons.lock_outline),
+              prefixIcon: const Icon(AppIcons.lock),
               suffixIcon: IconButton(
-                icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                icon: Icon(_obscure ? AppIcons.eyeOff : AppIcons.eye),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
             ),
@@ -677,7 +678,7 @@ class _AuthScreenState extends State<AuthScreen>
                   height: 48,
                   child: OutlinedButton.icon(
                     onPressed: session.isBusy ? null : _sso,
-                    icon: const Icon(Icons.business_rounded),
+                    icon: const Icon(AppIcons.building2),
                     label: Text(
                       _ssoProviders.length == 1
                           ? context.l10n.continueWith(_ssoProviders.first)

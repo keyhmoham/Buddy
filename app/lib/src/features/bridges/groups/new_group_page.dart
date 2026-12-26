@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
@@ -327,7 +328,7 @@ class _NewGroupPageState extends State<NewGroupPage> {
             const SizedBox(height: AppSpacing.lg),
             Row(children: [
               Expanded(child: AppFieldLabel(_peopleLabel(type.participants))),
-              TextButton.icon(key: const ValueKey('add-people'), onPressed: _addPeople, icon: const Icon(Icons.person_add_alt_1_rounded, size: 18), label: Text(context.l10n.add2)),
+              TextButton.icon(key: const ValueKey('add-people'), onPressed: _addPeople, icon: const Icon(AppIcons.userRoundPlus, size: 18), label: Text(context.l10n.add2)),
             ]),
             if (_people.isEmpty)
               Text(type.participants.allowed ? context.l10n.noOneYet : context.l10n.thisKindOfGroupStartsWith, style: TextStyle(color: scheme.onSurfaceVariant))
@@ -381,7 +382,7 @@ class _PictureButton extends StatelessWidget {
           foregroundImage: picture == null ? null : MemoryImage(Uint8List.fromList(picture!.bytes)),
           // A file that is not a picture shows the icon, not an error; the server refuses it properly.
           onForegroundImageError: picture == null ? null : (_, __) {},
-          child: Icon(Icons.add_a_photo_rounded, color: scheme.onSurfaceVariant),
+          child: Icon(AppIcons.camera, color: scheme.onSurfaceVariant),
         ),
       ),
     );

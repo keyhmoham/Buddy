@@ -7,6 +7,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/design_palette.dart';
@@ -21,7 +22,6 @@ import '../../../data/models/space.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../../shared/widgets/design/line_icon.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/liquid_glass.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -593,7 +593,7 @@ class _ChatListState extends State<_ChatList> {
           children: [
             ListTile(
               leading: Icon(
-                chat.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                chat.pinned ? AppIcons.pinFilled : AppIcons.pin,
               ),
               title: Text(
                 chat.pinned ? context.l10n.unpin : context.l10n.pinToTop,
@@ -603,8 +603,8 @@ class _ChatListState extends State<_ChatList> {
             ListTile(
               leading: Icon(
                 chat.muted
-                    ? Icons.notifications_active_outlined
-                    : Icons.notifications_off_outlined,
+                    ? AppIcons.bellRing
+                    : AppIcons.bellOff,
               ),
               title: Text(
                 chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
@@ -613,13 +613,13 @@ class _ChatListState extends State<_ChatList> {
             ),
             if (chat.isBridged)
               ListTile(
-                leading: const Icon(Icons.mark_chat_read_outlined),
+                leading: const Icon(AppIcons.messageSquareCheck),
                 title: Text(context.l10n.markAsRead),
                 onTap: () => Navigator.pop(context, 'read'),
               ),
             if (chat.direct && !chat.isBridged)
               ListTile(
-                leading: const Icon(Icons.delete_sweep_outlined),
+                leading: const Icon(AppIcons.trash2),
                 title: Text(context.l10n.deleteChatForMe),
                 onTap: () => Navigator.pop(context, 'clear'),
               ),
@@ -766,7 +766,7 @@ class _ChatListState extends State<_ChatList> {
           value: 'space',
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.group_add_rounded),
+            leading: const Icon(AppIcons.userRoundPlus),
             title: Text(context.l10n.newRoomOrGroup),
           ),
         ),
@@ -774,7 +774,7 @@ class _ChatListState extends State<_ChatList> {
           value: 'chat',
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.edit_square),
+            leading: const Icon(AppIcons.compose),
             title: Text(context.l10n.newChat),
           ),
         ),
@@ -1073,14 +1073,14 @@ class _ChatListState extends State<_ChatList> {
     final Widget message;
     if (_error != null) {
       message = NothingHere(
-        icon: LineIcons.warning,
+        icon: AppIcons.warning,
         title: context.l10n.couldNotLoadChats,
         text: _error!,
       );
     } else {
       final rooms = _filter == _Filter.rooms;
       message = NothingHere(
-        icon: _query.isNotEmpty ? LineIcons.search : LineIcons.chat,
+        icon: _query.isNotEmpty ? AppIcons.search : AppIcons.chat,
         title: _query.isNotEmpty
             ? context.l10n.noMatchingChats
             : rooms
@@ -1560,8 +1560,8 @@ class _SpaceChatTile extends StatelessWidget {
               child: AnimatedRotation(
                 duration: const Duration(milliseconds: 220),
                 turns: expanded ? .5 : 0,
-                child: LineIcon(
-                  LineIcons.chevronDown,
+                child: Icon(
+                  AppIcons.chevronDown,
                   size: 16,
                   color: context.palette.muted,
                 ),
@@ -1625,18 +1625,18 @@ class _RowMarks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget mark(LineIcons icon, String label) => Padding(
+    Widget mark(IconData icon, String label) => Padding(
       padding: const EdgeInsetsDirectional.only(end: 4),
       child: Semantics(
         label: label,
-        child: LineIcon(icon, size: 14, color: context.palette.muted),
+        child: Icon(icon, size: 14, color: context.palette.muted),
       ),
     );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (muted) mark(LineIcons.bellOff, exploreText(context, 'Muted', 'بی‌صدا')),
-        if (pinned) mark(LineIcons.pin, context.l10n.pinned),
+        if (muted) mark(AppIcons.bellOff, exploreText(context, 'Muted', 'بی‌صدا')),
+        if (pinned) mark(AppIcons.pin, context.l10n.pinned),
       ],
     );
   }
@@ -1748,8 +1748,8 @@ class _ChatTile extends StatelessWidget {
         mark: chat.blocked
             ? Semantics(
                 label: context.l10n.blocked,
-                child: LineIcon(
-                  LineIcons.blocked,
+                child: Icon(
+                  AppIcons.blocked,
                   size: 14,
                   color: context.palette.muted,
                 ),
@@ -1882,14 +1882,14 @@ class _MessengerChrome extends StatelessWidget {
             if (onConnect != null)
               RoundAction(
                 key: const ValueKey('connect-messengers'),
-                icon: LineIcons.hub,
+                icon: AppIcons.hub,
                 tooltip: appL10n.data('Connect messengers'),
                 onPressed: onConnect,
               ),
             ?bell,
             Builder(
               builder: (buttonContext) => RoundAction(
-                icon: LineIcons.compose,
+                icon: AppIcons.compose,
                 tooltip: context.l10n.newLabel2,
                 primary: true,
                 onPressed: () => onCompose(buttonContext),
@@ -1897,7 +1897,7 @@ class _MessengerChrome extends StatelessWidget {
             ),
             if (onClose != null)
               RoundAction(
-                icon: LineIcons.close,
+                icon: AppIcons.close,
                 tooltip: context.l10n.close,
                 onPressed: onClose,
               ),
@@ -1911,7 +1911,7 @@ class _MessengerChrome extends StatelessWidget {
             trailing: search.text.isEmpty
                 ? null
                 : RoundAction(
-                    icon: LineIcons.close,
+                    icon: AppIcons.close,
                     iconSize: 20,
                     tooltip: context.l10n.clear,
                     onPressed: onClearSearch,
@@ -1935,7 +1935,7 @@ class _MessengerChrome extends StatelessWidget {
               children: [
                 AppRow(
                   onTap: onRequests,
-                  leading: const IconTile(LineIcons.warning, warning: true),
+                  leading: const IconTile(AppIcons.warning, warning: true),
                   title: requests == 1
                       ? context.l10n.n1QuestionIsWaiting
                       : context.l10n.questionsAreWaiting(requests),
@@ -2105,7 +2105,7 @@ class _NewChatPageState extends State<_NewChatPage> {
                   IconButton(
                     tooltip: context.l10n.backToChats,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: const Icon(AppIcons.chevronBack),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -2129,7 +2129,7 @@ class _NewChatPageState extends State<_NewChatPage> {
                 },
                 decoration: InputDecoration(
                   hintText: context.l10n.searchPeopleAndAgentsByHandle,
-                  prefixIcon: const Icon(Icons.person_search_rounded),
+                  prefixIcon: const Icon(AppIcons.userRoundSearch),
                   suffixIcon: _searching
                       ? const Padding(
                           padding: EdgeInsets.all(14),
@@ -2149,14 +2149,14 @@ class _NewChatPageState extends State<_NewChatPage> {
                   children: [
                     if (pastedId)
                       _PickTile(
-                        icon: Icons.tag_rounded,
+                        icon: AppIcons.hash,
                         title: context.l10n.account2(raw),
                         subtitle: context.l10n.startAChatWithThisAccount,
                         onTap: () => Navigator.of(context).pop(raw),
                       ),
                     for (final r in _results)
                       _PickTile(
-                        icon: Icons.person_outline_rounded,
+                        icon: AppIcons.person,
                         title: '@${r.handle}',
                         avatar: r.avatar,
                         subtitle: context.l10n.person,
@@ -2164,7 +2164,7 @@ class _NewChatPageState extends State<_NewChatPage> {
                       ),
                     for (final n in _network)
                       _PickTile(
-                        icon: Icons.chat_bubble_outline_rounded,
+                        icon: AppIcons.chat,
                         title: n.who.label,
                         avatar:
                             widget.dependencies.messengerApi?.mediaUrlNow(
@@ -2184,7 +2184,7 @@ class _NewChatPageState extends State<_NewChatPage> {
                     if (raw.length >= 3 && !pastedId)
                       for (final p in _networks)
                         _PickTile(
-                          icon: Icons.send_rounded,
+                          icon: AppIcons.send,
                           title: raw,
                           subtitle: context.l10n.data(p.name),
                           onTap: () => Navigator.of(
@@ -2193,7 +2193,7 @@ class _NewChatPageState extends State<_NewChatPage> {
                         ),
                     for (final b in _foundAgents)
                       _PickTile(
-                        icon: Icons.smart_toy_outlined,
+                        icon: AppIcons.bot,
                         title: b.name,
                         bot: b,
                         userId:
@@ -2223,7 +2223,7 @@ class _NewChatPageState extends State<_NewChatPage> {
                       ),
                       for (final b in agents)
                         _PickTile(
-                          icon: Icons.smart_toy_outlined,
+                          icon: AppIcons.bot,
                           title: b.name,
                           bot: b,
                           userId:

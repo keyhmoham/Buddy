@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -106,7 +107,7 @@ class ChatComposer extends StatelessWidget {
                     border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
                   ),
                   child: Row(children: [
-                    Icon(c.editing ? Icons.edit_outlined : Icons.reply_rounded, size: 18, color: scheme.primary),
+                    Icon(c.editing ? AppIcons.pencil : AppIcons.reply, size: 18, color: scheme.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -114,20 +115,20 @@ class ChatComposer extends StatelessWidget {
                         Text(previewOf(c.message), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
                       ]),
                     ),
-                    IconButton(tooltip: context.l10n.cancel, visualDensity: VisualDensity.compact, onPressed: onClearContext, icon: const Icon(Icons.close_rounded, size: 18)),
+                    IconButton(tooltip: context.l10n.cancel, visualDensity: VisualDensity.compact, onPressed: onClearContext, icon: const Icon(AppIcons.close, size: 18)),
                   ]),
                 ),
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: _barHeight),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.center, spacing: AppSpacing.xs, children: [
                   if (canAttach && !editing)
-                    IconButton(key: const ValueKey('attach'), tooltip: context.l10n.attach, style: _buttonStyle(), onPressed: sending ? null : onAttach, icon: const Icon(Icons.add_rounded, size: 20)),
+                    IconButton(key: const ValueKey('attach'), tooltip: context.l10n.attach, style: _buttonStyle(), onPressed: sending ? null : onAttach, icon: const Icon(AppIcons.plus, size: 20)),
                   if (onAsk != null)
                     IconButton(
                       key: const ValueKey('ask-agent'),
                       tooltip: context.l10n.askAnAgentOnlyYouSee,
                       onPressed: onAsk,
-                      icon: const Icon(Icons.auto_awesome_rounded, size: 20),
+                      icon: const Icon(AppIcons.spark, size: 20),
                       style: _buttonStyle(background: scheme.tertiaryContainer, foreground: scheme.onTertiaryContainer),
                     ),
                   Expanded(
@@ -176,7 +177,7 @@ class ChatComposer extends StatelessWidget {
                         tooltip: editing ? context.l10n.saveEdit : context.l10n.sendTo(platformName),
                         style: _buttonStyle(),
                         onPressed: sending || empty ? null : onSend,
-                        icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(editing ? Icons.check_rounded : Icons.send_rounded, size: 20),
+                        icon: sending ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(editing ? AppIcons.check : AppIcons.send, size: 20),
                       );
                     },
                   ),

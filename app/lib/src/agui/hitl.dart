@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/theme/app_icons.dart';
 import '../core/theme/app_shape.dart';
 import '../core/theme/theme_surface.dart';
 import 'card_frame.dart';
@@ -72,7 +73,7 @@ class AgUiOption extends StatelessWidget {
                   children: [
                     if (picked) ...[
                       Icon(
-                        Icons.check_rounded,
+                        AppIcons.check,
                         size: 16,
                         color: scheme.onPrimary,
                       ),
@@ -249,7 +250,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
   Widget build(BuildContext context) {
     final answered = _answer != null;
     return AgUiCard(
-      icon: Icons.help_outline_rounded,
+      icon: AppIcons.circleQuestionMark,
       title: widget.question.isEmpty ? context.l10n.aQuestion : widget.question,
       children: [
         if (widget.options.isNotEmpty)
@@ -284,7 +285,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
                   onPressed: value.text.trim().isEmpty
                       ? null
                       : () => _send(_ctrl.text),
-                  icon: const Icon(Icons.send_rounded, size: 18),
+                  icon: const Icon(AppIcons.send, size: 18),
                 ),
               ),
             ],
@@ -328,7 +329,7 @@ class _AgUiChoicesCardState extends State<AgUiChoicesCard> {
   @override
   Widget build(BuildContext context) {
     return AgUiCard(
-      icon: Icons.touch_app_outlined,
+      icon: AppIcons.pointer,
       title: widget.label.isEmpty ? context.l10n.chooseOne : widget.label,
       children: [
         AgUiChoices(
@@ -390,7 +391,7 @@ class _AgUiConfirmState extends State<AgUiConfirm> {
   @override
   Widget build(BuildContext context) {
     return AgUiCard(
-      icon: Icons.help_outline_rounded,
+      icon: AppIcons.circleQuestionMark,
       title: context.l10n.data(widget.label),
       subtitle: widget.detail,
       children: [
@@ -585,7 +586,7 @@ class _AgUiFormState extends State<AgUiForm> {
     final scheme = Theme.of(context).colorScheme;
     final locked = _sent != null || widget.onReply == null;
     return AgUiCard(
-      icon: Icons.edit_note_rounded,
+      icon: AppIcons.notebookPen,
       title: widget.title.isEmpty ? context.l10n.aFewDetails : widget.title,
       children: [
         for (final f in _fields)

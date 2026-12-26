@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
@@ -20,17 +21,17 @@ Future<bool> showAgentConsent(BuildContext context, {required String platformNam
     context,
     Builder(
       builder: (ctx) => AppFormFrame(
-        icon: Icons.lock_person_outlined,
+        icon: AppIcons.lock,
         title: context.l10n.letYourAgentsReadThisChat,
         subtitle: context.l10n.whenYouAskAnAgentAbout(chatTitle),
         submit: context.l10n.allowForThisChat,
         onSubmit: () => Navigator.pop(ctx, true),
         children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _bullet(ctx, Icons.touch_app_outlined, context.l10n.onlyWhenYouAskAgentsDo),
-            _bullet(ctx, Icons.visibility_off_outlined, context.l10n.whatTheyWriteStaysWithYou(platformName)),
-            _bullet(ctx, Icons.send_outlined, context.l10n.sendingSomethingIsAlwaysYourOwn),
-            _bullet(ctx, Icons.toggle_off_outlined, context.l10n.youCanTurnThisOffFor),
+            _bullet(ctx, AppIcons.pointer, context.l10n.onlyWhenYouAskAgentsDo),
+            _bullet(ctx, AppIcons.eyeOff, context.l10n.whatTheyWriteStaysWithYou(platformName)),
+            _bullet(ctx, AppIcons.send, context.l10n.sendingSomethingIsAlwaysYourOwn),
+            _bullet(ctx, AppIcons.toggleLeft, context.l10n.youCanTurnThisOffFor),
           ]),
         ],
       ),
@@ -114,7 +115,7 @@ class _AskSheetState extends State<_AskSheet> {
   @override
   Widget build(BuildContext context) {
     return AppFormFrame(
-      icon: Icons.auto_awesome_rounded,
+      icon: AppIcons.spark,
       title: context.l10n.askAnAgent,
       subtitle: onlyYouNotice(widget.platformName),
       submit: context.l10n.ask,
@@ -124,7 +125,7 @@ class _AskSheetState extends State<_AskSheet> {
           if (widget.selectedCount != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Chip(avatar: const Icon(Icons.check_rounded, size: 16), label: Text(widget.selectedCount == 1 ? context.l10n.aboutTheMessageYouChose : context.l10n.aboutCountMessages('${widget.selectedCount}'))),
+              child: Chip(avatar: const Icon(AppIcons.check, size: 16), label: Text(widget.selectedCount == 1 ? context.l10n.aboutTheMessageYouChose : context.l10n.aboutCountMessages('${widget.selectedCount}'))),
             ),
           Wrap(spacing: 8, runSpacing: 4, children: [
             for (final q in quickAsks) ActionChip(label: Text(q.$1), onPressed: () => setState(() => _text.text = q.$2)),
@@ -141,7 +142,7 @@ class _AskSheetState extends State<_AskSheet> {
             onChanged: (v) => setState(() => _agent = v),
           ),
         AppSwitchCard(
-          icon: Icons.computer_outlined,
+          icon: AppIcons.monitor,
           title: context.l10n.useMyComputer,
           subtitle: context.l10n.letsItRunCodeAndOpen,
           value: _computer,
@@ -205,7 +206,7 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
   Future<void> _confirmSend(String text) async {
     final ok = await confirmAppAction(
       context,
-      icon: Icons.send_rounded,
+      icon: AppIcons.send,
       title: context.l10n.sendToAsYou(widget.platformName),
       message: context.l10n.thisWillBeSentNowAnd(text),
       action: context.l10n.send,
@@ -230,10 +231,10 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
           decoration: ThemeChrome.chatBubble(context, mine: false, agent: true),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              Icon(Icons.auto_awesome_rounded, size: 15, color: scheme.primary),
+              Icon(AppIcons.spark, size: 15, color: scheme.primary),
               const SizedBox(width: 6),
               Expanded(child: Text(onlyYouNotice(widget.platformName), style: muted.copyWith(fontWeight: FontWeight.w600))),
-              if (e.working) IconButton(tooltip: context.l10n.stop, visualDensity: VisualDensity.compact, onPressed: widget.onCancel, icon: const Icon(Icons.stop_circle_outlined, size: 20)),
+              if (e.working) IconButton(tooltip: context.l10n.stop, visualDensity: VisualDensity.compact, onPressed: widget.onCancel, icon: const Icon(AppIcons.circleStop, size: 20)),
             ]),
             const SizedBox(height: AppSpacing.xs),
             Text('${e.agentName.isEmpty ? context.l10n.youAskedPlain : context.l10n.youAskedAgent(e.agentName)}${e.about.isEmpty ? '' : ' · ${e.about}'}', style: muted),
@@ -251,19 +252,19 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
                 Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xxs, children: [
                   OutlinedButton.icon(
                     onPressed: () => Clipboard.setData(ClipboardData(text: _text(e))),
-                    icon: const Icon(Icons.copy_rounded, size: 16),
+                    icon: const Icon(AppIcons.copy, size: 16),
                     label: Text(context.l10n.copy),
                   ),
                   OutlinedButton.icon(
                     key: const ValueKey('use-as-draft'),
                     onPressed: () => widget.onUseAsDraft(_text(e)),
-                    icon: const Icon(Icons.edit_note_rounded, size: 18),
+                    icon: const Icon(AppIcons.notebookPen, size: 18),
                     label: Text(context.l10n.useAsDraft),
                   ),
                   FilledButton.tonalIcon(
                     key: const ValueKey('send-as-me'),
                     onPressed: () => _confirmSend(_text(e)),
-                    icon: const Icon(Icons.send_rounded, size: 16),
+                    icon: const Icon(AppIcons.send, size: 16),
                     label: Text(context.l10n.sendAsMe),
                   ),
                 ]),
@@ -295,7 +296,7 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
                 final a = _answer.text.trim();
                 if (a.isNotEmpty) widget.onAnswer(a);
               },
-              icon: const Icon(Icons.send_rounded),
+              icon: const Icon(AppIcons.send),
             ),
           ]),
       ]);

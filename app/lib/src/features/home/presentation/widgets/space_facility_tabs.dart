@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/models/bot.dart';
@@ -81,7 +82,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
     final ok = await showAppDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.restart_alt_rounded),
+        icon: const Icon(AppIcons.rotateCcw),
         title: Text(context.l10n.replaceTheComputer),
         content: Text(
           context.l10n.itIsRebuiltFromTheLatest,
@@ -154,7 +155,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
           const SizedBox(height: 6),
           Row(
             children: [
-              Icon(Icons.cloud_off_rounded, size: 13, color: scheme.error),
+              Icon(AppIcons.cloudOff, size: 13, color: scheme.error),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
@@ -168,7 +169,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
         const SizedBox(height: 14),
         FilledButton.icon(
           onPressed: _open,
-          icon: const Icon(Icons.open_in_full_rounded, size: 17),
+          icon: const Icon(AppIcons.maximize2, size: 17),
           label: Text(context.l10n.open),
         ),
         const SizedBox(height: 8),
@@ -183,8 +184,8 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
                           : _do(_computer.wake, 'Wake failed'),
                 icon: Icon(
                   awake
-                      ? Icons.bedtime_outlined
-                      : Icons.power_settings_new_rounded,
+                      ? AppIcons.moon
+                      : AppIcons.power,
                   size: 17,
                 ),
                 label: Text(awake ? context.l10n.sleep : context.l10n.wakeUp),
@@ -196,7 +197,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
                 onPressed: busy || state == ComputerState.none
                     ? null
                     : _replace,
-                icon: const Icon(Icons.restart_alt_rounded, size: 17),
+                icon: const Icon(AppIcons.rotateCcw, size: 17),
                 label: Text(context.l10n.replace),
               ),
             ),
@@ -382,7 +383,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
               children: [
                 _WhoseChip(
                   label: context.l10n.shared,
-                  icon: Icons.groups_2_outlined,
+                  icon: AppIcons.usersRound,
                   selected: _agent.isEmpty,
                   onTap: () => _choose(''),
                 ),
@@ -420,7 +421,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                     child: Row(
                       children: [
                         Icon(
-                          Icons.description_outlined,
+                          AppIcons.fileText,
                           size: 15,
                           color: scheme.onSurfaceVariant,
                         ),
@@ -462,8 +463,8 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                           onPressed: _loading
                               ? null
                               : () => setState(() => _preview = !_preview),
-                          icon: const Icon(Icons.visibility_outlined),
-                          selectedIcon: const Icon(Icons.edit_outlined),
+                          icon: const Icon(AppIcons.eye),
+                          selectedIcon: const Icon(AppIcons.pencil),
                         ),
                       ],
                     ),
@@ -538,7 +539,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Icon(
-                          _dirty ? Icons.save_outlined : Icons.check_rounded,
+                          _dirty ? AppIcons.save : AppIcons.check,
                           size: 17,
                         ),
                   label: Text(_dirty ? context.l10n.save : context.l10n.saved),
@@ -684,7 +685,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
     final ok = await showAppDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.link_off_rounded),
+        icon: const Icon(AppIcons.unlink),
         title: Text(context.l10n.remove5(p.title)),
         content: Text(
           context.l10n.itsLinkStopsWorkingTheApp,
@@ -722,7 +723,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
       children: [
         FilledButton.tonalIcon(
           onPressed: _publish,
-          icon: const Icon(Icons.add_link_rounded, size: 17),
+          icon: const Icon(AppIcons.link, size: 17),
           label: Text(context.l10n.publishAPort),
         ),
         const SizedBox(height: 10),
@@ -740,7 +741,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
                             const SizedBox(height: 24),
                             PanelEmpty(
                               compact: true,
-                              icon: Icons.web_asset_rounded,
+                              icon: AppIcons.appWindow,
                               title: context.l10n.noPreviewsYet,
                               message:
                                   context.l10n.whenAnAppRunsOnThe,
@@ -850,7 +851,7 @@ class _PreviewCard extends StatelessWidget {
                         value: 'copy',
                         child: ListTile(
                           dense: true,
-                          leading: const Icon(Icons.link_rounded),
+                          leading: const Icon(AppIcons.link),
                           title: Text(context.l10n.copyLink),
                         ),
                       ),
@@ -858,7 +859,7 @@ class _PreviewCard extends StatelessWidget {
                         value: 'remove',
                         child: ListTile(
                           dense: true,
-                          leading: const Icon(Icons.link_off_rounded),
+                          leading: const Icon(AppIcons.unlink),
                           title: Text(context.l10n.remove),
                         ),
                       ),
@@ -937,7 +938,7 @@ class _PublishDialogState extends State<_PublishDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    icon: const Icon(Icons.add_link_rounded),
+    icon: const Icon(AppIcons.link),
     title: Text(context.l10n.publishAPort),
     content: SizedBox(
       width: 340,

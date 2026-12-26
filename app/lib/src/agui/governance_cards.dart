@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/theme/app_icons.dart';
 import '../core/theme/theme_surface.dart';
 import 'card_frame.dart';
 
@@ -117,7 +118,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
     final p = widget.props;
     final site = '${p['site'] ?? ''}';
     return AgUiCard(
-      icon: Icons.key_rounded,
+      icon: AppIcons.keyRound,
       title: context.l10n.anAgentNeedsThing('${p['name'] ?? context.l10n.aCredential}'),
       subtitle: site.isEmpty ? '' : context.l10n.forLabel(site),
       status: done,
@@ -149,7 +150,7 @@ class _AgUiSecretState extends State<AgUiSecret> {
               labelText: '${p['name'] ?? 'Secret'}',
               suffixIcon: IconButton(
                 tooltip: hidden ? context.l10n.showLabel : context.l10n.hideLabel,
-                icon: Icon(hidden ? Icons.visibility : Icons.visibility_off),
+                icon: Icon(hidden ? AppIcons.eye : AppIcons.eyeOff),
                 onPressed: () => setState(() => hidden = !hidden),
               ),
             ),
@@ -254,7 +255,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
     final a = AgUiActions.of(context);
     final held = status == 'controlled';
     return AgUiCard(
-      icon: Icons.back_hand_outlined,
+      icon: AppIcons.hand,
       tone: held ? AgUiTone.success : AgUiTone.info,
       title: context.l10n.yourTurnOnTheProjectComputer,
       status: held
@@ -291,7 +292,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
             children: [
               FilledButton.icon(
                 onPressed: busy ? null : () => _run('control_release'),
-                icon: const Icon(Icons.smart_toy_outlined, size: 18),
+                icon: const Icon(AppIcons.bot, size: 18),
                 label: Text(context.l10n.handBackToTheAgents),
               ),
               if (a.onOpenComputer != null)
@@ -308,7 +309,7 @@ class _AgUiHandoverState extends State<AgUiHandover> {
             alignment: AlignmentDirectional.centerStart,
             child: FilledButton.icon(
               onPressed: busy ? null : () => _run('control_take'),
-              icon: const Icon(Icons.mouse_outlined, size: 18),
+              icon: const Icon(AppIcons.mouse, size: 18),
               label: Text(context.l10n.takeControl),
             ),
           ),
@@ -357,7 +358,7 @@ class _AgUiSuggestionState extends State<AgUiSuggestion> {
     final p = widget.props;
     final a = AgUiActions.of(context);
     return AgUiCard(
-      icon: Icons.lightbulb_outline_rounded,
+      icon: AppIcons.lightbulb,
       title: '${p['title'] ?? 'A suggestion'}',
       status: done,
       statusTone: done == appL10n.data('Started') ? AgUiTone.success : AgUiTone.neutral,
@@ -408,7 +409,7 @@ class AgUiConnect extends StatelessWidget {
     final build = AgUiActions.of(context)?.connectBuilder;
     if (build != null) return build(context, props);
     return AgUiCard(
-      icon: Icons.login_rounded,
+      icon: AppIcons.logIn,
       title: context.l10n.signInToApp('${props['name'] ?? context.l10n.anApp}'),
       children: [
         _note(context, context.l10n.openThisConversationInTheApp2),

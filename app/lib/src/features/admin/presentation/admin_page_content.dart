@@ -8,6 +8,8 @@ import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_inputs.dart';
@@ -202,7 +204,7 @@ class _AppPageContentState extends State<AdminPageContent> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Icon(
-                    Icons.cloud_off_rounded,
+                    AppIcons.cloudOff,
                     color: Theme.of(context).colorScheme.onErrorContainer,
                   ),
                   const SizedBox(width: 12),
@@ -411,7 +413,7 @@ class _AppPageContentState extends State<AdminPageContent> {
       await showAppDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          icon: const Icon(Icons.help_outline_rounded),
+          icon: const Icon(AppIcons.circleQuestionMark),
           title: AdminText(title),
           content: AdminText(message),
           actions: [

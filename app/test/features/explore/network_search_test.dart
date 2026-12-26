@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/core/theme/default_theme_packs.dart';
 import 'package:buddy/src/data/models/messenger.dart';
@@ -383,7 +384,7 @@ void main() {
       api.answers['bluesky/posts'] = FindPage(hits: [post('p1', 'look', warning: 'sensitive', media: const BridgedMedia(url: 'media/x', mime: 'image/png', name: 'x', size: 1, width: 10, height: 10, durationMs: 0))]);
       await pump(t);
       await type(t, 'cats');
-      expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+      expect(find.byIcon(AppIcons.eyeOff), findsOneWidget);
       await t.tap(find.textContaining('look', findRichText: true));
       await t.pumpAndSettle();
       expect(find.text('Show it'), findsOneWidget);

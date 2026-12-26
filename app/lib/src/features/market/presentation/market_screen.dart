@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/models/space.dart';
-import '../../../shared/widgets/design/line_icon.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/page_app_bar.dart';
 import '../../agents/presentation/agents_screen.dart';
@@ -246,14 +246,14 @@ class _MarketScreenState extends State<MarketScreen> {
         actions: [
           Builder(
             builder: (context) => RoundAction(
-              icon: LineIcons.plus,
+              icon: AppIcons.plus,
               tooltip: l.create,
               primary: true,
               onPressed: () async {
                 final picked = await showButtonMenu<String>(context, [
-                  menuItem('agent', LineIcons.bot, exploreText(context, 'New agent', 'عامل تازه')),
-                  menuItem('tool', LineIcons.miniApps, exploreText(context, 'New app', 'برنامه‌ی تازه')),
-                  menuItem('publish', LineIcons.megaphone, l.publish),
+                  menuItem('agent', AppIcons.bot, exploreText(context, 'New agent', 'عامل تازه')),
+                  menuItem('tool', AppIcons.miniApps, exploreText(context, 'New app', 'برنامه‌ی تازه')),
+                  menuItem('publish', AppIcons.megaphone, l.publish),
                 ]);
                 if (picked != null && mounted) await _add(picked);
               },
@@ -282,7 +282,7 @@ class _MarketScreenState extends State<MarketScreen> {
                   trailing: search.text.isEmpty
                       ? null
                       : RoundAction(
-                          icon: LineIcons.close,
+                          icon: AppIcons.close,
                           iconSize: 20,
                           tooltip: l.clear,
                           onPressed: () {
@@ -339,7 +339,7 @@ class _MarketScreenState extends State<MarketScreen> {
         padding: padding,
         children: [
           NothingHere(
-            icon: LineIcons.warning,
+            icon: AppIcons.warning,
             title: exploreText(
               context,
               'The Store did not load',
@@ -507,11 +507,11 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Widget _nothing(_Feed? feed) => _query.isNotEmpty
       ? NothingHere(
-          icon: LineIcons.search,
+          icon: AppIcons.search,
           title: exploreText(context, 'Nothing found', 'چیزی پیدا نشد'),
         )
       : NothingHere(
-          icon: feed == _apps ? LineIcons.miniApps : LineIcons.bot,
+          icon: feed == _apps ? AppIcons.miniApps : AppIcons.bot,
           title: context.l10n.nothingPublishedHereYet,
           text: feed == _apps
               ? context.l10n.appsAppearHereWhenCreatorsPublish
@@ -590,7 +590,7 @@ class _ListingRow extends StatelessWidget {
             const SizedBox(height: 16),
             WideButton(
               label: context.l10n.addToASpace,
-              icon: LineIcons.plus,
+              icon: AppIcons.plus,
               onPressed: () {
                 Navigator.of(sheet).pop();
                 onGet();
@@ -754,7 +754,7 @@ class _AddToDialogState extends State<_AddToDialog> {
                 IconButton(
                   tooltip: context.l10n.close,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),
@@ -781,14 +781,14 @@ class _AddToDialogState extends State<_AddToDialog> {
     }
     if (_error != null) {
       return PanelEmpty(
-        icon: Icons.error_outline_rounded,
+        icon: AppIcons.circleAlert,
         title: context.l10n.couldNotLoadSpaces,
         message: _error!,
       );
     }
     if (_workspaces.isEmpty && _directs.isEmpty) {
       return PanelEmpty(
-        icon: Icons.workspaces_outlined,
+        icon: AppIcons.boxes,
         title: context.l10n.noSpacesYet,
         message:
             context.l10n.createAWorkspaceOrOpenA,
@@ -815,7 +815,7 @@ class _AddToDialogState extends State<_AddToDialog> {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
       leading: Icon(
-        choice.direct ? Icons.forum_rounded : Icons.workspaces_rounded,
+        choice.direct ? AppIcons.messagesSquare : AppIcons.boxes,
         color: scheme.primary,
       ),
       title: Text(
@@ -909,7 +909,7 @@ class _PublishDialogState extends State<_PublishDialog> {
     final scheme = Theme.of(context).colorScheme;
     final shown = _bots.where((b) => b.kind == _type).toList();
     return AppFormFrame(
-      icon: Icons.storefront_outlined,
+      icon: AppIcons.store,
       title: context.l10n.publishToTheMarket,
       subtitle: context.l10n.pickOneOfYourBotsAnd,
       submit: context.l10n.publish,
@@ -932,8 +932,8 @@ class _PublishDialogState extends State<_PublishDialog> {
               _selected = match.isEmpty ? null : match.first;
             }),
             choices: [
-              AppChoice('agent', context.l10n.agent, icon: Icons.smart_toy_outlined),
-              AppChoice('tool', context.l10n.app, icon: Icons.apps_outlined),
+              AppChoice('agent', context.l10n.agent, icon: AppIcons.bot),
+              AppChoice('tool', context.l10n.app, icon: AppIcons.layoutGrid),
             ],
           ),
           Column(
@@ -978,7 +978,7 @@ class _PublishDialogState extends State<_PublishDialog> {
                       subtitle: Text('${b.kindLabel} · ${b.status}'),
                       trailing: _selected?.id == b.id
                           ? Icon(
-                              Icons.check_circle_rounded,
+                              AppIcons.circleCheck,
                               color: scheme.primary,
                             )
                           : null,

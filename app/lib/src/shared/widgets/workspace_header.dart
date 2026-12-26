@@ -6,6 +6,7 @@ import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_surfaces.dart';
@@ -230,7 +231,7 @@ class WorkspaceHeader extends StatelessWidget {
             label: Text(
               unreadNotifications > 99 ? '99+' : '$unreadNotifications',
             ),
-            child: const Icon(Icons.notifications_none_rounded),
+            child: const Icon(AppIcons.bell),
           ),
         )
       else if (onBackToFeed != null)
@@ -239,27 +240,27 @@ class WorkspaceHeader extends StatelessWidget {
           style: iconStyle,
           tooltip: context.l10n.home,
           onPressed: onBackToFeed,
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(AppIcons.chevronBack),
         ),
       if (onOpenLibrary != null)
         IconButton(
           style: iconStyle,
           tooltip: context.l10n.libraryLabel,
           onPressed: onOpenLibrary,
-          icon: const Icon(Icons.menu_rounded),
+          icon: const Icon(AppIcons.menu),
         ),
       // Room path (hall shortcut + room title) is desktop-only;
       // on phones the Desk / Feed|Chat tabs already cover
       // navigation.
       if (room != null && !compact) ...[
         const SizedBox(width: 4),
-        const Icon(Icons.chevron_right_rounded, size: 18),
+        const Icon(AppIcons.chevronForward, size: 18),
         if (onGoHome != null)
           IconButton(
             style: iconStyle,
             onPressed: onGoHome,
             tooltip: context.l10n.workspaceHome,
-            icon: const Icon(Icons.home_outlined),
+            icon: const Icon(AppIcons.house),
           ),
         Flexible(
           child: Text(
@@ -276,7 +277,7 @@ class WorkspaceHeader extends StatelessWidget {
         IconButton.filledTonal(
           style: iconStyle,
           onPressed: onOpenAdmin,
-          icon: const Icon(Icons.space_dashboard_outlined),
+          icon: const Icon(AppIcons.layoutDashboard),
         ),
         const SizedBox(width: 6),
       ],
@@ -285,7 +286,7 @@ class WorkspaceHeader extends StatelessWidget {
           style: iconStyle,
           tooltip: context.l10n.spaceFeed,
           onPressed: onOpenSpaceFeed,
-          icon: const Icon(Icons.dynamic_feed_outlined),
+          icon: const Icon(AppIcons.feed),
         ),
         const SizedBox(width: 4),
       ],
@@ -294,12 +295,12 @@ class WorkspaceHeader extends StatelessWidget {
           style: iconStyle,
           tooltip: context.l10n.widgetsWindows,
           onPressed: onOpenWidgetsLibrary,
-          icon: const Icon(Icons.widgets_outlined),
+          icon: const Icon(AppIcons.miniApps),
         ),
       if (menuActions.isNotEmpty)
         AppPopupMenuButton<MenuAction>(
           tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-          icon: const Icon(Icons.more_vert_rounded),
+          icon: const Icon(AppIcons.more),
           iconSize: 20,
           padding: EdgeInsets.zero,
           onSelected: (a) => a.onTap(),
@@ -481,13 +482,13 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                   IconButton(
                     tooltip: context.l10n.libraryLabel,
                     onPressed: onOpenLibrary,
-                    icon: const Icon(Icons.menu_rounded),
+                    icon: const Icon(AppIcons.menu),
                   ),
                 if (onBackToFeed != null)
                   IconButton(
                     tooltip: context.l10n.home,
                     onPressed: onBackToFeed,
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: const Icon(AppIcons.chevronBack),
                   ),
                 if (onOpenNotifications != null)
                   IconButton(
@@ -501,7 +502,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                             ? '99+'
                             : '$unreadNotifications',
                       ),
-                      child: const Icon(Icons.notifications_none_rounded),
+                      child: const Icon(AppIcons.bell),
                     ),
                   ),
                 const SizedBox(width: 8),
@@ -517,33 +518,33 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                   IconButton(
                     tooltip: context.l10n.workspaceHome,
                     onPressed: onGoHome,
-                    icon: const Icon(Icons.home_outlined),
+                    icon: const Icon(AppIcons.house),
                   ),
                 if (onOpenAdmin != null)
                   IconButton.filledTonal(
                     style: iconStyle,
                     tooltip: context.l10n.admin,
                     onPressed: onOpenAdmin,
-                    icon: const Icon(Icons.space_dashboard_outlined),
+                    icon: const Icon(AppIcons.layoutDashboard),
                   ),
                 if (onOpenSpaceFeed != null)
                   IconButton(
                     style: iconStyle,
                     tooltip: context.l10n.spaceFeed,
                     onPressed: onOpenSpaceFeed,
-                    icon: const Icon(Icons.dynamic_feed_outlined),
+                    icon: const Icon(AppIcons.feed),
                   ),
                 if (onOpenWidgetsLibrary != null)
                   IconButton(
                     style: iconStyle,
                     tooltip: context.l10n.widgetsWindows,
                     onPressed: onOpenWidgetsLibrary,
-                    icon: const Icon(Icons.widgets_outlined),
+                    icon: const Icon(AppIcons.miniApps),
                   ),
                 if (menuActions.isNotEmpty)
                   AppPopupMenuButton<MenuAction>(
                     tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-                    icon: const Icon(Icons.more_vert_rounded),
+                    icon: const Icon(AppIcons.more),
                     onSelected: (a) => a.onTap(),
                     itemBuilder: (_) => [
                       for (final a in menuActions)
@@ -843,8 +844,8 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                   children: [
                     SkySectionHeader(
                       icon: embedded
-                          ? Icons.workspaces_rounded
-                          : Icons.rocket_launch_rounded,
+                          ? AppIcons.boxes
+                          : AppIcons.rocket,
                       title: embedded
                           ? context.l10n.spaces
                           : context.l10n.switchWorkspace,
@@ -928,7 +929,7 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                                     accent: scheme.primary,
                                     title: context.l10n.home,
                                     subtitle: context.l10n.yourFeed,
-                                    icon: Icons.home_rounded,
+                                    icon: AppIcons.house,
                                     onTap: widget.onOpenFeed!,
                                   );
                                   return StaggerIn(
@@ -1055,7 +1056,7 @@ class _DockedHere extends StatelessWidget {
               size: faceSize,
               borderRadius: faceCorners,
               backgroundColor: accent.withValues(alpha: .2),
-              child: Icon(Icons.home_rounded, color: accent),
+              child: Icon(AppIcons.house, color: accent),
             )
           : AvatarFace(
               size: faceSize,
@@ -1191,7 +1192,7 @@ class _DockedHere extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.north_east_rounded,
+                  AppIcons.arrowUpRight,
                   size: 18,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -1362,7 +1363,7 @@ class _PortalTile extends StatelessWidget {
                       const Spacer(),
                       if (selected)
                         Icon(
-                          Icons.check_circle_rounded,
+                          AppIcons.circleCheck,
                           size: dense ? 16 : 18,
                           color: accent,
                         ),
@@ -1400,7 +1401,7 @@ class _PortalTile extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     onPressed: onSettings,
                     icon: Icon(
-                      Icons.settings_outlined,
+                      AppIcons.settings,
                       size: dense ? 15 : 17,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -1451,7 +1452,7 @@ class _NewPortalTile extends StatelessWidget {
                     color: scheme.primary.withValues(alpha: .12),
                   ),
                   child: Icon(
-                    Icons.add_rounded,
+                    AppIcons.plus,
                     color: scheme.primary,
                     size: dense ? 20 : 24,
                   ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../core/theme/theme_surface.dart';
@@ -115,7 +116,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
     if (_error != null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.history_toggle_off_rounded,
+          Icon(AppIcons.clock,
               size: 36, color: scheme.onSurfaceVariant),
           const SizedBox(height: 10),
           Text(context.l10n.couldNotLoadEditHistory,

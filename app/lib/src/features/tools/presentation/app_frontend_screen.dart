@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/bot.dart';
 import '../../../elpian/elpian.dart';
 import '../../../shared/widgets/page_app_bar.dart';
@@ -77,7 +78,7 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
           if (_source != null)
             IconButton(
               tooltip: 'Reload app',
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(AppIcons.refreshCw),
               onPressed: () {
                 setState(() => _loading = true);
                 _load();
@@ -98,7 +99,7 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.error_outline_rounded,
+            Icon(AppIcons.circleAlert,
                 size: 44, color: AppColors.dangerOf(context)),
             const SizedBox(height: 12),
             const Text('Could not load the app',

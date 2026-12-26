@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/default_theme_packs.dart';
@@ -15,6 +16,7 @@ import '../../../core/theme/theme_pack_controller.dart';
 import '../../../core/theme/theme_ui_spec.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/sky_ui.dart';
 
 Future<void> showThemeStudio(
@@ -250,7 +252,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen>
             child: Row(
               children: [
                 SkyIconBadge(
-                  icon: Icons.design_services_rounded,
+                  icon: AppIcons.pencilRuler,
                   accent: scheme.primary,
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -275,22 +277,22 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen>
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            child: SegmentedButton<int>(
-              segments: [
-                ButtonSegment(value: 0, label: Text(context.l10n.language), icon: const Icon(Icons.auto_awesome_rounded)),
-                ButtonSegment(value: 1, label: Text(context.l10n.controls), icon: const Icon(Icons.widgets_outlined)),
-                const ButtonSegment(value: 2, label: Text('JSON'), icon: Icon(Icons.data_object_rounded)),
-              ],
-              selected: {_tabs.index},
-              onSelectionChanged: (v) {
-                _tabs.index = v.first;
+            child: SegmentedChoice<int>(
+              choices: {
+                0: context.l10n.language,
+                1: context.l10n.controls,
+                2: 'JSON',
+              },
+              value: _tabs.index,
+              onChanged: (v) {
+                _tabs.index = v;
                 setState(() {});
               },
             ),
@@ -652,7 +654,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen>
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: _syncJsonIntoDraft,
-            icon: const Icon(Icons.sync_rounded),
+            icon: const Icon(AppIcons.refreshCw),
             label: Text(context.l10n.applyJsonToDraft),
           ),
         ),
@@ -690,7 +692,7 @@ class _LanguagePreview extends StatelessWidget {
                 OutlinedButton(onPressed: () {}, child: Text(context.l10n.outline)),
                 TextButton(onPressed: () {}, child: Text(context.l10n.text)),
                 Chip(label: Text(context.l10n.chip)),
-                SkyFab(onPressed: () {}, icon: Icons.add_rounded, mini: true),
+                SkyFab(onPressed: () {}, icon: AppIcons.plus, mini: true),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/design_language.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -55,7 +56,7 @@ class DeskDock extends StatelessWidget {
               children: [
                 _DockButton(
                   size: item,
-                  icon: Icons.space_dashboard_rounded,
+                  icon: AppIcons.layoutDashboard,
                   tooltip: context.l10n.pinnedDesk,
                   badge: controller.state.pins.length,
                   selected: controller.pinnedOpen,
@@ -97,7 +98,7 @@ class DeskDock extends StatelessWidget {
                           padding: const EdgeInsetsDirectional.only(start: 6),
                           child: _DockButton(
                             size: item,
-                            icon: Icons.view_quilt_rounded,
+                            icon: AppIcons.panelsTopLeft,
                             tooltip: context.l10n.showAllWindows,
                             onTap: () => controller.focusOn(null),
                           ),
@@ -221,8 +222,8 @@ class _DockToolState extends State<_DockTool> {
           child: ListTile(
             dense: true,
             leading: Icon(widget.selected
-                ? Icons.view_quilt_rounded
-                : Icons.filter_center_focus_rounded),
+                ? AppIcons.panelsTopLeft
+                : AppIcons.scan),
             title: Text(widget.selected
                 ? context.l10n.showAllWindows
                 : context.l10n.showOnly(widget.name)),
@@ -232,7 +233,7 @@ class _DockToolState extends State<_DockTool> {
           value: 'close',
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.close_rounded),
+            leading: const Icon(AppIcons.close),
             title: Text(context.l10n.close2(windows)),
           ),
         ),
@@ -308,7 +309,7 @@ class _DockToolState extends State<_DockTool> {
                                   onTap: widget.onClose,
                                   child: Padding(
                                     padding: const EdgeInsets.all(2),
-                                    child: Icon(Icons.close_rounded,
+                                    child: Icon(AppIcons.close,
                                         size: 13,
                                         color: scheme.onInverseSurface),
                                   ),

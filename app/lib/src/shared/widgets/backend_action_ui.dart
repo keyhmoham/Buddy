@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/formatting/billing_units.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import 'app_form.dart';
 import 'app_inputs.dart';
 import 'glass_surface.dart';
@@ -635,18 +636,18 @@ const _structuredObjects = {
 };
 
 const _actionIcons = <String, IconData>{
-  'users': Icons.person_outline_rounded,
-  'finance': Icons.account_balance_wallet_outlined,
-  'spaces': Icons.workspaces_outline,
-  'bots': Icons.smart_toy_outlined,
-  'market': Icons.storefront_outlined,
-  'tools': Icons.build_outlined,
-  'talent': Icons.badge_outlined,
-  'admin': Icons.admin_panel_settings_outlined,
-  'routines': Icons.schedule_rounded,
-  'auth': Icons.manage_accounts_outlined,
-  'usage': Icons.query_stats_rounded,
-  'llm': Icons.memory_rounded,
+  'users': AppIcons.person,
+  'finance': AppIcons.wallet,
+  'spaces': AppIcons.boxes,
+  'bots': AppIcons.bot,
+  'market': AppIcons.store,
+  'tools': AppIcons.wrench,
+  'talent': AppIcons.idCard,
+  'admin': AppIcons.shieldUser,
+  'routines': AppIcons.clock,
+  'auth': AppIcons.userRoundCog,
+  'usage': AppIcons.chartLine,
+  'llm': AppIcons.brain,
 };
 
 /// Opens the standard validated action form used by every backend operation.
@@ -865,8 +866,8 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
     return AppFormFrame(
       formKey: formKey,
       icon: destructive
-          ? Icons.warning_amber_rounded
-          : _actionIcons[widget.namespace] ?? Icons.tune_rounded,
+          ? AppIcons.warning
+          : _actionIcons[widget.namespace] ?? AppIcons.filter,
       title: appL10n.data(_actionTitles[key] ?? _humanLabel(widget.action)),
       subtitle: switch (_actionDescriptions[key] ??
           (destructive ? 'This action can remove or disable data.' : null)) {
@@ -995,7 +996,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
                 onSelected: (_) => setState(() => f.value = null),
               ),
               ActionChip(
-                avatar: const Icon(Icons.schedule_rounded, size: 18),
+                avatar: const Icon(AppIcons.clock, size: 18),
                 label: Text(
                   time == null ? context.l10n.pickATime : time.format(context),
                 ),
@@ -1135,8 +1136,8 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
                 ),
                 icon: Icon(
                   hidden
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
+                      ? AppIcons.eye
+                      : AppIcons.eyeOff,
                 ),
               )
             : null,
@@ -1185,8 +1186,8 @@ class BackendResultView extends StatelessWidget {
               initiallyExpanded: true,
               leading: Icon(
                 entry.value is Map && (entry.value as Map).containsKey('error')
-                    ? Icons.error_outline_rounded
-                    : Icons.cloud_done_outlined,
+                    ? AppIcons.circleAlert
+                    : AppIcons.cloudCheck,
               ),
               title: Text(
                 entry.key,

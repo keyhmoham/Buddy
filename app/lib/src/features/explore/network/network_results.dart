@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/design_palette.dart';
+import '../../../core/theme/theme_chrome.dart';
 import '../../../data/models/messenger_find.dart';
-import '../../../shared/widgets/design/line_icon.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/profile_menu.dart' show openMessengerSettings;
 import '../../bridges/chat/media_view.dart' show durationLabel, humanSize;
@@ -61,7 +62,7 @@ Future<bool> _agreeToRisk(BuildContext context, FindSource s) async =>
       builder: (c) {
         final net = networkName(s.platform);
         return AlertDialog(
-          icon: const Icon(Icons.shield_outlined),
+          icon: const Icon(AppIcons.shield),
           title: Text(exploreText(c, 'Search $net from here?', 'از اینجا در $net جستجو شود؟')),
           content: Text(exploreText(c, '$net does not allow other apps to search with your account, and may limit or suspend it. Turn this on only if you accept that.', '$net اجازه نمی‌دهد برنامه‌های دیگر با حساب شما جستجو کنند و ممکن است حساب را محدود یا مسدود کند. فقط اگر این را می‌پذیرید روشن کنید.')),
           actions: [
@@ -99,11 +100,11 @@ class SourcesSheet extends StatelessWidget {
             return MergeSemantics(
               child: AppRow(
                 key: ValueKey('find-source-${s.key}${own ? '-careful' : ''}'),
-                leading: own ? const IconTile(LineIcons.warning, warning: true) : PlatformBadge(platform: s.platform, size: AppMetrics.avatar),
+                leading: own ? const IconTile(AppIcons.warning, warning: true) : PlatformBadge(platform: s.platform, size: AppMetrics.avatar),
                 title: own ? kinds(s, true) : (s.name == net ? net : '$net · ${s.name}'),
                 subtitle: Text(risky ? '${own ? '' : '${kinds(s, true)}. '}${exploreText(context, 'May get your account limited', 'ممکن است حساب شما را محدود کند')}' : kinds(s, false), maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
                 onTap: () => unawaited(set(!on)),
-                end: Switch(value: on, onChanged: (v) => unawaited(set(v))),
+                end: PackSwitch(value: on, onChanged: (v) => unawaited(set(v))),
               ),
             );
           }
@@ -120,7 +121,7 @@ class SourcesSheet extends StatelessWidget {
               ]),
               const SizedBox(height: 12),
               WideButton(
-                icon: LineIcons.plus,
+                icon: AppIcons.plus,
                 label: exploreText(context, 'Connect a messenger', 'اتصال پیام‌رسان'),
                 onPressed: () {
                   final root = Navigator.of(context, rootNavigator: true).context;
@@ -480,7 +481,7 @@ class FoundMediaGrid extends StatelessWidget {
                 covered: f.hit.sensitive,
                 child: url != null
                     ? FoundPicture(url: url)
-                    : Center(child: Icon(search.media == 'photo' ? Icons.image_outlined : Icons.play_circle_fill_rounded, size: 34, color: scheme.primary)),
+                    : Center(child: Icon(search.media == 'photo' ? AppIcons.image : AppIcons.circlePlay, size: 34, color: scheme.primary)),
               ),
               PositionedDirectional(start: 4, bottom: 4, child: NetworkMark(network: f.source.platform, size: 16)),
               if ((media?.durationMs ?? 0) > 0)

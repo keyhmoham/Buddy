@@ -304,7 +304,7 @@ class _SocialFeedState extends State<_SocialFeed> {
       borderRadius: shell.radius,
       child: Row(
         children: [
-          const Icon(Icons.edit_note_rounded, size: 18),
+          const Icon(AppIcons.notebookPen, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -323,7 +323,7 @@ class _SocialFeedState extends State<_SocialFeed> {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.add_rounded, size: 20),
+                : const Icon(AppIcons.plus, size: 20),
           ),
         ],
       ),

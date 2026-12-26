@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/services/buddy_service.dart';
@@ -248,7 +249,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14)),
                 ),
-                child: Icon(Icons.extension_outlined,
+                child: Icon(AppIcons.puzzle,
                     color: ThemeRoles.wellInk(context), size: 22),
               ),
               const SizedBox(width: 12),
@@ -339,7 +340,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.add_link_rounded),
+                      : const Icon(AppIcons.link),
                   label: Text(context.l10n.addServer)),
             ),
             if (_step != null) ...[

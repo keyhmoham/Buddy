@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -278,7 +279,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final ok = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.delete_outline_rounded),
+        icon: const Icon(AppIcons.trash2),
         title: Text(context.l10n.deleteThisComment),
         content: Text(context.l10n.itIsRemovedForEveryone),
         actions: [
@@ -396,7 +397,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
         IconButton(
           tooltip: context.l10n.close,
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close_rounded),
+          icon: const Icon(AppIcons.close),
         ),
       ],
     ),
@@ -421,12 +422,12 @@ class _CommentsSheetState extends State<CommentsSheet> {
         children: [
           preview,
           _EmptyState(
-            icon: Icons.cloud_off_rounded,
+            icon: AppIcons.cloudOff,
             title: context.l10n.commentsCouldNotBeLoaded,
             text: context.l10n.checkYourConnectionAndTryAgain,
             action: FilledButton.tonalIcon(
               onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded, size: 18),
+              icon: const Icon(AppIcons.refreshCw, size: 18),
               label: Text(context.l10n.retry),
             ),
           ),
@@ -438,7 +439,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
         children: [
           preview,
           _EmptyState(
-            icon: Icons.forum_outlined,
+            icon: AppIcons.messagesSquare,
             title: context.l10n.noCommentsYet,
             text: context.l10n.startTheConversationBeTheFirst,
             action: TextButton(
@@ -554,7 +555,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                         height: 18,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.arrow_upward_rounded),
+                    : const Icon(AppIcons.arrowUp),
               ),
             ),
           ],
@@ -718,15 +719,15 @@ class _CommentTile extends StatelessWidget {
                     children: [
                       _TextAction(
                         icon: comment.likedByMe
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
+                            ? AppIcons.heartFilled
+                            : AppIcons.heart,
                         label: comment.likes > 0 ? '${comment.likes}' : context.l10n.like,
                         tooltip: comment.likedByMe ? context.l10n.unlike : context.l10n.like,
                         color: comment.likedByMe ? scheme.primary : null,
                         onTap: onLike,
                       ),
                       _TextAction(
-                        icon: Icons.reply_rounded,
+                        icon: AppIcons.reply,
                         label: context.l10n.reply,
                         tooltip: context.l10n.reply,
                         onTap: onReply,
@@ -748,7 +749,7 @@ class _CommentTile extends StatelessWidget {
     tooltip: appL10n.commentOptions,
     enabled: !busy,
     iconSize: 18,
-    icon: Icon(Icons.more_horiz_rounded, color: scheme.onSurfaceVariant),
+    icon: Icon(AppIcons.moreHorizontal, color: scheme.onSurfaceVariant),
     onSelected: (v) => switch (v) {
       'copy' => onCopy(),
       'delete' => onDelete(),
@@ -760,7 +761,7 @@ class _CommentTile extends StatelessWidget {
         value: 'copy',
         child: ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.copy_rounded),
+          leading: const Icon(AppIcons.copy),
           title: Text(appL10n.copyText),
         ),
       ),
@@ -769,7 +770,7 @@ class _CommentTile extends StatelessWidget {
         child: ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Icon(
-            mine ? Icons.delete_outline_rounded : Icons.flag_outlined,
+            mine ? AppIcons.trash2 : AppIcons.flag,
             color: scheme.error,
           ),
           title: Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_icons.dart';
 
 /// The round translucent play button drawn over a video.
 class PlayBadge extends StatelessWidget {
@@ -16,7 +17,7 @@ class PlayBadge extends StatelessWidget {
               Border.all(color: Colors.white.withValues(alpha: .85), width: 2),
         ),
         child: Icon(
-          Icons.play_arrow_rounded,
+          AppIcons.play,
           color: Colors.white,
           size: size * .62,
         ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/design_palette.dart';
@@ -13,7 +14,6 @@ import '../../data/models/post.dart';
 import '../../data/models/space.dart';
 import '../../shared/widgets/avatar.dart';
 import '../../shared/widgets/bot_avatar.dart';
-import '../../shared/widgets/design/line_icon.dart';
 import '../../shared/widgets/design/page_parts.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../assistant/assistant_common.dart';
@@ -370,7 +370,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     String t(String en, String fa) => exploreText(context, en, fa);
     if (c.failed) {
       return NothingHere(
-        icon: LineIcons.warning,
+        icon: AppIcons.warning,
         title: t('Search is unavailable right now', 'جستجو فعلاً در دسترس نیست'),
         below: Center(
           child: RowButton(
@@ -383,7 +383,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     final tab = exploreScopeLabel(context, c.scope);
     if (q.isEmpty) {
       return NothingHere(
-        icon: LineIcons.search,
+        icon: AppIcons.search,
         title: t('Search in $tab', 'جستجو در $tab'),
         text: t(
           'Type a name or a few words.',
@@ -394,7 +394,7 @@ class _ExploreResultsState extends State<ExploreResults> {
     final where = _all ? const <ExploreScope>[] : _elsewhere();
     final quoted = isolated(q);
     return NothingHere(
-      icon: LineIcons.search,
+      icon: AppIcons.search,
       title: _all
           ? t('No results for “$quoted”', 'نتیجه‌ای برای «$quoted» نیست')
           : t('Nothing in $tab', 'در $tab چیزی نبود'),
@@ -425,12 +425,12 @@ class _ExploreResultsState extends State<ExploreResults> {
     );
   }
 
-  static LineIcons _iconOf(ExploreScope s) => switch (s) {
-    ExploreScope.chats => LineIcons.chat,
-    ExploreScope.people => LineIcons.person,
-    ExploreScope.channels => LineIcons.megaphone,
-    ExploreScope.posts => LineIcons.feed,
-    _ => LineIcons.miniApps,
+  static IconData _iconOf(ExploreScope s) => switch (s) {
+    ExploreScope.chats => AppIcons.chat,
+    ExploreScope.people => AppIcons.person,
+    ExploreScope.channels => AppIcons.megaphone,
+    ExploreScope.posts => AppIcons.feed,
+    _ => AppIcons.miniApps,
   };
 
   static String _filterLabel(BuildContext context, String f) => switch (f) {
@@ -581,7 +581,7 @@ class _AskRow extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
                 children: [
-                  LineIcon(LineIcons.spark, size: 20, color: p.onSoft),
+                  Icon(AppIcons.spark, size: 20, color: p.onSoft),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -599,7 +599,7 @@ class _AskRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  LineIcon(LineIcons.chevronForward, size: 16, color: p.onSoft),
+                  Icon(AppIcons.chevronForward, size: 16, color: p.onSoft),
                 ],
               ),
             ),
@@ -632,7 +632,7 @@ class _SearchNetworks extends StatelessWidget {
       children: [
         AppRow(
           key: const ValueKey('explore-search-networks'),
-          leading: const IconTile(LineIcons.search),
+          leading: const IconTile(AppIcons.search),
           title: exploreText(
             context,
             'Search your messengers for “${isolated(query)}”',
@@ -844,8 +844,8 @@ class _HitRowState extends State<_HitRow> {
         avatar: hit.avatar,
         radius: size / 2,
       ),
-      HitKind.tasks => const IconTile(LineIcons.check, warning: true),
-      HitKind.themes => const IconTile(LineIcons.palette),
+      HitKind.tasks => const IconTile(AppIcons.check, warning: true),
+      HitKind.themes => const IconTile(AppIcons.palette),
       HitKind.chats when payload is ChatSummary => WithNetwork(
         network: payload.network,
         child: ChatAvatar(chat: payload, radius: size / 2),

@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/app_dependencies.dart';
@@ -21,7 +22,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'a');
-    await tester.tap(find.byIcon(Icons.arrow_forward_rounded));
+    await tester.tap(find.byIcon(AppIcons.chevronForward));
     await tester.pumpAndSettle();
 
     expect(find.text('AlphaBot'), findsWidgets);
@@ -49,7 +50,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       // One kind per page: no Agents / Apps switch, no refresh button.
-      expect(find.byIcon(Icons.refresh_rounded), findsNothing);
+      expect(find.byIcon(AppIcons.refreshCw), findsNothing);
       expect(find.text('FEATURED'), findsOneWidget);
       expect(find.text('Top charts'), findsOneWidget);
       expect(tester.takeException(), isNull);

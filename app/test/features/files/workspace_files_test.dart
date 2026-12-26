@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -241,14 +242,14 @@ void main() {
     expect(FileType.of('app/server.py').language, 'python');
     expect(FileType.of('index.TSX').language, 'typescript');
     expect(FileType.of('Dockerfile').language, 'dockerfile');
-    expect(FileType.of('Dockerfile').icon, Icons.directions_boat_outlined);
+    expect(FileType.of('Dockerfile').icon, AppIcons.ship);
     expect(FileType.of('.gitignore').kind, FileKind.code);
     expect(FileType.of('notes.md').kind, FileKind.markdown);
     expect(FileType.of('a.png').kind, FileKind.image);
     expect(FileType.of('a.svg').kind, FileKind.svg);
     expect(FileType.of('site/index.html').kind, FileKind.html);
     expect(FileType.of('site/index.html').language, 'xml');
-    expect(FileType.of('site/index.html').icon, Icons.html_rounded);
+    expect(FileType.of('site/index.html').icon, AppIcons.code);
     expect(FileType.of('clip.mp4').kind, FileKind.video);
     expect(FileType.of('song.mp3').kind, FileKind.audio);
     expect(FileType.of('book.pdf').kind, FileKind.pdf);

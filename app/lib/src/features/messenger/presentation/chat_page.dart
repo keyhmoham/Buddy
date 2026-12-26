@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/buddy_tokens.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../app_dependencies.dart';
@@ -699,7 +700,7 @@ class _ChatPageState extends State<ChatPage> {
     final ok = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.delete_sweep_outlined),
+        icon: const Icon(AppIcons.trash2),
         title: Text(context.l10n.deleteThisChat),
         content: Text(
           chat.saved
@@ -733,7 +734,7 @@ class _ChatPageState extends State<ChatPage> {
       final ok = await showAppDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          icon: const Icon(Icons.block_rounded),
+          icon: const Icon(AppIcons.blocked),
           title: Text(context.l10n.block(chat.title)),
           content: Text(
               context.l10n.neitherOfYouCanWriteIn),
@@ -761,7 +762,7 @@ class _ChatPageState extends State<ChatPage> {
 
   Widget _menu() => AppPopupMenuButton<String>(
         tooltip: context.l10n.chatOptions,
-        icon: const Icon(Icons.more_vert_rounded),
+        icon: const Icon(AppIcons.more),
         onSelected: (value) {
           switch (value) {
             case 'pin':
@@ -785,29 +786,29 @@ class _ChatPageState extends State<ChatPage> {
               child: ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(chat.pinned
-                      ? Icons.push_pin_rounded
-                      : Icons.push_pin_outlined),
+                      ? AppIcons.pinFilled
+                      : AppIcons.pin),
                   title: Text(chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat))),
           if (chat.direct)
             PopupMenuItem(
                 value: 'clear',
                 child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.delete_sweep_outlined),
+                    leading: const Icon(AppIcons.trash2),
                     title: Text(context.l10n.deleteChatForMe))),
           if (chat.direct && !chat.saved)
             PopupMenuItem(
                 value: 'block',
                 child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.block_rounded),
+                    leading: const Icon(AppIcons.blocked),
                     title: Text(chat.blocked ? context.l10n.unblock : context.l10n.block2))),
           if (!chat.saved)
             PopupMenuItem(
                 value: 'report',
                 child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.flag_outlined),
+                    leading: const Icon(AppIcons.flag),
                     title: Text(context.l10n.reportChat))),
         ],
       );
@@ -828,21 +829,21 @@ class _ChatPageState extends State<ChatPage> {
             tooltip: context.l10n.work,
             visualDensity: VisualDensity.compact,
             onPressed: () => _roomChrome.openWork?.call(),
-            icon: const Icon(Icons.history_rounded),
+            icon: const Icon(AppIcons.history),
           ),
         if (_roomChrome.showRoutines)
           IconButton(
             tooltip: context.l10n.routines,
             visualDensity: VisualDensity.compact,
             onPressed: () => _roomChrome.openRoutines?.call(),
-            icon: const Icon(Icons.schedule_rounded),
+            icon: const Icon(AppIcons.clock),
           ),
         if (_hasDesk)
           IconButton(
             tooltip: context.l10n.hideDesk,
             visualDensity: VisualDensity.compact,
             onPressed: _hideDesk,
-            icon: const Icon(Icons.visibility_off_outlined),
+            icon: const Icon(AppIcons.eyeOff),
           ),
         ..._callActions(),
       ];
@@ -854,7 +855,7 @@ class _ChatPageState extends State<ChatPage> {
       IconButton(
         tooltip: context.l10n.voiceCall,
         visualDensity: VisualDensity.compact,
-        icon: const Icon(Icons.call_outlined, size: 20),
+        icon: const Icon(AppIcons.phone, size: 20),
         onPressed: () async {
           await _callPage.ensure();
           if (!mounted) return;
@@ -869,7 +870,7 @@ class _ChatPageState extends State<ChatPage> {
       IconButton(
         tooltip: context.l10n.videoCall,
         visualDensity: VisualDensity.compact,
-        icon: const Icon(Icons.videocam_outlined, size: 20),
+        icon: const Icon(AppIcons.video, size: 20),
         onPressed: () async {
           await _callPage.ensure();
           if (!mounted) return;
@@ -1148,7 +1149,7 @@ class _ChatPageState extends State<ChatPage> {
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: Icon(
-                widget.homeNavOpen ? Icons.keyboard_arrow_down_rounded : Icons.apps_rounded,
+                widget.homeNavOpen ? AppIcons.chevronDown : AppIcons.layoutGrid,
                 key: ValueKey(widget.homeNavOpen),
               ),
             ),
@@ -1224,7 +1225,7 @@ class _ChatPageState extends State<ChatPage> {
                 if (_showDualTabs)
                   IconButton(
                     tooltip: context.l10n.libraryLabel,
-                    icon: const Icon(Icons.menu_rounded),
+                    icon: const Icon(AppIcons.menu),
                     onPressed: _openLibrary,
                   ),
                 ..._callActions(),
@@ -1259,8 +1260,8 @@ class _ChatPageState extends State<ChatPage> {
                     tooltip: modal ? context.l10n.close : context.l10n.backToChats,
                     onPressed: () => Navigator.of(context).maybePop(),
                     icon: Icon(modal
-                        ? Icons.close_rounded
-                        : Icons.arrow_back_rounded))
+                        ? AppIcons.close
+                        : AppIcons.chevronBack))
                 : null),
         avatar: useOuterAvatar
             ? null
@@ -1334,8 +1335,8 @@ class _ChatPageState extends State<ChatPage> {
                               onPressed: () => Navigator.of(context).maybePop(),
                               icon: Icon(
                                 modal
-                                    ? Icons.close_rounded
-                                    : Icons.arrow_back_rounded,
+                                    ? AppIcons.close
+                                    : AppIcons.chevronBack,
                               ),
                             ),
                       onRoom: _openLibrary,
@@ -1406,7 +1407,7 @@ class _ChatPageState extends State<ChatPage> {
                         : IconButton(
                             tooltip: modal ? context.l10n.close : context.l10n.back,
                             onPressed: () => Navigator.of(context).maybePop(),
-                            icon: Icon(modal ? Icons.close_rounded : Icons.arrow_back_rounded),
+                            icon: Icon(modal ? AppIcons.close : AppIcons.chevronBack),
                           ),
                     onRoom: _openLibrary,
                     actions: _directHeaderActions(),
@@ -1482,8 +1483,8 @@ class _ChatPageState extends State<ChatPage> {
                           onPressed: () =>
                               Navigator.of(context).maybePop(),
                           icon: Icon(modal
-                              ? Icons.close_rounded
-                              : Icons.arrow_back_rounded),
+                              ? AppIcons.close
+                              : AppIcons.chevronBack),
                         ),
                   actions: _directHeaderActions(),
                   menu: _menu(),
@@ -1496,8 +1497,8 @@ class _ChatPageState extends State<ChatPage> {
                       onTap: _selectSurface,
                       labels: [context.l10n.desk, context.l10n.chat],
                       icons: const [
-                        Icons.dashboard_customize_outlined,
-                        Icons.forum_outlined,
+                        AppIcons.layoutDashboard,
+                        AppIcons.messagesSquare,
                       ],
                     ),
                   ),
@@ -1516,7 +1517,7 @@ class _ChatPageState extends State<ChatPage> {
               child: IconButton(
                 tooltip: context.l10n.libraryLabel,
                 onPressed: _openLibrary,
-                icon: const Icon(Icons.menu_rounded),
+                icon: const Icon(AppIcons.menu),
               ),
             ),
           ),
@@ -1599,7 +1600,7 @@ class _VoiceFab extends StatelessWidget {
         tooltip: active ? context.l10n.endVoiceCall : context.l10n.voiceCall,
         onPressed: onPressed,
         danger: active,
-        icon: active ? Icons.call_end_rounded : Icons.graphic_eq_rounded,
+        icon: active ? AppIcons.phoneOff : AppIcons.audioLines,
       );
 }
 
@@ -1641,7 +1642,7 @@ class _AgentVoiceSheet extends StatelessWidget {
                       IconButton(
                         tooltip: context.l10n.close,
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.close_rounded, size: 20),
+                        icon: const Icon(AppIcons.close, size: 20),
                       ),
                     ],
                   ),
@@ -1717,11 +1718,11 @@ class _AgentVoiceSheet extends StatelessWidget {
                         onPressed:
                             state == LiveState.starting ? null : voice.tap,
                         icon: Icon(switch (state) {
-                          LiveState.listening => Icons.check_rounded,
+                          LiveState.listening => AppIcons.check,
                           LiveState.thinking ||
                           LiveState.speaking =>
-                            Icons.stop_rounded,
-                          _ => Icons.graphic_eq_rounded,
+                            AppIcons.squareFilled,
+                          _ => AppIcons.audioLines,
                         }),
                         label: Text(switch (state) {
                           LiveState.listening => context.l10n.done,
@@ -1734,7 +1735,7 @@ class _AgentVoiceSheet extends StatelessWidget {
                       const Spacer(),
                       FilledButton.icon(
                         onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.call_end_rounded),
+                        icon: const Icon(AppIcons.phoneOff),
                         label: Text(context.l10n.end),
                         style: FilledButton.styleFrom(
                           backgroundColor: ThemeChrome.glassFill(
@@ -1798,7 +1799,7 @@ class ChatAvatar extends StatelessWidget {
           size: size,
           borderRadius: corners,
           backgroundColor: scheme.primary,
-          child: Icon(Icons.auto_awesome_rounded,
+          child: Icon(AppIcons.spark,
               size: radius, color: scheme.onPrimary),
         ),
       );

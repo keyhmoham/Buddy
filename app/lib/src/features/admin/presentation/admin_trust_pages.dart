@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -110,7 +111,7 @@ abstract class _FormState<T extends _Form> extends State<T> {
       return AdminEmptyState(
         context.l10n.couldNotLoad,
         error,
-        icon: Icons.cloud_off_rounded,
+        icon: AppIcons.cloudOff,
       );
     }
     if (data == null) return const SkeletonList(itemCount: 4);
@@ -186,7 +187,7 @@ Widget _copyable(BuildContext context, String label, String value) {
                     SnackBar(content: AdminText(context.l10n.copied)),
                   );
                 },
-                icon: const Icon(Icons.copy_rounded, size: 18),
+                icon: const Icon(AppIcons.copy, size: 18),
               ),
           ],
         ),
@@ -255,15 +256,15 @@ class _HostAccessAdminState extends _FormState<_HostAccessAdmin> {
       children: [
         AdminSectionCard(
           title: context.l10n.hostAccess,
-          icon: Icons.computer_rounded,
+          icon: AppIcons.monitor,
           subtitle:
               context.l10n.byDefaultAgentsWorkOnlyOn,
           child: Column(
             children: [
               AppSwitchCard(
                 icon: on
-                    ? Icons.warning_amber_rounded
-                    : Icons.shield_outlined,
+                    ? AppIcons.warning
+                    : AppIcons.shield,
                 title: context.l10n.agentsMayUsePeopleSOwn,
                 subtitle: on
                     ? context.l10n.onComputersConnectedTurningItOff('$connected')
@@ -310,7 +311,7 @@ class _GoogleAdminState extends _FormState<_GoogleAdmin> {
   @override
   Widget body(Map<String, dynamic> d) => AdminSectionCard(
         title: 'Google',
-        icon: Icons.mail_outline_rounded,
+        icon: AppIcons.mail,
         subtitle:
             context.l10n.peopleConnectTheirOwnGmailAnd,
         trailing: enabled
@@ -346,7 +347,7 @@ class _GoogleAdminState extends _FormState<_GoogleAdmin> {
             ),
             const SizedBox(height: 4),
             AppSwitchCard(
-              icon: Icons.hub_rounded,
+              icon: AppIcons.hub,
               title: context.l10n.offerGoogleToPeople,
               subtitle: enabled
                   ? context.l10n.shownInAppsSoPeopleCan
@@ -372,7 +373,7 @@ class _GoogleAdminState extends _FormState<_GoogleAdmin> {
                   'client_id': clientId.text.trim(),
                   if (secret.text.isNotEmpty) 'client_secret': secret.text,
                 }, 'Saved').then((_) => secret.clear()),
-                icon: const Icon(Icons.save_rounded, size: 18),
+                icon: const Icon(AppIcons.save, size: 18),
                 label: AdminText(context.l10n.saveGoogle),
               ),
             ),
@@ -392,7 +393,7 @@ class _ChannelsAdminState extends _FormState<_ChannelsAdmin> {
   static const _providers = {
     'slack': (
       'Slack',
-      Icons.tag_rounded,
+      AppIcons.hash,
       [
         ('app_id', 'App ID', false, null),
         ('secret', 'Signing secret', true, null),
@@ -401,7 +402,7 @@ class _ChannelsAdminState extends _FormState<_ChannelsAdmin> {
     ),
     'teams': (
       'Microsoft Teams',
-      Icons.groups_rounded,
+      AppIcons.usersRound,
       [
         ('app_id', 'Bot app ID', false, null),
         ('tenant', 'Tenant ID', false, 'Empty for any tenant'),
@@ -410,7 +411,7 @@ class _ChannelsAdminState extends _FormState<_ChannelsAdmin> {
     ),
     'twilio': (
       'SMS (Twilio)',
-      Icons.sms_rounded,
+      AppIcons.chat,
       [
         ('app_id', 'Account SID', false, null),
         ('from', 'From number (+1…)', false, null),
@@ -466,7 +467,7 @@ class _ChannelsAdminState extends _FormState<_ChannelsAdmin> {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: 'Telegram',
-          icon: Icons.send_rounded,
+          icon: AppIcons.send,
           trailing: jsonMap(d['telegram'])['enabled'] == true
               ? const AdminStatusPill('live')
               : const AdminStatusPill('disabled'),
@@ -547,7 +548,7 @@ class _ChannelsAdminState extends _FormState<_ChannelsAdmin> {
                         }
                       });
                     },
-                    icon: const Icon(Icons.save_rounded, size: 18),
+                    icon: const Icon(AppIcons.save, size: 18),
                     label: AdminText(context.l10n.save2(p.value.$1)),
                   ),
                 ),
@@ -584,14 +585,14 @@ class _BrokersAdminState extends _FormState<_BrokersAdmin> {
     final brokers = jsonList(d['brokers']);
     return AdminSectionCard(
       title: context.l10n.composioAndArcade,
-      icon: Icons.extension_rounded,
+      icon: AppIcons.puzzle,
       subtitle:
           context.l10n.connectorHubsBringHundredsOfApps,
       child: brokers.isEmpty
           ? AdminEmptyState(
               context.l10n.noConnectorHubs,
               context.l10n.presetsFromTheNodeAppearHere,
-              icon: Icons.extension_outlined,
+              icon: AppIcons.puzzle,
             )
           : Column(
               children: [
@@ -615,7 +616,7 @@ class _BrokersAdminState extends _FormState<_BrokersAdmin> {
                                 ),
                               ),
                               child: Icon(
-                                Icons.hub_rounded,
+                                AppIcons.hub,
                                 color: ThemeRoles.selectedInk(context),
                               ),
                             ),
@@ -712,12 +713,12 @@ class _SsoAdminState extends _FormState<_SsoAdmin> {
       children: [
         AdminSectionCard(
           title: context.l10n.singleSignOn,
-          icon: Icons.verified_user_rounded,
+          icon: AppIcons.shieldCheck,
           subtitle:
               context.l10n.openidConnectProvidersOktaEntraId,
           trailing: FilledButton.tonalIcon(
             onPressed: _edit,
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(AppIcons.plus, size: 18),
             label: AdminText(context.l10n.add2),
           ),
           child: Column(
@@ -732,7 +733,7 @@ class _SsoAdminState extends _FormState<_SsoAdmin> {
                 AdminEmptyState(
                   context.l10n.noProvidersYet,
                   context.l10n.addAnOpenidConnectProviderSo,
-                  icon: Icons.verified_user_outlined,
+                  icon: AppIcons.shieldCheck,
                 )
               else
                 for (final p in providers)
@@ -741,8 +742,8 @@ class _SsoAdminState extends _FormState<_SsoAdmin> {
                     leading: AdminAvatar(
                       '${p['name'] ?? p['slug'] ?? 'SSO'}',
                       icon: p['enabled'] == true
-                          ? Icons.verified_user_rounded
-                          : Icons.pause_circle_outline_rounded,
+                          ? AppIcons.shieldCheck
+                          : AppIcons.circlePause,
                     ),
                     title: AdminText(
                       '${p['name']} (${p['slug']})',
@@ -763,7 +764,7 @@ class _SsoAdminState extends _FormState<_SsoAdmin> {
                         ),
                         IconButton(
                           tooltip: context.l10n.remove,
-                          icon: const Icon(Icons.delete_outline_rounded),
+                          icon: const Icon(AppIcons.trash2),
                           onPressed: () => call(
                             'enterprise',
                             'provider_delete',
@@ -1002,12 +1003,12 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
       children: [
         AdminSectionCard(
           title: context.l10n.directoryScim20,
-          icon: Icons.sync_alt_rounded,
+          icon: AppIcons.arrowLeftRight,
           subtitle:
               context.l10n.yourIdentityProviderCreatesUpdatesAnd,
           trailing: OutlinedButton.icon(
             onPressed: _newToken,
-            icon: const Icon(Icons.key_rounded, size: 18),
+            icon: const Icon(AppIcons.keyRound, size: 18),
             label: AdminText(context.l10n.newToken),
           ),
           child: Column(
@@ -1031,19 +1032,19 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: context.l10n.organizations,
-          icon: Icons.apartment_rounded,
+          icon: AppIcons.building2,
           subtitle:
               context.l10n.peopleArePlacedInTheirOrganization,
           trailing: TextButton.icon(
             onPressed: _org,
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(AppIcons.plus, size: 18),
             label: AdminText(context.l10n.add2),
           ),
           child: orgs.isEmpty
               ? AdminEmptyState(
                   context.l10n.noOrganizations,
                   context.l10n.addOneSoPeopleLandIn,
-                  icon: Icons.apartment_outlined,
+                  icon: AppIcons.building2,
                 )
               : Column(
                   children: [
@@ -1053,7 +1054,7 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
                             const EdgeInsets.symmetric(vertical: 2),
                         leading: AdminAvatar(
                           '${o['name'] ?? 'Org'}',
-                          icon: Icons.apartment_rounded,
+                          icon: AppIcons.building2,
                         ),
                         title: AdminText(
                           '${o['name']}',
@@ -1063,7 +1064,7 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
                         onTap: () => _org(o),
                         trailing: IconButton(
                           tooltip: context.l10n.remove,
-                          icon: const Icon(Icons.delete_outline_rounded),
+                          icon: const Icon(AppIcons.trash2),
                           onPressed: () => call(
                             'enterprise',
                             'organization_delete',
@@ -1078,7 +1079,7 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: context.l10n.workloadIdentitySpiffe,
-          icon: Icons.fingerprint_rounded,
+          icon: AppIcons.fingerprintPattern,
           subtitle:
               context.l10n.theAgentRuntimeProvesWhoIt,
           child: Column(
@@ -1092,7 +1093,7 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
               ),
               _field(audience, context.l10n.audience),
               AppSwitchCard(
-                icon: Icons.verified_outlined,
+                icon: AppIcons.badgeCheck,
                 title: context.l10n.requireIt,
                 subtitle: spiffeRequired
                     ? context.l10n.callsWithoutAValidSvidAre
@@ -1111,7 +1112,7 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
                     'spiffe_audience': audience.text.trim(),
                     'spiffe_required': spiffeRequired,
                   }, 'Saved'),
-                  icon: const Icon(Icons.save_rounded, size: 18),
+                  icon: const Icon(AppIcons.save, size: 18),
                   label: AdminText(context.l10n.saveDirectorySettings),
                 ),
               ),
@@ -1121,13 +1122,13 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: context.l10n.peopleFromTheDirectory,
-          icon: Icons.people_rounded,
+          icon: AppIcons.people,
           subtitle: context.l10n.provisionedAccounts(people.length),
           child: people.isEmpty
               ? AdminEmptyState(
                   context.l10n.noDirectoryPeopleYet,
                   context.l10n.accountsAppearHereOnceYourIdentity,
-                  icon: Icons.person_off_outlined,
+                  icon: AppIcons.userRoundX,
                 )
               : Column(
                   children: [
@@ -1138,8 +1139,8 @@ class _DirectoryAdminState extends _FormState<_DirectoryAdmin> {
                         leading: AdminAvatar(
                           '${p['user_name'] ?? p['email'] ?? 'User'}',
                           icon: p['active'] == true
-                              ? Icons.person_rounded
-                              : Icons.person_off_outlined,
+                              ? AppIcons.person
+                              : AppIcons.userRoundX,
                         ),
                         title: AdminText(
                           '${p['user_name']}',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../shared/widgets/avatar_face.dart';
@@ -103,7 +104,7 @@ class _Empty extends StatelessWidget {
               ),
             ),
             child: Icon(
-              icon ?? Icons.inbox_outlined,
+              icon ?? AppIcons.inbox,
               color: ThemeRoles.wellInk(context),
             ),
           ),
@@ -182,19 +183,19 @@ class _SecretsViewState extends State<SecretsView> {
     if (loading) return const SkeletonList(itemCount: 3);
     return _Section(
       title: context.l10n.savedCredentials,
-      icon: Icons.key_rounded,
+      icon: AppIcons.keyRound,
       subtitle:
           context.l10n.namesAndLengthsOnlyNeverValues,
       trailing: TextButton.icon(
         onPressed: _add,
-        icon: const Icon(Icons.add_rounded, size: 18),
+        icon: const Icon(AppIcons.plus, size: 18),
         label: Text(context.l10n.add2),
       ),
       child: secrets.isEmpty
           ? _Empty(
               context.l10n.noSavedCredentials,
               context.l10n.agentsAskForOneWithA,
-              icon: Icons.key_off_outlined,
+              icon: AppIcons.keyRound,
             )
           : Column(
               children: [
@@ -209,7 +210,7 @@ class _SecretsViewState extends State<SecretsView> {
                         borderRadius: corners,
                         backgroundColor: ThemeRoles.wellFill(context),
                         child: Icon(
-                          Icons.key_rounded,
+                          AppIcons.keyRound,
                           color: ThemeRoles.wellInk(context),
                         ),
                       );
@@ -228,7 +229,7 @@ class _SecretsViewState extends State<SecretsView> {
                     ),
                     trailing: IconButton(
                       tooltip: context.l10n.delete2,
-                      icon: const Icon(Icons.delete_outline_rounded),
+                      icon: const Icon(AppIcons.trash2),
                       onPressed: () async {
                         final out = await runAction(
                           context,

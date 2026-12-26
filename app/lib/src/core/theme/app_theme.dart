@@ -5,15 +5,16 @@ import 'package:flutter/material.dart';
 import '../../shared/widgets/liquid_glass.dart';
 import '../l10n/l10n.dart';
 import '../layout/app_layout.dart';
+import 'app_icons.dart';
 import 'app_shape.dart';
 import 'app_surfaces.dart';
 import 'buddy_tokens.dart';
 import 'default_theme_packs.dart';
-import '../../shared/widgets/design/line_icon.dart';
 import 'app_text.dart';
 import 'design_language.dart';
 import 'design_palette.dart';
 import 'liquid_glass_style.dart';
+import 'sky_theme.dart';
 import 'theme_chrome.dart';
 import 'theme_pack.dart';
 import 'theme_surface.dart';
@@ -360,7 +361,7 @@ abstract final class AppTheme {
         tokens.inputFill ?? (dark ? const Color(0xFF181822) : Colors.white);
     final controlR = tokens.radiusControl;
     final cardR = tokens.radiusCard;
-    return _expressive(
+    final built = _expressive(
       ThemeData(
         useMaterial3: true,
         brightness: brightness,
@@ -394,9 +395,7 @@ abstract final class AppTheme {
           ),
         ),
         dividerTheme: DividerThemeData(
-          color: pack.id == DefaultThemePacks.skyId
-              ? DesignPalette.sky(seed, brightness).divider
-              : scheme.outlineVariant.withValues(alpha: .55),
+          color: scheme.outlineVariant.withValues(alpha: .55),
           space: 1,
         ),
         cardTheme: CardThemeData(
@@ -415,6 +414,9 @@ abstract final class AppTheme {
       ),
       tokens: extension,
     );
+    return pack.id == DefaultThemePacks.skyId
+        ? skyTheme(built, DesignPalette.sky(seed, brightness))
+        : built;
   }
 }
 
@@ -630,13 +632,13 @@ ThemeData _expressive(ThemeData base, {required BuddyTokens tokens}) {
     ),
     iconButtonTheme: IconButtonThemeData(style: iconStyle),
     actionIconTheme: ActionIconThemeData(
-      backButtonIconBuilder: (context) => LineIcon(
-        LineIcons.chevronBack,
+      backButtonIconBuilder: (context) => Icon(
+        AppIcons.chevronBack,
         size: 22,
         color: Theme.of(context).colorScheme.onSurface,
       ),
-      closeButtonIconBuilder: (context) => LineIcon(
-        LineIcons.close,
+      closeButtonIconBuilder: (context) => Icon(
+        AppIcons.close,
         size: 22,
         color: Theme.of(context).colorScheme.onSurface,
       ),
@@ -1169,7 +1171,7 @@ class SkyFab extends StatelessWidget {
         child: Padding(
           padding: pad,
           child: label == null
-              ? Icon(icon ?? Icons.add_rounded)
+              ? Icon(icon ?? AppIcons.plus)
               : Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

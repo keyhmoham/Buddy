@@ -237,7 +237,7 @@ class _ModelEditorDialogState extends State<_ModelEditorDialog> {
                 IconButton(
                   tooltip: context.l10n.close,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),
@@ -329,7 +329,7 @@ class _ModelEditorDialogState extends State<_ModelEditorDialog> {
             ],
             const SizedBox(height: 14),
             AppSwitchCard(
-              icon: Icons.visibility_off_outlined,
+              icon: AppIcons.eyeOff,
               title: disabled ? context.l10n.disabled : context.l10n.offered,
               subtitle: disabled
                   ? context.l10n.hiddenFromNewAgentsThePickers
@@ -354,7 +354,7 @@ class _ModelEditorDialogState extends State<_ModelEditorDialog> {
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.save_outlined, size: 18),
+                      : const Icon(AppIcons.save, size: 18),
                   label: AdminText(saving ? context.l10n.saving : context.l10n.save),
                 ),
               ],
@@ -404,7 +404,7 @@ class _ImportVercelDialogState extends State<_ImportVercelDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    icon: const Icon(Icons.download_rounded),
+    icon: const Icon(AppIcons.download),
     title: AdminText(context.l10n.importFromVercel),
     content: SizedBox(
       width: 440,
@@ -426,7 +426,7 @@ class _ImportVercelDialogState extends State<_ImportVercelDialog> {
                   AppChoice(
                     '${p['id']}',
                     '${p['name']}',
-                    icon: Icons.hub_outlined,
+                    icon: AppIcons.hub,
                   ),
               ],
             ),
@@ -490,7 +490,7 @@ class _SaveBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.edit_note_rounded, color: scheme.onInverseSurface),
+                  Icon(AppIcons.notebookPen, color: scheme.onInverseSurface),
                   const SizedBox(width: 10),
                   Expanded(
                     child: AdminText(
@@ -517,7 +517,7 @@ class _SaveBar extends StatelessWidget {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.save_rounded, size: 18),
+                        : const Icon(AppIcons.save, size: 18),
                     label: AdminText(busy ? context.l10n.saving : context.l10n.save),
                   ),
                 ],
@@ -674,7 +674,7 @@ class _PricingEditorState extends State<_PricingEditor> {
           ),
           AdminSectionCard(
             title: context.l10n.anHourOfBusyWorkCosts,
-            icon: Icons.schedule_rounded,
+            icon: AppIcons.clock,
             subtitle:
                 context.l10n.agentTimeItsProjectComputerAnd,
             child: Column(
@@ -696,7 +696,7 @@ class _PricingEditorState extends State<_PricingEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.baseRates,
-            icon: Icons.sell_rounded,
+            icon: AppIcons.tag,
             subtitle: context.l10n.whatUsersPayPerMinute,
             child: Column(
               children: [
@@ -704,21 +704,21 @@ class _PricingEditorState extends State<_PricingEditor> {
                   'agent_per_minute',
                   context.l10n.agentTime,
                   context.l10n.whileAnAgentWorks,
-                  Icons.smart_toy_outlined,
+                  AppIcons.bot,
                 ),
                 const SizedBox(height: 22),
                 rate(
                   'sandbox.per_minute',
                   context.l10n.projectComputer,
                   context.l10n.whileTheComputerIsAwake,
-                  Icons.computer_outlined,
+                  AppIcons.monitor,
                 ),
                 const SizedBox(height: 22),
                 rate(
                   'tool.per_minute',
                   context.l10n.apps,
                   context.l10n.whileOneRuns,
-                  Icons.build_outlined,
+                  AppIcons.wrench,
                 ),
               ],
             ),
@@ -726,7 +726,7 @@ class _PricingEditorState extends State<_PricingEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.developerStorage,
-            icon: Icons.cloud_outlined,
+            icon: AppIcons.cloud,
             subtitle:
                 context.l10n.whatADeveloperApiOrganizationPays,
             child: AppAmountField(
@@ -745,20 +745,20 @@ class _PricingEditorState extends State<_PricingEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.modelTokens,
-            icon: Icons.memory_rounded,
+            icon: AppIcons.brain,
             subtitle: context.l10n.inputAndOutputPricesAreSet,
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: FilledButton.tonalIcon(
                 onPressed: widget.onModels,
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                icon: const Icon(AppIcons.externalLink, size: 18),
                 label: AdminText(context.l10n.editModelPrices),
               ),
             ),
           ),
           const SizedBox(height: 16),
           AppSwitchCard(
-            icon: Icons.tune_rounded,
+            icon: AppIcons.filter,
             title: context.l10n.perResourceRates,
             subtitle:
                 context.l10n.chargeExtraForEachVcpuGb,
@@ -769,7 +769,7 @@ class _PricingEditorState extends State<_PricingEditor> {
             const SizedBox(height: 16),
             AdminSectionCard(
               title: context.l10n.projectComputer,
-              icon: Icons.computer_rounded,
+              icon: AppIcons.monitor,
               subtitle: context.l10n.extraCreditsPerMinutePerUnit,
               child: Column(
                 children: [
@@ -784,7 +784,7 @@ class _PricingEditorState extends State<_PricingEditor> {
             const SizedBox(height: 16),
             AdminSectionCard(
               title: context.l10n.apps,
-              icon: Icons.build_rounded,
+              icon: AppIcons.wrench,
               subtitle: context.l10n.extraCreditsPerMinutePerUnit,
               child: Column(
                 children: [
@@ -886,7 +886,7 @@ class _MachineEditorState extends State<_MachineEditor> {
           AppChoice<double?>(
             null,
             context.l10n.automatic,
-            icon: Icons.auto_mode_rounded,
+            icon: AppIcons.refreshCw,
           ),
         for (final o in all) AppChoice<double?>(o, _size(o, unit)),
       ],
@@ -962,7 +962,7 @@ class _MachineEditorState extends State<_MachineEditor> {
           ),
           AdminSectionCard(
             title: context.l10n.atAGlance,
-            icon: Icons.insights_rounded,
+            icon: AppIcons.chartNoAxesCombined,
             subtitle:
                 context.l10n.fromTheIdleReserveThroughThe,
             child: Column(
@@ -1015,7 +1015,7 @@ class _MachineEditorState extends State<_MachineEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.billedSize,
-            icon: Icons.developer_board_rounded,
+            icon: AppIcons.cpu,
             subtitle: context.l10n.whatAProjectSComputerIs,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1051,7 +1051,7 @@ class _MachineEditorState extends State<_MachineEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.idleReserve,
-            icon: Icons.bedtime_rounded,
+            icon: AppIcons.moon,
             subtitle:
                 context.l10n.theShareGuaranteedAndBilledWhile,
             child: Column(
@@ -1078,7 +1078,7 @@ class _MachineEditorState extends State<_MachineEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.ceiling,
-            icon: Icons.vertical_align_top_rounded,
+            icon: AppIcons.arrowUpToLine,
             subtitle: context.l10n.theMostABusyComputerCan,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1104,7 +1104,7 @@ class _MachineEditorState extends State<_MachineEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.timeLimits,
-            icon: Icons.timer_outlined,
+            icon: AppIcons.timer,
             subtitle:
                 context.l10n.whenAnIdleComputerIsStopped,
             child: Column(
@@ -1256,7 +1256,7 @@ class _PromptEditorState extends State<_PromptEditor> {
                 label: context.l10n.length,
                 value: '$length',
                 hint: context.l10n.ofCharacters(limit),
-                icon: Icons.short_text_rounded,
+                icon: AppIcons.textAlignStart,
                 progress: length / limit,
                 tone: over ? AppColors.dangerOf(context) : null,
               ),
@@ -1264,7 +1264,7 @@ class _PromptEditorState extends State<_PromptEditor> {
                 label: context.l10n.tokensPerTurn,
                 value: '≈$tokens',
                 hint: context.l10n.paidOnEveryAgentTurn,
-                icon: Icons.token_outlined,
+                icon: AppIcons.coins,
                 tone: tokens > 1500 ? AppColors.warningOf(context) : AppColors.successOf(context),
               ),
               AdminStatCard(
@@ -1272,7 +1272,7 @@ class _PromptEditorState extends State<_PromptEditor> {
                 value:
                     '${controller.text.split('\n').where((l) => l.trim().isNotEmpty).length}',
                 hint: context.l10n.nonEmptyLines,
-                icon: Icons.rule_rounded,
+                icon: AppIcons.listChecks,
                 tone: AppColors.cyanOf(context),
               ),
             ],
@@ -1280,7 +1280,7 @@ class _PromptEditorState extends State<_PromptEditor> {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: context.l10n.platformRules,
-            icon: Icons.description_rounded,
+            icon: AppIcons.fileText,
             subtitle:
                 context.l10n.addedToEveryAgentSInstructions,
             child: Column(
@@ -1296,8 +1296,8 @@ class _PromptEditorState extends State<_PromptEditor> {
                       ActionChip(
                         avatar: Icon(
                           controller.text.contains(e.value)
-                              ? Icons.check_rounded
-                              : Icons.add_rounded,
+                              ? AppIcons.check
+                              : AppIcons.plus,
                           size: 18,
                         ),
                         label: AdminText(e.key),
@@ -1380,7 +1380,7 @@ class _DetailFrame extends StatelessWidget {
               leading: IconButton(
                 tooltip: context.l10n.close,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(AppIcons.close),
               ),
               titleSpacing: 0,
               title: Row(
@@ -1418,7 +1418,7 @@ class _DetailFrame extends StatelessWidget {
                 IconButton(
                   tooltip: context.l10n.refresh,
                   onPressed: onRefresh,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(AppIcons.refreshCw),
                 ),
                 menu,
               ],
@@ -1511,10 +1511,10 @@ class _UserDialogState extends State<_UserDialog> {
       subtitle: '@${a['handle']} · ${a['email'] ?? ''}',
       avatar: AdminAvatar(name, size: 44, avatar: _avatarOf(a)),
       tabs: const [
-        ('Summary', Icons.space_dashboard_rounded),
-        ('Purchases', Icons.shopping_bag_rounded),
-        ('Wallet', Icons.account_balance_wallet_rounded),
-        ('Profile & access', Icons.manage_accounts_rounded),
+        ('Summary', AppIcons.layoutDashboard),
+        ('Purchases', AppIcons.shoppingBag),
+        ('Wallet', AppIcons.wallet),
+        ('Profile & access', AppIcons.userRoundCog),
       ],
       tab: tab,
       onTab: (value) => setState(() => tab = value),
@@ -1533,7 +1533,7 @@ class _UserDialogState extends State<_UserDialog> {
           PopupMenuItem(
             value: 'delete',
             child: ListTile(
-              leading: const Icon(Icons.delete_outline_rounded),
+              leading: const Icon(AppIcons.trash2),
               title: AdminText(context.l10n.deleteUser),
             ),
           ),
@@ -1563,14 +1563,14 @@ class _UserDialogState extends State<_UserDialog> {
             AdminStatCard(
               label: context.l10n.balance,
               value: _money(m['balance']),
-              icon: Icons.account_balance_wallet_rounded,
+              icon: AppIcons.wallet,
               hint:
                   '${_credits(m['balance'])}${_number(m['locked']) > 0 ? ' · ${_credits(m['locked'])} locked' : ''}',
             ),
             AdminStatCard(
               label: context.l10n.bought,
               value: _money(m['bought']),
-              icon: Icons.shopping_bag_rounded,
+              icon: AppIcons.shoppingBag,
               tone: AppColors.successOf(context),
               hint:
                   context.l10n.packs("${m['bought_count'] ?? 0}", _credits(m['bought'])),
@@ -1578,14 +1578,14 @@ class _UserDialogState extends State<_UserDialog> {
             AdminStatCard(
               label: context.l10n.addedByAdmin,
               value: _money(m['granted']),
-              icon: Icons.card_giftcard_rounded,
+              icon: AppIcons.gift,
               tone: AppColors.cyanOf(context),
               hint: _credits(m['granted']),
             ),
             AdminStatCard(
               label: context.l10n.spent,
               value: _money(m['spent']),
-              icon: Icons.trending_down_rounded,
+              icon: AppIcons.trendingDown,
               tone: AppColors.warningOf(context),
               hint: _credits(m['spent']),
             ),
@@ -1598,7 +1598,7 @@ class _UserDialogState extends State<_UserDialog> {
           children: [
             AdminSectionCard(
               title: context.l10n.whatWasSpentOn,
-              icon: Icons.donut_large_rounded,
+              icon: AppIcons.chartPie,
               child: AdminDonutPanel(
                 size: 132,
                 center: _money(m['spent']),
@@ -1617,7 +1617,7 @@ class _UserDialogState extends State<_UserDialog> {
             ),
             AdminSectionCard(
               title: context.l10n.spentPerProject,
-              icon: Icons.folder_rounded,
+              icon: AppIcons.folder,
               child: AdminBarList(
                 maxItems: 5,
                 empty: context.l10n.noProjectSpendingYet,
@@ -1707,10 +1707,10 @@ class _UserDialogState extends State<_UserDialog> {
       children: [
         AdminSectionCard(
           title: context.l10n.profile,
-          icon: Icons.badge_rounded,
+          icon: AppIcons.idCard,
           trailing: FilledButton.tonalIcon(
             onPressed: widget.onEdit,
-            icon: const Icon(Icons.edit_outlined, size: 18),
+            icon: const Icon(AppIcons.pencil, size: 18),
             label: AdminText(context.l10n.edit),
           ),
           child: Column(
@@ -1735,7 +1735,7 @@ class _UserDialogState extends State<_UserDialog> {
           minTileWidth: 220,
           children: [
             _ActionTile(
-              icon: disabled ? Icons.lock_open_rounded : Icons.block_rounded,
+              icon: disabled ? AppIcons.lockOpen : AppIcons.blocked,
               title: disabled ? context.l10n.allowSignIn : context.l10n.blockSignIn,
               subtitle: disabled
                   ? context.l10n.currentlyBlocked
@@ -1744,7 +1744,7 @@ class _UserDialogState extends State<_UserDialog> {
               onTap: widget.onEdit,
             ),
             _ActionTile(
-              icon: Icons.password_rounded,
+              icon: AppIcons.rectangleEllipsis,
               title: context.l10n.setNewPassword,
               subtitle: context.l10n.replaceTheirSignInPassword,
               onTap: () => widget.onAction('users', 'account_password', {
@@ -1753,7 +1753,7 @@ class _UserDialogState extends State<_UserDialog> {
               }),
             ),
             _ActionTile(
-              icon: Icons.add_card_rounded,
+              icon: AppIcons.creditCard,
               title: context.l10n.grantCredits,
               subtitle: context.l10n.addCreditsToTheirWallet,
               tone: AppColors.successOf(context),
@@ -1924,18 +1924,18 @@ class _ProjectDialogState extends State<_ProjectDialog> {
       avatar: AdminAvatar(
         name,
         size: 44,
-        icon: Icons.folder_rounded,
+        icon: AppIcons.folder,
         avatar: _avatarOf(detail).isNotEmpty
             ? _avatarOf(detail)
             : _avatarOf(widget.project),
       ),
       tabs: const [
-        ('Overview', Icons.space_dashboard_rounded),
-        ('Machine', Icons.computer_rounded),
-        ('Cost', Icons.savings_rounded),
-        ('Storage', Icons.folder_open_rounded),
-        ('Logs', Icons.receipt_long_rounded),
-        ('People', Icons.group_rounded),
+        ('Overview', AppIcons.layoutDashboard),
+        ('Machine', AppIcons.monitor),
+        ('Cost', AppIcons.piggyBank),
+        ('Storage', AppIcons.folderOpen),
+        ('Logs', AppIcons.receiptText),
+        ('People', AppIcons.people),
       ],
       tab: tab,
       onTab: loadTab,
@@ -1955,7 +1955,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
           PopupMenuItem(
             value: 'budget',
             child: ListTile(
-              leading: const Icon(Icons.savings_outlined),
+              leading: const Icon(AppIcons.piggyBank),
               title: AdminText(context.l10n.setBudget),
             ),
           ),
@@ -1963,7 +1963,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
           PopupMenuItem(
             value: 'delete',
             child: ListTile(
-              leading: const Icon(Icons.delete_outline_rounded),
+              leading: const Icon(AppIcons.trash2),
               title: AdminText(context.l10n.deleteProject),
             ),
           ),
@@ -1991,7 +1991,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
               label: context.l10n.machine,
               value: '${machine['state'] ?? 'none'}',
               hint: '${machine['provider'] ?? ''}',
-              icon: Icons.computer_rounded,
+              icon: AppIcons.monitor,
               tone: adminToneColor(
                 context,
                 adminTone('${machine['state'] ?? 'none'}'),
@@ -2000,13 +2000,13 @@ class _ProjectDialogState extends State<_ProjectDialog> {
             AdminStatCard(
               label: context.l10n.agents,
               value: '${detail['agents'] ?? _list(detail['workers']).length}',
-              icon: Icons.smart_toy_rounded,
+              icon: AppIcons.bot,
               tone: AppColors.cyanOf(context),
             ),
             AdminStatCard(
               label: context.l10n.rooms,
               value: '${_list(detail['rooms']).length}',
-              icon: Icons.forum_rounded,
+              icon: AppIcons.messagesSquare,
               tone: AppColors.successOf(context),
             ),
             AdminStatCard(
@@ -2016,7 +2016,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
               progress: _number(cap) == 0
                   ? null
                   : _number(spent) / _number(cap),
-              icon: Icons.savings_rounded,
+              icon: AppIcons.piggyBank,
               tone: AppColors.warningOf(context),
             ),
           ],
@@ -2024,7 +2024,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: context.l10n.project,
-          icon: Icons.info_outline_rounded,
+          icon: AppIcons.info,
           child: Column(
             children: [
               AdminKeyValue(context.l10n.owner, _owner(detail)),
@@ -2041,20 +2041,20 @@ class _ProjectDialogState extends State<_ProjectDialog> {
   Widget _machine(String id) {
     final machine = _map(detail['machine']);
     const ops = [
-      ('status', 'Check state', 'Ask the provider', Icons.info_outline_rounded),
+      ('status', 'Check state', 'Ask the provider', AppIcons.info),
       (
         'provision',
         'Start',
         'Create or wake it',
-        Icons.power_settings_new_rounded,
+        AppIcons.power,
       ),
-      ('keepalive', 'Keep awake', 'Reset the idle timer', Icons.coffee_rounded),
-      ('sleep', 'Sleep', 'Stop billing; keep files', Icons.bedtime_rounded),
+      ('keepalive', 'Keep awake', 'Reset the idle timer', AppIcons.coffee),
+      ('sleep', 'Sleep', 'Stop billing; keep files', AppIcons.moon),
       (
         'replace',
         'Replace',
         'Fresh machine from the image',
-        Icons.autorenew_rounded,
+        AppIcons.refreshCw,
       ),
     ];
     return Column(
@@ -2062,7 +2062,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
       children: [
         AdminSectionCard(
           title: context.l10n.computer,
-          icon: Icons.computer_rounded,
+          icon: AppIcons.monitor,
           trailing: AdminStatusPill('${machine['state'] ?? 'none'}'),
           child: Column(
             children: [
@@ -2108,10 +2108,10 @@ class _ProjectDialogState extends State<_ProjectDialog> {
       children: [
         AdminSectionCard(
           title: context.l10n.budgetAndSpend,
-          icon: Icons.savings_rounded,
+          icon: AppIcons.piggyBank,
           trailing: FilledButton.tonalIcon(
             onPressed: () => _setBudget(id),
-            icon: const Icon(Icons.edit_outlined, size: 18),
+            icon: const Icon(AppIcons.pencil, size: 18),
             label: AdminText(context.l10n.setBudget),
           ),
           child: LayoutBuilder(
@@ -2169,8 +2169,8 @@ class _ProjectDialogState extends State<_ProjectDialog> {
             children: [
               Icon(
                 '${f['type'] ?? ''}' == 'dir' || f['is_dir'] == true
-                    ? Icons.folder_rounded
-                    : Icons.insert_drive_file_outlined,
+                    ? AppIcons.folder
+                    : AppIcons.file,
                 size: 18,
               ),
               const SizedBox(width: 8),
@@ -2230,7 +2230,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
           AdminEmptyState(
             context.l10n.noRuns,
             context.l10n.agentWorkInThisProjectShows,
-            icon: Icons.receipt_long_outlined,
+            icon: AppIcons.receiptText,
           )
         else
           for (final run in runs)
@@ -2457,7 +2457,7 @@ class _RoleBadge extends StatelessWidget {
       ? _Tag(
           context.l10n.admin,
           color: Theme.of(context).colorScheme.primary,
-          icon: Icons.shield_rounded,
+          icon: AppIcons.shield,
         )
       : const _Tag('Member');
 }
@@ -2753,7 +2753,7 @@ class _AdminsSpacePickerState extends State<_AdminsSpacePicker> {
         )
         .toList();
     return AlertDialog(
-      icon: const Icon(Icons.admin_panel_settings_rounded),
+      icon: const Icon(AppIcons.shieldUser),
       title: AdminText(context.l10n.chooseTheAdminsSpace),
       content: SizedBox(
         width: 440,
@@ -2765,7 +2765,7 @@ class _AdminsSpacePickerState extends State<_AdminsSpacePicker> {
               autofocus: true,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(AppIcons.search),
                 hintText: context.l10n.searchTitleIdOrOwnerHandle,
               ),
             ),
@@ -2788,13 +2788,13 @@ class _AdminsSpacePickerState extends State<_AdminsSpacePicker> {
                           leading: AdminAvatar(
                             '${s['name'] ?? s['id']}',
                             size: 34,
-                            icon: Icons.folder_rounded,
+                            icon: AppIcons.folder,
                             avatar: _avatarOf(s),
                           ),
                           title: AdminText('${s['name'] ?? s['id']}'),
                           subtitle: AdminText('${_owner(s)} · ${_shortId(s['id'])}'),
                           trailing: selected
-                              ? const Icon(Icons.check_rounded)
+                              ? const Icon(AppIcons.check)
                               : null,
                           selected: selected,
                           onTap: () => Navigator.pop(context, s),

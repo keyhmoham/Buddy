@@ -7,10 +7,10 @@ import 'package:flutter/rendering.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/design_palette.dart';
-import 'design/line_icon.dart';
 import '../../core/theme/app_surfaces.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_surface.dart';
@@ -738,7 +738,7 @@ Future<T?> showButtonMenu<T>(
 /// One line of a menu: an icon and what it does.
 PopupMenuItem<T> menuItem<T>(
   T value,
-  LineIcons icon,
+  IconData icon,
   String label, {
   bool danger = false,
 }) => PopupMenuItem<T>(
@@ -748,7 +748,7 @@ PopupMenuItem<T> menuItem<T>(
       final ink = danger ? context.palette.danger : context.palette.ink;
       return Row(
         children: [
-          LineIcon(icon, size: 20, color: ink),
+          Icon(icon, size: 20, color: ink),
           const SizedBox(width: 12),
           Flexible(
             child: Text(
@@ -882,7 +882,7 @@ class AppPopupMenuButton<T> extends StatelessWidget {
       splashRadius: splashRadius,
       iconSize: iconSize,
       style: style,
-      icon: icon ?? const Icon(Icons.more_vert),
+      icon: icon ?? const Icon(AppIcons.more),
     );
   }
 }

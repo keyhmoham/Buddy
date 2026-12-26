@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
@@ -188,7 +189,7 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
                 const {},
                 context.l10n.recordingWorkOnTheProjectComputer,
               ),
-              icon: const Icon(Icons.fiber_manual_record_rounded),
+              icon: const Icon(AppIcons.circleFilled),
               label: Text(context.l10n.startRecording),
             ),
           )
@@ -199,7 +200,7 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
               onPressed: () => _do('demo_stop', {
                 'id': recording.first['id'],
               }, context.l10n.draftingASkillFromIt),
-              icon: const Icon(Icons.stop_rounded),
+              icon: const Icon(AppIcons.squareFilled),
               label: Text(context.l10n.stopAndDraftASkill),
             ),
           ),
@@ -321,12 +322,12 @@ class _ComputerControlViewState extends State<ComputerControlView> {
           child: status == 'controlled'
               ? FilledButton.icon(
                   onPressed: () => _do('control_release'),
-                  icon: const Icon(Icons.smart_toy_outlined),
+                  icon: const Icon(AppIcons.bot),
                   label: Text(context.l10n.handBackToTheAgents),
                 )
               : FilledButton.icon(
                   onPressed: status.isEmpty ? null : () => _do('control_take'),
-                  icon: const Icon(Icons.mouse_outlined),
+                  icon: const Icon(AppIcons.mouse),
                   label: Text(context.l10n.takeControl),
                 ),
         ),

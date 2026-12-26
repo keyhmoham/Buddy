@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/image_load_error.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
@@ -107,7 +108,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
       builder: (context, snap) {
         Widget child;
         if (snap.hasError) {
-          child = _placeholder(scheme, Icons.broken_image_outlined, context.l10n.couldNotLoad);
+          child = _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad);
         } else if (!snap.hasData) {
           child = _placeholder(scheme, null, '');
         } else {
@@ -126,7 +127,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             errorBuilder: (c, e, s) => GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _retry++),
-              child: _placeholder(scheme, Icons.broken_image_outlined, '${context.l10n.couldNotLoad} · ${imageFailure(e)}'),
+              child: _placeholder(scheme, AppIcons.imageOff, '${context.l10n.couldNotLoad} · ${imageFailure(e)}'),
             ),
           );
           if (spoiler) img = ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: img);
@@ -135,7 +136,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             onTap: spoiler ? () => setState(() => _revealed = true) : () => _open(context, url, m),
             child: Stack(alignment: Alignment.center, children: [
               img,
-              if (spoiler) _Pill(icon: Icons.visibility_off_rounded, label: context.l10n.spoilerTapToShow),
+              if (spoiler) _Pill(icon: AppIcons.eyeOff, label: context.l10n.spoilerTapToShow),
             ]),
           );
         }
@@ -154,7 +155,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     return FutureBuilder<String>(
       future: _url,
       builder: (context, snap) {
-        if (snap.hasError) return _placeholder(scheme, Icons.broken_image_outlined, context.l10n.couldNotLoad);
+        if (snap.hasError) return _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad);
         if (!snap.hasData) return SizedBox(width: size.width, height: size.height, child: _placeholder(scheme, null, ''));
         return LoopingClip(
           key: ValueKey('clip-${widget.message.id}'),
@@ -177,8 +178,8 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     return FutureBuilder<String>(
       future: _url,
       builder: (context, snap) {
-        if (!snap.hasData) return SizedBox(width: 160, height: 160, child: _placeholder(scheme, snap.hasError ? Icons.broken_image_outlined : null, snap.hasError ? context.l10n.couldNotLoad : ''));
-        return LottieSticker(key: ValueKey('lottie-${widget.message.id}'), url: snap.data!, size: 160, fallback: _placeholder(scheme, Icons.broken_image_outlined, context.l10n.couldNotLoad));
+        if (!snap.hasData) return SizedBox(width: 160, height: 160, child: _placeholder(scheme, snap.hasError ? AppIcons.imageOff : null, snap.hasError ? context.l10n.couldNotLoad : ''));
+        return LottieSticker(key: ValueKey('lottie-${widget.message.id}'), url: snap.data!, size: 160, fallback: _placeholder(scheme, AppIcons.imageOff, context.l10n.couldNotLoad));
       },
     );
   }
@@ -246,7 +247,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
               height: 40,
               decoration: BoxDecoration(color: fg.withValues(alpha: .12), borderRadius: BorderRadius.circular(AppSpacing.xs + 2)),
               alignment: Alignment.center,
-              child: ext.isEmpty || ext.length > 4 ? Icon(Icons.insert_drive_file_rounded, color: fg, size: 22) : Text(ext, style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.w800)),
+              child: ext.isEmpty || ext.length > 4 ? Icon(AppIcons.file, color: fg, size: 22) : Text(ext, style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.w800)),
             ),
             const SizedBox(width: 10),
             Flexible(
@@ -297,7 +298,7 @@ class VideoViewer extends StatelessWidget {
           PositionedDirectional(
             top: MediaQuery.paddingOf(context).top + 4,
             start: 4,
-            child: IconButton(tooltip: context.l10n.close, color: Colors.white, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop()),
+            child: IconButton(tooltip: context.l10n.close, color: Colors.white, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop()),
           ),
         ]),
       );
@@ -328,7 +329,7 @@ class ImageViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: const TextStyle(fontSize: 14)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.of(context).pop())),
+        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: const TextStyle(fontSize: 14)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
         body: Dismissible(
           key: const ValueKey('viewer'),
           direction: DismissDirection.vertical,
@@ -336,7 +337,7 @@ class ImageViewer extends StatelessWidget {
           child: Center(
             child: InteractiveViewer(
               maxScale: 6,
-              child: Image(image: cachedNetworkImage(url), fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(Icons.broken_image_outlined, color: Colors.white54, size: 48)),
+              child: Image(image: cachedNetworkImage(url), fit: BoxFit.contain, errorBuilder: (c, e, s) => const Icon(AppIcons.imageOff, color: Colors.white54, size: 48)),
             ),
           ),
         ),

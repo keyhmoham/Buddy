@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../data/models/space.dart';
@@ -122,7 +123,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
     final ok = await showAppDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.delete_outline_rounded),
+        icon: const Icon(AppIcons.trash2),
         title: Text(context.l10n.delete4(thread.title)),
         content: Text(
             context.l10n.itsMessagesAreDeletedForEveryone),
@@ -180,7 +181,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
               ),
               FilledButton.tonalIcon(
                 onPressed: _busy || _loading ? null : _create,
-                icon: const Icon(Icons.add_comment_outlined, size: 18),
+                icon: const Icon(AppIcons.messageSquarePlus, size: 18),
                 label: Text(context.l10n.newThread),
               ),
             ]),
@@ -202,11 +203,11 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                     children: [
                       if (main != null)
                         _tile(main,
-                            icon: Icons.forum_rounded,
+                            icon: AppIcons.messagesSquare,
                             subtitle: context.l10n.theRoomSMainConversation),
                       if (_threads.isNotEmpty) const Divider(height: 12),
                       for (final t in _threads)
-                        _tile(t, icon: Icons.chat_bubble_outline_rounded),
+                        _tile(t, icon: AppIcons.chat),
                       if (_threads.isEmpty)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
@@ -242,10 +243,10 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis),
       trailing: t.isMain
-          ? (selected ? const Icon(Icons.check_rounded) : null)
+          ? (selected ? const Icon(AppIcons.check) : null)
           : AppPopupMenuButton<String>(
               tooltip: context.l10n.threadOptions,
-              icon: const Icon(Icons.more_vert_rounded),
+              icon: const Icon(AppIcons.more),
               onSelected: (v) {
                 if (v == 'rename') _rename(t);
                 if (v == 'delete') _delete(t);
@@ -255,13 +256,13 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                     value: 'rename',
                     child: ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.edit_outlined),
+                        leading: const Icon(AppIcons.pencil),
                         title: Text(context.l10n.rename))),
                 PopupMenuItem(
                     value: 'delete',
                     child: ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.delete_outline_rounded),
+                        leading: const Icon(AppIcons.trash2),
                         title: Text(context.l10n.deleteThread))),
               ],
             ),

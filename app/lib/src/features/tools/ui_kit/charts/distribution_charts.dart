@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../palette.dart';
 import '../values.dart';
 import 'cartesian_chart.dart' show ChartSelect;
@@ -181,7 +182,7 @@ class BulletChart extends StatelessWidget {
         if (target != null) Text('  / ${formatValue(target, format)}', style: VizText.subtitle(p)),
         if (target != null) ...[
           const SizedBox(width: 6),
-          Icon(met ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 16, color: met ? VizPalette.good : p.textMuted),
+          Icon(met ? AppIcons.circleCheck : AppIcons.circle, size: 16, color: met ? VizPalette.good : p.textMuted),
         ],
       ]),
       const SizedBox(height: 6),

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/bale_pay_gateway.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/bale_pay.dart';
 import '../../../data/models/messenger.dart' show GatewayException;
@@ -203,7 +204,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
     return PanelScaffold(
       compact: compact,
       header: PanelHeader(
-        icon: Icons.account_balance_wallet_outlined,
+        icon: AppIcons.wallet,
         title: context.l10n.buyCreditsWithBale,
         subtitle: context.l10n.payInBaleAndTheCredits,
         onClose: () => Navigator.pop(context),
@@ -226,12 +227,12 @@ class _BalePayPanelState extends State<BalePayPanel> {
         children: [
           for (final p in widget.info.packs)
             QuietTile(
-              icon: Icons.add_card_rounded,
+              icon: AppIcons.creditCard,
               label: '${groupDigits(p.credits)} ${appL10n.data('credits')}',
               subtitle: '${groupDigits(p.priceToman)} toman',
               trailing: _choosing?.id == p.id
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.chevron_right_rounded),
+                  : const Icon(AppIcons.chevronForward),
               onTap: _choosing == null ? () => _start(p) : null,
             ),
         ],
@@ -259,31 +260,31 @@ class _BalePayPanelState extends State<BalePayPanel> {
 
     final (IconData icon, String title, String line, Color color) = switch (_status) {
       BalePayStatus.pending => (
-        Icons.send_rounded,
+        AppIcons.send,
         'Open the bot in Bale',
         'Send the code below to the bot. It then sends you the invoice.',
         scheme.primary,
       ),
       BalePayStatus.invoiced => (
-        Icons.receipt_long_rounded,
+        AppIcons.receiptText,
         'Pay the invoice in Bale',
         'The bot sent you an invoice for ${groupDigits(p.priceToman)} toman. Pay it there.',
         scheme.primary,
       ),
       BalePayStatus.paid => (
-        Icons.hourglass_top_rounded,
+        AppIcons.hourglass,
         'Payment received',
         'Adding your credits. This takes a moment.',
         scheme.primary,
       ),
       BalePayStatus.credited => (
-        Icons.check_circle_rounded,
+        AppIcons.circleCheck,
         '${groupDigits(p.credits)} credits added',
         'They are in your wallet now.',
         AppColors.successOf(context),
       ),
       BalePayStatus.expired => (
-        Icons.timer_off_outlined,
+        AppIcons.timerOff,
         'This payment expired',
         'Nothing was charged. Start again to get a new code.',
         scheme.error,
@@ -343,7 +344,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
               IconButton(
                 tooltip: context.l10n.copyCode,
                 onPressed: () => _copy(c.code, context.l10n.code),
-                icon: const Icon(Icons.copy_rounded),
+                icon: const Icon(AppIcons.copy),
               ),
             ],
           ),
@@ -357,14 +358,14 @@ class _BalePayPanelState extends State<BalePayPanel> {
         FilledButton.icon(
           key: const Key('bale-open'),
           onPressed: _open,
-          icon: const Icon(Icons.open_in_new_rounded, size: 18),
+          icon: const Icon(AppIcons.externalLink, size: 18),
           label: Text(_opened ? context.l10n.openBaleAgain : context.l10n.openBale),
         ),
         if (c.botUrl.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xs + 2),
           OutlinedButton.icon(
             onPressed: () => _copy(c.botUrl, context.l10n.link2),
-            icon: const Icon(Icons.link_rounded, size: 18),
+            icon: const Icon(AppIcons.link, size: 18),
             label: Text(context.l10n.copyBotLink),
           ),
         ],
@@ -411,7 +412,7 @@ class _Notice extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(error ? Icons.error_outline_rounded : Icons.info_outline_rounded, size: 18, color: color),
+          Icon(error ? AppIcons.circleAlert : AppIcons.info, size: 18, color: color),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(text, style: const TextStyle(height: 1.35))),
         ],

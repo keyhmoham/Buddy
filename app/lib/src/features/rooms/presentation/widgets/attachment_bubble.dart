@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
@@ -82,7 +83,7 @@ class AttachmentBubble extends StatelessWidget {
             color: context.surfaceColor(SurfaceRole.inset),
             borderRadius: AppShape.borderRadius(context, 12)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.folder_shared_rounded, color: scheme.primary),
+          Icon(AppIcons.folderSymlink, color: scheme.primary),
           const SizedBox(width: 10),
           Flexible(
             child: Column(
@@ -120,7 +121,7 @@ class AttachmentBubble extends StatelessWidget {
         );
       }
       return _fallbackMediaCard(
-          context, Icons.videocam_rounded, context.l10n.video2(file.humanSize));
+          context, AppIcons.video, context.l10n.video2(file.humanSize));
     }
     if (file.isPlayableAudio) {
       if (_audioSupported) {
@@ -142,7 +143,7 @@ class AttachmentBubble extends StatelessWidget {
         return _audioCard(context, player);
       }
       return _fallbackMediaCard(
-          context, Icons.graphic_eq_rounded, context.l10n.audio(file.humanSize));
+          context, AppIcons.audioLines, context.l10n.audio(file.humanSize));
     }
     if (_isLink) return _link(context, scheme);
     // Documents and everything else.
@@ -183,7 +184,7 @@ class AttachmentBubble extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.music_note_rounded, size: 14, color: fg),
+            Icon(AppIcons.music, size: 14, color: fg),
             const SizedBox(width: 5),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth - 40),
@@ -224,7 +225,7 @@ class AttachmentBubble extends StatelessWidget {
                     scheme.tertiary.withValues(alpha: .25),
                   ]),
                 ),
-                child: Icon(Icons.public_rounded,
+                child: Icon(AppIcons.globe,
                     size: 30, color: scheme.onPrimaryContainer),
               ),
               Padding(
@@ -247,7 +248,7 @@ class AttachmentBubble extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(Icons.open_in_new_rounded,
+                  Icon(AppIcons.externalLink,
                       size: 18, color: scheme.onSurfaceVariant),
                 ]),
               ),
@@ -278,7 +279,7 @@ class AttachmentBubble extends StatelessWidget {
                     errorBuilder: (_, __, ___) => Container(
                       color: context.surfaceColor(SurfaceRole.inset),
                       alignment: Alignment.center,
-                      child: Icon(Icons.broken_image_outlined,
+                      child: Icon(AppIcons.imageOff,
                           color: scheme.onSurfaceVariant),
                     ),
                     loadingBuilder: (_, child, progress) =>
@@ -308,7 +309,7 @@ class AttachmentBubble extends StatelessWidget {
       ),
       const SizedBox(height: 5),
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(file.isGif ? Icons.gif_box_rounded : Icons.image_rounded,
+        Icon(file.isGif ? AppIcons.clapperboard : AppIcons.image,
             size: 13, color: scheme.onSurfaceVariant),
         const SizedBox(width: 4),
         Flexible(
@@ -359,7 +360,7 @@ class AttachmentBubble extends StatelessWidget {
                         errorBuilder: (_, __, ___) => Container(
                           color: context.surfaceColor(SurfaceRole.inset),
                           alignment: Alignment.center,
-                          child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant),
+                          child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant),
                         ),
                         loadingBuilder: (_, child, progress) => progress == null ? child : ColoredBox(color: context.surfaceColor(SurfaceRole.inset)),
                       ),
@@ -411,7 +412,7 @@ class AttachmentBubble extends StatelessWidget {
             const SizedBox(width: 8),
             Text(label, style: const TextStyle(fontSize: 12)),
             const SizedBox(width: 6),
-            const Icon(Icons.open_in_new_rounded, size: 15),
+            const Icon(AppIcons.externalLink, size: 15),
           ]),
         ),
       ),
@@ -470,7 +471,7 @@ class AttachmentBubble extends StatelessWidget {
               tooltip: context.l10n.download,
               visualDensity: VisualDensity.compact,
               onPressed: () => _downloadAndOpen(context),
-              icon: Icon(Icons.download_rounded,
+              icon: Icon(AppIcons.download,
                   color: scheme.onSurfaceVariant, size: 20),
             ),
           ]),

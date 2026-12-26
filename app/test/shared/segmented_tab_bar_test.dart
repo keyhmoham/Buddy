@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
@@ -20,7 +21,7 @@ void main() {
           child: SegmentedTabBar(
             width: width,
             labels: labels,
-            icons: [for (final _ in labels) Icons.star_outline_rounded],
+            icons: [for (final _ in labels) AppIcons.star],
             selectedIndex: 0,
           ),
         ),

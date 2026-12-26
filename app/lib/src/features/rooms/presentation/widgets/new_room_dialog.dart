@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/theme_roles.dart';
 
 /// A room to create: its name and, optionally, what it is for with an icon
@@ -10,16 +11,16 @@ typedef NewRoom = ({String name, String purpose, String icon, String color});
 
 /// The icons a room can wear, by the names the node stores.
 const roomIcons = <String, IconData>{
-  'chat': Icons.chat_bubble_outline_rounded,
-  'rocket': Icons.rocket_launch_outlined,
-  'shopping_cart': Icons.shopping_cart_outlined,
-  'campaign': Icons.campaign_outlined,
-  'code': Icons.code_rounded,
-  'design': Icons.palette_outlined,
-  'finance': Icons.account_balance_outlined,
-  'support': Icons.support_agent_rounded,
-  'research': Icons.science_outlined,
-  'calendar': Icons.event_outlined,
+  'chat': AppIcons.chat,
+  'rocket': AppIcons.rocket,
+  'shopping_cart': AppIcons.shoppingCart,
+  'campaign': AppIcons.megaphone,
+  'code': AppIcons.code,
+  'design': AppIcons.palette,
+  'finance': AppIcons.landmark,
+  'support': AppIcons.headset,
+  'research': AppIcons.flaskConical,
+  'calendar': AppIcons.calendar,
 };
 
 /// The colours a room can wear.

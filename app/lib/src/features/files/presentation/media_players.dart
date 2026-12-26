@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../elpian/core/media_file.dart';
 import '../../../shared/widgets/audio_waveform.dart';
@@ -59,7 +60,7 @@ class _Transport extends StatelessWidget {
           tooltip: playing ? context.l10n.pause : context.l10n.play,
           onPressed: onToggle,
           color: color,
-          icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+          icon: Icon(playing ? AppIcons.pause : AppIcons.play),
         ),
         Text(_clock(position), style: style),
         if (waveSeed != null)
@@ -184,7 +185,7 @@ class _VideoViewState extends State<_VideoView> {
   @override
   Widget build(BuildContext context) {
     final c = _controller;
-    if (_error != null) return _Unplayable(Icons.movie_outlined, _error!);
+    if (_error != null) return _Unplayable(AppIcons.clapperboard, _error!);
     if (c == null) {
       return const ColoredBox(
         color: Colors.black,
@@ -235,8 +236,8 @@ class _VideoViewState extends State<_VideoView> {
               onPressed: () => c.setVolume(v.volume == 0 ? 1 : 0),
               icon: Icon(
                 v.volume == 0
-                    ? Icons.volume_off_rounded
-                    : Icons.volume_up_rounded,
+                    ? AppIcons.volumeX
+                    : AppIcons.volume2,
               ),
             ),
           ),
@@ -303,7 +304,7 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    if (_error != null) return _Unplayable(Icons.music_off_rounded, _error!);
+    if (_error != null) return _Unplayable(AppIcons.volumeX, _error!);
     final playing = _player.playing;
     return Center(
       child: ConstrainedBox(
@@ -332,7 +333,7 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                   ],
                 ),
                 child: Icon(
-                  playing ? Icons.graphic_eq_rounded : Icons.music_note_rounded,
+                  playing ? AppIcons.audioLines : AppIcons.music,
                   size: 64,
                   color: Colors.white,
                 ),

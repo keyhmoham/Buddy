@@ -8,6 +8,7 @@ import 'dart:convert' show jsonDecode, jsonEncode;
 
 import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 
 /// The kinds of blocks the designer edits.
@@ -51,20 +52,20 @@ extension DesignKindInfo on DesignKind {
   };
 
   IconData get icon => switch (this) {
-    DesignKind.paragraph => Icons.notes_rounded,
-    DesignKind.heading => Icons.title_rounded,
-    DesignKind.bullets => Icons.format_list_bulleted_rounded,
-    DesignKind.numbers => Icons.format_list_numbered_rounded,
-    DesignKind.quote => Icons.format_quote_rounded,
-    DesignKind.code => Icons.code_rounded,
-    DesignKind.table => Icons.table_chart_outlined,
-    DesignKind.chart => Icons.bar_chart_rounded,
-    DesignKind.image => Icons.image_outlined,
-    DesignKind.video => Icons.videocam_outlined,
-    DesignKind.audio => Icons.graphic_eq_rounded,
-    DesignKind.card => Icons.badge_outlined,
-    DesignKind.divider => Icons.horizontal_rule_rounded,
-    DesignKind.raw => Icons.data_object_rounded,
+    DesignKind.paragraph => AppIcons.textAlignStart,
+    DesignKind.heading => AppIcons.type,
+    DesignKind.bullets => AppIcons.list,
+    DesignKind.numbers => AppIcons.listOrdered,
+    DesignKind.quote => AppIcons.quote,
+    DesignKind.code => AppIcons.code,
+    DesignKind.table => AppIcons.table2,
+    DesignKind.chart => AppIcons.chartColumn,
+    DesignKind.image => AppIcons.image,
+    DesignKind.video => AppIcons.video,
+    DesignKind.audio => AppIcons.audioLines,
+    DesignKind.card => AppIcons.idCard,
+    DesignKind.divider => AppIcons.minus,
+    DesignKind.raw => AppIcons.braces,
   };
 
   /// Whether the block is edited as formatted text (bold, links, …).
@@ -83,10 +84,10 @@ extension DesignKindInfo on DesignKind {
 
 /// The kinds of `:::card` the designer offers, with their labels.
 const designCardKinds = [
-  ('user', 'Person', Icons.person_rounded),
-  ('agent', 'Agent', Icons.smart_toy_rounded),
-  ('tool', 'App', Icons.apps_rounded),
-  ('space', 'Workspace', Icons.hub_rounded),
+  ('user', 'Person', AppIcons.person),
+  ('agent', 'Agent', AppIcons.bot),
+  ('tool', 'App', AppIcons.layoutGrid),
+  ('space', 'Workspace', AppIcons.hub),
 ];
 
 /// The code languages offered for a code block.

@@ -3,6 +3,7 @@
 library;
 
 import 'dart:math' as math;
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 
 import 'package:buddy/src/elpian/core/lenient.dart';
@@ -49,7 +50,7 @@ class TrendText extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (arrow && (up || down))
-          Icon(up ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+          Icon(up ? AppIcons.chevronUp : AppIcons.chevronDown,
               size: (base.fontSize ?? 13) + 6, color: color),
         Flexible(
           child: Text(
@@ -379,10 +380,10 @@ class _DeltaChip extends StatelessWidget {
         children: [
           Icon(
             up
-                ? Icons.arrow_upward_rounded
+                ? AppIcons.arrowUp
                 : down
-                ? Icons.arrow_downward_rounded
-                : Icons.remove_rounded,
+                ? AppIcons.arrowDown
+                : AppIcons.minus,
             size: 14,
             color: p.onTonal(color),
           ),
@@ -714,10 +715,10 @@ class RatingView extends StatelessWidget {
             onTap: onChange == null ? null : () => onChange!(i),
             child: Icon(
               v >= i
-                  ? Icons.star_rounded
+                  ? AppIcons.starFilled
                   : v >= i - 0.5
-                      ? Icons.star_half_rounded
-                      : Icons.star_outline_rounded,
+                      ? AppIcons.starHalf
+                      : AppIcons.star,
               size: size,
               color: v >= i - 0.5 ? color : p.textMuted,
             ),
@@ -986,10 +987,10 @@ class Callout extends StatelessWidget {
     final icon =
         iconFor(props['icon']) ??
         switch (severity) {
-          'good' || 'success' => Icons.check_circle_rounded,
-          'warning' => Icons.warning_rounded,
-          'critical' || 'error' || 'serious' => Icons.error_rounded,
-          _ => Icons.info_rounded,
+          'good' || 'success' => AppIcons.circleCheck,
+          'warning' => AppIcons.warning,
+          'critical' || 'error' || 'serious' => AppIcons.circleAlert,
+          _ => AppIcons.info,
         };
     final ink = p.onTonal(color);
     return Container(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../data/models/reaction_choices.dart';
@@ -27,15 +28,15 @@ class _ReactionPickerState extends State<ReactionPicker> {
   String _query = '';
 
   static const _icons = [
-    Icons.emoji_emotions_outlined,
-    Icons.emoji_people_rounded,
-    Icons.pets_rounded,
-    Icons.restaurant_rounded,
-    Icons.directions_car_outlined,
-    Icons.sports_soccer_rounded,
-    Icons.lightbulb_outline_rounded,
-    Icons.tag_rounded,
-    Icons.flag_outlined,
+    AppIcons.smile,
+    AppIcons.hand,
+    AppIcons.pawPrint,
+    AppIcons.utensils,
+    AppIcons.car,
+    AppIcons.volleyball,
+    AppIcons.lightbulb,
+    AppIcons.hash,
+    AppIcons.flag,
   ];
 
   // Parsed on first use, then kept: the catalog never changes.
@@ -77,7 +78,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
               key: const ValueKey('react-more'),
               tooltip: context.l10n.moreEmoji,
               onPressed: () => setState(() => _expanded = true),
-              icon: const Icon(Icons.add_reaction_outlined),
+              icon: const Icon(AppIcons.smilePlus),
             ),
           ),
       ]);
@@ -104,7 +105,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
           TextField(
             key: const ValueKey('react-search'),
             onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search_rounded), hintText: context.l10n.searchEmojiInEnglish),
+            decoration: InputDecoration(isDense: true, prefixIcon: const Icon(AppIcons.search), hintText: context.l10n.searchEmojiInEnglish),
           ),
           Row(children: [
             for (var i = 0; i < _icons.length; i++)

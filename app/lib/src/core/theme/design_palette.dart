@@ -31,6 +31,7 @@ class DesignPalette {
     required this.unread,
     required this.onUnread,
     required this.track,
+    required this.switchOff,
     required this.danger,
     required this.warningSoft,
     required this.onWarningSoft,
@@ -61,6 +62,9 @@ class DesignPalette {
 
   /// The part of a ring that is not done yet.
   final Color track;
+
+  /// A switch that is off, behind its white knob.
+  final Color switchOff;
   final Color danger;
   final Color warningSoft, onWarningSoft;
 
@@ -88,6 +92,7 @@ class DesignPalette {
     unread: Color(0xFF0B7A70),
     onUnread: Color(0xFFFFFFFF),
     track: Color(0xFFDFE9E8),
+    switchOff: Color(0xFFCDD5D4),
     danger: Color(0xFFB3261E),
     warningSoft: Color(0xFFFDECCF),
     onWarningSoft: Color(0xFF8A5200),
@@ -114,6 +119,7 @@ class DesignPalette {
     unread: Color(0xFF5FD0C3),
     onUnread: Color(0xFF04201D),
     track: Color(0xFF2A3331),
+    switchOff: Color(0xFF3A4543),
     danger: Color(0xFFFF8A80),
     warningSoft: Color(0xFF3F2E12),
     onWarningSoft: Color(0xFFF5C877),
@@ -158,6 +164,7 @@ class DesignPalette {
       unread: unread,
       onUnread: on(unread, base.onUnread),
       track: turn(base.track),
+      switchOff: turn(base.switchOff),
       danger: base.danger,
       warningSoft: base.warningSoft,
       onWarningSoft: base.onWarningSoft,
@@ -201,6 +208,7 @@ class DesignPalette {
       unread: scheme.primary,
       onUnread: scheme.onPrimary,
       track: scheme.surfaceContainerHighest,
+      switchOff: scheme.outlineVariant,
       danger: AppTheme.readableOn(card, tokens.danger, 4.5),
       warningSoft: warm,
       onWarningSoft: AppTheme.readableOn(warm, warning, 4.5),
@@ -212,6 +220,10 @@ class DesignPalette {
   /// [scheme] with Sky's colours in the Material roles, so what is drawn by
   /// Material itself (menus, dialogs, switches) matches the pages.
   ColorScheme inScheme(ColorScheme scheme) => scheme.copyWith(
+    // Dark enough for the words on it, and for itself as words.
+    primary: unread,
+    onPrimary: onUnread,
+    error: danger,
     onSurface: ink,
     onSurfaceVariant: secondary,
     surfaceContainerLowest: page,

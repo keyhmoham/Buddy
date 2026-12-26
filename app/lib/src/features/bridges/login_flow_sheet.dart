@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../data/models/messenger.dart';
 import '../../shared/widgets/app_form.dart';
@@ -199,7 +200,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                       Text(widget.platform.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, height: 1.15, letterSpacing: -.4, fontWeight: FontWeight.w800)),
                     ]),
                   ),
-                  IconButton(tooltip: context.l10n.cancel, onPressed: _cancel, icon: const Icon(Icons.close_rounded)),
+                  IconButton(tooltip: context.l10n.cancel, onPressed: _cancel, icon: const Icon(AppIcons.close)),
                 ]),
                 if (lead.isNotEmpty && _error == null && step?.type != 'cookies') ...[
                   const SizedBox(height: 12),
@@ -226,12 +227,12 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
 
   static IconData _flowIcon(LoginFlow f) {
     final id = f.id.toLowerCase();
-    if (id.contains('qr')) return Icons.qr_code_scanner_rounded;
-    if (id.contains('phone') || id.contains('sms')) return Icons.phone_iphone_rounded;
-    if (id.contains('password') || id.contains('credential')) return Icons.password_rounded;
-    if (id.contains('token') || id.contains('app') || id.contains('bot') || id.contains('api')) return Icons.vpn_key_outlined;
-    if (id.contains('email')) return Icons.alternate_email_rounded;
-    return Icons.language_rounded;
+    if (id.contains('qr')) return AppIcons.scanQrCode;
+    if (id.contains('phone') || id.contains('sms')) return AppIcons.smartphone;
+    if (id.contains('password') || id.contains('credential')) return AppIcons.rectangleEllipsis;
+    if (id.contains('token') || id.contains('app') || id.contains('bot') || id.contains('api')) return AppIcons.keyRound;
+    if (id.contains('email')) return AppIcons.at;
+    return AppIcons.globe;
   }
 
   Widget _flowPicker(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -259,7 +260,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
         radius: AppShape.card,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(Icons.error_outline_rounded, color: danger, size: 20),
+            Icon(AppIcons.circleAlert, color: danger, size: 20),
             const SizedBox(width: 10),
             Expanded(child: Text(e.message, style: const TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w600))),
           ]),
@@ -324,7 +325,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                     await Clipboard.setData(ClipboardData(text: d.data));
                     if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.codeCopied)));
                   },
-                  icon: const Icon(Icons.copy_rounded),
+                  icon: const Icon(AppIcons.copy),
                 ),
               ]),
             ),
@@ -332,7 +333,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           const Center(child: _Waiting()),
         ];
       case 'complete':
-        return [Center(child: Padding(padding: const EdgeInsets.all(16), child: Icon(Icons.check_circle_rounded, size: 48, color: AppColors.successOf(context))))];
+        return [Center(child: Padding(padding: const EdgeInsets.all(16), child: Icon(AppIcons.circleCheck, size: 48, color: AppColors.successOf(context))))];
       case 'cookies':
         final plan = _pasteInstead || widget.signIn == LoginSignIn.pasteOnly ? const Embeddable.no('chosen') : embedPlan(step.cookies);
         if (plan.ok) return [_signInOnPage(step, plan.plan!, 'cookies')];
@@ -482,10 +483,10 @@ class _TutorialCardState extends State<_TutorialCard> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(children: [
-              Icon(Icons.help_outline_rounded, size: 20, color: scheme.primary),
+              Icon(AppIcons.circleQuestionMark, size: 20, color: scheme.primary),
               const SizedBox(width: 10),
               Expanded(child: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
-              Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: scheme.onSurfaceVariant),
+              Icon(_open ? AppIcons.chevronUp : AppIcons.chevronDown, color: scheme.onSurfaceVariant),
             ]),
           ),
         ),
@@ -532,7 +533,7 @@ class _Unsupported extends StatelessWidget {
   Widget build(BuildContext context) => SoftCard(
         radius: AppShape.card,
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(Icons.info_outline_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          Icon(AppIcons.info, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(width: 10),
           Expanded(child: Text(message, style: const TextStyle(fontSize: 13.5, height: 1.4))),
         ]),
@@ -586,7 +587,7 @@ class _CookiesStepState extends State<_CookiesStep> {
         FilledButton.tonalIcon(
           key: const ValueKey('open-signin-page'),
           onPressed: () => _open(c.url),
-          icon: const Icon(Icons.open_in_new_rounded, size: 18),
+          icon: const Icon(AppIcons.externalLink, size: 18),
           label: Text(context.l10n.openTheSignInPage),
         ),
         const SizedBox(width: 8),
@@ -596,7 +597,7 @@ class _CookiesStepState extends State<_CookiesStep> {
             await Clipboard.setData(ClipboardData(text: c.url));
             if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.addressCopied)));
           },
-          icon: const Icon(Icons.copy_rounded),
+          icon: const Icon(AppIcons.copy),
         ),
       ]),
       const SizedBox(height: 8),

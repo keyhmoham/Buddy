@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/network/messenger_api.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_surface.dart';
@@ -440,7 +441,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     if (chat == null || list.isEmpty) return;
     final ok = await confirmAppAction(
       context,
-      icon: Icons.delete_outline_rounded,
+      icon: AppIcons.trash2,
       title: list.length == 1 ? context.l10n.deleteThisMessage : context.l10n.deleteMessages(list.length),
       message: context.l10n.itIsRemovedForEveryoneIn2(_platformName),
       action: context.l10n.delete2,
@@ -699,14 +700,14 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
                         builder: (context, show, _) => AnimatedScale(
                           scale: show ? 1 : 0,
                           duration: const Duration(milliseconds: 160),
-                          child: FloatingActionButton.small(key: const ValueKey('jump-bottom'), tooltip: context.l10n.latestMessages, onPressed: _toBottom, child: const Icon(Icons.keyboard_arrow_down_rounded)),
+                          child: FloatingActionButton.small(key: const ValueKey('jump-bottom'), tooltip: context.l10n.latestMessages, onPressed: _toBottom, child: const Icon(AppIcons.chevronDown)),
                         ),
                       ),
                     ),
                   ]),
                 ),
-                if (chat.request) _Notice(icon: Icons.mark_email_unread_outlined, text: context.l10n.thisIsAMessageRequestNothing),
-                if (chat.blocked) _Notice(icon: Icons.block_rounded, text: context.l10n.youBlockedThisChat),
+                if (chat.request) _Notice(icon: AppIcons.mail, text: context.l10n.thisIsAMessageRequestNothing),
+                if (chat.blocked) _Notice(icon: AppIcons.blocked, text: context.l10n.youBlockedThisChat),
                 if (_searching) _searchBar(scheme) else if (!chat.blocked) _composerBar(chat),
               ]),
             ),
@@ -739,15 +740,15 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       final canDelete = picked.isNotEmpty && picked.every((m) => canDeleteNow(m, chat.caps));
       return FloatingChatPill(
         height: height,
-        start: IconButton(tooltip: context.l10n.clearSelection, icon: const Icon(Icons.close_rounded), onPressed: () => setState(_selected.clear)),
+        start: IconButton(tooltip: context.l10n.clearSelection, icon: const Icon(AppIcons.close), onPressed: () => setState(_selected.clear)),
         child: Row(children: [
           Expanded(child: Text('${_selected.length} selected', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -.2))),
-          IconButton(key: const ValueKey('select-copy'), tooltip: context.l10n.copy, icon: const Icon(Icons.copy_rounded), onPressed: () async {
+          IconButton(key: const ValueKey('select-copy'), tooltip: context.l10n.copy, icon: const Icon(AppIcons.copy), onPressed: () async {
             await _copy(picked);
             if (mounted) setState(_selected.clear);
           }),
-          if (_agent != null) IconButton(key: const ValueKey('select-ask'), tooltip: context.l10n.askAnAgentAboutThese, icon: const Icon(Icons.auto_awesome_rounded), onPressed: () => unawaited(_ask(only: {..._selected}))),
-          if (canDelete) IconButton(key: const ValueKey('select-delete'), tooltip: context.l10n.delete2, icon: Icon(Icons.delete_outline_rounded, color: scheme.error), onPressed: () async {
+          if (_agent != null) IconButton(key: const ValueKey('select-ask'), tooltip: context.l10n.askAnAgentAboutThese, icon: const Icon(AppIcons.spark), onPressed: () => unawaited(_ask(only: {..._selected}))),
+          if (canDelete) IconButton(key: const ValueKey('select-delete'), tooltip: context.l10n.delete2, icon: Icon(AppIcons.trash2, color: scheme.error), onPressed: () async {
             await _delete(picked);
             if (mounted) setState(_selected.clear);
           }),
@@ -757,7 +758,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
     if (_searching) {
       return FloatingChatPill(
         height: height,
-        start: IconButton(tooltip: context.l10n.closeSearch, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => setState(() {
+        start: IconButton(tooltip: context.l10n.closeSearch, icon: const Icon(AppIcons.chevronBack), onPressed: () => setState(() {
               _searching = false;
               _hits = const [];
               _query.clear();
@@ -787,9 +788,9 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       // A group's name opens the group: who is in it, and what can be changed.
       onTap: () => unawaited(_openGroup(chat)),
       avatarBuilder: (size) => ChatAvatar(chat: summary, radius: size / 2),
-      leading: canBack ? IconButton(tooltip: context.l10n.back, icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.of(context).maybePop()) : null,
+      leading: canBack ? IconButton(tooltip: context.l10n.back, icon: const Icon(AppIcons.chevronBack), onPressed: () => Navigator.of(context).maybePop()) : null,
       actions: [
-        IconButton(key: const ValueKey('search'), tooltip: context.l10n.search2, icon: const Icon(Icons.search_rounded), onPressed: () => setState(() => _searching = true)),
+        IconButton(key: const ValueKey('search'), tooltip: context.l10n.search2, icon: const Icon(AppIcons.search), onPressed: () => setState(() => _searching = true)),
         PopupMenuButton<String>(
           key: const ValueKey('chat-more'),
           tooltip: MaterialLocalizations.of(context).showMenuTooltip,
@@ -803,7 +804,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
         if (_agent != null)
           PopupMenuButton<String>(
             tooltip: context.l10n.agents,
-            icon: const Icon(Icons.auto_awesome_rounded),
+            icon: const Icon(AppIcons.spark),
             onSelected: (v) {
               if (v == 'clear') unawaited(_agent!.clear());
               if (v == 'desk') unawaited(_openDesk(chat));
@@ -824,7 +825,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
         child: Padding(
           padding: EdgeInsets.fromLTRB(AppSpacing.xl, AppSpacing.xl + topInset, AppSpacing.xl, AppSpacing.xl),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(err == null ? Icons.chat_bubble_outline_rounded : Icons.cloud_off_rounded, size: 44, color: scheme.outline),
+            Icon(err == null ? AppIcons.chat : AppIcons.cloudOff, size: 44, color: scheme.outline),
             const SizedBox(height: AppSpacing.sm),
             Text(err ?? context.l10n.noMessagesYet, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
             if (err == null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(context.l10n.sayHelloOn(_platformName), style: TextStyle(color: scheme.onSurfaceVariant))),
@@ -907,8 +908,8 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Row(children: [
               Expanded(child: Text(_query.text.trim().isEmpty ? context.l10n.typeToSearch : (_hits.isEmpty ? 'No matches in the loaded messages' : '${_hit + 1} of ${_hits.length}'), key: const ValueKey('search-count'), style: TextStyle(color: scheme.onSurfaceVariant))),
-              IconButton(tooltip: context.l10n.olderMatch, icon: const Icon(Icons.keyboard_arrow_up_rounded), onPressed: _hits.length > 1 ? () => _step(1) : null),
-              IconButton(tooltip: context.l10n.newerMatch, icon: const Icon(Icons.keyboard_arrow_down_rounded), onPressed: _hits.length > 1 ? () => _step(-1) : null),
+              IconButton(tooltip: context.l10n.olderMatch, icon: const Icon(AppIcons.chevronUp), onPressed: _hits.length > 1 ? () => _step(1) : null),
+              IconButton(tooltip: context.l10n.newerMatch, icon: const Icon(AppIcons.chevronDown), onPressed: _hits.length > 1 ? () => _step(-1) : null),
             ]),
           ),
         ),
@@ -997,21 +998,21 @@ class _AttachSheet extends StatelessWidget {
   final String platformName;
 
   static IconData _icon(String name) => switch (name) {
-        'poll' => Icons.poll_rounded,
-        'location' => Icons.place_rounded,
-        'link' => Icons.link_rounded,
-        'star' => Icons.star_rounded,
-        'bolt' => Icons.bolt_rounded,
-        'gift' => Icons.card_giftcard_rounded,
-        _ => Icons.extension_rounded,
+        'poll' => AppIcons.chartBar,
+        'location' => AppIcons.mapPin,
+        'link' => AppIcons.link,
+        'star' => AppIcons.starFilled,
+        'bolt' => AppIcons.zap,
+        'gift' => AppIcons.gift,
+        _ => AppIcons.puzzle,
       };
 
   @override
   Widget build(BuildContext context) {
     final tiles = <(String, IconData, String)>[
-      if (photos) ('media', Icons.photo_library_rounded, appL10n.data('Photo or video')),
-      if (files) ('file', Icons.insert_drive_file_rounded, appL10n.data('File')),
-      if (poll) ('poll', Icons.poll_rounded, appL10n.data('Poll')),
+      if (photos) ('media', AppIcons.images, appL10n.data('Photo or video')),
+      if (files) ('file', AppIcons.file, appL10n.data('File')),
+      if (poll) ('poll', AppIcons.chartBar, appL10n.data('Poll')),
       for (final e in extra) ('plugin:${e.id}', _icon(e.icon), e.label),
     ];
     final scheme = Theme.of(context).colorScheme;

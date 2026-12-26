@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_surface.dart';
 import 'sky_ui.dart';
@@ -59,7 +60,7 @@ class PanelHeader extends StatelessWidget {
             style: IconButton.styleFrom(
               backgroundColor: context.surfaceColor(SurfaceRole.inset),
             ),
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(AppIcons.close),
           ),
         ],
       ];

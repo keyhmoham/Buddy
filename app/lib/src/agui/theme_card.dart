@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/settings/app_settings.dart';
+import '../core/theme/app_icons.dart';
 import '../core/theme/assistant_theme.dart';
 import '../core/theme/default_theme_packs.dart';
 import '../core/theme/theme_pack.dart';
@@ -177,7 +178,7 @@ class _AgUiThemeState extends State<AgUiTheme> {
     final title = pack?.meta.name ?? (named.isEmpty ? 'Theme' : named);
     final desc = pack?.meta.description ?? '${widget.props['description'] ?? ''}';
     return AgUiCard(
-      icon: Icons.palette_outlined,
+      icon: AppIcons.palette,
       title: title,
       subtitle: desc,
       children: [

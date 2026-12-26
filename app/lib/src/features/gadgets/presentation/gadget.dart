@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -139,7 +140,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
           value: 'minimise',
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.minimize_rounded),
+            leading: const Icon(AppIcons.minus),
             title: Text(context.l10n.minimise),
             subtitle: Text(context.l10n.reopenFromGadgets),
           ),
@@ -148,7 +149,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
           value: 'page',
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.open_in_full_rounded),
+            leading: const Icon(AppIcons.maximize2),
             title: Text(context.l10n.openAsPage),
           ),
         ),
@@ -157,7 +158,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
           value: 'close',
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.close_rounded),
+            leading: const Icon(AppIcons.close),
             title: Text(context.l10n.close),
           ),
         ),

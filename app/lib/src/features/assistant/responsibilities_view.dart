@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/theme_chrome.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import 'assistant_common.dart';
@@ -177,7 +179,7 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
-                    Switch(
+                    PackSwitch(
                       value: r['enabled'] == true,
                       onChanged: (v) => _act(r, v ? 'resume' : 'pause'),
                     ),
@@ -211,7 +213,7 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
         alignment: AlignmentDirectional.centerStart,
         child: FilledButton.icon(
           onPressed: triggers.isEmpty ? null : _create,
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(AppIcons.plus),
           label: Text(context.l10n.newResponsibility),
         ),
       ),
@@ -249,7 +251,7 @@ class _Copy extends StatelessWidget {
         ),
         IconButton(
           tooltip: context.l10n.copy,
-          icon: const Icon(Icons.copy_rounded, size: 18),
+          icon: const Icon(AppIcons.copy, size: 18),
           onPressed: () => Clipboard.setData(ClipboardData(text: value)),
         ),
       ],

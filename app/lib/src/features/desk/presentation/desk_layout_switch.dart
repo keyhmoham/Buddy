@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/split_pane.dart' show PaneLayout;
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import 'compact_desk.dart' show compactDeskWidth;
 
@@ -60,7 +61,7 @@ class DeskLayoutSwitch extends StatelessWidget {
         icon: AnimatedSwitcher(
           duration: const Duration(milliseconds: 180),
           child: Icon(
-            board ? Icons.grid_view_rounded : Icons.gesture_rounded,
+            board ? AppIcons.layoutGrid : AppIcons.signature,
             key: ValueKey(board),
           ),
         ),

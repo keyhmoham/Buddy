@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/messenger.dart' show GatewayException;
 import '../../../data/models/messenger_find.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -63,10 +64,10 @@ class FoundPostBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 6),
       child: Row(children: [
-        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.reply, Icons.chat_bubble_outline_rounded, exploreText(context, 'Reply', 'پاسخ'), can.contains(FoundActs.reply) ? () => unawaited(_reply(context)) : () => FoundActions.say(context, exploreText(context, 'Its author limits who can reply.', 'نویسنده پاسخ دادن را محدود کرده است.'))))),
-        if (can.contains(FoundActs.repost)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.repost, Icons.repeat_rounded, exploreText(context, 'Repost', 'بازنشر'), () => unawaited(_repost(context, reposted)), on: reposted))),
-        if (can.contains(FoundActs.like)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.like, liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, exploreText(context, 'Like', 'پسندیدن'), () => unawaited(actions.act(context, found, FoundActs.like)), on: liked, color: scheme.error))),
-        if (can.contains(FoundActs.delete)) one(FoundActs.delete, Icons.delete_outline_rounded, exploreText(context, 'Delete', 'حذف'), () => unawaited(actions.act(context, found, FoundActs.delete))),
+        Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.reply, AppIcons.chat, exploreText(context, 'Reply', 'پاسخ'), can.contains(FoundActs.reply) ? () => unawaited(_reply(context)) : () => FoundActions.say(context, exploreText(context, 'Its author limits who can reply.', 'نویسنده پاسخ دادن را محدود کرده است.'))))),
+        if (can.contains(FoundActs.repost)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.repost, AppIcons.repeat, exploreText(context, 'Repost', 'بازنشر'), () => unawaited(_repost(context, reposted)), on: reposted))),
+        if (can.contains(FoundActs.like)) Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: one(FoundActs.like, liked ? AppIcons.heartFilled : AppIcons.heart, exploreText(context, 'Like', 'پسندیدن'), () => unawaited(actions.act(context, found, FoundActs.like)), on: liked, color: scheme.error))),
+        if (can.contains(FoundActs.delete)) one(FoundActs.delete, AppIcons.trash2, exploreText(context, 'Delete', 'حذف'), () => unawaited(actions.act(context, found, FoundActs.delete))),
       ]),
     );
   }
@@ -79,8 +80,8 @@ class _RepostSheet extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          ListTile(leading: const Icon(Icons.repeat_rounded), title: Text(exploreText(context, 'Repost', 'بازنشر')), onTap: () => Navigator.of(context).pop(FoundActs.repost)),
-          ListTile(leading: const Icon(Icons.format_quote_rounded), title: Text(exploreText(context, 'Quote with your own words', 'نقل با نوشته‌ی خودتان')), onTap: () => Navigator.of(context).pop(FoundActs.quote)),
+          ListTile(leading: const Icon(AppIcons.repeat), title: Text(exploreText(context, 'Repost', 'بازنشر')), onTap: () => Navigator.of(context).pop(FoundActs.repost)),
+          ListTile(leading: const Icon(AppIcons.quote), title: Text(exploreText(context, 'Quote with your own words', 'نقل با نوشته‌ی خودتان')), onTap: () => Navigator.of(context).pop(FoundActs.quote)),
         ]),
       );
 }

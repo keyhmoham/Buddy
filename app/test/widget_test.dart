@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/features/explore/explore_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -413,7 +414,7 @@ void main() {
     // Switch the library to the Agents tab.
     await tester.tap(find.byTooltip('Library'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.smart_toy_outlined).first);
+    await tester.tap(find.byIcon(AppIcons.bot).first);
     await tester.pumpAndSettle();
 
     // A fresh workspace must not come with agents by default.
@@ -435,7 +436,7 @@ void main() {
     expect(find.byType(RoomChat), findsOneWidget, reason: 'the general room, its desk only once something is on it');
 
     // Open the mention picker and mention AssistBot.
-    await tester.tap(find.byIcon(Icons.alternate_email_rounded));
+    await tester.tap(find.byIcon(AppIcons.at));
     await tester.pumpAndSettle();
     expect(find.text('Mention an agent'), findsOneWidget);
     await tester.tap(find.text('AssistBot'));
@@ -447,7 +448,7 @@ void main() {
       (w) => w is TextField && w.decoration?.hintText == 'Message room…',
     );
     await tester.enterText(composerField, 'Please summarize the room notes');
-    await tester.tap(find.byIcon(Icons.send_rounded));
+    await tester.tap(find.byIcon(AppIcons.send));
     await tester.pumpAndSettle();
     expect(find.textContaining('Please summarize the room notes'), findsOneWidget);
   });
@@ -767,17 +768,17 @@ void main() {
     await tester.pumpAndSettle();
 
     // Docs tab shows the text file.
-    await tester.tap(find.byIcon(Icons.description_outlined));
+    await tester.tap(find.byIcon(AppIcons.fileText));
     await tester.pumpAndSettle();
     expect(find.text('notes.txt'), findsOneWidget);
 
     // Media tab shows the image.
-    await tester.tap(find.byIcon(Icons.perm_media_outlined));
+    await tester.tap(find.byIcon(AppIcons.images));
     await tester.pumpAndSettle();
     expect(find.text('chart.png'), findsOneWidget);
 
     // Audio tab shows the voice note.
-    await tester.tap(find.byIcon(Icons.graphic_eq_rounded));
+    await tester.tap(find.byIcon(AppIcons.audioLines));
     await tester.pumpAndSettle();
     expect(find.text('voice-note.mp3'), findsOneWidget);
   });
@@ -796,7 +797,7 @@ void main() {
     // Open the Agents tab (Atlas has AssistBot installed).
     await tester.tap(find.byTooltip('Library'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.smart_toy_outlined).first);
+    await tester.tap(find.byIcon(AppIcons.bot).first);
     await tester.pumpAndSettle();
 
     // Open AssistBot's profile.

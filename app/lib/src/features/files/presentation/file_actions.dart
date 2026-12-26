@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -22,7 +23,7 @@ Future<bool> runWorkspaceChange(
     final wake = await showAppDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.power_settings_new_rounded),
+        icon: const Icon(AppIcons.power),
         title: Text(context.l10n.wakeTheComputer),
         content: Text(
           context.l10n.theComputerIsAsleepOtherChanges(e.message),
@@ -149,7 +150,7 @@ Future<bool> confirmFileDelete(
     await showAppDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.delete_outline_rounded),
+        icon: const Icon(AppIcons.trash2),
         title: Text(context.l10n.delete(entry.name)),
         content: Text(
           entry.isDirectory

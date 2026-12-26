@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../core/theme/theme_surface.dart';
@@ -216,7 +217,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                 IconButton(
                     tooltip: context.l10n.close,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded)),
+                    icon: const Icon(AppIcons.close)),
               ],
             ),
           ),
@@ -237,7 +238,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 isDense: true,
-                prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                prefixIcon: const Icon(AppIcons.search, size: 20),
                 hintText: context.l10n.searchChats,
                 filled: true,
                 fillColor: context.surfaceColor(SurfaceRole.inset),
@@ -265,7 +266,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.cloud_off_rounded,
+                              Icon(AppIcons.cloudOff,
                                   size: 36, color: scheme.onSurfaceVariant),
                               const SizedBox(height: 10),
                               Text(context.l10n.chatsCouldNotBeLoaded,
@@ -346,7 +347,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   isDense: true,
-                  prefixIcon: const Icon(Icons.chat_bubble_outline_rounded),
+                  prefixIcon: const Icon(AppIcons.chat),
                   hintText: context.l10n.addAMessageOptional,
                 ),
               ),
@@ -371,7 +372,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.forward_rounded, size: 18),
+                      : const Icon(AppIcons.forwardTo, size: 18),
                   label: Text(_sending ? context.l10n.sending : context.l10n.forward),
                 ),
               ],
@@ -411,7 +412,7 @@ class _Preview extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.forward_rounded, size: 16, color: scheme.primary),
+              Icon(AppIcons.forwardTo, size: 16, color: scheme.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(context.l10n.from(who),
@@ -524,7 +525,7 @@ class _ChatRow extends StatelessWidget {
                   ),
                 ),
                 child: selected
-                    ? Icon(Icons.check_rounded,
+                    ? Icon(AppIcons.check,
                         size: 14, color: scheme.onPrimary)
                     : null,
               ),

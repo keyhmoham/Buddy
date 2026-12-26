@@ -4,6 +4,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/notifications/push_notification_service.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/bale_pay.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/panel_header.dart';
@@ -27,10 +28,10 @@ class _Endpoint {
 enum AccountArea {
   invitations(
       'Invitations',
-      Icons.mark_email_unread_outlined,
+      AppIcons.mail,
       'Project invitations waiting for you',
       [_Endpoint('spaces', 'invitations_list')]),
-  wallet('Wallet', Icons.account_balance_wallet_outlined,
+  wallet('Wallet', AppIcons.wallet,
       'Balance, activity, top-ups and project usage', [
     _Endpoint('finance', 'account'),
     _Endpoint('finance', 'wallet_get'),
@@ -38,13 +39,13 @@ enum AccountArea {
     _Endpoint('finance', 'credit_requests_mine'),
     _Endpoint('usage', 'projects'),
   ]),
-  usage('Usage', Icons.query_stats_outlined,
+  usage('Usage', AppIcons.chartLine,
       'Project spend, events and model token accounting', [
     _Endpoint('usage', 'projects'),
   ]),
   account(
       'Account',
-      Icons.security_outlined,
+      AppIcons.shield,
       'Sign-in identity, password and account controls',
       [_Endpoint('auth', 'me'), _Endpoint('auth', 'config')]);
 
@@ -224,7 +225,7 @@ class _AccountPanelState extends State<AccountPanel> {
           IconButton(
               onPressed: load,
               tooltip: context.l10n.refresh,
-              icon: const Icon(Icons.refresh_rounded))
+              icon: const Icon(AppIcons.refreshCw))
         ],
       ),
       body: body,

@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -313,7 +314,7 @@ void main() {
         ]),
       );
       expect(windowChrome('Minimize'), findsNWidgets(2));
-      await tester.tap(find.byIcon(Icons.minimize_rounded).last);
+      await tester.tap(find.byIcon(AppIcons.minus).last);
       await tester.pumpAndSettle();
       expect(c.isMinimized('c'), isTrue);
       expect(c.state.windows.map((w) => w.id), ['a', 'c']);

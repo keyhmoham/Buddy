@@ -7,6 +7,7 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -227,7 +228,7 @@ class Leaderboard extends StatelessWidget {
                         Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
                         if (change != null && change != 0)
                           Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(change > 0 ? Icons.arrow_drop_up_rounded : Icons.arrow_drop_down_rounded, size: 18, color: change > 0 ? VizPalette.good : VizPalette.critical),
+                            Icon(change > 0 ? AppIcons.chevronUp : AppIcons.chevronDown, size: 18, color: change > 0 ? VizPalette.good : VizPalette.critical),
                             Text('${change.abs()}', style: VizText.label(p).copyWith(color: change > 0 ? VizPalette.good : VizPalette.critical)),
                           ]),
                       ]),

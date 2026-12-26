@@ -57,15 +57,15 @@ String? _jsonProblem(String text, {bool object = true}) {
 bool _active(dynamic status) => status == 'running' || status == 'cancelling';
 
 IconData _statusIcon(String status) => switch (status) {
-  'succeeded' => Icons.check_circle_rounded,
-  'planned' => Icons.fact_check_outlined,
-  'reused' => Icons.replay_rounded,
-  'failed' || 'interrupted' => Icons.error_rounded,
-  'rolled_back' => Icons.undo_rounded,
-  'cancelled' => Icons.cancel_outlined,
-  'skipped' => Icons.skip_next_rounded,
-  'running' || 'cancelling' => Icons.timelapse_rounded,
-  _ => Icons.circle_outlined,
+  'succeeded' => AppIcons.circleCheck,
+  'planned' => AppIcons.clipboardCheck,
+  'reused' => AppIcons.rotateCcw,
+  'failed' || 'interrupted' => AppIcons.circleAlert,
+  'rolled_back' => AppIcons.undo2,
+  'cancelled' => AppIcons.circleX,
+  'skipped' => AppIcons.skipForward,
+  'running' || 'cancelling' => AppIcons.timer,
+  _ => AppIcons.circle,
 };
 
 Color _statusColor(BuildContext context, String status) {
@@ -323,7 +323,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
             Row(
               children: [
                 Icon(
-                  Icons.check_circle_rounded,
+                  AppIcons.circleCheck,
                   size: 18,
                   color: Colors.green.shade600,
                 ),
@@ -344,8 +344,8 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
                 children: [
                   Icon(
                     i['severity'] == 'error'
-                        ? Icons.error_outline_rounded
-                        : Icons.warning_amber_rounded,
+                        ? AppIcons.circleAlert
+                        : AppIcons.warning,
                     size: 18,
                     color: i['severity'] == 'error'
                         ? scheme.error
@@ -370,23 +370,23 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
     final secrets = _maps(_validation?['secrets']);
     return _Card(
       title: 'Installer',
-      icon: Icons.account_tree_rounded,
+      icon: AppIcons.network,
       trailing: Wrap(
         spacing: AppSpacing.xs,
         children: [
           TextButton.icon(
             onPressed: _open,
-            icon: const Icon(Icons.file_open_outlined, size: 18),
+            icon: const Icon(AppIcons.fileInput, size: 18),
             label: const Text('Open file'),
           ),
           TextButton.icon(
             onPressed: _guide,
-            icon: const Icon(Icons.menu_book_outlined, size: 18),
+            icon: const Icon(AppIcons.bookOpen, size: 18),
             label: const Text('Writing guide'),
           ),
           TextButton.icon(
             onPressed: _starter,
-            icon: const Icon(Icons.auto_awesome_outlined, size: 18),
+            icon: const Icon(AppIcons.spark, size: 18),
             label: const Text('Start from a template'),
           ),
         ],
@@ -456,17 +456,17 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
             children: [
               OutlinedButton.icon(
                 onPressed: _busy.isEmpty ? () => _validate() : null,
-                icon: const Icon(Icons.rule_rounded, size: 18),
+                icon: const Icon(AppIcons.listChecks, size: 18),
                 label: Text(_busy == 'validate' ? 'Checking…' : 'Validate'),
               ),
               OutlinedButton.icon(
                 onPressed: _busy.isEmpty ? () => _start('plan') : null,
-                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                icon: const Icon(AppIcons.clipboardCheck, size: 18),
                 label: Text(_busy == 'plan' ? 'Planning…' : 'Plan'),
               ),
               FilledButton.icon(
                 onPressed: _busy.isEmpty ? () => _start('run') : null,
-                icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                icon: const Icon(AppIcons.play, size: 18),
                 label: Text(_busy == 'run' ? 'Starting…' : 'Run'),
               ),
             ],
@@ -480,11 +480,11 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
     final runs = _maps(data['runs']);
     return _Card(
       title: 'Runs',
-      icon: Icons.history_rounded,
+      icon: AppIcons.history,
       trailing: IconButton(
         tooltip: 'Refresh',
         onPressed: reload,
-        icon: const Icon(Icons.refresh_rounded),
+        icon: const Icon(AppIcons.refreshCw),
       ),
       child: runs.isEmpty
           ? _empty(context, 'No runs yet. Plan or run a workflow above.')
@@ -496,7 +496,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
                     label: '${r['name']}',
                     subtitle:
                         '${r['status']} · ${r['mode']} · ${_date(r['started_at'])}${'${r['key'] ?? ''}'.isEmpty ? '' : ' · API key'}',
-                    trailing: const Icon(Icons.chevron_right_rounded),
+                    trailing: const Icon(AppIcons.chevronForward),
                     onTap: () => _openRun(r),
                   ),
               ],

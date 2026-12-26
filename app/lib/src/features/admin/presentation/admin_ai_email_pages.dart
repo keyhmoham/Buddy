@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/skeleton.dart';
 import 'admin_widgets.dart';
@@ -122,7 +123,7 @@ class _AILogPageState extends State<_AILogPage> {
           trailing: IconButton.filledTonal(
             tooltip: context.l10n.search2,
             onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.search_rounded),
+            icon: const Icon(AppIcons.search),
           ),
         ),
         const SizedBox(height: 16),
@@ -132,23 +133,23 @@ class _AILogPageState extends State<_AILogPage> {
           AdminEmptyState(
             context.l10n.couldNotLoadAiLog,
             _error!,
-            icon: Icons.cloud_off_rounded,
+            icon: AppIcons.cloudOff,
           )
         else if (_rows.isEmpty)
           AdminEmptyState(
             context.l10n.noAiLogRows,
             context.l10n.questionsPeopleAskTheirBuddyAppear,
-            icon: Icons.history_edu_outlined,
+            icon: AppIcons.scrollText,
           )
         else
           AdminSectionCard(
             title: context.l10n.recentAiActivity,
-            icon: Icons.history_edu_rounded,
+            icon: AppIcons.scrollText,
             subtitle: context.l10n.mostRecentEntries(_rows.length),
             trailing: IconButton(
               tooltip: context.l10n.refresh,
               onPressed: _loading ? null : _load,
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(AppIcons.refreshCw),
             ),
             child: Column(
               children: [
@@ -157,7 +158,7 @@ class _AILogPageState extends State<_AILogPage> {
                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
                     leading: AdminAvatar(
                       '${r['handle'] ?? r['kind'] ?? 'AI'}',
-                      icon: Icons.auto_awesome_rounded,
+                      icon: AppIcons.spark,
                     ),
                     title: AdminText(
                       '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
@@ -270,23 +271,23 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
       return AdminEmptyState(
         context.l10n.couldNotLoadTemplates,
         _error!,
-        icon: Icons.cloud_off_rounded,
+        icon: AppIcons.cloudOff,
       );
     }
     return AdminSectionCard(
       title: context.l10n.emailTemplates,
-      icon: Icons.email_rounded,
+      icon: AppIcons.mail,
       subtitle: context.l10n.siteEmailsTheNodeMaySend,
       trailing: IconButton(
         tooltip: context.l10n.refresh,
         onPressed: _load,
-        icon: const Icon(Icons.refresh_rounded),
+        icon: const Icon(AppIcons.refreshCw),
       ),
       child: _templates.isEmpty
           ? AdminEmptyState(
               context.l10n.noTemplatesConfigured,
               context.l10n.whenTheNodeRegistersSiteEmails,
-              icon: Icons.email_outlined,
+              icon: AppIcons.mail,
             )
           : Column(
               children: [
@@ -295,7 +296,7 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
                     contentPadding: const EdgeInsets.symmetric(vertical: 4),
                     leading: AdminAvatar(
                       '${t['name'] ?? t['key'] ?? 'Email'}',
-                      icon: Icons.mark_email_read_outlined,
+                      icon: AppIcons.mailCheck,
                     ),
                     title: AdminText(
                       '${t['name'] ?? t['key'] ?? 'Email'}',

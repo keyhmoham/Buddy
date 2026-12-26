@@ -5,6 +5,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/device_meta.dart';
 import '../../../../core/network/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_form.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
@@ -107,7 +108,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
   Future<void> _confirmRevoke(DeviceSession session) async {
     final ok = await confirmAppAction(
       context,
-      icon: Icons.logout_rounded,
+      icon: AppIcons.logOut,
       title: context.l10n.signOut2(session.title),
       message: context.l10n.thatDeviceWillNeedToSign,
       action: context.l10n.signOut,
@@ -119,7 +120,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
   Future<void> _confirmRevokeOthers() async {
     final ok = await confirmAppAction(
       context,
-      icon: Icons.devices_other_outlined,
+      icon: AppIcons.monitorSmartphone,
       title: context.l10n.signOutEveryOtherDevice,
       message:
           context.l10n.thisDeviceStaysSignedInThe,
@@ -145,7 +146,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
                 : _sessions.isEmpty
                 ? [
                     SettingsEmpty(
-                      icon: Icons.devices_outlined,
+                      icon: AppIcons.monitorSmartphone,
                       title: context.l10n.noActiveSessions,
                       message:
                           context.l10n.signInOnAPhoneOr,
@@ -164,7 +165,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
             SettingsGroup(
               children: [
                 QuietTile(
-                  icon: Icons.devices_other_outlined,
+                  icon: AppIcons.monitorSmartphone,
                   label: context.l10n.signOutOtherDevices,
                   subtitle: context.l10n.keepOnlyThisDeviceSignedIn,
                   danger: true,
@@ -243,7 +244,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
         title: context.l10n.devices,
         subtitle:
             context.l10n.everyPlaceThisAccountIsSigned,
-        icon: Icons.devices_outlined,
+        icon: AppIcons.monitorSmartphone,
       ),
       body: RefreshIndicator(
         onRefresh: _load,
@@ -271,8 +272,8 @@ class _SessionTile extends StatelessWidget {
     final danger = AppColors.dangerOf(context);
     return QuietTile(
       icon: session.current
-          ? Icons.phone_android_rounded
-          : Icons.devices_outlined,
+          ? AppIcons.smartphone
+          : AppIcons.monitorSmartphone,
       label: session.title,
       subtitle: session.subtitle,
       trailing: session.current
@@ -301,7 +302,7 @@ class _DeviceRow extends StatelessWidget {
         vertical: AppSpacing.xs,
       ),
       leading: Icon(
-        session.current ? Icons.phone_android_rounded : Icons.devices_outlined,
+        session.current ? AppIcons.smartphone : AppIcons.monitorSmartphone,
         color: scheme.primary,
       ),
       title: Text(

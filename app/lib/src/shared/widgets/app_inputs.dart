@@ -5,11 +5,14 @@ import 'package:flutter/services.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
+import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../core/theme/theme_surface.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart';
+import 'segmented_tab_bar.dart';
 
 export '../../core/theme/app_shape.dart';
 
@@ -145,18 +148,12 @@ class AppSegmentedField<T> extends StatelessWidget {
       AppFieldLabel(label, hint: hint),
       SizedBox(
         width: double.infinity,
-        child: SegmentedButton<T>(
-          showSelectedIcon: false,
-          segments: [
-            for (final c in choices)
-              ButtonSegment(
-                  value: c.value,
-                  label: Text(context.l10n.dataLoose(c.label),
-                      maxLines: 1, overflow: TextOverflow.ellipsis),
-                  icon: c.icon == null ? null : Icon(c.icon, size: 18)),
-          ],
-          selected: {value},
-          onSelectionChanged: (v) => onChanged(v.first),
+        child: SegmentedChoice<T>(
+          choices: {
+            for (final c in choices) c.value: context.l10n.dataLoose(c.label),
+          },
+          value: value,
+          onChanged: onChanged,
         ),
       ),
       if (selected?.hint != null) ...[
@@ -220,13 +217,9 @@ class AppSwitchCard extends StatelessWidget {
                   ]),
             ),
             const SizedBox(width: 10),
-            Switch(
+            PackSwitch(
               value: value,
               onChanged: onChanged,
-              thumbIcon: WidgetStateProperty.resolveWith((states) => Icon(
-                  states.contains(WidgetState.selected)
-                      ? Icons.check_rounded
-                      : Icons.close_rounded)),
             ),
           ]),
         ),
@@ -294,7 +287,7 @@ class AppAmountField extends StatelessWidget {
         }
 
         return AlertDialog(
-          icon: const Icon(Icons.tune_rounded),
+          icon: const Icon(AppIcons.filter),
           title: Text(label),
           content: TextField(
             controller: controller,
@@ -347,7 +340,7 @@ class AppAmountField extends StatelessWidget {
                           color: ThemeRoles.selectedInk(context))),
                 ),
                 const SizedBox(width: 6),
-                Icon(Icons.edit_rounded,
+                Icon(AppIcons.pencil,
                     size: 15, color: ThemeRoles.selectedInk(context)),
               ]),
             ),
@@ -358,7 +351,7 @@ class AppAmountField extends StatelessWidget {
         IconButton.filledTonal(
           tooltip: context.l10n.less,
           onPressed: value <= min ? null : () => onChanged(_snap(value - step)),
-          icon: const Icon(Icons.remove_rounded),
+          icon: const Icon(AppIcons.minus),
         ),
         Expanded(
           child: Slider(
@@ -371,7 +364,7 @@ class AppAmountField extends StatelessWidget {
         IconButton.filledTonal(
           tooltip: context.l10n.more,
           onPressed: () => onChanged(_snap(value + step)),
-          icon: const Icon(Icons.add_rounded),
+          icon: const Icon(AppIcons.plus),
         ),
       ]),
       if (presets.isNotEmpty) ...[
@@ -476,14 +469,14 @@ class _AppPairsEditorState extends State<AppPairsEditor> {
                 setState(() {});
                 _emit();
               },
-              icon: const Icon(Icons.remove_circle_outline_rounded),
+              icon: const Icon(AppIcons.circleMinus),
             ),
           ]),
         ),
       TextButton.icon(
         onPressed: () => setState(
             () => rows.add((TextEditingController(), TextEditingController()))),
-        icon: const Icon(Icons.add_rounded, size: 18),
+        icon: const Icon(AppIcons.plus, size: 18),
         label: Text(context.l10n.add(widget.keyHint.toLowerCase())),
       ),
     ]);
@@ -579,21 +572,21 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
             (v ?? '').length < 8 ? context.l10n.useAtLeast8Characters : null,
         decoration: InputDecoration(
           labelText: widget.label,
-          prefixIcon: const Icon(Icons.lock_outline_rounded),
+          prefixIcon: const Icon(AppIcons.lock),
           suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
             IconButton(
                 tooltip: obscure ? context.l10n.showLabel : context.l10n.hideLabel,
                 onPressed: () => setState(() => obscure = !obscure),
                 icon: Icon(obscure
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined)),
+                    ? AppIcons.eye
+                    : AppIcons.eyeOff)),
             IconButton(
                 tooltip: context.l10n.copy,
                 onPressed: widget.controller.text.isEmpty
                     ? null
                     : () => Clipboard.setData(
                         ClipboardData(text: widget.controller.text)),
-                icon: const Icon(Icons.copy_rounded)),
+                icon: const Icon(AppIcons.copy)),
           ]),
         ),
       ),
@@ -607,7 +600,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
                     fontSize: 12, color: color, fontWeight: FontWeight.w700))),
         TextButton.icon(
             onPressed: _generate,
-            icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+            icon: const Icon(AppIcons.spark, size: 18),
             label: Text(context.l10n.generateStrongPassword)),
       ]),
     ]);
@@ -645,7 +638,7 @@ class AppExpiryField extends StatelessWidget {
       Wrap(spacing: 8, runSpacing: 8, children: [
         ChoiceChip(
           selected: value == null,
-          avatar: const Icon(Icons.all_inclusive_rounded, size: 18),
+          avatar: const Icon(AppIcons.infinity, size: 18),
           showCheckmark: false,
           label: Text(context.l10n.never),
           onSelected: (_) => onChanged(null),
@@ -659,7 +652,7 @@ class AppExpiryField extends StatelessWidget {
           ),
         ChoiceChip(
           selected: value != null && !isPreset,
-          avatar: const Icon(Icons.event_rounded, size: 18),
+          avatar: const Icon(AppIcons.calendar, size: 18),
           showCheckmark: false,
           label: Text(value != null && !isPreset
               ? MaterialLocalizations.of(context).formatMediumDate(value!)
@@ -822,7 +815,7 @@ class _AppTagsFieldState extends State<AppTagsField> {
           suffixIcon: IconButton(
               tooltip: context.l10n.add2,
               onPressed: () => _add(input.text),
-              icon: const Icon(Icons.add_rounded)),
+              icon: const Icon(AppIcons.plus)),
         ),
       ),
       if (offered.isNotEmpty) ...[
@@ -830,7 +823,7 @@ class _AppTagsFieldState extends State<AppTagsField> {
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final s in offered)
             ActionChip(
-                avatar: const Icon(Icons.add_rounded, size: 16),
+                avatar: const Icon(AppIcons.plus, size: 16),
                 label: Text(s),
                 onPressed: () => _add(s)),
         ]),
@@ -884,4 +877,35 @@ class AppDurationField extends StatelessWidget {
       choices: [for (final s in options) AppChoice(s, format(s))],
     );
   }
+}
+
+/// A [ListTile] that turns something on and off.
+class AppSwitchTile extends StatelessWidget {
+  const AppSwitchTile({
+    super.key,
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    this.subtitle,
+    this.secondary,
+    this.contentPadding,
+  });
+  final Widget title;
+  final Widget? subtitle, secondary;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final EdgeInsetsGeometry? contentPadding;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: ListTile(
+      contentPadding: contentPadding,
+      leading: secondary,
+      title: title,
+      subtitle: subtitle,
+      enabled: onChanged != null,
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+      trailing: PackSwitch(value: value, onChanged: onChanged),
+    ),
+  );
 }

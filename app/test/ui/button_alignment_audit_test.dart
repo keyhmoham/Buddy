@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/core/theme/default_theme_packs.dart';
 import 'package:flutter/material.dart';
@@ -30,28 +31,28 @@ void main() {
     'FilledButton': (w) => w
         ? FilledButton.icon(
             onPressed: () {},
-            icon: const Icon(Icons.search_rounded, key: ValueKey('i')),
+            icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
         : FilledButton(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
     'FilledButton.tonal': (w) => w
         ? FilledButton.tonalIcon(
             onPressed: () {},
-            icon: const Icon(Icons.search_rounded, key: ValueKey('i')),
+            icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
         : FilledButton.tonal(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
     'OutlinedButton': (w) => w
         ? OutlinedButton.icon(
             onPressed: () {},
-            icon: const Icon(Icons.search_rounded, key: ValueKey('i')),
+            icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
         : OutlinedButton(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
     'TextButton': (w) => w
         ? TextButton.icon(
             onPressed: () {},
-            icon: const Icon(Icons.search_rounded, key: ValueKey('i')),
+            icon: const Icon(AppIcons.search, key: ValueKey('i')),
             label: const Text('Label', key: ValueKey('t')),
           )
         : TextButton(onPressed: () {}, child: const Text('Label', key: ValueKey('t'))),
@@ -87,7 +88,7 @@ void main() {
                           KeyedSubtree(
                             key: ValueKey(e.key),
                             child: e.value(
-                              const Icon(Icons.search_rounded, key: ValueKey('i')),
+                              const Icon(AppIcons.search, key: ValueKey('i')),
                               'Label',
                             ),
                           ),

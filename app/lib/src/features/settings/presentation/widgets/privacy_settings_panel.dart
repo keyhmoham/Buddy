@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../shared/widgets/app_inputs.dart' show AppChoice;
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/panel_header.dart';
 import '../../../../shared/widgets/panel_scaffold.dart';
+import '../../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../../shared/widgets/settings_kit.dart';
 import '../../../../shared/widgets/skeleton.dart';
 import '../../../../shared/widgets/sky_ui.dart';
@@ -18,16 +20,16 @@ const _audiences = [
 ];
 
 const _audienceChoices = [
-  AppChoice('everyone', 'Everyone', icon: Icons.public_rounded),
-  AppChoice('contacts', 'Contacts only', icon: Icons.people_outline_rounded),
-  AppChoice('nobody', 'Nobody', icon: Icons.block_rounded),
+  AppChoice('everyone', 'Everyone', icon: AppIcons.globe),
+  AppChoice('contacts', 'Contacts only', icon: AppIcons.people),
+  AppChoice('nobody', 'Nobody', icon: AppIcons.blocked),
 ];
 
 const _fields = [
-  ('messages', 'Who may message you', Icons.chat_bubble_outline_rounded),
-  ('calls_voice', 'Who may voice-call you', Icons.call_outlined),
-  ('calls_video', 'Who may video-call you', Icons.videocam_outlined),
-  ('invites', 'Who may invite you', Icons.mail_outline_rounded),
+  ('messages', 'Who may message you', AppIcons.chat),
+  ('calls_voice', 'Who may voice-call you', AppIcons.phone),
+  ('calls_video', 'Who may video-call you', AppIcons.video),
+  ('invites', 'Who may invite you', AppIcons.mail),
 ];
 
 /// Who may message / call / invite the signed-in person.
@@ -168,16 +170,13 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
                           AppSpacing.sm,
                           0,
                         ),
-                        child: SegmentedButton<String>(
-                          segments: [
+                        child: SegmentedChoice<String>(
+                          choices: {
                             for (final a in _audiences)
-                              ButtonSegment(
-                                value: a.$1,
-                                label: Text(context.l10n.data(a.$2)),
-                              ),
-                          ],
-                          selected: {_prefs[f.$1]!},
-                          onSelectionChanged: (v) => _set(f.$1, v.first),
+                              a.$1: context.l10n.data(a.$2),
+                          },
+                          value: _prefs[f.$1]!,
+                          onChanged: (v) => _set(f.$1, v),
                         ),
                       ),
                     ],
@@ -191,7 +190,7 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
       header: PanelHeader(
         title: context.l10n.privacy,
         subtitle: context.l10n.whoMayReachYou,
-        icon: Icons.lock_outline_rounded,
+        icon: AppIcons.lock,
       ),
       body: _loading
           ? const SkeletonPage()

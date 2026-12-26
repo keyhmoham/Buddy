@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/panel_header.dart';
 import '../../shared/widgets/panel_scaffold.dart';
@@ -17,7 +18,7 @@ Future<void> showMarketingPage(
         header: PanelHeader(
           title: title,
           subtitle: context.l10n.aboutBuddy,
-          icon: Icons.info_outline_rounded,
+          icon: AppIcons.info,
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),

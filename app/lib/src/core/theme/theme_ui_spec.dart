@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import 'app_icons.dart';
 import 'shell_layout.dart';
 
 /// How a theme-declared Elpian surface attaches to a shell / chrome slot.
@@ -209,19 +210,19 @@ class ThemeIslandSpec {
   static IconData _materialIcon(String raw) {
     final key = raw.trim().toLowerCase().replaceAll('-', '_');
     return switch (key) {
-      'home' => Icons.home_rounded,
-      'explore' || 'discover' => Icons.explore_rounded,
-      'chat' || 'chats' || 'forum' => Icons.forum_rounded,
-      'settings' || 'tune' => Icons.tune_rounded,
-      'wallet' || 'payments' => Icons.account_balance_wallet_rounded,
-      'store' || 'market' => Icons.storefront_rounded,
-      'admin' => Icons.admin_panel_settings_rounded,
-      'palette' || 'theme' => Icons.palette_rounded,
-      'bolt' || 'flash' => Icons.bolt_rounded,
-      'dashboard' => Icons.dashboard_rounded,
-      'map' => Icons.map_rounded,
-      'person' || 'profile' => Icons.person_rounded,
-      _ => Icons.extension_rounded,
+      'home' => AppIcons.house,
+      'explore' || 'discover' => AppIcons.compass,
+      'chat' || 'chats' || 'forum' => AppIcons.messagesSquare,
+      'settings' || 'tune' => AppIcons.filter,
+      'wallet' || 'payments' => AppIcons.wallet,
+      'store' || 'market' => AppIcons.store,
+      'admin' => AppIcons.shieldUser,
+      'palette' || 'theme' => AppIcons.palette,
+      'bolt' || 'flash' => AppIcons.zap,
+      'dashboard' => AppIcons.layoutDashboard,
+      'map' => AppIcons.map,
+      'person' || 'profile' => AppIcons.person,
+      _ => AppIcons.puzzle,
     };
   }
 }

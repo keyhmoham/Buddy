@@ -8,6 +8,7 @@ import '../../../core/deferred/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -350,18 +351,18 @@ class _DesktopShell extends StatelessWidget {
   static List<AppDestination> get _destinations => <AppDestination>[
     AppDestination(
       label: appL10n.data('Home'),
-      icon: Icons.home_outlined,
-      selectedIcon: Icons.home_rounded,
+      icon: AppIcons.house,
+      selectedIcon: AppIcons.house,
     ),
     AppDestination(
       label: appL10n.data('Chats'),
-      icon: Icons.forum_outlined,
-      selectedIcon: Icons.forum_rounded,
+      icon: AppIcons.messagesSquare,
+      selectedIcon: AppIcons.messagesSquare,
     ),
     AppDestination(
       label: appL10n.data('Settings'),
-      icon: Icons.settings_outlined,
-      selectedIcon: Icons.settings_rounded,
+      icon: AppIcons.settings,
+      selectedIcon: AppIcons.settings,
     ),
   ];
 

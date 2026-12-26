@@ -6,6 +6,7 @@ import '../../app_dependencies.dart';
 import '../../core/deferred/deferred_loader.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
@@ -178,8 +179,8 @@ class _CallOverlayState extends State<CallOverlay> {
                             backgroundColor: ThemeRoles.wellFill(context),
                             child: Icon(
                               video
-                                  ? Icons.videocam_rounded
-                                  : Icons.call_rounded,
+                                  ? AppIcons.video
+                                  : AppIcons.phone,
                               color: ThemeRoles.wellInk(context),
                             ),
                           ),
@@ -214,7 +215,7 @@ class _CallOverlayState extends State<CallOverlay> {
                           backgroundColor: scheme.errorContainer,
                           foregroundColor: scheme.onErrorContainer,
                         ),
-                        icon: const Icon(Icons.call_end_rounded),
+                        icon: const Icon(AppIcons.phoneOff),
                       ),
                       const SizedBox(width: 6),
                       IconButton(
@@ -225,8 +226,8 @@ class _CallOverlayState extends State<CallOverlay> {
                           foregroundColor: scheme.onPrimary,
                         ),
                         icon: Icon(video
-                            ? Icons.videocam_rounded
-                            : Icons.call_rounded),
+                            ? AppIcons.video
+                            : AppIcons.phone),
                       ),
                     ],
                   ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -75,8 +76,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Overview',
         'What needs attention',
-        Icons.dashboard_outlined,
-        Icons.dashboard_rounded,
+        AppIcons.layoutDashboard,
+        AppIcons.layoutDashboard,
         calls: [
           _Call('admin', 'stats'),
           _Call('admin', 'health'),
@@ -89,8 +90,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Users',
         'Accounts, wallets and roles',
-        Icons.people_outline,
-        Icons.people_rounded,
+        AppIcons.people,
+        AppIcons.people,
         calls: [_Call('users', 'accounts_list'), _Call('admin', 'admins_list')],
         actions: [
           _Call('users', 'account_update'),
@@ -103,8 +104,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Projects',
         'Workspaces, machines and spend',
-        Icons.folder_outlined,
-        Icons.folder_rounded,
+        AppIcons.folder,
+        AppIcons.folder,
         calls: [
           _Call('spaces', 'space_list_all'),
           _Call('admin', 'admins_list'),
@@ -120,8 +121,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Chat reports',
         'Messages and chats people reported',
-        Icons.flag_outlined,
-        Icons.flag_rounded,
+        AppIcons.flag,
+        AppIcons.flag,
         calls: [
           _Call('users', 'admin_chat_reports', {'status': 'open'}),
         ],
@@ -130,8 +131,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Post reports',
         'Feed posts people reported',
-        Icons.report_outlined,
-        Icons.report_rounded,
+        AppIcons.circleAlert,
+        AppIcons.circleAlert,
         calls: [
           _Call('posts', 'admin_post_reports', {'status': 'open'}),
         ],
@@ -142,8 +143,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Agents',
         'Create, price and approve agents',
-        Icons.smart_toy_outlined,
-        Icons.smart_toy_rounded,
+        AppIcons.bot,
+        AppIcons.bot,
         calls: [
           _Call('admin', 'bots_list'),
           _Call('bots', 'agent_samples'),
@@ -164,8 +165,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Apps',
         'Apps, MCP servers and what they cost',
-        Icons.apps_outlined,
-        Icons.apps_rounded,
+        AppIcons.layoutGrid,
+        AppIcons.layoutGrid,
         calls: [
           _Call('admin', 'bots_list'),
           _Call('tools', 'mcp_directory_list'),
@@ -184,23 +185,23 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Connector apps',
         'Google, Composio and Arcade, in the Apps catalog',
-        Icons.hub_outlined,
-        Icons.hub_rounded,
+        AppIcons.hub,
+        AppIcons.hub,
         custom: adminConnectorAppsPage,
       ),
       _Page(
         'Talent',
         'People listed for hire',
-        Icons.badge_outlined,
-        Icons.badge_rounded,
+        AppIcons.idCard,
+        AppIcons.idCard,
         calls: [_Call('users', 'accounts_list'), _Call('talent', 'list_mine')],
         actions: [_Call('users', 'account_update')],
       ),
       _Page(
         'Talent requests',
         'Jobs people post and partner keys',
-        Icons.work_outline_rounded,
-        Icons.work_rounded,
+        AppIcons.briefcase,
+        AppIcons.briefcase,
         calls: [
           _Call('talent', 'admin_requests'),
           _Call('talent', 'partner_keys'),
@@ -216,8 +217,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Finance · Overview',
         'Revenue, costs and reconciliation',
-        Icons.account_balance_wallet_outlined,
-        Icons.account_balance_wallet_rounded,
+        AppIcons.wallet,
+        AppIcons.wallet,
         calls: [
           _Call('finance', 'overview'),
           _Call('finance', 'costs'),
@@ -228,24 +229,24 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Finance · Purchases',
         'Store transactions and environments',
-        Icons.receipt_long_outlined,
-        Icons.receipt_long_rounded,
+        AppIcons.receiptText,
+        AppIcons.receiptText,
         calls: [_Call('finance', 'purchases_list')],
         actions: [_Call('finance', 'purchases_label')],
       ),
       _Page(
         'Finance · Payouts',
         'Review and resolve payout requests',
-        Icons.payments_outlined,
-        Icons.payments_rounded,
+        AppIcons.banknote,
+        AppIcons.banknote,
         calls: [_Call('finance', 'payouts_list')],
         actions: [_Call('finance', 'payout_resolve')],
       ),
       _Page(
         'Developer API',
         'Organizations, platforms and requests',
-        Icons.api_outlined,
-        Icons.api_rounded,
+        AppIcons.code,
+        AppIcons.code,
         calls: [
           _Call('developer', 'admin_orgs'),
           _Call('developer', 'admin_logs', {'limit': 100}),
@@ -261,15 +262,15 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Providers',
         'Endpoints and API keys',
-        Icons.key_outlined,
-        Icons.key_rounded,
+        AppIcons.keyRound,
+        AppIcons.keyRound,
         providers: true,
       ),
       _Page(
         'Models',
         'Model list and token prices',
-        Icons.memory_outlined,
-        Icons.memory_rounded,
+        AppIcons.brain,
+        AppIcons.brain,
         calls: [_Call('llm', 'llm_providers_list')],
         actions: [
           _Call('llm', 'llm_provider_set'),
@@ -279,47 +280,47 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Decision model',
         'App selection and work decisions',
-        Icons.alt_route_outlined,
-        Icons.alt_route_rounded,
+        AppIcons.split,
+        AppIcons.split,
         calls: [_Call('llm', 'llm_decision_get')],
         actions: [_Call('llm', 'llm_decision_set')],
       ),
       _Page(
         'Image model',
         'What agents make images with',
-        Icons.image_outlined,
-        Icons.image_rounded,
+        AppIcons.image,
+        AppIcons.image,
         calls: [_Call('llm', 'llm_image_get')],
         actions: [_Call('llm', 'llm_image_set')],
       ),
       _Page(
         'Voice',
         'Speech and transcription for Talk',
-        Icons.record_voice_over_outlined,
-        Icons.record_voice_over_rounded,
+        AppIcons.speech,
+        AppIcons.speech,
         calls: [_Call('llm', 'llm_voice_get')],
         actions: [_Call('llm', 'llm_voice_set')],
       ),
       _Page(
         'Memory models',
         'Learning and semantic recall',
-        Icons.psychology_outlined,
-        Icons.psychology_rounded,
+        AppIcons.brain,
+        AppIcons.brain,
         calls: [_Call('llm', 'llm_memory_get')],
         actions: [_Call('llm', 'llm_memory_set')],
       ),
       _Page(
         'AI log',
         'What people asked their Decillion assistant',
-        Icons.history_edu_outlined,
-        Icons.history_edu_rounded,
+        AppIcons.scrollText,
+        AppIcons.scrollText,
         custom: adminAILogPage,
       ),
       _Page(
         'Email templates',
         'Site emails and wording',
-        Icons.email_outlined,
-        Icons.email_rounded,
+        AppIcons.mail,
+        AppIcons.mail,
         custom: adminEmailTemplatesPage,
       ),
     ]),
@@ -327,8 +328,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Host access',
         'Agents on people\'s own computers (off by default)',
-        Icons.computer_outlined,
-        Icons.computer_rounded,
+        AppIcons.monitor,
+        AppIcons.monitor,
         custom: adminHostAccessPage,
       ),
     ]),
@@ -336,8 +337,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Slack, Teams, SMS',
         'Where people reach their agents',
-        Icons.forum_outlined,
-        Icons.forum_rounded,
+        AppIcons.messagesSquare,
+        AppIcons.messagesSquare,
         custom: adminChannelsPage,
       ),
     ]),
@@ -345,15 +346,15 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Single sign-on',
         'OpenID Connect providers',
-        Icons.verified_user_outlined,
-        Icons.verified_user_rounded,
+        AppIcons.shieldCheck,
+        AppIcons.shieldCheck,
         custom: adminSsoPage,
       ),
       _Page(
         'Directory',
         'SCIM, organizations and workload identity',
-        Icons.apartment_outlined,
-        Icons.apartment_rounded,
+        AppIcons.building2,
+        AppIcons.building2,
         custom: adminDirectoryPage,
       ),
     ]),
@@ -361,15 +362,15 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Health',
         'Deployment checklist',
-        Icons.monitor_heart_outlined,
-        Icons.monitor_heart_rounded,
+        AppIcons.activity,
+        AppIcons.activity,
         calls: [_Call('admin', 'health'), _Call('admin', 'plugins_health')],
       ),
       _Page(
         'Node · Host',
         'Host, mesh and live telemetry',
-        Icons.dns_outlined,
-        Icons.dns_rounded,
+        AppIcons.server,
+        AppIcons.server,
         calls: [
           _Call('admin', 'node_stats'),
           _Call('admin', 'telemetry'),
@@ -380,8 +381,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Node · Modules',
         'Runtime modules and active adapters',
-        Icons.extension_outlined,
-        Icons.extension_rounded,
+        AppIcons.puzzle,
+        AppIcons.puzzle,
         calls: [
           _Call('admin', 'plugins_list'),
           _Call('admin', 'plugins_health'),
@@ -397,8 +398,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Node · Logs',
         'Server event stream',
-        Icons.article_outlined,
-        Icons.article_rounded,
+        AppIcons.newspaper,
+        AppIcons.newspaper,
         calls: [
           _Call('admin', 'logs', {'limit': 500}),
         ],
@@ -406,23 +407,23 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Sandboxes',
         'Machines running at the provider',
-        Icons.computer_outlined,
-        Icons.computer_rounded,
+        AppIcons.monitor,
+        AppIcons.monitor,
         calls: [_Call('spaces', 'admin_sandboxes')],
         actions: [_Call('spaces', 'admin_terminate_sandbox')],
       ),
       _Page(
         'Storage',
         'Volumes and project files',
-        Icons.storage_outlined,
-        Icons.storage_rounded,
+        AppIcons.database,
+        AppIcons.database,
         calls: [_Call('spaces', 'admin_storage')],
       ),
       _Page(
         'Settings · Pricing',
         'Runtime and resource rates',
-        Icons.sell_outlined,
-        Icons.sell_rounded,
+        AppIcons.tag,
+        AppIcons.tag,
         calls: [_Call('settings', 'get')],
         actions: [
           _Call('settings', 'update', {'pricing': <String, dynamic>{}}),
@@ -431,8 +432,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Settings · Machine',
         'Computer size, reserve and ceiling',
-        Icons.developer_board_outlined,
-        Icons.developer_board_rounded,
+        AppIcons.cpu,
+        AppIcons.cpu,
         calls: [_Call('settings', 'get')],
         actions: [
           _Call('settings', 'update', {'machine': <String, dynamic>{}}),
@@ -441,8 +442,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Settings · Agentic engine',
         'What every agent on this node runs on',
-        Icons.memory_outlined,
-        Icons.memory_rounded,
+        AppIcons.brain,
+        AppIcons.brain,
         calls: [_Call('settings', 'get')],
         actions: [
           _Call('settings', 'update', {'agentic_engine': ''}),
@@ -451,8 +452,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Settings · Agent instructions',
         'Universal system instructions',
-        Icons.description_outlined,
-        Icons.description_rounded,
+        AppIcons.fileText,
+        AppIcons.fileText,
         calls: [_Call('settings', 'get')],
         actions: [
           _Call('settings', 'update', {'universal_system_prompt': ''}),
@@ -461,8 +462,8 @@ class _AppScreenState extends State<AdminScreen> {
       _Page(
         'Settings · Categories',
         'Marketplace categories',
-        Icons.category_outlined,
-        Icons.category_rounded,
+        AppIcons.shapes,
+        AppIcons.shapes,
         calls: [_Call('settings', 'get')],
         actions: [
           _Call('settings', 'update', {'categories': <String>[]}),
@@ -611,8 +612,8 @@ class _AppScreenState extends State<AdminScreen> {
             children: [
               Icon(
                 error
-                    ? Icons.error_outline_rounded
-                    : Icons.check_circle_rounded,
+                    ? AppIcons.circleAlert
+                    : AppIcons.circleCheck,
                 color: error ? scheme.errorContainer : scheme.inversePrimary,
                 size: 20,
               ),
@@ -779,12 +780,12 @@ class _AppScreenState extends State<AdminScreen> {
         IconButton(
           tooltip: context.l10n.search2,
           onPressed: openSearch,
-          icon: const Icon(Icons.search_rounded),
+          icon: const Icon(AppIcons.search),
         ),
         IconButton(
           tooltip: context.l10n.refresh,
           onPressed: current.standalone ? null : refresh,
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const Icon(AppIcons.refreshCw),
         ),
       ];
       final content = Column(
@@ -852,7 +853,7 @@ class _AppScreenState extends State<AdminScreen> {
                   IconButton.filledTonal(
                     tooltip: context.l10n.closeAdminConsole,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(AppIcons.close),
                   ),
                 ],
               ),
@@ -952,7 +953,7 @@ class _AppScreenState extends State<AdminScreen> {
               IconButton(
                 tooltip: context.l10n.closeAdminConsole,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(AppIcons.close),
               ),
             ],
           ),
@@ -1020,7 +1021,7 @@ class _Navigation extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
           child: SkySectionHeader(
-            icon: Icons.admin_panel_settings_rounded,
+            icon: AppIcons.shieldUser,
             title: 'Buddy',
             subtitle: context.l10n.adminConsole,
             dense: true,
@@ -1129,13 +1130,13 @@ class _AdminSearch extends SearchDelegate<(int, int)?> {
   List<Widget> buildActions(BuildContext context) => [
     IconButton(
       onPressed: () => query = '',
-      icon: const Icon(Icons.clear_rounded),
+      icon: const Icon(AppIcons.close),
     ),
   ];
   @override
   Widget buildLeading(BuildContext context) => IconButton(
     onPressed: () => close(context, null),
-    icon: const Icon(Icons.arrow_back_rounded),
+    icon: const Icon(AppIcons.chevronBack),
   );
   @override
   Widget buildResults(BuildContext context) => buildSuggestions(context);

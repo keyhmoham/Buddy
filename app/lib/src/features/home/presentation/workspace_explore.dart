@@ -118,7 +118,7 @@ class _SearchPanelState extends State<_SearchPanel>
         children: [
           Row(
             children: [
-              const Icon(Icons.travel_explore_rounded, size: 30),
+              const Icon(AppIcons.search, size: 30),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -135,7 +135,7 @@ class _SearchPanelState extends State<_SearchPanel>
               ),
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
+                icon: const Icon(AppIcons.close),
               ),
             ],
           ),
@@ -145,7 +145,7 @@ class _SearchPanelState extends State<_SearchPanel>
             autofocus: true,
             onChanged: (value) => setState(() => query = value),
             decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search),
+              prefixIcon: const Icon(AppIcons.search),
               hintText: _local
                   ? context.l10n.search3(widget.workspace)
                   : context.l10n.searchAllOfBuddy,
@@ -186,7 +186,7 @@ class _SearchPanelState extends State<_SearchPanel>
               controller: tabs,
               compact: compact,
               labels: [context.l10n.inLabel(widget.workspace), context.l10n.exploreBuddy],
-              icons: const [Icons.hub_outlined, Icons.travel_explore_rounded],
+              icons: const [AppIcons.hub, AppIcons.search],
             ),
           ],
         ],
@@ -218,19 +218,19 @@ class _SearchSectionNav extends StatelessWidget {
 }
 
 IconData _sectionIcon(String section) => switch (section) {
-  'Users' => Icons.people_outline,
-  'Agents' => Icons.smart_toy_outlined,
-  'Apps' => Icons.extension_outlined,
-  'Media' => Icons.perm_media_outlined,
-  'Documents' => Icons.description_outlined,
-  'Links' => Icons.link_rounded,
-  'GIFs' => Icons.gif_box_outlined,
-  'Messages' => Icons.chat_bubble_outline_rounded,
-  'Posts' => Icons.dynamic_feed_outlined,
-  'Rooms' => Icons.forum_outlined,
-  'Workspaces' || 'Spaces' => Icons.hub_outlined,
-  'Chats' => Icons.forum_outlined,
-  _ => Icons.search_rounded,
+  'Users' => AppIcons.people,
+  'Agents' => AppIcons.bot,
+  'Apps' => AppIcons.puzzle,
+  'Media' => AppIcons.images,
+  'Documents' => AppIcons.fileText,
+  'Links' => AppIcons.link,
+  'GIFs' => AppIcons.clapperboard,
+  'Messages' => AppIcons.chat,
+  'Posts' => AppIcons.feed,
+  'Rooms' => AppIcons.messagesSquare,
+  'Workspaces' || 'Spaces' => AppIcons.hub,
+  'Chats' => AppIcons.messagesSquare,
+  _ => AppIcons.search,
 };
 
 /// One search result: what its card shows, the entity's id when known, and
@@ -754,7 +754,7 @@ class _SearchResultsState extends State<_SearchResults> {
               ),
               if (count != null)
                 Chip(
-                  avatar: const Icon(Icons.auto_awesome_rounded, size: 13),
+                  avatar: const Icon(AppIcons.spark, size: 13),
                   label: Text(
                     context.l10n.countFound(count),
                     style: const TextStyle(fontSize: 9),
@@ -769,7 +769,7 @@ class _SearchResultsState extends State<_SearchResults> {
               if (_loading) return const SkeletonList();
               if (_items.isEmpty) {
                 return PanelEmpty(
-                  icon: Icons.search_off_rounded,
+                  icon: AppIcons.searchX,
                   title: context.l10n.noMatchingResults,
                   message: context.l10n.tryAnotherQueryOrClearFilters,
                 );
@@ -937,13 +937,13 @@ class _SearchMediaCard extends StatelessWidget {
                 children: [
                   Icon(
                     file.isVideo
-                        ? Icons.movie_rounded
+                        ? AppIcons.clapperboard
                         : file.isPlayableAudio
-                        ? Icons.graphic_eq_rounded
+                        ? AppIcons.audioLines
                         : file.isGif
-                        ? Icons.gif_box_rounded
+                        ? AppIcons.clapperboard
                         : file.isImage
-                        ? Icons.image_rounded
+                        ? AppIcons.image
                         : type.icon,
                     size: 16,
                     color: type.color,
@@ -1098,7 +1098,7 @@ class _SearchResultCard extends StatelessWidget {
               ),
               if (open != null)
                 Icon(
-                  Icons.chevron_right_rounded,
+                  AppIcons.chevronForward,
                   size: 20,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -1148,7 +1148,7 @@ class _PostPreview extends StatelessWidget {
           padding: const EdgeInsetsDirectional.fromSTEB(22, 14, 8, 4),
           child: Row(
             children: [
-              Icon(Icons.article_outlined, color: scheme.primary),
+              Icon(AppIcons.newspaper, color: scheme.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -1159,7 +1159,7 @@ class _PostPreview extends StatelessWidget {
               IconButton(
                 tooltip: context.l10n.close,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
+                icon: const Icon(AppIcons.close),
               ),
             ],
           ),

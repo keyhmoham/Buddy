@@ -9,6 +9,7 @@ import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_text.dart';
@@ -23,7 +24,6 @@ import '../../../core/theme/theme_ui_spec.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
-import '../../../shared/widgets/design/line_icon.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/glow_painter.dart';
@@ -391,7 +391,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   /// The way to the notifications, at the top of every tab.
   Widget _bell() => RoundAction(
-    icon: LineIcons.bell,
+    icon: AppIcons.bell,
     tooltip: context.l10n.notifications,
     count: _unreadNotifications,
     onPressed: _openNotifications,
@@ -815,28 +815,28 @@ class HomeTabBar extends StatelessWidget {
       return _HomeTabSpec(
         meta.slot,
         appL10n.data(meta.label),
-        icon: LineIcons.spark,
+        icon: AppIcons.spark,
       );
     }
     if (meta.slot == FeatureSlots.homeYou) {
       return _HomeTabSpec(
         meta.slot,
         appL10n.data(meta.label),
-        icon: LineIcons.person,
+        icon: AppIcons.person,
       );
     }
     if (meta.slot == FeatureSlots.homeChats) {
       return _HomeTabSpec(
         meta.slot,
         appL10n.data(meta.label),
-        icon: LineIcons.chat,
+        icon: AppIcons.chat,
       );
     }
     if (meta.slot == FeatureSlots.homeExplore) {
       return _HomeTabSpec(
         meta.slot,
         appL10n.data(meta.label),
-        icon: LineIcons.compass,
+        icon: AppIcons.compass,
       );
     }
     return _HomeTabSpec(meta.slot, appL10n.data(meta.label), glyph: meta.icon);
@@ -857,17 +857,17 @@ class HomeTabBar extends StatelessWidget {
         _HomeTabSpec(
           FeatureSlots.homeChats,
           context.l10n.chats,
-          icon: LineIcons.chat,
+          icon: AppIcons.chat,
         ),
         _HomeTabSpec(
           FeatureSlots.homeExplore,
           context.l10n.explore,
-          icon: LineIcons.compass,
+          icon: AppIcons.compass,
         ),
         _HomeTabSpec(
           FeatureSlots.homeYou,
           context.l10n.you,
-          icon: LineIcons.person,
+          icon: AppIcons.person,
         ),
       ]);
     }
@@ -1040,7 +1040,7 @@ class _HomeTabSpec {
 
   final String slot;
   final String label;
-  final LineIcons? icon;
+  final IconData? icon;
 
   /// The icon of a tab a theme pack added.
   final IconData? glyph;
@@ -1080,8 +1080,8 @@ class _HomeTabButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (spec.icon case final LineIcons icon)
-                LineIcon(icon, size: iconSize, color: color)
+              if (spec.icon case final IconData icon)
+                Icon(icon, size: iconSize, color: color)
               else
                 Icon(spec.glyph, size: iconSize, color: color),
               const SizedBox(height: 2),
@@ -1159,7 +1159,7 @@ class _FollowingPageState extends State<_FollowingPage> {
             child: IconButton(
               tooltip: context.l10n.newPost,
               onPressed: () => unawaited(widget.onPost()),
-              icon: const Icon(Icons.edit_rounded),
+              icon: const Icon(AppIcons.pencil),
             ),
           ),
         ],
@@ -1172,7 +1172,7 @@ class _FollowingPageState extends State<_FollowingPage> {
             return _EmptyFeed(
               message: context.l10n.nothingHereYetFollowPeopleOr,
               hint: '',
-              icon: Icons.dynamic_feed_rounded,
+              icon: AppIcons.feed,
             );
           }
           return ListView.builder(
@@ -1201,7 +1201,7 @@ class _FollowingPageState extends State<_FollowingPage> {
 }
 
 class _EmptyFeed extends StatelessWidget {
-  const _EmptyFeed({this.message, this.hint, this.icon = Icons.search_off_rounded});
+  const _EmptyFeed({this.message, this.hint, this.icon = AppIcons.searchX});
   final String? message;
 
   /// The line under the message; null is the search results' "try a different search or tab", empty says nothing.

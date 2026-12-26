@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -174,7 +175,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
               key: const ValueKey('contact-search'),
               controller: _query,
               textInputAction: TextInputAction.search,
-              decoration: InputDecoration(hintText: l10n.contactSearchHint, prefixIcon: const Icon(Icons.search_rounded), suffixIcon: q.isEmpty ? null : IconButton(icon: const Icon(Icons.close_rounded), onPressed: _query.clear)),
+              decoration: InputDecoration(hintText: l10n.contactSearchHint, prefixIcon: const Icon(AppIcons.search), suffixIcon: q.isEmpty ? null : IconButton(icon: const Icon(AppIcons.close), onPressed: _query.clear)),
             ),
           ),
         ),
@@ -187,7 +188,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
             children: [
               ListTile(
                 key: const ValueKey('contact-by-number'),
-                leading: CircleAvatar(radius: 21, backgroundColor: scheme.primary, child: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 22)),
+                leading: CircleAvatar(radius: 21, backgroundColor: scheme.primary, child: const Icon(AppIcons.userRoundPlus, color: Colors.white, size: 22)),
                 title: Text(l10n.contactByNumber, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
                 subtitle: Text(l10n.contactByNumberSub),
                 onTap: _byNumber,

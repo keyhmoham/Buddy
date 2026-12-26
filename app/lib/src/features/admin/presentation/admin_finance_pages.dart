@@ -43,20 +43,20 @@ Widget _buildDeveloperPage(_AppPageContentState state) {
               value: '${_integer(totals['orgs'])}',
               hint:
                   state.context.l10n.activeInDays(_integer(totals['active']), window == 0 ? 30 : window),
-              icon: Icons.apartment_rounded,
+              icon: AppIcons.building2,
             ),
             AdminStatCard(
               label: state.context.l10n.spend,
               value: _money(totals['spend']),
               hint: '${_compact(totals['requests'])} requests',
-              icon: Icons.payments_rounded,
+              icon: AppIcons.banknote,
               tone: AppColors.successOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.errors,
               value: _compact(totals['errors']),
               hint: state.context.l10n.failedRequests,
-              icon: Icons.error_outline_rounded,
+              icon: AppIcons.circleAlert,
               tone: _integer(totals['errors']) == 0 ? null : AppColors.warningOf(state.context),
             ),
             AdminStatCard(
@@ -64,7 +64,7 @@ Widget _buildDeveloperPage(_AppPageContentState state) {
               value: _money(totals['balances']),
               hint:
                   state.context.l10n.keysComputersRunningStored(_integer(totals['keys']), _integer(totals['running']), _bytes(totals['bytes'])),
-              icon: Icons.account_balance_wallet_rounded,
+              icon: AppIcons.wallet,
             ),
           ],
         ),
@@ -123,7 +123,7 @@ Widget _buildDeveloperPage(_AppPageContentState state) {
         const SizedBox(height: 18),
         AdminSectionCard(
           title: state.context.l10n.latestRequests,
-          icon: Icons.receipt_long_rounded,
+          icon: AppIcons.receiptText,
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           child: state._developerLogs(logs, withOrg: true),
         ),
@@ -137,7 +137,7 @@ Widget _buildDeveloperPlatformsPage(_AppPageContentState state) {
     );
     return AdminSectionCard(
       title: state.context.l10n.platforms,
-      icon: Icons.layers_rounded,
+      icon: AppIcons.layers,
       subtitle:
           state.context.l10n.isolatedByDefaultBridgingLetsThat,
       child: platforms.isEmpty
@@ -251,7 +251,7 @@ Future<void> _buildShowDeveloperOrg(_AppPageContentState state, Map<String, dyna
                   AdminAvatar(
                     '${org['name']}',
                     size: 44,
-                    icon: Icons.apartment_rounded,
+                    icon: AppIcons.building2,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -263,7 +263,7 @@ Future<void> _buildShowDeveloperOrg(_AppPageContentState state, Map<String, dyna
                   IconButton(
                     tooltip: context.l10n.close,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(AppIcons.close),
                   ),
                 ],
               ),
@@ -275,14 +275,14 @@ Future<void> _buildShowDeveloperOrg(_AppPageContentState state, Map<String, dyna
                     label: context.l10n.balance,
                     value: _money(_map(d['org'])['balance']),
                     hint: context.l10n.heldForRunningWork(_money(d['held'])),
-                    icon: Icons.account_balance_wallet_rounded,
+                    icon: AppIcons.wallet,
                   ),
                   AdminStatCard(
                     label: context.l10n.spend,
                     value: _money(total['spend']),
                     hint:
                         context.l10n.requestsFailed(_compact(total['requests']), _compact(total['errors'])),
-                    icon: Icons.payments_rounded,
+                    icon: AppIcons.banknote,
                   ),
                   AdminStatCard(
                     label: context.l10n.monthlyCap,
@@ -290,14 +290,14 @@ Future<void> _buildShowDeveloperOrg(_AppPageContentState state, Map<String, dyna
                         ? _money(settings['accountMonthlyCap'])
                         : context.l10n.none,
                     hint: context.l10n.thisMonth(_money(settings['spentMonth'])),
-                    icon: Icons.savings_rounded,
+                    icon: AppIcons.piggyBank,
                   ),
                   AdminStatCard(
                     label: context.l10n.storage,
                     value: _bytes(storage['usedBytes']),
                     hint:
                         context.l10n.filesAMonth(_integer(storage['files']), _money(storage['perMonth'])),
-                    icon: Icons.cloud_rounded,
+                    icon: AppIcons.cloud,
                   ),
                 ],
               ),
@@ -460,14 +460,14 @@ Widget _buildFinancePage(_AppPageContentState state) {
             AdminFilterOption(
               '7d',
               state.context.l10n.last7Days,
-              icon: Icons.date_range_rounded,
+              icon: AppIcons.calendar,
             ),
             AdminFilterOption('30d', state.context.l10n.last30Days),
             AdminFilterOption('90d', state.context.l10n.last90Days),
             AdminFilterOption(
               'all',
               state.context.l10n.allTime,
-              icon: Icons.all_inclusive_rounded,
+              icon: AppIcons.infinity,
             ),
           ],
         ),
@@ -479,27 +479,27 @@ Widget _buildFinancePage(_AppPageContentState state) {
               value: _money(income['credits_sold']),
               hint:
                   state.context.l10n.creditPacksSoldPurchases(_integer(income['purchases'])),
-              icon: Icons.south_west_rounded,
+              icon: AppIcons.arrowDownLeft,
               tone: AppColors.successOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.customerSpend,
               value: _money(charged['total']),
               hint: state.context.l10n.usedOnWork(_credits(charged['total'])),
-              icon: Icons.query_stats_rounded,
+              icon: AppIcons.chartLine,
             ),
             AdminStatCard(
               label: state.context.l10n.paidToCreators,
               value: _money(paid['creators']),
               hint: state.context.l10n.earnedByPeopleSAgentsAnd,
-              icon: Icons.people_alt_rounded,
+              icon: AppIcons.people,
               tone: palette[4],
             ),
             AdminStatCard(
               label: state.context.l10n.netRevenue,
               value: _money(o['kept']),
               hint: state.context.l10n.keptByThePlatformBeforeProvider,
-              icon: Icons.account_balance_rounded,
+              icon: AppIcons.landmark,
               progress: _number(charged['total']) <= 0
                   ? null
                   : _number(o['kept']) / _number(charged['total']),
@@ -516,7 +516,7 @@ Widget _buildFinancePage(_AppPageContentState state) {
           children: [
             AdminSectionCard(
               title: state.context.l10n.whatCustomersSpentItOn,
-              icon: Icons.donut_large_rounded,
+              icon: AppIcons.chartPie,
               child: AdminDonutPanel(
                 center: _money(charged['total']),
                 caption: 'spent',
@@ -525,7 +525,7 @@ Widget _buildFinancePage(_AppPageContentState state) {
             ),
             AdminSectionCard(
               title: state.context.l10n.whereItEndedUp,
-              icon: Icons.call_split_rounded,
+              icon: AppIcons.split,
               child: Column(
                 children: [
                   AdminStackedBar(slices: destinations, height: 22),
@@ -549,7 +549,7 @@ Widget _buildFinancePage(_AppPageContentState state) {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: state.context.l10n.computersProviderBillVsWhatYou,
-          icon: Icons.compare_arrows_rounded,
+          icon: AppIcons.arrowLeftRight,
           child: LayoutBuilder(
             builder: (context, constraints) {
               final margin = billed <= 0 ? 0.0 : (billed - bill) / billed;
@@ -603,11 +603,11 @@ Widget _buildFinancePage(_AppPageContentState state) {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: state.context.l10n.ledgerCheck,
-          icon: balanced ? Icons.verified_rounded : Icons.report_rounded,
+          icon: balanced ? AppIcons.badgeCheck : AppIcons.circleAlert,
           trailing: IconButton.filledTonal(
             tooltip: state.context.l10n.reconcileWallets,
             onPressed: state.widget.onRefresh,
-            icon: const Icon(Icons.sync_rounded, size: 19),
+            icon: const Icon(AppIcons.refreshCw, size: 19),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,7 +636,7 @@ Widget _buildFinancePage(_AppPageContentState state) {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.warning_amber_rounded,
+                        AppIcons.warning,
                         color: AppColors.dangerOf(state.context),
                         size: 20,
                       ),
@@ -708,28 +708,28 @@ Widget _buildPurchasesPage(_AppPageContentState state) {
               label: state.context.l10n.charged,
               value: _money(_sum(charged, 'amount')),
               hint: state.context.l10n.livePurchases(charged.length),
-              icon: Icons.paid_rounded,
+              icon: AppIcons.circleDollarSign,
               tone: AppColors.successOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.sandbox,
               value: _money(_sum(sandbox, 'amount')),
               hint: state.context.l10n.testTransactions(sandbox.length),
-              icon: Icons.science_rounded,
+              icon: AppIcons.flaskConical,
               tone: AppColors.cyanOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.pending,
               value: _money(_sum(pending, 'amount')),
               hint: '${pending.length} waiting',
-              icon: Icons.hourglass_top_rounded,
+              icon: AppIcons.hourglass,
               tone: pending.isEmpty ? null : AppColors.warningOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.reversed,
               value: _money(_sum(reversed, 'amount')),
               hint: '${reversed.length} refunds',
-              icon: Icons.undo_rounded,
+              icon: AppIcons.undo2,
               tone: reversed.isEmpty ? null : AppColors.dangerOf(state.context),
             ),
           ],
@@ -737,7 +737,7 @@ Widget _buildPurchasesPage(_AppPageContentState state) {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: state.context.l10n.purchasesByOutcome,
-          icon: Icons.stacked_bar_chart_rounded,
+          icon: AppIcons.chartColumnStacked,
           child: AdminStackedBar(
             height: 20,
             slices: [
@@ -797,7 +797,7 @@ Widget _buildPurchasesPage(_AppPageContentState state) {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.checklist_rounded,
+                        AppIcons.listChecks,
                         color: ThemeRoles.selectedInk(state.context),
                       ),
                       const SizedBox(width: 10),
@@ -928,21 +928,21 @@ Widget _buildPayoutsPage(_AppPageContentState state) {
               value: _money(_sum(pending, 'amount')),
               hint:
                   '${pending.length} ${pending.length == 1 ? 'request' : 'requests'}',
-              icon: Icons.hourglass_top_rounded,
+              icon: AppIcons.hourglass,
               tone: pending.isEmpty ? null : AppColors.warningOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.markedPaid,
               value: _money(_sum(paid, 'amount')),
               hint: state.context.l10n.thisQueueOnlyAlreadyResolved,
-              icon: Icons.price_check_rounded,
+              icon: AppIcons.badgeDollarSign,
               tone: AppColors.successOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.returned,
               value: _money(_sum(rejected, 'amount')),
               hint: '${rejected.length} rejected',
-              icon: Icons.undo_rounded,
+              icon: AppIcons.undo2,
               tone: rejected.isEmpty ? null : AppColors.dangerOf(state.context),
             ),
           ],
@@ -950,7 +950,7 @@ Widget _buildPayoutsPage(_AppPageContentState state) {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: state.context.l10n.queue,
-          icon: Icons.payments_rounded,
+          icon: AppIcons.banknote,
           subtitle:
               state.context.l10n.payCreatorsExternallyThenRecordThe,
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -958,7 +958,7 @@ Widget _buildPayoutsPage(_AppPageContentState state) {
               ? AdminEmptyState(
                   state.context.l10n.noPayouts,
                   state.context.l10n.creatorWithdrawalRequestsWillAppearHere,
-                  icon: Icons.payments_outlined,
+                  icon: AppIcons.banknote,
                 )
               : Column(
                   children: [
@@ -1022,7 +1022,7 @@ Widget _buildPayoutsPage(_AppPageContentState state) {
                                   onPressed: () =>
                                       state._resolvePayout(p, 'rejected'),
                                   icon: const Icon(
-                                    Icons.undo_rounded,
+                                    AppIcons.undo2,
                                     size: 18,
                                   ),
                                   label: AdminText(state.context.l10n.rejectAndReturnFunds),
@@ -1030,7 +1030,7 @@ Widget _buildPayoutsPage(_AppPageContentState state) {
                                 FilledButton.icon(
                                   onPressed: () => state._resolvePayout(p, 'paid'),
                                   icon: const Icon(
-                                    Icons.price_check_rounded,
+                                    AppIcons.badgeDollarSign,
                                     size: 18,
                                   ),
                                   label: AdminText(state.context.l10n.markPaid),

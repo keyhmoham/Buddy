@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../domain/desk_models.dart';
@@ -565,7 +566,7 @@ class _FloatingDeskState extends State<FloatingDesk>
                   right: 12,
                   child: Chip(
                     avatar: Icon(
-                      Icons.cloud_off_rounded,
+                      AppIcons.cloudOff,
                       size: 16,
                       color: scheme.error,
                     ),

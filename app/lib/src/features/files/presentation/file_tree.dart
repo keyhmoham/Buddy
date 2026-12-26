@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/utils/context_extensions.dart';
@@ -228,7 +229,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       value: () => _newFile(folder),
       child: ListTile(
         dense: true,
-        leading: const Icon(Icons.note_add_outlined),
+        leading: const Icon(AppIcons.filePlus),
         title: Text(context.l10n.newFile),
       ),
     ),
@@ -236,7 +237,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       value: () => _newFolder(folder),
       child: ListTile(
         dense: true,
-        leading: const Icon(Icons.create_new_folder_outlined),
+        leading: const Icon(AppIcons.folderPlus),
         title: Text(context.l10n.newFolder),
       ),
     ),
@@ -244,7 +245,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       value: () => _upload(folder),
       child: ListTile(
         dense: true,
-        leading: const Icon(Icons.upload_file_rounded),
+        leading: const Icon(AppIcons.fileUp),
         title: Text(context.l10n.uploadFiles),
       ),
     ),
@@ -268,7 +269,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
             value: () => widget.onOpen(e),
             child: ListTile(
               dense: true,
-              leading: const Icon(Icons.open_in_new_rounded),
+              leading: const Icon(AppIcons.externalLink),
               title: Text(context.l10n.open),
             ),
           ),
@@ -276,7 +277,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
           value: () => _rename(e),
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.drive_file_rename_outline_rounded),
+            leading: const Icon(AppIcons.pencilLine),
             title: Text(context.l10n.rename),
           ),
         ),
@@ -284,7 +285,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
           value: () => _delete(e),
           child: ListTile(
             dense: true,
-            leading: const Icon(Icons.delete_outline_rounded),
+            leading: const Icon(AppIcons.trash2),
             title: Text(context.l10n.delete2),
           ),
         ),
@@ -345,7 +346,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       children: [
         Row(
           children: [
-            Icon(Icons.dns_outlined, size: 14, color: scheme.onSurfaceVariant),
+            Icon(AppIcons.server, size: 14, color: scheme.onSurfaceVariant),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -359,7 +360,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
             ),
             AppPopupMenuButton<VoidCallback>(
               tooltip: context.l10n.newLabel2,
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(AppIcons.plus, size: 18),
               style: IconButton.styleFrom(visualDensity: VisualDensity.compact),
               onSelected: (action) => action(),
               itemBuilder: (_) => _folderItems(WorkspaceFiles.root),
@@ -370,13 +371,13 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
               onPressed: _expanded.isEmpty
                   ? null
                   : () => setState(() => _expanded.clear()),
-              icon: const Icon(Icons.unfold_less_rounded, size: 17),
+              icon: const Icon(AppIcons.chevronsDownUp, size: 17),
             ),
             IconButton(
               tooltip: context.l10n.refreshFiles,
               visualDensity: VisualDensity.compact,
               onPressed: _refresh,
-              icon: const Icon(Icons.refresh_rounded, size: 17),
+              icon: const Icon(AppIcons.refreshCw, size: 17),
             ),
           ],
         ),
@@ -394,13 +395,13 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                 )
               : rootError != null && rootEntries == null
               ? _Note(
-                  icon: Icons.cloud_off_outlined,
+                  icon: AppIcons.cloudOff,
                   text: rootError,
                   onRetry: _refresh,
                 )
               : rows.isEmpty
               ? _Note(
-                  icon: Icons.folder_open_outlined,
+                  icon: AppIcons.folderOpen,
                   text:
                       context.l10n.noFilesYetFilesAgentsAnd,
                   action: (appL10n.data('New file'), () => _newFile(WorkspaceFiles.root)),
@@ -458,7 +459,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                       turns: open ? .25 : 0,
                       duration: const Duration(milliseconds: 160),
                       child: Icon(
-                        Icons.chevron_right_rounded,
+                        AppIcons.chevronForward,
                         size: 17,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -468,7 +469,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
             const SizedBox(width: 2),
             Icon(
               e.isDirectory
-                  ? (open ? Icons.folder_open_rounded : Icons.folder_rounded)
+                  ? (open ? AppIcons.folderOpen : AppIcons.folder)
                   : type.icon,
               size: 17,
               color: e.isDirectory ? FileType.folder : type.color,
@@ -534,7 +535,7 @@ class _HoverRowState extends State<_HoverRow> {
             final box = button.findRenderObject()! as RenderBox;
             widget.onMenu(box.localToGlobal(box.size.bottomLeft(Offset.zero)));
           },
-          icon: const Icon(Icons.more_horiz_rounded),
+          icon: const Icon(AppIcons.moreHorizontal),
         ),
       ),
     );
@@ -604,7 +605,7 @@ class _Note extends StatelessWidget {
               const SizedBox(height: 8),
               FilledButton.tonalIcon(
                 onPressed: action!.$2,
-                icon: const Icon(Icons.note_add_outlined, size: 17),
+                icon: const Icon(AppIcons.filePlus, size: 17),
                 label: Text(action!.$1),
               ),
             ],

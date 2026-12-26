@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/app_dependencies.dart';
@@ -225,7 +226,7 @@ void main() {
         interact: () async {
       await tester.tap(find.byTooltip('Search'));
       await settle(tester);
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.tap(find.byIcon(AppIcons.chevronBack));
       await settle(tester);
       expect(find.text('Deployment checklist'), findsOneWidget);
     });

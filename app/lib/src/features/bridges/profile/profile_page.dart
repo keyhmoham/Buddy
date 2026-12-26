@@ -1,22 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
-import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/page_app_bar.dart';
 import '../../explore/explore_text.dart';
-import '../chat/message_bubble.dart' show senderColor;
 import '../groups/group_info_page.dart';
 import '../../local_messenger/room_sync.dart' show isLocalChat;
+import '../chat_search_screen.dart';
+import '../row_avatar.dart';
 import 'profile_widgets.dart';
+import 'shared_media.dart';
 
 /// Opens the profile of a chat (a person, group or channel), or of one participant [userId] seen in it.
 /// [onMessage] opens the direct chat that "Message" made; without it the page just closes after making it.
@@ -138,7 +139,8 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext context) {
     final p = _profile;
     return Scaffold(
-      appBar: PageAppBar(title: Text(exploreText(context, widget.userId.isEmpty ? 'Info' : 'Contact info', widget.userId.isEmpty ? 'اطلاعات' : 'اطلاعات مخاطب'))),
+      // The name under the picture is the page's title.
+      appBar: PageAppBar(title: const SizedBox.shrink()),
       body: SafeArea(
         child: p == null
             ? Center(
@@ -149,7 +151,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         TextButton(onPressed: _load, child: Text(context.l10n.tryAgain)),
                       ]),
               )
-            : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.only(bottom: AppSpacing.xl), children: _body(context, p))),
+            : RefreshIndicator(onRefresh: _load, child: ListView(padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, AppSpacing.xl), children: _body(context, p))),
       ),
     );
   }
@@ -158,61 +160,57 @@ class _ProfilePageState extends State<ProfilePage> {
     final chat = _chat;
     final network = widget.platform?.name ?? p.platform;
     final url = p.avatar.isEmpty ? null : widget.api.mediaUrlNow(p.avatar);
-    final scheme = Theme.of(context).colorScheme;
     final status = presenceText(context, p.presence);
     final rows = profileInfoRows(context, p, openUrl: (u) => unawaited(openProfileUrl(context, u)));
+    final own = widget.userId.isEmpty;
+    final handle = p.username.isEmpty ? '' : '\u200E@${p.username}';
+    final state = status.isNotEmpty ? status : (p.bot ? exploreText(context, 'bot', 'ربات') : '');
     return [
       ProfileHero(
-        avatar: ProfileAvatar(name: p.name, id: widget.userId.isEmpty ? widget.chatId : widget.userId, url: url, radius: 58),
+        avatar: ProfileAvatar(name: p.name, id: own ? widget.chatId : widget.userId, url: url, network: p.platform),
         name: p.name.isEmpty ? network : p.name,
-        status: status.isNotEmpty ? status : (p.bot ? exploreText(context, 'bot', 'ربات') : ''),
+        status: [if (handle.isNotEmpty) handle, if (state.isNotEmpty) state].join(' · '),
         online: p.presence?.online ?? false,
         verified: p.verified,
         bot: p.bot,
-        warning: p.warning,
+        warning: p.warning.isEmpty ? '' : warningText(context, p.warning),
       ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md - 4),
-        child: Row(children: [
-          if (p.canMessage && widget.userId.isNotEmpty) ProfileAction(key: const ValueKey('profile-message'), icon: Icons.chat_bubble_outline_rounded, label: exploreText(context, 'Message', 'پیام'), onTap: _busy ? null : () => _message(p)),
-          if (chat != null && widget.userId.isEmpty)
-            ProfileAction(key: const ValueKey('profile-mute'), icon: chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, label: chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat, onTap: () => _mute(chat)),
-          if (p.inviteLink.isEmpty && p.username.isNotEmpty)
-            ProfileAction(key: const ValueKey('profile-copy-handle'), icon: Icons.alternate_email_rounded, label: exploreText(context, 'Copy @name', 'کپی نام'), onTap: () => _copy('@${p.username}')),
-        ]),
-      ),
-      ProfileSection(children: rows),
+      ProfileActions(children: [
+        if (own)
+          ProfileAction(key: const ValueKey('profile-message'), icon: AppIcons.chat, label: exploreText(context, 'Message', 'پیام'), onTap: () => Navigator.of(context).pop())
+        else if (p.canMessage)
+          ProfileAction(key: const ValueKey('profile-message'), icon: AppIcons.chat, label: exploreText(context, 'Message', 'پیام'), onTap: _busy ? null : () => _message(p)),
+        if (chat != null && own) ...[
+          ProfileAction(key: const ValueKey('profile-search'), icon: AppIcons.search, label: exploreText(context, 'Search', 'جستجو'), onTap: () => _search(chat)),
+          ProfileAction(key: const ValueKey('profile-mute'), icon: chat.muted ? AppIcons.bell : AppIcons.bellOff, label: chat.muted ? exploreText(context, 'Unmute', 'صدادار') : exploreText(context, 'Mute', 'بی‌صدا'), onTap: () => _mute(chat)),
+        ],
+      ]),
+      if (chat != null && own) SharedMedia(api: widget.api, chat: chat),
+      ProfileSection(title: rows.isEmpty ? '' : exploreText(context, 'About', 'درباره'), children: rows),
       if (!p.rich)
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
           child: Text(
             exploreText(context, '$network shares only a name here. Nothing more is known about this person.', '$network فقط نام را می‌دهد. اطلاعات بیشتری در دسترس نیست.'),
             key: const ValueKey('profile-thin'),
             textAlign: TextAlign.center,
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5),
+            style: AppRow.subtitleStyle(context),
           ),
         ),
     ];
   }
 
-  Future<void> _copy(String text) async {
-    await Clipboard.setData(ClipboardData(text: text));
-    _snack(exploreText(context, 'Copied', 'کپی شد'));
-  }
+  Future<void> _search(BridgedChat chat) => Navigator.of(context).push<BridgedMessage>(MaterialPageRoute(builder: (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: chat.id)));
 }
 
-/// A round picture of a person or chat, with the first letter while it loads or when there is none.
+/// The picture of a person or chat on its profile, with the first letter while it loads or when there is none.
 class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({super.key, required this.name, required this.id, required this.url, this.radius = 58});
+  const ProfileAvatar({super.key, required this.name, required this.id, required this.url, this.network = ''});
   final String name;
   final String id;
   final String? url;
-  final double radius;
+  final String network;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final letter = name.trim().isEmpty ? '?' : String.fromCharCode(name.trim().runes.first).toUpperCase();
-    return AppAvatar(letter, color: senderColor(scheme, id), radius: radius, image: url == null ? null : cachedNetworkImage(url!, cacheWidth: (radius * 2 * 3).round()));
-  }
+  Widget build(BuildContext context) => RowAvatar(name: name, url: url, network: network, size: profileAvatarSize);
 }

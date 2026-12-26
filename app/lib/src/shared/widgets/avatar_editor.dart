@@ -2,6 +2,8 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/design_palette.dart';
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../data/services/buddy_service.dart';
@@ -104,25 +106,26 @@ class _AvatarEditorState extends State<AvatarEditor> {
     final choice = await showAppPicker<String>(
       context: context,
       anchor: context,
-      builder: (context) => SafeArea(
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              leading: const Icon(Icons.add_photo_alternate_outlined),
-              title: Text(
-                _avatar.isEmpty ? context.l10n.uploadAPicture : context.l10n.uploadANewPicture,
-              ),
-              subtitle: Text(context.l10n.pngJpegGifOrWebpUp),
+            QuietTile(
+              icon: AppIcons.imagePlus,
+              label: _avatar.isEmpty
+                  ? context.l10n.uploadAPicture
+                  : context.l10n.uploadANewPicture,
+              subtitle: context.l10n.pngJpegGifOrWebpUp,
               onTap: () => Navigator.pop(context, 'upload'),
             ),
             if (_avatar.isNotEmpty)
-              ListTile(
-                leading: const Icon(Icons.hide_image_outlined),
-                title: Text(context.l10n.removeThe(widget.subject)),
+              QuietTile(
+                icon: AppIcons.imageOff,
+                label: context.l10n.removeThe(widget.subject),
+                danger: true,
                 onTap: () => Navigator.pop(context, 'remove'),
               ),
-            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -201,21 +204,25 @@ class _AvatarEditorState extends State<AvatarEditor> {
       child: AvatarFace(
         size: size,
         borderRadius: corners,
-        backgroundColor: widget.filled ? color : color.withValues(alpha: .18),
+        backgroundColor: widget.color == null
+            ? context.palette.avatar
+            : (widget.filled ? color : color.withValues(alpha: .18)),
         foregroundImage: image,
         onImageError: image == null ? null : (_, __) {},
         child: Text(
           widget.initials,
           style: TextStyle(
-            color: widget.filled ? scheme.onPrimary : color,
-            fontWeight: FontWeight.w800,
-            fontSize: (radius * .62).clamp(10, 26).toDouble(),
+            color: widget.color == null
+                ? context.palette.onAvatar
+                : (widget.filled ? scheme.onPrimary : color),
+            fontWeight: FontWeight.w600,
+            fontSize: (radius * .75).clamp(12, 36).toDouble(),
           ),
         ),
       ),
     );
     if (!widget.enabled) return avatar;
-    final badge = (radius * .62).clamp(16, 26).toDouble();
+    final badge = (radius * .62).clamp(16, 30).toDouble();
     final badgeCorners = context.avatarBorderRadius(badge);
     return Tooltip(
       message: context.l10n.changeThe(widget.subject),
@@ -248,21 +255,21 @@ class _AvatarEditorState extends State<AvatarEditor> {
                     ),
                   ),
                 ),
-              Positioned(
-                right: -2,
+              PositionedDirectional(
+                end: -2,
                 bottom: -2,
                 child: Container(
                   width: badge,
                   height: badge,
                   decoration: BoxDecoration(
-                    color: scheme.surface,
+                    color: context.palette.card,
                     borderRadius: badgeCorners,
-                    border: Border.all(color: scheme.outlineVariant),
+                    border: Border.all(color: context.palette.divider),
                   ),
                   child: Icon(
-                    Icons.photo_camera_outlined,
+                    AppIcons.camera,
                     size: badge * .6,
-                    color: scheme.onSurface,
+                    color: context.palette.ink,
                   ),
                 ),
               ),

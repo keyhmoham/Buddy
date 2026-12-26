@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/panel_header.dart';
 import '../../../../shared/widgets/panel_scaffold.dart';
@@ -10,10 +11,10 @@ import '../../../../shared/widgets/skeleton.dart';
 import '../../../../shared/widgets/sky_ui.dart';
 
 const _categories = [
-  ('rooms', 'Rooms', 'Messages in project rooms', Icons.forum_outlined),
-  ('chats', 'Chats', 'Direct messages', Icons.chat_outlined),
-  ('calls', 'Calls', 'Incoming call alerts', Icons.call_outlined),
-  ('invites', 'Invites', 'Project invitations', Icons.mail_outline_rounded),
+  ('rooms', 'Rooms', 'Messages in project rooms', AppIcons.messagesSquare),
+  ('chats', 'Chats', 'Direct messages', AppIcons.chat),
+  ('calls', 'Calls', 'Incoming call alerts', AppIcons.phone),
+  ('invites', 'Invites', 'Project invitations', AppIcons.mail),
 ];
 
 /// Push categories the person wants, plus a note about muted chats.
@@ -169,7 +170,7 @@ class _NotifyPrefsPanelState extends State<NotifyPrefsPanel> {
               QuietList(
                 children: [
                   QuietTile(
-                    icon: Icons.volume_off_outlined,
+                    icon: AppIcons.volumeX,
                     label: context.l10n.mutedChatsAndRooms,
                     subtitle: _mutedSpaces + _mutedPeers == 0
                         ? context.l10n.muteAChatOrRoomFrom2
@@ -184,7 +185,7 @@ class _NotifyPrefsPanelState extends State<NotifyPrefsPanel> {
       header: PanelHeader(
         title: context.l10n.notifications,
         subtitle: context.l10n.whatBuddyMayAlertYouAbout,
-        icon: Icons.notifications_none_rounded,
+        icon: AppIcons.bell,
       ),
       body: _loading
           ? const SkeletonPage()

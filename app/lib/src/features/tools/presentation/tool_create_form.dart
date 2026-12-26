@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
@@ -255,7 +256,7 @@ class _ToolFormState extends State<_ToolForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: editing ? Icons.edit_outlined : Icons.widgets_outlined,
+        icon: editing ? AppIcons.pencil : AppIcons.miniApps,
         title: editing ? context.l10n.editApp : context.l10n.createApp,
         subtitle: editing
             ? context.l10n.changeItsNameDescriptionBackendProgram
@@ -290,15 +291,15 @@ class _ToolFormState extends State<_ToolForm> {
               onChanged: (v) => setState(() => mode = v),
               choices: [
                 AppChoice(BackendMode.external, context.l10n.externalLabel,
-                    icon: Icons.public_rounded,
+                    icon: AppIcons.globe,
                     hint:
                         context.l10n.anMcpServerYouAlreadyRun),
                 AppChoice(BackendMode.managed, context.l10n.managed,
-                    icon: Icons.cloud_outlined,
+                    icon: AppIcons.cloud,
                     hint:
                         context.l10n.runsOnThisNodeAsA),
                 AppChoice(BackendMode.installed, context.l10n.installed,
-                    icon: Icons.inventory_2_outlined,
+                    icon: AppIcons.package,
                     hint:
                         context.l10n.installedIntoTheSandboxOfEach),
               ],
@@ -312,10 +313,10 @@ class _ToolFormState extends State<_ToolForm> {
             onChanged: (v) => setState(() => frontendMode = v),
             choices: [
               AppChoice(FrontendMode.none, context.l10n.none,
-                  icon: Icons.block_rounded,
+                  icon: AppIcons.blocked,
                   hint: context.l10n.onlyAgentsUseItThroughIts),
               AppChoice(FrontendMode.static, context.l10n.staticLabel,
-                  icon: Icons.phone_android_rounded,
+                  icon: AppIcons.smartphone,
                   hint:
                       context.l10n.yourProgramOnTheElpianVm),
             ],
@@ -329,7 +330,7 @@ class _ToolFormState extends State<_ToolForm> {
       return [
         _field(context.l10n.mcpServerUrl, url, hint: 'https://mcp.example.com/mcp'),
         AppSwitchCard(
-          icon: Icons.person_outline_rounded,
+          icon: AppIcons.person,
           title: context.l10n.eachPersonSignsIn,
           subtitle: context.l10n.otherwiseEveryoneUsesTheCredentialBelow,
           value: perPerson,
@@ -414,7 +415,7 @@ class _ToolFormState extends State<_ToolForm> {
           borderRadius: AppShape.borderRadius(context, 12),
         ),
         child: Row(children: [
-          Icon(Icons.dns_outlined, size: 18, color: scheme.onSurfaceVariant),
+          Icon(AppIcons.server, size: 18, color: scheme.onSurfaceVariant),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -429,7 +430,7 @@ class _ToolFormState extends State<_ToolForm> {
       if (t.mode == BackendMode.external) ...[
         _field(context.l10n.mcpServerUrl, url, hint: 'https://mcp.example.com/mcp'),
         AppSwitchCard(
-          icon: Icons.person_outline_rounded,
+          icon: AppIcons.person,
           title: context.l10n.eachPersonSignsIn,
           subtitle: context.l10n.otherwiseEveryoneUsesTheCredentialBelow,
           value: perPerson,
@@ -482,7 +483,7 @@ class _ToolFormState extends State<_ToolForm> {
             ),
             OutlinedButton.icon(
               onPressed: _uploadBytecode,
-              icon: const Icon(Icons.memory_rounded, size: 18),
+              icon: const Icon(AppIcons.brain, size: 18),
               label: Text(bytecodeName.isEmpty
                   ? context.l10n.uploadCompiledBytecodeBcOptional
                   : 'Bytecode: $bytecodeName'),
@@ -496,7 +497,7 @@ class _ToolFormState extends State<_ToolForm> {
                       tooltip: context.l10n.useTheDashboardExampleChartsA,
                       onPressed: () => setState(() => frontendSource.text =
                           ToolTemplates.jsDashboardFrontend),
-                      icon: const Icon(Icons.insights_rounded, size: 20),
+                      icon: const Icon(AppIcons.chartNoAxesCombined, size: 20),
                     )
                   : null),
         ];
@@ -512,7 +513,7 @@ class _ToolFormState extends State<_ToolForm> {
               if (example != null) example,
               TextButton.icon(
                 onPressed: onUpload,
-                icon: const Icon(Icons.upload_file_rounded, size: 18),
+                icon: const Icon(AppIcons.fileUp, size: 18),
                 label: Text(context.l10n.upload),
               ),
             ])),

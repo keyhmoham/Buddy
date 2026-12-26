@@ -1,3 +1,4 @@
+import '../../../core/theme/app_icons.dart';
 import 'place_bubble.dart';
 import 'dart:typed_data';
 
@@ -77,7 +78,7 @@ Widget bridgedBody(
   final style = Theme.of(context).textTheme.bodyMedium!.copyWith(color: fg, height: 1.4);
   if (m.redacted) {
     return Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(Icons.block_rounded, size: 14, color: fg.withValues(alpha: .6)),
+      Icon(AppIcons.blocked, size: 14, color: fg.withValues(alpha: .6)),
       const SizedBox(width: 6),
       Flexible(child: Text(context.l10n.thisMessageWasDeleted, style: style.copyWith(fontStyle: FontStyle.italic, color: fg.withValues(alpha: .6)))),
     ]);
@@ -100,9 +101,9 @@ Widget bridgedBody(
         Padding(
           padding: const EdgeInsets.only(bottom: 3),
           child: Wrap(spacing: 8, children: [
-            if (m.forwarded) _flag(Icons.shortcut_rounded, context.l10n.forwardedLabel, fg),
-            if (m.viewOnce) _flag(Icons.filter_1_rounded, context.l10n.viewOnceLabel, fg),
-            if (m.pinned) _flag(Icons.push_pin_rounded, context.l10n.pinnedLabel, fg),
+            if (m.forwarded) _flag(AppIcons.forwardTo, context.l10n.forwardedLabel, fg),
+            if (m.viewOnce) _flag(AppIcons.filter, context.l10n.viewOnceLabel, fg),
+            if (m.pinned) _flag(AppIcons.pinFilled, context.l10n.pinnedLabel, fg),
           ]),
         ),
       for (final n in slots?.above ?? const <Map<String, dynamic>>[]) node(n),
@@ -233,10 +234,10 @@ class BridgedChatActions extends RoomChatActions {
     if (b == null || b.redacted) return const [];
     final c = _caps;
     return [
-      if (c.forward) (Icons.shortcut_rounded, appL10n.forwardToChat, 'forward'),
-      if (c.threadStart) (Icons.forum_outlined, appL10n.startThread, 'thread'),
-      if (c.pinMessage) b.pinned ? (Icons.push_pin_outlined, appL10n.unpinMessage, 'unpin') : (Icons.push_pin_rounded, appL10n.pinMessage, 'pin'),
-      if (c.star) b.starred ? (Icons.star_outline_rounded, appL10n.unstarMessage, 'unstar') : (Icons.star_rounded, appL10n.starMessage, 'star'),
+      if (c.forward) (AppIcons.forwardTo, appL10n.forwardToChat, 'forward'),
+      if (c.threadStart) (AppIcons.messagesSquare, appL10n.startThread, 'thread'),
+      if (c.pinMessage) b.pinned ? (AppIcons.pin, appL10n.unpinMessage, 'unpin') : (AppIcons.pinFilled, appL10n.pinMessage, 'pin'),
+      if (c.star) b.starred ? (AppIcons.star, appL10n.unstarMessage, 'unstar') : (AppIcons.starFilled, appL10n.starMessage, 'star'),
     ];
   }
 

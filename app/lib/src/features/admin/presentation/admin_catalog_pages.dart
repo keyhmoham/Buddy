@@ -42,13 +42,13 @@ Widget _buildAgentsPage(_AppPageContentState state) {
                 'agent_import_samples',
                 const <String, dynamic>{},
               ),
-              icon: const Icon(Icons.download_rounded, size: 18),
+              icon: const Icon(AppIcons.download, size: 18),
               label: AdminText(state.context.l10n.importCatalogue),
             ),
             FilledButton.icon(
               onPressed: () =>
                   state.widget.onAction('bots', 'bot_create', {'kind': 'agent'}),
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(AppIcons.plus, size: 18),
               label: AdminText(state.context.l10n.addAgent),
             ),
           ],
@@ -60,7 +60,7 @@ Widget _buildAgentsPage(_AppPageContentState state) {
           children: [
             AdminSectionCard(
               title: state.context.l10n.marketplace,
-              icon: Icons.storefront_rounded,
+              icon: AppIcons.store,
               child: AdminDonutPanel(
                 size: 132,
                 center: '${bots.length}',
@@ -91,7 +91,7 @@ Widget _buildAgentsPage(_AppPageContentState state) {
             ),
             AdminSectionCard(
               title: state.context.l10n.backboneModels,
-              icon: Icons.memory_rounded,
+              icon: AppIcons.brain,
               child: AdminBarList(
                 maxItems: 4,
                 empty: state.context.l10n.noAgentsYet,
@@ -125,25 +125,25 @@ Widget _buildAgentsPage(_AppPageContentState state) {
               'pending',
               state.context.l10n.review,
               count: count('pending'),
-              icon: Icons.rate_review_outlined,
+              icon: AppIcons.messageSquareText,
             ),
             AdminFilterOption(
               'approved',
               state.context.l10n.listed,
               count: count('approved'),
-              icon: Icons.storefront_outlined,
+              icon: AppIcons.store,
             ),
             AdminFilterOption(
               'denied',
               state.context.l10n.denied,
               count: count('denied'),
-              icon: Icons.block_rounded,
+              icon: AppIcons.blocked,
             ),
             AdminFilterOption(
               'unlisted',
               state.context.l10n.unlisted,
               count: count('unlisted'),
-              icon: Icons.visibility_off_outlined,
+              icon: AppIcons.eyeOff,
             ),
           ],
         ),
@@ -177,7 +177,7 @@ List<Widget> _buildAgentRow(
       state._personCell(
         name,
         '@${b['handle'] ?? _shortId(b['id'])}',
-        icon: Icons.smart_toy_rounded,
+        icon: AppIcons.bot,
         avatar: _avatarOf(b),
       ),
       AdminText('@${b['owner_handle'] ?? _shortId(b['owner_id'])}'),
@@ -207,7 +207,7 @@ List<Widget> _buildAgentRow(
                   {if (b['per_minute'] != null) 'per_minute': b['per_minute']},
               '_kind': 'agent',
             }),
-            icon: const Icon(Icons.edit_outlined, size: 18),
+            icon: const Icon(AppIcons.pencil, size: 18),
           ),
           if (status == 'pending') ...[
             IconButton.filledTonal(
@@ -217,7 +217,7 @@ List<Widget> _buildAgentRow(
                 'bot': b['id'],
               }),
               icon: Icon(
-                Icons.check_rounded,
+                AppIcons.check,
                 size: 18,
                 color: AppColors.successOf(state.context),
               ),
@@ -230,7 +230,7 @@ List<Widget> _buildAgentRow(
                 '_name': name,
               }),
               icon: Icon(
-                Icons.block_rounded,
+                AppIcons.blocked,
                 size: 18,
                 color: AppColors.dangerOf(state.context),
               ),
@@ -250,8 +250,8 @@ List<Widget> _buildAgentRow(
                     }),
               icon: Icon(
                 status == 'unlisted'
-                    ? Icons.storefront_outlined
-                    : Icons.visibility_off_outlined,
+                    ? AppIcons.store
+                    : AppIcons.eyeOff,
                 size: 18,
               ),
             ),
@@ -265,7 +265,7 @@ List<Widget> _buildAgentRow(
               PopupMenuItem(
                 value: 'delete',
                 child: ListTile(
-                  leading: const Icon(Icons.delete_outline_rounded),
+                  leading: const Icon(AppIcons.trash2),
                   title: AdminText(state.context.l10n.deleteAgent),
                 ),
               ),
@@ -314,12 +314,12 @@ Widget _buildAppsPage(_AppPageContentState state) {
             AdminStatCard(
               label: state.context.l10n.apps,
               value: '${bots.length}',
-              icon: Icons.apps_rounded,
+              icon: AppIcons.layoutGrid,
             ),
             AdminStatCard(
               label: state.context.l10n.fromMcpServers,
               value: '${bots.where(isServer).length}',
-              icon: Icons.hub_rounded,
+              icon: AppIcons.hub,
               tone: AppColors.cyanOf(state.context),
             ),
             AdminStatCard(
@@ -327,14 +327,14 @@ Widget _buildAppsPage(_AppPageContentState state) {
                   ? state.context.l10n.mcpDirectoryOff
                   : state.context.l10n.fromTheMcpDirectory,
               value: '${fromDirectory.length}',
-              icon: Icons.travel_explore_rounded,
+              icon: AppIcons.search,
               tone: AppColors.cyanOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.inTheCatalog,
               value:
                   '${bots.where((b) => listedIds.contains('${b['id']}')).length}',
-              icon: Icons.storefront_rounded,
+              icon: AppIcons.store,
               tone: AppColors.successOf(state.context),
               progress: bots.isEmpty
                   ? 0
@@ -354,7 +354,7 @@ Widget _buildAppsPage(_AppPageContentState state) {
             FilledButton.icon(
               onPressed: () =>
                   state.widget.onAction('tools', 'mcp_register', const {}),
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(AppIcons.plus, size: 18),
               label: AdminText(state.context.l10n.addAnApp),
             ),
           ],
@@ -374,7 +374,7 @@ Widget _buildAppSection(
   ) {
     return AdminSectionCard(
       title: title,
-      icon: Icons.apps_rounded,
+      icon: AppIcons.layoutGrid,
       padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
       child: rows.isEmpty
           ? AdminEmptyState(
@@ -382,7 +382,7 @@ Widget _buildAppSection(
               state.search.text.isEmpty
                   ? state.context.l10n.peopleAddAppsFromTheMcp
                   : state.context.l10n.noAppsMatchYourSearch,
-              icon: Icons.apps_outlined,
+              icon: AppIcons.layoutGrid,
             )
           : Column(
               children: [
@@ -406,7 +406,7 @@ Widget _buildAppSection(
                           name,
                           size: 40,
                           avatar: _avatarOf(b),
-                          icon: server ? Icons.hub_rounded : Icons.apps_rounded,
+                          icon: server ? AppIcons.hub : AppIcons.layoutGrid,
                         ),
                         title: AdminText(
                           name,
@@ -451,13 +451,13 @@ Widget _buildAppSection(
                                         },
                                     '_kind': '${b['kind'] ?? 'tool'}',
                                   }),
-                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            icon: const Icon(AppIcons.pencil, size: 18),
                           ),
                           if (server)
                             IconButton(
                               tooltip: context.l10n.signInClient,
                               onPressed: () => state._mcpClient(b, name),
-                              icon: const Icon(Icons.key_outlined, size: 18),
+                              icon: const Icon(AppIcons.keyRound, size: 18),
                             ),
                           IconButton(
                             tooltip: listed ? context.l10n.unlist : context.l10n.list,
@@ -473,8 +473,8 @@ Widget _buildAppSection(
                                   }),
                             icon: Icon(
                               listed
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.storefront_outlined,
+                                  ? AppIcons.eyeOff
+                                  : AppIcons.store,
                               size: 18,
                             ),
                           ),
@@ -486,7 +486,7 @@ Widget _buildAppSection(
                               {'bot': b['id'], '_name': name},
                             ),
                             icon: const Icon(
-                              Icons.delete_outline_rounded,
+                              AppIcons.trash2,
                               size: 18,
                             ),
                           ),
@@ -534,7 +534,7 @@ Future<void> _buildMcpClient(_AppPageContentState state, Map<String, dynamic> se
     final body = await showAppDialog<Map<String, dynamic>>(
       context: state.context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.key_rounded),
+        icon: const Icon(AppIcons.keyRound),
         title: AdminText(context.l10n.signInClientFor(name)),
         content: SizedBox(
           width: 520,
@@ -653,7 +653,7 @@ Widget _buildTalentPage(_AppPageContentState state) {
           children: [
             AdminSectionCard(
               title: state.context.l10n.reviewStatus,
-              icon: Icons.badge_rounded,
+              icon: AppIcons.idCard,
               child: AdminDonutPanel(
                 size: 132,
                 center: '${all.length}',
@@ -679,7 +679,7 @@ Widget _buildTalentPage(_AppPageContentState state) {
             ),
             AdminSectionCard(
               title: state.context.l10n.mostOfferedSkills,
-              icon: Icons.psychology_rounded,
+              icon: AppIcons.brain,
               child: AdminBarList(
                 maxItems: 4,
                 empty: state.context.l10n.nobodyListsSkillsYet,
@@ -711,19 +711,19 @@ Widget _buildTalentPage(_AppPageContentState state) {
               'pending',
               state.context.l10n.pending,
               count: count('pending'),
-              icon: Icons.hourglass_empty_rounded,
+              icon: AppIcons.hourglass,
             ),
             AdminFilterOption(
               'approved',
               state.context.l10n.approved,
               count: count('approved'),
-              icon: Icons.verified_outlined,
+              icon: AppIcons.badgeCheck,
             ),
             AdminFilterOption(
               'rejected',
               state.context.l10n.denied,
               count: count('rejected'),
-              icon: Icons.block_rounded,
+              icon: AppIcons.blocked,
             ),
             AdminFilterOption('all', state.context.l10n.all, count: all.length),
           ],
@@ -774,7 +774,7 @@ Widget _buildTalentPage(_AppPageContentState state) {
                               'account': t['id'],
                               'profile': {'marketStatus': 'approved'},
                             }),
-                        icon: const Icon(Icons.check_rounded, size: 18),
+                        icon: const Icon(AppIcons.check, size: 18),
                         label: AdminText(state.context.l10n.approve),
                       ),
                     if ('${t['status']}' != 'rejected')
@@ -786,7 +786,7 @@ Widget _buildTalentPage(_AppPageContentState state) {
                               'profile': {'marketStatus': 'rejected'},
                             }),
                         icon: Icon(
-                          Icons.block_rounded,
+                          AppIcons.blocked,
                           size: 18,
                           color: AppColors.dangerOf(state.context),
                         ),
@@ -857,21 +857,21 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
               label: state.context.l10n.openRequests,
               value: '${count('open')}',
               hint: state.context.l10n.whatPartnersReadNow,
-              icon: Icons.work_rounded,
+              icon: AppIcons.briefcase,
               tone: AppColors.successOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.takenDown,
               value: '${count('hidden')}',
               hint: state.context.l10n.removedByAnAdmin,
-              icon: Icons.visibility_off_rounded,
+              icon: AppIcons.eyeOff,
               tone: count('hidden') == 0 ? null : AppColors.warningOf(state.context),
             ),
             AdminStatCard(
               label: state.context.l10n.partnerKeys,
               value: '$activeKeys',
               hint: '${keys.length - activeKeys} revoked',
-              icon: Icons.key_rounded,
+              icon: AppIcons.keyRound,
             ),
           ],
         ),
@@ -903,13 +903,13 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
         const SizedBox(height: 12),
         AdminSectionCard(
           title: state.context.l10n.requests,
-          icon: Icons.work_rounded,
+          icon: AppIcons.briefcase,
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
           child: rows.isEmpty
               ? AdminEmptyState(
                   state.context.l10n.noRequests,
                   state.context.l10n.jobsPeoplePostForTalentShow,
-                  icon: Icons.work_outline_rounded,
+                  icon: AppIcons.briefcase,
                 )
               : Column(
                   children: [
@@ -923,7 +923,7 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
                         ),
                         leading: AdminAvatar(
                           '${r['title']}',
-                          icon: Icons.work_rounded,
+                          icon: AppIcons.briefcase,
                           size: 40,
                         ),
                         title: AdminText(
@@ -978,7 +978,7 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
                                   ? OutlinedButton.icon(
                                       onPressed: () => setStatus(r, 'open'),
                                       icon: const Icon(
-                                        Icons.undo_rounded,
+                                        AppIcons.undo2,
                                         size: 18,
                                       ),
                                       label: AdminText(state.context.l10n.restore),
@@ -986,7 +986,7 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
                                   : OutlinedButton.icon(
                                       onPressed: () => setStatus(r, 'hidden'),
                                       icon: const Icon(
-                                        Icons.visibility_off_outlined,
+                                        AppIcons.eyeOff,
                                         size: 18,
                                       ),
                                       label: AdminText(state.context.l10n.takeDown),
@@ -1001,7 +1001,7 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
         const SizedBox(height: 16),
         AdminSectionCard(
           title: state.context.l10n.partnerKeys,
-          icon: Icons.key_rounded,
+          icon: AppIcons.keyRound,
           subtitle:
               state.context.l10n.partnersReadTheOpenRequestsOn,
           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
@@ -1012,7 +1012,7 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
                 child: FilledButton.icon(
                   onPressed: state._createPartnerKey,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const Icon(AppIcons.plus, size: 18),
                   label: AdminText(state.context.l10n.newPartnerKey),
                 ),
               ),
@@ -1026,7 +1026,7 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
                   state._adaptiveTile(
                     leading: AdminAvatar(
                       '${k['name']}',
-                      icon: Icons.key_rounded,
+                      icon: AppIcons.keyRound,
                     ),
                     title: AdminText(
                       '${k['name']}',
@@ -1056,7 +1056,7 @@ Future<void> _buildCreatePartnerKey(_AppPageContentState state) async {
     final name = await showAppDialog<String>(
       context: state.context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.key_rounded),
+        icon: const Icon(AppIcons.keyRound),
         title: AdminText(context.l10n.newPartnerKey),
         content: TextField(
           controller: controller,
@@ -1096,7 +1096,7 @@ Future<void> _buildCreatePartnerKey(_AppPageContentState state) async {
       context: state.context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.key_rounded),
+        icon: const Icon(AppIcons.keyRound),
         title: AdminText(context.l10n.copyTheKeyNow),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1114,7 +1114,7 @@ Future<void> _buildCreatePartnerKey(_AppPageContentState state) async {
         actions: [
           TextButton.icon(
             onPressed: () => Clipboard.setData(ClipboardData(text: secret)),
-            icon: const Icon(Icons.copy_rounded, size: 18),
+            icon: const Icon(AppIcons.copy, size: 18),
             label: AdminText(context.l10n.copy),
           ),
           FilledButton(
@@ -1130,7 +1130,7 @@ Future<void> _buildRevokePartnerKey(_AppPageContentState state, Map<String, dyna
     final ok = await showAppDialog<bool>(
       context: state.context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.key_off_rounded),
+        icon: const Icon(AppIcons.keyRound),
         title: AdminText(context.l10n.revoke2("${key['name']}")),
         content: AdminText(
           context.l10n.thePartnerCanNoLongerRead,

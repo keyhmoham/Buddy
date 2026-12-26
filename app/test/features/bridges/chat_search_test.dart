@@ -1,4 +1,5 @@
 import 'package:buddy/src/core/l10n/l10n.dart';
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/models/messenger_find.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
@@ -36,7 +37,7 @@ void main() {
   }
 
   Future<void> openSearch(WidgetTester t, String words) async {
-    await t.tap(find.byIcon(Icons.more_vert_rounded).first);
+    await t.tap(find.byIcon(AppIcons.more).first);
     await t.pumpAndSettle();
     await t.tap(find.text('Search'));
     await t.pumpAndSettle();

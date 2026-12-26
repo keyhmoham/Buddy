@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -424,14 +425,14 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(HomeTabBar),
-        matching: find.byIcon(Icons.forum_rounded),
+        matching: find.byIcon(AppIcons.messagesSquare),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
         of: find.byType(HomeTabBar),
-        matching: find.byIcon(Icons.widgets_rounded),
+        matching: find.byIcon(AppIcons.miniApps),
       ),
       findsNothing,
     );
@@ -592,8 +593,8 @@ void main() {
     expect(find.textContaining('edited ·'), findsOneWidget);
     expect(find.text('Maya Chen is typing…'), findsOneWidget);
     // Maya read up to the reply, not the later message.
-    expect(find.byIcon(Icons.done_all_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.done_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.checkCheck), findsOneWidget);
+    expect(find.byIcon(AppIcons.check), findsOneWidget);
   });
 
   testWidgets('replying, editing and deleting go through the message menu', (
@@ -695,7 +696,7 @@ void main() {
     await tester.tap(find.text('Pin to top'));
     await tester.pumpAndSettle();
     expect(service.chatCalls.single, startsWith('pin:'));
-    expect(find.byIcon(Icons.push_pin_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.pinFilled), findsOneWidget);
   });
 
   testWidgets('long-pressing a space spreads its rooms in the chat list', (

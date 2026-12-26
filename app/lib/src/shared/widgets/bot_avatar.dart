@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../data/models/bot.dart';
@@ -118,7 +119,7 @@ class BotAvatar extends StatelessWidget {
         backgroundColor: scheme.primary.withValues(alpha: .14),
         foregroundImage: Avatars.of(bot.avatar),
         child: Icon(
-          Icons.extension_rounded,
+          AppIcons.puzzle,
           size: radius * .95,
           color: scheme.primary,
         ),

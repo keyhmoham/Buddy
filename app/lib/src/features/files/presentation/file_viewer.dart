@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -239,7 +240,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
           Expanded(
             child: _error != null
                 ? _Message(
-                    icon: Icons.error_outline_rounded,
+                    icon: AppIcons.circleAlert,
                     title: context.l10n.couldNotOpen3(_name),
                     detail: '$_error',
                     onRetry: _load,
@@ -366,7 +367,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
               tooltip: context.l10n.stopEditing,
               visualDensity: VisualDensity.compact,
               onPressed: _stopEditing,
-              icon: const Icon(Icons.done_rounded, size: 19),
+              icon: const Icon(AppIcons.check, size: 19),
             ),
           ] else ...[
             if (bytes != null &&
@@ -377,7 +378,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                 tooltip: context.l10n.edit,
                 visualDensity: VisualDensity.compact,
                 onPressed: () => _edit(bytes),
-                icon: const Icon(Icons.edit_outlined, size: 18),
+                icon: const Icon(AppIcons.pencil, size: 18),
               ),
             if (bytes != null && _renderable.contains(kind))
               SegmentedButton<bool>(
@@ -387,12 +388,12 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                   ButtonSegment(
                     value: false,
                     tooltip: context.l10n.preview,
-                    icon: const Icon(Icons.visibility_outlined, size: 16),
+                    icon: const Icon(AppIcons.eye, size: 16),
                   ),
                   ButtonSegment(
                     value: true,
                     tooltip: context.l10n.source,
-                    icon: const Icon(Icons.code_rounded, size: 16),
+                    icon: const Icon(AppIcons.code, size: 16),
                   ),
                 ],
                 selected: {_source},
@@ -410,13 +411,13 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                     )?.showSnackBar(SnackBar(content: Text(context.l10n.copied2(_name))));
                   }
                 },
-                icon: const Icon(Icons.copy_rounded, size: 18),
+                icon: const Icon(AppIcons.copy, size: 18),
               ),
             IconButton(
               tooltip: context.l10n.reload,
               visualDensity: VisualDensity.compact,
               onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded, size: 19),
+              icon: const Icon(AppIcons.refreshCw, size: 19),
             ),
           ],
           ...widget.actions,
@@ -425,7 +426,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
               tooltip: context.l10n.close,
               visualDensity: VisualDensity.compact,
               onPressed: widget.onClose,
-              icon: const Icon(Icons.close_rounded, size: 19),
+              icon: const Icon(AppIcons.close, size: 19),
             ),
         ],
       ),
@@ -469,7 +470,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
             bytes,
             gaplessPlayback: true,
             errorBuilder: (_, __, ___) => _Message(
-              icon: Icons.broken_image_outlined,
+              icon: AppIcons.imageOff,
               title: context.l10n.thisPictureCouldNotBeShown,
             ),
           ),
@@ -605,18 +606,18 @@ class _ZoomableState extends State<_Zoomable> {
                 IconButton(
                   tooltip: context.l10n.zoomOut,
                   onPressed: () => _zoom(1 / 1.4),
-                  icon: const Icon(Icons.zoom_out_rounded, size: 19),
+                  icon: const Icon(AppIcons.zoomOut, size: 19),
                 ),
                 IconButton(
                   tooltip: context.l10n.fit,
                   onPressed: () =>
                       setState(() => _transform.value = Matrix4.identity()),
-                  icon: const Icon(Icons.fit_screen_rounded, size: 19),
+                  icon: const Icon(AppIcons.expand, size: 19),
                 ),
                 IconButton(
                   tooltip: context.l10n.zoomIn,
                   onPressed: () => _zoom(1.4),
-                  icon: const Icon(Icons.zoom_in_rounded, size: 19),
+                  icon: const Icon(AppIcons.zoomIn, size: 19),
                 ),
               ],
             ),
@@ -681,7 +682,7 @@ class _PdfViewState extends State<_PdfView> {
                 if (page != null) setState(() => _page = page);
               },
               errorBannerBuilder: (context, error, stack, ref) => _Message(
-                icon: Icons.picture_as_pdf_outlined,
+                icon: AppIcons.fileText,
                 title: context.l10n.thisPdfCouldNotBeOpened,
                 detail: '$error',
               ),
@@ -706,7 +707,7 @@ class _PdfViewState extends State<_PdfView> {
                       onPressed: _page <= 1
                           ? null
                           : () => _controller.goToPage(pageNumber: _page - 1),
-                      icon: const Icon(Icons.chevron_left_rounded),
+                      icon: const Icon(AppIcons.chevronBack),
                     ),
                     Text(
                       '$_page / $_pages',
@@ -720,18 +721,18 @@ class _PdfViewState extends State<_PdfView> {
                       onPressed: _page >= _pages
                           ? null
                           : () => _controller.goToPage(pageNumber: _page + 1),
-                      icon: const Icon(Icons.chevron_right_rounded),
+                      icon: const Icon(AppIcons.chevronForward),
                     ),
                     const SizedBox(width: 4),
                     IconButton(
                       tooltip: context.l10n.zoomOut,
                       onPressed: () => _controller.zoomDown(),
-                      icon: const Icon(Icons.zoom_out_rounded, size: 19),
+                      icon: const Icon(AppIcons.zoomOut, size: 19),
                     ),
                     IconButton(
                       tooltip: context.l10n.zoomIn,
                       onPressed: () => _controller.zoomUp(),
-                      icon: const Icon(Icons.zoom_in_rounded, size: 19),
+                      icon: const Icon(AppIcons.zoomIn, size: 19),
                     ),
                   ],
                 ),
@@ -910,7 +911,7 @@ class _Message extends StatelessWidget {
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const Icon(AppIcons.refreshCw, size: 18),
                 label: Text(context.l10n.tryAgain),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
@@ -116,7 +117,7 @@ void main() {
     final repo = await open(tester);
     tester.view.physicalSize = const Size(420, 900);
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.menu_rounded).first);
+    await tester.tap(find.byIcon(AppIcons.menu).first);
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsOneWidget);
     final tabs = find.descendant(of: find.byType(Drawer), matching: find.byType(Tooltip));

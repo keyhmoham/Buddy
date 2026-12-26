@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/messenger.dart';
 import '../../rooms/domain/room_work.dart';
 
@@ -11,16 +12,16 @@ List<PromptCommand> botPromptCommands(BotInfo? bot) => [
     ];
 
 IconData _iconOf(BridgedButton b) => switch (b.kind) {
-      'url' => Icons.open_in_new_rounded,
-      'webapp' => Icons.apps_rounded,
-      'copy' => Icons.copy_rounded,
-      'switch_inline' => Icons.search_rounded,
-      'profile' => Icons.person_outline_rounded,
-      'buy' => Icons.payment_rounded,
-      'request_phone' => Icons.phone_outlined,
-      'request_geo' => Icons.place_outlined,
-      'request_poll' => Icons.poll_outlined,
-      _ => Icons.circle_outlined,
+      'url' => AppIcons.externalLink,
+      'webapp' => AppIcons.layoutGrid,
+      'copy' => AppIcons.copy,
+      'switch_inline' => AppIcons.search,
+      'profile' => AppIcons.person,
+      'buy' => AppIcons.creditCard,
+      'request_phone' => AppIcons.phone,
+      'request_geo' => AppIcons.mapPin,
+      'request_poll' => AppIcons.chartBar,
+      _ => AppIcons.circle,
     };
 
 /// Whether a button shows an icon beside its text (the ones that leave the chat, or ask for something).

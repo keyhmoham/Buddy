@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_surfaces.dart';
@@ -12,15 +13,13 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/control_look.dart';
 import '../../core/theme/design_palette.dart';
-import '../../core/theme/design_language.dart';
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/liquid_glass_style.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_pack.dart';
 import '../../core/theme/theme_roles.dart';
-import '../../core/theme/theme_surface.dart';
 import 'avatar_face.dart';
-import 'design/line_icon.dart';
+import 'design/page_parts.dart';
 import 'liquid_glass.dart';
 
 /// Buddy UI primitives — quiet structure first.
@@ -122,35 +121,25 @@ class SkyBackdrop extends StatelessWidget {
   }
 }
 
-/// Uppercase letterspaced caption used above titles ("NOW", stage eyebrows).
+/// The name of a part of a page, a card or a form.
 class EyebrowLabel extends StatelessWidget {
-  const EyebrowLabel(
-    this.text, {
-    super.key,
-    this.color,
-    this.size = 10.5,
-  });
+  const EyebrowLabel(this.text, {super.key, this.color});
 
   final String text;
   final Color? color;
-  final double size;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Text(
-      text.toUpperCase(),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontSize: size,
-        letterSpacing: 1.2,
-        fontWeight: FontWeight.w800,
-        color: color ?? scheme.primary,
-        height: 1.1,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontSize: AppText.label,
+      height: 1.55,
+      fontWeight: FontWeight.w600,
+      color: color ?? context.palette.secondary,
+    ),
+  );
 }
 
 /// Tonal icon well for section headers — rounded square, no glow wash.
@@ -189,7 +178,7 @@ class SkyIconBadge extends StatelessWidget {
   }
 }
 
-/// Soft title + subtitle row with optional [SkyIconBadge] and trailing actions.
+/// The top of a panel: its name, a line on what it is for, and its buttons.
 class SkySectionHeader extends StatelessWidget {
   const SkySectionHeader({
     super.key,
@@ -212,65 +201,43 @@ class SkySectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final close = onClose == null
-        ? null
-        : IconButton(
-            tooltip: context.l10n.close,
-            onPressed: onClose,
-            style: IconButton.styleFrom(
-              backgroundColor:
-                  context.surfaceColor(SurfaceRole.inset),
-            ),
-            icon: const Icon(Icons.close_rounded),
-          );
-    final titleStyle = TextStyle(
-      fontSize: dense ? 17 : 22,
-      fontWeight: FontWeight.w700,
-      letterSpacing: -.4,
-      height: 1.15,
-      color: scheme.onSurface,
-    );
+    final text = subtitle ?? '';
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (icon != null) ...[
-          SkyIconBadge(icon: icon!, size: dense ? 36 : 46),
-          SizedBox(width: dense ? 10 : 14),
-        ],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (eyebrow != null) ...[
-                EyebrowLabel(eyebrow!, size: dense ? 9.5 : 10.5),
-                const SizedBox(height: 3),
-              ],
-              Text(title, maxLines: 2, overflow: TextOverflow.ellipsis,
-                  style: titleStyle),
-              if (subtitle != null && subtitle!.isNotEmpty) ...[
-                const SizedBox(height: 3),
-                Text(
-                  subtitle!,
-                  maxLines: dense ? 2 : 2,
+              if (eyebrow != null) EyebrowLabel(eyebrow!),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: dense ? 10.5 : 12.5,
-                    color: scheme.onSurfaceVariant,
-                    height: 1.25,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(color: context.palette.ink),
                 ),
-              ],
+              ),
+              if (text.isNotEmpty)
+                Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppRow.subtitleStyle(context),
+                ),
             ],
           ),
         ),
-        for (final a in actions) ...[
-          const SizedBox(width: AppSpacing.xs),
-          a,
-        ],
-        if (close != null) ...[
-          const SizedBox(width: AppSpacing.xs),
-          close,
+        for (final a in actions) ...[const SizedBox(width: 4), a],
+        if (onClose != null) ...[
+          const SizedBox(width: 4),
+          RoundAction(
+            icon: AppIcons.close,
+            tooltip: context.l10n.close,
+            onPressed: onClose,
+          ),
         ],
       ],
     );
@@ -533,7 +500,7 @@ class SoftSearchField extends StatelessWidget {
           dense: dense,
           prefixIcon: Padding(
             padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
-            child: LineIcon(LineIcons.search, size: 20, color: p.muted),
+            child: Icon(AppIcons.search, size: 20, color: p.muted),
           ),
           suffixIcon: trailing,
         ),
@@ -873,7 +840,7 @@ class FeatureStageCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (eyebrow != null) ...[
-                      EyebrowLabel(eyebrow!, color: accentColor, size: 10),
+                      EyebrowLabel(eyebrow!, color: accentColor),
                       const SizedBox(height: 2),
                     ],
                     Text(
@@ -888,7 +855,7 @@ class FeatureStageCard extends StatelessWidget {
                 ),
               ),
               Icon(
-                Icons.arrow_forward_rounded,
+                AppIcons.chevronForward,
                 size: 20,
                 color: scheme.onSurfaceVariant,
               ),
@@ -982,7 +949,6 @@ extension on FeatureStageCard {
                               EyebrowLabel(
                                 eyebrow!,
                                 color: ink.withValues(alpha: .75),
-                                size: 10,
                               ),
                               const SizedBox(height: 2),
                             ],
@@ -999,7 +965,7 @@ extension on FeatureStageCard {
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_rounded, size: 20),
+                      const Icon(AppIcons.chevronForward, size: 20),
                     ],
                   ),
                   if (highlight != null) ...[
@@ -1126,7 +1092,7 @@ class DockedBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                EyebrowLabel(eyebrow, color: accentColor, size: 10),
+                EyebrowLabel(eyebrow, color: accentColor),
                 const SizedBox(height: 2),
                 Text(
                   title,
@@ -1151,7 +1117,7 @@ class DockedBanner extends StatelessWidget {
             ),
           ),
           trailing ??
-              Icon(Icons.north_east_rounded,
+              Icon(AppIcons.arrowUpRight,
                   size: 18, color: scheme.onSurfaceVariant),
         ],
       ),
@@ -1159,180 +1125,135 @@ class DockedBanner extends StatelessWidget {
   }
 }
 
-/// Grouped list chrome — flat fill, hairline, no gradient.
+/// A row that may carry a second line under its name.
+abstract interface class SubtitledRow {
+  String? get subtitle;
+}
+
+/// One card of [QuietTile] rows.
 class QuietList extends StatelessWidget {
-  const QuietList({super.key, required this.children});
+  const QuietList({super.key, required this.children, this.inset});
 
   final List<Widget> children;
 
+  /// How far past a row's start the line between two rows begins; by default
+  /// at the rows' text.
+  final double? inset;
+
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final shape = ThemeChrome.cardShape(context);
-    final glass = LiquidGlassStyle.enabled(context);
-    final fill = ThemeChrome.cardFillColor(context);
-    final list = Material(
-      color: glass ? Colors.transparent : fill,
-      elevation: 0,
-      shadowColor: Colors.transparent,
-      surfaceTintColor: Colors.transparent,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0)
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: 52,
-                color: AppSurfaces.cardBorder(scheme),
-              ),
-            children[i],
-          ],
-        ],
+    // Rows with one line have a smaller icon. In a card that mixes both kinds
+    // it stands in the room of the larger one, so all the names line up.
+    final wide = children.any(
+      (c) => c is SubtitledRow && ((c as SubtitledRow).subtitle ?? '').isNotEmpty,
+    );
+    return _WideIcons(
+      wide: wide,
+      child: ListCard(
+        inset: inset ?? (wide ? 44 : 36) + AppMetrics.rowGap,
+        children: children,
       ),
     );
-    return glass ? LiquidGlass(shape: shape, child: list) : list;
   }
 }
 
-/// Soft row with tinted icon well — preferred over bare [ListTile].
-class QuietTile extends StatelessWidget {
+class _WideIcons extends InheritedWidget {
+  const _WideIcons({required this.wide, required super.child});
+  final bool wide;
+
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_WideIcons>()?.wide ?? false;
+
+  @override
+  bool updateShouldNotify(_WideIcons old) => old.wide != wide;
+}
+
+/// A row of a [QuietList]: an icon, a name, a line under it, and an arrow, a
+/// value or a switch at its end.
+class QuietTile extends StatelessWidget implements SubtitledRow {
   const QuietTile({
     super.key,
-    required this.icon,
+    this.icon,
     required this.label,
     this.subtitle,
     this.onTap,
     this.trailing,
     this.danger = false,
-    this.accent,
+    this.warning = false,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String label;
+  @override
   final String? subtitle;
   final VoidCallback? onTap;
   final Widget? trailing;
+
+  /// Takes something away: red, with no square behind the icon.
   final bool danger;
-  final Color? accent;
+
+  /// Needs the person: an amber icon.
+  final bool warning;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final ink = danger ? AppColors.dangerOf(context) : scheme.onSurface;
-    // Kashi keeps list icons neutral; colour is for status, not decoration.
-    final accentColor = danger
-        ? AppColors.dangerOf(context)
-        : (accent ??
-              (ThemeChrome.isKashi(context)
-                  ? scheme.onSurfaceVariant
-                  : scheme.primary));
-    final tokens = BuddyTokens.maybeOf(context);
-    final inkKind = tokens?.control('button').ink ??
-        tokens?.language.interaction.ink ??
-        InkKind.ripple;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        splashFactory: ThemeChrome.splashFactory(context, ink: inkKind),
-        highlightColor: ThemeChrome.pressHighlight(
-          context,
-          accent: accentColor,
-          ink: inkKind,
-        ),
-        splashColor: ThemeChrome.pressSplash(
-          context,
-          accent: accentColor,
-          ink: inkKind,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm + 2,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: context.iconWellDecoration(
-                  accent: accentColor,
-                  size: 34,
-                ),
-                child: Icon(icon, size: 18, color: accentColor),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w700,
-                        color: ink,
-                      ),
-                    ),
-                    if (subtitle != null && subtitle!.isNotEmpty)
-                      Text(
-                        subtitle!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              trailing ??
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: 20,
-                    color: danger
-                        ? AppColors.dangerOf(context).withValues(alpha: .7)
-                        : scheme.onSurfaceVariant,
-                  ),
-            ],
-          ),
-        ),
-      ),
+    final p = context.palette;
+    final line = subtitle ?? '';
+    final wide = line.isNotEmpty || _WideIcons.of(context);
+    final icon = this.icon;
+    Widget? lead = icon == null
+        ? null
+        : danger
+        ? Icon(icon, size: 20, color: p.danger)
+        : IconTile(icon, size: line.isEmpty ? 36 : 44, warning: warning);
+    if (wide && lead != null) lead = SizedBox(width: 44, child: Center(child: lead));
+    return AppRow(
+      title: label,
+      titleColor: danger ? p.danger : null,
+      minHeight: line.isEmpty ? 56 : AppMetrics.row,
+      leading: lead,
+      subtitle: line.isEmpty
+          ? null
+          : Text(
+              line,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppRow.subtitleStyle(context),
+            ),
+      end: trailing ?? (onTap == null || danger ? null : const RowArrow()),
+      onTap: onTap,
     );
   }
 }
 
-/// Soft switch row matching [QuietTile] chrome.
-class QuietSwitchTile extends StatelessWidget {
+/// A [QuietTile] that turns something on and off.
+class QuietSwitchTile extends StatelessWidget implements SubtitledRow {
   const QuietSwitchTile({
     super.key,
-    required this.icon,
+    this.icon,
     required this.label,
     required this.value,
     required this.onChanged,
     this.subtitle,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String label;
+  @override
   final String? subtitle;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return QuietTile(
+  Widget build(BuildContext context) => MergeSemantics(
+    child: QuietTile(
       icon: icon,
       label: label,
       subtitle: subtitle,
       onTap: onChanged == null ? null : () => onChanged!(!value),
       trailing: PackSwitch(value: value, onChanged: onChanged),
-    );
-  }
+    ),
+  );
 }
 
 /// Light stagger — short translate only (no bounce / scale), frost-safe.
@@ -1382,6 +1303,7 @@ Color portalAccentFor(
 }
 
 /// Compact meta chip — tonal fill, no border glow.
+/// A small tag: a state, a kind, a count.
 class SoftMetaChip extends StatelessWidget {
   const SoftMetaChip({
     super.key,
@@ -1396,31 +1318,33 @@ class SoftMetaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = accent ?? scheme.onSurfaceVariant;
-    final chip = context.chipRecipe;
+    final p = context.palette;
+    final fill = accent == null
+        ? p.soft
+        : Color.alphaBlend(accent!.withValues(alpha: .14), p.card);
+    final ink = accent == null
+        ? p.onSoft
+        : AppTheme.readableOn(fill, accent!, 4.5);
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: chip.paddingH.clamp(6, 12),
-        vertical: chip.paddingV.clamp(2, 8),
-      ),
-      decoration: context.metaChipDecoration(accent: color),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+      decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: color),
+            Icon(icon, size: 12, color: ink),
             const SizedBox(width: 4),
           ],
           Flexible(
             child: Text(
-              context.l10n.data(label),
+              context.l10n.dataLoose(label),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: AppText.small,
+                height: 1.5,
                 fontWeight: FontWeight.w600,
-                color: color,
+                color: ink,
               ),
             ),
           ),

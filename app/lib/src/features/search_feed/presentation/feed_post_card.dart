@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
@@ -207,7 +208,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                                         ))),
                             if (post.verified) ...[
                               const SizedBox(width: 5),
-                              Icon(Icons.verified_rounded,
+                              Icon(AppIcons.badgeCheck,
                                   size: 16, color: scheme.primary),
                             ],
                             if (kashi && post.tag.isNotEmpty) ...[
@@ -234,7 +235,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   if (post.pinned)
                     SoftMetaChip(
                       label: context.l10n.pinned,
-                      icon: Icons.push_pin_rounded,
+                      icon: AppIcons.pinFilled,
                     ),
                   _menu(scheme, server),
                 ]),
@@ -316,8 +317,8 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     child: Wrap(spacing: 6, runSpacing: 6, children: [
                       _PostAction(
                         icon: post.liked
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
+                            ? AppIcons.heartFilled
+                            : AppIcons.heart,
                         label: post.likes,
                         tooltip: post.liked ? context.l10n.unlike : context.l10n.like,
                         active: post.liked,
@@ -327,14 +328,14 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         onTap: widget.onToggleLike,
                       ),
                       _PostAction(
-                          icon: Icons.chat_bubble_outline_rounded,
+                          icon: AppIcons.chat,
                           label: _comments == null
                               ? post.comments
                               : compactCount(_comments!),
                           tooltip: context.l10n.comments,
                           onTap: server ? _openComments : null),
                       _PostAction(
-                          icon: Icons.shortcut_rounded,
+                          icon: AppIcons.forwardTo,
                           label: context.l10n.share,
                           tooltip: context.l10n.shareToFeedsChatsOrOther,
                           onTap: _share),
@@ -343,7 +344,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   IconButton(
                     tooltip: context.l10n.copyText,
                     onPressed: _copy,
-                    icon: Icon(Icons.copy_rounded,
+                    icon: Icon(AppIcons.copy,
                         size: 19, color: scheme.onSurfaceVariant),
                   ),
                 ]),
@@ -365,7 +366,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     return AppPopupMenuButton<String>(
       tooltip: context.l10n.more,
       enabled: !_busy,
-      icon: const Icon(Icons.more_horiz_rounded),
+      icon: const Icon(AppIcons.moreHorizontal),
       onSelected: (v) => switch (v) {
         'copy' => _copy(),
         'share' => _share(),
@@ -376,17 +377,17 @@ class _FeedPostCardState extends State<FeedPostCard> {
         _ => null,
       },
       itemBuilder: (_) => [
-        item('share', Icons.shortcut_rounded, context.l10n.share2),
-        item('external', Icons.ios_share_rounded, context.l10n.shareToOtherApps),
-        item('copy', Icons.copy_rounded, context.l10n.copyText),
+        item('share', AppIcons.forwardTo, context.l10n.share2),
+        item('external', AppIcons.share, context.l10n.shareToOtherApps),
+        item('copy', AppIcons.copy, context.l10n.copyText),
         if (server && _mine) ...[
           const PopupMenuDivider(),
-          if (!post.isForward) item('edit', Icons.edit_rounded, context.l10n.editPost),
-          item('delete', Icons.delete_outline_rounded, context.l10n.deletePost,
+          if (!post.isForward) item('edit', AppIcons.pencil, context.l10n.editPost),
+          item('delete', AppIcons.trash2, context.l10n.deletePost,
               color: scheme.error),
         ] else if (server) ...[
           const PopupMenuDivider(),
-          item('report', Icons.flag_outlined, context.l10n.reportPost,
+          item('report', AppIcons.flag, context.l10n.reportPost,
               color: scheme.error),
         ],
       ],

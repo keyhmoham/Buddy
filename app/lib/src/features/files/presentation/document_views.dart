@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../domain/documents.dart';
 
@@ -423,8 +424,8 @@ class ArchiveListView extends StatelessWidget {
           dense: true,
           leading: Icon(
             it.isDirectory
-                ? Icons.folder_rounded
-                : Icons.insert_drive_file_outlined,
+                ? AppIcons.folder
+                : AppIcons.file,
             size: 18,
           ),
           title: Text(

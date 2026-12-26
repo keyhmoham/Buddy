@@ -49,7 +49,7 @@ Widget _buildModelsPage(_AppPageContentState state) {
           children: [
             AdminSectionCard(
               title: state.context.l10n.modelsByPurpose,
-              icon: Icons.category_rounded,
+              icon: AppIcons.shapes,
               child: AdminDonutPanel(
                 size: 132,
                 center: '${models.length}',
@@ -69,7 +69,7 @@ Widget _buildModelsPage(_AppPageContentState state) {
             ),
             AdminSectionCard(
               title: state.context.l10n.outputPricePer1mTokens,
-              icon: Icons.bar_chart_rounded,
+              icon: AppIcons.chartColumn,
               child: AdminBarList(
                 maxItems: 5,
                 empty: state.context.l10n.noPricedModelsYet,
@@ -97,12 +97,12 @@ Widget _buildModelsPage(_AppPageContentState state) {
             if (vercel.isNotEmpty)
               OutlinedButton.icon(
                 onPressed: () => state._importVercel(vercel),
-                icon: const Icon(Icons.download_rounded, size: 18),
+                icon: const Icon(AppIcons.download, size: 18),
                 label: AdminText(state.context.l10n.importFromVercel),
               ),
             FilledButton.icon(
               onPressed: providers.isEmpty ? null : () => state._showModel(providers),
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(AppIcons.plus, size: 18),
               label: AdminText(state.context.l10n.addModel),
             ),
           ],
@@ -127,7 +127,7 @@ Widget _buildModelsPage(_AppPageContentState state) {
               AdminFilterOption(
                 '${p['id']}',
                 '${p['name']}',
-                icon: Icons.hub_outlined,
+                icon: AppIcons.hub,
               ),
           ],
         ),
@@ -150,8 +150,8 @@ Widget _buildModelsPage(_AppPageContentState state) {
                   children: [
                     Icon(
                       _map(m['_provider'])['enabled'] == false
-                          ? Icons.cloud_off_rounded
-                          : Icons.cloud_done_rounded,
+                          ? AppIcons.cloudOff
+                          : AppIcons.cloudCheck,
                       size: 18,
                       color: _map(m['_provider'])['enabled'] == false
                           ? Theme.of(state.context).colorScheme.onSurfaceVariant
@@ -203,8 +203,8 @@ Widget _buildModelsPage(_AppPageContentState state) {
                           state._setModelDisabled(m, m['disabled'] != true),
                       icon: Icon(
                         m['disabled'] == true
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
+                            ? AppIcons.eyeOff
+                            : AppIcons.eye,
                         size: 18,
                       ),
                     ),
@@ -215,12 +215,12 @@ Widget _buildModelsPage(_AppPageContentState state) {
                         provider: _map(m['_provider']),
                         model: m,
                       ),
-                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      icon: const Icon(AppIcons.pencil, size: 18),
                     ),
                     IconButton(
                       tooltip: state.context.l10n.removeModel,
                       onPressed: () => state._removeModel(m),
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      icon: const Icon(AppIcons.trash2, size: 18),
                     ),
                   ],
                 ),
@@ -278,7 +278,7 @@ Future<void> _buildImportVercel(_AppPageContentState state, List<Map<String, dyn
     await showAppDialog<void>(
       context: state.context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.download_done_rounded),
+        icon: const Icon(AppIcons.fileCheck),
         title: AdminText(context.l10n.vercelModelsImported),
         content: SingleChildScrollView(
           child: Column(
@@ -351,7 +351,7 @@ Future<void> _buildRemoveModel(_AppPageContentState state, Map<String, dynamic> 
     final confirmed = await showAppDialog<bool>(
       context: state.context,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.delete_outline_rounded),
+        icon: const Icon(AppIcons.trash2),
         title: AdminText(context.l10n.remove2("${model['name'] ?? model['id']}")),
         content: AdminText(
           context.l10n.agentsUsingItWillFallBack("${provider['name']}"),
@@ -392,13 +392,13 @@ Widget _buildDecisionPage(_AppPageContentState state) {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: state.context.l10n.fastDecisionModel,
-            icon: Icons.bolt_rounded,
+            icon: AppIcons.zap,
             subtitle: state.context.l10n.appSelectionRoutingProgressAndCompletion,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppSwitchCard(
-                  icon: Icons.alt_route_rounded,
+                  icon: AppIcons.split,
                   title: enabled ? state.context.l10n.onLabel : state.context.l10n.off,
                   subtitle: enabled
                       ? state.context.l10n.decisionsUseTheFastModelBelow
@@ -461,14 +461,14 @@ Widget _buildImageModelPage(_AppPageContentState state) {
           const SizedBox(height: 16),
           AdminSectionCard(
             title: state.context.l10n.imageModel,
-            icon: Icons.image_rounded,
+            icon: AppIcons.image,
             subtitle:
                 state.context.l10n.agentsMakeImagesThroughThePlatform,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 AppSwitchCard(
-                  icon: Icons.image_outlined,
+                  icon: AppIcons.image,
                   title: enabled ? state.context.l10n.onLabel : state.context.l10n.off,
                   subtitle: enabled
                       ? state.context.l10n.imagesAreMadeWithTheModel
@@ -516,7 +516,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
         children: [
           AdminSectionCard(
             title: state.context.l10n.liveVoice,
-            icon: Icons.record_voice_over_rounded,
+            icon: AppIcons.speech,
             subtitle:
                 state.context.l10n.powersTalkOnTheHomeDecillion,
             child: AdminText(
@@ -532,7 +532,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
           state._voiceRoleCard(
             role: 'transcription',
             title: state.context.l10n.transcriptionStt,
-            icon: Icons.mic_none_rounded,
+            icon: AppIcons.mic,
             subtitle:
                 state.context.l10n.turnsThePersonSSpokenAudio,
             roles: roles,
@@ -543,7 +543,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
           state._voiceRoleCard(
             role: 'speech',
             title: state.context.l10n.speechTts,
-            icon: Icons.volume_up_outlined,
+            icon: AppIcons.volume2,
             subtitle:
                 state.context.l10n.speaksBuddySReplyAloudMark,
             roles: roles,
@@ -554,7 +554,7 @@ Widget _buildVoicePage(_AppPageContentState state) {
           state._voiceRoleCard(
             role: 'live',
             title: state.context.l10n.liveRealtime,
-            icon: Icons.stream_rounded,
+            icon: AppIcons.waves,
             subtitle:
                 state.context.l10n.optionalEndToEndRealtimeModel,
             roles: roles,
@@ -702,7 +702,7 @@ Widget _buildModelPicker(_AppPageContentState state, {
         AppChoice(
           value,
           '$value (unavailable)',
-          icon: Icons.warning_amber_rounded,
+          icon: AppIcons.warning,
         ),
     ];
     return Column(
@@ -726,9 +726,9 @@ Widget _buildModelPicker(_AppPageContentState state, {
               AppChoice(
                 '',
                 state.context.l10n.noneNotUsed,
-                icon: Icons.do_not_disturb_on_outlined,
+                icon: AppIcons.circleMinus,
               ),
-            ...choices(providers, shownProvider, Icons.hub_outlined),
+            ...choices(providers, shownProvider, AppIcons.hub),
           ],
         ),
         if (shownProvider.isNotEmpty) ...[
@@ -744,7 +744,7 @@ Widget _buildModelPicker(_AppPageContentState state, {
               state.setState(() => state._pickedProvider.remove(slot));
               onSelect(shownProvider, v);
             },
-            choices: choices(models, shownModel, Icons.memory_rounded),
+            choices: choices(models, shownModel, AppIcons.brain),
           ),
         ],
       ],
@@ -763,7 +763,7 @@ Widget _buildMemoryModelsPage(_AppPageContentState state) {
           const SizedBox(height: 16),
           state._memorySlot(
             title: state.context.l10n.memoryChatModel,
-            icon: Icons.edit_note_rounded,
+            icon: AppIcons.notebookPen,
             hint:
                 state.context.l10n.readsEachFinishedConversationAndWrites,
             providers: providers,
@@ -776,7 +776,7 @@ Widget _buildMemoryModelsPage(_AppPageContentState state) {
           const SizedBox(height: 16),
           state._memorySlot(
             title: state.context.l10n.embeddingModel,
-            icon: Icons.scatter_plot_rounded,
+            icon: AppIcons.chartScatter,
             hint:
                 state.context.l10n.turnsMemoriesIntoVectorsSoAgents,
             providers: providers,
@@ -875,10 +875,10 @@ Widget _buildSettingStatus(_AppPageContentState state, Map<String, dynamic> sett
         children: [
           Icon(
             active
-                ? Icons.check_circle_rounded
+                ? AppIcons.circleCheck
                 : partly
-                ? Icons.timelapse_rounded
-                : Icons.pause_circle_outline_rounded,
+                ? AppIcons.timer
+                : AppIcons.circlePause,
             color: color,
             size: 28,
           ),

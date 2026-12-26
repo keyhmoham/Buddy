@@ -1,42 +1,30 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/theme_chrome.dart';
-import '../../core/theme/theme_surface.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_shape.dart';
 import '../../data/models/bot.dart';
 import '../../data/models/post.dart';
 import '../../features/search_feed/presentation/feed_post_card.dart';
 import '../../features/search_feed/presentation/search_feed_view_model.dart'
     show feedPostFromServer;
-import 'avatar.dart';
+import 'app_form.dart';
 import 'avatar_editor.dart';
-import 'mini_tag.dart';
-import 'overlay_panels.dart';
+import 'design/page_parts.dart';
+import 'design/profile_parts.dart';
+import 'glass_surface.dart';
 import 'panel_empty.dart';
-import 'settings_kit.dart';
 import 'skeleton.dart';
-import 'sky_ui.dart';
 
-/// User profile sheet shown from the profile menu. Server-backed: the header
-/// shows the signed-in account, the stats reflect the live wallet/bots/posts,
-/// and the composer publishes a real post.
+/// The signed-in person's profile in the settings: who they are, what they
+/// have, a field that publishes a post, and their posts.
 class UserProfileSheet extends StatefulWidget {
-  const UserProfileSheet({
-    super.key,
-    required this.dependencies,
-    this.embedded = false,
-  });
+  const UserProfileSheet({super.key, required this.dependencies});
 
   final AppDependencies dependencies;
-
-  /// Draw the profile in the settings page instead of a floating sheet.
-  final bool embedded;
 
   @override
   State<UserProfileSheet> createState() => _UserProfileSheetState();
@@ -123,9 +111,9 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
       }
     } catch (_) {}
     if (!mounted) return;
-    final result = await showAppDialog<_EditProfileResult>(
-      context: context,
-      builder: (_) => _EditProfileDialog(displayName: displayName, bio: bio),
+    final result = await showAppForm<_EditProfileResult>(
+      context,
+      _EditProfileDialog(displayName: displayName, bio: bio),
     );
     if (result == null || !mounted) return;
     try {
@@ -175,30 +163,18 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
   Widget build(BuildContext context) {
     final session = widget.dependencies.sessionController.session;
     final handle = session?.handle ?? 'guest';
-    final initials = handle.isEmpty ? '?' : handle[0].toUpperCase();
-    final embedded = widget.embedded;
-    return ListView(
-      shrinkWrap: embedded,
-      physics: embedded ? const NeverScrollableScrollPhysics() : null,
-      padding: embedded
-          ? EdgeInsets.zero
-          : const EdgeInsets.fromLTRB(
-              AppSpacing.lg - 4,
-              AppSpacing.md,
-              AppSpacing.lg - 4,
-              AppSpacing.xl,
-            ),
+    final name = _displayName.isEmpty ? handle : _displayName;
+    String n(int v) =>
+        NumberFormat.decimalPattern(Localizations.localeOf(context).languageCode).format(v);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ProfileHeader(
-          initials: initials,
-          handle: handle,
-          displayName: _displayName,
-          bio: _bio,
+        ProfileHero(
           avatar: AvatarEditor(
             service: widget.dependencies.service,
             avatar: widget.dependencies.sessionController.avatar,
-            initials: initials,
-            radius: 34,
+            initials: name.characters.first.toUpperCase(),
+            radius: profileAvatarSize / 2,
             subject: context.l10n.profilePicture,
             enabled: session?.isLoggedIn ?? false,
             identity: session?.accountId ?? '',
@@ -207,41 +183,74 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
               if (mounted) setState(() {});
             },
           ),
-          onShare: _share,
-          onEdit: _edit,
+          name: name,
+          status: '\u200E@$handle',
         ),
-        const SizedBox(height: AppSpacing.sm),
-        if (embedded)
-          _ProfileStatsStrip(
-            posts: _posts.length,
-            bots: _bots,
-            balance: _balance,
-            workspaces: _workspaces,
-          )
-        else
-          _ProfileStats(
-            balance: _balance,
-            bots: _bots,
-            posts: _posts.length,
-            workspaces: _workspaces,
+        if (_bio.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Text(
+              _bio,
+              textAlign: TextAlign.center,
+              textDirection: scriptDirectionOf(_bio),
+            ),
           ),
-        SizedBox(height: embedded ? AppSpacing.lg : AppSpacing.sm + 2),
-        SoftCard(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Column(
-            children: [
-              Row(
+        ProfileActions(
+          children: [
+            ProfileAction(
+              icon: AppIcons.pencil,
+              label: context.l10n.edit,
+              onTap: _edit,
+            ),
+            ProfileAction(
+              icon: AppIcons.share,
+              label: context.l10n.share,
+              onTap: _share,
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        ListCard(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
                 children: [
-                  AppAvatar(
-                    initials,
-                    color: AppColors.primaryOf(context),
-                    radius: 17,
-                    image: widget.dependencies.service.avatarImage(
-                      widget.dependencies.sessionController.avatar,
+                  for (final (value, label) in [
+                    (_posts.length, context.l10n.posts),
+                    (_bots, context.l10n.bots),
+                    (_balance, context.l10n.credits),
+                    (_workspaces, context.l10n.spaces),
+                  ])
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Text(
+                            n(value),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          Text(label, style: AppRow.subtitleStyle(context)),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm - 2),
-                  Expanded(
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        GlassSurface(
+          borderRadius: BorderRadius.circular(AppShape.inner),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: TextField(
                       controller: composer,
                       minLines: 1,
@@ -251,73 +260,33 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
                       ),
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm - 2),
-              Row(
-                children: [
-                  if (!embedded) ...[
-                    _ProfileComposerAction(
-                      icon: Icons.show_chart_rounded,
-                      label: context.l10n.chart,
-                    ),
-                    _ProfileComposerAction(
-                      icon: Icons.image_outlined,
-                      label: context.l10n.media,
-                    ),
-                    _ProfileComposerAction(
-                      icon: Icons.tag_rounded,
-                      label: context.l10n.ticker,
-                    ),
-                  ],
-                  const Spacer(),
-                  FilledButton.icon(
-                    onPressed: _publishing ? null : _publish,
-                    icon: const Icon(Icons.arrow_upward_rounded, size: 17),
-                    label: Text(_publishing ? context.l10n.publishing : context.l10n.publish),
-                  ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 8),
+                RowButton(
+                  label: context.l10n.publish,
+                  busy: _publishing,
+                  onPressed: _publish,
+                ),
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: AppSpacing.lg - 2),
-        if (embedded)
-          SettingsCaption(
-            context.l10n.yourPosts,
-            trailing: SoftMetaChip(label: '${_posts.length}'),
-          )
-        else
-          SkySectionHeader(
-            dense: true,
-            title: context.l10n.signalStream,
-            subtitle: context.l10n.yourPublishedPosts,
-            icon: Icons.sensors_rounded,
-            actions: [
-              SoftMetaChip(label: '${_posts.length}'),
-              IconButton(
-                tooltip: context.l10n.filterPosts,
-                onPressed: () {},
-                icon: const Icon(Icons.tune_rounded, size: 19),
-              ),
-            ],
-          ),
-        const SizedBox(height: AppSpacing.xs),
+        SectionTitle(context.l10n.yourPosts),
         if (_loading)
           const SkeletonList(itemCount: 2, item: SkeletonPost())
         else if (_posts.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            padding: const EdgeInsets.symmetric(vertical: 24),
             child: PanelEmpty(
               compact: true,
-              icon: Icons.edit_note_rounded,
+              icon: AppIcons.notebookPen,
               title: context.l10n.noPostsYet,
               message: context.l10n.publishYourFirstSignalAbove,
             ),
           )
         else
-          ..._posts.map(
-            (p) => FeedPostCard(
+          for (final p in _posts)
+            FeedPostCard(
               key: ValueKey('my-post-${p.id}'),
               post: feedPostFromServer(p),
               dependencies: widget.dependencies,
@@ -331,7 +300,6 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
               ),
               onShared: _load,
             ),
-          ),
       ],
     );
   }
@@ -361,320 +329,6 @@ class _UserProfileSheetState extends State<UserProfileSheet> {
   }
 }
 
-class _ProfileComposerAction extends StatelessWidget {
-  const _ProfileComposerAction({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: label,
-    visualDensity: VisualDensity.compact,
-    onPressed: () {},
-    icon: Icon(icon, size: 18),
-  );
-}
-
-class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({
-    required this.initials,
-    required this.handle,
-    this.displayName = '',
-    this.bio = '',
-    this.avatar,
-    this.onShare,
-    this.onEdit,
-  });
-  final String initials;
-  final String handle;
-  final String displayName;
-  final String bio;
-
-  /// The account's avatar; its initials when not given.
-  final Widget? avatar;
-  final VoidCallback? onShare;
-  final VoidCallback? onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final compact = box.maxWidth < 500;
-        return SoftCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              Container(
-                height: compact ? 76 : 92,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: [
-                      scheme.primary,
-                      scheme.tertiary,
-                      AppColors.cyanOf(context),
-                    ],
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -24,
-                      top: -34,
-                      child: Icon(
-                        Icons.blur_circular_rounded,
-                        size: 144,
-                        color: Colors.white.withValues(alpha: .17),
-                      ),
-                    ),
-                    PositionedDirectional(
-                      start: 18,
-                      top: 14,
-                      child: MiniTag(context.l10n.data('MEMBER'), Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -27),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          avatar ??
-                              Builder(
-                                builder: (context) {
-                                  const radius = 34.0;
-                                  final size = radius * 2;
-                                  final corners = context.avatarBorderRadius(
-                                    size,
-                                  );
-                                  return HaloRing(
-                                    pad: 3,
-                                    borderRadius: corners,
-                                    child: AvatarFace(
-                                      size: size,
-                                      borderRadius: corners,
-                                      backgroundColor:
-                                          context.surfaceColor(SurfaceRole.inset),
-                                      child: Text(
-                                        initials,
-                                        style: const TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                          const Spacer(),
-                          IconButton.filledTonal(
-                            tooltip: context.l10n.shareProfile,
-                            onPressed: onShare,
-                            icon: const Icon(Icons.ios_share_rounded, size: 18),
-                          ),
-                          const SizedBox(width: AppSpacing.xs - 2),
-                          FilledButton.tonalIcon(
-                            onPressed: onEdit,
-                            icon: const Icon(Icons.edit_outlined, size: 17),
-                            label: Text(context.l10n.edit),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.sm - 3),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              displayName.isEmpty ? handle : displayName,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: scheme.onSurface,
-                              ),
-                            ),
-                            Text(
-                              '@$handle',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            if (bio.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: Text(
-                                  bio,
-                                  style: TextStyle(
-                                    height: 1.4,
-                                    color: scheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm - 2),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Single profile stat metric used across profile surfaces.
-class ProfileStat extends StatelessWidget {
-  const ProfileStat(this.value, this.label, {super.key, this.onTap});
-  final String value, label;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SoftCard(
-      onTap: onTap,
-      radius: 15,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-      child: Column(
-        children: [
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-              color: scheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(fontSize: 9, color: scheme.onSurfaceVariant),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProfileStats extends StatelessWidget {
-  const _ProfileStats({
-    required this.balance,
-    required this.bots,
-    required this.posts,
-    required this.workspaces,
-  });
-  final int balance;
-  final int bots;
-  final int posts;
-  final int workspaces;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      const gap = 7.0;
-      final columns = math.max(
-        2,
-        math.min(4, ((box.maxWidth + gap) / (120 + gap)).floor()),
-      );
-      final width = (box.maxWidth - gap * (columns - 1)) / columns;
-      final items = [
-        ProfileStat('$posts', context.l10n.posts),
-        ProfileStat('$bots', context.l10n.bots),
-        ProfileStat('$balance', context.l10n.credits),
-        ProfileStat('$workspaces', context.l10n.workspaces),
-      ];
-      return Wrap(
-        spacing: gap,
-        runSpacing: gap,
-        children: items
-            .map((item) => SizedBox(width: width, child: item))
-            .toList(),
-      );
-    },
-  );
-}
-
-/// The four profile numbers in one card, split by hairlines.
-class _ProfileStatsStrip extends StatelessWidget {
-  const _ProfileStatsStrip({
-    required this.posts,
-    required this.bots,
-    required this.balance,
-    required this.workspaces,
-  });
-  final int posts;
-  final int bots;
-  final int balance;
-  final int workspaces;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final cells = [
-      ('$posts', appL10n.data('Posts')),
-      ('$bots', appL10n.data('Bots')),
-      ('$balance', appL10n.data('Credits')),
-      ('$workspaces', appL10n.data('Spaces')),
-    ];
-    return SoftCard(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2),
-      child: IntrinsicHeight(
-        child: Row(
-          children: [
-            for (var i = 0; i < cells.length; i++) ...[
-              if (i > 0)
-                VerticalDivider(
-                  width: 1,
-                  color: scheme.outlineVariant.withValues(alpha: .5),
-                ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      cells[i].$1,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      cells[i].$2,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _EditProfileResult {
   const _EditProfileResult(this.displayName, this.bio);
   final String displayName;
@@ -701,44 +355,25 @@ class _EditProfileDialogState extends State<_EditProfileDialog> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(context.l10n.editProfile),
-      content: SizedBox(
-        width: 400,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              autofocus: true,
-              decoration: InputDecoration(labelText: context.l10n.displayName),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            TextField(
-              controller: bioController,
-              maxLines: 3,
-              decoration: InputDecoration(labelText: context.l10n.bio),
-            ),
-          ],
-        ),
+  Widget build(BuildContext context) => AppFormFrame(
+    icon: AppIcons.pencil,
+    title: context.l10n.editProfile,
+    submit: context.l10n.save,
+    onSubmit: () => Navigator.pop(
+      context,
+      _EditProfileResult(nameController.text.trim(), bioController.text.trim()),
+    ),
+    children: [
+      TextField(
+        controller: nameController,
+        autofocus: true,
+        decoration: InputDecoration(labelText: context.l10n.displayName),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(
-            context,
-            _EditProfileResult(
-              nameController.text.trim(),
-              bioController.text.trim(),
-            ),
-          ),
-          child: Text(context.l10n.save),
-        ),
-      ],
-    );
-  }
+      TextField(
+        controller: bioController,
+        maxLines: 3,
+        decoration: InputDecoration(labelText: context.l10n.bio),
+      ),
+    ],
+  );
 }

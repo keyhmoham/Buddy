@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/design_palette.dart';
 import '../../core/theme/theme_roles.dart';
-import '../../shared/widgets/design/line_icon.dart';
 import '../../shared/widgets/design/page_parts.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
@@ -83,7 +83,7 @@ class _TasksPanelState extends State<TasksPanel> {
         title: Text(context.l10n.today),
         actions: [
           RoundAction(
-            icon: LineIcons.plus,
+            icon: AppIcons.plus,
             tooltip: context.l10n.lookNow,
             primary: true,
             onPressed: _looking ? null : _look,
@@ -133,7 +133,7 @@ class _TasksPanelState extends State<TasksPanel> {
     if (!_day.available) {
       return [
         NothingHere(
-          icon: LineIcons.warning,
+          icon: AppIcons.warning,
           title: exploreText(
             context,
             'Your day did not load',
@@ -164,7 +164,7 @@ class _TasksPanelState extends State<TasksPanel> {
     if (parts.isNotEmpty) return parts;
     return [
       NothingHere(
-        icon: filter == TodayFilter.done ? LineIcons.check : LineIcons.spark,
+        icon: filter == TodayFilter.done ? AppIcons.check : AppIcons.spark,
         title: context.l10n.nothingInThisView,
         text: context.l10n.yourAgentsSuggestTasksHereAs,
       ),
@@ -199,7 +199,7 @@ class _TasksPanelState extends State<TasksPanel> {
   /// then the tasks it names.
   List<Widget> _plan() {
     final content = _day.briefContent;
-    Widget line(LineIcons icon, Object? title, String text) => AppRow(
+    Widget line(IconData icon, Object? title, String text) => AppRow(
       leading: IconTile(icon),
       title: '$title',
       titleDirection: scriptDirectionOf('$title'),
@@ -214,10 +214,10 @@ class _TasksPanelState extends State<TasksPanel> {
     );
     return [
       for (final e in jsonList(content['calendar']))
-        line(LineIcons.calendar, e['summary'], _when(e)),
+        line(AppIcons.calendar, e['summary'], _when(e)),
       for (final n in jsonList(content['needs_you']))
         line(
-          LineIcons.info,
+          AppIcons.info,
           n['subject'],
           [
             n['from'],
@@ -225,7 +225,7 @@ class _TasksPanelState extends State<TasksPanel> {
           ].map((x) => '${x ?? ''}').where((x) => x.isNotEmpty).join(' · '),
         ),
       for (final t in jsonList(content['tasks']))
-        line(LineIcons.check, t['subject'], '${t['reason'] ?? ''}'),
+        line(AppIcons.check, t['subject'], '${t['reason'] ?? ''}'),
     ];
   }
 
@@ -376,10 +376,10 @@ class TaskRow extends StatelessWidget {
     return AppRow(
       leading: IconTile(
         switch (_status) {
-          'needs_input' || 'failed' => LineIcons.warning,
-          'working' => LineIcons.clock,
-          'suggested' => LineIcons.spark,
-          _ => LineIcons.check,
+          'needs_input' || 'failed' => AppIcons.warning,
+          'working' => AppIcons.clock,
+          'suggested' => AppIcons.spark,
+          _ => AppIcons.check,
         },
         warning: _status == 'needs_input' || _status == 'failed',
       ),
@@ -465,7 +465,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
         child: Row(
           children: [
             Icon(
-              Icons.lightbulb_outline_rounded,
+              AppIcons.lightbulb,
               size: 18,
               color: ThemeRoles.selectedInk(context),
             ),
@@ -490,7 +490,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
             IconButton(
               tooltip: context.l10n.hideLabel,
               onPressed: () => _do('task_hide'),
-              icon: const Icon(Icons.close_rounded, size: 18),
+              icon: const Icon(AppIcons.close, size: 18),
             ),
           ],
         ),

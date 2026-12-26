@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../shared/widgets/app_inputs.dart' show AppChoice;
+import '../../shared/widgets/app_inputs.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/settings_kit.dart';
 import '../../shared/widgets/sky_ui.dart';
@@ -95,9 +97,9 @@ class ConnectionsPanel extends StatelessWidget {
             context.l10n.noneSetUpOnThisNode,
           ),
         for (final b in bindings)
-          SwitchListTile(
+          AppSwitchTile(
             contentPadding: EdgeInsets.zero,
-            secondary: const Icon(Icons.forum_outlined),
+            secondary: const Icon(AppIcons.messagesSquare),
             title: Text(
               '${_channelNames[b['provider']] ?? b['provider']} · ${'${b['name'] ?? ''}'.isNotEmpty ? b['name'] : b['external']}',
             ),
@@ -138,7 +140,7 @@ class ConnectionsPanel extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(
-              icon: const Icon(Icons.add_link_rounded),
+              icon: const Icon(AppIcons.link),
               label: Text(context.l10n.linkAnAccount),
               onPressed: () => _linkAccount(context, available, reload),
             ),
@@ -193,13 +195,13 @@ class ConnectionsPanel extends StatelessWidget {
             children: [
               if (available.isEmpty && bindings.isEmpty)
                 SettingsEmpty(
-                  icon: Icons.forum_outlined,
+                  icon: AppIcons.messagesSquare,
                   title: context.l10n.noChannelsOnThisNode,
                   message: context.l10n.anAdministratorAddsThemUnderAdmin,
                 ),
               for (final b in bindings) ...[
                 QuietSwitchTile(
-                  icon: Icons.forum_outlined,
+                  icon: AppIcons.messagesSquare,
                   label:
                       '${nameOf(b)} · ${'${b['name'] ?? ''}'.isNotEmpty ? b['name'] : b['external']}',
                   subtitle: context.l10n.sendMeBriefsAndFinishedTasks,
@@ -216,7 +218,7 @@ class ConnectionsPanel extends StatelessWidget {
                   },
                 ),
                 QuietTile(
-                  icon: Icons.link_off_rounded,
+                  icon: AppIcons.unlink,
                   danger: true,
                   label: context.l10n.unlink2(nameOf(b)),
                   onTap: () async {
@@ -234,7 +236,7 @@ class ConnectionsPanel extends StatelessWidget {
               ],
               if (available.isNotEmpty)
                 QuietTile(
-                  icon: Icons.add_link_rounded,
+                  icon: AppIcons.link,
                   label: context.l10n.linkAnAccount,
                   subtitle: available.map((k) => _channelNames[k]).join(', '),
                   onTap: () => _linkAccount(context, available, reload),
@@ -249,7 +251,7 @@ class ConnectionsPanel extends StatelessWidget {
                 '${context.l10n.whatYourAssistantDoesAway}',
             children: [
               QuietSwitchTile(
-                icon: Icons.wb_twilight_rounded,
+                icon: AppIcons.sunrise,
                 label: context.l10n.morningBrief,
                 subtitle:
                     context.l10n.onceADayWhatNeedsYou,
@@ -257,7 +259,7 @@ class ConnectionsPanel extends StatelessWidget {
                 onChanged: (v) => saveProactive({'brief_off': !v}),
               ),
               QuietSwitchTile(
-                icon: Icons.travel_explore_rounded,
+                icon: AppIcons.search,
                 label: context.l10n.backgroundResearch,
                 subtitle: context.l10n.lookForThingsWorthDoingAnd,
                 value: proactive['research'] == true,
@@ -265,7 +267,7 @@ class ConnectionsPanel extends StatelessWidget {
               ),
               if (proactive['research'] == true)
                 SettingsChoiceRow<int>(
-                  icon: Icons.schedule_rounded,
+                  icon: AppIcons.clock,
                   label: context.l10n.lookEvery,
                   value: hours,
                   choices: [
@@ -349,7 +351,7 @@ class ConnectionsPanel extends StatelessWidget {
       subtitle:
           context.l10n.whatYourAssistantDoesWhileYou2,
       children: [
-        SwitchListTile(
+        AppSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: Text(context.l10n.morningBrief),
           subtitle: Text(
@@ -358,7 +360,7 @@ class ConnectionsPanel extends StatelessWidget {
           value: s['brief_off'] != true,
           onChanged: (v) => save({'brief_off': !v}),
         ),
-        SwitchListTile(
+        AppSwitchTile(
           contentPadding: EdgeInsets.zero,
           title: Text(context.l10n.backgroundResearch),
           subtitle: Text(

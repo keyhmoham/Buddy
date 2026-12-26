@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/reaction_choices.dart';
@@ -84,13 +85,13 @@ class _ActionsSheet extends StatelessWidget {
               child: ReactionPicker(choices: choices, mine: mine, onPick: (e) => Navigator.pop(context, MessageChoice(MessageActionKind.react, emoji: e))),
             ),
           const Divider(height: 1),
-          if (reply) tile(Icons.reply_rounded, context.l10n.reply, MessageActionKind.reply, key: const ValueKey('act-reply')),
-          if (copy) tile(Icons.copy_rounded, context.l10n.copy, MessageActionKind.copy, key: const ValueKey('act-copy')),
-          if (edit) tile(Icons.edit_rounded, context.l10n.edit, MessageActionKind.edit, key: const ValueKey('act-edit')),
-          tile(Icons.check_circle_outline_rounded, context.l10n.select, MessageActionKind.select, key: const ValueKey('act-select')),
-          if (askAgent) tile(Icons.auto_awesome_rounded, context.l10n.askAnAgentAboutThis, MessageActionKind.askAgent, subtitle: context.l10n.onlyYouSeeTheAnswer, key: const ValueKey('ask-about-this')),
-          tile(Icons.info_outline_rounded, context.l10n.details, MessageActionKind.details, key: const ValueKey('act-details')),
-          if (delete) tile(Icons.delete_outline_rounded, context.l10n.delete2, MessageActionKind.delete, color: scheme.error, key: const ValueKey('act-delete')),
+          if (reply) tile(AppIcons.reply, context.l10n.reply, MessageActionKind.reply, key: const ValueKey('act-reply')),
+          if (copy) tile(AppIcons.copy, context.l10n.copy, MessageActionKind.copy, key: const ValueKey('act-copy')),
+          if (edit) tile(AppIcons.pencil, context.l10n.edit, MessageActionKind.edit, key: const ValueKey('act-edit')),
+          tile(AppIcons.circleCheck, context.l10n.select, MessageActionKind.select, key: const ValueKey('act-select')),
+          if (askAgent) tile(AppIcons.spark, context.l10n.askAnAgentAboutThis, MessageActionKind.askAgent, subtitle: context.l10n.onlyYouSeeTheAnswer, key: const ValueKey('ask-about-this')),
+          tile(AppIcons.info, context.l10n.details, MessageActionKind.details, key: const ValueKey('act-details')),
+          if (delete) tile(AppIcons.trash2, context.l10n.delete2, MessageActionKind.delete, color: scheme.error, key: const ValueKey('act-delete')),
         ]),
       ),
     );

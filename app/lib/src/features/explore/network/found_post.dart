@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
 import '../../bridges/chat/media_view.dart' show showImageViewer, showVideoViewer;
 import '../../bridges/chat/message_text.dart';
-import '../../bridges/profile/profile_page.dart' show ProfileAvatar;
+import '../../bridges/row_avatar.dart';
 import '../explore_text.dart';
 import 'found_sheets.dart';
 
@@ -34,9 +35,9 @@ class FoundPostView extends StatelessWidget {
     final quiet = TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant);
     final author = h.author.isEmpty ? null : () => onOpen(_author);
     final note = h.pinned
-        ? (Icons.push_pin_rounded, exploreText(context, 'Pinned', 'سنجاق‌شده'))
+        ? (AppIcons.pinFilled, exploreText(context, 'Pinned', 'سنجاق‌شده'))
         : h.by.isNotEmpty
-            ? (Icons.repeat_rounded, exploreText(context, 'Reposted by ${isolated(h.by)}', 'بازنشر ${isolated(h.by)}'))
+            ? (AppIcons.repeat, exploreText(context, 'Reposted by ${isolated(h.by)}', 'بازنشر ${isolated(h.by)}'))
             : null;
     final text = m == null ? '' : m.body.trim();
     return InkWell(
@@ -57,7 +58,7 @@ class FoundPostView extends StatelessWidget {
             onTap: author,
             borderRadius: BorderRadius.circular(12),
             child: Row(children: [
-              ProfileAvatar(name: h.title, id: h.author.isEmpty ? h.id : h.author, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), radius: main ? 22 : 18),
+              RowAvatar(name: h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), size: main ? 44 : 36),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -87,7 +88,7 @@ class _NameLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
         Flexible(child: Text(name, textDirection: textDirectionOf(name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: size, fontWeight: FontWeight.w700))),
-        if (verified) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Icon(Icons.verified_rounded, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
+        if (verified) Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: Icon(AppIcons.badgeCheck, size: size, color: Theme.of(context).colorScheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
       ]);
 }
 
@@ -229,7 +230,7 @@ class _CardView extends StatelessWidget {
                 if (card.text.isNotEmpty) Text(card.text, textDirection: textDirectionOf(card.text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
                 const SizedBox(height: 3),
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.open_in_new_rounded, size: 12, color: scheme.onSurfaceVariant),
+                  Icon(AppIcons.externalLink, size: 12, color: scheme.onSurfaceVariant),
                   const SizedBox(width: 4),
                   Flexible(child: Text(host, textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant))),
                 ]),
@@ -261,7 +262,7 @@ class _QuoteView extends StatelessWidget {
         decoration: _frame(context),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            ProfileAvatar(name: q.title, id: q.author.isEmpty ? q.id : q.author, url: q.avatar.isEmpty ? null : api.mediaUrlNow(q.avatar), radius: 11),
+            RowAvatar(name: q.title, url: q.avatar.isEmpty ? null : api.mediaUrlNow(q.avatar), size: 22),
             const SizedBox(width: 8),
             Flexible(child: _NameLine(name: q.title, verified: q.verified, size: 13)),
             if (q.message != null) ...[const SizedBox(width: 8), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant))],

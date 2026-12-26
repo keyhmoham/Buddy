@@ -4,15 +4,17 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/network/messenger_api.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/messenger.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
 import '../../data/repositories/messenger_repository.dart';
 import '../../shared/widgets/app_form.dart';
+import '../../shared/widgets/design/page_parts.dart';
 import '../../shared/widgets/overlay_panels.dart';
+import '../../shared/widgets/page_app_bar.dart';
 import '../../shared/widgets/settings_kit.dart';
-import '../../shared/widgets/sky_ui.dart';
+import '../explore/explore_text.dart';
 import 'ai_messengers_section.dart';
 import 'login_flow_sheet.dart';
 import 'network_tile.dart';
@@ -23,13 +25,16 @@ import 'platform_traits.dart';
 /// cannot run says why. The chats of these accounts are not here: they are in
 /// the Chats tab, among everything else.
 class MessengersPanel extends StatefulWidget {
-  const MessengersPanel({super.key, required this.repo, required this.api, this.agents, this.onOpenChat});
+  const MessengersPanel({super.key, required this.repo, required this.api, this.agents, this.onOpenChat, this.addKey});
   final MessengerRepository repo;
   final MessengerApi api;
   final AgentApi? agents;
 
   /// Opens a chat of the person's (the AI assistants' sheets open theirs this way).
   final OpenBridgedChat? onOpenChat;
+
+  /// Put on the list of messengers to add, so the page's plus can go there.
+  final Key? addKey;
 
   @override
   State<MessengersPanel> createState() => _MessengersPanelState();
@@ -70,7 +75,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
   Future<void> _disconnect(MessengerPlatform p, MessengerLogin l) async {
     final sure = await confirmAppAction(
       context,
-      icon: Icons.link_off_rounded,
+      icon: AppIcons.unlink,
       title: context.l10n.disconnect(l.label),
       message: context.l10n.itsChatsStopAppearingInYour(p.name, p.name),
       action: context.l10n.disconnect2,
@@ -86,10 +91,47 @@ class _MessengersPanelState extends State<MessengersPanel> {
     }
   }
 
-  Color _stateColor(BuildContext context, MessengerLogin l) {
-    if (l.needsAttention) return AppColors.dangerOf(context);
-    return l.state == 'CONNECTED' ? AppColors.successOf(context) : AppColors.warningOf(context);
+  /// One account of the person's: how it stands, and what can be done about it.
+  Widget _account(MessengerPlatform p, MessengerLogin l, {required bool local}) {
+    final again = l.needsAttention && (local || p.canLogin);
+    final name = l.label == p.name ? '' : l.label;
+    return Builder(
+      builder: (context) {
+        Future<void> menu(BuildContext anchor) async {
+          final v = await showButtonMenu<String>(anchor, [
+            if (again) menuItem('reconnect', AppIcons.logIn, context.l10n.signInAgain),
+            menuItem('disconnect', AppIcons.unlink, context.l10n.disconnect2, danger: true),
+          ]);
+          if (v == 'disconnect') await _disconnect(p, l);
+          if (v == 'reconnect') await _connect(p, local: local);
+        }
+
+        return NetworkTile(
+          key: ValueKey('${local ? 'device-' : ''}login-${p.id}-${l.id}'),
+          network: p.id,
+          title: p.name,
+          state: l.needsAttention ? exploreText(context, 'Sign in again', 'ورود دوباره لازم است') : loginStateLabel(l),
+          alert: l.needsAttention,
+          subtitle: local && l.needsAttention && p.error.isNotEmpty ? p.error : name,
+          onTap: () => unawaited(menu(context)),
+          trailing: again
+              ? RowButton(label: exploreText(context, 'Sign in', 'ورود'), onPressed: () => unawaited(_connect(p, local: local)))
+              : Builder(
+                  builder: (context) => RoundAction(icon: AppIcons.moreHorizontal, iconSize: 20, tooltip: context.l10n.account, onPressed: () => unawaited(menu(context))),
+                ),
+        );
+      },
+    );
   }
+
+  Widget _offer(MessengerPlatform p, {required bool local}) => NetworkTile(
+        key: ValueKey('${local ? 'device-' : ''}connect-${p.id}'),
+        network: p.id,
+        title: p.name,
+        subtitle: !local && p.support == 'experimental' && p.reason.isNotEmpty ? p.reason : PlatformTraits.of(p.id).connectHint,
+        onTap: () => _connect(p, local: local),
+        trailing: RowButton(label: p.logins.isEmpty ? context.l10n.connect : context.l10n.add2, onPressed: () => _connect(p, local: local)),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +141,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
       return SettingsCard(
         caption: context.l10n.messengers,
         child: Column(children: [
-          SettingsEmpty(icon: Icons.cloud_off_rounded, title: context.l10n.messengersAreNotAvailable, message: context.l10n.messengersAreOffOnThisNode),
+          SettingsEmpty(icon: AppIcons.cloudOff, title: context.l10n.messengersAreNotAvailable, message: context.l10n.messengersAreOffOnThisNode),
           FilledButton.tonal(key: const ValueKey('retry-messengers'), onPressed: _load, child: Text(context.l10n.tryAgain)),
         ]),
       );
@@ -111,58 +153,23 @@ class _MessengersPanelState extends State<MessengersPanel> {
       if (connected.isNotEmpty)
         SettingsGroup(
           caption: context.l10n.yourAccounts,
-          footer: context.l10n.theirChatsAreInYourChats,
           children: [
             for (final p in connected)
-              for (final l in p.logins)
-                NetworkTile(
-                  key: ValueKey('login-${p.id}-${l.id}'),
-                  network: p.id,
-                  title: l.label,
-                  subtitle: p.name,
-                  status: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(width: 7, height: 7, decoration: BoxDecoration(color: _stateColor(context, l), shape: BoxShape.circle)),
-                    const SizedBox(width: 6),
-                    Text(loginStateLabel(l), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _stateColor(context, l))),
-                  ]),
-                  trailing: AppPopupMenuButton<String>(
-                    tooltip: context.l10n.account,
-                    icon: const Icon(Icons.more_horiz_rounded),
-                    onSelected: (v) {
-                      if (v == 'disconnect') unawaited(_disconnect(p, l));
-                      if (v == 'reconnect') unawaited(_connect(p, local: p.onDevice));
-                    },
-                    itemBuilder: (_) => [
-                      if (l.needsAttention && p.canLogin) PopupMenuItem(value: 'reconnect', child: Text(context.l10n.signInAgain)),
-                      PopupMenuItem(value: 'disconnect', child: Text(context.l10n.disconnect2)),
-                    ],
-                  ),
-                ),
+              for (final l in p.logins) _account(p, l, local: p.onDevice),
           ],
         ),
-      AiMessengersGroup(repo: repo, api: widget.api, onOpenChat: widget.onOpenChat),
       SettingsGroup(
-        caption: context.l10n.addAMessenger,
-        footer: connected.isEmpty ? context.l10n.onceConnectedAMessengerSChats : null,
+        key: widget.addKey,
+        caption: context.l10n.add2,
+        footer: connected.isEmpty ? context.l10n.onceConnectedAMessengerSChats : exploreText(context, 'Disconnecting deletes nothing from the messenger.', 'قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.'),
         children: [
           if (connectable.isEmpty)
-            SettingsEmpty(icon: Icons.forum_outlined, title: context.l10n.nothingToConnectYet, message: context.l10n.noMessengerIsTurnedOnOn)
+            SettingsEmpty(icon: AppIcons.messagesSquare, title: context.l10n.nothingToConnectYet, message: context.l10n.noMessengerIsTurnedOnOn)
           else
-            for (final p in connectable)
-              NetworkTile(
-                key: ValueKey('connect-${p.id}'),
-                network: p.id,
-                title: p.name,
-                subtitle: p.support == 'experimental' && p.reason.isNotEmpty ? p.reason : PlatformTraits.of(p.id).connectHint,
-                onTap: () => _connect(p),
-                trailing: FilledButton.tonal(
-                  onPressed: () => _connect(p),
-                  style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2)),
-                  child: Text(p.logins.isEmpty ? context.l10n.connect : context.l10n.add2),
-                ),
-              ),
+            for (final p in connectable) _offer(p, local: false),
         ],
       ),
+      AiMessengersGroup(repo: repo, api: widget.api, onOpenChat: widget.onOpenChat),
       if (repo.devicePlatforms.isNotEmpty) ..._deviceSections(context),
       if (unavailable.isNotEmpty)
         SettingsGroup(
@@ -183,51 +190,14 @@ class _MessengersPanelState extends State<MessengersPanel> {
       if (accounts.isNotEmpty)
         SettingsGroup(
           caption: context.l10n.onThisDevice,
-          children: [
-            for (final (p, l) in accounts)
-              NetworkTile(
-                key: ValueKey('device-login-${p.id}-${l.id}'),
-                network: p.id,
-                title: l.label,
-                subtitle: p.error.isNotEmpty && l.needsAttention ? p.error : p.name,
-                status: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 7, height: 7, decoration: BoxDecoration(color: _stateColor(context, l), shape: BoxShape.circle)),
-                  const SizedBox(width: 6),
-                  Text(loginStateLabel(l), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _stateColor(context, l))),
-                ]),
-                trailing: AppPopupMenuButton<String>(
-                  tooltip: context.l10n.account,
-                  icon: const Icon(Icons.more_horiz_rounded),
-                  onSelected: (v) {
-                    if (v == 'disconnect') unawaited(_disconnect(p, l));
-                    if (v == 'reconnect') unawaited(_connect(p, local: true));
-                  },
-                  itemBuilder: (_) => [
-                    if (l.needsAttention) PopupMenuItem(value: 'reconnect', child: Text(context.l10n.signInAgain)),
-                    PopupMenuItem(value: 'disconnect', child: Text(context.l10n.disconnect2)),
-                  ],
-                ),
-              ),
-          ],
+          children: [for (final (p, l) in accounts) _account(p, l, local: true)],
         ),
       SettingsGroup(
         caption: context.l10n.connectOnThisDevice,
         footer: context.l10n.onDeviceFooter,
         children: [
           for (final p in platforms)
-            if (p.flows.isNotEmpty)
-              NetworkTile(
-                key: ValueKey('device-connect-${p.id}'),
-                network: p.id,
-                title: p.name,
-                subtitle: PlatformTraits.of(p.id).connectHint,
-                onTap: () => _connect(p, local: true),
-                trailing: FilledButton.tonal(
-                  onPressed: () => _connect(p, local: true),
-                  style: FilledButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm + 2)),
-                  child: Text(p.logins.isEmpty ? context.l10n.connect : context.l10n.add2),
-                ),
-              ),
+            if (p.flows.isNotEmpty) _offer(p, local: true),
         ],
       ),
     ];
@@ -252,16 +222,28 @@ class ConnectedMessengersPage extends StatelessWidget {
   final AgentApi? agents;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xl),
-            children: [
-              SkySectionHeader(title: context.l10n.messengers, subtitle: context.l10n.connectYourAccountsTheirChatsJoin, icon: Icons.forum_outlined),
-              const SizedBox(height: AppSpacing.md),
-              MessengersPanel(repo: repo, api: api, agents: agents),
-            ],
-          ),
-        ),
-      );
+  Widget build(BuildContext context) {
+    final add = GlobalKey();
+    return Scaffold(
+      appBar: PageAppBar(
+        title: Text(context.l10n.messengers),
+        actions: [goToAddMessenger(context, add)],
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, AppSpacing.xl),
+        child: MessengersPanel(repo: repo, api: api, agents: agents, addKey: add),
+      ),
+    );
+  }
 }
+
+/// The plus of the Messengers page: it goes to the list of messengers to add.
+Widget goToAddMessenger(BuildContext context, GlobalKey add) => RoundAction(
+      icon: AppIcons.plus,
+      primary: true,
+      tooltip: context.l10n.addAMessenger,
+      onPressed: () {
+        final list = add.currentContext;
+        if (list != null) unawaited(Scrollable.ensureVisible(list, duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic));
+      },
+    );

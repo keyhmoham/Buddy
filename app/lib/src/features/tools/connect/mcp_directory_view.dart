@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
@@ -311,7 +312,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
           onChanged: _typed,
           textInputAction: TextInputAction.search,
           decoration: InputDecoration(
-            prefixIcon: const Icon(Icons.search_rounded),
+            prefixIcon: const Icon(AppIcons.search),
             hintText: context.l10n.searchApps,
             isDense: true,
           ),
@@ -411,7 +412,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.check_rounded, size: 16, color: scheme.primary),
+              Icon(AppIcons.check, size: 16, color: scheme.primary),
               const SizedBox(width: 4),
               Text(
                 context.l10n.added2,

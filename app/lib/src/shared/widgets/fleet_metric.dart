@@ -32,7 +32,6 @@ class FleetMetric extends StatelessWidget {
         EyebrowLabel(
           label,
           color: scheme.onSurfaceVariant,
-          size: 9.5,
         ),
         const SizedBox(height: 3),
         Row(children: [

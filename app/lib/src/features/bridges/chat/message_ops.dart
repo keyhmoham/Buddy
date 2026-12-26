@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -123,7 +124,7 @@ Future<BridgedChat?> pickForwardTarget(BuildContext context, MessengerRepository
             child: Column(children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: TextField(key: const ValueKey('forward-search'), decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), isDense: true), onChanged: (v) => set(() => q = v)),
+                child: TextField(key: const ValueKey('forward-search'), decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), isDense: true), onChanged: (v) => set(() => q = v)),
               ),
               Expanded(
                 child: ListView(children: [
@@ -157,7 +158,7 @@ Future<int?> pickDisappear(BuildContext context, BridgedCaps caps, int current) 
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(context.l10n.disappearingMessages, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
         for (final s in options)
-          ListTile(key: ValueKey('ttl-$s'), title: Text(label(s)), trailing: s == current ? const Icon(Icons.check_rounded) : null, onTap: () => Navigator.pop(context, s)),
+          ListTile(key: ValueKey('ttl-$s'), title: Text(label(s)), trailing: s == current ? const Icon(AppIcons.check) : null, onTap: () => Navigator.pop(context, s)),
       ]),
     )),
     fullScreen: false,

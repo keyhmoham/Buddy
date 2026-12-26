@@ -15,8 +15,8 @@ class _MobileTabs extends StatelessWidget {
     onTap: onSelect,
     labels: [context.l10n.desk, room == null ? context.l10n.feed : context.l10n.chat],
     icons: [
-      Icons.dashboard_customize_outlined,
-      room == null ? Icons.dynamic_feed_outlined : Icons.forum_outlined,
+      AppIcons.layoutDashboard,
+      room == null ? AppIcons.feed : AppIcons.messagesSquare,
     ],
   );
 }
@@ -108,18 +108,18 @@ class _LibraryPanel extends StatelessWidget {
   /// Previews), which follow the library tabs.
   static const facilitiesTab = 8;
   static const icons = [
-    Icons.forum_outlined,
-    Icons.smart_toy_outlined,
-    Icons.extension_outlined,
-    Icons.description_outlined,
-    Icons.link,
-    Icons.gif_box_outlined,
-    Icons.perm_media_outlined,
-    Icons.graphic_eq_rounded,
-    Icons.folder_copy_outlined,
-    Icons.desktop_windows_outlined,
-    Icons.psychology_outlined,
-    Icons.open_in_browser_outlined,
+    AppIcons.messagesSquare,
+    AppIcons.bot,
+    AppIcons.puzzle,
+    AppIcons.fileText,
+    AppIcons.link,
+    AppIcons.clapperboard,
+    AppIcons.images,
+    AppIcons.audioLines,
+    AppIcons.folders,
+    AppIcons.monitor,
+    AppIcons.brain,
+    AppIcons.externalLink,
   ];
   static const labels = [
     'Rooms',
@@ -244,7 +244,7 @@ class _LibraryPanel extends StatelessWidget {
                   tooltip: context.l10n.workspaceSettings,
                   onPressed: onOpenSettings,
                   icon: Icon(
-                    Icons.settings_outlined,
+                    AppIcons.settings,
                     size: 20,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -293,14 +293,14 @@ class _LibraryPanel extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         tooltip: context.l10n.find2(context.l10n.data(labels[active]).toLowerCase()),
                         onPressed: onSearch,
-                        icon: const Icon(Icons.search_rounded, size: 18),
+                        icon: const Icon(AppIcons.search, size: 18),
                       ),
                       const SizedBox(width: 3),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: active == 0 ? context.l10n.newRoom : context.l10n.add2,
                         onPressed: active == 0 ? onCreateRoom : null,
-                        icon: const Icon(Icons.add_rounded, size: 19),
+                        icon: const Icon(AppIcons.plus, size: 19),
                       ),
                     ],
                   ],
@@ -359,7 +359,7 @@ class _LibraryPanel extends StatelessWidget {
       final deps = dependencies;
       if (deps == null || spaceId.isEmpty) {
         return _LibraryEmpty(
-          icon: Icons.cloud_off_outlined,
+          icon: AppIcons.cloudOff,
           message: context.l10n.openAWorkspaceToManageIts,
         );
       }
@@ -409,7 +409,7 @@ class _LibraryPanel extends StatelessWidget {
           if (index == agents.length) {
             return _AddBotTile(
               label: context.l10n.addAgent,
-              icon: Icons.smart_toy_outlined,
+              icon: AppIcons.bot,
               candidates: candidates,
               userId: dependencies
                       ?.sessionController.session?.accountId ??
@@ -446,7 +446,7 @@ class _LibraryPanel extends StatelessWidget {
                 .toList();
       if (tools.isEmpty && candidates.isEmpty && addApp == null) {
         return _LibraryEmpty(
-          icon: Icons.widgets_outlined,
+          icon: AppIcons.miniApps,
           message: context.l10n.noAppsInThisWorkspaceYet,
         );
       }
@@ -464,7 +464,7 @@ class _LibraryPanel extends StatelessWidget {
           if (index == tools.length) {
             return _AddBotTile(
               label: context.l10n.addApp,
-              icon: Icons.widgets_outlined,
+              icon: AppIcons.miniApps,
               candidates: candidates,
               userId: dependencies
                       ?.sessionController.session?.accountId ??
@@ -482,7 +482,7 @@ class _LibraryPanel extends StatelessWidget {
                 personalApp(connection?.auth ?? '') && !connection!.connected
                 ? context.l10n.needsYourSignIn
                 : '${bot.toolModeLabel} · ${bot.status}',
-            icon: Icons.widgets_outlined,
+            icon: AppIcons.miniApps,
             dependencies: dependencies,
             spaceId: spaceId,
             connected: connection?.connected ?? true,
@@ -496,7 +496,7 @@ class _LibraryPanel extends StatelessWidget {
       );
     }
     return _LibraryEmpty(
-      icon: Icons.folder_outlined,
+      icon: AppIcons.folder,
       message: context.l10n.nothingHereYetUploadFilesTo,
     );
   }
@@ -757,11 +757,11 @@ class _LibraryFilesListState extends State<_LibraryFilesList> {
   }
 
   IconData _iconFor(String mime) {
-    if (mime.startsWith('image/')) return Icons.image_outlined;
-    if (mime.startsWith('video/')) return Icons.movie_outlined;
-    if (mime.startsWith('audio/')) return Icons.graphic_eq_rounded;
-    if (mime.contains('pdf')) return Icons.picture_as_pdf_outlined;
-    return Icons.insert_drive_file_outlined;
+    if (mime.startsWith('image/')) return AppIcons.image;
+    if (mime.startsWith('video/')) return AppIcons.clapperboard;
+    if (mime.startsWith('audio/')) return AppIcons.audioLines;
+    if (mime.contains('pdf')) return AppIcons.fileText;
+    return AppIcons.file;
   }
 
   static String _humanSize(int bytes) {
@@ -816,7 +816,7 @@ class _LibraryRoomCard extends StatelessWidget {
                 child: Center(
                   child: hall
                       ? const Icon(
-                          Icons.dynamic_feed_rounded,
+                          AppIcons.feed,
                           color: Colors.white,
                           size: 19,
                         )
@@ -885,7 +885,7 @@ class _LibraryRoomCard extends StatelessWidget {
                   dependencies,
                   spaceId,
                 ),
-                icon: const Icon(Icons.info_outline_rounded, size: 17),
+                icon: const Icon(AppIcons.info, size: 17),
               ),
             ],
           ),
@@ -976,7 +976,7 @@ class _LibraryListCard extends StatelessWidget {
             IconButton(
               visualDensity: VisualDensity.compact,
               onPressed: () {},
-              icon: const Icon(Icons.more_horiz_rounded, size: 17),
+              icon: const Icon(AppIcons.moreHorizontal, size: 17),
             ),
           ],
         ),
@@ -1050,7 +1050,7 @@ class _LibraryBotCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                   tooltip: context.l10n.removeFromWorkspace,
                   onPressed: onRemove,
-                  icon: const Icon(Icons.close_rounded, size: 17),
+                  icon: const Icon(AppIcons.close, size: 17),
                 ),
             ],
           ),
@@ -1091,7 +1091,7 @@ class _AddAppTile extends StatelessWidget {
                   borderRadius: well,
                 ),
                 child: Icon(
-                  Icons.add_link_rounded,
+                  AppIcons.link,
                   size: 19,
                   color: scheme.primary,
                 ),
@@ -1192,7 +1192,7 @@ class _AddBotTile extends StatelessWidget {
                         '${b.kind} · ${b.vmType}',
                         style: const TextStyle(fontSize: 10),
                       ),
-                      trailing: const Icon(Icons.add_rounded),
+                      trailing: const Icon(AppIcons.plus),
                       onTap: () => Navigator.pop(context, b),
                     );
                   },
@@ -1243,7 +1243,7 @@ class _AddBotTile extends StatelessWidget {
                   ),
                 ),
               ),
-              const Icon(Icons.add_rounded, size: 18),
+              const Icon(AppIcons.plus, size: 18),
             ],
           ),
         ),
@@ -1366,7 +1366,7 @@ class _LibraryToolCard extends StatelessWidget {
                     : context.l10n.connectYourAccount,
                 onPressed: onConnect,
                 icon: Icon(
-                  connected ? Icons.sync_rounded : Icons.login_rounded,
+                  connected ? AppIcons.refreshCw : AppIcons.logIn,
                   size: 17,
                   color: connected ? null : AppColors.warningOf(context),
                 ),
@@ -1376,7 +1376,7 @@ class _LibraryToolCard extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 tooltip: context.l10n.removeFromWorkspace,
                 onPressed: onRemove,
-                icon: const Icon(Icons.close_rounded, size: 17),
+                icon: const Icon(AppIcons.close, size: 17),
               ),
           ],
         ),

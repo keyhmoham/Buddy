@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/adaptive_sheet.dart';
 import 'mini_app_frame.dart';
 import 'mini_app_state.dart';
@@ -319,7 +320,7 @@ class _MiniAppPageState extends State<MiniAppPage> implements MiniAppHost {
                 scrolledUnderElevation: 0,
                 leading: IconButton(
                   tooltip: _state.backVisible ? MaterialLocalizations.of(context).backButtonTooltip : context.l10n.close,
-                  icon: Icon(_state.backVisible ? Icons.arrow_back_rounded : Icons.close_rounded),
+                  icon: Icon(_state.backVisible ? AppIcons.chevronBack : AppIcons.close),
                   onPressed: () => unawaited(_onBack()),
                 ),
                 title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),

@@ -4,8 +4,12 @@ import 'package:flutter/material.dart';
 import '../../app.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/theme_chrome.dart';
+import '../../shared/widgets/app_inputs.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
+import '../../shared/widgets/segmented_tab_bar.dart';
 import 'assistant_common.dart';
 import 'host_agent.dart';
 
@@ -102,7 +106,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
               ),
               for (final p in projectNames.entries)
                 ListTile(
-                  leading: const Icon(Icons.workspaces_outline),
+                  leading: const Icon(AppIcons.boxes),
                   title: Text(p.value),
                   onTap: () => Navigator.pop(ctx, p.key),
                 ),
@@ -185,7 +189,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.folder_shared_outlined),
+                            const Icon(AppIcons.folderSymlink),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -195,7 +199,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                                 ),
                               ),
                             ),
-                            Switch(
+                            PackSwitch(
                               value: f['enabled'] == true,
                               onChanged: (v) async {
                                 final out = await runAction(
@@ -220,19 +224,13 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                         ),
                         Row(
                           children: [
-                            SegmentedButton<String>(
-                              segments: [
-                                ButtonSegment(
-                                  value: 'read',
-                                  label: Text(context.l10n.read),
-                                ),
-                                ButtonSegment(
-                                  value: 'write',
-                                  label: Text(context.l10n.readAndWrite),
-                                ),
-                              ],
-                              selected: {'${f['access']}'},
-                              onSelectionChanged: (v) async {
+                            SegmentedChoice<String>(
+                              choices: {
+                                'read': context.l10n.read,
+                                'write': context.l10n.readAndWrite,
+                              },
+                              value: '${f['access']}',
+                              onChanged: (v) async {
                                 final out = await runAction(
                                   context,
                                   deps,
@@ -240,7 +238,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                                   'folder_set',
                                   {
                                     'id': f['id'],
-                                    'access': v.first,
+                                    'access': v,
                                     'enabled': f['enabled'] == true,
                                   },
                                 );
@@ -272,7 +270,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.icon(
                   onPressed: projectNames.isEmpty ? null : () => _share(reload),
-                  icon: const Icon(Icons.create_new_folder_outlined),
+                  icon: const Icon(AppIcons.folderPlus),
                   label: Text(context.l10n.shareAFolder),
                 ),
               ),
@@ -300,7 +298,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
     subtitle:
         context.l10n.yourAdministratorAllowsAgentsOnPeople,
     children: [
-      SwitchListTile(
+      AppSwitchTile(
         contentPadding: EdgeInsets.zero,
         title: Text(context.l10n.letAgentsUseThisComputer),
         value: agent.running,
@@ -309,11 +307,11 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
       for (final f in hostFolders)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.folder_outlined),
+          leading: const Icon(AppIcons.folder),
           title: Text(f),
           trailing: IconButton(
             tooltip: context.l10n.stopSharing,
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(AppIcons.close),
             onPressed: busy
                 ? null
                 : () async {
@@ -336,7 +334,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                   await _addHostFolder();
                   if (agent.running) await _toggleHost(true, reload);
                 },
-          icon: const Icon(Icons.create_new_folder_outlined),
+          icon: const Icon(AppIcons.folderPlus),
           label: Text(context.l10n.shareAFolderOfThisComputer),
         ),
       ),
@@ -351,9 +349,9 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
     children: [
       if (hosts.isEmpty) Text(context.l10n.noneConnected),
       for (final h in hosts)
-        SwitchListTile(
+        AppSwitchTile(
           contentPadding: EdgeInsets.zero,
-          secondary: const Icon(Icons.computer_rounded),
+          secondary: const Icon(AppIcons.monitor),
           title: Text('${h['name']} · ${h['platform']}'),
           subtitle: Text(jsonStrings(h['folders']).join('\n')),
           value: h['enabled'] == true,
@@ -471,7 +469,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
                   ),
                   IconButton(
                     tooltip: l10n.cancel,
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(AppIcons.close),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -487,8 +485,8 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
                   for (var i = 0; i < parts.length; i++) ...[
                     Icon(
                       Directionality.of(context) == TextDirection.rtl
-                          ? Icons.chevron_left_rounded
-                          : Icons.chevron_right_rounded,
+                          ? AppIcons.chevronBack
+                          : AppIcons.chevronForward,
                       size: 18,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -521,7 +519,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
                             'path': path,
                             'access': 'write',
                           }),
-                    icon: const Icon(Icons.attach_file_rounded),
+                    icon: const Icon(AppIcons.paperclip),
                     label: Text(
                       path.isEmpty
                           ? l10n.attachTheWholeWorkspace
@@ -579,7 +577,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                failed ? Icons.error_outline_rounded : Icons.folder_open_rounded,
+                failed ? AppIcons.circleAlert : AppIcons.folderOpen,
                 size: 40,
                 color: scheme.onSurfaceVariant,
               ),
@@ -604,12 +602,12 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
       children: [
         for (final d in dirs)
           ListTile(
-            leading: Icon(Icons.folder_rounded, color: scheme.primary),
+            leading: Icon(AppIcons.folder, color: scheme.primary),
             title: Text(d, maxLines: 1, overflow: TextOverflow.ellipsis),
             trailing: Icon(
               Directionality.of(context) == TextDirection.rtl
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
+                  ? AppIcons.chevronBack
+                  : AppIcons.chevronForward,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),

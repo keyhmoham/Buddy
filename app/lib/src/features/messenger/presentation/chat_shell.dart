@@ -8,6 +8,7 @@ import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/feature_visibility.dart';
 import '../../../core/layout/split_pane.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../shared/widgets/floating_chat_header.dart';
@@ -193,7 +194,7 @@ class _ChatShellState extends State<ChatShell> {
           : IconButton(
               tooltip: context.l10n.back,
               onPressed: () => Navigator.of(context).maybePop(),
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const Icon(AppIcons.chevronBack),
             ),
       onRoom: library ? _openLibrary : null,
       actions: [
@@ -206,7 +207,7 @@ class _ChatShellState extends State<ChatShell> {
               FeatureVisibility.hide(FeatureVisibility.desk, _deskKey, _desk.state.version);
               ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.hiddenUntilSomethingNew)));
             },
-            icon: const Icon(Icons.visibility_off_outlined),
+            icon: const Icon(AppIcons.eyeOff),
           ),
       ],
       menu: widget.menu,
@@ -317,7 +318,7 @@ class _ChatShellState extends State<ChatShell> {
                   selectedIndex: _surface,
                   onTap: _select,
                   labels: [context.l10n.desk, context.l10n.chat],
-                  icons: const [Icons.dashboard_customize_outlined, Icons.forum_outlined],
+                  icons: const [AppIcons.layoutDashboard, AppIcons.messagesSquare],
                 ),
               ),
             ),
@@ -330,7 +331,7 @@ class _ChatShellState extends State<ChatShell> {
             alpha: AppSurfaces.overlayAlphaOf(context),
             blur: AppSurfaces.blurSigmaOf(context),
             borderRadius: AppShape.borderRadius(context, 24),
-            child: IconButton(tooltip: context.l10n.libraryLabel, onPressed: _openLibrary, icon: const Icon(Icons.menu_rounded)),
+            child: IconButton(tooltip: context.l10n.libraryLabel, onPressed: _openLibrary, icon: const Icon(AppIcons.menu)),
           ),
         ),
       ]);

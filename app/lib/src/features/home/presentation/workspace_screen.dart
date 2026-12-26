@@ -7,14 +7,16 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/when.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/feature_visibility.dart';
 import '../../../core/layout/split_pane.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
-import '../../../core/theme/halo_ring_cache.dart';
+import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/shell_layout.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -29,10 +31,11 @@ import '../../../data/services/buddy_service.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
+import '../../../shared/widgets/design/page_parts.dart';
+import '../../../shared/widgets/design/profile_parts.dart';
 import '../../../shared/widgets/floating_chat_header.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/glow_painter.dart';
-import '../../../shared/widgets/mini_tag.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/panel_empty.dart';
 import '../../../shared/widgets/profile_menu.dart';
@@ -40,7 +43,6 @@ import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
 import '../../../shared/widgets/theme_slot_host.dart';
-import '../../../shared/widgets/user_profile_sheet.dart';
 import '../../../shared/widgets/workspace_header.dart';
 import '../../../shared/widgets/workspace_panel_motion.dart';
 import '../../computer/computer_view.dart';
@@ -774,7 +776,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   /// as it builds.
   List<MenuAction> _roomMenu(BuildContext context) => [
     MenuAction(
-      icon: const Icon(Icons.forum_outlined),
+      icon: const Icon(AppIcons.messagesSquare),
       label: _chrome.threadsLabel.isEmpty
           ? context.l10n.threads
           : _chrome.threadsLabel,
@@ -783,19 +785,19 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
     // Work and Routines are there only while the room has some; an agent asked in the chat fills them.
     if (_chrome.showWork)
       MenuAction(
-        icon: const Icon(Icons.history_rounded),
+        icon: const Icon(AppIcons.history),
         label: context.l10n.work,
         onTap: () => _chrome.openWork?.call(),
       ),
     if (_chrome.showRoutines)
       MenuAction(
-        icon: const Icon(Icons.schedule_rounded),
+        icon: const Icon(AppIcons.clock),
         label: context.l10n.routines,
         onTap: () => _chrome.openRoutines?.call(),
       ),
     if (_hasDesk)
       MenuAction(
-        icon: const Icon(Icons.visibility_off_outlined),
+        icon: const Icon(AppIcons.eyeOff),
         label: context.l10n.hideDesk,
         onTap: () {
           FeatureVisibility.hide(
@@ -841,7 +843,7 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
         tooltip: context.l10n.back,
         visualDensity: VisualDensity.compact,
         onPressed: widget.onBackToFeed == null ? goHome : _leaveToFeed,
-        icon: const Icon(Icons.arrow_back_rounded),
+        icon: const Icon(AppIcons.chevronBack),
       ),
       avatarBuilder: (size) => AvatarFace(
         size: size,

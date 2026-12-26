@@ -6,6 +6,7 @@ import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/bot.dart';
@@ -54,19 +55,19 @@ String _statusOf(Map<String, dynamic> r) => r['status'] as String? ?? 'active';
       'paused' => (
           context.l10n.data('Paused'),
           AppColors.warningOf(context),
-          Icons.pause_circle_outline
+          AppIcons.circlePause
         ),
       'done' => (
           context.l10n.data('Done'),
           AppColors.successOf(context),
-          Icons.check_circle_outline
+          AppIcons.circleCheck
         ),
       'failed' => (
           context.l10n.data('Failed'),
           AppColors.dangerOf(context),
-          Icons.error_outline_rounded
+          AppIcons.circleAlert
         ),
-      _ => (context.l10n.data('Active'), scheme.primary, Icons.bolt_rounded),
+      _ => (context.l10n.data('Active'), scheme.primary, AppIcons.zap),
     };
 
 class RoutinesPanel extends StatefulWidget {
@@ -190,7 +191,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
 
   Future<void> _delete(Map<String, dynamic> r) async {
     final confirmed = await confirmAppAction(context,
-        icon: Icons.delete_outline_rounded,
+        icon: AppIcons.trash2,
         title: context.l10n.delete6("${r['name'] ?? 'routine'}"),
         message: context.l10n.itStopsFiringAndItsRun,
         action: context.l10n.delete2,
@@ -250,7 +251,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
       padding: EdgeInsets.fromLTRB(gutter, compact ? 16 : 22, gutter, 0),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         PanelHeader(
-          icon: Icons.schedule_rounded,
+          icon: AppIcons.clock,
           title: context.l10n.routines,
           subtitle:
               context.l10n.scheduledTask(widget.roomName, count, count == 1 ? '' : 's'),
@@ -260,7 +261,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
             IconButton(
                 tooltip: context.l10n.refresh,
                 onPressed: _load,
-                icon: const Icon(Icons.refresh_rounded)),
+                icon: const Icon(AppIcons.refreshCw)),
             if (widget.onHide != null)
               IconButton(
                   tooltip: context.l10n.hideRoutines,
@@ -268,12 +269,12 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                     widget.onHide!();
                     Navigator.pop(context);
                   },
-                  icon: const Icon(Icons.visibility_off_outlined)),
+                  icon: const Icon(AppIcons.eyeOff)),
             if (hasRoutines)
               IconButton.filled(
                   tooltip: context.l10n.newRoutine,
                   onPressed: _create,
-                  icon: const Icon(Icons.add_rounded)),
+                  icon: const Icon(AppIcons.plus)),
           ],
         ),
         const SizedBox(height: 14),
@@ -285,11 +286,11 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
           onTap: (i) => setState(() => _filter = i),
           labels: [for (final f in _filters) _filterLabel(f, scheme)],
           icons: const [
-            Icons.all_inbox_rounded,
-            Icons.bolt_rounded,
-            Icons.pause_circle_outline,
-            Icons.check_circle_outline,
-            Icons.error_outline_rounded,
+            AppIcons.inbox,
+            AppIcons.zap,
+            AppIcons.circlePause,
+            AppIcons.circleCheck,
+            AppIcons.circleAlert,
           ],
         ),
         const SizedBox(height: 8),
@@ -299,7 +300,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                   item: SkeletonCard(mediaHeight: 0), spacing: 10)
               : _error != null && _routines.isEmpty
                   ? _Empty(
-                      icon: Icons.cloud_off_rounded,
+                      icon: AppIcons.cloudOff,
                       title: context.l10n.couldNotLoadRoutines,
                       body: _error!,
                       action: FilledButton.icon(
@@ -307,17 +308,17 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
                             setState(() => _loading = true);
                             _load();
                           },
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          icon: const Icon(AppIcons.refreshCw, size: 18),
                           label: Text(context.l10n.retry)))
                   : _routines.isEmpty
                       ? _Empty(
-                          icon: Icons.schedule_rounded,
+                          icon: AppIcons.clock,
                           title: context.l10n.noRoutinesYet,
                           body:
                               context.l10n.scheduleADelayedOrPeriodicTask,
                           action: FilledButton.icon(
                               onPressed: _create,
-                              icon: const Icon(Icons.add_rounded, size: 18),
+                              icon: const Icon(AppIcons.plus, size: 18),
                               label: Text(context.l10n.createFirstRoutine)))
                       : shown.isEmpty
                           ? _Empty(
@@ -382,7 +383,7 @@ class _NextRunBanner extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(children: [
-            Icon(Icons.notifications_active_outlined, color: scheme.primary),
+            Icon(AppIcons.bellRing, color: scheme.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Text.rich(
@@ -405,7 +406,7 @@ class _NextRunBanner extends StatelessWidget {
                     fontWeight: FontWeight.w800,
                     color: scheme.primary)),
             const SizedBox(width: 4),
-            Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+            Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
           ]),
         ),
       ),
@@ -537,7 +538,7 @@ class _RoutineCard extends StatelessWidget {
                   color: ThemeRoles.wellFill(context),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppShape.controlOf(context)))),
-              child: Icon(periodic ? Icons.loop_rounded : Icons.timer_outlined,
+              child: Icon(periodic ? AppIcons.repeat : AppIcons.timer,
                   size: 22, color: ThemeRoles.wellInk(context)),
             ),
             const SizedBox(width: 14),
@@ -569,22 +570,22 @@ class _RoutineCard extends StatelessWidget {
                     const SizedBox(height: 10),
                     Wrap(spacing: 14, runSpacing: 6, children: [
                       metaItem(
-                          periodic ? Icons.loop_rounded : Icons.timer_outlined,
+                          periodic ? AppIcons.repeat : AppIcons.timer,
                           periodic
                               ? context.l10n.every(fmtDur(interval))
                               : context.l10n.onceAfter(fmtDur(delay))),
                       metaItem(
                           target.isEmpty
-                              ? Icons.bolt_rounded
-                              : Icons.smart_toy_outlined,
+                              ? AppIcons.zap
+                              : AppIcons.bot,
                           target.isEmpty ? context.l10n.runsInline : context.l10n.agent2(target)),
                       if (next != null && !finished)
                         metaItem(
-                            Icons.schedule_rounded, context.l10n.next2(fmtRel(next, now)),
+                            AppIcons.clock, context.l10n.next2(fmtRel(next, now)),
                             emphasize: !paused),
                       if (last != null)
                         metaItem(
-                            Icons.history_rounded, context.l10n.last(fmtRel(last, now))),
+                            AppIcons.history, context.l10n.last(fmtRel(last, now))),
                     ]),
                     if (progress != null) ...[
                       const SizedBox(height: 12),
@@ -613,8 +614,8 @@ class _RoutineCard extends StatelessWidget {
                             children: [
                               Icon(
                                   status == 'failed'
-                                      ? Icons.error_outline_rounded
-                                      : Icons.receipt_long_outlined,
+                                      ? AppIcons.circleAlert
+                                      : AppIcons.receiptText,
                                   size: 16,
                                   color: status == 'failed'
                                       ? AppColors.dangerOf(context)
@@ -633,7 +634,7 @@ class _RoutineCard extends StatelessWidget {
             AppPopupMenuButton<_CardMenu>(
               tooltip: context.l10n.routineActions,
               icon:
-                  Icon(Icons.more_vert_rounded, color: scheme.onSurfaceVariant),
+                  Icon(AppIcons.more, color: scheme.onSurfaceVariant),
               onSelected: (choice) {
                 switch (choice) {
                   case _CardMenu.toggle:
@@ -651,8 +652,8 @@ class _RoutineCard extends StatelessWidget {
                     child: ListTile(
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(paused
-                          ? Icons.play_arrow_rounded
-                          : Icons.pause_rounded),
+                          ? AppIcons.play
+                          : AppIcons.pause),
                       title: Text(paused ? context.l10n.resume : context.l10n.pause),
                     ),
                   ),
@@ -660,7 +661,7 @@ class _RoutineCard extends StatelessWidget {
                   value: _CardMenu.edit,
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.edit_outlined),
+                    leading: const Icon(AppIcons.pencil),
                     title: Text(context.l10n.edit),
                   ),
                 ),
@@ -670,7 +671,7 @@ class _RoutineCard extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     iconColor: scheme.error,
                     textColor: scheme.error,
-                    leading: const Icon(Icons.delete_outline_rounded),
+                    leading: const Icon(AppIcons.trash2),
                     title: Text(context.l10n.delete2),
                   ),
                 ),
@@ -758,7 +759,7 @@ class _RoutineFormDialogState extends State<_RoutineFormDialog> {
     final editing = widget.existing != null;
     final known = agents.any((a) => a.id == target);
     return AppFormFrame(
-      icon: editing ? Icons.edit_calendar_rounded : Icons.add_alarm_rounded,
+      icon: editing ? AppIcons.calendarCog : AppIcons.alarmClockPlus,
       title: editing ? context.l10n.editRoutine : context.l10n.newRoutine,
       subtitle: context.l10n.aTaskThatRunsByItself,
       submit: editing ? context.l10n.save : context.l10n.createRoutine,
@@ -778,7 +779,7 @@ class _RoutineFormDialogState extends State<_RoutineFormDialog> {
             decoration: InputDecoration(
               labelText: context.l10n.name,
               hintText: context.l10n.eGMorningScan,
-              prefixIcon: const Icon(Icons.drive_file_rename_outline_rounded),
+              prefixIcon: const Icon(AppIcons.pencilLine),
             )),
         AppSegmentedField<String>(
           label: context.l10n.when,
@@ -786,10 +787,10 @@ class _RoutineFormDialogState extends State<_RoutineFormDialog> {
           onChanged: editing ? (_) {} : (v) => setState(() => type = v),
           choices: [
             AppChoice('delayed', context.l10n.once,
-                icon: Icons.timer_outlined,
+                icon: AppIcons.timer,
                 hint: context.l10n.runsASingleTimeAfterThe),
             AppChoice('periodic', context.l10n.repeating,
-                icon: Icons.loop_rounded,
+                icon: AppIcons.repeat,
                 hint: context.l10n.runsAgainAndAgainOnA),
           ],
         ),
@@ -813,13 +814,13 @@ class _RoutineFormDialogState extends State<_RoutineFormDialog> {
           value: target,
           onChanged: (v) => setState(() => target = v),
           choices: [
-            AppChoice('', context.l10n.runInline, icon: Icons.bolt_rounded),
+            AppChoice('', context.l10n.runInline, icon: AppIcons.zap),
             for (final a in agents)
               AppChoice(a.id, a.name.isEmpty ? a.id : a.name,
-                  icon: Icons.smart_toy_outlined),
+                  icon: AppIcons.bot),
             if (target.isNotEmpty && !known)
               AppChoice(target, context.l10n.currentAgent,
-                  icon: Icons.smart_toy_outlined),
+                  icon: AppIcons.bot),
           ],
         ),
         TextField(
@@ -839,7 +840,7 @@ class _RoutineFormDialogState extends State<_RoutineFormDialog> {
             borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
           ),
           child: Row(children: [
-            Icon(Icons.schedule_rounded,
+            Icon(AppIcons.clock,
                 size: 18, color: ThemeRoles.wellInk(context)),
             const SizedBox(width: 10),
             Expanded(

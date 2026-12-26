@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../files/presentation/play_badge.dart';
 import 'shared_file_viewer.dart';
@@ -159,7 +160,7 @@ class _VideoBubbleState extends State<VideoBubble> {
                     right: 10,
                     bottom: 8,
                     child: Row(children: [
-                      const Icon(Icons.videocam_rounded,
+                      const Icon(AppIcons.video,
                           size: 14, color: Colors.white70),
                       const SizedBox(width: 5),
                       Expanded(

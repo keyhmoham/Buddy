@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/app_dependencies.dart';
@@ -67,7 +68,7 @@ void main() {
     // The one settings panel: the budget is set here, and nothing opens a
     // second panel for the space's facilities.
     expect(find.text('Set budget'), findsOneWidget);
-    expect(find.byIcon(Icons.dashboard_customize_outlined), findsNothing);
+    expect(find.byIcon(AppIcons.layoutDashboard), findsNothing);
 
     // Token usage rollups render per room chat and per agent.
     expect(find.text('Per room chat'), findsOneWidget);

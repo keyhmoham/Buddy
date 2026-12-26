@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -51,7 +52,7 @@ class PinnedDesk extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.lg,
                       AppSpacing.md + 2, AppSpacing.sm, AppSpacing.xs),
                   child: SkySectionHeader(
-                    icon: Icons.space_dashboard_rounded,
+                    icon: AppIcons.layoutDashboard,
                     title: context.l10n.pinnedDesk,
                     subtitle: context.l10n.windowsYouPinnedReadyToOpen,
                     dense: true,
@@ -61,7 +62,7 @@ class PinnedDesk extends StatelessWidget {
                 Expanded(
                   child: pins.isEmpty
                       ? PanelEmpty(
-                          icon: Icons.push_pin_outlined,
+                          icon: AppIcons.pin,
                           title: context.l10n.nothingPinnedYet,
                           message:
                               context.l10n.pinAWindowFromItsTitle,
@@ -173,7 +174,7 @@ class _PinTileState extends State<_PinTile> {
                     visualDensity: VisualDensity.compact,
                     iconSize: 18,
                     onPressed: widget.onUnpin,
-                    icon: Icon(Icons.push_pin, color: accent),
+                    icon: Icon(AppIcons.pinFilled, color: accent),
                   ),
                 ]),
               ),
@@ -203,7 +204,7 @@ class _PinTileState extends State<_PinTile> {
                 padding: const EdgeInsets.all(AppSpacing.sm - 2),
                 child: FilledButton.tonalIcon(
                   onPressed: widget.onOpen,
-                  icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                  icon: const Icon(AppIcons.externalLink, size: 18),
                   label: Text(context.l10n.openOnDesk),
                 ),
               ),

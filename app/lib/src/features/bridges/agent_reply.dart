@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../agui/agui.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../data/services/buddy_service.dart';
@@ -178,14 +179,14 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 8, 0),
           child: Row(children: [
-            Icon(Icons.language_rounded, size: 18, color: scheme.primary),
+            Icon(AppIcons.globe, size: 18, color: scheme.primary),
             const SizedBox(width: 8),
             Expanded(child: Text(context.l10n.webPage, style: const TextStyle(fontWeight: FontWeight.w700))),
             if (htmlPreviewSupported)
               TextButton.icon(
                 key: const ValueKey('web-run'),
                 onPressed: () => setState(() => _run = !_run),
-                icon: Icon(_run ? Icons.code_rounded : Icons.play_arrow_rounded, size: 18),
+                icon: Icon(_run ? AppIcons.code : AppIcons.play, size: 18),
                 label: Text(_run ? context.l10n.showCode : context.l10n.runPage),
               ),
           ]),
@@ -289,7 +290,7 @@ class _FileChipState extends State<_FileChip> {
     return FutureBuilder<String>(
       future: _name,
       builder: (context, snap) => ActionChip(
-        avatar: const Icon(Icons.insert_drive_file_outlined, size: 16),
+        avatar: const Icon(AppIcons.file, size: 16),
         label: Text(snap.data ?? context.l10n.file2, overflow: TextOverflow.ellipsis),
         onPressed: () => unawaited(widget.host.openLink(context, 'attachment://${widget.id}')),
       ),

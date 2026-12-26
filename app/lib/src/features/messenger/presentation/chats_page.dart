@@ -5,6 +5,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/split_pane.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/space.dart';
 import '../../bridges/bridged_chat_view.dart';
@@ -158,7 +159,7 @@ class _ChatPlaceholder extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.forum_outlined,
+            AppIcons.messagesSquare,
             size: 36,
             color: scheme.onSurfaceVariant,
           ),

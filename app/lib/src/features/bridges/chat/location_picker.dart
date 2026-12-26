@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/map/geocoder.dart';
 import '../../../core/map/map_config.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 
 export '../../../core/map/geocoder.dart' show MapPlace;
@@ -395,7 +396,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                       child: Padding(
                         padding: EdgeInsets.only(bottom: _moving ? 78 : 48),
                         child: Icon(
-                          Icons.location_on_rounded,
+                          AppIcons.mapPin,
                           key: const ValueKey('map-pin'),
                           size: 48,
                           color: scheme.primary,
@@ -416,7 +417,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     children: [
                       _round(
                         context,
-                        icon: Icons.arrow_back_rounded,
+                        icon: AppIcons.chevronBack,
                         tip: MaterialLocalizations.of(
                           context,
                         ).backButtonTooltip,
@@ -474,8 +475,8 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                         context,
                         key: const ValueKey('place-search-button'),
                         icon: _searching
-                            ? Icons.search_rounded
-                            : Icons.search_rounded,
+                            ? AppIcons.search
+                            : AppIcons.search,
                         tip: l10n.locSearchHint,
                         onTap: _searching ? _search : _openSearch,
                       ),
@@ -491,8 +492,8 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                       context,
                       key: const ValueKey('place-locate'),
                       icon: _locating
-                          ? Icons.gps_not_fixed_rounded
-                          : Icons.my_location_rounded,
+                          ? AppIcons.locate
+                          : AppIcons.locateFixed,
                       tip: l10n.locMyLocation,
                       onTap: () => _fix != null
                           ? _goTo(
@@ -587,7 +588,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
           _row(
             context,
             key: const ValueKey('place-send-selected'),
-            icon: Icons.location_on_rounded,
+            icon: AppIcons.mapPin,
             color: scheme.primary,
             title: l10n.locSendSelected,
             subtitle: selectedSub,
@@ -597,7 +598,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
           _row(
             context,
             key: const ValueKey('place-send-here'),
-            icon: Icons.my_location_rounded,
+            icon: AppIcons.locateFixed,
             color: const Color(0xFF2E9E6B),
             title: l10n.locSendCurrent,
             subtitle: hereSub,
@@ -615,7 +616,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
               child: Row(
                 children: [
                   Icon(
-                    Icons.link_rounded,
+                    AppIcons.link,
                     size: 16,
                     color: scheme.onSurfaceVariant,
                   ),
@@ -759,7 +760,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     leading: CircleAvatar(
                       backgroundColor: scheme.surfaceContainerHighest,
                       child: Icon(
-                        Icons.place_outlined,
+                        AppIcons.mapPin,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),

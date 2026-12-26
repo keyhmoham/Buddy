@@ -1,3 +1,4 @@
+import '../../../../core/theme/app_icons.dart';
 import 'link_preview_card.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -910,8 +911,8 @@ class _RoomChatState extends State<RoomChat> {
                       ),
                       trailing: Icon(
                         already
-                            ? Icons.check_circle_rounded
-                            : Icons.add_circle_outline_rounded,
+                            ? AppIcons.circleCheck
+                            : AppIcons.circlePlus,
                       ),
                       onTap: () => Navigator.pop(context, b),
                     );
@@ -1058,31 +1059,31 @@ class _RoomChatState extends State<RoomChat> {
     final canSocial = actionsApi != null && m.id.isNotEmpty;
     final actions = <(IconData, String, String)>[
       if (canWrite && (actionsApi?.canReplyTo(m) ?? true))
-        (Icons.reply_rounded, appL10n.data('Reply'), 'reply'),
+        (AppIcons.reply, appL10n.data('Reply'), 'reply'),
       if (canSocial && actionsApi.canReact)
-        (Icons.add_reaction_outlined, appL10n.data('React'), 'react'),
+        (AppIcons.smilePlus, appL10n.data('React'), 'react'),
       if (widget.dependencies != null &&
           (actionsApi?.canForwardMessage(m) ?? true) &&
           (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
-        (Icons.forward_rounded, appL10n.data('Forward'), 'forward'),
-      if (m.body.trim().isNotEmpty) (Icons.copy_rounded, appL10n.data('Copy text'), 'copy'),
+        (AppIcons.forwardTo, appL10n.data('Forward'), 'forward'),
+      if (m.body.trim().isNotEmpty) (AppIcons.copy, appL10n.data('Copy text'), 'copy'),
       if (mine &&
           widget.onEdit != null &&
           canWrite &&
           (actionsApi?.canEdit(m) ?? true) &&
           m.body.trim().isNotEmpty)
-        (Icons.edit_outlined, appL10n.data('Edit'), 'edit'),
+        (AppIcons.pencil, appL10n.data('Edit'), 'edit'),
       if (m.edited &&
           widget.dependencies != null &&
           (actionsApi?.canViewEditHistory ?? true))
-        (Icons.history_rounded, appL10n.data('Edit history'), 'history'),
+        (AppIcons.history, appL10n.data('Edit history'), 'history'),
       if (canSocial &&
           actionsApi.canKeep &&
           !mine &&
           m.attachments.isNotEmpty)
-        (Icons.bookmark_add_outlined, appL10n.data('Keep files'), 'keep'),
+        (AppIcons.bookmarkPlus, appL10n.data('Keep files'), 'keep'),
       if (canSocial && actionsApi.canHide)
-        (Icons.visibility_off_outlined, appL10n.data('Hide for me'), 'hide'),
+        (AppIcons.eyeOff, appL10n.data('Hide for me'), 'hide'),
       if (widget.onDelete != null &&
           (actionsApi?.canDelete(
                 m,
@@ -1090,9 +1091,9 @@ class _RoomChatState extends State<RoomChat> {
                 moderator: widget.canModerate,
               ) ??
               (mine || widget.canModerate)))
-        (Icons.delete_outline_rounded, appL10n.data('Delete for everyone'), 'delete'),
+        (AppIcons.trash2, appL10n.data('Delete for everyone'), 'delete'),
       if (!mine && widget.onReport != null)
-        (Icons.flag_outlined, appL10n.data('Report'), 'report'),
+        (AppIcons.flag, appL10n.data('Report'), 'report'),
       if (actionsApi != null) for (final e in actionsApi.extraMessageActions(m)) (e.$1, e.$2, 'x:${e.$3}'),
     ];
     if (actions.isEmpty) return;
@@ -1175,7 +1176,7 @@ class _RoomChatState extends State<RoomChat> {
         final ok = await showAppDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(AppIcons.trash2),
             title: Text(context.l10n.deleteThisMessage),
             content: Text(context.l10n.itIsRemovedForEveryoneIn),
             actions: [
@@ -1336,7 +1337,7 @@ class _RoomChatState extends State<RoomChat> {
       child: Row(
         children: [
           Icon(
-            editing != null ? Icons.edit_outlined : Icons.reply_rounded,
+            editing != null ? AppIcons.pencil : AppIcons.reply,
             size: 18,
             color: scheme.primary,
           ),
@@ -1373,7 +1374,7 @@ class _RoomChatState extends State<RoomChat> {
               _editing = null;
               _replyTo = null;
             }),
-            icon: const Icon(Icons.close_rounded, size: 18),
+            icon: const Icon(AppIcons.close, size: 18),
           ),
         ],
       ),
@@ -1551,15 +1552,15 @@ class _RoomChatState extends State<RoomChat> {
 
         final tiles = <Widget>[
           if (_actions?.canAttach ?? true) ...[
-            _attachOption(context, Icons.photo_rounded, context.l10n.photoGif, const Color(0xFF3D8BFD), () => close(() => _pickFile(_imageTypes))),
-            _attachOption(context, Icons.videocam_rounded, context.l10n.video, const Color(0xFFE5484D), () => close(() => _pickFile(_videoTypes))),
-            _attachOption(context, Icons.audiotrack_rounded, context.l10n.audioFile, const Color(0xFFF08A24), () => close(() => _pickFile(_audioTypes))),
-            _attachOption(context, Icons.insert_drive_file_rounded, context.l10n.document, const Color(0xFF2FA3C7), () => close(() => _pickFile(_documentTypes))),
+            _attachOption(context, AppIcons.image, context.l10n.photoGif, const Color(0xFF3D8BFD), () => close(() => _pickFile(_imageTypes))),
+            _attachOption(context, AppIcons.video, context.l10n.video, const Color(0xFFE5484D), () => close(() => _pickFile(_videoTypes))),
+            _attachOption(context, AppIcons.music, context.l10n.audioFile, const Color(0xFFF08A24), () => close(() => _pickFile(_audioTypes))),
+            _attachOption(context, AppIcons.file, context.l10n.document, const Color(0xFF2FA3C7), () => close(() => _pickFile(_documentTypes))),
           ],
           for (final o in widget.attachExtras) _attachOption(context, o.icon, o.label, o.color ?? scheme.primary, () => close(o.onTap)),
           // A folder of a project computer, in the prompt's context; the agent works in it there.
-          if (_actions?.canPickFolder ?? true) _attachOption(context, Icons.folder_shared_rounded, context.l10n.projectFolder, const Color(0xFF7A6FF0), () => close(_attachFolder)),
-          if (_actions?.canDesign ?? true) _attachOption(context, Icons.auto_awesome_rounded, context.l10n.designAMessage, const Color(0xFFD65DB1), () => close(_openDesigner)),
+          if (_actions?.canPickFolder ?? true) _attachOption(context, AppIcons.folderSymlink, context.l10n.projectFolder, const Color(0xFF7A6FF0), () => close(_attachFolder)),
+          if (_actions?.canDesign ?? true) _attachOption(context, AppIcons.spark, context.l10n.designAMessage, const Color(0xFFD65DB1), () => close(_openDesigner)),
         ];
         return SafeArea(
           child: Padding(
@@ -1969,12 +1970,12 @@ class _RoomChatState extends State<RoomChat> {
           else
             Icon(
               d.mime == 'inode/directory'
-                  ? Icons.folder_shared_rounded
+                  ? AppIcons.folderSymlink
                   : d.mime.startsWith('audio/')
-                  ? Icons.mic_rounded
+                  ? AppIcons.mic
                   : d.mime.startsWith('video/')
-                  ? Icons.videocam_rounded
-                  : Icons.insert_drive_file_rounded,
+                  ? AppIcons.video
+                  : AppIcons.file,
               size: 22,
               color: AppColors.primaryOf(context),
             ),
@@ -1988,7 +1989,7 @@ class _RoomChatState extends State<RoomChat> {
                   )
                 : d.error != null
                 ? Icon(
-                    Icons.error_outline_rounded,
+                    AppIcons.circleAlert,
                     color: AppColors.dangerOf(context),
                     size: 16,
                   )
@@ -2020,7 +2021,7 @@ class _RoomChatState extends State<RoomChat> {
             visualDensity: VisualDensity.compact,
             iconSize: 14,
             onPressed: () => _removeDraft(d),
-            icon: const Icon(Icons.close_rounded),
+            icon: const Icon(AppIcons.close),
           ),
         ],
       ),
@@ -2492,7 +2493,7 @@ class _RoomChatState extends State<RoomChat> {
       return [
         PopupMenuButton<VoidCallback>(
           tooltip: context.l10n.roomActions,
-          icon: const Icon(Icons.more_horiz_rounded, size: 20),
+          icon: const Icon(AppIcons.moreHorizontal, size: 20),
           onSelected: (run) => run(),
           itemBuilder: (_) => [
             if (threads)
@@ -2501,7 +2502,7 @@ class _RoomChatState extends State<RoomChat> {
                 child: ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.forum_outlined, size: 18),
+                  leading: const Icon(AppIcons.messagesSquare, size: 18),
                   title: Text(threadsLabel),
                 ),
               ),
@@ -2511,7 +2512,7 @@ class _RoomChatState extends State<RoomChat> {
               child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.history_rounded, size: 18),
+                leading: const Icon(AppIcons.history, size: 18),
                 title: Text(context.l10n.work),
               ),
             ),
@@ -2521,7 +2522,7 @@ class _RoomChatState extends State<RoomChat> {
               child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.schedule_rounded, size: 18),
+                leading: const Icon(AppIcons.clock, size: 18),
                 title: Text(context.l10n.routines),
               ),
             ),
@@ -2536,8 +2537,8 @@ class _RoomChatState extends State<RoomChat> {
           visualDensity: VisualDensity.compact,
           isSelected: widget.threadTitle.isNotEmpty,
           onPressed: openThreads,
-          icon: const Icon(Icons.forum_outlined, size: 18),
-          selectedIcon: const Icon(Icons.forum_rounded, size: 18),
+          icon: const Icon(AppIcons.messagesSquare, size: 18),
+          selectedIcon: const Icon(AppIcons.messagesSquare, size: 18),
         ),
         const SizedBox(width: 4),
       ],
@@ -2545,14 +2546,14 @@ class _RoomChatState extends State<RoomChat> {
         tooltip: context.l10n.work,
         visualDensity: VisualDensity.compact,
         onPressed: openWork,
-        icon: const Icon(Icons.history_rounded, size: 18),
+        icon: const Icon(AppIcons.history, size: 18),
       ),
       const SizedBox(width: 4),
       IconButton.filledTonal(
         tooltip: context.l10n.routines,
         visualDensity: VisualDensity.compact,
         onPressed: openRoutines,
-        icon: const Icon(Icons.schedule_rounded, size: 18),
+        icon: const Icon(AppIcons.clock, size: 18),
       ),
     ];
   }
@@ -2602,7 +2603,7 @@ class _RoomChatState extends State<RoomChat> {
         ),
         child: Row(
           children: [
-            Icon(Icons.block_rounded, size: 18, color: scheme.onSurfaceVariant),
+            Icon(AppIcons.blocked, size: 18, color: scheme.onSurfaceVariant),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -2666,7 +2667,7 @@ class _RoomChatState extends State<RoomChat> {
                           visualDensity: VisualDensity.compact,
                           shape: const StadiumBorder(),
                           avatar: const Icon(
-                            Icons.smart_toy_outlined,
+                            AppIcons.bot,
                             size: 16,
                           ),
                           label: Text(
@@ -2752,12 +2753,12 @@ class _RoomChatState extends State<RoomChat> {
             widget.attachExtras.isNotEmpty);
     final actions = [
       _composerAction(
-        Icons.add_rounded,
+        AppIcons.plus,
         context.l10n.attachFile,
         canAttach ? (ctx) => _showAttachSheet(ctx) : null,
       ),
       _composerAction(
-        Icons.alternate_email_rounded,
+        AppIcons.at,
         context.l10n.mentionAnAgent,
         (ctx) => _pickMention(ctx),
       ),
@@ -2803,7 +2804,7 @@ class _RoomChatState extends State<RoomChat> {
           foregroundColor: scheme.onError,
         ),
         onPressed: (_work?.stopping ?? false) ? null : _stopWork,
-        icon: const Icon(Icons.stop_rounded, size: 20),
+        icon: const Icon(AppIcons.squareFilled, size: 20),
       );
     } else if (recordVoice) {
       // Empty composer: filled mic records a voice note (not STT).
@@ -2811,7 +2812,7 @@ class _RoomChatState extends State<RoomChat> {
         tooltip: context.l10n.recordAVoiceMessage,
         style: _composerSendStyle(),
         onPressed: _sending ? null : () => unawaited(_startVoiceMessage()),
-        icon: const Icon(Icons.mic_rounded, size: 20),
+        icon: const Icon(AppIcons.mic, size: 20),
       );
     } else {
       send = IconButton.filled(
@@ -2824,7 +2825,7 @@ class _RoomChatState extends State<RoomChat> {
                 height: 18,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Icon(Icons.send_rounded, size: 20),
+            : const Icon(AppIcons.send, size: 20),
       );
       if (widget.sendMenu.isNotEmpty && _editing == null) {
         // The button's own tooltip would take the long press: the tooltip is kept, but only shown by hovering.
@@ -2858,7 +2859,7 @@ class _RoomChatState extends State<RoomChat> {
             tooltip: _kbOpen ? context.l10n.botKeyboardHide : context.l10n.botKeyboardShow,
             style: _composerIconStyle(),
             onPressed: _toggleBotKeyboard,
-            icon: Icon(_kbOpen ? Icons.keyboard_alt_outlined : Icons.grid_view_rounded, size: 20),
+            icon: Icon(_kbOpen ? AppIcons.keyboard : AppIcons.layoutGrid, size: 20),
           ),
         if (dictate != null) dictate,
         send,
@@ -3029,7 +3030,7 @@ class _RoomChatState extends State<RoomChat> {
           if (mine && widget.receipts) ...[
             const SizedBox(width: 3),
             Icon(
-              seen ? Icons.done_all_rounded : Icons.done_rounded,
+              seen ? AppIcons.checkCheck : AppIcons.check,
               size: 15,
               semanticLabel: seen ? context.l10n.seen : context.l10n.sent,
               color: onPhoto ? Colors.white : (boxed ? tg.checkOut : faint),
@@ -3232,7 +3233,7 @@ class _RoomChatState extends State<RoomChat> {
                     onImageError: picture == null ? null : (_, __) {},
                     backgroundColor: ThemeRoles.wellFill(context),
                     child: Icon(
-                      Icons.person_rounded,
+                      AppIcons.person,
                       size: 17,
                       color: ThemeRoles.wellInk(context),
                     ),
@@ -3594,9 +3595,9 @@ class _ProxyOpenButton extends StatelessWidget {
               children: [
                 Icon(
                   switch (target) {
-                    WorkspacePageTarget.desk => Icons.dashboard_rounded,
-                    WorkspacePageTarget.screen => Icons.open_in_browser_rounded,
-                    WorkspacePageTarget.browser => Icons.open_in_new_rounded,
+                    WorkspacePageTarget.desk => AppIcons.layoutDashboard,
+                    WorkspacePageTarget.screen => AppIcons.externalLink,
+                    WorkspacePageTarget.browser => AppIcons.externalLink,
                   },
                   size: 16,
                   color: scheme.onPrimary,
@@ -3643,7 +3644,7 @@ class _MessagesFailed extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off_rounded, size: 36, color: scheme.onSurfaceVariant),
+            Icon(AppIcons.cloudOff, size: 36, color: scheme.onSurfaceVariant),
             const SizedBox(height: 14),
             Text(
               context.l10n.messagesCouldNotLoad,
@@ -3689,7 +3690,7 @@ class _NoMessages extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
               ),
               child: Icon(
-                Icons.forum_rounded,
+                AppIcons.messagesSquare,
                 size: 30,
                 color: ThemeRoles.wellInk(context),
               ),
@@ -3969,7 +3970,7 @@ class _LogSection extends StatelessWidget {
                       borderRadius: BorderRadius.circular(9),
                     ),
                     child: Icon(
-                      Icons.terminal_rounded,
+                      AppIcons.terminal,
                       size: 15,
                       color: ThemeRoles.wellInk(context),
                     ),
@@ -3991,7 +3992,7 @@ class _LogSection extends StatelessWidget {
                     turns: expanded ? .5 : 0,
                     duration: const Duration(milliseconds: 200),
                     child: Icon(
-                      Icons.expand_more_rounded,
+                      AppIcons.chevronDown,
                       size: 20,
                       color: scheme.onSurfaceVariant,
                     ),

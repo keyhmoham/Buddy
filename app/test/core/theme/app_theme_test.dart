@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/core/theme/app_surfaces.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/core/theme/buddy_tokens.dart';
@@ -194,14 +195,14 @@ void main() {
         home: Scaffold(
           floatingActionButton: SkyFab(
             onPressed: () {},
-            icon: Icons.edit_rounded,
+            icon: AppIcons.pencil,
             label: 'Post',
           ),
         ),
       ),
     );
     expect(find.text('Post'), findsOneWidget);
-    expect(find.byIcon(Icons.edit_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.pencil), findsOneWidget);
     final material = tester.widget<Material>(
       find
           .descendant(of: find.byType(SkyFab), matching: find.byType(Material))

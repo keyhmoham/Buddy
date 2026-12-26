@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../palette.dart';
 
 /// One entry of a legend or a tooltip.
@@ -263,7 +264,7 @@ class ChartFallback extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.insert_chart_outlined_rounded,
+              Icon(AppIcons.chartColumn,
                   size: 16, color: p.scheme.onSurfaceVariant),
               const SizedBox(width: 6),
               Flexible(

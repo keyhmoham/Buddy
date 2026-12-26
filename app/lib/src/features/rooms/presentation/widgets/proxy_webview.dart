@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_icons.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../shared/widgets/page_app_bar.dart';
 import '../../../computer/preview_view.dart';
@@ -25,7 +26,7 @@ class ProxyWebView extends StatelessWidget {
     return Scaffold(
       appBar: PageAppBar(
         leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
+          icon: const Icon(AppIcons.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),

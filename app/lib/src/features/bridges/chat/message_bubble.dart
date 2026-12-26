@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -94,7 +95,7 @@ class BridgedBubble extends StatelessWidget {
             mainAxisAlignment: mine ? MainAxisAlignment.end : MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (selecting) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: selected ? scheme.primary : scheme.outline)),
+              if (selecting) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: Icon(selected ? AppIcons.circleCheck : AppIcons.circle, size: 20, color: selected ? scheme.primary : scheme.outline)),
               if (showAvatar) Padding(padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs), child: _SenderAvatar(sender: m.sender, api: api, visible: entry.last)),
               Flexible(
                 child: ConstrainedBox(
@@ -135,7 +136,7 @@ class BridgedBubble extends StatelessWidget {
     if (m.replyTo.isNotEmpty && !m.redacted) children.add(_quote(context, fg));
     if (m.redacted) {
       children.add(Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.block_rounded, size: 14, color: fg.withValues(alpha: .6)),
+        Icon(AppIcons.blocked, size: 14, color: fg.withValues(alpha: .6)),
         const SizedBox(width: 6),
         Flexible(child: Text(context.l10n.thisMessageWasDeleted, style: text.copyWith(fontStyle: FontStyle.italic, color: fg.withValues(alpha: .6)))),
       ]));
@@ -157,7 +158,7 @@ class BridgedBubble extends StatelessWidget {
         ));
       }
       if (m.location.isNotEmpty && slots?.body == null) {
-        children.add(Padding(padding: const EdgeInsets.only(top: 2), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.place_rounded, size: 16, color: fg), const SizedBox(width: 4), Flexible(child: Text(m.location, style: text))])));
+        children.add(Padding(padding: const EdgeInsets.only(top: 2), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(AppIcons.mapPin, size: 16, color: fg), const SizedBox(width: 4), Flexible(child: Text(m.location, style: text))])));
       }
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) {
         children.add(_node(n));
@@ -346,7 +347,7 @@ class _SwipeToReplyState extends State<_SwipeToReply> {
           Positioned(
             left: widget.mine ? null : 8,
             right: widget.mine ? 8 : null,
-            child: Opacity(opacity: (_dx.abs() / _trigger).clamp(0.0, 1.0), child: Icon(Icons.reply_rounded, color: scheme.primary)),
+            child: Opacity(opacity: (_dx.abs() / _trigger).clamp(0.0, 1.0), child: Icon(AppIcons.reply, color: scheme.primary)),
           ),
         Transform.translate(offset: Offset(_dx, 0), child: widget.child),
       ]),

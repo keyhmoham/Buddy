@@ -1,6 +1,7 @@
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/core/settings/app_settings.dart';
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:buddy/src/shared/widgets/profile_menu.dart';
@@ -40,8 +41,8 @@ void main() {
     expect(find.byType(SettingsScreen), findsOneWidget);
     // The section list of the whole Settings is not there; the page has a Back.
     expect(find.text('Appearance'), findsNothing);
-    expect(find.byIcon(Icons.arrow_back_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    expect(find.byIcon(AppIcons.chevronBack), findsOneWidget);
+    await tester.tap(find.byIcon(AppIcons.chevronBack));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);

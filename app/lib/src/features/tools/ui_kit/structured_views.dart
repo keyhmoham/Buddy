@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import 'palette.dart';
 import 'values.dart';
 
@@ -58,7 +59,7 @@ class _TreeViewState extends State<TreeView> {
               width: 20,
               child: kids.isEmpty
                   ? null
-                  : Icon(open ? Icons.expand_more : Icons.chevron_right,
+                  : Icon(open ? AppIcons.chevronDown : AppIcons.chevronForward,
                       size: 18, color: p.textSecondary),
             ),
             if (icon != null) ...[
@@ -149,7 +150,7 @@ class _JsonViewState extends State<JsonView> {
             padding: indent,
             // Inside a horizontal scroll: rows size to their content.
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(open ? Icons.arrow_drop_down : Icons.arrow_right,
+              Icon(open ? AppIcons.chevronDown : AppIcons.chevronForward,
                   size: 16, color: p.textSecondary),
               Text.rich(TextSpan(children: [
                 keySpan,
@@ -265,7 +266,7 @@ class CodeBlock extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 iconSize: 16,
                 tooltip: context.l10n.copy,
-                icon: const Icon(Icons.copy_rounded),
+                icon: const Icon(AppIcons.copy),
                 onPressed: () => Clipboard.setData(ClipboardData(text: code)),
               ),
             ]),

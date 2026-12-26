@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
@@ -86,7 +87,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
             IconButton(
               tooltip: context.l10n.download,
               onPressed: () => _download(context),
-              icon: const Icon(Icons.download_rounded),
+              icon: const Icon(AppIcons.download),
             ),
         ],
       ),
@@ -108,7 +109,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
                   url: _url,
                   headers: widget.headers,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image,
+                  errorBuilder: (_, __, ___) => const Icon(AppIcons.imageOff,
                       color: Colors.white54, size: 64)),
         ),
       );
@@ -119,7 +120,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.videocam_outlined,
+            const Icon(AppIcons.video,
                 color: Colors.white54, size: 64),
             const SizedBox(height: 12),
             Text('${file.name} · ${file.humanSize}',
@@ -142,8 +143,8 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
               IconButton(
                 icon: Icon(
                   v.value.isPlaying
-                      ? Icons.pause_circle_filled
-                      : Icons.play_circle_fill_rounded,
+                      ? AppIcons.circlePause
+                      : AppIcons.circlePlay,
                   color: Colors.white,
                   size: 52,
                 ),
@@ -159,7 +160,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
               ),
               const SizedBox(width: 12),
               IconButton(
-                icon: const Icon(Icons.replay_rounded,
+                icon: const Icon(AppIcons.rotateCcw,
                     color: Colors.white, size: 34),
                 onPressed: () => v.seekTo(Duration.zero),
               ),
@@ -177,7 +178,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
           borderRadius: AppShape.borderRadius(context, 16),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(file.isVoice ? Icons.mic_rounded : Icons.music_note_rounded,
+          Icon(file.isVoice ? AppIcons.mic : AppIcons.music,
               color: AppColors.primaryOf(context), size: 40),
           const SizedBox(height: 8),
           Text(file.name, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -200,7 +201,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         borderRadius: AppShape.borderRadius(context, 16),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.insert_drive_file_outlined,
+        Icon(AppIcons.file,
             color: AppColors.primaryOf(context), size: 40),
         const SizedBox(height: 8),
         Text(file.name,
@@ -212,7 +213,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: () => _download(context),
-          icon: const Icon(Icons.download_rounded),
+          icon: const Icon(AppIcons.download),
           label: Text(context.l10n.download),
         ),
       ]),

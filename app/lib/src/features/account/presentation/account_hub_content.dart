@@ -4,6 +4,7 @@ import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -109,7 +110,6 @@ class _AccountHubContentState extends State<AccountHubContent> {
   Widget _accountGroups() {
     final me = _map(widget.results['auth.me']);
     final config = _map(widget.results['auth.config']);
-    final scheme = Theme.of(context).colorScheme;
     final verified = me['email_verified'] == true;
     final providers = _list(config['providers']).join(', ');
     return Column(
@@ -117,7 +117,6 @@ class _AccountHubContentState extends State<AccountHubContent> {
       children: [
         SettingsGroup(
           caption: context.l10n.identity,
-          dividerIndent: AppSpacing.md,
           children: [
             SettingsInfoRow(
               label: context.l10n.username,
@@ -129,8 +128,8 @@ class _AccountHubContentState extends State<AccountHubContent> {
               trailing: SettingsPill(
                 verified ? context.l10n.verified : context.l10n.notVerified,
                 icon: verified
-                    ? Icons.check_circle_outline_rounded
-                    : Icons.error_outline_rounded,
+                    ? AppIcons.circleCheck
+                    : AppIcons.circleAlert,
                 color: verified
                     ? AppColors.successOf(context)
                     : AppColors.warningOf(context),
@@ -145,7 +144,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
           children: [
             if (!verified)
               QuietTile(
-                icon: Icons.mark_email_unread_outlined,
+                icon: AppIcons.mail,
                 label: context.l10n.sendVerificationEmail,
                 subtitle:
                     context.l10n.confirmThatEmailIsYours('${me['email'] ?? context.l10n.yourEmail}'),
@@ -153,7 +152,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                     widget.onAction('auth', 'send_verification', const {}),
               ),
             QuietTile(
-              icon: Icons.person_outline,
+              icon: AppIcons.person,
               label: context.l10n.editIdentity,
               subtitle: context.l10n.usernameAndEmail,
               onTap: () => widget.onAction('auth', 'profile_update', {
@@ -163,7 +162,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
               }),
             ),
             QuietTile(
-              icon: Icons.password_rounded,
+              icon: AppIcons.rectangleEllipsis,
               label: context.l10n.changePassword,
               onTap: () => widget.onAction('auth', 'profile_update', const {
                 '_mode': 'password',
@@ -178,14 +177,13 @@ class _AccountHubContentState extends State<AccountHubContent> {
                 context.l10n.keepsProjectInvitationsDirectMessagesAnd,
             children: [
               QuietTile(
-                icon: Icons.notifications_active_outlined,
+                icon: AppIcons.bellRing,
                 label: context.l10n.enableOnThisDevice,
                 onTap: () => widget.onNotifications(true),
               ),
               QuietTile(
-                icon: Icons.notifications_off_outlined,
+                icon: AppIcons.bellOff,
                 label: context.l10n.disableOnThisDevice,
-                accent: scheme.onSurfaceVariant,
                 onTap: () => widget.onNotifications(false),
               ),
             ],
@@ -196,7 +194,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
               context.l10n.permanentlyDeletesYourIdentityProjectsOwned,
           children: [
             QuietTile(
-              icon: Icons.delete_forever_outlined,
+              icon: AppIcons.trash2,
               label: context.l10n.deleteAccount,
               danger: true,
               onTap: () => widget.onAction('auth', 'account_delete', {
@@ -238,7 +236,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
     }
 
     final addCredits = action(
-      Icons.add_card_rounded,
+      AppIcons.creditCard,
       context.l10n.addCredits,
       () => widget.onAction('finance', 'purchase_confirm', const {}),
       primary: !bale,
@@ -246,7 +244,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
     );
     final payWithBale = bale
         ? action(
-            Icons.payments_outlined,
+            AppIcons.banknote,
             context.l10n.buyWithBale,
             widget.onBalePay,
             primary: true,
@@ -382,11 +380,11 @@ class _AccountHubContentState extends State<AccountHubContent> {
             ),
             child: Row(
               children: [
-                stat(Icons.lock_outline_rounded, context.l10n.locked, locked),
+                stat(AppIcons.lock, context.l10n.locked, locked),
                 divider,
-                stat(Icons.shopping_bag_outlined, context.l10n.bought, bought),
+                stat(AppIcons.shoppingBag, context.l10n.bought, bought),
                 divider,
-                stat(Icons.local_fire_department_outlined, context.l10n.spent, spent),
+                stat(AppIcons.flame, context.l10n.spent, spent),
               ],
             ),
           ),
@@ -439,7 +437,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
             children: [
               for (final g in expiring)
                 QuietTile(
-                  icon: Icons.hourglass_bottom_rounded,
+                  icon: AppIcons.hourglass,
                   label: '${g['base_description'] ?? 'Granted credits'}',
                   subtitle: context.l10n.expires2(_date(g['expires_at'])),
                   trailing: Text(
@@ -452,7 +450,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
         SettingsGroup(
           children: [
             QuietTile(
-              icon: Icons.volunteer_activism_outlined,
+              icon: AppIcons.handHeart,
               label: context.l10n.complimentaryCredits,
               subtitle: pending.isEmpty
                   ? context.l10n.askTheNodeAdminForFree
@@ -472,7 +470,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
           children: activity.isEmpty
               ? [
                   SettingsEmpty(
-                    icon: Icons.receipt_long_outlined,
+                    icon: AppIcons.receiptText,
                     title: context.l10n.noWalletActivityYet,
                     message: context.l10n.topUpsGrantsAndSpendingWill,
                   ),
@@ -481,11 +479,8 @@ class _AccountHubContentState extends State<AccountHubContent> {
                   for (final e in activity.take(shown))
                     QuietTile(
                       icon: _num(e['amount']) >= 0
-                          ? Icons.south_west_rounded
-                          : Icons.north_east_rounded,
-                      accent: _num(e['amount']) >= 0
-                          ? AppColors.successOf(context)
-                          : null,
+                          ? AppIcons.arrowDownLeft
+                          : AppIcons.arrowUpRight,
                       label: '${e['description'] ?? ''}'.isEmpty
                           ? context.l10n.walletEntry
                           : '${e['description']}',
@@ -511,7 +506,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
             children: [
               for (final p in purchases)
                 QuietTile(
-                  icon: Icons.receipt_long_outlined,
+                  icon: AppIcons.receiptText,
                   label: '${p['product_id'] ?? p['product'] ?? 'Credit pack'}',
                   subtitle:
                       '${_date(p['created_at'])} · ${p['status'] ?? 'credited'}',
@@ -541,14 +536,14 @@ class _AccountHubContentState extends State<AccountHubContent> {
       children: usage.isEmpty
           ? [
               SettingsEmpty(
-                icon: Icons.query_stats_outlined,
+                icon: AppIcons.chartLine,
                 title: context.l10n.noProjectUsageYet,
               ),
             ]
           : [
               for (final p in usage)
                 QuietTile(
-                  icon: Icons.folder_outlined,
+                  icon: AppIcons.folder,
                   label: '${p['space_name'] ?? p['name'] ?? 'Project'}',
                   subtitle:
                       context.l10n.agentModels(_credits(p['agent_time']), _credits(p['llm'])),
@@ -572,7 +567,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
       return AdminEmptyState(
         context.l10n.noInvitations,
         context.l10n.newProjectInvitationsWillAppearHere,
-        icon: Icons.mark_email_read_outlined,
+        icon: AppIcons.mailCheck,
       );
     return Column(
       children: [
@@ -599,7 +594,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                           foregroundImage: picture,
                           onImageError: picture == null ? null : (_, __) {},
                           child: Icon(
-                            Icons.folder_shared_outlined,
+                            AppIcons.folderSymlink,
                             color: ThemeRoles.wellInk(context),
                           ),
                         ),
@@ -723,7 +718,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
           const SizedBox(height: 18),
           AdminSectionCard(
             title: context.l10n.creditsThatExpire,
-            icon: Icons.hourglass_bottom_rounded,
+            icon: AppIcons.hourglass,
             subtitle:
                 context.l10n.grantedCreditsAreUsedFirstAnd,
             child: Column(
@@ -747,7 +742,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
               FilledButton.icon(
                 key: const Key('wallet-bale-pay-wide'),
                 onPressed: widget.onBalePay,
-                icon: const Icon(Icons.payments_outlined, size: 17),
+                icon: const Icon(AppIcons.banknote, size: 17),
                 label: Text(context.l10n.buyWithBale),
               ),
               const SizedBox(width: 8),
@@ -755,7 +750,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
             FilledButton.icon(
               onPressed: () =>
                   widget.onAction('finance', 'purchase_confirm', const {}),
-              icon: const Icon(Icons.add_card_rounded, size: 17),
+              icon: const Icon(AppIcons.creditCard, size: 17),
               label: Text(context.l10n.addCredits),
             ),
           ],
@@ -806,7 +801,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                   children: [
                     for (final p in purchases)
                       QuietTile(
-                        icon: Icons.receipt_long_outlined,
+                        icon: AppIcons.receiptText,
                         label:
                             '${p['product_id'] ?? p['product'] ?? 'Credit pack'}',
                         subtitle: _date(p['created_at']),
@@ -944,7 +939,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                   ? null
                   : () =>
                         widget.onAction('finance', 'credit_request', const {}),
-              icon: const Icon(Icons.volunteer_activism_outlined, size: 17),
+              icon: const Icon(AppIcons.handHeart, size: 17),
               label: Text(
                 pending.isNotEmpty ? context.l10n.requestPending : context.l10n.applyForCredits,
               ),
@@ -1000,7 +995,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                   'handle': me['handle'],
                   'email': me['email'],
                 }),
-                icon: const Icon(Icons.person_outline, size: 17),
+                icon: const Icon(AppIcons.person, size: 17),
                 label: Text(context.l10n.editIdentity),
               ),
               OutlinedButton.icon(
@@ -1009,7 +1004,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                   'profile_update',
                   const {'_mode': 'password'},
                 ),
-                icon: const Icon(Icons.password_rounded, size: 17),
+                icon: const Icon(AppIcons.rectangleEllipsis, size: 17),
                 label: Text(context.l10n.changePassword),
               ),
             ],
@@ -1053,7 +1048,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
               onPressed: () => widget.onAction('auth', 'account_delete', {
                 'confirmation': 'DELETE',
               }),
-              icon: const Icon(Icons.delete_forever_outlined),
+              icon: const Icon(AppIcons.trash2),
               label: Text(context.l10n.deleteAccount),
             ),
           ),

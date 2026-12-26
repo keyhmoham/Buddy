@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../core/theme/design_palette.dart';
 import '../../../data/models/bot.dart';
-import '../../../shared/widgets/design/line_icon.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../explore/explore_text.dart';
 import '../../../shared/widgets/app_form.dart';
@@ -349,18 +349,18 @@ class AgentsScreenState extends State<AgentsScreen> {
     final running = bot.status == 'running';
     final picked = await showButtonMenu<VoidCallback>(anchor, [
       if (bot.isAgent)
-        menuItem(() => _chat(bot), LineIcons.chat, l.chat)
+        menuItem(() => _chat(bot), AppIcons.chat, l.chat)
       else
-        menuItem(() => _openApp(bot), LineIcons.miniApps, l.open),
+        menuItem(() => _openApp(bot), AppIcons.miniApps, l.open),
       menuItem(
         () => bot.isAgent ? _editAgent(bot) : _editTool(bot),
-        LineIcons.compose,
+        AppIcons.compose,
         l.edit,
       ),
       if (bot.isAgent)
         menuItem(
           () => _lifecycle(bot, running ? 'stop' : 'start'),
-          running ? LineIcons.close : LineIcons.send,
+          running ? AppIcons.close : AppIcons.send,
           running ? l.stop : l.start,
         ),
     ]);
@@ -392,7 +392,7 @@ class AgentsScreenState extends State<AgentsScreen> {
     ),
     end: Builder(
       builder: (anchor) => RoundAction(
-        icon: LineIcons.moreHorizontal,
+        icon: AppIcons.moreHorizontal,
         iconSize: 20,
         tooltip: context.l10n.more,
         onPressed: () => _menu(anchor, bot),
@@ -425,7 +425,7 @@ class AgentsScreenState extends State<AgentsScreen> {
         children: [
           if (_error != null)
             NothingHere(
-              icon: LineIcons.warning,
+              icon: AppIcons.warning,
               title: exploreText(
                 context,
                 'Your bots did not load',
@@ -439,7 +439,7 @@ class AgentsScreenState extends State<AgentsScreen> {
           else if (bots.isEmpty)
             words.isNotEmpty
                 ? NothingHere(
-                    icon: LineIcons.search,
+                    icon: AppIcons.search,
                     title: exploreText(
                       context,
                       'Nothing found',
@@ -447,7 +447,7 @@ class AgentsScreenState extends State<AgentsScreen> {
                     ),
                   )
                 : NothingHere(
-                    icon: LineIcons.bot,
+                    icon: AppIcons.bot,
                     title: exploreText(
                       context,
                       'No bots of yours yet',
@@ -594,7 +594,7 @@ class _ProfileFormState extends State<_ProfileForm> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: Icons.edit_outlined,
+        icon: AppIcons.pencil,
         title: context.l10n.editApp,
         subtitle: context.l10n.itsNameAndWhatPeopleAnd,
         submit: context.l10n.saveChanges,
@@ -715,7 +715,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                     border: Border.all(
                         color: statusColor.withValues(alpha: .28)),
                   ),
-                  child: Icon(Icons.smart_toy_outlined,
+                  child: Icon(AppIcons.bot,
                       size: 20, color: statusColor),
                 ),
                 const SizedBox(width: 12),
@@ -747,7 +747,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                 IconButton.filledTonal(
                   tooltip: context.l10n.close,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ]),
             ),
@@ -762,7 +762,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                       child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.forum_outlined,
+                            Icon(AppIcons.messagesSquare,
                                 size: 36, color: scheme.onSurfaceVariant),
                             const SizedBox(height: 10),
                             Text(context.l10n.askAnything(bot.name),
@@ -824,7 +824,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filled(
-                    onPressed: _send, icon: const Icon(Icons.send_rounded)),
+                    onPressed: _send, icon: const Icon(AppIcons.send)),
               ]),
             ),
           ]),

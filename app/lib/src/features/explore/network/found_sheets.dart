@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import '../../../core/l10n/when.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
@@ -76,7 +77,7 @@ class FoundPicture extends StatelessWidget {
       image: cachedNetworkImage(url, cacheWidth: cacheWidth),
       fit: BoxFit.cover,
       frameBuilder: (_, child, frame, now) => frame != null || now ? child : ColoredBox(color: scheme.surfaceContainerHighest),
-      errorBuilder: (_, __, ___) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant)),
+      errorBuilder: (_, __, ___) => ColoredBox(color: scheme.surfaceContainerHighest, child: Icon(AppIcons.imageOff, color: scheme.onSurfaceVariant)),
     );
   }
 }
@@ -87,7 +88,7 @@ class PlayMark extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => Container(width: size, height: size, decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: Icon(Icons.play_arrow_rounded, size: size * .68, color: Colors.white));
+  Widget build(BuildContext context) => Container(width: size, height: size, decoration: const BoxDecoration(color: Colors.black54, shape: BoxShape.circle), child: Icon(AppIcons.play, size: size * .68, color: Colors.white));
 }
 
 /// Keeps what the network marked sensitive covered until the person asks for it.
@@ -108,12 +109,12 @@ class _SensitiveCoverState extends State<SensitiveCover> {
     if (!widget.covered || _shown) return widget.child;
     final scheme = Theme.of(context).colorScheme;
     // The picture is not even loaded while it is covered.
-    if (widget.compact) return ColoredBox(color: scheme.surfaceContainerHighest, child: Center(child: Icon(Icons.visibility_off_outlined, color: scheme.onSurfaceVariant)));
+    if (widget.compact) return ColoredBox(color: scheme.surfaceContainerHighest, child: Center(child: Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant)));
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
       decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(16)),
       child: Column(children: [
-        Icon(Icons.visibility_off_outlined, color: scheme.onSurfaceVariant),
+        Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant),
         const SizedBox(height: 8),
         Text(exploreText(context, 'Marked as sensitive by the network', 'این شبکه آن را حساس علامت زده است'), textAlign: TextAlign.center),
         TextButton(onPressed: () => setState(() => _shown = true), child: Text(exploreText(context, 'Show it', 'نمایش'))),
@@ -135,10 +136,10 @@ class FoundCounts extends StatelessWidget {
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     Widget one(IconData i, int n) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: size + 2, color: color), const SizedBox(width: 3), Text(shortCount(context, n), style: TextStyle(fontSize: size, color: color))]);
     return Wrap(spacing: 12, children: [
-      if (hit.likes > 0) one(Icons.favorite_border_rounded, hit.likes),
-      if (hit.reposts > 0) one(Icons.repeat_rounded, hit.reposts),
-      if (hit.replies > 0) one(Icons.chat_bubble_outline_rounded, hit.replies),
-      if (hit.views > 0) one(Icons.visibility_outlined, hit.views),
+      if (hit.likes > 0) one(AppIcons.heart, hit.likes),
+      if (hit.reposts > 0) one(AppIcons.repeat, hit.reposts),
+      if (hit.replies > 0) one(AppIcons.chat, hit.replies),
+      if (hit.views > 0) one(AppIcons.eye, hit.views),
     ]);
   }
 }

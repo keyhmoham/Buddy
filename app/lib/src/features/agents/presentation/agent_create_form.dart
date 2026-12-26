@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/llm_provider.dart';
 import '../../../shared/pet/pet_creator.dart';
 import '../../../shared/pet/pet_look.dart';
@@ -225,12 +226,12 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
       _provider?.models.where((m) => m.id == model).firstOrNull;
 
   static const _capabilityPool = [
-    ('Research', Icons.travel_explore_rounded),
-    ('Writing', Icons.edit_note_rounded),
-    ('Coordination', Icons.hub_outlined),
-    ('Coding', Icons.code_rounded),
-    ('Reports', Icons.description_outlined),
-    ('Monitoring', Icons.visibility_outlined),
+    ('Research', AppIcons.search),
+    ('Writing', AppIcons.notebookPen),
+    ('Coordination', AppIcons.hub),
+    ('Coding', AppIcons.code),
+    ('Reports', AppIcons.fileText),
+    ('Monitoring', AppIcons.eye),
   ];
 
   @override
@@ -287,7 +288,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
 
   @override
   Widget build(BuildContext context) => AppFormFrame(
-        icon: editing ? Icons.edit_outlined : Icons.smart_toy_outlined,
+        icon: editing ? AppIcons.pencil : AppIcons.bot,
         title: editing ? context.l10n.editAgent : context.l10n.createAgent,
         subtitle: editing
             ? context.l10n.changesApplyToItsNextConversation
@@ -362,7 +363,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
                 // Capabilities it was given elsewhere stay choosable.
                 for (final c in capabilities)
                   if (!_capabilityPool.any((p) => p.$1 == c))
-                    (c, Icons.extension_outlined),
+                    (c, AppIcons.puzzle),
               ])
                 FilterChip(
                   avatar: Icon(icon, size: 17),
@@ -419,7 +420,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
           }),
           choices: [
             for (final p in catalog)
-              AppChoice(p.id, p.name, icon: Icons.hub_outlined),
+              AppChoice(p.id, p.name, icon: AppIcons.hub),
           ],
         ),
       AppChoiceField<String>(
@@ -431,7 +432,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
         onChanged: (v) => setState(() => model = v),
         choices: [
           for (final m in provider?.models ?? const <LlmModel>[])
-            AppChoice(m.id, m.label, icon: Icons.memory_rounded),
+            AppChoice(m.id, m.label, icon: AppIcons.brain),
         ],
       ),
     ];

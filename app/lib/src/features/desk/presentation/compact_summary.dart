@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_icons.dart';
 import 'frontend_presentation.dart';
 
 String _s(Object? v) => v == null ? '' : '$v';
@@ -23,14 +24,14 @@ num? _toNum(Object? value) {
 IconData? _iconOf(String name) {
   if (name.isEmpty) return null;
   return switch (name) {
-    'language' => Icons.language_rounded,
-    'computer' => Icons.computer_rounded,
-    'apps' || 'app' => Icons.apps_rounded,
-    'web' => Icons.public_rounded,
-    'file' || 'description' => Icons.description_outlined,
-    'dashboard' => Icons.dashboard_customize_outlined,
-    'widgets' => Icons.widgets_outlined,
-    _ => Icons.widgets_outlined,
+    'language' => AppIcons.globe,
+    'computer' => AppIcons.monitor,
+    'apps' || 'app' => AppIcons.layoutGrid,
+    'web' => AppIcons.globe,
+    'file' || 'description' => AppIcons.fileText,
+    'dashboard' => AppIcons.layoutDashboard,
+    'widgets' => AppIcons.miniApps,
+    _ => AppIcons.miniApps,
   };
 }
 

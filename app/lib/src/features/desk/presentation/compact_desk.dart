@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
 import '../../../elpian/core/media.dart';
 import '../../../shared/widgets/overlay_panels.dart';
+import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/sky_ui.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
@@ -540,7 +542,7 @@ class CompactDeskState extends State<CompactDesk> {
             right: 12,
             child: Chip(
               avatar: Icon(
-                Icons.cloud_off_rounded,
+                AppIcons.cloudOff,
                 size: 16,
                 color: scheme.error,
               ),
@@ -677,7 +679,7 @@ class CompactWidgetTile extends StatelessWidget {
               iconSize: 18,
               onPressed: onMenu,
               icon: Icon(
-                Icons.more_horiz_rounded,
+                AppIcons.moreHorizontal,
                 color: scheme.onSurfaceVariant,
               ),
             ),
@@ -750,7 +752,7 @@ class CompactWidgetTile extends StatelessWidget {
                                 padding: EdgeInsets.zero,
                                 iconSize: 16,
                                 onPressed: onMenu,
-                                icon: const Icon(Icons.more_horiz_rounded),
+                                icon: const Icon(AppIcons.moreHorizontal),
                               ),
                             ),
                         ],
@@ -850,20 +852,20 @@ class _WindowSheet extends StatelessWidget {
                   if (pinned)
                     SoftMetaChip(
                       label: context.l10n.pinned,
-                      icon: Icons.push_pin,
+                      icon: AppIcons.pinFilled,
                       accent: scheme.primary,
                     ),
                   IconButton(
                     tooltip: pinned ? context.l10n.unpin : context.l10n.pinToThePinnedDesk,
                     onPressed: () => controller.togglePin(w),
                     icon: Icon(
-                      pinned ? Icons.push_pin : Icons.push_pin_outlined,
+                      pinned ? AppIcons.pinFilled : AppIcons.pin,
                     ),
                   ),
                   IconButton(
                     tooltip: context.l10n.minimize,
                     onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.minimize_rounded),
+                    icon: const Icon(AppIcons.minus),
                   ),
                 ],
               ),
@@ -1003,18 +1005,13 @@ class _WidgetMenuState extends State<_WidgetMenu> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     label(context.l10n.size),
-                    SegmentedButton<String>(
-                      segments: [
+                    SegmentedChoice<String>(
+                      choices: {
                         for (final s in DeskCompact.sizes)
-                          ButtonSegment(value: s, label: Text(context.l10n.data(_sizeLabels[s]!))),
-                      ],
-                      selected: {_size},
-                      onSelectionChanged: (v) => _set(size: v.first),
-                      showSelectedIcon: false,
-                      style: const ButtonStyle(
-                        visualDensity: VisualDensity.compact,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
+                          s: context.l10n.data(_sizeLabels[s]!),
+                      },
+                      value: _size,
+                      onChanged: (v) => _set(size: v),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     label(context.l10n.shape),
@@ -1096,7 +1093,7 @@ class _WidgetMenuState extends State<_WidgetMenu> {
                       Navigator.of(context).pop();
                       widget.onOpen();
                     },
-                    icon: const Icon(Icons.open_in_full_rounded, size: 18),
+                    icon: const Icon(AppIcons.maximize2, size: 18),
                     label: Text(context.l10n.open),
                   ),
                 ),
@@ -1108,7 +1105,7 @@ class _WidgetMenuState extends State<_WidgetMenu> {
                     Navigator.of(context).pop();
                   },
                   icon: Icon(
-                    widget.pinned ? Icons.push_pin : Icons.push_pin_outlined,
+                    widget.pinned ? AppIcons.pinFilled : AppIcons.pin,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
@@ -1124,7 +1121,7 @@ class _WidgetMenuState extends State<_WidgetMenu> {
                     widget.onClose();
                     Navigator.of(context).pop();
                   },
-                  icon: const Icon(Icons.delete_outline_rounded),
+                  icon: const Icon(AppIcons.trash2),
                 ),
               ],
             ),

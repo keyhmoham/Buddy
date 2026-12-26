@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
 import 'package:buddy/src/features/bridges/network_mark.dart';
@@ -162,7 +163,7 @@ void main() {
     await open(tester, api: api);
     final pinned = tester.getTopLeft(find.text('Pixel Guild')).dy;
     expect(pinned, lessThan(tester.getTopLeft(find.text('Dana Whitfield')).dy), reason: 'pinned first, whatever its age');
-    expect(find.byIcon(Icons.push_pin_rounded), findsWidgets);
+    expect(find.byIcon(AppIcons.pinFilled), findsWidgets);
     expect(find.byIcon(Icons.notifications_off_rounded), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
@@ -173,7 +174,7 @@ void main() {
     expect(tester.getTopLeft(find.text('Family')).dy, greaterThan(tester.getTopLeft(find.text('Dana Whitfield')).dy));
     await tester.longPress(find.text('Family'));
     await tester.pump(const Duration(milliseconds: 400));
-    await tester.tap(find.byIcon(Icons.push_pin_outlined));
+    await tester.tap(find.byIcon(AppIcons.pin));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.getTopLeft(find.text('Family')).dy, lessThan(tester.getTopLeft(find.text('Dana Whitfield')).dy));

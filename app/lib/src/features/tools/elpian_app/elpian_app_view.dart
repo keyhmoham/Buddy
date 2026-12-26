@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/buddy_tokens.dart';
 import '../../../core/theme/theme_pack.dart';
 import '../../../data/services/buddy_service.dart';
@@ -277,7 +278,7 @@ class _ElpianAppViewState extends State<ElpianAppView> {
       // A widget says it quietly; the full app explains.
       return compact
           ? Center(
-              child: Icon(Icons.cloud_off_rounded,
+              child: Icon(AppIcons.cloudOff,
                   color: Theme.of(context).colorScheme.onSurfaceVariant))
           : _AppError(error: error, onRetry: _load);
     }
@@ -301,7 +302,7 @@ class _ElpianAppViewState extends State<ElpianAppView> {
       loadingWidget: loading,
       errorBuilder: (e) => compact
           ? Center(
-              child: Icon(Icons.error_outline_rounded,
+              child: Icon(AppIcons.circleAlert,
                   color: Theme.of(context).colorScheme.error))
           : _AppError(error: e, onRetry: _load),
     );
@@ -326,7 +327,7 @@ class _AppError extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.error_outline_rounded, color: scheme.error),
+          Icon(AppIcons.circleAlert, color: scheme.error),
           const SizedBox(height: 8),
           const Text('Could not open the app',
               style: TextStyle(fontWeight: FontWeight.w800)),

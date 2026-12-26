@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_icons.dart';
 import 'buddy_tokens.dart';
 import 'shell_layout.dart';
 import 'theme_ui_spec.dart';
@@ -47,31 +48,31 @@ class ShellTabMeta {
   static const assistant = ShellTabMeta(
     FeatureSlots.homeAssistant,
     'Assistant',
-    Icons.auto_awesome_rounded,
+    AppIcons.spark,
   );
 
   static const home = <String, ShellTabMeta>{
     FeatureSlots.homeChats:
-        ShellTabMeta(FeatureSlots.homeChats, 'Chats', Icons.forum_rounded),
+        ShellTabMeta(FeatureSlots.homeChats, 'Chats', AppIcons.messagesSquare),
     FeatureSlots.homeExplore: ShellTabMeta(
-        FeatureSlots.homeExplore, 'Explore', Icons.travel_explore_rounded),
+        FeatureSlots.homeExplore, 'Explore', AppIcons.search),
     FeatureSlots.homeYou:
-        ShellTabMeta(FeatureSlots.homeYou, 'You', Icons.person_rounded),
+        ShellTabMeta(FeatureSlots.homeYou, 'You', AppIcons.person),
   };
 
   static const settings = <String, ShellTabMeta>{
     FeatureSlots.settingsAppearance: ShellTabMeta(
         FeatureSlots.settingsAppearance,
         'Appearance',
-        Icons.palette_outlined),
+        AppIcons.palette),
     FeatureSlots.settingsAccount: ShellTabMeta(
-        FeatureSlots.settingsAccount, 'Account', Icons.person_outline_rounded),
+        FeatureSlots.settingsAccount, 'Account', AppIcons.person),
     FeatureSlots.settingsNotifications: ShellTabMeta(
         FeatureSlots.settingsNotifications,
         'Notifications',
-        Icons.notifications_outlined),
+        AppIcons.bell),
     FeatureSlots.settingsAdvanced: ShellTabMeta(
-        FeatureSlots.settingsAdvanced, 'Advanced', Icons.tune_rounded),
+        FeatureSlots.settingsAdvanced, 'Advanced', AppIcons.filter),
   };
 }
 

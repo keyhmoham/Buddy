@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/llm_provider.dart';
 import '../../../data/services/buddy_service.dart';
@@ -129,7 +131,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
     if (_error != null) {
       return Center(
           child: AdminEmptyState(context.l10n.couldNotLoadProviders, _error!,
-              icon: Icons.cloud_off_rounded));
+              icon: AppIcons.cloudOff));
     }
     final enabled = _providers.where((p) => p.enabled).length;
     final missing = _providers.where((p) => !p.hasKey).length;
@@ -141,19 +143,19 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
           AdminStatCard(
               label: context.l10n.providers,
               value: '${_providers.length}',
-              icon: Icons.hub_rounded,
+              icon: AppIcons.hub,
               hint: '$enabled enabled',
               progress: _providers.isEmpty ? 0 : enabled / _providers.length),
           AdminStatCard(
               label: context.l10n.models,
               value: '$models',
-              icon: Icons.memory_rounded,
+              icon: AppIcons.brain,
               tone: AppColors.cyanOf(context),
               hint: context.l10n.pricesAreSetUnderModels),
           AdminStatCard(
               label: context.l10n.missingKeys,
               value: '$missing',
-              icon: Icons.key_off_rounded,
+              icon: AppIcons.keyRound,
               tone: missing > 0 ? AppColors.dangerOf(context) : AppColors.successOf(context),
               hint:
                   missing > 0 ? context.l10n.agentsCannotUseThese : context.l10n.everyKeyIsSet),
@@ -166,7 +168,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
           );
           final add = FilledButton.icon(
             onPressed: () => _edit(),
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(AppIcons.plus, size: 18),
             label: AdminText(context.l10n.addProvider),
           );
           if (constraints.maxWidth < 560) {
@@ -184,7 +186,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
         if (_providers.isEmpty)
           AdminEmptyState(context.l10n.noProvidersYet,
               context.l10n.agentsNeedAnEnabledProviderWith,
-              icon: Icons.hub_outlined)
+              icon: AppIcons.hub)
         else
           AdminGrid(maxColumns: 2, minTileWidth: 360, children: [
             for (final p in _providers) _card(p),
@@ -201,7 +203,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
         padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            AdminAvatar(p.name, size: 44, icon: Icons.hub_rounded),
+            AdminAvatar(p.name, size: 44, icon: AppIcons.hub),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -218,12 +220,8 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
                   ]),
             ),
             if (p.isDefault) StatusTag('DEFAULT', AppColors.primaryOf(context)),
-            Switch(
+            PackSwitch(
               value: p.enabled,
-              thumbIcon: WidgetStateProperty.resolveWith((states) => Icon(
-                  states.contains(WidgetState.selected)
-                      ? Icons.check_rounded
-                      : Icons.close_rounded)),
               onChanged: (v) => _quick(p, enabled: v),
             ),
           ]),
@@ -254,17 +252,17 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
               TextButton.icon(
                   onPressed:
                       p.enabled ? () => _quick(p, isDefault: true) : null,
-                  icon: const Icon(Icons.star_outline_rounded, size: 18),
+                  icon: const Icon(AppIcons.star, size: 18),
                   label: AdminText(context.l10n.makeDefault)),
             const Spacer(),
             IconButton(
                 tooltip: context.l10n.edit,
                 onPressed: () => _edit(p),
-                icon: const Icon(Icons.edit_outlined, size: 20)),
+                icon: const Icon(AppIcons.pencil, size: 20)),
             IconButton(
                 tooltip: context.l10n.delete2,
                 onPressed: () => _delete(p),
-                icon: const Icon(Icons.delete_outline_rounded, size: 20)),
+                icon: const Icon(AppIcons.trash2, size: 20)),
           ]),
         ]),
       ),
@@ -454,7 +452,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                     shape: RoundedRectangleBorder(
                         borderRadius: AppShape.borderRadius(context, 16))),
                 child:
-                    Icon(Icons.hub_rounded, color: ThemeRoles.selectedInk(context)),
+                    Icon(AppIcons.hub, color: ThemeRoles.selectedInk(context)),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -464,7 +462,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
               ),
               IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded)),
+                  icon: const Icon(AppIcons.close)),
             ]),
             const SizedBox(height: 12),
             Flexible(
@@ -478,9 +476,9 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                         onChanged: _selectKind,
                         choices: [
                           for (final k in widget.kinds)
-                            AppChoice(k.kind, k.name, icon: Icons.hub_outlined),
+                            AppChoice(k.kind, k.name, icon: AppIcons.hub),
                           if (widget.kinds.every((k) => k.kind != kind))
-                            AppChoice(kind, kind, icon: Icons.hub_outlined),
+                            AppChoice(kind, kind, icon: AppIcons.hub),
                         ],
                       ),
                       const SizedBox(height: 18),
@@ -500,7 +498,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                       const SizedBox(height: 6),
                       const SizedBox(height: 10),
                       AppSwitchCard(
-                        icon: Icons.power_rounded,
+                        icon: AppIcons.power,
                         title: context.l10n.enabled,
                         subtitle: context.l10n.agentsCanRunOnThisProvider,
                         value: enabled,
@@ -508,7 +506,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                       ),
                       const SizedBox(height: 10),
                       AppSwitchCard(
-                        icon: Icons.star_rounded,
+                        icon: AppIcons.starFilled,
                         title: context.l10n.defaultProvider,
                         subtitle:
                             context.l10n.usedByAgentsCreatedWithoutAn,
@@ -540,7 +538,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                                     : () => setState(() {
                                           rows.removeAt(i).dispose();
                                         }),
-                                icon: const Icon(Icons.remove_circle_outline,
+                                icon: const Icon(AppIcons.circleMinus,
                                     size: 18),
                               ),
                             ];
@@ -564,7 +562,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                         child: TextButton.icon(
                           onPressed: () =>
                               setState(() => rows.add(_ModelRow())),
-                          icon: const Icon(Icons.add_rounded, size: 18),
+                          icon: const Icon(AppIcons.plus, size: 18),
                           label: AdminText(context.l10n.addModel),
                         ),
                       ),
@@ -597,7 +595,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.check_rounded, size: 18),
+                    : const Icon(AppIcons.check, size: 18),
                 label: AdminText(context.l10n.save),
               ),
             ]),

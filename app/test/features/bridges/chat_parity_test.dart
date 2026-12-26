@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/models/space.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
@@ -32,7 +33,7 @@ void parity(Size size) {
       'header': of(find.byType(FloatingChatHeader)),
       'tabs': of(find.byType(SegmentedTabBar)),
       'composer': of(find.byType(TextField).last),
-      'menu': of(find.byIcon(Icons.menu_rounded)),
+      'menu': of(find.byIcon(AppIcons.menu)),
     };
   }
 

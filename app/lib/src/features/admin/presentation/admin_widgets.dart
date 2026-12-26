@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -78,10 +79,10 @@ Color adminToneColor(BuildContext context, AdminTone tone) => switch (tone) {
     };
 
 IconData adminToneIcon(AdminTone tone) => switch (tone) {
-      AdminTone.ok => Icons.check_circle_rounded,
-      AdminTone.warn => Icons.error_rounded,
-      AdminTone.bad => Icons.cancel_rounded,
-      AdminTone.neutral => Icons.radio_button_unchecked_rounded,
+      AdminTone.ok => AppIcons.circleCheck,
+      AdminTone.warn => AppIcons.circleAlert,
+      AdminTone.bad => AppIcons.circleX,
+      AdminTone.neutral => AppIcons.circle,
     };
 
 /// How many distinct series colours [adminPalette] gives.
@@ -174,7 +175,7 @@ class AdminStatCard extends StatelessWidget {
                     color: scheme.onSurfaceVariant)),
           ),
           if (onTap != null)
-            Icon(Icons.arrow_outward_rounded,
+            Icon(AppIcons.arrowUpRight,
                 size: 17, color: scheme.onSurfaceVariant),
         ]),
         const SizedBox(height: 12),
@@ -476,7 +477,7 @@ class AdminSearchField extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
             prefixIcon: const Padding(
               padding: EdgeInsetsDirectional.only(start: 6),
-              child: Icon(Icons.search_rounded, size: 21),
+              child: Icon(AppIcons.search, size: 21),
             ),
             suffixIcon: controller.text.isEmpty
                 ? null
@@ -486,7 +487,7 @@ class AdminSearchField extends StatelessWidget {
                       controller.clear();
                       onChanged?.call('');
                     },
-                    icon: const Icon(Icons.close_rounded, size: 18)),
+                    icon: const Icon(AppIcons.close, size: 18)),
             border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(999),
                 borderSide: BorderSide.none),
@@ -662,7 +663,7 @@ class AdminDataTable extends StatelessWidget {
                 height: 120,
                 child: Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.inbox_outlined,
+                    Icon(AppIcons.inbox,
                         size: 26, color: scheme.onSurfaceVariant),
                     const SizedBox(height: 8),
                     Text(context.l10n.dataLoose(empty),
@@ -1384,7 +1385,7 @@ class AdminEmptyState extends StatelessWidget {
                 color: ThemeRoles.wellFill(context),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(22))),
-            child: Icon(icon ?? Icons.inbox_outlined,
+            child: Icon(icon ?? AppIcons.inbox,
                 size: 30, color: ThemeRoles.wellInk(context)),
           ),
           const SizedBox(height: 14),

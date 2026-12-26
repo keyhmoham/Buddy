@@ -4,6 +4,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -89,7 +90,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
     return PanelScaffold(
       compact: compact,
       header: PanelHeader(
-        icon: Icons.help_outline_rounded,
+        icon: AppIcons.circleQuestionMark,
         title: context.l10n.requests,
         subtitle: context.l10n.questionsPeopleAndAgentsAreWaiting,
         onClose: () => Navigator.pop(context),
@@ -97,7 +98,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
           IconButton(
               tooltip: context.l10n.refresh,
               onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded)),
+              icon: const Icon(AppIcons.refreshCw)),
         ],
       ),
       body: _loading
@@ -109,7 +110,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
                       style: TextStyle(color: scheme.onSurfaceVariant)))
               : _requests.isEmpty
                   ? PanelEmpty(
-                      icon: Icons.inbox_outlined,
+                      icon: AppIcons.inbox,
                       title: context.l10n.noOpenRequests,
                       message:
                           context.l10n.questionsPeopleAndAgentsAskYou,
@@ -147,15 +148,15 @@ class _PacketCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final peer = incoming ? packet.fromId : packet.toId;
     final (label, color, icon) = packet.isAsk
-        ? ('Question', AppColors.primaryOf(context), Icons.help_outline_rounded)
+        ? ('Question', AppColors.primaryOf(context), AppIcons.circleQuestionMark)
         : packet.isAnswered
-            ? ('Answered', AppColors.successOf(context), Icons.check_circle_outline)
+            ? ('Answered', AppColors.successOf(context), AppIcons.circleCheck)
             : packet.isRequested
-                ? ('Requested', AppColors.warningOf(context), Icons.hourglass_top_rounded)
+                ? ('Requested', AppColors.warningOf(context), AppIcons.hourglass)
                 : (
                     'Message',
                     scheme.onSurfaceVariant,
-                    Icons.chat_bubble_outline
+                    AppIcons.chat
                   );
     final time = packet.repliedAt?.toLocal();
     final name = peer.isEmpty
@@ -191,8 +192,8 @@ class _PacketCard extends StatelessWidget {
                       color: scheme.surface, shape: BoxShape.circle),
                   child: Icon(
                       incoming
-                          ? Icons.call_received_rounded
-                          : Icons.call_made_rounded,
+                          ? AppIcons.arrowDownLeft
+                          : AppIcons.arrowUpRight,
                       size: 12,
                       color: incoming ? AppColors.cyanOf(context) : scheme.primary),
                 ),
@@ -247,7 +248,7 @@ class _PacketCard extends StatelessWidget {
                       const SizedBox(height: 10),
                       FilledButton.tonalIcon(
                           onPressed: onAnswer,
-                          icon: const Icon(Icons.reply_rounded, size: 18),
+                          icon: const Icon(AppIcons.reply, size: 18),
                           label: Text(context.l10n.answer3)),
                     ],
                   ]),
@@ -279,7 +280,7 @@ class _ReplyFormState extends State<_ReplyForm> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return AppFormFrame(
-      icon: Icons.reply_rounded,
+      icon: AppIcons.reply,
       title: context.l10n.answerTheQuestion,
       submit: context.l10n.reply,
       onSubmit: controller.text.trim().isEmpty

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../shared/widgets/settings_kit.dart';
@@ -122,7 +123,7 @@ class SetupPanel extends StatelessWidget {
           children: required.isEmpty
               ? [
                   SettingsEmpty(
-                    icon: Icons.checklist_rounded,
+                    icon: AppIcons.listChecks,
                     title: context.l10n.nothingToSetUp,
                   ),
                 ]
@@ -151,16 +152,16 @@ class _SetupTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (icon, color) = switch ('${item['status']}') {
-      'ready' => (Icons.check_circle_rounded, AppColors.successOf(context)),
-      'needs_setup' => (Icons.error_outline_rounded, scheme.error),
-      _ => (Icons.radio_button_unchecked_rounded, scheme.onSurfaceVariant),
+      'ready' => (AppIcons.circleCheck, AppColors.successOf(context)),
+      'needs_setup' => (AppIcons.circleAlert, scheme.error),
+      _ => (AppIcons.circle, scheme.onSurfaceVariant),
     };
     final fix = '${item['fix'] ?? ''}';
     if (quiet) {
       final ready = item['status'] == 'ready';
       return QuietTile(
         icon: icon,
-        accent: color,
+        warning: item['status'] == 'needs_setup',
         label: '${item['label']}',
         subtitle: [
           item['detail'],

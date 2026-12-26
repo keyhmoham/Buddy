@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
@@ -127,7 +128,7 @@ class SharedFileViewer extends StatelessWidget {
               tooltip: context.l10n.download,
               visualDensity: VisualDensity.compact,
               onPressed: () => _save(context),
-              icon: const Icon(Icons.download_rounded, size: 19),
+              icon: const Icon(AppIcons.download, size: 19),
             ),
           ],
         ),
@@ -159,9 +160,9 @@ class SharedFileViewer extends StatelessWidget {
                     ),
                     child: Icon(
                       file.isVideo
-                          ? Icons.movie_rounded
+                          ? AppIcons.clapperboard
                           : file.isPlayableAudio
-                          ? Icons.graphic_eq_rounded
+                          ? AppIcons.audioLines
                           : type.icon,
                       size: 19,
                       color: type.color,
@@ -196,13 +197,13 @@ class SharedFileViewer extends StatelessWidget {
                     IconButton(
                       tooltip: context.l10n.download,
                       onPressed: () => _save(context),
-                      icon: const Icon(Icons.download_rounded, size: 20),
+                      icon: const Icon(AppIcons.download, size: 20),
                     ),
                   if (onClose != null)
                     IconButton(
                       tooltip: context.l10n.close,
                       onPressed: onClose,
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(AppIcons.close),
                     ),
                 ],
               ),
@@ -228,7 +229,7 @@ class SharedFileViewer extends StatelessWidget {
               headers: headers,
               fit: BoxFit.contain,
               errorBuilder: (_, __, ___) => const Icon(
-                Icons.broken_image_outlined,
+                AppIcons.imageOff,
                 color: Colors.white54,
                 size: 56,
               ),
@@ -250,7 +251,7 @@ class SharedFileViewer extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                file.isVoice ? Icons.mic_rounded : Icons.music_note_rounded,
+                file.isVoice ? AppIcons.mic : AppIcons.music,
                 color: scheme.primary,
                 size: 40,
               ),
@@ -291,7 +292,7 @@ class SharedFileViewer extends StatelessWidget {
             const SizedBox(height: 16),
             FilledButton.icon(
               onPressed: () => _save(context),
-              icon: const Icon(Icons.download_rounded),
+              icon: const Icon(AppIcons.download),
               label: Text(context.l10n.download),
             ),
           ],

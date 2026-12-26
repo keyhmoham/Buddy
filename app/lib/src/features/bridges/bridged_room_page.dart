@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../home/presentation/library_presence.dart';
 import '../../core/layout/feature_visibility.dart';
 import '../../core/network/messenger_api.dart';
@@ -366,10 +367,10 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   /// The Send button's long-press choices that this chat's network has.
   List<(IconData, String, String)> _sendMenu(BridgedChat chat) => [
-        if (chat.caps.silent) (Icons.notifications_off_outlined, context.l10n.sendSilently, 'silent'),
-        if (chat.caps.schedule) (Icons.schedule_send_outlined, context.l10n.scheduleMessage, 'schedule'),
-        if (chat.caps.viewOnce && _actions.pending.values.any((f) => f.mime.startsWith('image/') || f.mime.startsWith('video/'))) (Icons.filter_1_rounded, context.l10n.sendViewOnce, 'viewonce'),
-        if (chat.caps.videoNote && _actions.pending.values.any((f) => f.mime.startsWith('video/'))) (Icons.radio_button_checked_rounded, context.l10n.sendRoundVideo, 'videonote'),
+        if (chat.caps.silent) (AppIcons.bellOff, context.l10n.sendSilently, 'silent'),
+        if (chat.caps.schedule) (AppIcons.clockArrowUp, context.l10n.scheduleMessage, 'schedule'),
+        if (chat.caps.viewOnce && _actions.pending.values.any((f) => f.mime.startsWith('image/') || f.mime.startsWith('video/'))) (AppIcons.filter, context.l10n.sendViewOnce, 'viewonce'),
+        if (chat.caps.videoNote && _actions.pending.values.any((f) => f.mime.startsWith('video/'))) (AppIcons.circleDot, context.l10n.sendRoundVideo, 'videonote'),
       ];
 
   Future<bool> _sendOption(String key) async {
@@ -860,10 +861,10 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
       roomId: agent?.roomId ?? '',
       actions: _join != null ? [
         // A chat that is only looked at has no menu.
-        IconButton(key: const ValueKey('search-chat'), tooltip: exploreText(context, 'Search', 'جستجو'), visualDensity: VisualDensity.compact, onPressed: () => unawaited(_searchChat()), icon: const Icon(Icons.search_rounded)),
+        IconButton(key: const ValueKey('search-chat'), tooltip: exploreText(context, 'Search', 'جستجو'), visualDensity: VisualDensity.compact, onPressed: () => unawaited(_searchChat()), icon: const Icon(AppIcons.search)),
       ] : [
-        if (_chrome.showWork) IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(Icons.history_rounded)),
-        if (_chrome.showRoutines) IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(Icons.schedule_rounded)),
+        if (_chrome.showWork) IconButton(tooltip: context.l10n.work, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openWork?.call(), icon: const Icon(AppIcons.history)),
+        if (_chrome.showRoutines) IconButton(tooltip: context.l10n.routines, visualDensity: VisualDensity.compact, onPressed: () => _chrome.openRoutines?.call(), icon: const Icon(AppIcons.clock)),
       ],
       menu: _join != null ? null : _menu(chat),
       library: (context, {bool card = false}) => _library(chat, card: card),
@@ -906,11 +907,11 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         extraEntries: _extras(chat, msgs),
         attachExtras: [
           if (chat.caps.botCommands && (widget.repo.botOf(chat.id)?.menuUrl.isNotEmpty ?? false))
-            RoomChatAttachOption(icon: Icons.apps_rounded, label: widget.repo.botOf(chat.id)!.menuText.isEmpty ? context.l10n.botMenu : widget.repo.botOf(chat.id)!.menuText, onTap: () => unawaited(_openBotMenu(chat))),
-          if (chat.caps.location) RoomChatAttachOption(icon: Icons.place_rounded, color: const Color(0xFF2E9E6B), label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
-          if (chat.caps.contact) RoomChatAttachOption(icon: Icons.person_rounded, color: const Color(0xFF3FA9F5), label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
-          if (chat.caps.poll) RoomChatAttachOption(icon: Icons.poll_rounded, color: const Color(0xFFE0A100), label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
-          for (final e in _entries) RoomChatAttachOption(icon: Icons.extension_rounded, label: e.label, onTap: () => unawaited(_run(e.action, null))),
+            RoomChatAttachOption(icon: AppIcons.layoutGrid, label: widget.repo.botOf(chat.id)!.menuText.isEmpty ? context.l10n.botMenu : widget.repo.botOf(chat.id)!.menuText, onTap: () => unawaited(_openBotMenu(chat))),
+          if (chat.caps.location) RoomChatAttachOption(icon: AppIcons.mapPin, color: const Color(0xFF2E9E6B), label: context.l10n.sendLocation, onTap: () => unawaited(_sendLocation())),
+          if (chat.caps.contact) RoomChatAttachOption(icon: AppIcons.person, color: const Color(0xFF3FA9F5), label: context.l10n.sendContact, onTap: () => unawaited(_sendContact())),
+          if (chat.caps.poll) RoomChatAttachOption(icon: AppIcons.chartBar, color: const Color(0xFFE0A100), label: context.l10n.poll, onTap: () => unawaited(_newPoll())),
+          for (final e in _entries) RoomChatAttachOption(icon: AppIcons.puzzle, label: e.label, onTap: () => unawaited(_run(e.action, null))),
         ],
         linkPreviews: !isLocalChat(chat.id),
         botCommands: chat.caps.botCommands ? botPromptCommands(widget.repo.botOf(chat.id)) : const [],
@@ -955,7 +956,7 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
   /// The direct chat's own options menu (same widget, same rows), with what a network chat adds.
   Widget _menu(BridgedChat chat) => AppPopupMenuButton<String>(
         tooltip: context.l10n.chatOptions,
-        icon: const Icon(Icons.more_vert_rounded),
+        icon: const Icon(AppIcons.more),
         onSelected: (v) {
           if (v == 'search') unawaited(_searchChat());
           if (v == 'ask') unawaited(_ask());
@@ -966,13 +967,13 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
         itemBuilder: (context) {
           Widget row(IconData icon, String text) => ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(text));
           return [
-            PopupMenuItem(value: 'search', child: row(Icons.search_rounded, exploreText(context, 'Search', 'جستجو'))),
-            PopupMenuItem(value: 'pin', child: row(chat.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
-            PopupMenuItem(value: 'mute', child: row(chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
-            PopupMenuItem(value: 'clear', child: row(Icons.delete_sweep_outlined, context.l10n.clearChatHere)),
-            if (chat.caps.setDisappear) PopupMenuItem(value: 'ttl', child: row(Icons.timer_outlined, context.l10n.disappearingMessages)),
-            if (_agent != null) PopupMenuItem(value: 'ask', child: row(Icons.auto_awesome_rounded, context.l10n.askAnAgent)),
-            if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'forget', child: row(Icons.cleaning_services_outlined, context.l10n.clearWhatIAskedAgentsHere)),
+            PopupMenuItem(value: 'search', child: row(AppIcons.search, exploreText(context, 'Search', 'جستجو'))),
+            PopupMenuItem(value: 'pin', child: row(chat.pinned ? AppIcons.pinFilled : AppIcons.pin, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat)),
+            PopupMenuItem(value: 'mute', child: row(chat.muted ? AppIcons.bellRing : AppIcons.bellOff, chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat)),
+            PopupMenuItem(value: 'clear', child: row(AppIcons.trash2, context.l10n.clearChatHere)),
+            if (chat.caps.setDisappear) PopupMenuItem(value: 'ttl', child: row(AppIcons.timer, context.l10n.disappearingMessages)),
+            if (_agent != null) PopupMenuItem(value: 'ask', child: row(AppIcons.spark, context.l10n.askAnAgent)),
+            if (_agent?.exchanges.isNotEmpty ?? false) PopupMenuItem(value: 'forget', child: row(AppIcons.brushCleaning, context.l10n.clearWhatIAskedAgentsHere)),
           ];
         },
       );

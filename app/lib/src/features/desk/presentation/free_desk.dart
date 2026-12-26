@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../domain/desk_board.dart';
 import '../domain/desk_models.dart';
@@ -1005,7 +1006,7 @@ class _FreeDeskState extends State<FreeDesk>
                       right: 12,
                       child: Chip(
                         avatar: Icon(
-                          Icons.cloud_off_rounded,
+                          AppIcons.cloudOff,
                           size: 16,
                           color: scheme.error,
                         ),
@@ -1419,13 +1420,13 @@ class _FreeDeskState extends State<FreeDesk>
     final history = _pill(context, [
       BoardBarButton(
         key: const ValueKey('board-undo'),
-        icon: Icons.undo_rounded,
+        icon: AppIcons.undo2,
         tooltip: context.l10n.undoCtrlZ,
         onPressed: c.canUndo ? () => unawaited(c.undo()) : null,
       ),
       BoardBarButton(
         key: const ValueKey('board-redo'),
-        icon: Icons.redo_rounded,
+        icon: AppIcons.redo2,
         tooltip: context.l10n.redoCtrlShiftZ,
         onPressed: c.canRedo ? () => unawaited(c.redo()) : null,
       ),
@@ -1452,7 +1453,7 @@ class _FreeDeskState extends State<FreeDesk>
     );
     final fit = BoardBarButton(
       key: const ValueKey('board-fit'),
-      icon: Icons.fit_screen_outlined,
+      icon: AppIcons.expand,
       tooltip: context.l10n.showEverything,
       onPressed: _fit,
     );
@@ -1462,7 +1463,7 @@ class _FreeDeskState extends State<FreeDesk>
       if (!narrow)
         BoardBarButton(
           key: const ValueKey('board-zoom-out'),
-          icon: Icons.remove_rounded,
+          icon: AppIcons.minus,
           tooltip: context.l10n.zoomOut,
           onPressed: () => _zoomBy(1 / 1.25),
         ),
@@ -1470,7 +1471,7 @@ class _FreeDeskState extends State<FreeDesk>
       if (!narrow)
         BoardBarButton(
           key: const ValueKey('board-zoom-in'),
-          icon: Icons.add_rounded,
+          icon: AppIcons.plus,
           tooltip: context.l10n.zoomIn,
           onPressed: () => _zoomBy(1.25),
         ),
@@ -1499,7 +1500,7 @@ class _FreeDeskState extends State<FreeDesk>
             child: Center(
               child: ActionChip(
                 key: const ValueKey('board-new-offscreen'),
-                avatar: const Icon(Icons.auto_awesome_rounded, size: 16),
+                avatar: const Icon(AppIcons.spark, size: 16),
                 label: Text(
                   narrow
                       ? context.l10n.newOutOfViewShow
@@ -1585,7 +1586,7 @@ class _FreeDeskState extends State<FreeDesk>
       key: const ValueKey('board-apps'),
       tooltip: context.l10n.appsOnThisBoard,
       icon: Icon(
-        Icons.widgets_outlined,
+        AppIcons.miniApps,
         size: 20,
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
@@ -1611,8 +1612,8 @@ class _FreeDeskState extends State<FreeDesk>
               children: [
                 Icon(
                   c.isMinimized(w.id)
-                      ? Icons.web_asset_off_outlined
-                      : Icons.web_asset_rounded,
+                      ? AppIcons.appWindow
+                      : AppIcons.appWindow,
                   size: 18,
                 ),
                 const SizedBox(width: 10),
@@ -1631,7 +1632,7 @@ class _FreeDeskState extends State<FreeDesk>
             value: p,
             child: Row(
               children: [
-                const Icon(Icons.push_pin_outlined, size: 18),
+                const Icon(AppIcons.pin, size: 18),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../agui/agui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/panel_header.dart';
@@ -31,7 +32,7 @@ class RoomWorkNeeds extends StatelessWidget {
         ? _answers(context, q)
         : work.interrupted != null
             ? _notice(context,
-                icon: Icons.pause_circle_outline,
+                icon: AppIcons.circlePause,
                 color: AppColors.warningOf(context),
                 text: context.l10n.wasInterrupted(work.interrupted!.botName),
                 action: context.l10n.retry,
@@ -39,7 +40,7 @@ class RoomWorkNeeds extends StatelessWidget {
                 onDismiss: () => work.dismiss(work.interrupted!.runId))
             : work.failure != null
                 ? _notice(context,
-                    icon: Icons.error_outline,
+                    icon: AppIcons.circleAlert,
                     color: Theme.of(context).colorScheme.error,
                     text: work.failure!.error.isEmpty
                         ? context.l10n.couldnTFinish(work.failure!.botName)
@@ -67,7 +68,7 @@ class RoomWorkNeeds extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(children: [
-              Icon(Icons.reply_rounded, size: 16, color: scheme.primary),
+              Icon(AppIcons.reply, size: 16, color: scheme.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -130,7 +131,7 @@ class RoomWorkNeeds extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           iconSize: 16,
           onPressed: onDismiss,
-          icon: const Icon(Icons.close_rounded)),
+          icon: const Icon(AppIcons.close)),
     ]);
   }
 }
@@ -174,7 +175,7 @@ class RoomWorkPanel extends StatelessWidget {
                       color: scheme.onSurfaceVariant)));
           return PanelScaffold(
             header: PanelHeader(
-              icon: Icons.work_history_outlined,
+              icon: AppIcons.history,
               title: context.l10n.work,
               subtitle: context.l10n.whatTheRoomSAgentsAre,
               inlineActions: true,
@@ -186,7 +187,7 @@ class RoomWorkPanel extends StatelessWidget {
                       onHide!();
                       Navigator.of(context).maybePop();
                     },
-                    icon: const Icon(Icons.visibility_off_outlined),
+                    icon: const Icon(AppIcons.eyeOff),
                   ),
               ],
               onClose: () => Navigator.of(context).maybePop(),
@@ -213,9 +214,9 @@ class RoomWorkPanel extends StatelessWidget {
 
   Widget _run(BuildContext context, WorkRun r) {
     final (icon, label) = switch (r.status) {
-      'queued' => (Icons.schedule_rounded, appL10n.data('Waiting')),
-      'blocked' => (Icons.pause_circle_outline, appL10n.data('Interrupted')),
-      _ => (Icons.autorenew_rounded, appL10n.data('Working')),
+      'queued' => (AppIcons.clock, appL10n.data('Waiting')),
+      'blocked' => (AppIcons.circlePause, appL10n.data('Interrupted')),
+      _ => (AppIcons.refreshCw, appL10n.data('Working')),
     };
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
@@ -244,14 +245,14 @@ class RoomWorkPanel extends StatelessWidget {
   Widget _entry(BuildContext context, WorkEntry e) {
     final scheme = Theme.of(context).colorScheme;
     final (icon, color, label) = switch (e.kind) {
-      'done' => (Icons.check_circle_outline, AppColors.successOf(context), appL10n.data('Done')),
-      'failed' => (Icons.error_outline, scheme.error, appL10n.data('Failed')),
+      'done' => (AppIcons.circleCheck, AppColors.successOf(context), appL10n.data('Done')),
+      'failed' => (AppIcons.circleAlert, scheme.error, appL10n.data('Failed')),
       'cancelled' => (
-          Icons.stop_circle_outlined,
+          AppIcons.circleStop,
           scheme.onSurfaceVariant,
           appL10n.data('Stopped')
         ),
-      _ => (Icons.circle_outlined, scheme.onSurfaceVariant, e.kind),
+      _ => (AppIcons.circle, scheme.onSurfaceVariant, e.kind),
     };
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8),

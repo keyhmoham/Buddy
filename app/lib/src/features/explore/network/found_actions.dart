@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
 import '../../../data/repositories/messenger_repository.dart';
@@ -146,7 +147,7 @@ class FoundActions {
     if (act == FoundActs.delete) {
       final sure = await confirmAppAction(
         context,
-        icon: Icons.delete_outline_rounded,
+        icon: AppIcons.trash2,
         title: exploreText(context, 'Delete this post?', 'این پست حذف شود؟'),
         message: exploreText(context, 'It is deleted on ${networkName(f.source.platform)} too, and cannot be brought back.', 'از ${networkName(f.source.platform)} هم حذف می‌شود و برنمی‌گردد.'),
         action: exploreText(context, 'Delete', 'حذف'),
@@ -288,7 +289,7 @@ class FoundActions {
       await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
-          icon: const Icon(Icons.gpp_maybe_outlined),
+          icon: const Icon(AppIcons.shieldAlert),
           title: Text(h.warning == 'fake' ? exploreText(c, 'Marked as fake', 'با برچسب جعلی') : exploreText(c, 'Marked as a scam', 'با برچسب کلاهبرداری')),
           content: Text(exploreText(c, 'The network warns people about “${h.title}”. Do not send it money or codes.', 'این شبکه درباره‌ی «${h.title}» هشدار داده است. برای آن پول یا کد نفرستید.')),
           actions: [
@@ -331,7 +332,7 @@ Future<bool> confirmStars(BuildContext context, FindSlot slot) async =>
         final n = slot.quota?.stars ?? 0;
         final net = networkName(slot.source.platform);
         return AlertDialog(
-          icon: const Icon(Icons.star_rounded),
+          icon: const Icon(AppIcons.starFilled),
           title: Text(exploreText(c, 'Pay $n Stars for this search?', 'برای این جستجو $n استار پرداخت شود؟')),
           content: Text(exploreText(c, 'Your free searches for today are used up. $net takes $n Stars from your own balance there, for “${slot.query}” only.', 'جستجوهای رایگان امروز تمام شده است. $net برای «${slot.query}» یک بار $n استار از موجودی خودتان کم می‌کند.')),
           actions: [

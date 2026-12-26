@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../domain/desk_board.dart';
 import 'board_palette.dart';
 
 /// What the pointer does on the whiteboard.
 enum BoardTool {
-  select('Select', Icons.near_me_outlined, 'V'),
-  hand('Pan', Icons.pan_tool_outlined, 'H'),
-  note('Note card', Icons.sticky_note_2_outlined, 'N'),
-  shape('Shape', Icons.category_outlined, 'R'),
-  text('Text', Icons.title_rounded, 'T'),
-  arrow('Arrow', Icons.north_east_rounded, 'A'),
-  pen('Pen', Icons.draw_outlined, 'P');
+  select('Select', AppIcons.navigation, 'V'),
+  hand('Pan', AppIcons.hand, 'H'),
+  note('Note card', AppIcons.stickyNote, 'N'),
+  shape('Shape', AppIcons.shapes, 'R'),
+  text('Text', AppIcons.type, 'T'),
+  arrow('Arrow', AppIcons.arrowUpRight, 'A'),
+  pen('Pen', AppIcons.pencilLine, 'P');
 
   const BoardTool(this.label, this.icon, this.key);
   final String label;
@@ -22,12 +23,12 @@ enum BoardTool {
 }
 
 IconData shapeIcon(String shape) => switch (shape) {
-  'round' => Icons.rounded_corner_rounded,
-  'ellipse' => Icons.circle_outlined,
-  'diamond' => Icons.diamond_outlined,
-  'triangle' => Icons.change_history_rounded,
-  'hexagon' => Icons.hexagon_outlined,
-  _ => Icons.crop_square_rounded,
+  'round' => AppIcons.squareRoundCorner,
+  'ellipse' => AppIcons.circle,
+  'diamond' => AppIcons.gem,
+  'triangle' => AppIcons.triangle,
+  'hexagon' => AppIcons.hexagon,
+  _ => AppIcons.square,
 };
 
 /// A coloured dot of the palette.
@@ -321,10 +322,10 @@ class BoardContextBar extends StatelessWidget {
               ),
               BoardBarButton(
                 icon: one.fill == 'solid'
-                    ? Icons.format_color_fill_rounded
+                    ? AppIcons.paintBucket
                     : one.fill == 'none'
-                    ? Icons.border_style_rounded
-                    : Icons.opacity_rounded,
+                    ? AppIcons.squareDashed
+                    : AppIcons.droplet,
                 tooltip: 'Fill: ${one.fill.isEmpty ? 'soft' : one.fill}',
                 onPressed: () => onChange(
                   (i) => i.copyWith(
@@ -340,9 +341,9 @@ class BoardContextBar extends StatelessWidget {
             if (one != null && one.isArrow) ...[
               BoardBarButton(
                 icon: switch (one.path) {
-                  'curved' => Icons.gesture_rounded,
-                  'elbow' => Icons.turn_right_rounded,
-                  _ => Icons.horizontal_rule_rounded,
+                  'curved' => AppIcons.signature,
+                  'elbow' => AppIcons.cornerUpRight,
+                  _ => AppIcons.minus,
                 },
                 tooltip: 'Line: ${one.path.isEmpty ? 'straight' : one.path}',
                 onPressed: () => onChange(
@@ -357,9 +358,9 @@ class BoardContextBar extends StatelessWidget {
               ),
               BoardBarButton(
                 icon: switch (one.dash) {
-                  'dashed' => Icons.more_horiz_rounded,
-                  'dotted' => Icons.drag_indicator_rounded,
-                  _ => Icons.remove_rounded,
+                  'dashed' => AppIcons.moreHorizontal,
+                  'dotted' => AppIcons.gripVertical,
+                  _ => AppIcons.minus,
                 },
                 tooltip: 'Style: ${one.dash.isEmpty ? 'solid' : one.dash}',
                 onPressed: () => onChange(
@@ -374,22 +375,22 @@ class BoardContextBar extends StatelessWidget {
               ),
               BoardBarButton(
                 icon: one.head == 'none'
-                    ? Icons.remove_rounded
-                    : Icons.arrow_right_alt_rounded,
+                    ? AppIcons.minus
+                    : AppIcons.arrowRight,
                 tooltip: one.head == 'none' ? context.l10n.addArrowhead : context.l10n.noArrowhead,
                 onPressed: () => onChange(
                   (i) => i.copyWith(head: i.head == 'none' ? 'arrow' : 'none'),
                 ),
               ),
               BoardBarButton(
-                icon: Icons.label_outline_rounded,
+                icon: AppIcons.tag,
                 tooltip: context.l10n.label,
                 onPressed: onLabel,
               ),
             ],
             if (withText) ...[
               BoardBarButton(
-                icon: Icons.text_decrease_rounded,
+                icon: AppIcons.aArrowDown,
                 tooltip: context.l10n.smallerText,
                 onPressed: () => onChange(
                   (i) => i.isBox
@@ -402,7 +403,7 @@ class BoardContextBar extends StatelessWidget {
                 ),
               ),
               BoardBarButton(
-                icon: Icons.text_increase_rounded,
+                icon: AppIcons.aArrowUp,
                 tooltip: context.l10n.largerText,
                 onPressed: () => onChange(
                   (i) => i.isBox
@@ -418,19 +419,19 @@ class BoardContextBar extends StatelessWidget {
             divider(),
             BoardBarButton(
               key: const ValueKey('board-front'),
-              icon: Icons.flip_to_front_rounded,
+              icon: AppIcons.bringToFront,
               tooltip: context.l10n.bringToFront,
               onPressed: onFront,
             ),
             BoardBarButton(
               key: const ValueKey('board-duplicate'),
-              icon: Icons.content_copy_rounded,
+              icon: AppIcons.copy,
               tooltip: context.l10n.duplicateCtrlD,
               onPressed: onDuplicate,
             ),
             BoardBarButton(
               key: const ValueKey('board-delete'),
-              icon: Icons.delete_outline_rounded,
+              icon: AppIcons.trash2,
               tooltip: context.l10n.delete2,
               danger: true,
               onPressed: onDelete,

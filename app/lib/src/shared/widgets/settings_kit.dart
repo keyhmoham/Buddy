@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/design_palette.dart';
 import 'app_inputs.dart' show AppChoice;
+import 'design/page_parts.dart';
+import 'glass_surface.dart';
 import 'overlay_panels.dart';
+import 'panel_empty.dart';
 import 'sky_ui.dart';
 
 /// The settings vocabulary: captioned groups of rows, picker rows that open
@@ -18,62 +22,39 @@ import 'sky_ui.dart';
 String shortAccountId(String id) =>
     id.length <= 14 ? id : '${id.substring(0, 6)}…${id.substring(id.length - 4)}';
 
-/// Small uppercase label above a group, with an optional trailing widget.
+/// The name of a group, with an optional widget at its end.
 class SettingsCaption extends StatelessWidget {
   const SettingsCaption(this.text, {super.key, this.trailing});
   final String text;
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      AppSpacing.xs,
-      0,
-      AppSpacing.xs,
-      AppSpacing.xs,
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: EyebrowLabel(
-            text,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ),
-        if (trailing != null) trailing!,
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => trailing == null
+      ? SectionTitle(text)
+      : Row(
+          children: [
+            Expanded(child: SectionTitle(text)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+              child: trailing,
+            ),
+          ],
+        );
 }
 
-/// Quiet explanation under a group.
+/// A quiet note under a group.
 class SettingsFooter extends StatelessWidget {
   const SettingsFooter(this.text, {super.key});
   final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      AppSpacing.sm,
-      AppSpacing.xs,
-      AppSpacing.sm,
-      0,
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 12,
-        height: 1.35,
-        color: Theme.of(context).colorScheme.onSurfaceVariant,
-      ),
-    ),
+    padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+    child: Text(text, style: AppRow.subtitleStyle(context)),
   );
 }
 
-/// A captioned card of rows with hairline dividers between them.
-///
-/// [dividerIndent] defaults to the text column of an icon row; pass a
-/// smaller value for rows without an icon.
+/// A named card of rows with a line between them.
 class SettingsGroup extends StatelessWidget {
   const SettingsGroup({
     super.key,
@@ -81,53 +62,28 @@ class SettingsGroup extends StatelessWidget {
     this.caption,
     this.captionTrailing,
     this.footer,
-    this.dividerIndent = AppSpacing.sm + 2 + 34 + AppSpacing.sm,
+    this.inset,
   });
   final List<Widget> children;
   final String? caption;
   final Widget? captionTrailing;
   final String? footer;
-  final double dividerIndent;
+
+  /// Where the line between two rows begins; by default at their text.
+  final double? inset;
 
   @override
-  Widget build(BuildContext context) {
-    if (children.isEmpty) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (caption != null)
-            SettingsCaption(caption!, trailing: captionTrailing),
-          SoftCard(
-            radius: AppShape.card,
-            showOrb: false,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-            child: Column(
-              children: [
-                for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      thickness: 1,
-                      indent: dividerIndent,
-                      endIndent: AppSpacing.sm + 2,
-                      color: scheme.outlineVariant.withValues(alpha: .5),
-                    ),
-                  children[i],
-                ],
-              ],
-            ),
-          ),
-          if (footer != null) SettingsFooter(footer!),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => children.isEmpty
+      ? const SizedBox.shrink()
+      : _Captioned(
+          caption: caption,
+          trailing: captionTrailing,
+          footer: footer,
+          child: QuietList(inset: inset, children: children),
+        );
 }
 
-/// A captioned card around free content (controls, text, chips).
+/// A named card around free content (controls, text, chips).
 class SettingsCard extends StatelessWidget {
   const SettingsCard({
     super.key,
@@ -135,7 +91,7 @@ class SettingsCard extends StatelessWidget {
     this.caption,
     this.captionTrailing,
     this.footer,
-    this.padding = const EdgeInsets.all(AppSpacing.md),
+    this.padding = const EdgeInsets.all(16),
   });
   final Widget child;
   final String? caption;
@@ -144,26 +100,43 @@ class SettingsCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (caption != null)
-          SettingsCaption(caption!, trailing: captionTrailing),
-        SoftCard(
-          radius: AppShape.card,
-          showOrb: false,
-          padding: padding,
-          child: child,
-        ),
-        if (footer != null) SettingsFooter(footer!),
-      ],
+  Widget build(BuildContext context) => _Captioned(
+    caption: caption,
+    trailing: captionTrailing,
+    footer: footer,
+    child: GlassSurface(
+      borderRadius: BorderRadius.circular(AppShape.inner),
+      child: Padding(padding: padding, child: child),
     ),
   );
 }
 
-/// A row that shows a fact: label on the left, value on the right.
+class _Captioned extends StatelessWidget {
+  const _Captioned({
+    required this.child,
+    this.caption,
+    this.trailing,
+    this.footer,
+  });
+  final Widget child;
+  final String? caption, footer;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (caption == null)
+        const SizedBox(height: 12)
+      else
+        SettingsCaption(caption!, trailing: trailing),
+      child,
+      if (footer != null) SettingsFooter(footer!),
+    ],
+  );
+}
+
+/// A row that shows a fact: its name, and the value at the end.
 class SettingsInfoRow extends StatelessWidget {
   const SettingsInfoRow({
     super.key,
@@ -178,40 +151,32 @@ class SettingsInfoRow extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm + 2,
-      ),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 56),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
-            label,
-            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(width: AppSpacing.md),
+          Text(label, style: AppRow.titleStyle(context)),
+          const SizedBox(width: AppMetrics.rowGap),
           Expanded(
-            child:
-                trailing != null
-                    ? Align(alignment: AlignmentDirectional.centerEnd, child: trailing)
-                    : Text(
-                        value == null || value!.isEmpty ? '—' : value!,
-                        textAlign: TextAlign.end,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
+            child: trailing != null
+                ? Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: trailing,
+                  )
+                : Text(
+                    value == null || value!.isEmpty ? '—' : value!,
+                    textAlign: TextAlign.end,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppRow.subtitleStyle(context),
+                  ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// A row showing the current value of a choice; tapping opens a sheet that
@@ -235,7 +200,6 @@ class SettingsChoiceRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final current = choices.where((c) => c.value == value).firstOrNull;
     return QuietTile(
       icon: icon,
@@ -259,15 +223,11 @@ class SettingsChoiceRow<T> extends StatelessWidget {
               current != null ? context.l10n.data(current.label) : '${value ?? ''}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
+              style: AppRow.subtitleStyle(context),
             ),
           ),
-          const SizedBox(width: 2),
-          Icon(
-            Icons.unfold_more_rounded,
-            size: 18,
-            color: scheme.onSurfaceVariant,
-          ),
+          const SizedBox(width: 6),
+          const RowArrow(),
         ],
       ),
     );
@@ -289,65 +249,36 @@ Future<T?> showSettingsChoice<T>(
   context: context,
   anchor: context,
   maxWidth: 360,
-  builder: (context) {
-    final scheme = Theme.of(context).colorScheme;
-    return SingleChildScrollView(
+  builder: (context) => SingleChildScrollView(
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xs,
-            ),
-            child: Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
-            ),
-          ),
-          if (hint != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                0,
-                AppSpacing.lg,
-                AppSpacing.xs,
-              ),
-              child: Text(
-                hint,
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-              ),
-            ),
-          for (final c in choices)
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.lg,
-              ),
-              leading: c.icon == null ? null : Icon(c.icon),
-              title: Text(
-                c.label,
-                style: TextStyle(
-                  fontWeight: c.value == value
-                      ? FontWeight.w800
-                      : FontWeight.w600,
+          SheetTitle(title, text: hint ?? ''),
+          QuietList(
+            children: [
+              for (final c in choices)
+                QuietTile(
+                  icon: c.icon,
+                  label: c.label,
+                  subtitle: c.hint,
+                  trailing: c.value == value
+                      ? Icon(
+                          AppIcons.check,
+                          size: 20,
+                          color: context.palette.accentText,
+                        )
+                      : const SizedBox.shrink(),
+                  onTap: () => Navigator.of(context).pop(c.value),
                 ),
-              ),
-              subtitle: c.hint == null ? null : Text(c.hint!),
-              trailing: c.value == value
-                  ? Icon(Icons.check_rounded, color: scheme.primary)
-                  : null,
-              onTap: () => Navigator.of(context).pop(c.value),
-            ),
-          const SizedBox(height: AppSpacing.md),
+            ],
+          ),
         ],
       ),
-    );
-  },
+    ),
+  ),
 );
 
 /// Centred icon, title and message for a group with nothing to show.
@@ -363,38 +294,15 @@ class SettingsEmpty extends StatelessWidget {
   final String? message;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.lg,
-      ),
-      child: Column(
-        children: [
-          Icon(icon, size: 28, color: scheme.onSurfaceVariant),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
-          ),
-          if (message != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              message!,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.35,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 24),
+    child: PanelEmpty(
+      icon: icon,
+      title: title,
+      message: message ?? '',
+      compact: true,
+    ),
+  );
 }
 
 /// Spinner row shown while a group's data loads.
@@ -421,31 +329,27 @@ class SettingsError extends StatelessWidget {
   final VoidCallback? onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final danger = AppColors.dangerOf(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: SoftCard(
-        radius: AppShape.card,
-        showOrb: false,
-        accent: danger,
-        child: Row(
-          children: [
-            Icon(Icons.error_outline_rounded, color: danger),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(fontSize: 13.5, height: 1.35),
-              ),
-            ),
-            if (onRetry != null)
-              TextButton(onPressed: onRetry, child: Text(context.l10n.retry)),
-          ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: ListCard(
+      children: [
+        AppRow(
+          minHeight: 56,
+          leading: const IconTile(AppIcons.warning, size: 36, warning: true),
+          title: context.l10n.couldNotLoad,
+          subtitle: Text(
+            message,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+            style: AppRow.subtitleStyle(context),
+          ),
+          end: onRetry == null
+              ? null
+              : RowButton(label: context.l10n.retry, onPressed: onRetry),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
 
 /// A coloured pill for a status such as "Verified" or "This device".

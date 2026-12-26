@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/settings/app_settings.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -203,7 +204,7 @@ class _WebPageViewState extends State<WebPageView> {
     Widget body;
     if (url == null || !webPageFrameSupported) {
       body = _Notice(
-        icon: Icons.language_rounded,
+        icon: AppIcons.globe,
         title: url == null ? context.l10n.pageUnavailable : context.l10n.opensInYourBrowser,
         text:
             _error ??
@@ -268,7 +269,7 @@ class _WebPageViewState extends State<WebPageView> {
           child: Row(
             children: [
               Icon(
-                Icons.lock_outline_rounded,
+                AppIcons.lock,
                 size: 14,
                 color: scheme.onSurfaceVariant,
               ),
@@ -290,14 +291,14 @@ class _WebPageViewState extends State<WebPageView> {
                 visualDensity: VisualDensity.compact,
                 iconSize: 17,
                 onPressed: _reload,
-                icon: const Icon(Icons.refresh_rounded),
+                icon: const Icon(AppIcons.refreshCw),
               ),
               IconButton(
                 tooltip: context.l10n.openInTheBrowser,
                 visualDensity: VisualDensity.compact,
                 iconSize: 17,
                 onPressed: url == null ? null : () => _openExternal(),
-                icon: const Icon(Icons.open_in_new_rounded),
+                icon: const Icon(AppIcons.externalLink),
               ),
             ],
           ),
@@ -345,7 +346,7 @@ class _Notice extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton.tonalIcon(
                 onPressed: action!.$2,
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                icon: const Icon(AppIcons.externalLink, size: 18),
                 label: Text(action!.$1),
               ),
             ],

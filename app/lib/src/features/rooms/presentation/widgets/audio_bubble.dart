@@ -5,6 +5,7 @@ import 'package:just_audio/just_audio.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/telegram_chat_style.dart';
 import '../../../../shared/widgets/audio_waveform.dart';
 
@@ -173,10 +174,10 @@ class _AudioBubbleState extends State<AudioBubble> {
                       child: CircularProgressIndicator(strokeWidth: 2, color: onTint))
                   : Icon(
                       _failed
-                          ? Icons.music_off_rounded
+                          ? AppIcons.volumeX
                           : _playing
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
+                              ? AppIcons.pause
+                              : AppIcons.play,
                       size: 26,
                       color: onTint),
             ),
@@ -209,7 +210,7 @@ class _AudioBubbleState extends State<AudioBubble> {
                     fontFeatures: const [FontFeature.tabularFigures()])),
             if (widget.voice) ...[
               const SizedBox(width: 4),
-              Icon(Icons.mic_rounded, size: 12, color: muted),
+              Icon(AppIcons.mic, size: 12, color: muted),
             ],
           ]),
         ],

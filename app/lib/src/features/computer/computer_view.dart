@@ -1,3 +1,4 @@
+import '../../core/theme/app_icons.dart';
 import '../../shared/widgets/adaptive_sheet.dart';
 import 'dart:async';
 
@@ -299,8 +300,8 @@ class _OffScreen extends StatelessWidget {
                   children: [
                     Icon(
                       state == ComputerState.failed
-                          ? Icons.error_outline_rounded
-                          : Icons.power_settings_new_rounded,
+                          ? AppIcons.circleAlert
+                          : AppIcons.power,
                       size: big ? 40 : 22,
                       color: state == ComputerState.failed
                           ? AppColors.dangerOf(context).withValues(alpha: .7)
@@ -481,7 +482,7 @@ class _DesktopTrouble extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.desktop_access_disabled_rounded,
+                AppIcons.monitorOff,
                 size: big ? 34 : 20,
                 color: const Color(0x66FFFFFF),
               ),
@@ -501,7 +502,7 @@ class _DesktopTrouble extends StatelessWidget {
                 const SizedBox(height: 14),
                 FilledButton.tonalIcon(
                   onPressed: onRetry,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  icon: const Icon(AppIcons.refreshCw, size: 18),
                   label: Text(context.l10n.tryAgain),
                 ),
               ],
@@ -616,7 +617,7 @@ class _ComputerSessionState extends State<ComputerSession> {
         state: state,
         action: FilledButton.icon(
           onPressed: _wake,
-          icon: const Icon(Icons.power_settings_new_rounded, size: 18),
+          icon: const Icon(AppIcons.power, size: 18),
           label: Text(context.l10n.wakeUp),
         ),
       );
@@ -683,7 +684,7 @@ class _SessionBar extends StatelessWidget {
       child: Row(
         children: [
           if (showTitle) ...[
-            const Icon(Icons.desktop_windows_rounded, size: 18, color: fg),
+            const Icon(AppIcons.monitor, size: 18, color: fg),
             const SizedBox(width: 10),
             Text(
               context.l10n.computer,
@@ -711,7 +712,7 @@ class _SessionBar extends StatelessWidget {
             style: button,
             iconSize: 18,
             onPressed: onReconnect,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(AppIcons.refreshCw),
           ),
           if (onFullScreen != null)
             IconButton(
@@ -719,7 +720,7 @@ class _SessionBar extends StatelessWidget {
               style: button,
               iconSize: 18,
               onPressed: onFullScreen,
-              icon: const Icon(Icons.fullscreen_rounded),
+              icon: const Icon(AppIcons.maximize),
             ),
           if (onClose != null)
             IconButton(
@@ -727,7 +728,7 @@ class _SessionBar extends StatelessWidget {
               style: button,
               iconSize: 18,
               onPressed: onClose,
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(AppIcons.close),
             ),
         ],
       ),

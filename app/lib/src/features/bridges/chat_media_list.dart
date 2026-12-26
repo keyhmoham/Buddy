@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/cached_image.dart';
 import '../../core/network/messenger_api.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/messenger.dart';
 import '../explore/explore_text.dart';
@@ -142,37 +144,11 @@ class _ChatMediaListState extends State<ChatMediaList> {
     id: it.messageId,
     chatId: widget.chat.id,
     sender: it.sender,
-    kind: _messageKind(it),
+    kind: _messageKind(it.media),
     body: '',
     ts: it.ts,
     media: it.media,
   );
-
-  String _messageKind(LibraryItem it) {
-    final m = it.media?.mime ?? '';
-    if (m.startsWith('image/')) return 'image';
-    if (m.startsWith('video/')) return 'video';
-    if (m.startsWith('audio/')) return 'audio';
-    return 'file';
-  }
-
-  /// Straight to the full-screen viewer: the grid is the only step before it.
-  Future<void> _open(LibraryItem it) async {
-    final m = it.media;
-    if (m == null) return;
-    final String url;
-    try {
-      url = await widget.api.mediaUrl(m.url, chat: widget.chat.id);
-    } catch (_) {
-      return;
-    }
-    if (!mounted) return;
-    if (_messageKind(it) == 'video') {
-      showVideoViewer(context, url);
-    } else {
-      showImageViewer(context, url, title: m.name);
-    }
-  }
 
   Widget _errorView(BuildContext context) => Column(
         mainAxisSize: MainAxisSize.min,
@@ -210,9 +186,9 @@ class _ChatMediaListState extends State<ChatMediaList> {
           SliverPadding(
             padding: EdgeInsets.zero,
             sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 96, mainAxisSpacing: 3, crossAxisSpacing: 3),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 128, mainAxisSpacing: 6, crossAxisSpacing: 6),
               itemCount: _items.length,
-              itemBuilder: (c, i) => _Tile(item: _items[i], api: widget.api, chat: widget.chat.id, onTap: () => unawaited(_open(_items[i]))),
+              itemBuilder: (c, i) => ClipRRect(borderRadius: BorderRadius.circular(AppShape.control), child: LibraryTile(item: _items[i], api: widget.api, chat: widget.chat)),
             ),
           ),
           SliverToBoxAdapter(child: footer),
@@ -229,7 +205,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
           if (it.kind == 'links' || it.url.isNotEmpty && it.media == null) {
             return ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.link_rounded),
+              leading: const Icon(AppIcons.link),
               title: Text(it.url, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: it.text.isEmpty ? null : Text(it.text, maxLines: 2, overflow: TextOverflow.ellipsis),
               onTap: () async {
@@ -258,18 +234,43 @@ class _ChatMediaListState extends State<ChatMediaList> {
   }
 }
 
+String _messageKind(BridgedMedia? media) {
+  final m = media?.mime ?? '';
+  if (m.startsWith('image/')) return 'image';
+  if (m.startsWith('video/')) return 'video';
+  if (m.startsWith('audio/')) return 'audio';
+  return 'file';
+}
+
 /// One square of the media grid: a picture, or a marked tile for a video or GIF (clips are not all started at once).
-class _Tile extends StatelessWidget {
-  const _Tile({
+/// A tap goes straight to the full-screen viewer.
+class LibraryTile extends StatelessWidget {
+  const LibraryTile({
+    super.key,
     required this.item,
     required this.api,
     required this.chat,
-    required this.onTap,
   });
   final LibraryItem item;
   final MessengerApi api;
-  final String chat;
-  final VoidCallback onTap;
+  final BridgedChat chat;
+
+  Future<void> _open(BuildContext context) async {
+    final m = item.media;
+    if (m == null) return;
+    final String url;
+    try {
+      url = await api.mediaUrl(m.url, chat: chat.id);
+    } catch (_) {
+      return;
+    }
+    if (!context.mounted) return;
+    if (_messageKind(m) == 'video') {
+      showVideoViewer(context, url);
+    } else {
+      showImageViewer(context, url, title: m.name);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -277,25 +278,25 @@ class _Tile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final video = (m?.mime ?? '').startsWith('video/');
     return InkWell(
-      onTap: onTap,
+      onTap: () => unawaited(_open(context)),
       child: ColoredBox(
         color: scheme.surfaceContainerHighest,
         child: video || m == null
             ? Center(
                 child: Icon(
-                  Icons.play_circle_outline_rounded,
+                  AppIcons.circlePlay,
                   size: 34,
                   color: scheme.onSurfaceVariant,
                 ),
               )
             : FutureBuilder<String>(
-                future: api.mediaUrl(m.url, chat: chat),
+                future: api.mediaUrl(m.url, chat: chat.id),
                 builder: (c, s) => s.hasData
                     ? Image(
                         image: cachedNetworkImage(s.data!, cacheWidth: 240),
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Icon(
-                          Icons.broken_image_outlined,
+                          AppIcons.imageOff,
                           color: scheme.onSurfaceVariant,
                         ),
                       )

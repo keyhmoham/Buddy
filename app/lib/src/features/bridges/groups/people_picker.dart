@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/app_form.dart';
@@ -127,7 +128,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
     final shownContacts = [for (final c in _contacts) if (_offered(c) && (q.isEmpty || c.label.toLowerCase().contains(q) || c.identifiers.any((i) => i.toLowerCase().contains(q)))) c];
     final hint = widget.platform.startChat.hint;
     return AppFormFrame(
-      icon: Icons.group_add_rounded,
+      icon: AppIcons.userRoundPlus,
       title: context.l10n.data(widget.title),
       subtitle: context.l10n.peopleOn(widget.platform.name),
       submit: _picked.isEmpty ? context.l10n.data(widget.action) : '${context.l10n.data(widget.action)} ${_picked.length}',
@@ -142,7 +143,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
                 autofocus: true,
                 textInputAction: TextInputAction.search,
                 onSubmitted: (_) => _find(),
-                decoration: InputDecoration(hintText: hint.isEmpty ? context.l10n.namePhoneNumberOrUsername : hint, prefixIcon: const Icon(Icons.search_rounded)),
+                decoration: InputDecoration(hintText: hint.isEmpty ? context.l10n.namePhoneNumberOrUsername : hint, prefixIcon: const Icon(AppIcons.search)),
               ),
             ),
             const SizedBox(width: AppSpacing.xs),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../shared/widgets/liquid_glass.dart';
+import 'app_icons.dart';
 import 'app_shape.dart';
 import 'app_surfaces.dart';
 import 'app_text.dart';
@@ -1472,19 +1473,50 @@ class PackSwitch extends StatelessWidget {
         showIcons: showIcons,
       );
     }
-    return Switch(
-      value: value,
-      onChanged: onChanged,
-      thumbIcon: showIcons
-          ? WidgetStateProperty.resolveWith(
-              (s) => Icon(
-                s.contains(WidgetState.selected)
-                    ? Icons.check_rounded
-                    : Icons.close_rounded,
-                size: 16,
+    final p = context.palette;
+    final on = onChanged != null;
+    return Semantics(
+      toggled: value,
+      enabled: on,
+      onTap: on ? () => onChanged!(!value) : null,
+      child: MouseRegion(
+        cursor: on ? SystemMouseCursors.click : MouseCursor.defer,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: on ? () => onChanged!(!value) : null,
+          child: Opacity(
+            opacity: on ? 1 : .5,
+            // Drawn 28 high, and 44 to the finger.
+            child: SizedBox(
+              width: 48,
+              height: 44,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  height: 28,
+                  padding: const EdgeInsets.all(3),
+                  alignment: value
+                      ? AlignmentDirectional.centerEnd
+                      : AlignmentDirectional.centerStart,
+                  decoration: BoxDecoration(
+                    color: value ? p.accent : p.switchOff,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const SizedBox.square(
+                    dimension: 22,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
               ),
-            )
-          : null,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1556,7 +1588,7 @@ class _PackSharpSwitch extends StatelessWidget {
               ),
               child: showIcons
                   ? Icon(
-                      value ? Icons.check_rounded : Icons.close_rounded,
+                      value ? AppIcons.check : AppIcons.close,
                       size: thumb * .55,
                       color: value ? scheme.primary : scheme.surface,
                     )

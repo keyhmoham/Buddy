@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -59,33 +60,33 @@ class ToolAvatar extends StatelessWidget {
   static IconData iconFor(String name) {
     final n = name.toLowerCase();
     bool has(List<String> words) => words.any(n.contains);
-    if (n == 'widgets') return Icons.dashboard_customize_rounded;
-    if (n == 'web pages') return Icons.language_rounded;
-    if (n == 'files') return Icons.folder_copy_rounded;
-    if (n == 'computer') return Icons.desktop_windows_rounded;
-    if (has(['weather', 'forecast', 'climate'])) return Icons.wb_sunny_rounded;
+    if (n == 'widgets') return AppIcons.layoutDashboard;
+    if (n == 'web pages') return AppIcons.globe;
+    if (n == 'files') return AppIcons.folders;
+    if (n == 'computer') return AppIcons.monitor;
+    if (has(['weather', 'forecast', 'climate'])) return AppIcons.sun;
     if (has(['market', 'store', 'catalog', 'listing'])) {
-      return Icons.storefront_rounded;
+      return AppIcons.store;
     }
     if (has(['wallet', 'bank', 'finance', 'billing'])) {
-      return Icons.account_balance_wallet_rounded;
+      return AppIcons.wallet;
     }
     if (has(['chart', 'analytic', 'stats', 'metric', 'dashboard'])) {
-      return Icons.insights_rounded;
+      return AppIcons.chartNoAxesCombined;
     }
-    if (has(['news', 'feed', 'rss'])) return Icons.newspaper_rounded;
-    if (has(['map', 'geo', 'place', 'location'])) return Icons.map_rounded;
-    if (has(['calendar', 'event', 'schedule'])) return Icons.event_rounded;
-    if (has(['mail', 'email', 'inbox'])) return Icons.mail_rounded;
-    if (has(['git', 'code', 'repo', 'wiki', 'dev'])) return Icons.code_rounded;
-    if (has(['search', 'find'])) return Icons.travel_explore_rounded;
-    if (has(['note', 'doc', 'file', 'drive'])) return Icons.description_rounded;
-    if (has(['music', 'audio', 'sound'])) return Icons.music_note_rounded;
-    if (has(['image', 'photo', 'video'])) return Icons.photo_library_rounded;
-    if (has(['chat', 'message', 'slack'])) return Icons.forum_rounded;
-    if (has(['sandbox', 'terminal', 'shell'])) return Icons.terminal_rounded;
-    if (has(['translate', 'language'])) return Icons.translate_rounded;
-    return Icons.widgets_rounded;
+    if (has(['news', 'feed', 'rss'])) return AppIcons.newspaper;
+    if (has(['map', 'geo', 'place', 'location'])) return AppIcons.map;
+    if (has(['calendar', 'event', 'schedule'])) return AppIcons.calendar;
+    if (has(['mail', 'email', 'inbox'])) return AppIcons.mail;
+    if (has(['git', 'code', 'repo', 'wiki', 'dev'])) return AppIcons.code;
+    if (has(['search', 'find'])) return AppIcons.search;
+    if (has(['note', 'doc', 'file', 'drive'])) return AppIcons.fileText;
+    if (has(['music', 'audio', 'sound'])) return AppIcons.music;
+    if (has(['image', 'photo', 'video'])) return AppIcons.images;
+    if (has(['chat', 'message', 'slack'])) return AppIcons.messagesSquare;
+    if (has(['sandbox', 'terminal', 'shell'])) return AppIcons.terminal;
+    if (has(['translate', 'language'])) return AppIcons.languages;
+    return AppIcons.miniApps;
   }
 
   @override

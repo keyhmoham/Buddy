@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/services/buddy_service.dart';
 import '../domain/mcp_directory.dart';
 import 'mcp_connect_dialog.dart';
@@ -122,7 +123,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(children: [
-          Icon(connected ? Icons.check_circle_rounded : Icons.login_rounded,
+          Icon(connected ? AppIcons.circleCheck : AppIcons.logIn,
               size: 18, color: scheme.primary),
           const SizedBox(width: 8),
           Expanded(
@@ -167,7 +168,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
                       width: 14,
                       height: 14,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.login_rounded, size: 18),
+                  : const Icon(AppIcons.logIn, size: 18),
               label: Text(_busy ? context.l10n.waitingForSignIn : context.l10n.signIn),
             ),
             if (card.glamaUrl.isNotEmpty)

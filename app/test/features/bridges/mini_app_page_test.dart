@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -83,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
     _emit!('web_app_setup_closing_behavior', {'need_confirmation': true});
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.tap(find.byIcon(AppIcons.close));
     await tester.pumpAndSettle();
     // Asked once, not forever.
     expect(find.byType(AlertDialog), findsOneWidget);

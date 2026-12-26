@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../computer/computer_view.dart';
 import '../../computer/preview_view.dart';
@@ -108,7 +109,7 @@ class DmDeskPanel extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.widgets_outlined, size: 40, color: scheme.primary),
+            Icon(AppIcons.miniApps, size: 40, color: scheme.primary),
             const SizedBox(height: 12),
             Text(
               '$title desk',

@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/when.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/design_palette.dart';
 import '../../data/models/messenger_find.dart';
 import '../../data/models/post.dart';
 import '../../shared/widgets/avatar.dart';
-import '../../shared/widgets/design/line_icon.dart';
 import '../../shared/widgets/design/page_parts.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../assistant/assistant_common.dart';
@@ -110,22 +110,22 @@ class _ExploreLandingState extends State<ExploreLanding> {
         _Tiles(
           children: [
             PlaceTile(
-              icon: LineIcons.megaphone,
+              icon: AppIcons.megaphone,
               label: t('Channels', 'کانال‌ها'),
               onTap: () => c.setScope(ExploreScope.channels),
             ),
             PlaceTile(
-              icon: LineIcons.miniApps,
+              icon: AppIcons.miniApps,
               label: t('Mini apps', 'مینی‌اپ‌ها'),
               onTap: () => c.setScope(ExploreScope.apps),
             ),
             PlaceTile(
-              icon: LineIcons.bot,
+              icon: AppIcons.bot,
               label: t('Agents & apps', 'عامل‌ها و برنامه‌ها'),
               onTap: () => unawaited(market.openMarket(context, deps)),
             ),
             PlaceTile(
-              icon: LineIcons.palette,
+              icon: AppIcons.palette,
               label: t('Themes', 'پوسته‌ها'),
               onTap: () => unawaited(market.openThemes(context, deps)),
             ),
@@ -153,7 +153,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
           children: [
             if (posts.isEmpty)
               AppRow(
-                leading: const IconTile(LineIcons.feed),
+                leading: const IconTile(AppIcons.feed),
                 title: t('Nothing new yet', 'هنوز چیز تازه‌ای نیست'),
                 subtitle: Text(
                   t(

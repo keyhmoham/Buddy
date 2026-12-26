@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../shared/widgets/audio_waveform.dart';
 import 'voice_model.dart';
@@ -147,7 +148,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
           IconButton(
             tooltip: context.l10n.discardVoiceMessage,
             onPressed: widget.onCancel,
-            icon: const Icon(Icons.delete_outline_rounded, color: _red),
+            icon: const Icon(AppIcons.trash2, color: _red),
           ),
           Expanded(
             child: _recording
@@ -193,8 +194,8 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                             onPressed: _togglePreview,
                             icon: Icon(
                               _playing
-                                  ? Icons.pause_circle_filled_rounded
-                                  : Icons.play_circle_filled_rounded,
+                                  ? AppIcons.circlePause
+                                  : AppIcons.circlePlay,
                               color: scheme.primary,
                             ),
                           ),
@@ -224,7 +225,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
             IconButton(
               tooltip: context.l10n.stopAndListenBeforeSending,
               onPressed: widget.onStop,
-              icon: const Icon(Icons.stop_circle_rounded, color: _red),
+              icon: const Icon(AppIcons.circleStop, color: _red),
             ),
           IconButton.filled(
             tooltip: context.l10n.sendVoiceMessage,
@@ -234,7 +235,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                 borderRadius: AppShape.borderRadius(context, 20),
               ),
             ),
-            icon: const Icon(Icons.send_rounded, size: 20),
+            icon: const Icon(AppIcons.send, size: 20),
           ),
         ],
       ),

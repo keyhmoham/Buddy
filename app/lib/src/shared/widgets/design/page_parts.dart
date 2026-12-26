@@ -2,11 +2,11 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/design_palette.dart';
 import '../glass_surface.dart';
-import 'line_icon.dart';
 
 /// The measures every page shares.
 abstract final class AppMetrics {
@@ -71,7 +71,7 @@ class RoundAction extends StatelessWidget {
     this.iconSize = 22,
   });
 
-  final LineIcons icon;
+  final IconData icon;
   final String tooltip;
   final VoidCallback? onPressed;
   final bool primary;
@@ -106,7 +106,7 @@ class RoundAction extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            LineIcon(icon, size: iconSize, color: primary ? p.onSoft : p.ink),
+            Icon(icon, size: iconSize, color: primary ? p.onSoft : p.ink),
             if (dot)
               PositionedDirectional(
                 top: -3,
@@ -242,8 +242,10 @@ class AppRow extends StatelessWidget {
   const AppRow({
     super.key,
     required this.title,
+    this.titleColor,
     this.titleSpan,
     this.titleDirection,
+    this.titleLines = 1,
     this.leading,
     this.mark,
     this.subtitle,
@@ -251,14 +253,17 @@ class AppRow extends StatelessWidget {
     this.time = '',
     this.count = 0,
     this.onTap,
+    this.onLongPress,
     this.minHeight = AppMetrics.row,
   });
 
   final String title;
+  final Color? titleColor;
 
   /// [title] with some of its words marked.
   final InlineSpan? titleSpan;
   final TextDirection? titleDirection;
+  final int titleLines;
   final Widget? leading;
 
   /// Right after the name: a tick, a tag.
@@ -271,7 +276,7 @@ class AppRow extends StatelessWidget {
   /// When it happened, on the name's line, with what is unread under it.
   final String time;
   final int count;
-  final VoidCallback? onTap;
+  final VoidCallback? onTap, onLongPress;
   final double minHeight;
 
   /// The look of the line under a name.
@@ -290,18 +295,19 @@ class AppRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = titleStyle(context);
+    final style = titleStyle(context).copyWith(color: titleColor);
     final name = titleSpan == null
-        ? Text(title, textDirection: titleDirection, maxLines: 1, overflow: TextOverflow.ellipsis, style: style)
+        ? Text(title, textDirection: titleDirection, maxLines: titleLines, overflow: TextOverflow.ellipsis, style: style)
         : Text.rich(
             titleSpan!,
             textDirection: titleDirection,
-            maxLines: 1,
+            maxLines: titleLines,
             overflow: TextOverflow.ellipsis,
             style: style,
           );
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: minHeight),
         child: Padding(
@@ -472,7 +478,7 @@ class RowArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      LineIcon(LineIcons.chevronForward, size: size, color: context.palette.muted);
+      Icon(AppIcons.chevronForward, size: size, color: context.palette.muted);
 }
 
 /// An icon on a soft square, where a row has no picture.
@@ -484,7 +490,7 @@ class IconTile extends StatelessWidget {
     this.iconSize = 20,
     this.warning = false,
   });
-  final LineIcons icon;
+  final IconData icon;
   final double size, iconSize;
   final bool warning;
 
@@ -501,7 +507,7 @@ class IconTile extends StatelessWidget {
           size >= 60 ? AppShape.inner : (size * .32).roundToDouble(),
         ),
       ),
-      child: LineIcon(
+      child: Icon(
         icon,
         size: iconSize,
         color: warning ? p.onWarningSoft : p.onSoft,
@@ -556,7 +562,7 @@ class VerifiedMark extends StatelessWidget {
         height: 14,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: p.accent, shape: BoxShape.circle),
-        child: LineIcon(LineIcons.check, size: 11, color: p.card),
+        child: Icon(AppIcons.check, size: 11, color: p.card),
       ),
     );
   }
@@ -629,7 +635,7 @@ class PlaceTile extends StatelessWidget {
     required this.label,
     required this.onTap,
   });
-  final LineIcons icon;
+  final IconData icon;
   final String label;
   final VoidCallback onTap;
 
@@ -697,7 +703,7 @@ class WideButton extends StatelessWidget {
     this.quiet = false,
   });
   final String label;
-  final LineIcons? icon;
+  final IconData? icon;
   final VoidCallback? onPressed;
 
   /// The second choice: no fill.
@@ -720,7 +726,7 @@ class WideButton extends StatelessWidget {
         : TextButton.icon(
             onPressed: onPressed,
             style: style,
-            icon: LineIcon(icon!, size: 20),
+            icon: Icon(icon!, size: 20),
             label: Text(label),
           );
   }
@@ -735,7 +741,7 @@ class NothingHere extends StatelessWidget {
     this.text = '',
     this.below,
   });
-  final LineIcons icon;
+  final IconData icon;
   final String title, text;
   final Widget? below;
 

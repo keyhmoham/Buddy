@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import 'src/app.dart';
 import 'src/app_dependencies.dart';
+import 'src/core/theme/app_icons.dart';
 import 'src/shared/native_text_menu.dart';
 
 void main() {
@@ -38,7 +39,7 @@ class _BuildFailed extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: const [
-            Icon(Icons.error_outline_rounded, size: 14, color: Color(0xFF8A8A8A)),
+            Icon(AppIcons.circleAlert, size: 14, color: Color(0xFF8A8A8A)),
             SizedBox(width: 6),
             Flexible(
               child: Text(

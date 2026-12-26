@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/halo_ring_cache.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -52,7 +53,7 @@ class _BlockedMedia extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.shield_outlined, size: 16, color: scheme.onSurfaceVariant),
+        Icon(AppIcons.shield, size: 16, color: scheme.onSurfaceVariant),
         const SizedBox(width: 6),
         Flexible(
           child: Text(context.l10n.mediaFromAnotherSiteIsNot,
@@ -364,7 +365,7 @@ class _BlockView extends StatelessWidget {
                 fit: BoxFit.fitWidth,
                 alignment: Alignment.center,
                 errorBuilder: (_, __, ___) =>
-                    _mediaFallback(Icons.image_outlined, context.l10n.image2(raw)),
+                    _mediaFallback(AppIcons.image, context.l10n.image2(raw)),
                 loadingBuilder: (_, child, progress) => progress == null
                     ? child
                     : const SkeletonBox(
@@ -549,7 +550,7 @@ InlineSpan _tokenSpan(
                   width: 220,
                   fit: BoxFit.fitWidth,
                   errorBuilder: (_, __, ___) => _mediaFallback(
-                      Icons.image_outlined, context.l10n.image2(raw))),
+                      AppIcons.image, context.l10n.image2(raw))),
             ),
           ));
     case InlineKind.text:
@@ -612,8 +613,8 @@ class _ChartWidget extends StatelessWidget {
             Row(children: [
               Icon(
                   type == 'line'
-                      ? Icons.show_chart_rounded
-                      : Icons.bar_chart_rounded,
+                      ? AppIcons.chartLine
+                      : AppIcons.chartColumn,
                   size: 16,
                   color: scheme.primary),
               const SizedBox(width: 6),
@@ -815,10 +816,10 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (icon, color, title) = switch (card.kind) {
-      CardKind.user => (Icons.person_rounded, AppColors.cyanOf(context), 'Person'),
-      CardKind.agent => (Icons.smart_toy_rounded, AppColors.primaryOf(context), 'Agent'),
-      CardKind.tool => (Icons.apps_rounded, AppColors.warningOf(context), 'App'),
-      CardKind.space => (Icons.hub_rounded, AppColors.successOf(context), 'Workspace'),
+      CardKind.user => (AppIcons.person, AppColors.cyanOf(context), 'Person'),
+      CardKind.agent => (AppIcons.bot, AppColors.primaryOf(context), 'Agent'),
+      CardKind.tool => (AppIcons.layoutGrid, AppColors.warningOf(context), 'App'),
+      CardKind.space => (AppIcons.hub, AppColors.successOf(context), 'Workspace'),
     };
     return Container(
       width: double.infinity,
@@ -854,7 +855,7 @@ class _InfoCard extends StatelessWidget {
                     fontSize: 13.5, fontWeight: FontWeight.w800)),
           ]),
         ),
-        Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
+        Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
       ]),
     );
   }
@@ -974,7 +975,7 @@ class ForwardedTag extends StatelessWidget {
                 );
               }),
               const SizedBox(width: 6),
-              Icon(Icons.shortcut_rounded, size: 14, color: scheme.primary),
+              Icon(AppIcons.forwardTo, size: 14, color: scheme.primary),
               const SizedBox(width: 4),
               Expanded(
                 child: Text.rich(

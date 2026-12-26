@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/backend_action_ui.dart';
@@ -34,7 +35,7 @@ Future<Map<String, dynamic>?> showAdminActionForm(
     'users.account_password' => _PasswordForm(initial: body),
     'users.account_delete' => _ConfirmForm(
         initial: body,
-        icon: Icons.person_remove_rounded,
+        icon: AppIcons.userRoundMinus,
         title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisUser : name),
         message:
             context.l10n.theAccountItsSignInAnd,
@@ -42,7 +43,7 @@ Future<Map<String, dynamic>?> showAdminActionForm(
         destructive: true),
     'spaces.space_delete' => _ConfirmForm(
         initial: body,
-        icon: Icons.folder_delete_rounded,
+        icon: AppIcons.folderX,
         title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisProject : name),
         message:
             context.l10n.itsRoomsFilesMachineAndVolume,
@@ -50,7 +51,7 @@ Future<Map<String, dynamic>?> showAdminActionForm(
         destructive: true),
     'bots.bot_delete' => _ConfirmForm(
         initial: body,
-        icon: Icons.delete_forever_rounded,
+        icon: AppIcons.trash2,
         title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisAgent : name),
         message:
             context.l10n.projectsUsingItLoseItAnd,
@@ -58,7 +59,7 @@ Future<Map<String, dynamic>?> showAdminActionForm(
         destructive: true),
     'tools.mcp_delete' => _ConfirmForm(
         initial: body,
-        icon: Icons.delete_forever_rounded,
+        icon: AppIcons.trash2,
         title: context.l10n.deleteNameQuestion(name.isEmpty ? context.l10n.thisAppLower : name),
         message:
             context.l10n.projectsThatAddedItCanNo,
@@ -66,7 +67,7 @@ Future<Map<String, dynamic>?> showAdminActionForm(
         destructive: true),
     'bots.agent_import_samples' => _ConfirmForm(
         initial: body,
-        icon: Icons.download_rounded,
+        icon: AppIcons.download,
         title: context.l10n.importAgencyAgents,
         message:
             context.l10n.addsTheAgencyAgentsCatalogueHundreds,
@@ -143,37 +144,37 @@ Widget _computerForm(Map<String, dynamic> body) {
   final op = '${body['operation'] ?? 'status'}';
   final (icon, title, message, destructive) = switch (op) {
     'provision' => (
-        Icons.power_settings_new_rounded,
+        AppIcons.power,
         'Start the computer?',
         'Creates or wakes the project computer. It is billed while awake.',
         false
       ),
     'keepalive' => (
-        Icons.coffee_rounded,
+        AppIcons.coffee,
         'Keep the computer awake?',
         'Resets its idle timer so it does not fall asleep soon.',
         false
       ),
     'sleep' => (
-        Icons.bedtime_rounded,
+        AppIcons.moon,
         'Put the computer to sleep?',
         'Running work in the project stops; files stay on its volume.',
         true
       ),
     'replace' => (
-        Icons.autorenew_rounded,
+        AppIcons.refreshCw,
         'Replace the computer?',
         'A fresh machine is created from the base image. Anything outside the project volume is lost.',
         true
       ),
     'forget_logins' => (
-        Icons.no_accounts_rounded,
+        AppIcons.userRoundX,
         'Forget the browser\'s logins?',
         'The desktop browser keeps the sites it is signed in to across sleeps and replacements. This signs it out of all of them; nothing else is touched.',
         true
       ),
     _ => (
-        Icons.info_outline_rounded,
+        AppIcons.info,
         'Check the computer?',
         'Asks the provider for the machine’s current state.',
         false
@@ -325,7 +326,7 @@ class _UserFormState extends State<_UserForm> {
     final name = [first.text, last.text].where((x) => x.trim().isNotEmpty);
     return AppFormFrame(
       formKey: formKey,
-      icon: Icons.manage_accounts_rounded,
+      icon: AppIcons.userRoundCog,
       title: context.l10n.editName(name.isEmpty ? '@${handle.text}' : name.join(' ')),
       subtitle: context.l10n.identityRoleAndAccessOnlyWhat,
       submit: context.l10n.saveChanges,
@@ -349,7 +350,7 @@ class _UserFormState extends State<_UserForm> {
             controller: handle,
             decoration: InputDecoration(
                 labelText: context.l10n.username,
-                prefixIcon: const Icon(Icons.alternate_email_rounded)),
+                prefixIcon: const Icon(AppIcons.at)),
             validator: (v) =>
                 (v ?? '').trim().isEmpty ? context.l10n.aUsernameIsRequired : null,
           ),
@@ -359,7 +360,7 @@ class _UserFormState extends State<_UserForm> {
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
                 labelText: context.l10n.email,
-                prefixIcon: const Icon(Icons.mail_outline_rounded)),
+                prefixIcon: const Icon(AppIcons.mail)),
             validator: (v) {
               final t = (v ?? '').trim();
               return t.isNotEmpty && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(t)
@@ -374,10 +375,10 @@ class _UserFormState extends State<_UserForm> {
           onChanged: (v) => setState(() => role = v),
           choices: [
             AppChoice('user', context.l10n.member,
-                icon: Icons.person_outline_rounded,
+                icon: AppIcons.person,
                 hint: context.l10n.usesThePlatformNoAccessTo),
             AppChoice('admin', context.l10n.administrator,
-                icon: Icons.admin_panel_settings_outlined,
+                icon: AppIcons.shieldUser,
                 hint:
                     context.l10n.fullAccessToThisConsoleEvery),
           ],
@@ -387,15 +388,15 @@ class _UserFormState extends State<_UserForm> {
           value: status,
           onChanged: (v) => setState(() => status = v),
           choices: [
-            AppChoice('active', context.l10n.canSignIn, icon: Icons.lock_open_rounded),
+            AppChoice('active', context.l10n.canSignIn, icon: AppIcons.lockOpen),
             AppChoice('disabled', context.l10n.blocked,
-                icon: Icons.block_rounded,
+                icon: AppIcons.blocked,
                 hint: context.l10n.signInIsRefusedTheirData),
           ],
         ),
         Column(children: [
           AppSwitchCard(
-            icon: Icons.badge_outlined,
+            icon: AppIcons.idCard,
             title: context.l10n.listedForHire,
             subtitle: context.l10n.shownInTheTalentDirectoryOnce,
             value: hireable,
@@ -409,10 +410,10 @@ class _UserFormState extends State<_UserForm> {
               onChanged: (v) => setState(() => market = v),
               choices: [
                 AppChoice('pending', context.l10n.pending,
-                    icon: Icons.hourglass_empty_rounded),
+                    icon: AppIcons.hourglass),
                 AppChoice('approved', context.l10n.approved,
-                    icon: Icons.verified_outlined),
-                AppChoice('rejected', context.l10n.denied, icon: Icons.block_rounded),
+                    icon: AppIcons.badgeCheck),
+                AppChoice('rejected', context.l10n.denied, icon: AppIcons.blocked),
               ],
             ),
           ],
@@ -444,7 +445,7 @@ class _PasswordFormState extends State<_PasswordForm> {
     final name = '${widget.initial['_name'] ?? ''}';
     return AppFormFrame(
       formKey: formKey,
-      icon: Icons.password_rounded,
+      icon: AppIcons.rectangleEllipsis,
       title: context.l10n.setANewPassword,
       subtitle:
           context.l10n.signsInWithItFromNowOn(name.isEmpty ? context.l10n.theUser : name),
@@ -474,13 +475,13 @@ class _GrantFormState extends State<_GrantForm> {
 
   static const reasons = [
     AppChoice('Welcome bonus', 'Welcome bonus',
-        icon: Icons.celebration_outlined),
+        icon: AppIcons.partyPopper),
     AppChoice('Support credit', 'Support credit',
-        icon: Icons.support_agent_rounded),
-    AppChoice('Refund', 'Refund', icon: Icons.undo_rounded),
-    AppChoice('Promotion', 'Promotion', icon: Icons.campaign_outlined),
-    AppChoice('Testing', 'Testing', icon: Icons.science_outlined),
-    AppChoice('Other', 'Other', icon: Icons.more_horiz_rounded),
+        icon: AppIcons.headset),
+    AppChoice('Refund', 'Refund', icon: AppIcons.undo2),
+    AppChoice('Promotion', 'Promotion', icon: AppIcons.megaphone),
+    AppChoice('Testing', 'Testing', icon: AppIcons.flaskConical),
+    AppChoice('Other', 'Other', icon: AppIcons.moreHorizontal),
   ];
 
   @override
@@ -493,7 +494,7 @@ class _GrantFormState extends State<_GrantForm> {
   Widget build(BuildContext context) {
     final name = '${widget.initial['_name'] ?? ''}';
     return AppFormFrame(
-      icon: Icons.add_card_rounded,
+      icon: AppIcons.creditCard,
       title: context.l10n.grantCredits,
       subtitle:
           context.l10n.addedToWalletRightAway(name.isEmpty ? context.l10n.thisWallet : context.l10n.namesWallet(name)),
@@ -543,7 +544,7 @@ class _GrantFormState extends State<_GrantForm> {
           decoration: InputDecoration(
               labelText:
                   reason == 'Other' ? context.l10n.describeTheReason : context.l10n.noteOptional,
-              prefixIcon: const Icon(Icons.notes_rounded)),
+              prefixIcon: const Icon(AppIcons.textAlignStart)),
         ),
         AppExpiryField(
           label: context.l10n.expires,
@@ -572,7 +573,7 @@ class _BudgetFormState extends State<_BudgetForm> {
     final spent = ledgerToCredits(_num(widget.initial['_spent']));
     final scheme = Theme.of(context).colorScheme;
     return AppFormFrame(
-      icon: Icons.savings_outlined,
+      icon: AppIcons.piggyBank,
       title: context.l10n.projectBudget,
       subtitle:
           context.l10n.workStopsWhenTheProjectHas,
@@ -649,7 +650,7 @@ class _PayoutFormState extends State<_PayoutForm> {
     final name = '${widget.initial['_name'] ?? ''}';
     final paid = status == 'paid';
     return AppFormFrame(
-      icon: paid ? Icons.price_check_rounded : Icons.money_off_rounded,
+      icon: paid ? AppIcons.badgeDollarSign : AppIcons.ban,
       destructive: !paid,
       title: '${amount == null ? 'Payout' : formatLedgerUsd(_num(amount))}'
           '${name.isEmpty ? '' : ' to @$name'}',
@@ -676,8 +677,8 @@ class _PayoutFormState extends State<_PayoutForm> {
           value: status,
           onChanged: (v) => setState(() => status = v),
           choices: [
-            AppChoice('paid', context.l10n.paid, icon: Icons.check_circle_outline),
-            AppChoice('rejected', context.l10n.rejected, icon: Icons.undo_rounded),
+            AppChoice('paid', context.l10n.paid, icon: AppIcons.circleCheck),
+            AppChoice('rejected', context.l10n.rejected, icon: AppIcons.undo2),
           ],
         ),
         if (paid)
@@ -688,7 +689,7 @@ class _PayoutFormState extends State<_PayoutForm> {
                 labelText: context.l10n.transferReference,
                 helperText:
                     context.l10n.theConfirmationNumberFromYourBank,
-                prefixIcon: const Icon(Icons.receipt_long_outlined)),
+                prefixIcon: const Icon(AppIcons.receiptText)),
           )
         else ...[
           AppChoiceField<String>(
@@ -838,7 +839,7 @@ class _AgentFormState extends State<_AgentForm> {
     final noun = agent ? 'agent' : 'app';
     return AppFormFrame(
       formKey: formKey,
-      icon: agent ? Icons.smart_toy_outlined : Icons.build_outlined,
+      icon: agent ? AppIcons.bot : AppIcons.wrench,
       title: widget.editing ? context.l10n.edit4(noun) : context.l10n.newLabel(noun),
       subtitle: agent
           ? context.l10n.itsNameHowItWorksThe
@@ -850,7 +851,7 @@ class _AgentFormState extends State<_AgentForm> {
           controller: name,
           decoration: InputDecoration(
               labelText: context.l10n.name,
-              prefixIcon: const Icon(Icons.label_outline_rounded),
+              prefixIcon: const Icon(AppIcons.tag),
               hintText: agent ? context.l10n.researchAnalyst : null),
           validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.giveItAName : null,
         ),
@@ -898,7 +899,7 @@ class _AgentFormState extends State<_AgentForm> {
                             choices: [
                               for (final p in providers)
                                 AppChoice('${p['id']}', '${p['name']}',
-                                    icon: Icons.hub_outlined),
+                                    icon: AppIcons.hub),
                             ],
                           ),
                           const SizedBox(height: 18),
@@ -911,7 +912,7 @@ class _AgentFormState extends State<_AgentForm> {
                             onChanged: (v) => setState(() => model = v),
                             choices: [
                               AppChoice('', context.l10n.platformDefault,
-                                  icon: Icons.auto_mode_rounded),
+                                  icon: AppIcons.refreshCw),
                               for (final m in models)
                                 AppChoice(
                                     '${m['id']}', '${m['name'] ?? m['id']}'),
@@ -981,7 +982,7 @@ class _PublishFormState extends State<_PublishForm> {
   Widget build(BuildContext context) {
     final type = '${widget.initial['type'] ?? 'agent'}';
     return AppFormFrame(
-      icon: Icons.storefront_outlined,
+      icon: AppIcons.store,
       title: context.l10n.listInTheMarket,
       subtitle:
           context.l10n.howThisAppearsToPeopleBrowsing(type),
@@ -1003,7 +1004,7 @@ class _PublishFormState extends State<_PublishForm> {
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
               labelText: context.l10n.listingTitle,
-              prefixIcon: const Icon(Icons.label_outline_rounded)),
+              prefixIcon: const Icon(AppIcons.tag)),
         ),
         TextField(
           controller: description,
@@ -1066,7 +1067,7 @@ class _DenyFormState extends State<_DenyForm> {
   Widget build(BuildContext context) {
     final name = '${widget.initial['_name'] ?? ''}';
     return AppFormFrame(
-      icon: Icons.block_rounded,
+      icon: AppIcons.blocked,
       destructive: true,
       title: context.l10n.denyNameQuestion(name.isEmpty ? context.l10n.thisListing : name),
       subtitle: context.l10n.theOwnerSeesWhyAndCan,
@@ -1158,7 +1159,7 @@ class _McpFormState extends State<_McpForm> {
   Widget build(BuildContext context) {
     return AppFormFrame(
       formKey: formKey,
-      icon: Icons.hub_outlined,
+      icon: AppIcons.hub,
       title: widget.editing
           ? context.l10n.edit5(name.text.isEmpty ? 'app' : name.text)
           : context.l10n.addAnApp,
@@ -1173,7 +1174,7 @@ class _McpFormState extends State<_McpForm> {
             decoration: InputDecoration(
                 labelText: context.l10n.name,
                 hintText: context.l10n.marketData,
-                prefixIcon: const Icon(Icons.label_outline_rounded)),
+                prefixIcon: const Icon(AppIcons.tag)),
             validator: (v) =>
                 (v ?? '').trim().isEmpty ? context.l10n.giveItAName : null,
           ),
@@ -1183,7 +1184,7 @@ class _McpFormState extends State<_McpForm> {
           decoration: InputDecoration(
               labelText: context.l10n.serverUrl,
               hintText: 'https://mcp.example.com/sse',
-              prefixIcon: const Icon(Icons.link_rounded)),
+              prefixIcon: const Icon(AppIcons.link)),
           validator: (v) {
             final uri = Uri.tryParse((v ?? '').trim());
             return uri == null ||
@@ -1199,10 +1200,10 @@ class _McpFormState extends State<_McpForm> {
           onChanged: (v) => setState(() => auth = v),
           choices: [
             AppChoice('', context.l10n.sharedKey,
-                icon: Icons.key_rounded,
+                icon: AppIcons.keyRound,
                 hint: context.l10n.everyoneUsesTheCredentialsYouEnter),
             AppChoice('user', context.l10n.eachPerson,
-                icon: Icons.person_pin_outlined,
+                icon: AppIcons.contactRound,
                 hint:
                     context.l10n.peopleConnectTheirOwnAccountThe),
           ],
@@ -1216,12 +1217,12 @@ class _McpFormState extends State<_McpForm> {
                 helperText: widget.editing
                     ? context.l10n.leaveEmptyToKeepTheCurrent
                     : context.l10n.sentAsABearerTokenOptional,
-                prefixIcon: const Icon(Icons.vpn_key_outlined),
+                prefixIcon: const Icon(AppIcons.keyRound),
                 suffixIcon: IconButton(
                     onPressed: () => setState(() => obscure = !obscure),
                     icon: Icon(obscure
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined))),
+                        ? AppIcons.eye
+                        : AppIcons.eyeOff))),
           ),
           AppPairsEditor(
             label: context.l10n.extraHeaders,
@@ -1235,7 +1236,7 @@ class _McpFormState extends State<_McpForm> {
         ],
         if (!widget.editing)
           AppSwitchCard(
-            icon: Icons.public_rounded,
+            icon: AppIcons.globe,
             title: context.l10n.listInTheCatalog,
             subtitle: context.l10n.everyProjectOnThisNodeCan,
             value: listed,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../elpian/elpian.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../desk/presentation/compact_summary.dart';
@@ -178,13 +179,13 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
             child: IconButton.filledTonal(
                 tooltip: context.l10n.connectYourAccount2(account),
                 onPressed: _connect,
-                icon: const Icon(Icons.link_off_rounded)));
+                icon: const Icon(AppIcons.unlink)));
       }
       return Center(
           child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.link_off_rounded, size: 40, color: scheme.primary),
+                Icon(AppIcons.unlink, size: 40, color: scheme.primary),
                 const SizedBox(height: 12),
                 Text(context.l10n.connectYourAccount2(account),
                     textAlign: TextAlign.center,
@@ -198,14 +199,14 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
                 const SizedBox(height: 14),
                 FilledButton.icon(
                     onPressed: _connect,
-                    icon: const Icon(Icons.login_rounded),
+                    icon: const Icon(AppIcons.logIn),
                     label: Text(context.l10n.connect)),
               ])));
     }
     if (_error != null) {
       if (compact) {
         return Center(
-            child: Icon(Icons.error_outline_rounded, color: scheme.error));
+            child: Icon(AppIcons.circleAlert, color: scheme.error));
       }
       return _FrontendError(error: _error!, onRetry: _load);
     }
@@ -310,7 +311,7 @@ class _FrontendError extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.error_outline_rounded, color: scheme.error),
+          Icon(AppIcons.circleAlert, color: scheme.error),
           const SizedBox(height: 8),
           Text(context.l10n.couldNotOpenTheApp,
               style: const TextStyle(fontWeight: FontWeight.w800)),

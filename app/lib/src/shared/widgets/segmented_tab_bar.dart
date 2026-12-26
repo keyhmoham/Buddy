@@ -409,3 +409,29 @@ class _CountedLabel extends StatelessWidget {
     ),
   );
 }
+
+/// One of a few values, chosen on a [SegmentedTabBar] as wide as its page.
+class SegmentedChoice<T> extends StatelessWidget {
+  const SegmentedChoice({
+    super.key,
+    required this.choices,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// Each value with its caption, in order.
+  final Map<T, String> choices;
+  final T value;
+  final ValueChanged<T>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final values = [...choices.keys];
+    return SegmentedTabBar(
+      labels: [...choices.values],
+      width: double.infinity,
+      selectedIndex: values.indexOf(value),
+      onTap: onChanged == null ? null : (i) => onChanged!(values[i]),
+    );
+  }
+}

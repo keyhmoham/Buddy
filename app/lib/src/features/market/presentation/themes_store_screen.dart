@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/formatting/billing_units.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/design_palette.dart';
@@ -10,7 +11,6 @@ import '../../../core/theme/default_theme_packs.dart';
 import '../../../core/theme/theme_pack.dart';
 import '../../../core/theme/theme_pack_controller.dart';
 import '../../../data/models/bot.dart';
-import '../../../shared/widgets/design/line_icon.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/page_app_bar.dart';
@@ -89,7 +89,7 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
         title: Text(context.l10n.themes),
         actions: [
           RoundAction(
-            icon: LineIcons.plus,
+            icon: AppIcons.plus,
             tooltip: context.l10n.create,
             primary: true,
             onPressed: _openStudio,
@@ -142,7 +142,7 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
               )
             else if (_error != null)
               NothingHere(
-                icon: LineIcons.warning,
+                icon: AppIcons.warning,
                 title: context.l10n.couldNotLoadThemes,
                 text: _error!,
                 below: Center(

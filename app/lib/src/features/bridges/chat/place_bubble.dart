@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/map/map_config.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'location_picker.dart' show debugTiles;
@@ -51,7 +52,7 @@ class PlaceBubble extends StatelessWidget {
               ),
             ),
             // The pin's tip is the place.
-            Center(child: Padding(padding: const EdgeInsets.only(bottom: 34), child: Icon(Icons.location_on_rounded, size: 40, color: scheme.primary, shadows: const [Shadow(blurRadius: 5, color: Colors.black45)]))),
+            Center(child: Padding(padding: const EdgeInsets.only(bottom: 34), child: Icon(AppIcons.mapPin, size: 40, color: scheme.primary, shadows: const [Shadow(blurRadius: 5, color: Colors.black45)]))),
             PositionedDirectional(
               start: 4,
               bottom: 3,

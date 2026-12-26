@@ -4,24 +4,27 @@ import 'package:flutter/material.dart';
 
 import '../../../core/cache/read_cache.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../explore/explore_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
-import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/sky_ui.dart';
 import '../chat/attachments.dart';
-import '../chat/message_bubble.dart' show senderColor;
 import 'new_group_page.dart' show AvatarPicker, pickGroupPicture;
 import 'people_picker.dart';
 import '../profile/profile_page.dart';
+import '../../../shared/widgets/settings_kit.dart';
+import '../chat_search_screen.dart';
 import '../profile/profile_widgets.dart';
+import '../profile/shared_media.dart';
+import '../row_avatar.dart';
 
 /// What the group page returns when the person left the group, so the chat under it closes too.
 const leftGroup = 'left';
@@ -228,14 +231,14 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
           if (m.canSetRole)
             ListTile(
               key: const ValueKey('member-role'),
-              leading: Icon(m.admin ? Icons.remove_moderator_outlined : Icons.admin_panel_settings_outlined),
+              leading: Icon(m.admin ? AppIcons.shieldOff : AppIcons.shieldUser),
               title: Text(m.admin ? context.l10n.removeAsAdmin : context.l10n.makeAdmin),
               onTap: () => Navigator.pop(context, 'role'),
             ),
           if (m.canRemove)
             ListTile(
               key: const ValueKey('member-remove'),
-              leading: Icon(Icons.person_remove_outlined, color: Theme.of(context).colorScheme.error),
+              leading: Icon(AppIcons.userRoundMinus, color: Theme.of(context).colorScheme.error),
               title: Text(m.pending ? context.l10n.cancelInvitation : context.l10n.removeFromGroup, style: TextStyle(color: Theme.of(context).colorScheme.error)),
               onTap: () => Navigator.pop(context, 'remove'),
             ),
@@ -247,14 +250,14 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       await _do(() => widget.api.setRole(widget.chatId, m.id, admin: !m.admin), done: m.admin ? context.l10n.isNoLongerAnAdmin(m.name) : context.l10n.isAnAdminNow(m.name));
     } else if (choice == 'remove') {
       final ok = await confirmAppAction(context,
-          icon: Icons.person_remove_outlined, title: context.l10n.remove3(m.name), message: context.l10n.theyWillBeTakenOutOf(_network), action: context.l10n.remove, destructive: false);
+          icon: AppIcons.userRoundMinus, title: context.l10n.remove3(m.name), message: context.l10n.theyWillBeTakenOutOf(_network), action: context.l10n.remove, destructive: false);
       if (ok && mounted) await _do(() => widget.api.removeMember(widget.chatId, m.id), done: context.l10n.wasRemoved(m.name));
     }
   }
 
   Future<void> _leave(GroupDetails g) async {
     final ok = await confirmAppAction(context,
-        icon: Icons.logout_rounded, title: context.l10n.leave2(g.name), message: context.l10n.youWillLeaveTheGroupOn(_network), action: context.l10n.leave, destructive: false);
+        icon: AppIcons.logOut, title: context.l10n.leave2(g.name), message: context.l10n.youWillLeaveTheGroupOn(_network), action: context.l10n.leave, destructive: false);
     if (!ok || !mounted) return;
     setState(() => _busy = true);
     try {
@@ -279,7 +282,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     final g = _shown;
     final chat = _chat;
     return Scaffold(
-      appBar: PageAppBar(title: Text(context.l10n.groupInfo)),
+      appBar: PageAppBar(title: const SizedBox.shrink()),
       body: SafeArea(
         child: g == null
             ? Center(
@@ -292,20 +295,15 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
               )
             : RefreshIndicator(
                 onRefresh: _load,
-                child: ListView(padding: const EdgeInsets.only(bottom: AppSpacing.xl), children: [
+                child: ListView(padding: const EdgeInsets.fromLTRB(AppMetrics.gutter, 0, AppMetrics.gutter, AppSpacing.xl), children: [
                   _header(context, g, chat),
                   if (_searchable(g)) _memberSearch(context),
-                  for (final m in _members(g)) _memberTile(context, g, m),
+                  if (_members(g).isNotEmpty) ListCard(children: [for (final m in _members(g)) _memberTile(context, g, m)]),
                   ..._membersFoot(context, g),
-                  if (g.can.leave) ...[
-                    const Divider(),
-                    ListTile(
-                      key: const ValueKey('leave-group'),
-                      leading: Icon(Icons.logout_rounded, color: Theme.of(context).colorScheme.error),
-                      title: Text(context.l10n.leaveGroup, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                      onTap: _busy ? null : () => _leave(g),
-                    ),
-                  ],
+                  if (g.can.leave)
+                    SettingsGroup(children: [
+                      QuietTile(key: const ValueKey('leave-group'), icon: AppIcons.logOut, label: context.l10n.leaveGroup, danger: true, onTap: _busy ? null : () => _leave(g)),
+                    ]),
                 ]),
               ),
       ),
@@ -315,11 +313,10 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   bool _searchable(GroupDetails g) => g.members.length > _searchFrom || _more(g);
 
   Widget _memberSearch(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+        padding: const EdgeInsets.only(bottom: 8),
         child: SoftSearchField(
           key: const ValueKey('member-search'),
           controller: _find,
-          dense: true,
           textInputAction: TextInputAction.search,
           hintText: exploreText(context, 'Search members', 'جستجوی اعضا'),
           onChanged: _findChanged,
@@ -343,7 +340,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       if (note.isNotEmpty)
         Padding(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
-          child: Text(note, key: const ValueKey('members-note'), textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12.5)),
+          child: Text(note, key: const ValueKey('members-note'), textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
         ),
       if (!_finding && searching && _more(g) && (!_asked || _foundNext.isNotEmpty || _findError.isNotEmpty))
         Center(
@@ -361,7 +358,6 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
   }
 
   Widget _header(BuildContext context, GroupDetails g, BridgedChat? chat) {
-    final scheme = Theme.of(context).colorScheme;
     final p = _profile;
     final joined = g.members.where((m) => !m.pending).length;
     final count = p != null && p.members > 0 ? p.members : joined;
@@ -370,66 +366,52 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     final online = p != null && p.online > 0 ? exploreText(context, ', ${p.online} online', '، ${p.online} آنلاین') : '';
     final url = widget.api.mediaUrlNow(p?.avatar.isNotEmpty == true ? p!.avatar : g.avatar) ?? widget.api.mediaUrlNow(chat?.avatar ?? '');
     final rich = p?.rich ?? false;
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       ProfileHero(
-        avatar: ProfileAvatar(name: g.name, id: widget.chatId, url: url, radius: 58),
+        avatar: ProfileAvatar(name: g.name, id: widget.chatId, url: url, network: chat?.platform ?? ''),
         name: g.name,
         nameKey: const ValueKey('group-title'),
-        status: '$count $noun$online · $_network',
+        status: localDigits(context, '$count $noun$online · $_network'),
         verified: p?.verified ?? false,
-        warning: p?.warning ?? '',
+        warning: (p?.warning ?? '').isEmpty ? '' : warningText(context, p!.warning),
       ),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md - 4),
-        child: Row(children: [
-          if (chat != null)
-            ProfileAction(
-              key: const ValueKey('profile-mute'),
-              icon: chat.muted ? Icons.notifications_active_outlined : Icons.notifications_off_outlined,
-              label: chat.muted ? context.l10n.unmuteChat : context.l10n.muteChat,
-              onTap: () => unawaited(widget.repo.setChatPrefs(chat.id, muted: !chat.muted)),
-            ),
-          if (g.can.edit) ProfileAction(key: const ValueKey('edit-group'), icon: Icons.edit_rounded, label: context.l10n.edit, onTap: _busy ? null : () => _edit(g)),
-          if (g.can.invite) ProfileAction(key: const ValueKey('add-members'), icon: Icons.person_add_alt_1_rounded, label: context.l10n.addPeople, onTap: _busy ? null : () => _add(g)),
-        ]),
-      ),
-      if (g.topic.isNotEmpty && !rich)
-        Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0), child: Text(g.topic, key: const ValueKey('group-topic-text'), textAlign: TextAlign.center)),
-      if (rich) ProfileSection(children: profileInfoRows(context, p!, openUrl: (u) => unawaited(openProfileUrl(context, u)))),
+      ProfileActions(children: [
+        if (chat != null)
+          ProfileAction(key: const ValueKey('profile-search'), icon: AppIcons.search, label: exploreText(context, 'Search', 'جستجو'), onTap: () => unawaited(_searchChat(chat))),
+        if (chat != null)
+          ProfileAction(
+            key: const ValueKey('profile-mute'),
+            icon: chat.muted ? AppIcons.bell : AppIcons.bellOff,
+            label: chat.muted ? exploreText(context, 'Unmute', 'صدادار') : exploreText(context, 'Mute', 'بی‌صدا'),
+            onTap: () => unawaited(widget.repo.setChatPrefs(chat.id, muted: !chat.muted)),
+          ),
+        if (g.can.edit) ProfileAction(key: const ValueKey('edit-group'), icon: AppIcons.pencil, label: context.l10n.edit, onTap: _busy ? null : () => _edit(g)),
+        if (g.can.invite) ProfileAction(key: const ValueKey('add-members'), icon: AppIcons.userRoundPlus, label: context.l10n.addPeople, onTap: _busy ? null : () => _add(g)),
+      ]),
+      if (g.topic.isNotEmpty && !rich) Padding(padding: const EdgeInsets.fromLTRB(4, 16, 4, 0), child: Text(g.topic, key: const ValueKey('group-topic-text'), textAlign: TextAlign.center)),
+      if (chat != null) SharedMedia(api: widget.api, chat: chat),
+      if (rich) ProfileSection(title: exploreText(context, 'About', 'درباره'), children: profileInfoRows(context, p!, openUrl: (u) => unawaited(openProfileUrl(context, u)))),
       if (!rich && p != null)
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
+          padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
           child: Text(exploreText(context, '$_network shares only the name, picture and topic of a group here.', '$_network فقط نام، تصویر و موضوع گروه را می‌دهد.'),
-              key: const ValueKey('profile-thin'), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12.5)),
+              key: const ValueKey('profile-thin'), textAlign: TextAlign.center, style: AppRow.subtitleStyle(context)),
         ),
-      if (g.members.isNotEmpty)
-      Padding(
-        padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.xs),
-        child: Align(alignment: AlignmentDirectional.centerStart, child: Text(exploreText(context, 'Members', 'اعضا'), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: 13.5))),
-      ),
+      if (g.members.isNotEmpty) SectionTitle(exploreText(context, 'Members', 'اعضا')),
     ]);
   }
 
+  Future<void> _searchChat(BridgedChat chat) => Navigator.of(context).push<BridgedMessage>(MaterialPageRoute(builder: (_) => ChatSearchScreen(repo: widget.repo, api: widget.api, chatId: chat.id)));
+
   Widget _memberTile(BuildContext context, GroupDetails g, GroupMember m) {
-    final scheme = Theme.of(context).colorScheme;
-    final url = m.avatar.isEmpty ? null : widget.api.mediaUrlNow(m.avatar);
     final actions = m.canRemove || m.canSetRole;
-    return ListTile(
+    return AppRow(
       key: ValueKey('member-${m.id}'),
-      leading: AppAvatar(m.name.isEmpty ? '?' : String.fromCharCode(m.name.runes.first).toUpperCase(), color: senderColor(scheme, m.id), radius: 20, image: url == null ? null : cachedNetworkImage(url, cacheWidth: 160)),
-      title: Text(m.me ? '${m.name} (you)' : m.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: m.pending ? Text(context.l10n.invited) : null,
-      trailing: (m.admin || actions)
-          ? Row(mainAxisSize: MainAxisSize.min, children: [
-              if (m.admin)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(999)),
-                  child: Text(context.l10n.admin, style: TextStyle(color: scheme.onPrimaryContainer, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                ),
-              if (actions) IconButton(key: ValueKey('member-menu-${m.id}'), tooltip: context.l10n.more, icon: const Icon(Icons.more_vert_rounded), onPressed: _busy ? null : () => _memberMenu(g, m)),
-            ])
-          : null,
+      leading: RowAvatar(name: m.name, url: m.avatar.isEmpty ? null : widget.api.mediaUrlNow(m.avatar)),
+      title: m.me ? exploreText(context, '${m.name} (you)', '${m.name} (شما)') : m.name,
+      subtitle: m.pending ? Text(context.l10n.invited, style: AppRow.subtitleStyle(context)) : null,
+      mark: m.admin ? SoftMetaChip(label: context.l10n.admin) : null,
+      end: actions ? RoundAction(key: ValueKey('member-menu-${m.id}'), tooltip: context.l10n.more, icon: AppIcons.moreHorizontal, onPressed: _busy ? null : () => _memberMenu(g, m)) : null,
       onTap: m.me ? null : () => unawaited(openChatProfile(context, repo: widget.repo, api: widget.api, chatId: widget.chatId, userId: m.id, onMessage: widget.onMessage)),
       onLongPress: actions && !_busy ? () => _memberMenu(g, m) : null,
     );
@@ -479,7 +461,7 @@ class _EditFormState extends State<_EditForm> {
   Widget build(BuildContext context) {
     final can = widget.group.can;
     return AppFormFrame(
-      icon: Icons.edit_rounded,
+      icon: AppIcons.pencil,
       title: context.l10n.editGroup,
       submit: context.l10n.save,
       onSubmit: _valid
@@ -495,7 +477,7 @@ class _EditFormState extends State<_EditForm> {
                 final f = await widget.pick();
                 if (f != null && mounted) setState(() => _picture = f);
               },
-              child: CircleAvatar(radius: 30, foregroundImage: _picture == null ? null : MemoryImage(_picture!.bytes), onForegroundImageError: _picture == null ? null : (_, __) {}, child: const Icon(Icons.add_a_photo_rounded)),
+              child: CircleAvatar(radius: 30, foregroundImage: _picture == null ? null : MemoryImage(_picture!.bytes), onForegroundImageError: _picture == null ? null : (_, __) {}, child: const Icon(AppIcons.camera)),
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(_picture == null ? context.l10n.changePicture : context.l10n.newPictureChosen),

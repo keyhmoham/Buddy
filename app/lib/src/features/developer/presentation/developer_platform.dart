@@ -92,8 +92,8 @@ class _PlatformsState extends _LoadedState<_Platforms> {
                   for (final a in apps)
                     QuietTile(
                       icon: a['ui'] == 'web'
-                          ? Icons.web_rounded
-                          : Icons.widgets_rounded,
+                          ? AppIcons.appWindow
+                          : AppIcons.miniApps,
                       label: '${a['title']}',
                       subtitle: _frontendSubtitle(a),
                       trailing: a['audience'] == 'platform'
@@ -164,10 +164,10 @@ class _PlatformsState extends _LoadedState<_Platforms> {
     if (frontend.isEmpty) {
       return _Card(
         title: context.l10n.frontend,
-        icon: Icons.web_asset_rounded,
+        icon: AppIcons.appWindow,
         trailing: FilledButton.icon(
             onPressed: _publishFrontend,
-            icon: const Icon(Icons.publish_rounded, size: 18),
+            icon: const Icon(AppIcons.upload, size: 18),
             label: Text(context.l10n.publish)),
         child: Text(
             context.l10n.publishAnAppTheAgentsOf,
@@ -179,26 +179,26 @@ class _PlatformsState extends _LoadedState<_Platforms> {
     final tools = _maps(wiring['apps']);
     return _Card(
       title: context.l10n.frontend,
-      icon: Icons.web_asset_rounded,
+      icon: AppIcons.appWindow,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(
             tooltip: context.l10n.open,
             onPressed: () => _openFrontend(frontend),
-            icon: const Icon(Icons.open_in_new_rounded)),
+            icon: const Icon(AppIcons.externalLink)),
         IconButton(
             tooltip: context.l10n.publishAnotherApp,
             onPressed: _publishFrontend,
-            icon: const Icon(Icons.swap_horiz_rounded)),
+            icon: const Icon(AppIcons.arrowLeftRight)),
         IconButton(
             tooltip: context.l10n.takeDown,
             onPressed: _unpublishFrontend,
-            icon: const Icon(Icons.unpublished_outlined)),
+            icon: const Icon(AppIcons.eyeOff)),
       ]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         QuietTile(
           icon: frontend['ui'] == 'web'
-              ? Icons.web_rounded
-              : Icons.widgets_rounded,
+              ? AppIcons.appWindow
+              : AppIcons.miniApps,
           label: '${frontend['title']}',
           subtitle: frontend['ui'] == 'web'
               ? context.l10n.webApp
@@ -207,7 +207,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
             tooltip: context.l10n.copyAddress,
             onPressed: () =>
                 Clipboard.setData(ClipboardData(text: '${frontend['url']}')),
-            icon: const Icon(Icons.copy_rounded, size: 18),
+            icon: const Icon(AppIcons.copy, size: 18),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -226,11 +226,11 @@ class _PlatformsState extends _LoadedState<_Platforms> {
           Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
             for (final a in agents)
               Chip(
-                  avatar: const Icon(Icons.smart_toy_outlined, size: 16),
+                  avatar: const Icon(AppIcons.bot, size: 16),
                   label: Text('${a['name']}')),
             for (final t in tools)
               Chip(
-                  avatar: const Icon(Icons.extension_outlined, size: 16),
+                  avatar: const Icon(AppIcons.puzzle, size: 16),
                   label: Text('${t['display_name'] ?? t['name']}')),
           ]),
         const SizedBox(height: AppSpacing.sm),
@@ -274,17 +274,17 @@ class _PlatformsState extends _LoadedState<_Platforms> {
           IconButton(
               tooltip: context.l10n.refresh,
               onPressed: reload,
-              icon: const Icon(Icons.refresh_rounded)),
+              icon: const Icon(AppIcons.refreshCw)),
         FilledButton.icon(
             onPressed: building ? null : () => _buildClient(godot),
-            icon: const Icon(Icons.build_rounded, size: 18),
+            icon: const Icon(AppIcons.wrench, size: 18),
             label: Text(client.isEmpty ? context.l10n.build : context.l10n.buildAgain)),
       ]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
             context.l10n.aLightweightAppOfThisPlatform,
             style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
-        SwitchListTile(
+        AppSwitchTile(
           key: const ValueKey('client-godot'),
           contentPadding: EdgeInsets.zero,
           value: godot,
@@ -299,7 +299,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
         const SizedBox(height: AppSpacing.xs),
         if (client.isNotEmpty) ...[
           QuietTile(
-            icon: Icons.download_rounded,
+            icon: AppIcons.download,
             label: client['godot'] == true
                 ? context.l10n.versionNumberWithGodot('${client['version']}')
                 : context.l10n.versionNumber('${client['version']}'),
@@ -309,13 +309,13 @@ class _PlatformsState extends _LoadedState<_Platforms> {
               IconButton(
                 tooltip: context.l10n.copyDownloadAddress,
                 onPressed: () => Clipboard.setData(ClipboardData(text: link)),
-                icon: const Icon(Icons.copy_rounded, size: 18),
+                icon: const Icon(AppIcons.copy, size: 18),
               ),
               IconButton(
                 tooltip: context.l10n.download,
                 onPressed: () => launchUrl(Uri.parse(link),
                     mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                icon: const Icon(AppIcons.externalLink, size: 18),
               ),
             ]),
           ),
@@ -372,10 +372,10 @@ class _PlatformsState extends _LoadedState<_Platforms> {
     final scheme = Theme.of(context).colorScheme;
     return _Card(
       title: context.l10n.platforms,
-      icon: Icons.layers_outlined,
+      icon: AppIcons.layers,
       trailing: FilledButton.icon(
           onPressed: _create,
-          icon: const Icon(Icons.add_rounded, size: 18),
+          icon: const Icon(AppIcons.plus, size: 18),
           label: Text(context.l10n.newPlatform)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
@@ -402,10 +402,10 @@ class _PlatformsState extends _LoadedState<_Platforms> {
       return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
         _Card(
           title: context.l10n.noPlatformYet,
-          icon: Icons.layers_outlined,
+          icon: AppIcons.layers,
           trailing: FilledButton.icon(
               onPressed: _create,
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const Icon(AppIcons.plus, size: 18),
               label: Text(context.l10n.create)),
           child: Text(
               context.l10n.createAnIsolatedProductEnvironmentFor,
@@ -418,7 +418,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
       _picker(context, platforms),
       _Card(
         title: '${platform['name']}',
-        icon: Icons.layers_rounded,
+        icon: AppIcons.layers,
         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('@${platform['slug']}',
               style: TextStyle(
@@ -428,11 +428,11 @@ class _PlatformsState extends _LoadedState<_Platforms> {
           IconButton(
               tooltip: context.l10n.rename,
               onPressed: () => _rename(platform),
-              icon: const Icon(Icons.edit_outlined, size: 18)),
+              icon: const Icon(AppIcons.pencil, size: 18)),
           IconButton(
               tooltip: context.l10n.delete2,
               onPressed: () => _delete(platform),
-              icon: const Icon(Icons.delete_outline_rounded, size: 18)),
+              icon: const Icon(AppIcons.trash2, size: 18)),
         ]),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 24, runSpacing: 16, children: [
@@ -459,14 +459,14 @@ class _PlatformsState extends _LoadedState<_Platforms> {
       ?_clientCard(context, platform),
       _Card(
         title: context.l10n.localUsers,
-        icon: Icons.people_outline_rounded,
+        icon: AppIcons.people,
         child: users.isEmpty
             ? _empty(context,
                 context.l10n.noPlatformLocalAccountsYetThey)
             : Column(children: [
                 for (final u in users)
                   QuietTile(
-                    icon: Icons.person_outline_rounded,
+                    icon: AppIcons.person,
                     label: '@${u['handle']}',
                     subtitle: '${u['email']} · ${u['status']}',
                   ),
@@ -550,7 +550,7 @@ class _PlatformState extends _LoadedState<_Platform> {
     return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
       _Card(
         title: context.l10n.platformCollection,
-        icon: Icons.hub_rounded,
+        icon: AppIcons.hub,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
               context.l10n.everyNonAdminProductActionOn,
@@ -576,7 +576,7 @@ class _PlatformState extends _LoadedState<_Platform> {
           controller: search,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(AppIcons.search),
               hintText: context.l10n.searchNamespaceOrAction)),
       const SizedBox(height: AppSpacing.sm),
       Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
@@ -591,7 +591,7 @@ class _PlatformState extends _LoadedState<_Platform> {
       for (final n in shown)
         _Card(
           title: '${n['name']}',
-          icon: Icons.folder_open_outlined,
+          icon: AppIcons.folderOpen,
           trailing: Text('${_maps(n['actions']).length}',
               style: TextStyle(
                   fontWeight: FontWeight.w700,
@@ -604,7 +604,7 @@ class _PlatformState extends _LoadedState<_Platform> {
                         .toLowerCase()
                         .contains(q))
                   QuietTile(
-                    icon: Icons.bolt_outlined,
+                    icon: AppIcons.zap,
                     label: '${a['name']}',
                     subtitle: [
                       if ('${a['summary'] ?? ''}'.isNotEmpty) '${a['summary']}',
@@ -614,7 +614,7 @@ class _PlatformState extends _LoadedState<_Platform> {
                       tooltip: context.l10n.copyPath,
                       onPressed: () => Clipboard.setData(
                           ClipboardData(text: '${a['path']}')),
-                      icon: const Icon(Icons.copy_rounded, size: 18),
+                      icon: const Icon(AppIcons.copy, size: 18),
                     ),
                   ),
             ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../data/tools_api.dart';
 import '../mcp_app/mcp_app_frame.dart';
@@ -147,7 +148,7 @@ class _McpAppViewState extends State<McpAppView> {
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.error_outline_rounded, color: scheme.error),
+            Icon(AppIcons.circleAlert, color: scheme.error),
             const SizedBox(height: 8),
             Text(context.l10n.theAppCouldNotOpen,
                 style: const TextStyle(fontWeight: FontWeight.w800)),

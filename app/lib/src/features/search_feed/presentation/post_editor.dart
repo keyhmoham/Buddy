@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -44,7 +45,7 @@ Future<String?> showMessageDesigner(
   hint: hint ?? context.l10n.writeYourMessage,
   title: context.l10n.designAMessage,
   publishLabel: context.l10n.sendToChat,
-  publishIcon: Icons.send_rounded,
+  publishIcon: AppIcons.send,
 );
 
 /// Opens the visual markup designer as a bottom sheet on mobile and a
@@ -57,7 +58,7 @@ Future<String?> showMarkupEditor(
   String? hint,
   String title = 'Create a post',
   String publishLabel = 'Publish',
-  IconData publishIcon = Icons.publish_rounded,
+  IconData publishIcon = AppIcons.upload,
   int? maxLength,
 }) => showAdaptivePanel<String>(
   context,
@@ -84,7 +85,7 @@ class MarkupDesigner extends StatefulWidget {
     this.hint,
     this.title = 'Create a post',
     this.publishLabel = 'Publish',
-    this.publishIcon = Icons.publish_rounded,
+    this.publishIcon = AppIcons.upload,
     this.maxLength,
   });
   final String initial;
@@ -360,7 +361,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
   Widget _header(bool wide, bool narrow) => Row(
     children: [
       if (!narrow) ...[
-        const Icon(Icons.auto_awesome_mosaic_rounded, size: 24),
+        const Icon(AppIcons.layoutDashboard, size: 24),
         const SizedBox(width: 10),
       ],
       Expanded(
@@ -376,20 +377,20 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
         segments: [
           ButtonSegment(
             value: _Mode.design,
-            icon: const Icon(Icons.dashboard_customize_outlined, size: 17),
+            icon: const Icon(AppIcons.layoutDashboard, size: 17),
             tooltip: context.l10n.design,
             label: narrow ? null : Text(context.l10n.design),
           ),
           if (!wide)
             ButtonSegment(
               value: _Mode.preview,
-              icon: const Icon(Icons.visibility_outlined, size: 17),
+              icon: const Icon(AppIcons.eye, size: 17),
               tooltip: context.l10n.preview,
               label: narrow ? null : Text(context.l10n.preview),
             ),
           ButtonSegment(
             value: _Mode.markdown,
-            icon: const Icon(Icons.code_rounded, size: 17),
+            icon: const Icon(AppIcons.code, size: 17),
             tooltip: context.l10n.markdown,
             label: wide ? Text(context.l10n.markdown) : null,
           ),
@@ -405,7 +406,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
       IconButton(
         tooltip: context.l10n.close,
         onPressed: () => Navigator.pop(context),
-        icon: const Icon(Icons.close_rounded),
+        icon: const Icon(AppIcons.close),
       ),
     ],
   );
@@ -617,28 +618,28 @@ class _FormatBar extends StatelessWidget {
           runSpacing: 0,
           children: [
             button(
-              Icons.format_bold_rounded,
+              AppIcons.bold,
               context.l10n.boldCtrlB,
               () => controller.toggleWrap('**', '**'),
             ),
             button(
-              Icons.format_italic_rounded,
+              AppIcons.italic,
               context.l10n.italicCtrlI,
               () => controller.toggleWrap('*', '*'),
             ),
             button(
-              Icons.format_strikethrough_rounded,
+              AppIcons.strikethrough,
               context.l10n.strikethrough,
               () => controller.toggleWrap('~~', '~~'),
             ),
             button(
-              Icons.code_rounded,
+              AppIcons.code,
               context.l10n.inlineCode,
               () => controller.toggleWrap('`', '`', placeholder: 'code'),
             ),
-            button(Icons.link_rounded, context.l10n.link2, onLink),
+            button(AppIcons.link, context.l10n.link2, onLink),
             button(
-              Icons.alternate_email_rounded,
+              AppIcons.at,
               context.l10n.mention,
               () => controller.insert('@'),
             ),
@@ -722,7 +723,7 @@ class _BlockCard extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(6),
                         child: Icon(
-                          Icons.drag_indicator_rounded,
+                          AppIcons.gripVertical,
                           size: 18,
                           color: scheme.outline,
                         ),
@@ -1036,26 +1037,26 @@ class _BlockMenu extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           iconSize: 18,
           onPressed: onRemove,
-          icon: Icon(Icons.delete_outline_rounded, color: scheme.outline),
+          icon: Icon(AppIcons.trash2, color: scheme.outline),
         ),
         AppPopupMenuButton<VoidCallback>(
           tooltip: context.l10n.blockActions,
-          icon: Icon(Icons.more_vert_rounded, size: 18, color: scheme.outline),
+          icon: Icon(AppIcons.more, size: 18, color: scheme.outline),
           onSelected: (on) => on(),
           itemBuilder: (_) => [
             item(
-              Icons.arrow_upward_rounded,
+              AppIcons.arrowUp,
               context.l10n.moveUp,
               () => onMove(-1),
               enabled: !first,
             ),
             item(
-              Icons.arrow_downward_rounded,
+              AppIcons.arrowDown,
               context.l10n.moveDown,
               () => onMove(1),
               enabled: !last,
             ),
-            item(Icons.copy_all_rounded, context.l10n.duplicate, onDuplicate),
+            item(AppIcons.copy, context.l10n.duplicate, onDuplicate),
             if (turnInto.isNotEmpty) ...[
               const PopupMenuDivider(),
               for (final k in turnInto)
@@ -1067,7 +1068,7 @@ class _BlockMenu extends StatelessWidget {
             ],
             const PopupMenuDivider(),
             item(
-              Icons.delete_outline_rounded,
+              AppIcons.trash2,
               context.l10n.remove,
               onRemove,
               color: scheme.error,
@@ -1210,7 +1211,7 @@ class _ListEditorState extends State<_ListEditor> {
                 visualDensity: VisualDensity.compact,
                 iconSize: 16,
                 onPressed: () => _remove(i),
-                icon: Icon(Icons.close_rounded, color: scheme.outline),
+                icon: Icon(AppIcons.close, color: scheme.outline),
               ),
             ],
           ),
@@ -1218,7 +1219,7 @@ class _ListEditorState extends State<_ListEditor> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: () => _addAfter(items.length - 1),
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(AppIcons.plus, size: 18),
             label: Text(context.l10n.addItem),
           ),
         ),
@@ -1338,7 +1339,7 @@ class _TableEditor extends StatelessWidget {
                                     child: Tooltip(
                                       message: context.l10n.removeColumn,
                                       child: Icon(
-                                        Icons.close_rounded,
+                                        AppIcons.close,
                                         size: 14,
                                         color: scheme.outline,
                                       ),
@@ -1357,7 +1358,7 @@ class _TableEditor extends StatelessWidget {
                                   iconSize: 16,
                                   onPressed: () => _removeRow(r),
                                   icon: Icon(
-                                    Icons.remove_circle_outline_rounded,
+                                    AppIcons.circleMinus,
                                     color: scheme.outline,
                                   ),
                                 ),
@@ -1375,12 +1376,12 @@ class _TableEditor extends StatelessWidget {
           children: [
             TextButton.icon(
               onPressed: _addRow,
-              icon: const Icon(Icons.table_rows_outlined, size: 18),
+              icon: const Icon(AppIcons.rows3, size: 18),
               label: Text(context.l10n.addRow),
             ),
             TextButton.icon(
               onPressed: _addColumn,
-              icon: const Icon(Icons.view_column_outlined, size: 18),
+              icon: const Icon(AppIcons.columns3, size: 18),
               label: Text(context.l10n.addColumn),
             ),
           ],
@@ -1460,7 +1461,7 @@ class _ChartEditor extends StatelessWidget {
                   iconSize: 18,
                   onPressed: block.points.length <= 1 ? null : () => _remove(i),
                   icon: Icon(
-                    Icons.remove_circle_outline_rounded,
+                    AppIcons.circleMinus,
                     color: scheme.outline,
                   ),
                 ),
@@ -1469,7 +1470,7 @@ class _ChartEditor extends StatelessWidget {
           ),
         TextButton.icon(
           onPressed: _add,
-          icon: const Icon(Icons.add_rounded, size: 18),
+          icon: const Icon(AppIcons.plus, size: 18),
           label: Text(context.l10n.addPoint),
         ),
         const SizedBox(height: 4),
@@ -1504,7 +1505,7 @@ class _MediaEditor extends StatelessWidget {
             errorText: url.isEmpty || valid ? null : context.l10n.enterAFullWebAddress,
             suffixIcon: IconButton(
               tooltip: context.l10n.paste,
-              icon: const Icon(Icons.content_paste_rounded, size: 18),
+              icon: const Icon(AppIcons.clipboardPaste, size: 18),
               onPressed: () async {
                 final data = await Clipboard.getData(Clipboard.kTextPlain);
                 final text = data?.text?.trim() ?? '';
@@ -1607,7 +1608,7 @@ class _Preview extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.visibility_outlined,
+                    AppIcons.eye,
                     size: 28,
                     color: scheme.onSurfaceVariant,
                   ),
@@ -1663,7 +1664,7 @@ class _LinkDialogState extends State<_LinkDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    icon: const Icon(Icons.link_rounded),
+    icon: const Icon(AppIcons.link),
     title: Text(context.l10n.addALink),
     content: SizedBox(
       width: 380,

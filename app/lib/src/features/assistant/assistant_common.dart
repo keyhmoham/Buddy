@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
 import '../../shared/widgets/settings_kit.dart';
@@ -130,7 +131,7 @@ class _LoadedPanelState extends State<LoadedPanel> {
           IconButton(
             tooltip: context.l10n.refresh,
             onPressed: reload,
-            icon: const Icon(Icons.refresh_rounded),
+            icon: const Icon(AppIcons.refreshCw),
           ),
         ],
       ),

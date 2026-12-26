@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/platform/platform_mode.dart';
+import '../../core/theme/app_icons.dart';
 import '../../shared/widgets/skeleton.dart';
 import '../desk/presentation/web_page_view.dart';
 import '../navigation/presentation/app_shell.dart';
@@ -153,7 +154,7 @@ class _PlatformHomeState extends State<PlatformHome>
   Widget _menu() => PopupMenuButton<String>(
         key: const ValueKey('platform-menu'),
         tooltip: context.l10n.menu,
-        icon: const Icon(Icons.more_vert_rounded),
+        icon: const Icon(AppIcons.more),
         onSelected: (choice) {
           switch (choice) {
             case 'reload':
@@ -168,16 +169,16 @@ class _PlatformHomeState extends State<PlatformHome>
           PopupMenuItem(
               value: 'reload',
               child: ListTile(
-                  leading: const Icon(Icons.refresh_rounded), title: Text(context.l10n.reload))),
+                  leading: const Icon(AppIcons.refreshCw), title: Text(context.l10n.reload))),
           PopupMenuItem(
               value: 'workspace',
               child: ListTile(
-                  leading: const Icon(Icons.dashboard_outlined),
+                  leading: const Icon(AppIcons.layoutDashboard),
                   title: Text(context.l10n.workspace))),
           PopupMenuItem(
               value: 'signout',
               child: ListTile(
-                  leading: const Icon(Icons.logout_rounded),
+                  leading: const Icon(AppIcons.logOut),
                   title: Text(context.l10n.signOut))),
         ],
       );
@@ -193,7 +194,7 @@ class _PlatformHomeState extends State<PlatformHome>
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (failed)
-                Icon(Icons.power_off_rounded,
+                Icon(AppIcons.powerOff,
                     size: 48, color: theme.colorScheme.onSurfaceVariant)
               else
                 const SizedBox.square(
@@ -213,7 +214,7 @@ class _PlatformHomeState extends State<PlatformHome>
                       setState(() => _wakeError = '');
                       _ensureAwake(force: true);
                     },
-                    icon: const Icon(Icons.refresh_rounded),
+                    icon: const Icon(AppIcons.refreshCw),
                     label: Text(context.l10n.tryAgain)),
                 TextButton(onPressed: _signOut, child: Text(context.l10n.signOut)),
               ],
@@ -237,7 +238,7 @@ class _PlatformHomeState extends State<PlatformHome>
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.cloud_off_rounded,
+                Icon(AppIcons.cloudOff,
                     size: 48,
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(height: 12),
@@ -248,7 +249,7 @@ class _PlatformHomeState extends State<PlatformHome>
                 const SizedBox(height: 16),
                 FilledButton.icon(
                     onPressed: _load,
-                    icon: const Icon(Icons.refresh_rounded),
+                    icon: const Icon(AppIcons.refreshCw),
                     label: Text(context.l10n.tryAgain)),
                 TextButton(onPressed: _signOut, child: Text(context.l10n.signOut)),
               ]),

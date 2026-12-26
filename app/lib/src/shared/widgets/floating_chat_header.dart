@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_surfaces.dart';
@@ -151,7 +152,7 @@ class FloatingChatHeader extends StatelessWidget {
     if (m != null || folded.isEmpty) return m;
     return AppPopupMenuButton<Object?>(
       tooltip: MaterialLocalizations.of(context).showMenuTooltip,
-      icon: const Icon(Icons.more_vert_rounded),
+      icon: const Icon(AppIcons.more),
       itemBuilder: (_) => [
         for (final a in folded)
           PopupMenuItem<Object?>(
@@ -229,7 +230,7 @@ class FloatingChatHeader extends StatelessWidget {
               tooltip: roomTooltip ?? context.l10n.libraryLabel,
               visualDensity: VisualDensity.compact,
               onPressed: onRoom,
-              icon: const Icon(Icons.menu_rounded, size: 20),
+              icon: const Icon(AppIcons.menu, size: 20),
             ),
         ];
         // The bar stays minimal: its icon buttons (work history, routines, calls, search) live in the one menu on its end.

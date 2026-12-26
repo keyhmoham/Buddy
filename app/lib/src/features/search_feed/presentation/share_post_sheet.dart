@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -231,7 +232,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                 IconButton(
                   tooltip: context.l10n.close,
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
+                  icon: const Icon(AppIcons.close),
                 ),
               ],
             ),
@@ -250,7 +251,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                           Expanded(
                             child: Builder(
                               builder: (context) => _QuickAction(
-                                icon: Icons.ios_share_rounded,
+                                icon: AppIcons.share,
                                 label: context.l10n.shareVia,
                                 onTap: () => sharePostExternally(context, post),
                               ),
@@ -259,7 +260,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: _QuickAction(
-                              icon: Icons.copy_rounded,
+                              icon: AppIcons.copy,
                               label: context.l10n.copyText,
                               onTap: _copy,
                             ),
@@ -272,7 +273,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           isDense: true,
-                          prefixIcon: const Icon(Icons.search_rounded),
+                          prefixIcon: const Icon(AppIcons.search),
                           hintText: context.l10n.searchSpacesAndChats,
                           suffixIcon: _query.text.isEmpty
                               ? null
@@ -280,7 +281,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                                   tooltip: context.l10n.clear,
                                   onPressed: () => setState(_query.clear),
                                   icon: const Icon(
-                                    Icons.close_rounded,
+                                    AppIcons.close,
                                     size: 18,
                                   ),
                                 ),
@@ -340,7 +341,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                                         backgroundColor:
                                             ThemeRoles.wellFill(context),
                                         child: Icon(
-                                          Icons.public_rounded,
+                                          AppIcons.globe,
                                           color: ThemeRoles.wellInk(context),
                                         ),
                                       ),
@@ -399,14 +400,14 @@ class _SharePostSheetState extends State<SharePostSheet> {
                 if (_loadError != null && _chats.isEmpty)
                   SliverToBoxAdapter(
                     child: _Note(
-                      icon: Icons.cloud_off_rounded,
+                      icon: AppIcons.cloudOff,
                       text: context.l10n.yourChatsCouldNotBeLoaded,
                     ),
                   )
                 else if (!_loading && chats.isEmpty)
                   SliverToBoxAdapter(
                     child: _Note(
-                      icon: Icons.forum_outlined,
+                      icon: AppIcons.messagesSquare,
                       text: _q.isEmpty
                           ? context.l10n.noChatsToSendToYet
                           : context.l10n.noChatMatches(_query.text.trim()),
@@ -462,7 +463,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
                 isDense: true,
-                prefixIcon: const Icon(Icons.chat_bubble_outline_rounded),
+                prefixIcon: const Icon(AppIcons.chat),
                 hintText: context.l10n.addAMessageOptional,
               ),
             ),
@@ -494,7 +495,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.send_rounded, size: 18),
+                    : const Icon(AppIcons.send, size: 18),
                 label: Text(_selected <= 1 ? context.l10n.share : context.l10n.shareTo(_selected)),
               ),
             ],
@@ -678,7 +679,7 @@ class _FeedTarget extends StatelessWidget {
                         radius: 10,
                         backgroundColor: scheme.primary,
                         child: Icon(
-                          Icons.check_rounded,
+                          AppIcons.check,
                           size: 14,
                           color: scheme.onPrimary,
                         ),
@@ -780,7 +781,7 @@ class _ChatTarget extends StatelessWidget {
                 ),
                 child: selected
                     ? Icon(
-                        Icons.check_rounded,
+                        AppIcons.check,
                         size: 16,
                         color: scheme.onPrimary,
                       )

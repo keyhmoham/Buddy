@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -19,43 +20,43 @@ import '../../tools/ui_kit/kit.dart';
 /// cannot look like anything but the app.
 
 const _icons = <String, IconData>{
-  'storefront': Icons.storefront_outlined,
-  'campaign': Icons.campaign_outlined,
-  'reply': Icons.reply_rounded,
-  'group_add': Icons.group_add_outlined,
-  'contact_page': Icons.contact_page_outlined,
-  'place': Icons.place_outlined,
-  'poll': Icons.poll_outlined,
-  'lock_clock': Icons.lock_clock_outlined,
-  'report_gmailerrorred': Icons.report_gmailerrorred_outlined,
-  'checklist': Icons.checklist_rounded,
-  'touch_app': Icons.touch_app_outlined,
-  'motion_photos_on': Icons.motion_photos_on_outlined,
-  'webhook': Icons.webhook_outlined,
-  'link': Icons.link_rounded,
-  'info': Icons.info_outline_rounded,
-  'call': Icons.call_outlined,
-  'videocam': Icons.videocam_outlined,
-  'timer': Icons.timer_outlined,
-  'visibility_off': Icons.visibility_off_outlined,
-  'auto_awesome': Icons.auto_awesome_outlined,
-  'payments': Icons.payments_outlined,
-  'card_giftcard': Icons.card_giftcard_outlined,
-  'sticker': Icons.emoji_emotions_outlined,
-  'history': Icons.history_rounded,
-  'image_not_supported': Icons.image_not_supported_outlined,
-  'voicemail': Icons.voicemail_outlined,
-  'share': Icons.share_outlined,
-  'story': Icons.auto_stories_outlined,
-  'bot': Icons.smart_toy_outlined,
-  'gif': Icons.gif_box_outlined,
-  'attach_file': Icons.attach_file_rounded,
-  'lock': Icons.lock_outline_rounded,
-  'person': Icons.person_outline_rounded,
-  'forum': Icons.forum_outlined,
+  'storefront': AppIcons.store,
+  'campaign': AppIcons.megaphone,
+  'reply': AppIcons.reply,
+  'group_add': AppIcons.userRoundPlus,
+  'contact_page': AppIcons.contactRound,
+  'place': AppIcons.mapPin,
+  'poll': AppIcons.chartBar,
+  'lock_clock': AppIcons.lock,
+  'report_gmailerrorred': AppIcons.circleAlert,
+  'checklist': AppIcons.listChecks,
+  'touch_app': AppIcons.pointer,
+  'motion_photos_on': AppIcons.circleDotDashed,
+  'webhook': AppIcons.webhook,
+  'link': AppIcons.link,
+  'info': AppIcons.info,
+  'call': AppIcons.phone,
+  'videocam': AppIcons.video,
+  'timer': AppIcons.timer,
+  'visibility_off': AppIcons.eyeOff,
+  'auto_awesome': AppIcons.spark,
+  'payments': AppIcons.banknote,
+  'card_giftcard': AppIcons.gift,
+  'sticker': AppIcons.smile,
+  'history': AppIcons.history,
+  'image_not_supported': AppIcons.imageOff,
+  'voicemail': AppIcons.voicemail,
+  'share': AppIcons.share2,
+  'story': AppIcons.bookOpen,
+  'bot': AppIcons.bot,
+  'gif': AppIcons.clapperboard,
+  'attach_file': AppIcons.paperclip,
+  'lock': AppIcons.lock,
+  'person': AppIcons.person,
+  'forum': AppIcons.messagesSquare,
 };
 
-IconData chatKitIcon(String name) => _icons[name] ?? Icons.info_outline_rounded;
+IconData chatKitIcon(String name) => _icons[name] ?? AppIcons.info;
 
 /// A short label: "Forwarded", "Business message", "Sponsored".
 class ChatTagView extends StatelessWidget {
@@ -169,7 +170,7 @@ class _ChatPollViewState extends State<ChatPollView> {
                 : context.l10n.selectUpTo(widget.maxSelections);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(Icons.poll_outlined, size: 18, color: scheme.primary),
+        Icon(AppIcons.chartBar, size: 18, color: scheme.primary),
         const SizedBox(width: 8),
         Expanded(child: Text(widget.question, style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w700))),
       ]),
@@ -231,7 +232,7 @@ class _ChatPollViewState extends State<ChatPollView> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
                 child: Row(children: [
                   Icon(
-                    _single ? (picked ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded) : (picked ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded),
+                    _single ? (picked ? AppIcons.circleDot : AppIcons.circle) : (picked ? AppIcons.squareCheck : AppIcons.square),
                     size: 19,
                     color: picked ? scheme.primary : scheme.onSurfaceVariant,
                   ),
@@ -309,7 +310,7 @@ class ChatLocationView extends StatelessWidget {
     return _inner(
       context,
       Row(children: [
-        Icon(Icons.place_rounded, color: AppColors.dangerOf(context), size: 30),
+        Icon(AppIcons.mapPin, color: AppColors.dangerOf(context), size: 30),
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -317,7 +318,7 @@ class ChatLocationView extends StatelessWidget {
             Text('${_coord(lat, 'N', 'S')}, ${_coord(lon, 'E', 'W')}', style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
           ]),
         ),
-        Icon(Icons.open_in_new_rounded, size: 18, color: scheme.onSurfaceVariant),
+        Icon(AppIcons.externalLink, size: 18, color: scheme.onSurfaceVariant),
       ]),
       onTap: onOpen,
     );

@@ -1,3 +1,4 @@
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../shared/widgets/adaptive_sheet.dart';
 import 'dart:async';
@@ -308,8 +309,8 @@ class _LivePreviewState extends State<LivePreview> {
               )
             : Icon(
                 _phase == _Phase.asleep
-                    ? Icons.bedtime_outlined
-                    : Icons.cloud_off_rounded,
+                    ? AppIcons.moon
+                    : AppIcons.cloudOff,
                 color: scheme.onSurfaceVariant,
               ),
       );
@@ -337,7 +338,7 @@ class _LivePreviewState extends State<LivePreview> {
             : context.l10n.itSleptWhileNothingUsedIt,
       ),
       _Phase.unavailable => _Problem(
-        icon: Icons.cloud_off_rounded,
+        icon: AppIcons.cloudOff,
         title: context.l10n.notAvailableRightNow,
         text: _problem,
         log: _log,
@@ -345,7 +346,7 @@ class _LivePreviewState extends State<LivePreview> {
         secondary: ('Show anyway', _show),
       ),
       _Phase.asleep => _Problem(
-        icon: Icons.bedtime_outlined,
+        icon: AppIcons.moon,
         title: context.l10n.theComputerFellAsleep,
         text: context.l10n.nothingWasUsingItSoIt,
         primary: ('Wake and reconnect', _prepare),
@@ -369,7 +370,7 @@ class _LivePreviewState extends State<LivePreview> {
             ),
             child: Row(
               children: [
-                Icon(Icons.language_rounded, size: 18, color: scheme.primary),
+                Icon(AppIcons.globe, size: 18, color: scheme.primary),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -406,19 +407,19 @@ class _LivePreviewState extends State<LivePreview> {
                   tooltip: context.l10n.reload,
                   visualDensity: VisualDensity.compact,
                   onPressed: _prepare,
-                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  icon: const Icon(AppIcons.refreshCw, size: 20),
                 ),
                 IconButton(
                   tooltip: context.l10n.openInTheBrowser,
                   visualDensity: VisualDensity.compact,
                   onPressed: _openInBrowser,
-                  icon: const Icon(Icons.open_in_new_rounded, size: 19),
+                  icon: const Icon(AppIcons.externalLink, size: 19),
                 ),
                 IconButton(
                   tooltip: context.l10n.close,
                   visualDensity: VisualDensity.compact,
                   onPressed: widget.onClose,
-                  icon: const Icon(Icons.close_rounded, size: 21),
+                  icon: const Icon(AppIcons.close, size: 21),
                 ),
               ],
             ),
@@ -454,7 +455,7 @@ class _Preparing extends StatelessWidget {
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Icon(
-                  Icons.rocket_launch_rounded,
+                  AppIcons.rocket,
                   color: ThemeRoles.wellInk(context),
                 ),
               ),
@@ -693,7 +694,7 @@ class _DarkPage extends StatelessWidget {
                 )
               else
                 const Icon(
-                  Icons.power_settings_new_rounded,
+                  AppIcons.power,
                   size: 20,
                   color: Color(0x40FFFFFF),
                 ),

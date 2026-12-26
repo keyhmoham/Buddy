@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
@@ -78,7 +79,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
+    expect(find.byIcon(AppIcons.camera), findsOneWidget);
     await tester.tap(find.text('AI'));
     await tester.pumpAndSettle();
     expect(find.text('Upload a new picture'), findsOneWidget);
@@ -110,7 +111,7 @@ void main() {
         ),
       ),
     );
-    expect(find.byIcon(Icons.photo_camera_outlined), findsNothing);
+    expect(find.byIcon(AppIcons.camera), findsNothing);
     await tester.tap(find.text('W'));
     await tester.pumpAndSettle();
     expect(find.text('Upload a picture'), findsNothing);

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/theme_surface.dart';
 import '../l10n/l10n.dart';
+import '../theme/app_icons.dart';
 
 /// What the person arranged on the desktop panes, kept on this device:
 /// each resizable pane's width, which side a desk sits on, and whether a
@@ -562,8 +563,8 @@ class _SeamActions extends StatelessWidget {
                 tooltip: context.l10n.hideLabel2(label),
                 // Points the way the pane goes: toward its own edge.
                 icon: sideLeading == !rtl
-                    ? Icons.chevron_left_rounded
-                    : Icons.chevron_right_rounded,
+                    ? AppIcons.chevronBack
+                    : AppIcons.chevronForward,
                 onPressed: hide,
               ),
             ),
@@ -573,7 +574,7 @@ class _SeamActions extends StatelessWidget {
               child: _SeamButton(
                 key: const ValueKey('split-swap'),
                 tooltip: context.l10n.swapSides,
-                icon: Icons.swap_horiz_rounded,
+                icon: AppIcons.arrowLeftRight,
                 onPressed: swap,
               ),
             ),
@@ -633,8 +634,8 @@ class _RevealTab extends StatelessWidget {
                 child: Icon(
                   // Points the way the pane will come back from.
                   leading == !rtl
-                      ? Icons.chevron_right_rounded
-                      : Icons.chevron_left_rounded,
+                      ? AppIcons.chevronForward
+                      : AppIcons.chevronBack,
                   size: 18,
                   color: scheme.onSurfaceVariant,
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -185,7 +186,7 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
               0,
             ),
             child: PanelHeader(
-              icon: Icons.widgets_rounded,
+              icon: AppIcons.miniApps,
               title: context.l10n.widgetsWindows,
               subtitle: context.l10n.pinnedWidgetsAndWindowsFromEvery,
               onClose: () => Navigator.of(context).maybePop(),
@@ -193,7 +194,7 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
                 IconButton(
                   tooltip: context.l10n.refresh,
                   onPressed: loading ? null : _load,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(AppIcons.refreshCw),
                 ),
               ],
             ),
@@ -208,7 +209,7 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
   Widget _body(BuildContext context) {
     if (error != null && spaces.isEmpty) {
       return PanelEmpty(
-        icon: Icons.cloud_off_outlined,
+        icon: AppIcons.cloudOff,
         title: context.l10n.couldNotLoad,
         message: error!,
       );
@@ -218,7 +219,7 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
     }
     if (spaces.isEmpty) {
       return PanelEmpty(
-        icon: Icons.widgets_outlined,
+        icon: AppIcons.miniApps,
         title: context.l10n.noWorkspacesYet,
         message: context.l10n.joinOrCreateAWorkspaceTo,
       );
@@ -237,7 +238,7 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
             compact: MediaQuery.sizeOf(context).width < Breakpoints.expanded,
             labels: [for (final s in spaces) s.name],
             icons: [
-              for (final _ in spaces) Icons.workspaces_outline,
+              for (final _ in spaces) AppIcons.boxes,
             ],
           ),
         ),
@@ -277,7 +278,7 @@ class _SpacePinsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     if (pins.isEmpty) {
       return PanelEmpty(
-        icon: Icons.push_pin_outlined,
+        icon: AppIcons.pin,
         title: loading ? context.l10n.loadingPinnedWindows : context.l10n.nothingPinnedYet,
         message: loading
             ? context.l10n.lookingThrough(space.name)
@@ -301,7 +302,7 @@ class _SpacePinsGrid extends StatelessWidget {
               ),
               TextButton.icon(
                 onPressed: onOpenSpace,
-                icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                icon: const Icon(AppIcons.externalLink, size: 16),
                 label: Text(context.l10n.openWorkspace),
               ),
             ],
@@ -387,7 +388,7 @@ class _PinCard extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Icon(
-                  Icons.push_pin_rounded,
+                  AppIcons.pinFilled,
                   size: 16,
                   color: scheme.primary.withValues(alpha: .85),
                 ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/theme_chrome.dart';
 
 class AppBrand extends StatelessWidget {
@@ -23,7 +24,7 @@ class AppBrand extends StatelessWidget {
           ),
         ),
         child: Icon(
-          Icons.bolt_rounded,
+          AppIcons.zap,
           size: compact ? 18 : 20,
           color: scheme.onPrimary,
         ),

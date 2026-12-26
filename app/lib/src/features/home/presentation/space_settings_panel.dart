@@ -6,6 +6,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
@@ -392,8 +393,8 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
   }) =>
       confirmAppAction(context,
           icon: destructive
-              ? Icons.warning_amber_rounded
-              : Icons.help_outline_rounded,
+              ? AppIcons.warning
+              : AppIcons.circleQuestionMark,
           title: title,
           message: message,
           action: confirmLabel,
@@ -425,7 +426,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
             IconButton.filledTonal(
                 tooltip: context.l10n.close,
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close_rounded)),
+                icon: const Icon(AppIcons.close)),
           ])),
       Expanded(
           child: _loading
@@ -571,10 +572,10 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       footer: _isOwner ? null : context.l10n.onlyTheWorkspaceOwnerCanChange,
       children: [
         _Row(
-          icon: Icons.public_rounded,
+          icon: AppIcons.globe,
           title: context.l10n.publicWorkspace,
           subtitle: context.l10n.anyoneCanDiscoverAndJoinPrivate,
-          trailing: Switch(value: _public, onChanged: _isOwner ? _setPublic : null),
+          trailing: PackSwitch(value: _public, onChanged: _isOwner ? _setPublic : null),
         ),
       ],
     );
@@ -589,7 +590,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       children: [
         for (final room in _rooms)
           _Row(
-            icon: Icons.tag_rounded,
+            icon: AppIcons.hash,
             title: room.name,
             subtitle: room.topic.isEmpty ? null : room.topic,
             trailing: _canManage
@@ -597,13 +598,13 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     tooltip: context.l10n.deleteRoom,
                     visualDensity: VisualDensity.compact,
                     onPressed: _busy ? null : () => _deleteRoom(room),
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                    icon: const Icon(AppIcons.trash2, size: 18),
                     color: AppColors.dangerOf(context))
                 : null,
           ),
         if (_canManage)
           _Row(
-            icon: Icons.add_rounded,
+            icon: AppIcons.plus,
             title: context.l10n.newRoom,
             accent: true,
             onTap: _busy ? null : _createRoom,
@@ -630,7 +631,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
             onRemove: () => _removeMember(m),
           ),
         _Row(
-          icon: Icons.person_add_alt_1_rounded,
+          icon: AppIcons.userRoundPlus,
           title: context.l10n.inviteMember,
           accent: true,
           onTap: _busy ? null : _invite,
@@ -651,7 +652,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       label: context.l10n.llmUsage,
       children: [
         _Row(
-          icon: Icons.bolt_rounded,
+          icon: AppIcons.zap,
           title: totalIn > 0 || totalOut > 0
               ? (totalCost > 0
                   ? context.l10n.tokensInOutCost('$totalIn', '$totalOut',
@@ -661,7 +662,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
           trailing: _canManage
               ? TextButton.icon(
                   onPressed: _busy ? null : _setBudget,
-                  icon: const Icon(Icons.tune_rounded, size: 17),
+                  icon: const Icon(AppIcons.filter, size: 17),
                   label: Text(context.l10n.setBudget))
               : null,
         ),
@@ -733,7 +734,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.warning_amber_rounded,
+          Icon(AppIcons.warning,
               color: AppColors.dangerOf(context), size: 20),
           const SizedBox(width: 10),
           Text(context.l10n.dangerZone,
@@ -754,7 +755,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                         context, AppColors.dangerOf(context)),
                     foregroundColor: Colors.white),
                 onPressed: _busy ? null : _delete,
-                icon: const Icon(Icons.delete_forever_rounded, size: 18),
+                icon: const Icon(AppIcons.trash2, size: 18),
                 label: Text(context.l10n.deleteWorkspace),
               )),
         ] else ...[
@@ -771,7 +772,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                         context, AppColors.dangerOf(context)),
                     foregroundColor: Colors.white),
                 onPressed: _busy ? null : _leave,
-                icon: const Icon(Icons.logout_rounded, size: 18),
+                icon: const Icon(AppIcons.logOut, size: 18),
                 label: Text(context.l10n.leaveWorkspace),
               )),
         ],
@@ -1079,7 +1080,7 @@ class _InviteDialogState extends State<_InviteDialog> {
             onChanged: _search,
             decoration: InputDecoration(
                 labelText: context.l10n.searchByHandle,
-                prefixIcon: const Icon(Icons.search_rounded)),
+                prefixIcon: const Icon(AppIcons.search)),
           ),
           const SizedBox(height: 14),
           if (_searching)

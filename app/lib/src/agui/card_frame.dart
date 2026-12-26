@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/theme/app_icons.dart';
 import '../core/theme/app_shape.dart';
 import '../core/theme/theme_surface.dart';
 
@@ -204,7 +205,7 @@ class AgUiAnswered extends StatelessWidget {
       liveRegion: true,
       child: Row(
         children: [
-          Icon(Icons.check_circle_rounded, size: 16, color: scheme.primary),
+          Icon(AppIcons.circleCheck, size: 16, color: scheme.primary),
           const SizedBox(width: 6),
           Expanded(
             child: Text.rich(

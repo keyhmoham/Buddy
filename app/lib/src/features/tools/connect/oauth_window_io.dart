@@ -6,6 +6,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/page_app_bar.dart';
 
@@ -122,7 +123,7 @@ class _SignInPageState extends State<_SignInPage> {
           leading: IconButton(
               tooltip: context.l10n.cancel,
               onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close_rounded)),
+              icon: const Icon(AppIcons.close)),
           bottom: _loading
               ? const PreferredSize(
                   preferredSize: Size.fromHeight(2),

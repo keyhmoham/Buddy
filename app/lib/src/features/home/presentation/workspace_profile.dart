@@ -485,27 +485,27 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
       '';
 
   IconData get icon => switch (widget.section) {
-    'Users' => Icons.person_rounded,
-    'Agents' => Icons.smart_toy_rounded,
-    'Apps' => Icons.extension_rounded,
-    'Workspaces' => Icons.hub_rounded,
-    'Rooms' => Icons.forum_rounded,
-    _ => Icons.category_rounded,
+    'Users' => AppIcons.person,
+    'Agents' => AppIcons.bot,
+    'Apps' => AppIcons.puzzle,
+    'Workspaces' => AppIcons.hub,
+    'Rooms' => AppIcons.messagesSquare,
+    _ => AppIcons.shapes,
   };
 
   /// The primary action's label and whether it is already done.
   (String, bool)? get _action {
     final u = _user;
     if (u != null)
-      return u.amFollowing ? (appL10n.data('Following'), true) : (appL10n.data('Follow'), false);
+      return u.amFollowing ? (exploreText(context, 'Following', 'دنبال می‌کنید'), true) : (exploreText(context, 'Follow', 'دنبال کردن'), false);
     final b = _bot;
     if (b != null)
-      return _inSpace ? ('Added', true) : ('Add to workspace', false);
+      return _inSpace ? (exploreText(context, 'Added', 'افزوده شد'), true) : (exploreText(context, 'Add to workspace', 'افزودن به فضا'), false);
     final s = _space;
     if (s != null)
-      return s.amMember ? ('Joined', true) : ('Join workspace', false);
+      return s.amMember ? (exploreText(context, 'Joined', 'عضو هستید'), true) : (exploreText(context, 'Join workspace', 'پیوستن به فضا'), false);
     final r = _room;
-    if (r != null) return r.amMember ? ('Joined', true) : ('Join room', false);
+    if (r != null) return r.amMember ? (exploreText(context, 'Joined', 'عضو هستید'), true) : (exploreText(context, 'Join room', 'پیوستن به اتاق'), false);
     return null;
   }
 
@@ -585,223 +585,136 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final action = _action;
-    final subtitle = _subtitle;
-    final about = _about;
     final stats = this.stats;
+    final about = _about;
+    final deps = widget.dependencies;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 14, 18, 28),
+      padding: const EdgeInsets.fromLTRB(
+        AppMetrics.gutter,
+        8,
+        AppMetrics.gutter,
+        28,
+      ),
       children: [
-        Row(
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: RoundAction(
+            icon: AppIcons.close,
+            tooltip: context.l10n.close,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ),
+        ProfileHero(
+          avatar: _heroAvatar(),
+          name: _name,
+          status: _loading ? context.l10n.loading : _subtitle,
+          bot: _bot != null,
+        ),
+        ProfileActions(
           children: [
-            MiniTag(singular.toUpperCase(), scheme.primary),
-            const Spacer(),
+            if (_canMessage)
+              ProfileAction(
+                key: const ValueKey('profile-message'),
+                icon: AppIcons.chat,
+                label: exploreText(context, 'Message', 'پیام'),
+                onTap: _busy ? null : _message,
+              ),
+            if (action != null)
+              ProfileAction(
+                key: const ValueKey('profile-action'),
+                icon: action.$2 ? AppIcons.check : AppIcons.plus,
+                label: action.$1,
+                onTap: _busy ? null : _performAction,
+              ),
             if (_loaded)
               Builder(
-                builder: (buttonContext) => IconButton(
-                  tooltip: context.l10n.shareProfile,
-                  onPressed: () => _share(buttonContext),
-                  icon: const Icon(Icons.ios_share_rounded, size: 19),
+                builder: (buttonContext) => ProfileAction(
+                  icon: AppIcons.share,
+                  label: context.l10n.share,
+                  onTap: () => _share(buttonContext),
                 ),
               ),
-            IconButton(
-              tooltip: context.l10n.close,
-              onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close_rounded),
-            ),
           ],
         ),
-        const SizedBox(height: 7),
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: ThemeChrome.cardFillColor(context),
-            borderRadius: ThemeChrome.softCardCorners(context, AppShape.card),
-          ),
-          child: Column(
-            children: [
-              Container(
-                height: 104,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [scheme.primary, scheme.tertiary],
-                  ),
-                ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -16,
-                      top: -36,
-                      child: Icon(
-                        icon,
-                        size: 160,
-                        color: Colors.white.withValues(alpha: .15),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Transform.translate(
-                offset: const Offset(0, -31),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          _bot != null
-                              ? BotAvatar(
-                                  bot: Bot(
-                                    id: _bot!.id,
-                                    ownerId: _bot!.ownerId,
-                                    accountId: '',
-                                    name: _bot!.name,
-                                    kind: _bot!.kind.isEmpty
-                                        ? (widget.section == 'Apps'
-                                            ? 'tool'
-                                            : 'agent')
-                                        : _bot!.kind,
-                                    vmType: _bot!.vmType,
-                                    status: _bot!.status,
-                                    avatar: _bot!.avatar,
-                                  ),
-                                  radius: 31,
-                                )
-                              : Builder(builder: (context) {
-                                  const size = 62.0;
-                                  final corners =
-                                      context.avatarBorderRadius(size);
-                                  return HaloRing(
-                                    pad: 3,
-                                    borderRadius: corners,
-                                    child: AvatarFace(
-                                      size: size,
-                                      borderRadius: corners,
-                                      backgroundColor:
-                                          context.surfaceColor(SurfaceRole.inset),
-                                      child: AvatarPicture(
-                                        avatar: _avatar,
-                                        size: size,
-                                        borderRadius: corners,
-                                        fallback: Center(
-                                            child: Icon(icon,
-                                                size: 31,
-                                                color: scheme.primary)),
-                                      ),
-                                    ),
-                                  );
-                                }),
-                          const SizedBox(width: 12),
-                          // On a narrow page the second button goes under the first.
-                          Expanded(child: Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 6, children: [
-                          if (_canMessage)
-                            OutlinedButton.icon(
-                              key: const ValueKey('profile-message'),
-                              onPressed: _busy ? null : _message,
-                              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
-                              label: Text(exploreText(context, 'Message', 'پیام')),
-                            ),
-                          if (action != null)
-                            FilledButton.icon(
-                              onPressed: _busy ? null : _performAction,
-                              icon: _busy
-                                  ? const SizedBox(
-                                      width: 15,
-                                      height: 15,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Icon(
-                                      action.$2
-                                          ? Icons.check_rounded
-                                          : Icons.add_rounded,
-                                      size: 17,
-                                    ),
-                              label: Text(action.$1),
-                            ),
-                          ])),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        _name,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 23,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      if (_loading) ...[
-                        const SizedBox(height: 6),
-                        const SkeletonParagraph(lines: 2, lineHeight: 10),
-                      ] else ...[
-                        if (subtitle.isNotEmpty)
-                          Text(
-                            subtitle,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        if (about.isNotEmpty) ...[
-                          const SizedBox(height: 6),
-                          Text(
-                            about,
-                            style: const TextStyle(height: 1.4, fontSize: 12),
-                          ),
-                        ],
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
         if (_error != null)
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.only(top: 16),
             child: Text(
               _error!,
-              style: TextStyle(color: AppColors.dangerOf(context), fontSize: 12),
+              textAlign: TextAlign.center,
+              style: AppRow.subtitleStyle(
+                context,
+              ).copyWith(color: context.palette.danger),
             ),
           ),
         if (_loading)
-          const SkeletonBox(height: 58, radius: 15)
-        else if (stats.isNotEmpty)
-          Row(
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: SkeletonBox(height: 72, radius: AppShape.inner),
+          )
+        else ...[
+          if (stats.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            ListCard(children: [_FactsRow(stats)]),
+          ],
+          ProfileSection(
+            title: exploreText(context, 'About', 'درباره'),
             children: [
-              for (final (i, stat) in stats.indexed)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      end: i == stats.length - 1 ? 0 : 7,
-                    ),
-                    child: ProfileStat(stat.$1, stat.$2, onTap: stat.$3),
-                  ),
+              if (about.isNotEmpty)
+                ProfileRow(
+                  label: exploreText(context, 'In their own words', 'معرفی'),
+                  value: about,
                 ),
             ],
           ),
-        const SizedBox(height: 18),
+        ],
         if (_user case final u?)
-          _PersonProfileDetail(
-            user: u,
-            posts: _posts,
-            dependencies: widget.dependencies,
-          )
+          _PersonProfileDetail(user: u, posts: _posts, dependencies: deps)
         else if (_bot case final b?)
-          _BotProfileDetail(bot: b, dependencies: widget.dependencies)
+          _BotProfileDetail(bot: b, dependencies: deps)
         else if (_space case final s?)
-          _WorkspaceProfileDetail(space: s, dependencies: widget.dependencies)
+          _WorkspaceProfileDetail(space: s, dependencies: deps)
         else if (_room case final r?)
-          _RoomProfileDetail(room: r, dependencies: widget.dependencies),
+          _RoomProfileDetail(room: r, dependencies: deps),
       ],
+    );
+  }
+
+  Widget _heroAvatar() {
+    const size = profileAvatarSize;
+    if (_bot case final b?) {
+      return BotAvatar(
+        bot: Bot(
+          id: b.id,
+          ownerId: b.ownerId,
+          accountId: '',
+          name: b.name,
+          kind: b.kind.isNotEmpty
+              ? b.kind
+              : (widget.section == 'Apps' ? 'tool' : 'agent'),
+          vmType: b.vmType,
+          status: b.status,
+          avatar: b.avatar,
+        ),
+        radius: size / 2,
+      );
+    }
+    final corners = context.avatarBorderRadius(size);
+    return AvatarFace(
+      size: size,
+      borderRadius: corners,
+      backgroundColor: context.palette.avatar,
+      child: AvatarPicture(
+        avatar: _avatar,
+        size: size,
+        borderRadius: corners,
+        fallback: widget.section == 'Users'
+            ? LetterTile(_name, size: size)
+            : Center(
+                child: Icon(icon, size: 40, color: context.palette.onAvatar),
+              ),
+      ),
     );
   }
 
@@ -812,150 +725,120 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
     bool following,
   ) {
     final title = following ? context.l10n.following2 : context.l10n.followers;
-    showAppDialog<void>(
-      context: context,
-      builder: (ctx) => Dialog(
-        child: SizedBox(
-          width: 360,
-          height: 420,
-          child: FutureBuilder<List<AccountSummary>>(
-            future: following
-                ? deps.service.fetchFollowing(accountId: userId)
-                : deps.service.fetchFollowers(accountId: userId),
-            builder: (ctx, snap) {
-              final list = snap.data ?? const <AccountSummary>[];
-              return Column(
+    showFloatingPanel(
+      context,
+      FutureBuilder<List<AccountSummary>>(
+        future: following
+            ? deps.service.fetchFollowing(accountId: userId)
+            : deps.service.fetchFollowers(accountId: userId),
+        builder: (sheet, snap) {
+          final list = snap.data ?? const <AccountSummary>[];
+          final done = snap.connectionState == ConnectionState.done;
+          return ListView(
+            padding: const EdgeInsets.all(AppMetrics.gutter),
+            children: [
+              Row(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(
-                      snap.connectionState == ConnectionState.done
-                          ? '$title · ${list.length}'
+                  Expanded(
+                    child: SheetTitle(
+                      done
+                          ? '$title · ${localDigits(context, '${list.length}')}'
                           : title,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                      ),
                     ),
                   ),
-                  const Divider(height: 1),
-                  Expanded(
-                    child: snap.connectionState != ConnectionState.done
-                        ? const Center(child: CircularProgressIndicator())
-                        : list.isEmpty
-                        ? Center(
-                            child: Text(
-                              context.l10n.noneYet,
-                              style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          )
-                        : ListView.separated(
-                            itemCount: list.length,
-                            separatorBuilder: (_, __) =>
-                                const Divider(height: 1),
-                            itemBuilder: (_, i) => ListTile(
-                              dense: true,
-                              onTap: () {
-                                Navigator.pop(ctx);
-                                showAccountProfile(
-                                  context,
-                                  deps,
-                                  accountId: list[i].id,
-                                  handle: list[i].handle,
-                                );
-                              },
-                              leading: Builder(builder: (context) {
-                                const radius = 16.0;
-                                final size = radius * 2;
-                                final corners =
-                                    context.avatarBorderRadius(size);
-                                final picture = Avatars.of(list[i].avatar);
-                                return HaloRing(
-                                  identity: HaloRingCache.person(list[i].id),
-                                  borderRadius: corners,
-                                  child: AvatarFace(
-                                    size: size,
-                                    borderRadius: corners,
-                                    foregroundImage: picture,
-                                    onImageError: picture == null
-                                        ? null
-                                        : (_, __) {},
-                                    backgroundColor:
-                                        ThemeRoles.wellFill(context),
-                                    child: Text(
-                                      list[i].handle.isEmpty
-                                          ? '?'
-                                          : list[i].handle[0].toUpperCase(),
-                                      style: TextStyle(
-                                        color: ThemeRoles.wellInk(context),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              }),
-                              title: Text(
-                                '@${list[i].handle}',
-                                style: const TextStyle(fontSize: 13),
-                              ),
-                              subtitle: Text(
-                                list[i].kind,
-                                style: const TextStyle(fontSize: 10),
-                              ),
-                            ),
-                          ),
+                  RoundAction(
+                    icon: AppIcons.close,
+                    tooltip: context.l10n.close,
+                    onPressed: () => Navigator.pop(sheet),
                   ),
                 ],
-              );
-            },
-          ),
-        ),
+              ),
+              if (!done)
+                const SkeletonList(itemCount: 4)
+              else if (list.isEmpty)
+                PanelEmpty(icon: AppIcons.usersRound, title: context.l10n.noneYet, message: '', compact: true)
+              else
+                ListCard(
+                  children: [
+                    for (final account in list)
+                      AppRow(
+                        leading: Builder(
+                          builder: (context) {
+                            final picture = Avatars.of(account.avatar);
+                            return AvatarFace(
+                              size: AppMetrics.avatar,
+                              borderRadius: context.avatarBorderRadius(
+                                AppMetrics.avatar,
+                              ),
+                              backgroundColor: Colors.transparent,
+                              foregroundImage: picture,
+                              onImageError: picture == null
+                                  ? null
+                                  : (_, _) {},
+                              child: LetterTile(account.handle),
+                            );
+                          },
+                        ),
+                        title: '@${account.handle}',
+                        titleDirection: TextDirection.ltr,
+                        end: const RowArrow(),
+                        onTap: () {
+                          Navigator.pop(sheet);
+                          showAccountProfile(
+                            context,
+                            deps,
+                            accountId: account.id,
+                            handle: account.handle,
+                          );
+                        },
+                      ),
+                  ],
+                ),
+            ],
+          );
+        },
       ),
+      maxWidth: 480,
+      maxHeight: 560,
+      barrierLabel: context.l10n.closeProfile,
     );
   }
 }
 
-class _ProfileDetailCard extends StatelessWidget {
-  const _ProfileDetailCard(this.title, this.icon, this.child);
-  final String title;
-  final IconData icon;
-  final Widget child;
+/// A few numbers side by side, each over what it counts.
+class _FactsRow extends StatelessWidget {
+  const _FactsRow(this.facts);
+  final List<(String, String, VoidCallback?)> facts;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 9),
-    child: GlassSurface(
-      borderRadius: ThemeChrome.softCardCorners(context, AppShape.inner),
-      child: Padding(
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  icon,
-                  size: 19,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (final (value, label, onTap) in facts)
+        Expanded(
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                children: [
+                  Text(
+                    localDigits(context, appL10n.data(value)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                ),
-              ],
+                  Text(
+                    appL10n.data(label),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppRow.subtitleStyle(context),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
-            child,
-          ],
+          ),
         ),
-      ),
-    ),
+    ],
   );
 }
 
@@ -963,12 +846,9 @@ class _EmptyNote extends StatelessWidget {
   const _EmptyNote(this.text);
   final String text;
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: TextStyle(
-      fontSize: 11,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    ),
+  Widget build(BuildContext context) => SizedBox(
+    height: AppMetrics.row,
+    child: Center(child: Text(text, style: AppRow.subtitleStyle(context))),
   );
 }
 
@@ -982,41 +862,30 @@ class _PersonProfileDetail extends StatelessWidget {
   final List<SocialPost> posts;
   final AppDependencies? dependencies;
   @override
-  Widget build(BuildContext context) => _ProfileDetailCard(
-    context.l10n.recentPosts,
-    Icons.dynamic_feed_rounded,
-    posts.isEmpty
-        ? _EmptyNote(context.l10n.noPostsYet2)
-        : Column(
+  Widget build(BuildContext context) => ProfileSection(
+    title: context.l10n.recentPosts,
+    children: [
+      if (posts.isEmpty) _EmptyNote(context.l10n.noPostsYet2),
+      for (final p in posts.take(5))
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final p in posts.take(5))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DefaultTextStyle.merge(
-                        style: const TextStyle(fontSize: 12, height: 1.45),
-                        child: RichPostContent(
-                          p.body,
-                          headers:
-                              dependencies?.service.authHeaders() ?? const {},
-                          resolveUrl: dependencies?.service.resolveContentUrl,
-                        ),
-                      ),
-                      Text(
-                        _timeAgo(p.createdAt),
-                        style: TextStyle(
-                          fontSize: 8,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              RichPostContent(
+                p.body,
+                headers: dependencies?.service.authHeaders() ?? const {},
+                resolveUrl: dependencies?.service.resolveContentUrl,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                agoOf(context, p.createdAt),
+                style: AppRow.subtitleStyle(context),
+              ),
             ],
           ),
+        ),
+    ],
   );
 }
 
@@ -1033,92 +902,99 @@ class _BotProfileDetail extends StatelessWidget {
     final disk = bot.resources['disk_mb'] as num?;
     final costPerMinute = bot.cost['per_minute'] as num?;
     final category = bot.listing['category'] as String? ?? '';
+    Widget row(IconData icon, String label, String value) => ProfileRow(
+      icon: icon,
+      label: label,
+      value: localDigits(context, value),
+      copy: false,
+    );
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ProfileDetailCard(
-          context.l10n.runtime,
-          Icons.monitor_heart_rounded,
-          Row(
-            children: [
-              _ResourceCell(
-                'VM',
-                bot.vmType.isEmpty ? '—' : bot.vmType.toUpperCase(),
-              ),
-              _ResourceCell(context.l10n.frontend, bot.hasFrontend ? 'Elpian' : 'None'),
-              _ResourceCell(context.l10n.image, bot.imageRef.isEmpty ? '—' : bot.imageRef),
-            ],
-          ),
-        ),
-        if (cpu != null || ram != null || disk != null)
-          _ProfileDetailCard(
-            context.l10n.resources,
-            Icons.memory_rounded,
-            Row(
-              children: [
-                if (cpu != null) _ResourceCell('CPU', '$cpu vCPU'),
-                if (ram != null) _ResourceCell('RAM', '$ram MB'),
-                if (disk != null) _ResourceCell(context.l10n.disk, '$disk MB'),
-              ],
+        ProfileSection(
+          title: context.l10n.runtime,
+          children: [
+            if (bot.vmType.isNotEmpty)
+              row(AppIcons.activity, 'VM', bot.vmType.toUpperCase()),
+            row(
+              AppIcons.layoutGrid,
+              context.l10n.frontend,
+              bot.hasFrontend ? 'Elpian' : appL10n.data('None'),
             ),
-          ),
-        _ProfileDetailCard(
-          context.l10n.usage,
-          Icons.analytics_rounded,
-          Row(
-            children: [
-              _ResourceCell(context.l10n.tokens, '${bot.tokens}'),
-              if (costPerMinute != null)
-                _ResourceCell('Cost/min', '$costPerMinute'),
-            ],
-          ),
+            if (bot.imageRef.isNotEmpty)
+              ProfileRow(
+                icon: AppIcons.layers,
+                label: context.l10n.image,
+                value: bot.imageRef,
+              ),
+            if (cpu != null) row(AppIcons.brain, 'CPU', '$cpu vCPU'),
+            if (ram != null) row(AppIcons.brain, 'RAM', '$ram MB'),
+            if (disk != null)
+              row(AppIcons.brain, context.l10n.disk, '$disk MB'),
+          ],
+        ),
+        ProfileSection(
+          title: context.l10n.usage,
+          children: [
+            row(AppIcons.chartColumn, context.l10n.tokens, '${bot.tokens}'),
+            if (costPerMinute != null)
+              row(
+                AppIcons.wallet,
+                exploreText(context, 'Cost per minute', 'هزینهٔ هر دقیقه'),
+                '$costPerMinute',
+              ),
+          ],
         ),
         if (bot.listing.isNotEmpty)
-          _ProfileDetailCard(
-            context.l10n.marketplace,
-            Icons.storefront_rounded,
-            Row(
-              children: [
-                _ResourceCell(
-                  context.l10n.price,
-                  bot.price == 0 ? 'Free' : '${bot.price}',
+          ProfileSection(
+            title: context.l10n.marketplace,
+            children: [
+              row(
+                AppIcons.store,
+                context.l10n.price,
+                bot.price == 0 ? appL10n.data('Free') : '${bot.price}',
+              ),
+              if (category.isNotEmpty)
+                row(
+                  AppIcons.shapes,
+                  context.l10n.category,
+                  appL10n.dataLoose(category),
                 ),
-                if (category.isNotEmpty) _ResourceCell(context.l10n.category, category),
-              ],
-            ),
+            ],
           ),
         if (bot.entities.isNotEmpty)
-          _ProfileDetailCard(
-            context.l10n.entities,
-            Icons.folder_copy_rounded,
-            Wrap(
-              spacing: 7,
-              runSpacing: 7,
-              children: [
-                for (final key in bot.entities) Chip(label: Text(key)),
-              ],
-            ),
-          ),
-        if (bot.ownerHandle.isNotEmpty)
-          _ProfileDetailCard(
-            context.l10n.owner,
-            Icons.person_outline_rounded,
-            InkWell(
-              onTap: deps == null || bot.ownerId.isEmpty
-                  ? null
-                  : () => showAccountProfile(
-                      context,
-                      deps,
-                      accountId: bot.ownerId,
-                      handle: bot.ownerHandle,
-                    ),
-              child: Text(
-                '@${bot.ownerHandle}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+          ProfileSection(
+            title: context.l10n.entities,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final key in bot.entities) SoftMetaChip(label: key),
+                  ],
                 ),
               ),
-            ),
+            ],
+          ),
+        if (bot.ownerHandle.isNotEmpty)
+          ProfileSection(
+            children: [
+              ProfileRow(
+                icon: AppIcons.person,
+                label: context.l10n.owner,
+                value: '@${bot.ownerHandle}',
+                onTap: deps == null || bot.ownerId.isEmpty
+                    ? null
+                    : () => showAccountProfile(
+                        context,
+                        deps,
+                        accountId: bot.ownerId,
+                        handle: bot.ownerHandle,
+                      ),
+              ),
+            ],
           ),
       ],
     );
@@ -1130,96 +1006,40 @@ class _WorkspaceProfileDetail extends StatelessWidget {
   final SpaceProfile space;
   final AppDependencies? dependencies;
   @override
-  Widget build(BuildContext context) {
-    final deps = dependencies;
-    return Column(
-      children: [
-        _ProfileDetailCard(
-          context.l10n.rooms,
-          Icons.grid_view_rounded,
-          space.rooms.isEmpty
-              ? _EmptyNote(context.l10n.noRoomsYet)
-              : LayoutBuilder(
-                  builder: (context, box) {
-                    final columns = box.maxWidth < 420 ? 2 : 3;
-                    return GridView.count(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      crossAxisCount: columns,
-                      mainAxisSpacing: 7,
-                      crossAxisSpacing: 7,
-                      childAspectRatio: 1.8,
-                      children: [
-                        for (final r in space.rooms)
-                          _WorkspaceRoomPreview(
-                            r,
-                            Icons.forum_outlined,
-                            onTap: () => _openEntityProfile(
-                              context,
-                              'Rooms',
-                              r,
-                              deps,
-                              space.id,
-                            ),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-        ),
-        _ProfileDetailCard(
-          context.l10n.community,
-          Icons.groups_rounded,
-          Row(
-            children: [
-              _ResourceCell(context.l10n.agents, '${space.agentCount}'),
-              _ResourceCell(context.l10n.files, '${space.fileCount}'),
-              if (space.home) _ResourceCell(context.l10n.home, 'Yes'),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _WorkspaceRoomPreview extends StatelessWidget {
-  const _WorkspaceRoomPreview(this.label, this.icon, {this.onTap});
-  final String label;
-  final IconData icon;
-  final VoidCallback? onTap;
-  @override
-  Widget build(BuildContext context) {
-    final corners = AppShape.borderRadius(context, AppShape.control);
-    return Material(
-    color: ThemeChrome.cardFillColor(context),
-    borderRadius: corners,
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      borderRadius: corners,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Row(
-          children: [
-            Icon(icon, size: 15),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ProfileSection(
+        title: context.l10n.community,
+        children: [
+          _FactsRow([
+            ('${space.agentCount}', context.l10n.agents, null),
+            ('${space.fileCount}', context.l10n.files, null),
+          ]),
+        ],
+      ),
+      ProfileSection(
+        title: context.l10n.rooms,
+        children: [
+          if (space.rooms.isEmpty) _EmptyNote(context.l10n.noRoomsYet),
+          for (final r in space.rooms)
+            AppRow(
+              leading: const IconTile(AppIcons.messagesSquare),
+              title: r,
+              titleDirection: scriptDirectionOf(r),
+              end: const RowArrow(),
+              onTap: () => _openEntityProfile(
+                context,
+                'Rooms',
+                r,
+                dependencies,
+                space.id,
               ),
             ),
-          ],
-        ),
+        ],
       ),
-    ),
-    );
-  }
+    ],
+  );
 }
 
 class _RoomProfileDetail extends StatelessWidget {
@@ -1227,70 +1047,61 @@ class _RoomProfileDetail extends StatelessWidget {
   final RoomProfile room;
   final AppDependencies? dependencies;
   @override
-  Widget build(BuildContext context) {
-    final deps = dependencies;
-    return Column(
-      children: [
-        _ProfileDetailCard(
-          context.l10n.workspace,
-          Icons.hub_rounded,
-          Row(
-            children: [
-              Expanded(
-                child: InkWell(
-                  onTap: room.spaceId.isEmpty
-                      ? null
-                      : () => _openEntityProfile(
-                          context,
-                          'Workspaces',
-                          room.spaceName,
-                          deps,
-                          '',
-                          room.spaceId,
-                        ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        room.spaceName.isEmpty ? '—' : room.spaceName,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(context.l10n.workspace, style: const TextStyle(fontSize: 9)),
-                    ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ProfileSection(
+        children: [
+          ProfileRow(
+            icon: AppIcons.hub,
+            label: context.l10n.workspace,
+            value: room.spaceName.isEmpty ? '—' : room.spaceName,
+            copy: false,
+            onTap: room.spaceId.isEmpty
+                ? null
+                : () => _openEntityProfile(
+                    context,
+                    'Workspaces',
+                    room.spaceName,
+                    dependencies,
+                    '',
+                    room.spaceId,
                   ),
-                ),
-              ),
-              _ResourceCell(context.l10n.files, '${room.fileCount}'),
-            ],
           ),
-        ),
-        _ProfileDetailCard(
-          context.l10n.recentRoomActivity,
-          Icons.forum_outlined,
-          room.recentMessages.isEmpty
-              ? _EmptyNote(context.l10n.noMessagesYet2)
-              : Column(
-                  children: [
-                    for (final m in room.recentMessages)
-                      _RoomActivityRow(
-                        Icons.chat_bubble_outline_rounded,
-                        '${_sender(m)}: ${m['body'] as String? ?? ''}',
-                        _timeAgo(
-                          DateTime.tryParse(m['created_at'] as String? ?? '') ??
-                              DateTime.now(),
-                        ),
-                      ),
-                  ],
-                ),
-        ),
-      ],
-    );
-  }
+          ProfileRow(
+            icon: AppIcons.folders,
+            label: context.l10n.files,
+            value: localDigits(context, '${room.fileCount}'),
+            copy: false,
+          ),
+        ],
+      ),
+      ProfileSection(
+        title: context.l10n.recentRoomActivity,
+        children: [
+          if (room.recentMessages.isEmpty)
+            _EmptyNote(context.l10n.noMessagesYet2),
+          for (final m in room.recentMessages)
+            AppRow(
+              leading: LetterTile(_sender(m)),
+              title: _sender(m),
+              titleDirection: TextDirection.ltr,
+              subtitle: Text(
+                m['body'] as String? ?? '',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textDirection: scriptDirectionOf(m['body'] as String? ?? ''),
+                style: AppRow.subtitleStyle(context),
+              ),
+              time: agoOf(
+                context,
+                DateTime.tryParse(m['created_at'] as String? ?? ''),
+              ),
+            ),
+        ],
+      ),
+    ],
+  );
 
   static String _sender(Map<String, dynamic> m) {
     final handle = m['sender_handle'] as String? ?? '';
@@ -1299,43 +1110,3 @@ class _RoomProfileDetail extends StatelessWidget {
         : _short(m['sender_id'] as String? ?? '?', 8);
   }
 }
-
-class _ResourceCell extends StatelessWidget {
-  const _ResourceCell(this.label, this.value);
-  final String label, value;
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: const TextStyle(fontSize: 9)),
-      ],
-    ),
-  );
-}
-
-class _RoomActivityRow extends StatelessWidget {
-  const _RoomActivityRow(this.icon, this.label, this.time);
-  final IconData icon;
-  final String label, time;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: Row(
-      children: [
-        Icon(icon, size: 16),
-        const SizedBox(width: 8),
-        Expanded(child: Text(label, style: const TextStyle(fontSize: 10))),
-        Text(time, style: const TextStyle(fontSize: 8)),
-      ],
-    ),
-  );
-}
-

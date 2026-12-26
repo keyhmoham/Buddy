@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../data/models/bot.dart';
 import '../../../shared/widgets/page_app_bar.dart';
 import '../../../shared/widgets/status_tag.dart';
@@ -101,7 +102,7 @@ class _ToolScreenState extends State<ToolScreen> {
                   ? context.l10n.reconnectYourAccount
                   : context.l10n.connectYourAccount,
               icon: Icon(
-                  _connected! ? Icons.link_rounded : Icons.link_off_rounded),
+                  _connected! ? AppIcons.link : AppIcons.unlink),
               onPressed: _connect,
             ),
           const SizedBox(width: 8),

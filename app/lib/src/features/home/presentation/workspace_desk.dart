@@ -377,7 +377,7 @@ class _WebPinPreview extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.language_rounded, color: scheme.primary, size: 32),
+          Icon(AppIcons.globe, color: scheme.primary, size: 32),
           const SizedBox(height: 8),
           Text(
             title.isEmpty ? context.l10n.webPage : title,
@@ -447,7 +447,7 @@ class _AppPinPreview extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.widgets_outlined, color: scheme.primary, size: 32),
+          Icon(AppIcons.miniApps, color: scheme.primary, size: 32),
           const SizedBox(height: 8),
           Text(
             name.isEmpty ? context.l10n.thisApp : name,

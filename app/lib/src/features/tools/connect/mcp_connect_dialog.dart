@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
@@ -280,7 +281,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
     final scheme = Theme.of(context).colorScheme;
     final redirect = _clientRedirect;
     return AlertDialog(
-      icon: const Icon(Icons.link_rounded),
+      icon: const Icon(AppIcons.link),
       title: Text(
         widget.reconnect
             ? context.l10n.reconnect2(widget.name)
@@ -326,7 +327,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                           tooltip: context.l10n.copyRedirectAddress,
                           onPressed: () =>
                               Clipboard.setData(ClipboardData(text: redirect)),
-                          icon: const Icon(Icons.copy_rounded, size: 18),
+                          icon: const Icon(AppIcons.copy, size: 18),
                         ),
                       ],
                     ),
@@ -360,7 +361,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                             height: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.login_rounded),
+                        : const Icon(AppIcons.logIn),
                     label: Text(context.l10n.signInWith(widget.name)),
                   ),
                 ),

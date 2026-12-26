@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/l10n/l10n.dart';
+import '../core/theme/app_icons.dart';
 import '../features/search_feed/presentation/rich_post_content.dart';
 import '../features/tools/ui_kit/kit.dart';
 import '../shared/widgets/glass_surface.dart';
@@ -26,7 +27,7 @@ class AgUiPartError extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.error_outline_rounded,
+          Icon(AppIcons.circleAlert,
               size: 14, color: scheme.onSurfaceVariant),
           const SizedBox(width: 6),
           Flexible(

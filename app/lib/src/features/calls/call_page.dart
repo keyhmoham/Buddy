@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
@@ -301,7 +302,7 @@ class _CallPageState extends State<CallPage> {
                 onPressed: ended
                     ? () => Navigator.of(context).maybePop()
                     : () => _run(() => _hangUp(decline: false)),
-                icon: const Icon(Icons.close_rounded),
+                icon: const Icon(AppIcons.close),
               ),
             ),
             Expanded(
@@ -354,8 +355,8 @@ class _CallPageState extends State<CallPage> {
                               backgroundColor: ThemeRoles.wellFill(context),
                               child: Icon(
                                 widget.video
-                                    ? Icons.videocam_rounded
-                                    : Icons.call_rounded,
+                                    ? AppIcons.video
+                                    : AppIcons.phone,
                                 size: 40,
                                 color: ThemeRoles.wellInk(context),
                               ),
@@ -392,8 +393,8 @@ class _CallPageState extends State<CallPage> {
                           ? scheme.secondary
                           : context.surfaceColor(SurfaceRole.inset),
                       icon: _muted
-                          ? Icons.mic_off_rounded
-                          : Icons.mic_rounded,
+                          ? AppIcons.micOff
+                          : AppIcons.mic,
                       label: _muted ? context.l10n.unmute : context.l10n.mute,
                       onPressed: () async {
                         final next = !_muted;
@@ -408,8 +409,8 @@ class _CallPageState extends State<CallPage> {
                             ? scheme.secondary
                             : context.surfaceColor(SurfaceRole.inset),
                         icon: _cameraOff
-                            ? Icons.videocam_off_rounded
-                            : Icons.videocam_rounded,
+                            ? AppIcons.videoOff
+                            : AppIcons.video,
                         label: _cameraOff ? context.l10n.camera : context.l10n.cameraOff,
                         onPressed: () async {
                           final next = !_cameraOff;
@@ -435,7 +436,7 @@ class _CallPageState extends State<CallPage> {
                             !widget.alreadyAccepted) ...[
                           _RoundAction(
                             color: scheme.error,
-                            icon: Icons.call_end_rounded,
+                            icon: AppIcons.phoneOff,
                             label: context.l10n.decline,
                             onPressed: _busy
                                 ? null
@@ -444,7 +445,7 @@ class _CallPageState extends State<CallPage> {
                           const SizedBox(width: 36),
                           _RoundAction(
                             color: AppColors.successOf(context),
-                            icon: Icons.call_rounded,
+                            icon: AppIcons.phone,
                             label: context.l10n.accept,
                             onPressed: _busy
                                 ? null
@@ -466,7 +467,7 @@ class _CallPageState extends State<CallPage> {
                         ] else
                           _RoundAction(
                             color: scheme.error,
-                            icon: Icons.call_end_rounded,
+                            icon: AppIcons.phoneOff,
                             label: context.l10n.end,
                             onPressed: _busy
                                 ? null

@@ -3,6 +3,7 @@
 library;
 
 import 'dart:math' as math;
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/theme_roles.dart';
 
@@ -200,7 +201,7 @@ class _ExpandableState extends State<Expandable> {
                           : Colors.transparent,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(Icons.expand_more_rounded,
+                    child: Icon(AppIcons.chevronDown,
                         color: p.textSecondary),
                   ),
                 ),

@@ -8,6 +8,7 @@ import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import 'charts/cartesian_chart.dart' show ChartSelect;
 import 'charts/polar_charts.dart';
 import 'data_widgets.dart';
@@ -273,8 +274,8 @@ class _DataGridState extends State<DataGrid> {
                     if (_sortField == columns[k].field)
                       Icon(
                           _ascending
-                              ? Icons.arrow_upward
-                              : Icons.arrow_downward,
+                              ? AppIcons.arrowUp
+                              : AppIcons.arrowDown,
                           size: 14,
                           color: p.textSecondary),
                   ],
@@ -361,7 +362,7 @@ class _DataGridState extends State<DataGrid> {
               child: TextField(
                 decoration: InputDecoration(
                   isDense: true,
-                  prefixIcon: const Icon(Icons.search, size: 18),
+                  prefixIcon: const Icon(AppIcons.search, size: 18),
                   hintText: '${props['searchHint'] ?? 'Search'}',
                   border: const OutlineInputBorder(),
                 ),
@@ -384,7 +385,7 @@ class _DataGridState extends State<DataGrid> {
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: context.l10n.previous,
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(AppIcons.chevronBack),
                     onPressed: page > 0
                         ? () => setState(() => _page = page - 1)
                         : null,
@@ -392,7 +393,7 @@ class _DataGridState extends State<DataGrid> {
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: context.l10n.next,
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(AppIcons.chevronForward),
                     onPressed: page < pages - 1
                         ? () => setState(() => _page = page + 1)
                         : null,
@@ -468,7 +469,7 @@ class _DataGridState extends State<DataGrid> {
         ]);
       case 'boolean':
         final b = asBool(v);
-        return Icon(b ? Icons.check_circle : Icons.remove_circle_outline,
+        return Icon(b ? AppIcons.circleCheck : AppIcons.circleMinus,
             size: 18, color: b ? VizPalette.good : p.textMuted);
       case 'link':
         return Text(formatValue(v, c.format),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
 import '../../../core/network/messenger_api.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
@@ -191,7 +192,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
           if (url.isNotEmpty)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: IconButton(tooltip: exploreText(context, 'Open on $net', 'باز کردن در $net'), onPressed: () => unawaited(widget.actions.leave(context, url)), icon: const Icon(Icons.open_in_new_rounded, size: 21)),
+              child: IconButton(tooltip: exploreText(context, 'Open on $net', 'باز کردن در $net'), onPressed: () => unawaited(widget.actions.leave(context, url)), icon: const Icon(AppIcons.externalLink, size: 21)),
             ),
         ],
       ),
@@ -272,7 +273,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Flexible(child: Text(a.title, textDirection: textDirectionOf(a.title), maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18))),
-                      if (a.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 5), child: Icon(Icons.verified_rounded, size: 17, color: scheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
+                      if (a.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 5), child: Icon(AppIcons.badgeCheck, size: 17, color: scheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
                     ]),
                     if (a.handle.isNotEmpty)
                       a.author.isEmpty
@@ -296,7 +297,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                       : OutlinedButton.icon(
                           key: const ValueKey('found-page-message'),
                           onPressed: _busy ? null : _write,
-                          icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
+                          icon: const Icon(AppIcons.chat, size: 18),
                           label: Text(_source.login.isEmpty ? exploreText(context, 'Connect ${networkName(_source.platform)} to message', 'برای پیام دادن ${networkName(_source.platform)} را وصل کنید') : exploreText(context, 'Message', 'پیام دادن')),
                         ),
                 ),
@@ -407,7 +408,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 8),
           child: Wrap(spacing: 4, children: [
-            for (final l in p.links) TextButton.icon(onPressed: () => _link(l.url), icon: const Icon(Icons.link_rounded, size: 16), label: Text(l.label.isEmpty ? (Uri.tryParse(l.url)?.host ?? l.url) : _linkLabel(context, l.label))),
+            for (final l in p.links) TextButton.icon(onPressed: () => _link(l.url), icon: const Icon(AppIcons.link, size: 16), label: Text(l.label.isEmpty ? (Uri.tryParse(l.url)?.host ?? l.url) : _linkLabel(context, l.label))),
           ]),
         ),
     ];
@@ -451,7 +452,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 28),
         child: Column(children: [
-          Icon(Icons.cloud_off_rounded, color: scheme.onSurfaceVariant),
+          Icon(AppIcons.cloudOff, color: scheme.onSurfaceVariant),
           const SizedBox(height: 8),
           Text(error, textAlign: TextAlign.center),
           TextButton(onPressed: () => unawaited(_error.isNotEmpty ? _load() : _more()), child: Text(exploreText(context, 'Try again', 'دوباره'))),
@@ -478,7 +479,7 @@ class _HeadAct extends StatelessWidget {
     final on = actions.search.deeds.did(found, act);
     final follow = act == FoundActs.follow;
     final label = follow ? (on ? exploreText(context, 'Following', 'دنبال می‌کنید') : exploreText(context, 'Follow', 'دنبال کردن')) : (on ? exploreText(context, 'Liked', 'پسندیده‌اید') : exploreText(context, 'Like', 'پسندیدن'));
-    final icon = Icon(on ? (follow ? Icons.check_rounded : Icons.favorite_rounded) : (follow ? Icons.person_add_alt_1_rounded : Icons.favorite_border_rounded), size: 18);
+    final icon = Icon(on ? (follow ? AppIcons.check : AppIcons.heartFilled) : (follow ? AppIcons.userRoundPlus : AppIcons.heart), size: 18);
     void tap() => unawaited(actions.act(context, found, act));
     return SizedBox(
       width: double.infinity,
@@ -560,7 +561,7 @@ class _FirstMessageState extends State<_FirstMessage> {
           key: const ValueKey('found-first-send'),
           tooltip: exploreText(context, 'Send', 'فرستادن'),
           onPressed: _busy ? null : _send,
-          icon: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.arrow_upward_rounded),
+          icon: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(AppIcons.arrowUp),
         ),
       ]);
 }

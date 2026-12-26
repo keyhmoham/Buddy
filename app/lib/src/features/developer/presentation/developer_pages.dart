@@ -88,7 +88,7 @@ class _OverviewState extends _LoadedState<_Overview> {
     return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: [
       _Card(
         title: context.l10n.callingTheApi,
-        icon: Icons.link_rounded,
+        icon: AppIcons.link,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (kDeveloperApiBase.isNotEmpty) ...[
             Row(children: [
@@ -102,7 +102,7 @@ class _OverviewState extends _LoadedState<_Overview> {
                   tooltip: context.l10n.copyBaseUrl,
                   onPressed: () => Clipboard.setData(
                       const ClipboardData(text: kDeveloperApiBase)),
-                  icon: const Icon(Icons.copy_rounded, size: 18)),
+                  icon: const Icon(AppIcons.copy, size: 18)),
             ]),
             const SizedBox(height: AppSpacing.xs),
           ],
@@ -121,12 +121,12 @@ class _OverviewState extends _LoadedState<_Overview> {
       ),
       _Card(
         title: context.l10n.money,
-        icon: Icons.account_balance_wallet_outlined,
+        icon: AppIcons.wallet,
         trailing: Wrap(spacing: 8, children: [
           if (!widget.personal)
             FilledButton.tonalIcon(
                 onPressed: _fund,
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const Icon(AppIcons.plus, size: 18),
                 label: Text(context.l10n.addFunds)),
           OutlinedButton(onPressed: _cap, child: Text(context.l10n.monthlyCap)),
         ]),
@@ -249,7 +249,7 @@ class _KeysState extends _LoadedState<_Keys> {
         title: context.l10n.apiKeys,
         trailing: FilledButton.icon(
             onPressed: _create,
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(AppIcons.plus, size: 18),
             label: Text(context.l10n.newKey)),
         child: keys.isEmpty
             ? _empty(context, context.l10n.noKeysYetMakeOneTo)
@@ -258,8 +258,8 @@ class _KeysState extends _LoadedState<_Keys> {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: Icon(k['status'] == 'active'
-                        ? Icons.key_rounded
-                        : Icons.key_off_rounded),
+                        ? AppIcons.keyRound
+                        : AppIcons.keyRound),
                     title: Text('${k['name']}'),
                     subtitle: Text([
                       '${k['prefix']}…${k['last4']} · ${k['status']}',
@@ -308,7 +308,7 @@ Future<void> _showSecret(BuildContext context, String secret) =>
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        icon: const Icon(Icons.key_rounded),
+        icon: const Icon(AppIcons.keyRound),
         title: Text(context.l10n.copyYourKeyNow),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           Text(context.l10n.itIsShownOnlyThisOnce2),
@@ -319,7 +319,7 @@ Future<void> _showSecret(BuildContext context, String secret) =>
         actions: [
           TextButton.icon(
               onPressed: () => Clipboard.setData(ClipboardData(text: secret)),
-              icon: const Icon(Icons.copy_rounded, size: 18),
+              icon: const Icon(AppIcons.copy, size: 18),
               label: Text(context.l10n.copy)),
           FilledButton(
               onPressed: () => Navigator.pop(context),
@@ -619,7 +619,7 @@ class _LogsState extends _LoadedState<_Logs> {
             controller: query,
             onSubmitted: (_) => reload(),
             decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded),
+                prefixIcon: const Icon(AppIcons.search),
                 hintText: context.l10n.searchPathModelOrKey),
           ),
         ),
@@ -645,8 +645,8 @@ class _LogsState extends _LoadedState<_Logs> {
           onTap: () => _open(l),
           leading: Icon(
               _num(l['status']) >= 400
-                  ? Icons.error_outline_rounded
-                  : Icons.check_circle_outline_rounded,
+                  ? AppIcons.circleAlert
+                  : AppIcons.circleCheck,
               color: _num(l['status']) >= 400 ? scheme.error : scheme.primary),
           title: Text('${l['method']} ${l['path']}'),
           subtitle: Text(
@@ -704,7 +704,7 @@ class _ModelsState extends _LoadedState<_Models> {
           controller: search,
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
-              prefixIcon: const Icon(Icons.search_rounded),
+              prefixIcon: const Icon(AppIcons.search),
               hintText: context.l10n.searchModels)),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 8, children: [
@@ -732,7 +732,7 @@ class _ModelsState extends _LoadedState<_Models> {
               tooltip: context.l10n.copyModelId,
               onPressed: () =>
                   Clipboard.setData(ClipboardData(text: '${m['id']}')),
-              icon: const Icon(Icons.copy_rounded, size: 18)),
+              icon: const Icon(AppIcons.copy, size: 18)),
         ),
     ]);
   }
@@ -827,7 +827,7 @@ class _PlaygroundState extends _LoadedState<_Playground> {
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.play_arrow_rounded),
+                  : const Icon(AppIcons.play),
               label: Text(context.l10n.run)),
           const SizedBox(height: 6),
           Text(context.l10n.chargedToThisOrganizationLikeAny,
@@ -923,7 +923,7 @@ class _ComputersState extends _LoadedState<_Computers> {
         title: context.l10n.computers,
         trailing: FilledButton.icon(
             onPressed: _create,
-            icon: const Icon(Icons.add_rounded, size: 18),
+            icon: const Icon(AppIcons.plus, size: 18),
             label: Text(context.l10n.newComputer)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(
@@ -937,8 +937,8 @@ class _ComputersState extends _LoadedState<_Computers> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(c['status'] == 'running'
-                  ? Icons.computer_rounded
-                  : Icons.desktop_access_disabled_outlined),
+                  ? AppIcons.monitor
+                  : AppIcons.monitorOff),
               title: Text('${c['name']}'),
               subtitle: Text(
                   context.l10n.vcpuGbMin("${c['status']}", compactDecimal(_num(_map(c['spec'])['cpu'])), (_num(_map(c['spec'])['memoryMb']) / 1024).toStringAsFixed(1), "${c['image']}", compactDecimal(_num(c['minutes']), decimals: 1))),
@@ -947,7 +947,7 @@ class _ComputersState extends _LoadedState<_Computers> {
                   IconButton(
                       tooltip: context.l10n.runACommand,
                       onPressed: () => _exec(c),
-                      icon: const Icon(Icons.terminal_rounded)),
+                      icon: const Icon(AppIcons.terminal)),
                 IconButton(
                     tooltip: c['status'] == 'running' ? context.l10n.stop : context.l10n.start,
                     onPressed: () => change(() => call('computer_status', {
@@ -956,8 +956,8 @@ class _ComputersState extends _LoadedState<_Computers> {
                               c['status'] == 'running' ? 'stopped' : 'running'
                         })),
                     icon: Icon(c['status'] == 'running'
-                        ? Icons.stop_circle_outlined
-                        : Icons.play_circle_outline_rounded)),
+                        ? AppIcons.circleStop
+                        : AppIcons.circlePlay)),
                 IconButton(
                     tooltip: context.l10n.delete2,
                     onPressed: () async {
@@ -968,7 +968,7 @@ class _ComputersState extends _LoadedState<_Computers> {
                             () => call('computer_delete', {'id': c['id']}));
                       }
                     },
-                    icon: const Icon(Icons.delete_outline_rounded)),
+                    icon: const Icon(AppIcons.trash2)),
               ]),
             ),
         ]),
@@ -1117,7 +1117,7 @@ class _StorageState extends _LoadedState<_Storage> {
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.insert_drive_file_outlined),
+                    leading: const Icon(AppIcons.file),
                     title: Text('${f['name']}'),
                     subtitle: Text(
                         '${bytes(f['size'])} · ${f['mime']} · ${_date(f['createdAt'])}'),
@@ -1131,7 +1131,7 @@ class _StorageState extends _LoadedState<_Storage> {
                                 () => call('file_delete', {'id': f['id']}));
                           }
                         },
-                        icon: const Icon(Icons.delete_outline_rounded)),
+                        icon: const Icon(AppIcons.trash2)),
                   ),
               ]),
       ),
@@ -1198,14 +1198,14 @@ class _TeamState extends _LoadedState<_Team> {
         trailing: manage
             ? FilledButton.icon(
                 onPressed: _invite,
-                icon: const Icon(Icons.person_add_alt_rounded, size: 18),
+                icon: const Icon(AppIcons.userRoundPlus, size: 18),
                 label: Text(context.l10n.invite))
             : null,
         child: Column(children: [
           for (final m in members)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.person_outline_rounded),
+              leading: const Icon(AppIcons.person),
               title: Text('${m['name'] ?? m['handle']}${m['you'] == true ? ' (you)' : ''}'),
               subtitle: Text('@${m['handle']} · ${m['role']} · ${m['status']}'),
               trailing: manage && m['role'] != 'owner'

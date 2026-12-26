@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -14,7 +15,7 @@ Future<bool> confirmDeletePost(BuildContext context) async {
   final ok = await showAppDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      icon: const Icon(Icons.delete_outline_rounded),
+      icon: const Icon(AppIcons.trash2),
       title: Text(context.l10n.deleteThisPost),
       content: Text(
         context.l10n.itDisappearsFromEveryFeedIt,
@@ -49,37 +50,37 @@ const postReportReasons = [
     'spam',
     'Spam',
     'Ads, repeated posts or misleading links',
-    Icons.campaign_outlined,
+    AppIcons.megaphone,
   ),
   (
     'scam',
     'Scam or fraud',
     'Fake offers, phishing or pump-and-dump',
-    Icons.gpp_maybe_outlined,
+    AppIcons.shieldAlert,
   ),
   (
     'harassment',
     'Harassment',
     'Targets or bullies someone',
-    Icons.record_voice_over_outlined,
+    AppIcons.speech,
   ),
   (
     'abuse',
     'Hate or abuse',
     'Hateful, violent or threatening',
-    Icons.report_gmailerrorred_outlined,
+    AppIcons.circleAlert,
   ),
   (
     'inappropriate',
     'Inappropriate',
     'Sexual, graphic or otherwise unsuitable',
-    Icons.visibility_off_outlined,
+    AppIcons.eyeOff,
   ),
   (
     'other',
     'Something else',
     'Tell the admins what is wrong',
-    Icons.more_horiz_rounded,
+    AppIcons.moreHorizontal,
   ),
 ];
 
@@ -111,7 +112,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
-      icon: Icon(Icons.flag_rounded, color: scheme.error),
+      icon: Icon(AppIcons.flag, color: scheme.error),
       title: Text(context.l10n.reportPost),
       content: SizedBox(
         width: 420,
@@ -180,7 +181,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                             ),
                             if (_reason == key)
                               Icon(
-                                Icons.check_circle_rounded,
+                                AppIcons.circleCheck,
                                 size: 20,
                                 color: scheme.error,
                               ),
@@ -225,7 +226,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                   reason: _reason!,
                   note: _note.text.trim(),
                 )),
-          icon: const Icon(Icons.send_rounded, size: 18),
+          icon: const Icon(AppIcons.send, size: 18),
           label: Text(context.l10n.report),
         ),
       ],

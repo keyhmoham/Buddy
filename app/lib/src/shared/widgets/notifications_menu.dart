@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
+import '../../core/l10n/when.dart';
 import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/theme/theme_chrome.dart';
-import '../../core/theme/theme_roles.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/theme/design_palette.dart';
 import '../../data/models/app_notification.dart';
+import '../../features/explore/explore_text.dart';
 import 'avatar.dart';
+import 'avatar_face.dart';
+import 'design/page_parts.dart';
 import 'overlay_panels.dart';
 import 'panel_empty.dart';
 import 'segmented_tab_bar.dart';
 import 'skeleton.dart';
-import 'sky_ui.dart';
 
 /// Opens the latest notifications. On desktop it is a full-height sheet stuck
 /// to the leading edge; on phones it is a bottom sheet.
@@ -32,7 +34,8 @@ Future<void> showNotificationsMenu(
       context,
       ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * .8,
+          // As drawn: two thirds of the screen.
+          maxHeight: MediaQuery.sizeOf(context).height * .66,
         ),
         child: Builder(builder: (sheetContext) {
           return _NotificationsBody(
@@ -149,7 +152,7 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Invitation: $error')),
+        SnackBar(content: Text(context.l10n.couldnTOpen(error))),
       );
     } finally {
       if (mounted) setState(() => invitesBusy = false);
@@ -165,318 +168,194 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final list = items;
-    final pending = invites?.length ?? 0;
-    final unread = list == null ? 0 : list.where((n) => !n.read).length;
-    return Column(mainAxisSize: MainAxisSize.min, children: [
-      Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 12, 8),
-        child: SkySectionHeader(
-          icon: Icons.notifications_none_rounded,
-          title: context.l10n.notifications,
-          subtitle: tab == 0
-              ? context.l10n.mentionsRepliesAndUpdates
-              : context.l10n.projectInvitationsWaitingOnYou,
-          dense: true,
-          actions: [
-            if (tab == 0 && unread > 0)
-              SoftMetaChip(label: context.l10n.newCountChip(unread), accent: scheme.primary),
-            if (tab == 1 && pending > 0)
-              SoftMetaChip(
-                  label: context.l10n.pendingCountChip(pending), accent: scheme.tertiary),
-          ],
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-        child: SegmentedTabBar(
-          compact: true,
-          labels: [appL10n.data('All'), appL10n.data('Invites')],
-          icons: const [
-            Icons.notifications_none_rounded,
-            Icons.mark_email_unread_outlined,
-          ],
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: AppMetrics.gutter),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SheetTitle(context.l10n.notifications),
+        SegmentedTabBar(
+          labels: [context.l10n.all, appL10n.data('Invites')],
+          counts: [0, invites?.length ?? 0],
+          width: double.infinity,
           selectedIndex: tab,
           onTap: (i) => setState(() => tab = i),
         ),
-      ),
-      Flexible(
-        child: IndexedStack(
-          index: tab,
-          sizing: StackFit.expand,
-          children: [
-            _notificationsContent(context, list),
-            _invitesContent(context),
-          ],
+        Flexible(
+          child: IndexedStack(
+            index: tab,
+            sizing: StackFit.expand,
+            children: [_all(context), _invites(context)],
+          ),
         ),
-      ),
+      ],
+    ),
+  );
+
+  Widget _all(BuildContext context) {
+    final list = items;
+    if (failed) {
+      return PanelEmpty(
+        icon: AppIcons.cloudOff,
+        title: context.l10n.couldNotLoad,
+        message: context.l10n.notificationsCouldNotBeLoadedTry,
+      );
+    }
+    if (list == null) return const SkeletonList(itemCount: 4);
+    if (list.isEmpty) {
+      return PanelEmpty(
+        icon: AppIcons.bell,
+        title: context.l10n.youReAllCaughtUp,
+        message: context.l10n.newMentionsInvitesAndRepliesWill,
+      );
+    }
+    return _card([
+      for (final n in list)
+        _NotificationRow(
+          n,
+          onTap: () => _onNotificationTap(n),
+          // An invitation is answered where it is read.
+          accept: n.kind == 'invite' && (invites?.isNotEmpty ?? false)
+              ? () => setState(() => tab = 1)
+              : null,
+        ),
     ]);
   }
 
-  Widget _notificationsContent(
-    BuildContext context,
-    List<AppNotification>? list,
-  ) {
-    if (failed) {
-      return PanelEmpty(
-          icon: Icons.cloud_off_outlined,
-          title: context.l10n.couldNotLoad,
-          message: context.l10n.notificationsCouldNotBeLoadedTry);
-    }
-    if (list == null) {
-      return const SkeletonList(itemCount: 4);
-    }
-    if (list.isEmpty) {
-      return PanelEmpty(
-          icon: Icons.notifications_none_outlined,
-          title: context.l10n.youReAllCaughtUp,
-          message: context.l10n.newMentionsInvitesAndRepliesWill);
-    }
-    return ListView.separated(
-      shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xs, AppSpacing.xxs, AppSpacing.xs, AppSpacing.sm),
-      itemCount: list.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.xs - 2),
-      itemBuilder: (context, i) =>
-          _NotificationTile(list[i], onTap: () => _onNotificationTap(list[i])),
-    );
-  }
-
-  Widget _invitesContent(BuildContext context) {
+  Widget _invites(BuildContext context) {
+    final rows = invites;
     if (invitesFailed) {
       return PanelEmpty(
-        icon: Icons.cloud_off_outlined,
+        icon: AppIcons.cloudOff,
         title: context.l10n.couldNotLoad,
         message: context.l10n.invitationsCouldNotBeLoadedTry,
       );
     }
-    final rows = invites;
-    if (rows == null) {
-      return const SkeletonList(itemCount: 3);
-    }
+    if (rows == null) return const SkeletonList(itemCount: 3);
     if (rows.isEmpty) {
       return PanelEmpty(
-        icon: Icons.mark_email_read_outlined,
+        icon: AppIcons.mailCheck,
         title: context.l10n.noInvitations,
         message: context.l10n.newProjectInvitationsWillAppearHere,
       );
     }
-    return ListView.builder(
-      shrinkWrap: true,
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.sm, AppSpacing.xxs, AppSpacing.sm, AppSpacing.sm),
-      itemCount: rows.length,
-      itemBuilder: (context, i) => _InviteTile(
-        invite: rows[i],
-        busy: invitesBusy,
-        onDecline: () => _inviteAction(
-          'invitation_decline',
-          '${rows[i]['id'] ?? ''}',
+    return _card([
+      for (final r in rows)
+        _InviteRow(
+          invite: r,
+          image: Avatars.of(r['space_avatar']),
+          busy: invitesBusy,
+          onDecline: () => _inviteAction('invitation_decline', '${r['id'] ?? ''}'),
+          onAccept: () => _inviteAction('invitation_accept', '${r['id'] ?? ''}'),
         ),
-        onAccept: () => _inviteAction(
-          'invitation_accept',
-          '${rows[i]['id'] ?? ''}',
-        ),
-      ),
-    );
+    ]);
   }
+
+  Widget _card(List<Widget> rows) => ListView(
+    padding: const EdgeInsets.only(top: 12, bottom: 24),
+    children: [ListCard(children: rows)],
+  );
 }
 
-class _InviteTile extends StatelessWidget {
-  const _InviteTile({
+class _InviteRow extends StatelessWidget {
+  const _InviteRow({
     required this.invite,
+    required this.image,
     required this.busy,
     required this.onDecline,
     required this.onAccept,
   });
 
   final Map<String, dynamic> invite;
+  final ImageProvider? image;
   final bool busy;
   final VoidCallback onDecline;
   final VoidCallback onAccept;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final space = invite['space'];
-    final spaceMap = space is Map
-        ? Map<String, dynamic>.from(space)
-        : const <String, dynamic>{};
-    final inviter = invite['inviter'];
-    final inviterMap = inviter is Map
-        ? Map<String, dynamic>.from(inviter)
-        : const <String, dynamic>{};
-    final name =
-        '${spaceMap['name'] ?? invite['space_name'] ?? 'Project invitation'}';
-    final handle =
-        '${invite['inviter_handle'] ?? inviterMap['handle'] ?? 'a teammate'}';
-    final avatar = invite['space_avatar'];
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm - 2),
-      child: SoftCard(
-        showOrb: false,
-        padding: const EdgeInsets.all(AppSpacing.sm + 2),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Builder(builder: (context) {
-                  const radius = 20.0;
-                  final size = radius * 2;
-                  final corners = context.avatarBorderRadius(size);
-                  final picture = Avatars.of(avatar);
-                  return HaloRing(
-                    borderRadius: corners,
-                    child: AvatarFace(
-                      size: size,
-                      borderRadius: corners,
-                      backgroundColor: ThemeRoles.wellFill(context),
-                      foregroundImage: picture,
-                      onImageError: picture == null ? null : (_, __) {},
-                      child: Icon(Icons.folder_shared_outlined,
-                          color: ThemeRoles.wellInk(context)),
-                    ),
-                  );
-                }),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(fontWeight: FontWeight.w900),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        context.l10n.invitedBy(handle, _date(invite['created_at'])),
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: busy ? null : onDecline,
-                    child: Text(context.l10n.decline),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: busy ? null : onAccept,
-                    child: Text(context.l10n.accept),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+    String of(Object? map, String key) => map is Map ? '${map[key] ?? ''}' : '';
+    String first(List<Object?> all) =>
+        [for (final v in all) '${v ?? ''}'].firstWhere((v) => v.isNotEmpty, orElse: () => '');
+    final name = first([of(invite['space'], 'name'), invite['space_name'], context.l10n.project]);
+    final from = first([invite['inviter_handle'], of(invite['inviter'], 'handle')]);
+    final when = agoOf(context, DateTime.tryParse('${invite['created_at'] ?? ''}'));
+    return AppRow(
+      leading: AvatarFace(
+        size: AppMetrics.avatar,
+        borderRadius: BorderRadius.circular(14),
+        backgroundColor: Colors.transparent,
+        foregroundImage: image,
+        onImageError: image == null ? null : (_, _) {},
+        child: LetterTile(name),
+      ),
+      title: exploreText(context, 'Invited to $name', 'دعوت به $name'),
+      titleLines: 2,
+      subtitle: Text(
+        [
+          if (from.isNotEmpty) exploreText(context, 'From $from', 'از طرف $from'),
+          if (when.isNotEmpty) when,
+        ].join(' · '),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppRow.subtitleStyle(context),
+      ),
+      end: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RoundAction(
+            icon: AppIcons.close,
+            iconSize: 20,
+            tooltip: context.l10n.decline,
+            onPressed: busy ? null : onDecline,
+          ),
+          RowButton(
+            label: context.l10n.accept,
+            onPressed: busy ? null : onAccept,
+          ),
+        ],
       ),
     );
   }
-
-  static String _date(Object? value) {
-    final raw = '$value'.trim();
-    if (raw.isEmpty || raw == 'null') return 'recently';
-    final parsed = DateTime.tryParse(raw);
-    if (parsed == null) return raw;
-    final d = DateTime.now().difference(parsed);
-    if (d.inMinutes < 1) return appL10n.justNow;
-    if (d.inHours < 1) return appL10n.mAgo(d.inMinutes);
-    if (d.inDays < 1) return appL10n.hAgo(d.inHours);
-    if (d.inDays < 7) return appL10n.dAgo2(d.inDays);
-    return '${parsed.year}-${parsed.month.toString().padLeft(2, '0')}-${parsed.day.toString().padLeft(2, '0')}';
-  }
 }
 
-class _NotificationTile extends StatelessWidget {
-  const _NotificationTile(this.note, {required this.onTap});
+class _NotificationRow extends StatelessWidget {
+  const _NotificationRow(this.note, {required this.onTap, this.accept});
   final AppNotification note;
   final VoidCallback onTap;
+  final VoidCallback? accept;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final invite = note.kind == 'invite';
-    final accent = invite ? scheme.tertiary : scheme.primary;
-    return SoftCard(
-      onTap: onTap,
-      selected: !note.read,
-      showOrb: false,
-      radius: 16,
-      padding: const EdgeInsets.fromLTRB(
-          AppSpacing.sm, AppSpacing.sm - 1, AppSpacing.sm, AppSpacing.sm - 1),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: .14),
-            borderRadius: BorderRadius.circular(11),
-          ),
-          child: Icon(
-              invite
-                  ? Icons.mark_email_unread_outlined
-                  : Icons.forum_outlined,
-              size: 18,
-              color: accent),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text(note.title.isEmpty ? 'Buddy' : note.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w700)),
+    final p = context.palette;
+    final title = note.title.isEmpty ? 'Buddy' : note.title;
+    return AppRow(
+      leading: LetterTile(title),
+      title: title,
+      titleDirection: scriptDirectionOf(title),
+      mark: note.read
+          ? null
+          : Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: p.accent,
+                shape: BoxShape.circle,
               ),
-              const SizedBox(width: AppSpacing.xs),
-              Text(_ago(note.createdAt),
-                  style: TextStyle(
-                      fontSize: 11, color: scheme.onSurfaceVariant)),
-            ]),
-            const SizedBox(height: 2),
-            Text(note.body,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                    fontSize: 13, color: scheme.onSurfaceVariant)),
-          ]),
-        ),
-        if (!note.read) ...[
-          const SizedBox(width: AppSpacing.xs),
-          Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: CircleAvatar(radius: 4, backgroundColor: accent),
-          ),
-        ],
-      ]),
+            ),
+      subtitle: Text(
+        note.body,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        textDirection: scriptDirectionOf(note.body),
+        style: AppRow.subtitleStyle(context),
+      ),
+      time: accept == null ? agoOf(context, note.createdAt) : '',
+      end: accept == null
+          ? null
+          : RowButton(label: context.l10n.accept, onPressed: accept),
+      onTap: onTap,
     );
-  }
-
-  static String _ago(DateTime t) {
-    final d = DateTime.now().difference(t);
-    if (d.inMinutes < 1) return 'now';
-    if (d.inHours < 1) return '${d.inMinutes}m';
-    if (d.inDays < 1) return '${d.inHours}h';
-    if (d.inDays < 7) return '${d.inDays}d';
-    return '${(d.inDays / 7).floor()}w';
   }
 }

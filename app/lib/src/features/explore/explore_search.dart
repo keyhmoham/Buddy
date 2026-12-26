@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/cache/read_cache.dart';
 import '../../core/network/messenger_api.dart';
+import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/design_palette.dart';
 import '../../data/models/messenger_find.dart';
 import '../../data/models/post.dart';
 import '../../data/models/space.dart';
-import '../../shared/widgets/design/line_icon.dart';
 import '../../shared/widgets/design/page_parts.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/segmented_tab_bar.dart';
@@ -570,7 +570,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
             const SizedBox(width: 2),
             if (net != null && net.sources.isNotEmpty) ...[
               RoundAction(
-                icon: LineIcons.filter,
+                icon: AppIcons.filter,
                 tooltip: exploreText(
                   context,
                   'Where to search',
@@ -649,7 +649,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       ),
       trailing: c.query.isNotEmpty
           ? RoundAction(
-              icon: LineIcons.close,
+              icon: AppIcons.close,
               iconSize: 20,
               tooltip: exploreText(context, 'Clear', 'پاک کردن'),
               onPressed: () {

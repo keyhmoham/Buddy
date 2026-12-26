@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_surfaces.dart';
-import '../../core/theme/theme_chrome.dart';
-import '../../core/theme/theme_roles.dart';
+import '../../core/theme/app_text.dart';
 import 'app_inputs.dart';
+import 'design/page_parts.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart';
 
@@ -40,8 +40,8 @@ Future<T?> showAppForm<T>(BuildContext context, Widget form) {
   );
 }
 
-/// The frame every form in the app shares: an icon badge, a headline, the
-/// scrolling fields, and the actions pinned to the bottom.
+/// The frame every form in the app shares: its name, the scrolling fields, and
+/// the buttons pinned to the bottom.
 class AppFormFrame extends StatelessWidget {
   const AppFormFrame({
     required this.icon,
@@ -65,71 +65,44 @@ class AppFormFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final badge =
-        destructive ? scheme.errorContainer : ThemeRoles.wellFill(context);
-    final onBadge = destructive
-        ? scheme.onErrorContainer
-        : ThemeRoles.wellInk(context);
     final compact = MediaQuery.sizeOf(context).width < 600;
     return Form(
       key: formKey,
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Flexible(
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24, compact ? 4 : 24, 24, 8),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: ShapeDecoration(
-                  color: badge,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18)),
-                ),
-                child: Icon(icon, color: onBadge, size: 26),
-              ),
-              const SizedBox(height: 16),
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 24,
-                      height: 1.15,
-                      letterSpacing: -.4,
-                      fontWeight: FontWeight.w800)),
-              if (subtitle != null) ...[
-                const SizedBox(height: 6),
-                Text(subtitle!,
-                    style: TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
-                        color: scheme.onSurfaceVariant)),
+            padding: EdgeInsets.fromLTRB(16, compact ? 0 : 16, 16, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SheetTitle(title, text: subtitle ?? ''),
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 16),
+                  children[i],
+                ],
               ],
-              const SizedBox(height: 22),
-              for (var i = 0; i < children.length; i++) ...[
-                if (i > 0) const SizedBox(height: 22),
-                children[i],
-              ],
-            ]),
+            ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
-          child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: Row(children: [
             TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(context.l10n.cancel)),
+              style: TextButton.styleFrom(minimumSize: const Size(72, 48)),
+              onPressed: () => Navigator.pop(context),
+              child: Text(context.l10n.cancel),
+            ),
             const SizedBox(width: 8),
-            // Long labels ("Request 2500 credits") shrink rather than
-            // overflow on narrow phones with large text.
-            Flexible(
+            Expanded(
               child: FilledButton(
-                style: destructive
-                    ? FilledButton.styleFrom(
-                        backgroundColor: ThemeChrome.glassFill(
-                            context, scheme.error,
-                            ink: scheme.onError),
-                        foregroundColor: scheme.onError)
-                    : null,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  textStyle: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontSize: AppText.body),
+                  backgroundColor: destructive ? scheme.error : null,
+                  foregroundColor: destructive ? scheme.onError : null,
+                ),
                 onPressed: onSubmit,
                 child:
                     Text(submit, maxLines: 1, overflow: TextOverflow.ellipsis),
