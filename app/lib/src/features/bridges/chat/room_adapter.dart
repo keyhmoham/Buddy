@@ -12,6 +12,7 @@ import '../../../data/models/reaction_choices.dart';
 import '../../../data/models/space.dart';
 import '../../../data/models/uploaded_file.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import '../../assistant/assistant_common.dart' show askText;
 import '../../rooms/presentation/room_chat_actions.dart';
 import '../../rooms/presentation/widgets/body_framing.dart';
 import '../plugins/chat_kit.dart';
@@ -150,7 +151,10 @@ Widget _flag(IconData icon, String text, Color fg) => Row(mainAxisSize: MainAxis
 /// The Decillion chat screen's actions, answered by a connected network: what the network cannot
 /// do is switched off from the chat's own capabilities, so the screen does not offer it.
 class BridgedChatActions extends RoomChatActions {
-  BridgedChatActions({required this.repo, required this.api, required this.chatId, this.onError, this.onForwarded});
+  BridgedChatActions({required this.repo, required this.api, required this.chatId, this.onError, this.onForwarded, this.onThreadStarted});
+
+  /// Told when a thread was started under a message, with the thread's chat id (the page opens it).
+  final void Function(String chatId)? onThreadStarted;
 
   /// Told when a message was forwarded (the page says so).
   final void Function(String chatTitle)? onForwarded;
@@ -230,6 +234,7 @@ class BridgedChatActions extends RoomChatActions {
     final c = _caps;
     return [
       if (c.forward) (Icons.shortcut_rounded, appL10n.forwardToChat, 'forward'),
+      if (c.threadStart) (Icons.forum_outlined, appL10n.startThread, 'thread'),
       if (c.pinMessage) b.pinned ? (Icons.push_pin_outlined, appL10n.unpinMessage, 'unpin') : (Icons.push_pin_rounded, appL10n.pinMessage, 'pin'),
       if (c.star) b.starred ? (Icons.star_outline_rounded, appL10n.unstarMessage, 'unstar') : (Icons.star_rounded, appL10n.starMessage, 'star'),
     ];
@@ -247,6 +252,11 @@ class BridgedChatActions extends RoomChatActions {
           if (to == null) return;
           await repo.forward(chatId, [b.id], to.id);
           onForwarded?.call(to.title);
+        case 'thread':
+          final name = await askText(context, context.l10n.threadName, initial: _threadName(b.body));
+          if (name == null || name.trim().isEmpty) return;
+          final id = await repo.startThread(chatId, b.id, name.trim());
+          if (id.isNotEmpty) onThreadStarted?.call(id);
         case 'pin' || 'unpin':
           await repo.pinMessage(chatId, b.id, on: key == 'pin');
         case 'star' || 'unstar':
@@ -255,6 +265,13 @@ class BridgedChatActions extends RoomChatActions {
     } catch (e) {
       onError?.call(e);
     }
+  }
+
+  /// The words of a message as a name for its thread (Discord takes at most a hundred characters).
+  static String _threadName(String body) {
+    final one = body.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final runes = one.runes.take(100).toList();
+    return String.fromCharCodes(runes);
   }
 
   @override

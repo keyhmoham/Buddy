@@ -292,6 +292,9 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
       isLocalChat(chatId) ? Future.error(_nodeOnly) : node.forward(chatId, messageIds, toChatId, hideAuthor: hideAuthor);
 
   @override
+  Future<String> startThread(String chatId, String messageId, String name) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.startThread(chatId, messageId, name);
+
+  @override
   Future<void> pinMessage(String chatId, String messageId, {required bool on}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.pinMessage(chatId, messageId, on: on);
 
   @override

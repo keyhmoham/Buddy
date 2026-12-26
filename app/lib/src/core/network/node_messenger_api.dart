@@ -294,6 +294,12 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   }
 
   @override
+  Future<String> startThread(String chatId, String messageId, String name) async {
+    final j = await _call('thread_start', {'chat': chatId, 'message': messageId, 'name': name}, _slow);
+    return '${j['chat'] ?? ''}';
+  }
+
+  @override
   Future<void> pinMessage(String chatId, String messageId, {required bool on}) async {
     await _call('pin_message', {'chat': chatId, 'message': messageId, 'on': on}, _slow);
   }

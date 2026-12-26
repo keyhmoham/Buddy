@@ -746,6 +746,13 @@ class MessengerRepository extends ChangeNotifier {
     unawaited(_syncMessages(toChatId));
   }
 
+  /// Starts a thread under a message and makes the new chat known, so that it can be opened.
+  Future<String> startThread(String chatId, String messageId, String name) async {
+    final id = await api.startThread(chatId, messageId, name);
+    if (id.isNotEmpty) await openChat(id);
+    return id;
+  }
+
   Future<void> pinMessage(String chatId, String messageId, {required bool on}) async {
     await _optimistic(chatId, [(messageId, (m) => m.copyWith(pinned: on))], () => api.pinMessage(chatId, messageId, on: on));
     unawaited(_syncMessages(chatId));

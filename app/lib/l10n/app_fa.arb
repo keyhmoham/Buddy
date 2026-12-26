@@ -3746,6 +3746,8 @@
   "sendRoundVideo": "ارسال ویدیو به‌صورت گرد",
   "scheduledFor": "زمان‌بندی‌شده برای {when}",
   "forwardToChat": "ارسال به گفتگوی دیگر",
+  "startThread": "شروع رشته",
+  "threadName": "نام رشته را بنویسید",
   "forwardedTo": "به {chat} ارسال شد",
   "pinMessage": "سنجاق کردن پیام",
   "unpinMessage": "برداشتن سنجاق",

@@ -78,6 +78,9 @@ abstract class MessengerApi {
   /// Forwards messages to another chat of the same account.
   Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false});
   Future<void> pinMessage(String chatId, String messageId, {required bool on});
+
+  /// Starts a thread under a message; the thread is a chat of its own, and its id comes back.
+  Future<String> startThread(String chatId, String messageId, String name);
   Future<void> star(String chatId, String messageId, {required bool on});
 
   /// Sets the chat's disappearing-message timer (0: off).

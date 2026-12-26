@@ -51,6 +51,8 @@ void main() {
     final c = BridgedCaps.fromJson({'forward': true, 'pin_message': true, 'silent': true, 'schedule': true, 'view_once': true, 'set_disappear': true, 'star': true, 'contact': true, 'video_note': true});
     expect([c.forward, c.pinMessage, c.silent, c.schedule, c.viewOnce, c.setDisappear, c.star, c.contact, c.videoNote].every((b) => b), isTrue);
     expect(BridgedCaps.fromJson({}).forward, isFalse);
+    expect(BridgedCaps.fromJson({'thread_start': true}).threadStart, isTrue);
+    expect(BridgedCaps.fromJson({}).threadStart, isFalse);
   });
 
   test('a disappeared message is not shown from an earlier copy', () async {
@@ -128,6 +130,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(api.ops.last, r'forward chat1 $1 > chat2');
       expect(find.text('Forwarded to Project team'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      repo.dispose();
+    });
+
+    testWidgets('a thread is started from the message menu, named after the message, only where the chat can', (tester) async {
+      final repo = await open(tester, caps: const BridgedCaps(reply: true, threadStart: true));
+      await tester.longPress(find.textContaining('Send me the invoice today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start a thread'));
+      await tester.pumpAndSettle();
+      expect(find.text('Name the thread'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Send me the invoice today'), findsOneWidget, reason: 'the message is the suggested name');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(api.ops, [r'thread $1 Send me the invoice today']);
       await tester.pumpWidget(const SizedBox());
       repo.dispose();
     });

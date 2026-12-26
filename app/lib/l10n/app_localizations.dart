@@ -22597,6 +22597,18 @@ abstract class AppLocalizations {
   /// **'Forward to another chat'**
   String get forwardToChat;
 
+  /// No description provided for @startThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a thread'**
+  String get startThread;
+
+  /// No description provided for @threadName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the thread'**
+  String get threadName;
+
   /// No description provided for @pinMessage.
   ///
   /// In en, this message translates to:

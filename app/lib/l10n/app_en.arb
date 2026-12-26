@@ -6676,6 +6676,8 @@
   "sendViewOnce": "Send to view once",
   "sendRoundVideo": "Send video as a round message",
   "forwardToChat": "Forward to another chat",
+  "startThread": "Start a thread",
+  "threadName": "Name the thread",
   "pinMessage": "Pin message",
   "unpinMessage": "Unpin message",
   "starMessage": "Star message",

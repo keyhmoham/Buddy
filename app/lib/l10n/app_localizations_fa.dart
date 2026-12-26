@@ -13062,6 +13062,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get forwardToChat => 'ارسال به گفتگوی دیگر';
 
   @override
+  String get startThread => 'شروع رشته';
+
+  @override
+  String get threadName => 'نام رشته را بنویسید';
+
+  @override
   String get pinMessage => 'سنجاق کردن پیام';
 
   @override

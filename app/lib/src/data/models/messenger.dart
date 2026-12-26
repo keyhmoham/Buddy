@@ -428,6 +428,7 @@ class BridgedCaps {
     this.botCommands = false,
     this.webApp = false,
     this.forward = false,
+    this.threadStart = false,
     this.pinMessage = false,
     this.silent = false,
     this.schedule = false,
@@ -459,7 +460,7 @@ class BridgedCaps {
 
   /// Messenger-specific features: only drawn where the network really has them.
   final bool buttons, replyKeyboard, botCommands, webApp;
-  final bool forward, pinMessage, silent, schedule, viewOnce, setDisappear, star, contact, videoNote;
+  final bool forward, threadStart, pinMessage, silent, schedule, viewOnce, setDisappear, star, contact, videoNote;
 
   /// How a place and a contact card go where the network has no message for them: `link`, `vcard` or `text`; empty is the network's own.
   final String locationAs, contactAs;
@@ -514,6 +515,7 @@ class BridgedCaps {
       botCommands: _bool(j['bot_commands']),
       webApp: _bool(j['web_app']),
       forward: _bool(j['forward']),
+      threadStart: _bool(j['thread_start']),
       pinMessage: _bool(j['pin_message']),
       silent: _bool(j['silent']),
       schedule: _bool(j['schedule']),

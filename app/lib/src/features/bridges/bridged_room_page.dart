@@ -98,7 +98,15 @@ class _BridgedRoomPageState extends State<BridgedRoomPage> {
 
   final _input = TextEditingController();
   final _chrome = RoomChatChrome();
-  late final BridgedChatActions _actions = BridgedChatActions(repo: widget.repo, api: widget.api, chatId: widget.chatId, onError: (e) => _snack(_errorText(e)), onForwarded: (t) => _snack(context.l10n.forwardedTo(t)));
+  late final BridgedChatActions _actions = BridgedChatActions(repo: widget.repo, api: widget.api, chatId: widget.chatId, onError: (e) => _snack(_errorText(e)), onForwarded: (t) => _snack(context.l10n.forwardedTo(t)), onThreadStarted: _openThread);
+  /// A thread started under a message is a chat of its own: it opens next to this one.
+  void _openThread(String id) {
+    if (!mounted || widget.repo.chat(id) == null) return;
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl),
+    )));
+  }
+
   // How the next send goes (set from the Send button's long-press menu, used once).
   bool _silentNext = false, _viewOnceNext = false, _videoNoteNext = false;
   int _scheduleNext = 0;

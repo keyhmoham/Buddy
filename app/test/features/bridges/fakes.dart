@@ -236,6 +236,12 @@ class FakeMessengerApi implements MessengerApi {
   Future<void> forward(String chatId, List<String> messageIds, String toChatId, {bool hideAuthor = false}) async => ops.add('forward $chatId ${messageIds.join(',')} > $toChatId');
 
   @override
+  Future<String> startThread(String chatId, String messageId, String name) async {
+    ops.add('thread $messageId $name');
+    return 'thread-chat';
+  }
+
+  @override
   Future<void> pinMessage(String chatId, String messageId, {required bool on}) async => ops.add('${on ? 'pin' : 'unpin'} $messageId');
 
   @override

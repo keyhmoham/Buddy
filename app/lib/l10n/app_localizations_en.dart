@@ -13049,6 +13049,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forwardToChat => 'Forward to another chat';
 
   @override
+  String get startThread => 'Start a thread';
+
+  @override
+  String get threadName => 'Name the thread';
+
+  @override
   String get pinMessage => 'Pin message';
 
   @override
