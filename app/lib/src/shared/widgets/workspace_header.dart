@@ -10,6 +10,7 @@ import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_surfaces.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/buddy_tokens.dart';
 import '../../core/theme/design_language.dart';
 import '../../core/theme/halo_ring_cache.dart';
@@ -267,7 +268,7 @@ class WorkspaceHeader extends StatelessWidget {
             room!,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -337,7 +338,7 @@ class WorkspaceHeader extends StatelessWidget {
               child: Text(
                 handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: AppText.small,
                   fontWeight: FontWeight.w700,
                   height: 1,
                 ),
@@ -374,7 +375,7 @@ class WorkspaceHeader extends StatelessWidget {
             fontSize: compact ? 13.5 : 14.5,
             fontWeight: ThemeChrome.isPaper(context)
                 ? FontWeight.w500
-                : FontWeight.w800,
+                : FontWeight.w700,
             letterSpacing: 1.4,
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -584,7 +585,7 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                             child: Text(
                               handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: AppText.small,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -625,8 +626,8 @@ class _KashiWordmark extends StatelessWidget {
             'buddy',
             maxLines: 1,
             style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+              fontSize: AppText.heading,
+              fontWeight: FontWeight.w700,
               letterSpacing: -.3,
               height: 1.1,
               color: scheme.onSurface,
@@ -639,7 +640,7 @@ class _KashiWordmark extends StatelessWidget {
               maxLines: 1,
               textDirection: TextDirection.rtl,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppText.label,
                 fontWeight: FontWeight.w500,
                 height: 1.1,
                 color: scheme.onSurfaceVariant,
@@ -1067,8 +1068,8 @@ class _DockedHere extends StatelessWidget {
               child: Text(
                 title.substring(0, math.min(2, title.length)).toUpperCase(),
                 style: TextStyle(
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  fontSize: AppText.label,
                   color: accent,
                 ),
               ),
@@ -1162,9 +1163,9 @@ class _DockedHere extends StatelessWidget {
                       Text(
                         'NOW',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: AppText.small,
                           letterSpacing: 1.4,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: accent,
                         ),
                       ),
@@ -1174,8 +1175,8 @@ class _DockedHere extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          fontSize: AppText.body,
                           letterSpacing: -.2,
                         ),
                       ),
@@ -1184,7 +1185,7 @@ class _DockedHere extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11.5,
+                          fontSize: AppText.small,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -1351,7 +1352,7 @@ class _PortalTile extends StatelessWidget {
                                   : Text(
                                       initials ?? '?',
                                       style: TextStyle(
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         fontSize: dense ? 11 : 13,
                                         color: accent,
                                       ),
@@ -1375,7 +1376,7 @@ class _PortalTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w700,
                       fontSize: dense ? 12.5 : 14.5,
                       letterSpacing: -.2,
                     ),
@@ -1461,7 +1462,7 @@ class _NewPortalTile extends StatelessWidget {
                 Text(
                   context.l10n.newWorkspace,
                   style: TextStyle(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     fontSize: dense ? 12 : 13.5,
                     letterSpacing: -.15,
                   ),

@@ -1,4 +1,5 @@
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../shared/widgets/adaptive_sheet.dart';
 import 'dart:async';
@@ -342,14 +343,14 @@ class _LivePreviewState extends State<LivePreview> {
         title: context.l10n.notAvailableRightNow,
         text: _problem,
         log: _log,
-        primary: ('Try again', _prepare),
-        secondary: ('Show anyway', _show),
+        primary: (appL10n.data('Try again'), _prepare),
+        secondary: (appL10n.data('Show anyway'), _show),
       ),
       _Phase.asleep => _Problem(
         icon: AppIcons.moon,
         title: context.l10n.theComputerFellAsleep,
         text: context.l10n.nothingWasUsingItSoIt,
-        primary: ('Wake and reconnect', _prepare),
+        primary: (appL10n.data('Wake and reconnect'), _prepare),
       ),
     };
     if (widget.onClose == null) return body;
@@ -382,7 +383,7 @@ class _LivePreviewState extends State<LivePreview> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.body,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -394,7 +395,7 @@ class _LivePreviewState extends State<LivePreview> {
                             Text(
                               context.l10n.computer2(_computer!.state.label.toLowerCase()),
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppText.small,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -452,7 +453,7 @@ class _Preparing extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: ThemeRoles.wellFill(context),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Icon(
                   AppIcons.rocket,
@@ -464,7 +465,7 @@ class _Preparing extends StatelessWidget {
                 step,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -473,7 +474,7 @@ class _Preparing extends StatelessWidget {
                 detail,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppText.label,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -523,7 +524,7 @@ class _Problem extends StatelessWidget {
                 title,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -532,7 +533,7 @@ class _Problem extends StatelessWidget {
                 text,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppText.label,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -544,14 +545,14 @@ class _Problem extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: context.surfaceColor(SurfaceRole.inset),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: SingleChildScrollView(
                     child: SelectableText(
                       log,
                       style: const TextStyle(
                         fontFamily: 'monospace',
-                        fontSize: 10.5,
+                        fontSize: AppText.small,
                       ),
                     ),
                   ),
@@ -634,7 +635,7 @@ class PreviewThumbnail extends StatelessWidget {
                     child: Text(
                       ':${preview.port}',
                       style: TextStyle(
-                        fontSize: 8,
+                        fontSize: AppText.small,
                         height: 1,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -705,7 +706,7 @@ class _DarkPage extends StatelessWidget {
                     : state == ComputerState.awake
                     ? context.l10n.opensInTheApp
                     : context.l10n.asleepWakesWhenOpened,
-                style: const TextStyle(color: Color(0x99E8ECEF), fontSize: 10),
+                style: const TextStyle(color: Color(0x99E8ECEF), fontSize: AppText.small),
               ),
             ],
           ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
 import '../../shared/widgets/settings_kit.dart';
@@ -177,14 +178,14 @@ class PanelSection extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body),
           ),
           if (subtitle != null)
             Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
                 subtitle!,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
               ),
             ),
           const SizedBox(height: 8),
@@ -224,7 +225,7 @@ Future<String?> askText(
         ),
         FilledButton(
           onPressed: () => Navigator.pop(context, controller.text),
-          child: const Text('OK'),
+          child: Text(appL10n.data('OK')),
         ),
       ],
     ),

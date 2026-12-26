@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -123,7 +124,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
               Text(
                 context.l10n.theNodeSAdminsReviewEvery,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: AppText.label,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -136,7 +137,7 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                         ? scheme.errorContainer.withValues(alpha: .55)
                         : context.surfaceColor(SurfaceRole.card),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                       side: _reason == key
                           ? BorderSide(color: scheme.error)
                           : context.surfaceEdge(SurfaceRole.card),
@@ -164,15 +165,15 @@ class _ReportPostDialogState extends State<_ReportPostDialog> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    title,
+                                    context.l10n.data(title),
                                     style: const TextStyle(
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                   Text(
-                                    hint,
+                                    context.l10n.data(hint),
                                     style: TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: AppText.small,
                                       color: scheme.onSurfaceVariant,
                                     ),
                                   ),

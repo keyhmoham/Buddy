@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/space.dart';
@@ -75,7 +76,10 @@ class GroupOffer {
 }
 
 /// "24 hours", "7 days": a disappearing-messages timer in words.
-String timerLabel(int ms) {
+String timerLabel(int ms) =>
+    appDigits(_timerLabelText(ms));
+
+String _timerLabelText(int ms) {
   final h = ms / 3600000;
   if (h < 1) return '${(ms / 60000).round()} minutes';
   if (h < 48) return '${h.round()} hour${h.round() == 1 ? '' : 's'}';
@@ -182,7 +186,7 @@ class _NewGroupPageState extends State<NewGroupPage> {
     final f = await widget.pickPicture();
     if (f == null || !mounted) return;
     if (f.bytes.length > 5 << 20) {
-      setState(() => _error = 'That picture is too large (5 MB at most).');
+      setState(() => _error = appL10n.data('That picture is too large (5 MB at most).'));
       return;
     }
     setState(() {
@@ -339,7 +343,7 @@ class _NewGroupPageState extends State<NewGroupPage> {
             const SizedBox(height: AppSpacing.lg),
             if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(_error, key: const ValueKey('group-error'), style: TextStyle(color: scheme.error))),
             if (problem.isNotEmpty && (_name.text.isNotEmpty || _people.isNotEmpty))
-              Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(problem, key: const ValueKey('group-problem'), style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13))),
+              Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(problem, key: const ValueKey('group-problem'), style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.label))),
             FilledButton(
               key: const ValueKey('create-group'),
               onPressed: _busy || problem.isNotEmpty ? null : _create,
@@ -353,8 +357,8 @@ class _NewGroupPageState extends State<NewGroupPage> {
 
   String _peopleLabel(GroupFieldRule r) {
     final parts = <String>[];
-    if (r.minLength > 0) parts.add('at least ${r.minLength}');
-    if (r.maxLength > 0) parts.add('up to ${r.maxLength}');
+    if (r.minLength > 0) parts.add(inLanguage('at least ${r.minLength}', 'دست‌کم ${appDigits('${r.minLength}')}'));
+    if (r.maxLength > 0) parts.add(inLanguage('up to ${r.maxLength}', 'تا ${appDigits('${r.maxLength}')}'));
     return parts.isEmpty ? context.l10n.people : context.l10n.people2(parts.join(', '));
   }
 }

@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../home/presentation/library_presence.dart';
 import '../../core/layout/feature_visibility.dart';
 import '../../core/network/messenger_api.dart';
@@ -1026,7 +1027,7 @@ class _UnreadDivider extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md),
       child: Row(children: [
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: 12, fontWeight: FontWeight.w700))),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: AppText.small, fontWeight: FontWeight.w700))),
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
       ]),
     );

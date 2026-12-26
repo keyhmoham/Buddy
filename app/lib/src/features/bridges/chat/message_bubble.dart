@@ -6,6 +6,7 @@ import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
@@ -130,7 +131,7 @@ class BridgedBubble extends StatelessWidget {
     if (!mine && group && entry.first) {
       children.add(Padding(
         padding: const EdgeInsets.only(bottom: 2),
-        child: Text(m.sender.name.isEmpty ? context.l10n.someone : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: senderColor(scheme, m.sender.id), fontWeight: FontWeight.w700, fontSize: 12.5)),
+        child: Text(m.sender.name.isEmpty ? context.l10n.someone : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: senderColor(scheme, m.sender.id), fontWeight: FontWeight.w700, fontSize: AppText.label)),
       ));
     }
     if (m.replyTo.isNotEmpty && !m.redacted) children.add(_quote(context, fg));
@@ -213,8 +214,8 @@ class BridgedBubble extends StatelessWidget {
             border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(target == null ? context.l10n.earlierMessage : (target.sender.me ? appL10n.data('You') : target.sender.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: 12)),
-            Text(target == null ? context.l10n.notLoaded : previewOf(target), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: .75), fontSize: 12.5)),
+            Text(target == null ? context.l10n.earlierMessage : (target.sender.me ? appL10n.data('You') : target.sender.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: AppText.small)),
+            Text(target == null ? context.l10n.notLoaded : previewOf(target), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg.withValues(alpha: .75), fontSize: AppText.label)),
           ]),
         ),
       ),
@@ -222,7 +223,7 @@ class BridgedBubble extends StatelessWidget {
   }
 
   Widget _footer(BuildContext context, Color fg) {
-    final style = TextStyle(color: fg.withValues(alpha: .6), fontSize: 10.5);
+    final style = TextStyle(color: fg.withValues(alpha: .6), fontSize: AppText.small);
     // The time itself always reads 12:05, whatever the app's direction is.
     final dir = scriptDirectionOf(m.body) ?? Directionality.of(context);
     return Padding(
@@ -258,7 +259,7 @@ class BridgedBubble extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: r.mine ? scheme.primary.withValues(alpha: .7) : scheme.outlineVariant.withValues(alpha: .5)),
                 ),
-                child: Text(r.count > 1 ? '${r.key} ${r.count}' : r.key, style: TextStyle(fontSize: 12.5, color: scheme.onSurface, fontWeight: r.mine ? FontWeight.w700 : FontWeight.w500)),
+                child: Text(r.count > 1 ? '${r.key} ${r.count}' : r.key, style: TextStyle(fontSize: AppText.label, color: scheme.onSurface, fontWeight: r.mine ? FontWeight.w700 : FontWeight.w500)),
               ),
             ),
           ),

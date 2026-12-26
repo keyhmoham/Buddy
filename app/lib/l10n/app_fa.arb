@@ -3679,7 +3679,6 @@
   "remoteTypeHint": "روی صفحه بزنید، سپس اینجا تایپ کنید",
   "remoteConnectionLost": "اتصال به مرورگر ورود قطع شد. دوباره شروع کنید.",
   "remoteCouldNotOpen": "مرورگر ورود باز نشد.",
-  "onThisDevice": "روی این دستگاه",
   "connectOnThisDevice": "اتصال روی این دستگاه",
   "onDeviceFooter": "ورود در حافظهٔ امن همین دستگاه می‌ماند و پیام‌ها مستقیم بین این دستگاه و شبکه می‌روند، نه از سرور دسیلیون شما. تا وقتی برنامه بسته است چیزی دریافت نمی‌شود و عامل‌های دسیلیون فقط وقتی درباره یک گفتگو از آن‌ها بپرسید آن را می‌بینند.",
   "muteChat": "بی‌صدا کردن",
@@ -3809,5 +3808,997 @@
   "hideDesk": "پنهان کردن میز کار",
   "hideRoutines": "پنهان کردن روال‌ها",
   "hideWork": "پنهان کردن کار",
-  "hiddenUntilSomethingNew": "تا افزودن مورد تازه پنهان می‌ماند. برای بازگرداندنش از یک عامل در گفتگو بخواهید."
+  "hiddenUntilSomethingNew": "تا افزودن مورد تازه پنهان می‌ماند. برای بازگرداندنش از یک عامل در گفتگو بخواهید.",
+  "@item": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@roomsYouReHere": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@creditsAvailable": {
+    "placeholders": {
+      "available": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@provisionedAccounts": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@addedUpdatedUnchangedAtVercelS": {
+    "placeholders": {
+      "integer": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "integer2": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "integer3": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@needAPriceBeforeTheyAre": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@importedBeforeAreNoLongerListed": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@agentsOnThisNode": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@apps2": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@workingWithToReview": {
+    "placeholders": {
+      "warn": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@projects": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@noProject": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@hMin": {
+    "placeholders": {
+      "floor": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "round": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@tooLongShortenToCharactersTo": {
+    "placeholders": {
+      "limit": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@ofCharacters": {
+    "placeholders": {
+      "limit": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@overTheCharacterLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@dH": {
+    "placeholders": {
+      "days": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "hours": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@hM": {
+    "placeholders": {
+      "hours": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "minutes": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@activeInDays": {
+    "placeholders": {
+      "integer": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@keysComputersRunningStored": {
+    "placeholders": {
+      "integer": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "integer2": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@filesAMonth": {
+    "placeholders": {
+      "integer": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@creditPacksSoldPurchases": {
+    "placeholders": {
+      "integer": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@balancedWalletsChecked": {
+    "placeholders": {
+      "integer": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@reconciliationInWallets": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "integer": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@livePurchases": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@testTransactions": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@markSandbox": {
+    "placeholders": {
+      "selectedLive": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@markLive": {
+    "placeholders": {
+      "selectedSandbox": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@ofUsers": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "count2": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@projectsTapARowForOverview": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@mostRecentEntries": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@charactersItsSystemPrompt": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@onScreenMinimised": {
+    "placeholders": {
+      "docked": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "open": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@actionsAcrossNamespacesNodeAdministrationAdm": {
+    "placeholders": {
+      "count2": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@lastDays": {
+    "placeholders": {
+      "days": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@forwardedToChats": {
+    "placeholders": {
+      "done": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@forwardedToFailed": {
+    "placeholders": {
+      "done": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "failed": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@dAgo": {
+    "placeholders": {
+      "inDays": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@minS": {
+    "placeholders": {
+      "inMinutes": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "s": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@waiting2": {
+    "placeholders": {
+      "waiting": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@deleteMessages": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@unreadMessages": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@option": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@removeOption": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@addedPeople": {
+    "placeholders": {
+      "added": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@selectUpTo": {
+    "placeholders": {
+      "maxSelections": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@peopleVoted": {
+    "placeholders": {
+      "voters": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@latestOfEntries": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "shown": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@totalAcrossProjects2": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@creditPacks": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@describeTheWorkIn50To": {
+    "placeholders": {
+      "description": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@uploadedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@firstOfRows": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "maxRows": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@slide": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@entriesInThisArchive": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@signedIn2": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@roomsAndChatsAreMutedUnmute": {
+    "placeholders": {
+      "mutedPeers": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "mutedSpaces": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@pinnedIn": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@needYou": {
+    "placeholders": {
+      "needsYou": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@inMotion": {
+    "placeholders": {
+      "working": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@everyHoursLookForThingsWorth": {
+    "placeholders": {
+      "hours": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@needYouWorking": {
+    "placeholders": {
+      "needsYou": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "working": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@inMotionSuggested": {
+    "placeholders": {
+      "suggested": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "working": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@onTheBoard": {
+    "placeholders": {
+      "total": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@theFirstRows": {
+    "placeholders": {
+      "cap": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@exportedRows": {
+    "placeholders": {
+      "rows": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@savedRowsTo": {
+    "placeholders": {
+      "rows": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@ofLabel": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "total": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@ofReady": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "ready": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@activeNew": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "value2": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@inOut2": {
+    "placeholders": {
+      "usageTokens": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "usageTokens2": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@scheduledTask": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@untilNextRun": {
+    "placeholders": {
+      "round": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@mS": {
+    "placeholders": {
+      "m": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "s": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@hM2": {
+    "placeholders": {
+      "h": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "m": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@unchangedLines": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@ofLabel2": {
+    "placeholders": {
+      "total": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "value2": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@andMore": {
+    "placeholders": {
+      "more": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@overTheLimit": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@column": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@sharedToPlaces": {
+    "placeholders": {
+      "done": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@sharedToFailed": {
+    "placeholders": {
+      "done": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "failed": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@questionsAreWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@mAgo": {
+    "placeholders": {
+      "inMinutes": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@hAgo": {
+    "placeholders": {
+      "inHours": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@dAgo2": {
+    "placeholders": {
+      "inDays": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@minAgo": {
+    "placeholders": {
+      "inMinutes": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@hAgo2": {
+    "placeholders": {
+      "inHours": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@hMin2": {
+    "placeholders": {
+      "inHours": {
+        "type": "num",
+        "format": "decimalPattern"
+      },
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@theLatestMessages": {
+    "placeholders": {
+      "n": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@theNameNeedsAtLeastCharacters": {
+    "placeholders": {
+      "minLength": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@theNameCanHaveCharactersAt": {
+    "placeholders": {
+      "maxLength": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@addAtLeast": {
+    "placeholders": {
+      "minLength": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@aGroupHereCanHavePeople": {
+    "placeholders": {
+      "maxLength": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@theTopicCanHaveCharactersAt": {
+    "placeholders": {
+      "maxLength": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@sAgo": {
+    "placeholders": {
+      "inSeconds": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@inS": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@inM": {
+    "placeholders": {
+      "inMinutes": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@inH": {
+    "placeholders": {
+      "inHours": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@activeMinAgo": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@activeHAgo": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@activeDAgo": {
+    "placeholders": {
+      "value": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@countFound": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@roomsTag": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@newCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@pendingCountChip": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@unreadAcrossYourChats": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@newRepliesCount": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@postsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "@messagesCountPlural": {
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  }
 }

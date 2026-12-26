@@ -140,7 +140,9 @@
   "item": "Item {value}",
   "@item": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "details": "Details",
@@ -269,7 +271,9 @@
   "roomsYouReHere": "{value} rooms · You''re here",
   "@roomsYouReHere": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "newWorkspace": "New workspace",
@@ -344,7 +348,9 @@
   "creditsAvailable": "{available} credits available",
   "@creditsAvailable": {
     "placeholders": {
-      "available": {}
+      "available": {
+        "type": "num"
+      }
     }
   },
   "customizeAvatar": "Customize avatar",
@@ -597,7 +603,9 @@
   "provisionedAccounts": "{count} provisioned accounts",
   "@provisionedAccounts": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "noDirectoryPeopleYet": "No directory people yet",
@@ -631,16 +639,24 @@
   "addedUpdatedUnchangedAtVercelS": "{integer} added · {integer2} updated · {integer3} unchanged, at Vercel''s price +{compactDecimal}%.",
   "@addedUpdatedUnchangedAtVercelS": {
     "placeholders": {
-      "integer": {},
-      "integer2": {},
-      "integer3": {},
+      "integer": {
+        "type": "num"
+      },
+      "integer2": {
+        "type": "num"
+      },
+      "integer3": {
+        "type": "num"
+      },
       "compactDecimal": {}
     }
   },
   "needAPriceBeforeTheyAre": "{count} need a price before they are served: {value}{value2}",
   "@needAPriceBeforeTheyAre": {
     "placeholders": {
-      "count": {},
+      "count": {
+        "type": "num"
+      },
       "value": {},
       "value2": {}
     }
@@ -648,7 +664,9 @@
   "importedBeforeAreNoLongerListed": "{count} imported before are no longer listed by Vercel (kept, remove them if unused): {value}{value2}",
   "@importedBeforeAreNoLongerListed": {
     "placeholders": {
-      "count": {},
+      "count": {
+        "type": "num"
+      },
       "value": {},
       "value2": {}
     }
@@ -708,7 +726,9 @@
   "agentsOnThisNode": "{count} agents on this node",
   "@agentsOnThisNode": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "importCatalogue": "Import catalogue",
@@ -739,7 +759,9 @@
   "apps2": "Apps ({count})",
   "@apps2": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "noApps": "No apps",
@@ -827,7 +849,9 @@
   "workingWithToReview": "Working, with {warn} to review",
   "@workingWithToReview": {
     "placeholders": {
-      "warn": {}
+      "warn": {
+        "type": "num"
+      }
     }
   },
   "healthyDeployment": "Healthy deployment",
@@ -950,14 +974,18 @@
   "projects": "Projects ({count})",
   "@projects": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "noVolumeHoldsAProjectS": "No volume holds a project''s files.",
   "noProject": "No project ({count})",
   "@noProject": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "nothingOnThisNodeUsesThese": "Nothing on this node uses these. Remove them at the provider only after checking they are not needed.",
@@ -1092,8 +1120,12 @@
   "hMin": "{floor} h {round} min",
   "@hMin": {
     "placeholders": {
-      "floor": {},
-      "round": {}
+      "floor": {
+        "type": "num"
+      },
+      "round": {
+        "type": "num"
+      }
     }
   },
   "alwaysAnswerInTheUserS": "Always answer in the user’s language.",
@@ -1103,14 +1135,18 @@
   "tooLongShortenToCharactersTo": "Too long: shorten to {limit} characters to save",
   "@tooLongShortenToCharactersTo": {
     "placeholders": {
-      "limit": {}
+      "limit": {
+        "type": "num"
+      }
     }
   },
   "length": "Length",
   "ofCharacters": "of {limit} characters",
   "@ofCharacters": {
     "placeholders": {
-      "limit": {}
+      "limit": {
+        "type": "num"
+      }
     }
   },
   "tokensPerTurn": "Tokens per turn",
@@ -1124,7 +1160,9 @@
   "overTheCharacterLimit": "Over the {limit} character limit",
   "@overTheCharacterLimit": {
     "placeholders": {
-      "limit": {}
+      "limit": {
+        "type": "num"
+      }
     }
   },
   "refresh": "Refresh",
@@ -1222,15 +1260,23 @@
   "dH": "{days}d {hours}h",
   "@dH": {
     "placeholders": {
-      "days": {},
-      "hours": {}
+      "days": {
+        "type": "num"
+      },
+      "hours": {
+        "type": "num"
+      }
     }
   },
   "hM": "{hours}h {minutes}m",
   "@hM": {
     "placeholders": {
-      "hours": {},
-      "minutes": {}
+      "hours": {
+        "type": "num"
+      },
+      "minutes": {
+        "type": "num"
+      }
     }
   },
   "chooseTheAdminsSpace": "Choose the admins space",
@@ -1240,8 +1286,12 @@
   "activeInDays": "{integer} active in {value} days",
   "@activeInDays": {
     "placeholders": {
-      "integer": {},
-      "value": {}
+      "integer": {
+        "type": "num"
+      },
+      "value": {
+        "type": "num"
+      }
     }
   },
   "spend": "Spend",
@@ -1250,8 +1300,12 @@
   "keysComputersRunningStored": "{integer} keys · {integer2} computers running · {bytes} stored",
   "@keysComputersRunningStored": {
     "placeholders": {
-      "integer": {},
-      "integer2": {},
+      "integer": {
+        "type": "num"
+      },
+      "integer2": {
+        "type": "num"
+      },
       "bytes": {}
     }
   },
@@ -1295,7 +1349,9 @@
   "filesAMonth": "{integer} files · {money} a month",
   "@filesAMonth": {
     "placeholders": {
-      "integer": {},
+      "integer": {
+        "type": "num"
+      },
       "money": {}
     }
   },
@@ -1319,7 +1375,9 @@
   "creditPacksSoldPurchases": "Credit packs sold · {integer} purchases",
   "@creditPacksSoldPurchases": {
     "placeholders": {
-      "integer": {}
+      "integer": {
+        "type": "num"
+      }
     }
   },
   "customerSpend": "Customer spend",
@@ -1347,29 +1405,39 @@
   "balancedWalletsChecked": "Balanced — {integer} wallets checked",
   "@balancedWalletsChecked": {
     "placeholders": {
-      "integer": {}
+      "integer": {
+        "type": "num"
+      }
     }
   },
   "reconciliationInWallets": "{count} reconciliation {value} in {integer} wallets",
   "@reconciliationInWallets": {
     "placeholders": {
-      "count": {},
+      "count": {
+        "type": "num"
+      },
       "value": {},
-      "integer": {}
+      "integer": {
+        "type": "num"
+      }
     }
   },
   "charged": "Charged",
   "livePurchases": "{count} live purchases",
   "@livePurchases": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "sandbox": "Sandbox",
   "testTransactions": "{count} test transactions",
   "@testTransactions": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "reversed": "Reversed",
@@ -1380,13 +1448,17 @@
   "markSandbox": "Mark sandbox ({selectedLive})",
   "@markSandbox": {
     "placeholders": {
-      "selectedLive": {}
+      "selectedLive": {
+        "type": "num"
+      }
     }
   },
   "markLive": "Mark live ({selectedSandbox})",
   "@markLive": {
     "placeholders": {
-      "selectedSandbox": {}
+      "selectedSandbox": {
+        "type": "num"
+      }
     }
   },
   "creditPackSalesWillAppearHere": "Credit pack sales will appear here after the first top-up.",
@@ -1451,8 +1523,12 @@
   "ofUsers": "{count} of {count2} users",
   "@ofUsers": {
     "placeholders": {
-      "count": {},
-      "count2": {}
+      "count": {
+        "type": "num"
+      },
+      "count2": {
+        "type": "num"
+      }
     }
   },
   "awakeComputersAreBilledByThe": "Awake computers are billed by the minute.",
@@ -1472,7 +1548,9 @@
   "projectsTapARowForOverview": "{count} projects · tap a row for overview, machine, cost, storage, logs, and people",
   "@projectsTapARowForOverview": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "chooseProject": "Choose project",
@@ -1549,7 +1627,9 @@
   "mostRecentEntries": "{count} most recent entries",
   "@mostRecentEntries": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "couldNotLoadTemplates": "Could not load templates",
@@ -1695,7 +1775,9 @@
   "charactersItsSystemPrompt": "{count} characters · its system prompt",
   "@charactersItsSystemPrompt": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "noLlmProviderIsEnabledYet": "No LLM provider is enabled yet. Add one under AI › Providers, then pick the model here.",
@@ -2049,8 +2131,12 @@
   "onScreenMinimised": "{open} on screen · {docked} minimised",
   "@onScreenMinimised": {
     "placeholders": {
-      "open": {},
-      "docked": {}
+      "open": {
+        "type": "num"
+      },
+      "docked": {
+        "type": "num"
+      }
     }
   },
   "minimiseAll": "Minimise all",
@@ -2218,7 +2304,9 @@
   "@actionsAcrossNamespacesNodeAdministrationAdm": {
     "placeholders": {
       "count": {},
-      "count2": {}
+      "count2": {
+        "type": "num"
+      }
     }
   },
   "searchNamespaceOrAction": "Search namespace or action",
@@ -2292,7 +2380,9 @@
   "lastDays": "Last {days} days",
   "@lastDays": {
     "placeholders": {
-      "days": {}
+      "days": {
+        "type": "num"
+      }
     }
   },
   "inOut": "in / out",
@@ -2449,15 +2539,21 @@
   "forwardedToChats": "Forwarded to {done} chats",
   "@forwardedToChats": {
     "placeholders": {
-      "done": {}
+      "done": {
+        "type": "num"
+      }
     }
   },
   "couldNotForwardTheMessage": "Could not forward the message",
   "forwardedToFailed": "Forwarded to {done}; {failed} failed",
   "@forwardedToFailed": {
     "placeholders": {
-      "done": {},
-      "failed": {}
+      "done": {
+        "type": "num"
+      },
+      "failed": {
+        "type": "num"
+      }
     }
   },
   "forwardTo": "Forward to…",
@@ -2570,14 +2666,20 @@
   "dAgo": "{inDays} d ago",
   "@dAgo": {
     "placeholders": {
-      "inDays": {}
+      "inDays": {
+        "type": "num"
+      }
     }
   },
   "minS": "{inMinutes} min {s} s",
   "@minS": {
     "placeholders": {
-      "inMinutes": {},
-      "s": {}
+      "inMinutes": {
+        "type": "num"
+      },
+      "s": {
+        "type": "num"
+      }
     }
   },
   "messageRoom": "Message room…",
@@ -2715,7 +2817,9 @@
   "waiting2": "+{waiting} waiting",
   "@waiting2": {
     "placeholders": {
-      "waiting": {}
+      "waiting": {
+        "type": "num"
+      }
     }
   },
   "agentContribution": "Agent contribution",
@@ -2796,7 +2900,9 @@
   "deleteMessages": "Delete {count} messages?",
   "@deleteMessages": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "itIsRemovedForEveryoneIn2": "It is removed for everyone in the chat on {platformName}.",
@@ -2850,7 +2956,9 @@
   "unreadMessages": "{count} unread messages",
   "@unreadMessages": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "sendTo": "Send to {platformName}",
@@ -3016,13 +3124,17 @@
   "option": "Option {value}",
   "@option": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "removeOption": "Remove option {value}",
   "@removeOption": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "twoOptionsAreTheSame": "Two options are the same.",
@@ -3105,7 +3217,9 @@
   "addedPeople": "Added {added} people.",
   "@addedPeople": {
     "placeholders": {
-      "added": {}
+      "added": {
+        "type": "num"
+      }
     }
   },
   "removeAsAdmin": "Remove as admin",
@@ -3225,7 +3339,9 @@
   "selectUpTo": "Select up to {maxSelections}",
   "@selectUpTo": {
     "placeholders": {
-      "maxSelections": {}
+      "maxSelections": {
+        "type": "num"
+      }
     }
   },
   "vote": "Vote",
@@ -3233,7 +3349,9 @@
   "peopleVoted": "{voters} people voted",
   "@peopleVoted": {
     "placeholders": {
-      "voters": {}
+      "voters": {
+        "type": "num"
+      }
     }
   },
   "location": "Location",
@@ -3273,8 +3391,12 @@
   "latestOfEntries": "Latest {shown} of {count} entries.",
   "@latestOfEntries": {
     "placeholders": {
-      "shown": {},
-      "count": {}
+      "shown": {
+        "type": "num"
+      },
+      "count": {
+        "type": "num"
+      }
     }
   },
   "noWalletActivityYet": "No wallet activity yet",
@@ -3287,7 +3409,9 @@
     "placeholders": {
       "credits": {},
       "usd": {},
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "noProjectUsageYet": "No project usage yet",
@@ -3303,7 +3427,9 @@
   "creditPacks": "{count} credit packs",
   "@creditPacks": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "lifetimeSpent": "Lifetime spent",
@@ -3452,7 +3578,9 @@
   "describeTheWorkIn50To": "Describe the work in 50 to 5,000 characters ({description} so far).",
   "@describeTheWorkIn50To": {
     "placeholders": {
-      "description": {}
+      "description": {
+        "type": "num"
+      }
     }
   },
   "enterABudgetInUsDollars": "Enter a budget in US dollars, up to $1,000,000.",
@@ -3542,7 +3670,9 @@
   "uploadedFiles": "Uploaded {count} files",
   "@uploadedFiles": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "uploadFiles": "Upload files",
@@ -3557,21 +3687,29 @@
   "firstOfRows": "First {maxRows} of {count} rows",
   "@firstOfRows": {
     "placeholders": {
-      "maxRows": {},
-      "count": {}
+      "maxRows": {
+        "type": "num"
+      },
+      "count": {
+        "type": "num"
+      }
     }
   },
   "thisPresentationHasNoSlides": "This presentation has no slides.",
   "slide": "Slide {value}",
   "@slide": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "entriesInThisArchive": "{count} entries in this archive",
   "@entriesInThisArchive": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "thisFileIsNotAReadable": "This file is not a readable document.",
@@ -3724,7 +3862,9 @@
   "signedIn2": "Signed in ({count})",
   "@signedIn2": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "eachDeviceHasItsOwnKey": "Each device has its own key. Signing one out does not affect the others.",
@@ -3750,8 +3890,12 @@
   "roomsAndChatsAreMutedUnmute": "{mutedSpaces} rooms and {mutedPeers} chats are muted. Unmute them from each chat’s menu.",
   "@roomsAndChatsAreMutedUnmute": {
     "placeholders": {
-      "mutedSpaces": {},
-      "mutedPeers": {}
+      "mutedSpaces": {
+        "type": "num"
+      },
+      "mutedPeers": {
+        "type": "num"
+      }
     }
   },
   "mutedChatsAndRooms": "Muted chats and rooms",
@@ -3780,7 +3924,9 @@
   "pinnedIn": "{count} pinned in {name}",
   "@pinnedIn": {
     "placeholders": {
-      "count": {},
+      "count": {
+        "type": "num"
+      },
       "name": {}
     }
   },
@@ -3890,14 +4036,18 @@
   "needYou": "{needsYou} need{value} you",
   "@needYou": {
     "placeholders": {
-      "needsYou": {},
+      "needsYou": {
+        "type": "num"
+      },
       "value": {}
     }
   },
   "inMotion": "{working} in motion",
   "@inMotion": {
     "placeholders": {
-      "working": {}
+      "working": {
+        "type": "num"
+      }
     }
   },
   "nothingWaitingTapForYourBoard": "Nothing waiting · tap for your board",
@@ -3974,7 +4124,9 @@
   "everyHoursLookForThingsWorth": "Every {hours} hours, look for things worth doing and suggest them",
   "@everyHoursLookForThingsWorth": {
     "placeholders": {
-      "hours": {}
+      "hours": {
+        "type": "num"
+      }
     }
   },
   "lastLook": "Last look: {last_result}",
@@ -4028,16 +4180,24 @@
   "needYouWorking": "{needsYou} need{value} you · {working} working",
   "@needYouWorking": {
     "placeholders": {
-      "needsYou": {},
+      "needsYou": {
+        "type": "num"
+      },
       "value": {},
-      "working": {}
+      "working": {
+        "type": "num"
+      }
     }
   },
   "inMotionSuggested": "{working} in motion · {suggested} suggested",
   "@inMotionSuggested": {
     "placeholders": {
-      "working": {},
-      "suggested": {}
+      "working": {
+        "type": "num"
+      },
+      "suggested": {
+        "type": "num"
+      }
     }
   },
   "whatYourAgentsAreDoingAnd": "What your agents are doing and what needs you",
@@ -4047,7 +4207,9 @@
   "onTheBoard": "{total} on the board",
   "@onTheBoard": {
     "placeholders": {
-      "total": {}
+      "total": {
+        "type": "num"
+      }
     }
   },
   "working2": "Working",
@@ -4115,20 +4277,26 @@
   "theFirstRows": " (the first {cap} rows)",
   "@theFirstRows": {
     "placeholders": {
-      "cap": {}
+      "cap": {
+        "type": "num"
+      }
     }
   },
   "exportedRows": "Exported {rows} rows{note}",
   "@exportedRows": {
     "placeholders": {
-      "rows": {},
+      "rows": {
+        "type": "num"
+      },
       "note": {}
     }
   },
   "savedRowsTo": "Saved {rows} rows{note} to {saved}",
   "@savedRowsTo": {
     "placeholders": {
-      "rows": {},
+      "rows": {
+        "type": "num"
+      },
       "note": {},
       "saved": {}
     }
@@ -4152,9 +4320,15 @@
   "ofLabel": "{value}–{count} of {total}",
   "@ofLabel": {
     "placeholders": {
-      "value": {},
-      "count": {},
-      "total": {}
+      "value": {
+        "type": "num"
+      },
+      "count": {
+        "type": "num"
+      },
+      "total": {
+        "type": "num"
+      }
     }
   },
   "networkAccess": "Network access",
@@ -4188,8 +4362,12 @@
   "ofReady": "{ready} of {count} ready",
   "@ofReady": {
     "placeholders": {
-      "ready": {},
-      "count": {}
+      "ready": {
+        "type": "num"
+      },
+      "count": {
+        "type": "num"
+      }
     }
   },
   "optional": "Optional",
@@ -4219,8 +4397,12 @@
   "activeNew": "{value} active · {value2} new",
   "@activeNew": {
     "placeholders": {
-      "value": {},
-      "value2": {}
+      "value": {
+        "type": "num"
+      },
+      "value2": {
+        "type": "num"
+      }
     }
   },
   "roomProfile": "Room profile",
@@ -4531,8 +4713,12 @@
   "inOut2": "{usageTokens} in / {usageTokens2} out",
   "@inOut2": {
     "placeholders": {
-      "usageTokens": {},
-      "usageTokens2": {}
+      "usageTokens": {
+        "type": "num"
+      },
+      "usageTokens2": {
+        "type": "num"
+      }
     }
   },
   "deleteThisWorkspaceForeverAllRooms": "Delete this workspace forever. All rooms, files, posts and agents will be removed. This cannot be undone.",
@@ -4555,7 +4741,9 @@
   "@scheduledTask": {
     "placeholders": {
       "roomName": {},
-      "count": {},
+      "count": {
+        "type": "num"
+      },
       "value": {}
     }
   },
@@ -4612,7 +4800,9 @@
   "untilNextRun": "{round}% until next run",
   "@untilNextRun": {
     "placeholders": {
-      "round": {}
+      "round": {
+        "type": "num"
+      }
     }
   },
   "routineActions": "Routine actions",
@@ -4647,15 +4837,23 @@
   "mS": "{m}m {s}s",
   "@mS": {
     "placeholders": {
-      "m": {},
-      "s": {}
+      "m": {
+        "type": "num"
+      },
+      "s": {
+        "type": "num"
+      }
     }
   },
   "hM2": "{h}h {m}m",
   "@hM2": {
     "placeholders": {
-      "h": {},
-      "m": {}
+      "h": {
+        "type": "num"
+      },
+      "m": {
+        "type": "num"
+      }
     }
   },
   "replaceTheComputer": "Replace the computer?",
@@ -4877,7 +5075,9 @@
   "unchangedLines": "{count} unchanged lines",
   "@unchangedLines": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "tooLongForAQrCode": "Too long for a QR code",
@@ -4894,9 +5094,15 @@
   "ofLabel2": "{value}–{value2} of {total}",
   "@ofLabel2": {
     "placeholders": {
-      "value": {},
-      "value2": {},
-      "total": {}
+      "value": {
+        "type": "num"
+      },
+      "value2": {
+        "type": "num"
+      },
+      "total": {
+        "type": "num"
+      }
     }
   },
   "tag": "Tag",
@@ -5061,7 +5267,9 @@
   "andMore": "and {more} more",
   "@andMore": {
     "placeholders": {
-      "more": {}
+      "more": {
+        "type": "num"
+      }
     }
   },
   "toolQuality": "Tool quality {qualityLabel}",
@@ -5201,7 +5409,9 @@
   "overTheLimit": "{value} over the limit",
   "@overTheLimit": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "boldCtrlB": "Bold (Ctrl+B)",
@@ -5230,7 +5440,9 @@
   "column": "Column {value}",
   "@column": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "removeColumn": "Remove column",
@@ -5254,15 +5466,21 @@
   "sharedToPlaces": "Shared to {done} places",
   "@sharedToPlaces": {
     "placeholders": {
-      "done": {}
+      "done": {
+        "type": "num"
+      }
     }
   },
   "couldNotShareThePost": "Could not share the post",
   "sharedToFailed": "Shared to {done}; {failed} failed",
   "@sharedToFailed": {
     "placeholders": {
-      "done": {},
-      "failed": {}
+      "done": {
+        "type": "num"
+      },
+      "failed": {
+        "type": "num"
+      }
     }
   },
   "textCopied": "Text copied",
@@ -5492,7 +5710,9 @@
   "questionsAreWaiting": "{count} questions are waiting",
   "@questionsAreWaiting": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "tapToAnswer": "Tap to answer",
@@ -6151,19 +6371,25 @@
   "mAgo": "{inMinutes}m ago",
   "@mAgo": {
     "placeholders": {
-      "inMinutes": {}
+      "inMinutes": {
+        "type": "num"
+      }
     }
   },
   "hAgo": "{inHours}h ago",
   "@hAgo": {
     "placeholders": {
-      "inHours": {}
+      "inHours": {
+        "type": "num"
+      }
     }
   },
   "dAgo2": "{inDays}d ago",
   "@dAgo2": {
     "placeholders": {
-      "inDays": {}
+      "inDays": {
+        "type": "num"
+      }
     }
   },
   "theFileIsEmpty": "the file is empty",
@@ -6185,20 +6411,28 @@
   "minAgo": "{inMinutes} min ago",
   "@minAgo": {
     "placeholders": {
-      "inMinutes": {}
+      "inMinutes": {
+        "type": "num"
+      }
     }
   },
   "hAgo2": "{inHours} h ago",
   "@hAgo2": {
     "placeholders": {
-      "inHours": {}
+      "inHours": {
+        "type": "num"
+      }
     }
   },
   "hMin2": "{inHours} h {value} min",
   "@hMin2": {
     "placeholders": {
-      "inHours": {},
-      "value": {}
+      "inHours": {
+        "type": "num"
+      },
+      "value": {
+        "type": "num"
+      }
     }
   },
   "dispatching": "Dispatching",
@@ -6208,7 +6442,9 @@
   "theLatestMessages": "the latest {n} messages",
   "@theLatestMessages": {
     "placeholders": {
-      "n": {}
+      "n": {
+        "type": "num"
+      }
     }
   },
   "yourAnswer2": "your answer",
@@ -6233,19 +6469,25 @@
   "theNameNeedsAtLeastCharacters": "The name needs at least {minLength} characters.",
   "@theNameNeedsAtLeastCharacters": {
     "placeholders": {
-      "minLength": {}
+      "minLength": {
+        "type": "num"
+      }
     }
   },
   "theNameCanHaveCharactersAt": "The name can have {maxLength} characters at most.",
   "@theNameCanHaveCharactersAt": {
     "placeholders": {
-      "maxLength": {}
+      "maxLength": {
+        "type": "num"
+      }
     }
   },
   "addAtLeast": "Add at least {minLength} {value}.",
   "@addAtLeast": {
     "placeholders": {
-      "minLength": {},
+      "minLength": {
+        "type": "num"
+      },
       "value": {}
     }
   },
@@ -6253,14 +6495,18 @@
   "aGroupHereCanHavePeople": "A group here can have {maxLength} people besides you at most.",
   "@aGroupHereCanHavePeople": {
     "placeholders": {
-      "maxLength": {}
+      "maxLength": {
+        "type": "num"
+      }
     }
   },
   "thisKindOfGroupNeedsA": "This kind of group needs a topic.",
   "theTopicCanHaveCharactersAt": "The topic can have {maxLength} characters at most.",
   "@theTopicCanHaveCharactersAt": {
     "placeholders": {
-      "maxLength": {}
+      "maxLength": {
+        "type": "num"
+      }
     }
   },
   "thisKindOfGroupNeedsA2": "This kind of group needs a username.",
@@ -6277,25 +6523,33 @@
   "sAgo": "{inSeconds}s ago",
   "@sAgo": {
     "placeholders": {
-      "inSeconds": {}
+      "inSeconds": {
+        "type": "num"
+      }
     }
   },
   "inS": "in {value}s",
   "@inS": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "inM": "in {inMinutes}m",
   "@inM": {
     "placeholders": {
-      "inMinutes": {}
+      "inMinutes": {
+        "type": "num"
+      }
     }
   },
   "inH": "in {inHours}h",
   "@inH": {
     "placeholders": {
-      "inHours": {}
+      "inHours": {
+        "type": "num"
+      }
     }
   },
   "theDesktopDidNotSayWhere": "The desktop did not say where it is.",
@@ -6325,19 +6579,25 @@
   "activeMinAgo": "Active {value} min ago",
   "@activeMinAgo": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "activeHAgo": "Active {value} h ago",
   "@activeHAgo": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "activeDAgo": "Active {value} d ago",
   "@activeDAgo": {
     "placeholders": {
-      "value": {}
+      "value": {
+        "type": "num"
+      }
     }
   },
   "metaIdRequired": "meta.id required",
@@ -6406,7 +6666,9 @@
   "countFound": "{count} found",
   "@countFound": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "n00000600": "00:00 – 06:00",
@@ -6434,25 +6696,33 @@
   "unreadAcrossYourChats": "{count, plural, =1{1 unread across your chats} other{{count} unread across your chats}}",
   "@unreadAcrossYourChats": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "roomsTag": "{count} ROOMS",
   "@roomsTag": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "newCountChip": "{count} new",
   "@newCountChip": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "pendingCountChip": "{count} pending",
   "@pendingCountChip": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "pinned2": "PINNED",
@@ -6463,13 +6733,17 @@
   "newRepliesCount": "{count, plural, =1{1 new reply} other{{count} new replies}}",
   "@newRepliesCount": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "postsCountLabel": "{count, plural, =1{1 post} other{{count} posts}}",
   "@postsCountLabel": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "youColonText": "You: {text}",
@@ -6548,7 +6822,9 @@
   "messagesCountPlural": "{count, plural, =1{1 message} other{{count} messages}}",
   "@messagesCountPlural": {
     "placeholders": {
-      "count": {}
+      "count": {
+        "type": "num"
+      }
     }
   },
   "appsSitHereAsWidgetsOpen": "Apps sit here as widgets. Open one and it floats over the workspace.",
@@ -6581,48 +6857,95 @@
   "transcription": "Transcription",
   "rerank": "Rerank",
   "signInTo": "Sign in to {name}",
-  "@signInTo": {"placeholders": {"name": {}}},
+  "@signInTo": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "signInOnItsOwnPage": "Sign in as you normally do on {name}’s own page. Decillion reads the session it creates and never sees your password.",
-  "@signInOnItsOwnPage": {"placeholders": {"name": {}}},
+  "@signInOnItsOwnPage": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "pasteInstead": "Paste instead",
   "imSignedIn": "I’m signed in",
   "notFoundYetFinish": "Not found yet: {values}. Finish signing in, then try again.",
-  "@notFoundYetFinish": {"placeholders": {"values": {}}},
+  "@notFoundYetFinish": {
+    "placeholders": {
+      "values": {}
+    }
+  },
   "finishSigningInThenTryAgain": "Finish signing in, then try again.",
   "pageOutsideThisSignIn": "That page is outside this sign-in, so it was not opened. If you can’t sign in this way, use “Paste instead”.",
   "signInOnThePageInstead": "Sign in on the page instead",
   "googleEmbeddedSignInHint": "Google sometimes refuses to sign in inside an app (“This browser or app may not be secure”). If it does, close this and use “Paste instead”.",
   "discordSignInHint": "Discord forbids automating user accounts and may ban an account that looks suspicious. Use a spare account if you are worried.",
   "remoteOpening": "Opening {name}…",
-  "@remoteOpening": {"placeholders": {"name": {}}},
+  "@remoteOpening": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "remoteStopped": "The sign-in browser stopped.",
   "remoteSignedIn": "Signed in. Connecting…",
   "remoteDefaultNote": "Sign in as you normally do. This is {name}’s own page, shown from your Decillion server.",
-  "@remoteDefaultNote": {"placeholders": {"name": {}}},
+  "@remoteDefaultNote": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "remoteTypeHint": "Tap the page, then type here",
   "remoteConnectionLost": "The connection to the sign-in browser was lost. Start again.",
   "remoteCouldNotOpen": "The sign-in browser could not be opened.",
-  "onThisDevice": "On this device",
   "connectOnThisDevice": "Connect on this device",
   "onDeviceFooter": "The login stays in this device’s secure storage and the messages go straight between this device and the network, not through your Decillion server. Nothing is received while the app is closed, and Decillion agents only see a chat when you ask one a question about it.",
   "muteChat": "Mute",
   "unmuteChat": "Unmute",
   "clearChatHere": "Clear this chat",
   "clearChatHereMessage": "Hides the messages shown so far. They stay on {platform}.",
-  "@clearChatHereMessage": {"placeholders": {"platform": {}}},
+  "@clearChatHereMessage": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "clearAction": "Clear",
   "clearChatEmpties": "Empties this chat on {platform} for you only. The other people keep their copy. The chat stays in your list, empty.",
-  "@clearChatEmpties": {"placeholders": {"platform": {}}},
+  "@clearChatEmpties": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "clearChatRemoves": "{platform} has no clear, only delete: this deletes the conversation from your {platform} account, for you only. The other people keep their copy. It leaves your list and comes back if someone writes again.",
-  "@clearChatRemoves": {"placeholders": {"platform": {}}},
+  "@clearChatRemoves": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "clearChatHides": "{platform} cannot clear this kind of chat, so Decillion only hides what is shown so far, here. The messages stay on {platform} and in its other apps.",
-  "@clearChatHides": {"placeholders": {"platform": {}}},
+  "@clearChatHides": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "clearDoneEmptied": "Chat emptied on {platform}",
-  "@clearDoneEmptied": {"placeholders": {"platform": {}}},
+  "@clearDoneEmptied": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "clearDoneRemoved": "Conversation deleted from {platform}",
-  "@clearDoneRemoved": {"placeholders": {"platform": {}}},
+  "@clearDoneRemoved": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "clearDoneHidden": "Hidden here only: {platform} still has these messages",
-  "@clearDoneHidden": {"placeholders": {"platform": {}}},
+  "@clearDoneHidden": {
+    "placeholders": {
+      "platform": {}
+    }
+  },
   "agentsOnDeviceNote": "Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.",
   "petYourCreature": "Your creature. Tap it.",
   "petGiveTap": "Give it a tap",
@@ -6638,7 +6961,11 @@
   "petEyes": "Eyes",
   "petAdmin": "Admin",
   "petAdminOnly": "{name}, admin only",
-  "@petAdminOnly": {"placeholders": {"name": {}}},
+  "@petAdminOnly": {
+    "placeholders": {
+      "name": {}
+    }
+  },
   "petCreature": "Creature",
   "petColorMint": "Mint",
   "petColorSky": "Sky",
@@ -6699,20 +7026,40 @@
   "disappearQuarter": "After 90 days",
   "openInMaps": "Open in maps",
   "scheduledFor": "Scheduled for {when}",
-  "@scheduledFor": {"placeholders": {"when": {}}},
+  "@scheduledFor": {
+    "placeholders": {
+      "when": {}
+    }
+  },
   "forwardedTo": "Forwarded to {chat}",
-  "@forwardedTo": {"placeholders": {"chat": {}}},
+  "@forwardedTo": {
+    "placeholders": {
+      "chat": {}
+    }
+  },
   "moreEmoji": "More emoji",
   "searchEmojiInEnglish": "Search emoji (English)",
   "reactionsAreOffHere": "Reactions are turned off in this chat.",
   "toolsCount": "{count, plural, =1{1 tool} other{{count} tools}}",
-  "@toolsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@toolsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "directoryFilterOpen": "Open",
   "locTitle": "Send location",
   "locSendSelected": "Send selected location",
   "locSendCurrent": "Send my current location",
   "locAccurate": "Accurate to {meters} m",
-  "@locAccurate": {"placeholders": {"meters": {"type": "int"}}},
+  "@locAccurate": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
   "locFinding": "Finding your position…",
   "locDenied": "Location access is blocked. Allow it for this site or app in the settings.",
   "locOff": "Your position isn''t available right now.",
@@ -6732,7 +7079,13 @@
   "contactAsVcard": "This network has no contact card, so it is sent as a .vcf file.",
   "contactAsText": "This network has no contact card, so it is sent as text.",
   "contactNone": "None of your contacts on {network} has a phone number to share.",
-  "@contactNone": {"placeholders": {"network": {"type": "String"}}},
+  "@contactNone": {
+    "placeholders": {
+      "network": {
+        "type": "String"
+      }
+    }
+  },
   "contactNoMatch": "No contact matches.",
   "contactLoadFailed": "Contacts couldn''t be loaded.",
   "contactCopy": "Copy number",
@@ -6740,7 +7093,13 @@
   "workspaceFolder": "Workspace",
   "attachTheWholeWorkspace": "Attach the whole workspace",
   "attachFolderNamed": "Attach {name}",
-  "@attachFolderNamed": {"placeholders": {"name": {"type": "String"}}},
+  "@attachFolderNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "noFoldersInside": "No folders here. You can attach this one.",
   "miniAppNotStarting": "This mini app did not start here. It may not allow being shown inside another app.",
   "hideDesk": "Hide desk",

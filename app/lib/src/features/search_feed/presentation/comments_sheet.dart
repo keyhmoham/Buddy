@@ -7,6 +7,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -366,7 +367,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
       children: [
         Text(
           context.l10n.comments,
-          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
         ),
         const SizedBox(width: 8),
         AnimatedSwitcher(
@@ -385,8 +386,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   child: Text(
                     '${_comments.length}',
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.small,
+                      fontWeight: FontWeight.w700,
                       color: scheme.primary,
                     ),
                   ),
@@ -528,15 +529,15 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     vertical: 11,
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(28),
                     borderSide: BorderSide.none,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(28),
                     borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(28),
                     borderSide: BorderSide(color: scheme.primary, width: 1.4),
                   ),
                 ),
@@ -585,7 +586,10 @@ String initialsOf(String name) {
   return words.take(2).map((w) => w.characters.first.toUpperCase()).join();
 }
 
-String _timeAgo(DateTime t) {
+String _timeAgo(DateTime t) =>
+    appDigits(_timeAgoText(t));
+
+String _timeAgoText(DateTime t) {
   final d = DateTime.now().difference(t);
   if (d.inMinutes < 1) return 'now';
   if (d.inMinutes < 60) return '${d.inMinutes}m';
@@ -629,7 +633,7 @@ class _CommentTile extends StatelessWidget {
     final name = commentAuthorName(comment);
     void openAuthor() =>
         PostLinks.open(context, comment.authorId, comment.authorHandle);
-    final muted = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
+    final muted = TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant);
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 160),
       opacity: busy ? .55 : 1,
@@ -663,9 +667,9 @@ class _CommentTile extends StatelessWidget {
                         color: context.surfaceColor(SurfaceRole.inset),
                         borderRadius: const BorderRadiusDirectional.only(
                           topStart: Radius.circular(6),
-                          topEnd: Radius.circular(18),
-                          bottomStart: Radius.circular(18),
-                          bottomEnd: Radius.circular(18),
+                          topEnd: Radius.circular(20),
+                          bottomStart: Radius.circular(20),
+                          bottomEnd: Radius.circular(20),
                         ),
                       ),
                       child: Column(
@@ -682,8 +686,8 @@ class _CommentTile extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
+                                      fontSize: AppText.body,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
@@ -704,7 +708,7 @@ class _CommentTile extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           DefaultTextStyle.merge(
-                            style: const TextStyle(fontSize: 14, height: 1.4),
+                            style: const TextStyle(fontSize: AppText.body, height: 1.4),
                             child: RichPostContent(
                               comment.body,
                               headers: headers,
@@ -821,7 +825,7 @@ class _TextAction extends StatelessWidget {
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   fontWeight: FontWeight.w700,
                   color: tint,
                 ),
@@ -849,8 +853,8 @@ class _Badge extends StatelessWidget {
     child: Text(
       text,
       style: TextStyle(
-        fontSize: 10.5,
-        fontWeight: FontWeight.w800,
+        fontSize: AppText.small,
+        fontWeight: FontWeight.w700,
         color: color,
       ),
     ),
@@ -870,7 +874,7 @@ class _CommentSkeleton extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: tone,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
     );
     return Padding(
@@ -932,13 +936,13 @@ class _EmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             text,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
           ),
           if (action != null) ...[const SizedBox(height: 12), action!],
         ],

@@ -516,7 +516,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
       return [
         (
           '${u.followers}',
-          'Followers',
+          appL10n.data('Followers'),
           deps == null
               ? null
               : () => _showAccountList(context, deps, u.id, false),
@@ -534,15 +534,15 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
     final b = _bot;
     if (b != null) {
       return [
-        (b.status.isEmpty ? '—' : b.status, 'Status', null),
-        ('${b.installs}', 'Installs', null),
-        (_fmtDuration(b.uptimeSec), 'Uptime', null),
+        (b.status.isEmpty ? '—' : b.status, appL10n.data('Status'), null),
+        ('${b.installs}', appL10n.data('Installs'), null),
+        (_fmtDuration(b.uptimeSec), appL10n.data('Uptime'), null),
       ];
     }
     final s = _space;
     if (s != null) {
       return [
-        ('${s.memberCount}', 'Members', null),
+        ('${s.memberCount}', appL10n.data('Members'), null),
         ('${s.roomCount}', 'Rooms', null),
         ('${s.postCount}', 'Posts', null),
       ];
@@ -550,7 +550,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
     final r = _room;
     if (r != null) {
       return [
-        ('${r.memberCount}', 'Members', null),
+        ('${r.memberCount}', appL10n.data('Members'), null),
         ('${r.agentCount}', 'Agents', null),
         ('${r.messageCount}', 'Messages', null),
       ];

@@ -7,6 +7,7 @@ import '../../agui/agui.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../data/services/buddy_service.dart';
 import '../files/presentation/html_preview/html_preview.dart';
@@ -198,7 +199,7 @@ class _AgentWebBlockState extends State<AgentWebBlock> {
         if (_run)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-            child: Text(context.l10n.runsWithNoNetworkLinksOpen, style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+            child: Text(context.l10n.runsWithNoNetworkLinksOpen, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
           ),
       ]),
     );

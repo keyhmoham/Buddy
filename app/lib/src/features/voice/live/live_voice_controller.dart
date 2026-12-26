@@ -153,7 +153,7 @@ class LiveVoiceController extends ChangeNotifier {
     await loadConfig();
     if (_disposed) return;
     if (!ready) {
-      _notify(state: LiveState.paused, notice: liveVoiceSetupMessage);
+      _notify(state: LiveState.paused, notice: appL10n.data(liveVoiceSetupMessage));
       return;
     }
     _active = true;

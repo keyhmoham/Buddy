@@ -7,6 +7,7 @@ import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -149,7 +150,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
             const SizedBox(width: AppSpacing.xs),
             FilledButton.tonal(key: const ValueKey('people-find'), onPressed: q.isEmpty || _finding ? null : _find, child: _finding ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.find)),
           ]),
-          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: Text(_error, key: const ValueKey('people-error'), style: TextStyle(color: scheme.error, fontSize: 13))),
+          if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: Text(_error, key: const ValueKey('people-error'), style: TextStyle(color: scheme.error, fontSize: AppText.label))),
         ]),
         if (_picked.isNotEmpty)
           Wrap(spacing: AppSpacing.xs, runSpacing: AppSpacing.xs, children: [
@@ -159,7 +160,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
         if (_loading) const Center(child: Padding(padding: EdgeInsets.all(AppSpacing.sm), child: CircularProgressIndicator(strokeWidth: 2))),
         if (shownContacts.isNotEmpty) _section(context, context.l10n.contacts, shownContacts.take(60).toList()),
         if (!_loading && _contacts.isEmpty && _found.isEmpty && _error.isEmpty)
-          Text(context.l10n.typeWhoToAddAndPress, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
+          Text(context.l10n.typeWhoToAddAndPress, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.label)),
       ],
     );
   }
@@ -167,7 +168,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
   Widget _section(BuildContext context, String title, List<PersonRef> people) {
     final scheme = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700, fontSize: 12.5))),
+      Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, style: TextStyle(color: scheme.onSurfaceVariant, fontWeight: FontWeight.w700, fontSize: AppText.label))),
       for (final p in people)
         CheckboxListTile(
           key: ValueKey('person-${p.id}'),

@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 
 import 'package:flutter/material.dart';
@@ -104,7 +105,7 @@ class KitSection extends StatelessWidget {
                 children: [
                   Text(asText(props['title']),
                       style: p.font(TextStyle(
-                          fontSize: 18,
+                          fontSize: AppText.heading,
                           height: 1.25,
                           letterSpacing: -0.1,
                           fontWeight: FontWeight.w700,
@@ -113,7 +114,7 @@ class KitSection extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(asText(props['subtitle']),
-                          style: VizText.subtitle(p).copyWith(fontSize: 13)),
+                          style: VizText.subtitle(p).copyWith(fontSize: AppText.label)),
                     ),
                 ],
               ),
@@ -179,7 +180,7 @@ class _ExpandableState extends State<Expandable> {
                     children: [
                       Text(asText(widget.props['title']),
                           style: p.font(TextStyle(
-                              fontSize: 15,
+                              fontSize: AppText.body,
                               fontWeight: FontWeight.w600,
                               color: p.textPrimary))),
                       if (widget.props['subtitle'] != null)

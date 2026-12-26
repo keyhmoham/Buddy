@@ -459,7 +459,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
     if (task.isEmpty) return const SizedBox.shrink();
     return Material(
       color: ThemeRoles.selectedFill(context),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
         child: Row(

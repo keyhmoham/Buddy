@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../shared/widgets/app_inputs.dart' show AppChoice;
 import '../../shared/widgets/app_inputs.dart';
 import '../../shared/widgets/overlay_panels.dart';
@@ -127,7 +128,7 @@ class ConnectionsPanel extends StatelessWidget {
                   'channels',
                   'unlink',
                   {'id': b['id']},
-                  'Unlinked',
+                  appL10n.data('Unlinked'),
                 );
                 if (out != null) await reload();
               },
@@ -228,7 +229,7 @@ class ConnectionsPanel extends StatelessWidget {
                       'channels',
                       'unlink',
                       {'id': b['id']},
-                      'Unlinked',
+                      appL10n.data('Unlinked'),
                     );
                     if (out != null) await reload();
                   },
@@ -306,8 +307,8 @@ class ConnectionsPanel extends StatelessWidget {
             SelectableText(
               '${out['send']}',
               style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
+                fontSize: AppText.heading,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 1,
               ),
             ),
@@ -386,7 +387,7 @@ class ConnectionsPanel extends StatelessWidget {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               context.l10n.lastLook("${s['last_result']}"),
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: AppText.small),
             ),
           ),
       ],

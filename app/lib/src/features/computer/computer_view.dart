@@ -1,4 +1,5 @@
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../shared/widgets/adaptive_sheet.dart';
 import 'dart:async';
 
@@ -186,7 +187,7 @@ class ComputerMonitor extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
                 decoration: BoxDecoration(
                   color: _Screen.bezel,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: _Screen.bezelEdge),
                   boxShadow: const [
                     BoxShadow(
@@ -199,7 +200,7 @@ class ComputerMonitor extends StatelessWidget {
                 child: Column(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: BorderRadius.circular(12),
                       child: AspectRatio(
                         aspectRatio: 16 / 10,
                         child: AnimatedSwitcher(
@@ -325,7 +326,7 @@ class _OffScreen extends StatelessWidget {
                             : context.l10n.itsFilesAreKeptWhileIt,
                         style: const TextStyle(
                           color: Color(0x66E8ECEF),
-                          fontSize: 12.5,
+                          fontSize: AppText.label,
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -690,7 +691,7 @@ class _SessionBar extends StatelessWidget {
               context.l10n.computer,
               style: const TextStyle(
                 color: fg,
-                fontSize: 15,
+                fontSize: AppText.body,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -703,7 +704,7 @@ class _SessionBar extends StatelessWidget {
               state.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Color(0xB3E8ECEF), fontSize: 12),
+              style: const TextStyle(color: Color(0xB3E8ECEF), fontSize: AppText.small),
             ),
           ),
           const Spacer(),

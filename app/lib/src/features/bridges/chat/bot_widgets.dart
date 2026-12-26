@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../rooms/domain/room_work.dart';
 
@@ -82,7 +83,7 @@ class _ButtonTile extends StatelessWidget {
     final enabled = button.actionable && !busy;
     return Material(
       color: color.withValues(alpha: .14),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('btn-${button.id}'),
@@ -99,7 +100,7 @@ class _ButtonTile extends StatelessWidget {
               else if (_iconed(button))
                 Icon(_iconOf(button), size: 14, color: color),
               if (busy || _iconed(button)) const SizedBox(width: 5),
-              Flexible(child: Text(button.text, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: 13))),
+              Flexible(child: Text(button.text, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: AppText.label))),
             ]),
           ),
         ),

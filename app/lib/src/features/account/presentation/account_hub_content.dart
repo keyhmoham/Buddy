@@ -7,6 +7,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/bale_pay.dart';
@@ -261,13 +262,13 @@ class _AccountHubContentState extends State<AccountHubContent> {
             fit: BoxFit.scaleDown,
             child: Text(
               v == null ? '—' : groupDigits(ledgerToCredits(_num(v)).floor()),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -306,7 +307,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                           text: balance == null ? '—' : groupDigits(whole),
                           style: const TextStyle(
                             fontSize: 38,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -1,
                           ),
                         ),
@@ -314,7 +315,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                           TextSpan(
                             text: fraction,
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: AppText.heading,
                               fontWeight: FontWeight.w700,
                               color: scheme.onSurfaceVariant,
                             ),
@@ -329,7 +330,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
               Text(
                 context.l10n.data(whole == 1 && fraction.isEmpty ? 'credit' : 'credits'),
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -438,11 +439,11 @@ class _AccountHubContentState extends State<AccountHubContent> {
               for (final g in expiring)
                 QuietTile(
                   icon: AppIcons.hourglass,
-                  label: '${g['base_description'] ?? 'Granted credits'}',
+                  label: '${g['base_description'] ?? appL10n.data('Granted credits')}',
                   subtitle: context.l10n.expires2(_date(g['expires_at'])),
                   trailing: Text(
                     _signedCredits(g['amount']),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
             ],
@@ -491,7 +492,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                       trailing: Text(
                         _signedCredits(e['amount']),
                         style: TextStyle(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: _num(e['amount']) >= 0
                               ? AppColors.successOf(context)
                               : scheme.onSurface,
@@ -507,12 +508,12 @@ class _AccountHubContentState extends State<AccountHubContent> {
               for (final p in purchases)
                 QuietTile(
                   icon: AppIcons.receiptText,
-                  label: '${p['product_id'] ?? p['product'] ?? 'Credit pack'}',
+                  label: '${p['product_id'] ?? p['product'] ?? appL10n.data('Credit pack')}',
                   subtitle:
                       '${_date(p['created_at'])} · ${p['status'] ?? 'credited'}',
                   trailing: Text(
                     _credits(p['amount'] ?? p['credits']),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
             ],
@@ -549,7 +550,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                       context.l10n.agentModels(_credits(p['agent_time']), _credits(p['llm'])),
                   trailing: Text(
                     _credits(p['spent']),
-                    style: const TextStyle(fontWeight: FontWeight.w800),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   onTap: () => widget.onAction('usage', 'summary', {
                     'space': p['space_id'],
@@ -608,12 +609,12 @@ class _AccountHubContentState extends State<AccountHubContent> {
                       children: [
                         Text(
                           '${_map(invite['space'])['name'] ?? invite['space_name'] ?? 'Project invitation'}',
-                          style: const TextStyle(fontWeight: FontWeight.w900),
+                          style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         Text(
                           context.l10n.invitedByWhoOnDate('${invite['inviter_handle'] ?? _map(invite['inviter'])['handle'] ?? context.l10n.aTeammate}', '${_date(invite['created_at'])}'),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.small,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,
@@ -725,7 +726,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
               children: [
                 for (final g in active)
                   AdminKeyValue(
-                    '${g['base_description'] ?? 'Granted credits'} · ${_signedCredits(g['amount'])}',
+                    '${g['base_description'] ?? appL10n.data('Granted credits')} · ${_signedCredits(g['amount'])}',
                     'expires ${_date(g['expires_at'])}',
                   ),
               ],
@@ -803,7 +804,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                       QuietTile(
                         icon: AppIcons.receiptText,
                         label:
-                            '${p['product_id'] ?? p['product'] ?? 'Credit pack'}',
+                            '${p['product_id'] ?? p['product'] ?? appL10n.data('Credit pack')}',
                         subtitle: _date(p['created_at']),
                         trailing: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -812,7 +813,7 @@ class _AccountHubContentState extends State<AccountHubContent> {
                             Text(
                               _credits(p['amount'] ?? p['credits']),
                               style: const TextStyle(
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                             AdminStatusPill('${p['status'] ?? 'credited'}'),
@@ -1069,7 +1070,10 @@ String _credits(dynamic v) =>
 String _signedCredits(dynamic v) =>
     '${_num(v) >= 0 ? '+' : ''}${formatLedgerCredits(_num(v), exact: true)}';
 String _usd(dynamic v) => formatLedgerUsd(_num(v));
-String _date(dynamic v) {
+String _date(dynamic v) =>
+    appDigits(_dateText(v));
+
+String _dateText(dynamic v) {
   if (v == null || '$v'.isEmpty) return '—';
   final d = DateTime.tryParse('$v');
   if (d == null) return '$v';
@@ -1080,13 +1084,13 @@ String _date(dynamic v) {
 Widget _primary(String a, String b) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
-    Text(a, style: const TextStyle(fontWeight: FontWeight.w800)),
+    Text(a, style: const TextStyle(fontWeight: FontWeight.w700)),
     if (b.isNotEmpty)
       Builder(
         builder: (context) => Text(
           b,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: AppText.small,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

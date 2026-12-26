@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/services/buddy_service.dart';
 import '../domain/mcp_directory.dart';
 import 'mcp_connect_dialog.dart';
@@ -128,7 +129,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
           const SizedBox(width: 8),
           Expanded(
               child: Text(title,
-                  style: const TextStyle(fontWeight: FontWeight.w800))),
+                  style: const TextStyle(fontWeight: FontWeight.w700))),
         ]),
         if (card.reason.isNotEmpty && !connected) ...[
           const SizedBox(height: 4),
@@ -150,7 +151,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
               onTap: _busy ? null : () => _signIn(reconnect: true),
               child: Text(context.l10n.useAnotherAccount,
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       color: scheme.primary,
                       decoration: TextDecoration.underline)),
             ),
@@ -158,7 +159,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
         else if (!open) ...[
           Text(
               context.l10n.youSignInAtSOwn(card.name),
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 8),
           Wrap(spacing: 12, crossAxisAlignment: WrapCrossAlignment.center, children: [
             FilledButton.icon(
@@ -177,7 +178,7 @@ class _McpLoginCardViewState extends State<McpLoginCardView> {
         ],
         if (_problem != null) ...[
           const SizedBox(height: 6),
-          Text(_problem!, style: TextStyle(color: scheme.error, fontSize: 12)),
+          Text(_problem!, style: TextStyle(color: scheme.error, fontSize: AppText.small)),
         ],
       ],
     );

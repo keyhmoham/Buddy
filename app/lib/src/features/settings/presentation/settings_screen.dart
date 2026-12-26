@@ -1371,7 +1371,7 @@ class _AccountCard extends StatelessWidget {
           key: const ValueKey('you-account'),
           leading: AvatarFace(
             size: AppMetrics.avatar,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             backgroundColor: Colors.transparent,
             foregroundImage: deps?.service.avatarImage(
               deps.sessionController.avatar,
@@ -1455,7 +1455,7 @@ class _ThemeCard extends StatelessWidget {
                 Container(
                   height: 64,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(16),
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,

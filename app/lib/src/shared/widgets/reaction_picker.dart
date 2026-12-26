@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../data/models/reaction_choices.dart';
 import 'emoji_catalog.dart';
@@ -148,7 +149,7 @@ class _ReactionPickerState extends State<ReactionPicker> {
           margin: const EdgeInsets.all(2),
           alignment: Alignment.center,
           decoration: BoxDecoration(shape: BoxShape.circle, color: picked ? Theme.of(context).colorScheme.primary.withValues(alpha: .2) : context.surfaceColor(SurfaceRole.inset)),
-          child: FittedBox(fit: BoxFit.scaleDown, child: Text(_shown(e), style: const TextStyle(fontSize: 24))),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(_shown(e), style: const TextStyle(fontSize: AppText.title))),
         ),
       ),
     );

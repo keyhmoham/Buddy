@@ -905,7 +905,7 @@ class _RoomChatState extends State<RoomChat> {
                 padding: const EdgeInsets.all(16),
                 child: Text(
                   context.l10n.mentionAnAgent,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
                 ),
               ),
               Expanded(
@@ -917,10 +917,10 @@ class _RoomChatState extends State<RoomChat> {
                     final already = _mentions.contains(b.id);
                     return ListTile(
                       leading: BotAvatar(bot: b, radius: 14),
-                      title: Text(b.name, style: const TextStyle(fontSize: 13)),
+                      title: Text(b.name, style: const TextStyle(fontSize: AppText.label)),
                       subtitle: Text(
                         b.kind,
-                        style: const TextStyle(fontSize: 10),
+                        style: const TextStyle(fontSize: AppText.small),
                       ),
                       trailing: Icon(
                         already
@@ -1362,8 +1362,8 @@ class _RoomChatState extends State<RoomChat> {
                 Text(
                   editing != null ? context.l10n.editMessage : context.l10n.replyTo(who),
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.small,
+                    fontWeight: FontWeight.w700,
                     color: scheme.primary,
                   ),
                 ),
@@ -1372,7 +1372,7 @@ class _RoomChatState extends State<RoomChat> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -2032,14 +2032,14 @@ class _RoomChatState extends State<RoomChat> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 9,
+                          fontSize: AppText.small,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       Text(
                         context.l10n.readyToSend,
                         style: TextStyle(
-                          fontSize: 8,
+                          fontSize: AppText.small,
                           color: AppColors.successOf(context),
                         ),
                       ),
@@ -2432,8 +2432,8 @@ class _RoomChatState extends State<RoomChat> {
                   child: Text(
                     widget.room.isEmpty ? 'R' : widget.room[0].toUpperCase(),
                     style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.lead,
+                      fontWeight: FontWeight.w700,
                       color: ThemeRoles.selectedInk(context),
                     ),
                   ),
@@ -2448,8 +2448,8 @@ class _RoomChatState extends State<RoomChat> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.lead,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -2459,7 +2459,7 @@ class _RoomChatState extends State<RoomChat> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         fontWeight: FontWeight.w700,
                         color: scheme.primary,
                       ),
@@ -2471,7 +2471,7 @@ class _RoomChatState extends State<RoomChat> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -2667,7 +2667,7 @@ class _RoomChatState extends State<RoomChat> {
             Expanded(
               child: Text(
                 notice,
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
               ),
             ),
           ],
@@ -2737,7 +2737,7 @@ class _RoomChatState extends State<RoomChat> {
                           ),
                           label: Text(
                             '@${_mentionNames[id] ?? id}',
-                            style: const TextStyle(fontSize: 12),
+                            style: const TextStyle(fontSize: AppText.small),
                           ),
                           onDeleted: () => _removeMention(id),
                         ),
@@ -2832,7 +2832,7 @@ class _RoomChatState extends State<RoomChat> {
       minLines: 1,
       maxLines: 5,
       textInputAction: TextInputAction.send,
-      style: const TextStyle(fontSize: 15),
+      style: const TextStyle(fontSize: AppText.body),
       decoration: InputDecoration(
         hintText: (_work?.questions.isNotEmpty ?? false)
             ? context.l10n.answer2(_work!.questions.first.agent)
@@ -3401,7 +3401,7 @@ class _RoomChatState extends State<RoomChat> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 12,
+                                fontSize: AppText.small,
                                 fontWeight: FontWeight.w700,
                                 color: scheme.tertiary,
                               ),
@@ -3452,7 +3452,7 @@ class _RoomChatState extends State<RoomChat> {
     if (_sameDay(t, now.subtract(const Duration(days: 1)))) return context.l10n.yesterday;
     final locale = Localizations.localeOf(context).toString();
     try {
-      return DateFormat(t.year == now.year ? 'MMMM d' : 'MMMM d, y', locale).format(t);
+      return (t.year == now.year ? DateFormat.MMMMd(locale) : DateFormat.yMMMMd(locale)).format(t);
     } catch (_) {
       return '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
     }
@@ -3543,7 +3543,7 @@ class _RoomChatState extends State<RoomChat> {
       final plain = m.body.replaceAll(RegExp(r'\s+'), ' ').trim();
       if (plain.isEmpty) return const [];
       return [
-        Text(plain, style: TextStyle(color: fg, fontSize: 14, height: 1.4)),
+        Text(plain, style: TextStyle(color: fg, fontSize: AppText.body, height: 1.4)),
       ];
     }
   }
@@ -3739,7 +3739,7 @@ class _ProxyOpenButton extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w700,
                       color: scheme.onPrimary,
                     ),
@@ -3775,14 +3775,14 @@ class _MessagesFailed extends StatelessWidget {
             Text(
               context.l10n.messagesCouldNotLoad,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
             ),
             if (reason.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 reason,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
               ),
             ],
             if (onRetry != null) ...[
@@ -3824,13 +3824,13 @@ class _NoMessages extends StatelessWidget {
             const SizedBox(height: 14),
             Text(
               context.l10n.noMessagesYet,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 4),
             Text(
               context.l10n.sayHelloOrMentionAnAgent,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -3855,7 +3855,7 @@ class _EditedLabel extends StatelessWidget {
           TextSpan(
             text: context.l10n.edited,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: AppText.small,
               fontWeight: FontWeight.w700,
               color: color,
               decoration: onTap == null ? null : TextDecoration.underline,
@@ -3864,7 +3864,7 @@ class _EditedLabel extends StatelessWidget {
           ),
           TextSpan(
             text: ' · \u202A$time\u202C',
-            style: TextStyle(fontSize: 10, color: color),
+            style: TextStyle(fontSize: AppText.small, color: color),
           ),
         ],
       ),
@@ -4029,7 +4029,7 @@ class _WorkingIndicatorState extends State<_WorkingIndicator>
         ? context.l10n.data('working')
         : widget.detail.trim();
     final muted = TextStyle(
-      fontSize: 12,
+      fontSize: AppText.small,
       fontStyle: FontStyle.italic,
       color: scheme.onSurfaceVariant,
     );
@@ -4049,8 +4049,8 @@ class _WorkingIndicatorState extends State<_WorkingIndicator>
                 Text(
                   widget.agent,
                   style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.small,
+                    fontWeight: FontWeight.w700,
                     color: scheme.primary,
                   ),
                 ),
@@ -4232,7 +4232,7 @@ class _LogSection extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: AppText.label,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant,
                       ),
@@ -4259,7 +4259,7 @@ class _LogSection extends StatelessWidget {
                   ? Text(
                       context.l10n.noOutput,
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppText.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     )

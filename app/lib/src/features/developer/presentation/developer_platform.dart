@@ -214,7 +214,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
         SelectableText('${frontend['url']}',
             style: TextStyle(
                 fontFamily: 'monospace',
-                fontSize: 12.5,
+                fontSize: AppText.label,
                 color: scheme.onSurface)),
         const SizedBox(height: AppSpacing.sm),
         Text(context.l10n.inTheLoop, style: Theme.of(context).textTheme.titleSmall),
@@ -237,7 +237,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
         Text(
             context.l10n.peopleOfThisPlatformReachOnly,
             style: TextStyle(
-                fontSize: 12.5, color: scheme.onSurfaceVariant, height: 1.35)),
+                fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.35)),
       ]),
     );
   }
@@ -294,7 +294,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
               godot
                   ? context.l10n.theNextBuildCarriesTheGodot
                   : context.l10n.offAScene3dShowsItsPlaceholder,
-              style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
         ),
         const SizedBox(height: AppSpacing.xs),
         if (client.isNotEmpty) ...[
@@ -322,7 +322,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
           SelectableText(link,
               style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: 12.5,
+                  fontSize: AppText.label,
                   color: scheme.onSurface)),
           const SizedBox(height: AppSpacing.xs),
         ],
@@ -343,7 +343,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
                 maxLines: 8,
                 style: TextStyle(
                     fontFamily: 'monospace',
-                    fontSize: 11.5,
+                    fontSize: AppText.small,
                     color: scheme.onSurfaceVariant)),
         ] else if (client.isEmpty)
           Text(context.l10n.notBuiltYet,
@@ -451,7 +451,7 @@ class _PlatformsState extends _LoadedState<_Platforms> {
               context.l10n.authRegisterLoginOauthWithPlatform("${platform['slug']}"),
               style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: 12.5,
+                  fontSize: AppText.label,
                   color: scheme.onSurface)),
         ]),
       ),
@@ -562,14 +562,14 @@ class _PlatformState extends _LoadedState<_Platform> {
               'Content-Type: application/json',
               style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: 12.5,
+                  fontSize: AppText.label,
                   color: scheme.onSurface,
                   height: 1.45)),
           const SizedBox(height: AppSpacing.sm),
           Text(
               context.l10n.actionsAcrossNamespacesNodeAdministrationAdm(_count(total), namespaces.length),
               style: TextStyle(
-                  fontSize: 12.5, color: scheme.onSurfaceVariant)),
+                  fontSize: AppText.label, color: scheme.onSurfaceVariant)),
         ]),
       ),
       TextField(

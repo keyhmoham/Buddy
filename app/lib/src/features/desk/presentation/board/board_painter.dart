@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_text.dart';
 import '../../domain/desk_board.dart';
 import 'board_geometry.dart';
 import 'board_palette.dart';
@@ -158,7 +159,7 @@ class BoardLinesPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(fontSize: 13, color: scheme.onSurface, fontWeight: FontWeight.w500),
+        style: TextStyle(fontSize: AppText.label, color: scheme.onSurface, fontWeight: FontWeight.w500),
       ),
       textDirection: TextDirection.ltr,
       maxLines: 2,
@@ -166,7 +167,7 @@ class BoardLinesPainter extends CustomPainter {
     )..layout(maxWidth: 180);
     final box = RRect.fromRectAndRadius(
       Rect.fromCenter(center: at, width: tp.width + 14, height: tp.height + 8),
-      const Radius.circular(8),
+      const Radius.circular(12),
     );
     canvas.drawRRect(box, Paint()..color = scheme.surface);
     canvas.drawRRect(
@@ -305,7 +306,7 @@ class BoardInkPainter extends CustomPainter {
       }
       if (p.snap != null) {
         canvas.drawRRect(
-          RRect.fromRectAndRadius(p.snap!.inflate(4), const Radius.circular(8)),
+          RRect.fromRectAndRadius(p.snap!.inflate(4), const Radius.circular(12)),
           Paint()
             ..color = scheme.primary
             ..style = PaintingStyle.stroke

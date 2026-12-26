@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../data/tools_api.dart';
 import '../mcp_app/mcp_app_frame.dart';
@@ -151,13 +152,13 @@ class _McpAppViewState extends State<McpAppView> {
             Icon(AppIcons.circleAlert, color: scheme.error),
             const SizedBox(height: 8),
             Text(context.l10n.theAppCouldNotOpen,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+                style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Text('$_error',
                 textAlign: TextAlign.center,
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 12),
             FilledButton.tonal(onPressed: _load, child: Text(context.l10n.retry)),
           ]),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/reaction_choices.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -76,7 +77,7 @@ class _ActionsSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: Text(previewOf(message), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 13)),
+              child: Text(previewOf(message), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.label)),
             ),
           ),
           if (reactions case final choices?)
@@ -105,7 +106,7 @@ Future<void> showMessageDetails(BuildContext context, BridgedMessage m, String p
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.xs, AppSpacing.lg, AppSpacing.lg),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(context.l10n.messageDetails, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+            Text(context.l10n.messageDetails, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: AppSpacing.sm),
             _row(context, appL10n.data('From'), m.sender.me ? appL10n.data('You') : senderLabel(m, null, appL10n.data('Unknown'))),
             _row(context, appL10n.data('Sent'), '${dayLabel(m.at)} · ${clock(m.at)}'),
@@ -144,7 +145,7 @@ Widget _reactionRow(BuildContext context, BridgedReaction r) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(children: [
-      Text(r.key, style: const TextStyle(fontSize: 22)),
+      Text(r.key, style: const TextStyle(fontSize: AppText.heading)),
       const SizedBox(width: AppSpacing.sm),
       Expanded(child: Text(who, style: TextStyle(color: scheme.onSurface))),
     ]),

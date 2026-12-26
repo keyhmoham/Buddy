@@ -1434,7 +1434,7 @@ class _FreeDeskState extends State<FreeDesk>
     final narrow = _narrow;
     final reset = InkWell(
       key: const ValueKey('board-zoom-reset'),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(12),
       onTap: () => _glideTo(Offset(0, widget.topInset), 1),
       child: Tooltip(
         message: context.l10n.resetZoom,

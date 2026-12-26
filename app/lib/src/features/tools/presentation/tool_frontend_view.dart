@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../elpian/elpian.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../desk/presentation/compact_summary.dart';
@@ -190,7 +191,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
                 Text(context.l10n.connectYourAccount2(account),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w800)),
+                        fontSize: AppText.lead, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 6),
                 Text(
                     context.l10n.everyoneInThisSpaceUsesIt,
@@ -314,11 +315,11 @@ class _FrontendError extends StatelessWidget {
           Icon(AppIcons.circleAlert, color: scheme.error),
           const SizedBox(height: 8),
           Text(context.l10n.couldNotOpenTheApp,
-              style: const TextStyle(fontWeight: FontWeight.w800)),
+              style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text('$error',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 12),
           FilledButton.tonal(onPressed: onRetry, child: Text(context.l10n.retry)),
         ]),

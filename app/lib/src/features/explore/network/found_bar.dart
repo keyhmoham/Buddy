@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart' show GatewayException;
 import '../../../data/models/messenger_find.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -53,7 +54,7 @@ class FoundPostBar extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 40, minWidth: 48),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Icon(icon, size: 19, color: c)),
-              if (n > 0) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: ExcludeSemantics(child: Text(shortCount(context, n), style: TextStyle(fontSize: 12.5, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: c)))),
+              if (n > 0) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: ExcludeSemantics(child: Text(shortCount(context, n), style: TextStyle(fontSize: AppText.label, fontWeight: on ? FontWeight.w700 : FontWeight.w400, color: c)))),
             ]),
           ),
         ),
@@ -147,8 +148,8 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Text(widget.quote ? exploreText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : exploreText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-        if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant))),
+        Text(widget.quote ? exploreText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : exploreText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
         const SizedBox(height: 12),
         TextField(
           key: const ValueKey('found-reply-text'),
@@ -159,11 +160,11 @@ class _FoundReplySheetState extends State<FoundReplySheet> {
           textDirection: text.isEmpty ? null : textDirectionOf(text),
           decoration: InputDecoration(hintText: exploreText(context, 'Write here', 'اینجا بنویسید')),
         ),
-        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(fontSize: 12.5, color: scheme.error))),
+        if (_error.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error, style: TextStyle(fontSize: AppText.label, color: scheme.error))),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: Text(exploreText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant))),
-          Text(countOf(context, left), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: left < 0 ? scheme.error : scheme.onSurfaceVariant)),
+          Expanded(child: Text(exploreText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
+          Text(countOf(context, left), style: TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w600, color: left < 0 ? scheme.error : scheme.onSurfaceVariant)),
           const SizedBox(width: 12),
           FilledButton(
             key: const ValueKey('found-reply-send'),

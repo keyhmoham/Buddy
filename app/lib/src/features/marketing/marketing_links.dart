@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/panel_header.dart';
 import '../../shared/widgets/panel_scaffold.dart';
@@ -23,7 +24,7 @@ Future<void> showMarketingPage(
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
           children: [
-            Text(body, style: const TextStyle(height: 1.45, fontSize: 15)),
+            Text(body, style: const TextStyle(height: 1.45, fontSize: AppText.body)),
           ],
         ),
       ),
@@ -52,12 +53,12 @@ class MarketingLinkRow extends StatelessWidget {
       children: [
         TextButton(
           onPressed: () => showMarketingPage(context,
-              title: context.l10n.pricing, body: pricingBlurb),
+              title: context.l10n.pricing, body: context.l10n.data(pricingBlurb)),
           child: Text(context.l10n.pricing),
         ),
         TextButton(
           onPressed: () => showMarketingPage(context,
-              title: context.l10n.howItWorks, body: howItWorksBlurb),
+              title: context.l10n.howItWorks, body: context.l10n.data(howItWorksBlurb)),
           child: Text(context.l10n.howItWorks),
         ),
       ],

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/bot.dart';
 import '../../../data/services/buddy_service.dart';
@@ -129,7 +130,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
   /// runs with each person's own account. A cancelled sign-in takes the app
   /// back out, so the space only gets apps the person finished adding.
   Future<void> _attach(String botId, String name, String auth) async {
-    setState(() => _step = 'Adding $name…');
+    setState(() => _step = inLanguage('Adding $name…', 'افزودن $name…'));
     await widget.service.addBotToSpace(widget.spaceId, botId);
     if (!mounted) return;
     setState(() => _step = null);
@@ -164,7 +165,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
       _error = null;
     });
     try {
-      await _attach(t.id, t.name.isEmpty ? 'this app' : t.name, t.auth);
+      await _attach(t.id, t.name.isEmpty ? appL10n.data('this app') : t.name, t.auth);
     } catch (e) {
       if (mounted) {
         setState(() {
@@ -183,7 +184,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
     final url = _url.text.trim();
     var name = _name.text.trim();
     if (!RegExp(r'^https?://', caseSensitive: false).hasMatch(url)) {
-      setState(() => _error = 'Paste the server’s https address.');
+      setState(() => _error = appL10n.data('Paste the server’s https address.'));
       return;
     }
     if (name.isEmpty) name = Uri.tryParse(url)?.host ?? context.l10n.myApp;
@@ -247,7 +248,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
                 decoration: ShapeDecoration(
                   color: ThemeRoles.wellFill(context),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(16)),
                 ),
                 child: Icon(AppIcons.puzzle,
                     color: ThemeRoles.wellInk(context), size: 22),
@@ -256,16 +257,16 @@ class _AddAppDialogState extends State<AddAppDialog> {
               Expanded(
                 child: Text(context.l10n.addAnApp,
                     style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: AppText.heading,
                         height: 1.15,
                         letterSpacing: -.3,
-                        fontWeight: FontWeight.w800)),
+                        fontWeight: FontWeight.w700)),
               ),
             ]),
             const SizedBox(height: 8),
             Text(context.l10n.appsGiveThisSpaceSAgents,
                 style: TextStyle(
-                    fontSize: 13, height: 1.4, color: scheme.onSurfaceVariant)),
+                    fontSize: AppText.label, height: 1.4, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 14),
             McpDirectoryView(
               service: widget.service,
@@ -278,7 +279,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
             ),
             const Divider(height: 28),
             Text(context.l10n.onThisNode,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+                style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             if (_loading)
               const SkeletonList(itemCount: 3, padding: EdgeInsets.zero)
@@ -311,7 +312,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
                 ),
             const Divider(height: 28),
             Text(context.l10n.orConnectAnMcpServerBy,
-                style: const TextStyle(fontWeight: FontWeight.w800)),
+                style: const TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             TextField(
                 controller: _name,

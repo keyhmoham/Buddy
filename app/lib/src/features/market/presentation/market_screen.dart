@@ -746,7 +746,7 @@ class _AddToDialogState extends State<_AddToDialog> {
                   child: Text(
                     context.l10n.addToASpace,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                      fontWeight: FontWeight.w700,
                       letterSpacing: -.3,
                     ),
                   ),

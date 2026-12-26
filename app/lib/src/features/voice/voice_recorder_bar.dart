@@ -6,6 +6,7 @@ import 'package:just_audio/just_audio.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
+import '../../core/theme/app_text.dart';
 import '../../shared/widgets/audio_waveform.dart';
 import 'voice_model.dart';
 import 'voice_recorder.dart';
@@ -215,7 +216,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
                             style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: scheme.onSurfaceVariant,
-                              fontSize: 12,
+                              fontSize: AppText.small,
                             ),
                           ),
                         ],

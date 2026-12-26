@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/layout/breakpoints.dart';
+import '../../core/theme/app_text.dart';
 
 /// Shared body chrome for modal panels (My bots, Market, Requests, …).
 ///
@@ -60,9 +61,9 @@ class SectionLabel extends StatelessWidget {
     return Text(
       text.toUpperCase(),
       style: TextStyle(
-        fontSize: 11,
+        fontSize: AppText.small,
         letterSpacing: 1.1,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
         color: scheme.onSurfaceVariant,
       ),
     );

@@ -356,7 +356,7 @@ class RowSkeleton extends StatelessWidget {
             height: AppMetrics.row,
             child: Row(children: [
               const SizedBox(width: 12),
-              Container(width: AppMetrics.avatar, height: AppMetrics.avatar, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(14))),
+              Container(width: AppMetrics.avatar, height: AppMetrics.avatar, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(16))),
               const SizedBox(width: AppMetrics.rowGap),
               Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [bar(w, 11), const SizedBox(height: 8), bar(w * .7, 9)]),
             ]),

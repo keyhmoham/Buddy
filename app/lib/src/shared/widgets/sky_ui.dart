@@ -1015,7 +1015,7 @@ extension on FeatureStageCard {
                                 Text(
                                   badge.label,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: AppText.label,
                                     fontWeight: FontWeight.w700,
                                     color: badge.primary ? fill : ink,
                                   ),
@@ -1099,8 +1099,8 @@ class DockedBanner extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    fontSize: AppText.body,
                     letterSpacing: -.2,
                   ),
                 ),
@@ -1109,7 +1109,7 @@ class DockedBanner extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: AppText.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

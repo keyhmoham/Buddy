@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
@@ -97,7 +98,7 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
                 _Copy(context.l10n.secret, '${out['secret']}'),
                 Text(
                   context.l10n.theSecretIsShownOnlyNow,
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: AppText.small),
                 ),
               ],
             ],
@@ -185,12 +186,12 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
                     ),
                   ],
                 ),
-                Text(_when(r), style: const TextStyle(fontSize: 12)),
+                Text(_when(r), style: const TextStyle(fontSize: AppText.small)),
                 const SizedBox(height: 4),
                 Text('${r['instruction']}'),
                 Text(
                   context.l10n.firedTimes("${r['fired'] ?? 0}", '${r['last_result'] ?? ''}'.isEmpty ? '' : ' · ${r['last_result']}'),
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: AppText.small),
                 ),
                 Wrap(
                   children: [
@@ -238,7 +239,7 @@ class _Copy extends StatelessWidget {
               Text(
                 label,
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -295,7 +296,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
 
   void _submit() {
     if (name.text.trim().isEmpty || instruction.text.trim().isEmpty) {
-      setState(() => error = 'Name it and say what the agent does.');
+      setState(() => error = appL10n.data('Name it and say what the agent does.'));
       return;
     }
     final out = <String, dynamic>{
@@ -322,7 +323,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
         case 'number':
           final n = int.tryParse(v);
           if (n == null) {
-            setState(() => error = '${f['label']} is a number.');
+            setState(() => error = inLanguage('${f['label']} is a number.', '«${f['label']}» باید عدد باشد.'));
             return;
           }
           out[key] = n;
@@ -330,7 +331,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
           try {
             if (jsonDecode(v) is! Map) throw const FormatException();
           } catch (_) {
-            setState(() => error = '${f['label']} is a JSON object.');
+            setState(() => error = inLanguage('${f['label']} is a JSON object.', '«${f['label']}» باید شیء JSON باشد.'));
             return;
           }
           out[key] = v;
@@ -407,7 +408,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
                       child: Text(
                         g.key,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: AppText.small,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -432,7 +433,7 @@ class _ResponsibilityDialogState extends State<_ResponsibilityDialog> {
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
                   '${s['help'] ?? ''}',
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: AppText.small),
                 ),
               ),
               for (final f in jsonList(s['fields'])) _field(f),

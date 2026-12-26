@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import 'phone_countries.dart';
 
@@ -47,9 +49,9 @@ class PhoneNumberField extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(country.flag, style: const TextStyle(fontSize: 22)),
+              Text(country.flag, style: const TextStyle(fontSize: AppText.heading)),
               const SizedBox(width: 6),
-              Text(country.dialLabel, style: const TextStyle(fontSize: 15)),
+              Text(country.dialLabel, style: const TextStyle(fontSize: AppText.body)),
               const Icon(AppIcons.chevronDown),
             ]),
           ),
@@ -94,7 +96,7 @@ class _CountryListState extends State<_CountryList> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
           child: TextField(
             autofocus: false,
-            decoration: const InputDecoration(prefixIcon: Icon(AppIcons.search), hintText: 'Search'),
+            decoration: InputDecoration(prefixIcon: Icon(AppIcons.search), hintText: appL10n.data('Search')),
             onChanged: (v) => setState(() => _q = v),
           ),
         ),
@@ -106,7 +108,7 @@ class _CountryListState extends State<_CountryList> {
               return ListTile(
                 key: ValueKey('country-${c.iso}'),
                 dense: true,
-                leading: Text(c.flag, style: const TextStyle(fontSize: 24)),
+                leading: Text(c.flag, style: const TextStyle(fontSize: AppText.title)),
                 title: Text(c.name),
                 trailing: Text(c.dialLabel),
                 selected: c == widget.selected,

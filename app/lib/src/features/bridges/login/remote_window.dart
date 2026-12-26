@@ -284,7 +284,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
               style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 8),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
             child: SizedBox(
               width: _boxW,
               height: boxH,

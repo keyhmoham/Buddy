@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' as intl;
 
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
@@ -256,7 +257,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
     if (p == null && !_known) return const SizedBox.shrink();
     final a = _about;
     final scheme = Theme.of(context).colorScheme;
-    final quiet = TextStyle(fontSize: 13, color: scheme.onSurfaceVariant);
+    final quiet = TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant);
     final facts = _facts(context, p);
     final about = a.text;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -272,7 +273,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Flexible(child: Text(a.title, textDirection: textDirectionOf(a.title), maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 18))),
+                      Flexible(child: Text(a.title, textDirection: textDirectionOf(a.title), maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, fontSize: AppText.heading))),
                       if (a.verified) Padding(padding: const EdgeInsetsDirectional.only(start: 5), child: Icon(AppIcons.badgeCheck, size: 17, color: scheme.primary, semanticLabel: exploreText(context, 'Verified', 'تأیید شده'))),
                     ]),
                     if (a.handle.isNotEmpty)
@@ -306,7 +307,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                   padding: const EdgeInsets.only(top: 14),
                   child: FilledButton(key: const ValueKey('found-page-act'), onPressed: () => unawaited(widget.actions.leave(context, p.actUrl)), child: Text(p.act == 'install' ? exploreText(context, 'Add it on Discord', 'افزودن در دیسکورد') : exploreText(context, 'Join on Discord', 'عضویت در دیسکورد'))),
                 ),
-              if (p != null && _why(context, p).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_why(context, p), style: TextStyle(fontSize: 12, height: 1.45, color: scheme.onSurfaceVariant))),
+              if (p != null && _why(context, p).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_why(context, p), style: TextStyle(fontSize: AppText.small, height: 1.45, color: scheme.onSurfaceVariant))),
             ]),
           ),
         ]),
@@ -338,9 +339,9 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
   List<Widget> _facts(BuildContext context, FoundPage? p) {
     final scheme = Theme.of(context).colorScheme;
     Widget one(String n, String label) => Text.rich(TextSpan(children: [
-          if (n.isNotEmpty) TextSpan(text: '$n ', style: TextStyle(fontWeight: FontWeight.w800, color: scheme.onSurface)),
+          if (n.isNotEmpty) TextSpan(text: '$n ', style: TextStyle(fontWeight: FontWeight.w700, color: scheme.onSurface)),
           TextSpan(text: label),
-        ], style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)));
+        ], style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)));
     return [
       for (final (key, v) in p?.facts ?? const <(String, int)>[])
         if (key == 'joined')
@@ -389,8 +390,8 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 7),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(name, textDirection: TextDirection.ltr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: scheme.primary)),
-                    if (text.isNotEmpty) Text(text, textDirection: textDirectionOf(text), style: TextStyle(fontSize: 12.5, height: 1.4, color: scheme.onSurfaceVariant)),
+                    Text(name, textDirection: TextDirection.ltr, style: TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body, color: scheme.primary)),
+                    if (text.isNotEmpty) Text(text, textDirection: textDirectionOf(text), style: TextStyle(fontSize: AppText.label, height: 1.4, color: scheme.onSurfaceVariant)),
                   ]),
                 ),
             ]),
@@ -401,7 +402,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         Padding(
           padding: const EdgeInsets.only(top: 12),
           child: Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final t in p.tags) Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(20)), child: Text(t, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant))),
+            for (final t in p.tags) Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(20)), child: Text(t, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
           ]),
         ),
       if (p.links.isNotEmpty)
@@ -511,7 +512,7 @@ class _Label extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 6), child: Text(text, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurfaceVariant)));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsetsDirectional.fromSTEB(4, 14, 4, 6), child: Text(text, style: TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant)));
 }
 
 /// A network that opens a chat only with a first message: it is written here.

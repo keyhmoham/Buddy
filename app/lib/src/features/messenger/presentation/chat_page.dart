@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/buddy_tokens.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../../app_dependencies.dart';
@@ -1234,10 +1235,10 @@ class _ChatPageState extends State<ChatPage> {
             ? context.l10n.yourPersonalAssistant
             : chat.direct
                 ? (peer == null
-                    ? 'Direct chat'
+                    ? appL10n.data('Direct chat')
                     : [
                         if (peer.handle.isNotEmpty) '@${peer.handle}',
-                        peer.isAgent ? 'Agent' : 'Direct chat',
+                        peer.isAgent ? appL10n.data('Agent') : appL10n.data('Direct chat'),
                       ].join(' · '))
                 : chat.spaceName,
         memberNames: {
@@ -1585,7 +1586,7 @@ class _AgentVoiceSheet extends StatelessWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                   ),
                   const SizedBox(height: 4),
@@ -1600,7 +1601,7 @@ class _AgentVoiceSheet extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: failed ? scheme.error : scheme.onSurfaceVariant,
-                        fontSize: 13,
+                        fontSize: AppText.label,
                       ),
                     ),
                   ],
@@ -1611,13 +1612,13 @@ class _AgentVoiceSheet extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           if (voice.heard.isNotEmpty)
-                            Text('You: ${voice.heard}',
-                                style: const TextStyle(fontSize: 14)),
+                            Text(appL10n.youColonText(voice.heard),
+                                style: const TextStyle(fontSize: AppText.body)),
                           if (voice.said.isNotEmpty) ...[
                             const SizedBox(height: 10),
                             Text('$title: ${voice.said}',
                                 style: const TextStyle(
-                                    fontSize: 14,
+                                    fontSize: AppText.body,
                                     fontWeight: FontWeight.w600)),
                           ],
                         ],
@@ -1737,7 +1738,7 @@ class ChatAvatar extends StatelessWidget {
           backgroundColor: flat ? Colors.transparent : Color.alphaBlend(tone.withValues(alpha: .16), scheme.surface),
           child: flat ? LetterTile(chat.title, size: size) : Text(
             _avatarInitial(chat.title),
-            style: TextStyle(fontSize: radius * .8, fontWeight: FontWeight.w800, color: tone),
+            style: TextStyle(fontSize: radius * .8, fontWeight: FontWeight.w700, color: tone),
           ),
         ),
       );
@@ -1796,7 +1797,7 @@ class ChatAvatar extends StatelessWidget {
             _avatarInitial(name),
             style: TextStyle(
               fontSize: radius * .8,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: tone ?? ThemeRoles.wellInk(context),
             ),
           ),
@@ -1812,7 +1813,7 @@ class ChatAvatar extends StatelessWidget {
       child: Text(_avatarInitial(label, fallback: '#'),
           style: TextStyle(
               fontSize: radius * .8,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: ThemeRoles.wellInk(context))),
     );
     return HaloRing(

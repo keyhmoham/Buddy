@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_surface.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
@@ -62,7 +63,7 @@ class _PetCreatorState extends State<PetCreator> {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 13,
+          fontSize: AppText.label,
           fontWeight: FontWeight.w500,
           color: scheme.onSurfaceVariant,
         ),
@@ -112,7 +113,7 @@ class _PetCreatorState extends State<PetCreator> {
                     Text(
                       name,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         fontWeight: FontWeight.w500,
                         color: on ? hex : scheme.onSurface,
                       ),
@@ -136,7 +137,7 @@ class _PetCreatorState extends State<PetCreator> {
                     child: Text(
                       l.petAdmin.toUpperCase(),
                       style: TextStyle(
-                        fontSize: 9,
+                        fontSize: AppText.small,
                         fontWeight: FontWeight.w700,
                         letterSpacing: .3,
                         color: scheme.onPrimary,
@@ -183,7 +184,7 @@ class _PetCreatorState extends State<PetCreator> {
               const SizedBox(height: gap),
               Text(
                 l.petGiveTap,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: gap),
               GestureDetector(
@@ -209,7 +210,7 @@ class _PetCreatorState extends State<PetCreator> {
                     child: Text(
                       l.petSurprise,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.label,
                         fontWeight: FontWeight.w700,
                         color: hex,
                       ),
@@ -250,7 +251,7 @@ class _PetCreatorState extends State<PetCreator> {
                     child: Text(
                       text,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         fontWeight: FontWeight.w500,
                         color: _mood == id ? hex : scheme.onSurfaceVariant,
                       ),

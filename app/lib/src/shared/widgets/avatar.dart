@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_text.dart';
 import '../../core/theme/design_palette.dart';
 import '../../core/theme/halo_ring_cache.dart';
 import '../../core/theme/theme_chrome.dart';
@@ -77,7 +78,7 @@ class AppAvatar extends StatelessWidget {
             foregroundImage: picture,
             child: Text(text,
                 style: TextStyle(
-                    color: color, fontWeight: FontWeight.w800, fontSize: 12)),
+                    color: color, fontWeight: FontWeight.w700, fontSize: AppText.small)),
           );
     return HaloRing(
       identity: ringId,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/models/messenger_find.dart';
@@ -32,7 +33,7 @@ class FoundPostView extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = post, m = h.message;
     final scheme = Theme.of(context).colorScheme;
-    final quiet = TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant);
+    final quiet = TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant);
     final author = h.author.isEmpty ? null : () => onOpen(_author);
     final note = h.pinned
         ? (AppIcons.pinFilled, exploreText(context, 'Pinned', 'سنجاق‌شده'))
@@ -133,7 +134,7 @@ class FoundPostMedia extends StatelessWidget {
       child: SensitiveCover(
         covered: post.sensitive,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           child: LayoutBuilder(
             builder: (context, box) => post.message?.kind == 'video' && media != null ? _video(context, media, box.maxWidth) : _album(context, all, box.maxWidth),
           ),
@@ -199,7 +200,7 @@ class FoundPostMedia extends StatelessWidget {
 
 BoxDecoration _frame(BuildContext context) => BoxDecoration(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .6)),
     );
 
@@ -226,13 +227,13 @@ class _CardView extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(title, textDirection: textDirectionOf(title), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, height: 1.3)),
-                if (card.text.isNotEmpty) Text(card.text, textDirection: textDirectionOf(card.text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                Text(title, textDirection: textDirectionOf(title), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w700, height: 1.3)),
+                if (card.text.isNotEmpty) Text(card.text, textDirection: textDirectionOf(card.text), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
                 const SizedBox(height: 3),
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   Icon(AppIcons.externalLink, size: 12, color: scheme.onSurfaceVariant),
                   const SizedBox(width: 4),
-                  Flexible(child: Text(host, textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant))),
+                  Flexible(child: Text(host, textDirection: TextDirection.ltr, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
                 ]),
               ]),
             ),
@@ -265,9 +266,9 @@ class _QuoteView extends StatelessWidget {
             RowAvatar(name: q.title, url: q.avatar.isEmpty ? null : api.mediaUrlNow(q.avatar), size: 22),
             const SizedBox(width: 8),
             Flexible(child: _NameLine(name: q.title, verified: q.verified, size: 13)),
-            if (q.message != null) ...[const SizedBox(width: 8), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant))],
+            if (q.message != null) ...[const SizedBox(width: 8), Text(foundWhen(context, q.message!.ts), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))],
           ]),
-          if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 6, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, height: 1.4))),
+          if (body.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(body, textDirection: textDirectionOf(body), maxLines: 6, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.label, height: 1.4))),
           FoundPostMedia(post: q, api: api),
         ]),
       ),

@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/bot.dart';
@@ -391,19 +392,19 @@ class _NextRunBanner extends StatelessWidget {
                   TextSpan(text: context.l10n.nextRun),
                   TextSpan(
                       text: name.isEmpty ? context.l10n.untitledRoutine : name,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
+                      style: const TextStyle(fontWeight: FontWeight.w700)),
                 ]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w600),
               ),
             ),
             const SizedBox(width: 8),
             Text(next == null ? '—' : fmtRel(next, now),
                 style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.label,
+                    fontWeight: FontWeight.w700,
                     color: scheme.primary)),
             const SizedBox(width: 4),
             Icon(AppIcons.chevronForward, color: scheme.onSurfaceVariant),
@@ -439,14 +440,14 @@ class _Empty extends StatelessWidget {
             decoration: ShapeDecoration(
                 color: ThemeRoles.wellFill(context),
                 shape: RoundedRectangleBorder(
-                    borderRadius: AppShape.borderRadius(context, 24))),
+                    borderRadius: AppShape.borderRadius(context, 28))),
             child: Icon(icon, size: 34, color: ThemeRoles.wellInk(context)),
           ),
           const SizedBox(height: 16),
           Text(title,
               textAlign: TextAlign.center,
               style:
-                  const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
           Text(body,
               textAlign: TextAlign.center,
@@ -504,7 +505,7 @@ class _RoutineCard extends StatelessWidget {
                 .clamp(0.0, 1.0)
             : null;
 
-    final meta = TextStyle(fontSize: 12, color: scheme.onSurfaceVariant);
+    final meta = TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant);
     Widget metaItem(IconData i, String text, {bool emphasize = false}) =>
         Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(i,
@@ -552,7 +553,7 @@ class _RoutineCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w700)),
+                                fontSize: AppText.body, fontWeight: FontWeight.w700)),
                       ),
                       const SizedBox(width: 8),
                       _StatusPill(label: label, color: color, icon: icon),
@@ -563,7 +564,7 @@ class _RoutineCard extends StatelessWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 14,
+                              fontSize: AppText.body,
                               height: 1.4,
                               color: scheme.onSurfaceVariant)),
                     ],
@@ -595,7 +596,7 @@ class _RoutineCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(context.l10n.untilNextRun((progress * 100).round()),
-                          style: meta.copyWith(fontSize: 11)),
+                          style: meta.copyWith(fontSize: AppText.small)),
                     ],
                     if (lastResult.isNotEmpty) ...[
                       const SizedBox(height: 10),
@@ -703,7 +704,7 @@ class _StatusPill extends StatelessWidget {
           const SizedBox(width: 4),
           Text(label,
               style: TextStyle(
-                  fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: AppText.small, fontWeight: FontWeight.w700, color: color)),
         ]),
       );
 }
@@ -865,7 +866,10 @@ DateTime? _parseT(Object? v) {
 }
 
 /// Renders a duration in seconds as a compact human string.
-String fmtDur(int seconds) {
+String fmtDur(int seconds) =>
+    appDigits(_fmtDurText(seconds));
+
+String _fmtDurText(int seconds) {
   if (seconds <= 0) return '0s';
   if (seconds < 60) return '${seconds}s';
   if (seconds < 3600) {
@@ -879,7 +883,10 @@ String fmtDur(int seconds) {
 }
 
 /// Renders a time relative to [now] (e.g. "in 5m", "2m ago").
-String fmtRel(DateTime t, DateTime now) {
+String fmtRel(DateTime t, DateTime now) =>
+    appDigits(_fmtRelText(t, now));
+
+String _fmtRelText(DateTime t, DateTime now) {
   final d = t.difference(now);
   if (d.isNegative) {
     final ago = d.abs();

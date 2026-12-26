@@ -894,8 +894,8 @@ Widget _buildSettingStatus(_AppPageContentState state, Map<String, dynamic> sett
                       ? state.context.l10n.partlyInEffect
                       : state.context.l10n.notInEffect,
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.lead,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 2),

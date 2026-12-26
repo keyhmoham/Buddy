@@ -156,7 +156,7 @@ Widget _buildHealthPage(_AppPageContentState state) {
                                       ),
                                       decoration: BoxDecoration(
                                         color: ThemeRoles.selectedFill(context),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,
@@ -171,7 +171,7 @@ Widget _buildHealthPage(_AppPageContentState state) {
                                             child: AdminText(
                                               'Fix: $fix',
                                               style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: AppText.small,
                                                 color:
                                                     ThemeRoles.selectedInk(context),
                                                 fontWeight: FontWeight.w600,
@@ -236,7 +236,7 @@ Widget _buildNodePage(_AppPageContentState state) {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: AppText.lead,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -740,7 +740,7 @@ Widget _buildLogsPage(_AppPageContentState state) {
                             color: Theme.of(
                               state.context,
                             ).colorScheme.onSurfaceVariant,
-                            fontSize: 12,
+                            fontSize: AppText.small,
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -780,7 +780,7 @@ Widget _buildLogsPage(_AppPageContentState state) {
                               style: TextStyle(
                                 color: color,
                                 fontFamily: 'monospace',
-                                fontSize: 11.5,
+                                fontSize: AppText.small,
                                 height: 1.55,
                               ),
                             );

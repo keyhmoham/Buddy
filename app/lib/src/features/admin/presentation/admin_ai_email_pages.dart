@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/skeleton.dart';
 import 'admin_widgets.dart';
@@ -246,7 +247,7 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
             child: SingleChildScrollView(
               child: SelectableText(
                 body,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small),
               ),
             ),
           ),

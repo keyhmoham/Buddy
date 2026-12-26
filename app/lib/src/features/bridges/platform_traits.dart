@@ -97,7 +97,7 @@ class PlatformBadge extends StatelessWidget {
       height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: t.color, shape: BoxShape.circle),
-      child: Text(t.short, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: size * .36)),
+      child: Text(t.short, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: size * .36)),
     );
   }
 }

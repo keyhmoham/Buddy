@@ -7,6 +7,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/buddy_tokens.dart';
 
 class VizPalette {
@@ -197,10 +198,10 @@ class VizPalette {
 /// tokens, never the series color.
 class VizText {
   static TextStyle label(VizPalette p) =>
-      p.font(TextStyle(fontSize: 11, color: p.textSecondary, height: 1.2));
+      p.font(TextStyle(fontSize: AppText.small, color: p.textSecondary, height: 1.2));
 
   static TextStyle value(VizPalette p) => p.font(TextStyle(
-      fontSize: 12,
+      fontSize: AppText.small,
       color: p.textPrimary,
       fontWeight: FontWeight.w500,
       height: 1.2,
@@ -208,7 +209,7 @@ class VizText {
 
   static TextStyle title(VizPalette p) => p.font(
     TextStyle(
-      fontSize: 16,
+      fontSize: AppText.lead,
       color: p.textPrimary,
       fontWeight: FontWeight.w600,
       height: 1.25,
@@ -216,5 +217,5 @@ class VizText {
   );
 
   static TextStyle subtitle(VizPalette p) =>
-      p.font(TextStyle(fontSize: 12, color: p.textSecondary));
+      p.font(TextStyle(fontSize: AppText.small, color: p.textSecondary));
 }

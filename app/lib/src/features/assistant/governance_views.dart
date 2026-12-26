@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../shared/widgets/avatar_face.dart';
@@ -50,7 +51,7 @@ class _Section extends StatelessWidget {
                       Text(
                         title,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: AppText.lead,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -.1,
                         ),
@@ -60,7 +61,7 @@ class _Section extends StatelessWidget {
                         Text(
                           subtitle!,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.small,
                             height: 1.3,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -100,7 +101,7 @@ class _Empty extends StatelessWidget {
             decoration: ShapeDecoration(
               color: ThemeRoles.wellFill(context),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
               ),
             ),
             child: Icon(
@@ -114,7 +115,7 @@ class _Empty extends StatelessWidget {
           Text(
             body,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -237,7 +238,7 @@ class _SecretsViewState extends State<SecretsView> {
                           'governance',
                           'secret_delete',
                           {'id': s['id']},
-                          'Deleted',
+                          appL10n.data('Deleted'),
                         );
                         if (out != null) await _load();
                       },

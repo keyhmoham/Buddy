@@ -132,20 +132,20 @@ List<BoardSlot> packBoard(List<BoardSpan> spans, int columns) {
 /// The outline of a widget of [shape].
 ShapeBorder boardShape(String shape) => switch (shape) {
   'squircle' => const ContinuousRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(64)),
+    borderRadius: BorderRadius.all(Radius.circular(999)),
   ),
   'pill' => const StadiumBorder(),
   'circle' => const CircleBorder(),
   'leaf' => const RoundedRectangleBorder(
     borderRadius: BorderRadiusDirectional.only(
-      topStart: Radius.circular(44),
-      bottomEnd: Radius.circular(44),
+      topStart: Radius.circular(999),
+      bottomEnd: Radius.circular(999),
       topEnd: Radius.circular(12),
       bottomStart: Radius.circular(12),
     ),
   ),
   _ => const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(26)),
+    borderRadius: BorderRadius.all(Radius.circular(28)),
   ),
 };
 
@@ -836,7 +836,7 @@ class _WindowSheet extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800),
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         if (subtitle.isNotEmpty)
                           Text(
@@ -980,7 +980,7 @@ class _WidgetMenuState extends State<_WidgetMenu> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: text.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(

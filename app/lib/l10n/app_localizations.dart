@@ -810,7 +810,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Item {value}'**
-  String item(Object value);
+  String item(num value);
 
   /// No description provided for @details.
   ///
@@ -1212,7 +1212,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{value} rooms · You\'\'re here'**
-  String roomsYouReHere(Object value);
+  String roomsYouReHere(num value);
 
   /// No description provided for @newWorkspace.
   ///
@@ -1512,7 +1512,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{available} credits available'**
-  String creditsAvailable(Object available);
+  String creditsAvailable(num available);
 
   /// No description provided for @customizeAvatar.
   ///
@@ -2640,7 +2640,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} provisioned accounts'**
-  String provisionedAccounts(Object count);
+  String provisionedAccounts(num count);
 
   /// No description provided for @noDirectoryPeopleYet.
   ///
@@ -2785,9 +2785,9 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{integer} added · {integer2} updated · {integer3} unchanged, at Vercel\'\'s price +{compactDecimal}%.'**
   String addedUpdatedUnchangedAtVercelS(
-    Object integer,
-    Object integer2,
-    Object integer3,
+    num integer,
+    num integer2,
+    num integer3,
     Object compactDecimal,
   );
 
@@ -2795,14 +2795,14 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} need a price before they are served: {value}{value2}'**
-  String needAPriceBeforeTheyAre(Object count, Object value, Object value2);
+  String needAPriceBeforeTheyAre(num count, Object value, Object value2);
 
   /// No description provided for @importedBeforeAreNoLongerListed.
   ///
   /// In en, this message translates to:
   /// **'{count} imported before are no longer listed by Vercel (kept, remove them if unused): {value}{value2}'**
   String importedBeforeAreNoLongerListed(
-    Object count,
+    num count,
     Object value,
     Object value2,
   );
@@ -3063,7 +3063,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} agents on this node'**
-  String agentsOnThisNode(Object count);
+  String agentsOnThisNode(num count);
 
   /// No description provided for @importCatalogue.
   ///
@@ -3219,7 +3219,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Apps ({count})'**
-  String apps2(Object count);
+  String apps2(num count);
 
   /// No description provided for @noApps.
   ///
@@ -3567,7 +3567,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Working, with {warn} to review'**
-  String workingWithToReview(Object warn);
+  String workingWithToReview(num warn);
 
   /// No description provided for @healthyDeployment.
   ///
@@ -3981,7 +3981,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Projects ({count})'**
-  String projects(Object count);
+  String projects(num count);
 
   /// No description provided for @noVolumeHoldsAProjectS.
   ///
@@ -3993,7 +3993,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'No project ({count})'**
-  String noProject(Object count);
+  String noProject(num count);
 
   /// No description provided for @nothingOnThisNodeUsesThese.
   ///
@@ -4503,7 +4503,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{floor} h {round} min'**
-  String hMin(Object floor, Object round);
+  String hMin(num floor, num round);
 
   /// No description provided for @alwaysAnswerInTheUserS.
   ///
@@ -4533,7 +4533,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Too long: shorten to {limit} characters to save'**
-  String tooLongShortenToCharactersTo(Object limit);
+  String tooLongShortenToCharactersTo(num limit);
 
   /// No description provided for @length.
   ///
@@ -4545,7 +4545,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'of {limit} characters'**
-  String ofCharacters(Object limit);
+  String ofCharacters(num limit);
 
   /// No description provided for @tokensPerTurn.
   ///
@@ -4599,7 +4599,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Over the {limit} character limit'**
-  String overTheCharacterLimit(Object limit);
+  String overTheCharacterLimit(num limit);
 
   /// No description provided for @refresh.
   ///
@@ -5025,13 +5025,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{days}d {hours}h'**
-  String dH(Object days, Object hours);
+  String dH(num days, num hours);
 
   /// No description provided for @hM.
   ///
   /// In en, this message translates to:
   /// **'{hours}h {minutes}m'**
-  String hM(Object hours, Object minutes);
+  String hM(num hours, num minutes);
 
   /// No description provided for @chooseTheAdminsSpace.
   ///
@@ -5061,7 +5061,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{integer} active in {value} days'**
-  String activeInDays(Object integer, Object value);
+  String activeInDays(num integer, num value);
 
   /// No description provided for @spend.
   ///
@@ -5085,11 +5085,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{integer} keys · {integer2} computers running · {bytes} stored'**
-  String keysComputersRunningStored(
-    Object integer,
-    Object integer2,
-    Object bytes,
-  );
+  String keysComputersRunningStored(num integer, num integer2, Object bytes);
 
   /// No description provided for @searchOrganizationOrOwner.
   ///
@@ -5221,7 +5217,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{integer} files · {money} a month'**
-  String filesAMonth(Object integer, Object money);
+  String filesAMonth(num integer, Object money);
 
   /// No description provided for @keys.
   ///
@@ -5329,7 +5325,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Credit packs sold · {integer} purchases'**
-  String creditPacksSoldPurchases(Object integer);
+  String creditPacksSoldPurchases(num integer);
 
   /// No description provided for @customerSpend.
   ///
@@ -5437,13 +5433,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Balanced — {integer} wallets checked'**
-  String balancedWalletsChecked(Object integer);
+  String balancedWalletsChecked(num integer);
 
   /// No description provided for @reconciliationInWallets.
   ///
   /// In en, this message translates to:
   /// **'{count} reconciliation {value} in {integer} wallets'**
-  String reconciliationInWallets(Object count, Object value, Object integer);
+  String reconciliationInWallets(num count, Object value, num integer);
 
   /// No description provided for @charged.
   ///
@@ -5455,7 +5451,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} live purchases'**
-  String livePurchases(Object count);
+  String livePurchases(num count);
 
   /// No description provided for @sandbox.
   ///
@@ -5467,7 +5463,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} test transactions'**
-  String testTransactions(Object count);
+  String testTransactions(num count);
 
   /// No description provided for @reversed.
   ///
@@ -5503,13 +5499,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Mark sandbox ({selectedLive})'**
-  String markSandbox(Object selectedLive);
+  String markSandbox(num selectedLive);
 
   /// No description provided for @markLive.
   ///
   /// In en, this message translates to:
   /// **'Mark live ({selectedSandbox})'**
-  String markLive(Object selectedSandbox);
+  String markLive(num selectedSandbox);
 
   /// No description provided for @creditPackSalesWillAppearHere.
   ///
@@ -5869,7 +5865,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} of {count2} users'**
-  String ofUsers(Object count, Object count2);
+  String ofUsers(num count, num count2);
 
   /// No description provided for @awakeComputersAreBilledByThe.
   ///
@@ -5929,7 +5925,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} projects · tap a row for overview, machine, cost, storage, logs, and people'**
-  String projectsTapARowForOverview(Object count);
+  String projectsTapARowForOverview(num count);
 
   /// No description provided for @chooseProject.
   ///
@@ -6181,7 +6177,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} most recent entries'**
-  String mostRecentEntries(Object count);
+  String mostRecentEntries(num count);
 
   /// No description provided for @couldNotLoadTemplates.
   ///
@@ -6841,7 +6837,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} characters · its system prompt'**
-  String charactersItsSystemPrompt(Object count);
+  String charactersItsSystemPrompt(num count);
 
   /// No description provided for @noLlmProviderIsEnabledYet.
   ///
@@ -8176,7 +8172,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{open} on screen · {docked} minimised'**
-  String onScreenMinimised(Object open, Object docked);
+  String onScreenMinimised(num open, num docked);
 
   /// No description provided for @minimiseAll.
   ///
@@ -8818,10 +8814,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} actions across {count2} namespaces. Node administration (admin.*, admin_*, and the developer console namespace) stays off this door.'**
-  String actionsAcrossNamespacesNodeAdministrationAdm(
-    Object count,
-    Object count2,
-  );
+  String actionsAcrossNamespacesNodeAdministrationAdm(Object count, num count2);
 
   /// No description provided for @searchNamespaceOrAction.
   ///
@@ -9061,7 +9054,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Last {days} days'**
-  String lastDays(Object days);
+  String lastDays(num days);
 
   /// No description provided for @inOut.
   ///
@@ -9487,7 +9480,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Forwarded to {done} chats'**
-  String forwardedToChats(Object done);
+  String forwardedToChats(num done);
 
   /// No description provided for @couldNotForwardTheMessage.
   ///
@@ -9499,7 +9492,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Forwarded to {done}; {failed} failed'**
-  String forwardedToFailed(Object done, Object failed);
+  String forwardedToFailed(num done, num failed);
 
   /// No description provided for @forwardTo.
   ///
@@ -9721,13 +9714,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{inDays} d ago'**
-  String dAgo(Object inDays);
+  String dAgo(num inDays);
 
   /// No description provided for @minS.
   ///
   /// In en, this message translates to:
   /// **'{inMinutes} min {s} s'**
-  String minS(Object inMinutes, Object s);
+  String minS(num inMinutes, num s);
 
   /// No description provided for @messageRoom.
   ///
@@ -10099,7 +10092,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'+{waiting} waiting'**
-  String waiting2(Object waiting);
+  String waiting2(num waiting);
 
   /// No description provided for @agentContribution.
   ///
@@ -10345,7 +10338,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Delete {count} messages?'**
-  String deleteMessages(Object count);
+  String deleteMessages(num count);
 
   /// No description provided for @itIsRemovedForEveryoneIn2.
   ///
@@ -10513,7 +10506,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} unread messages'**
-  String unreadMessages(Object count);
+  String unreadMessages(num count);
 
   /// No description provided for @sendTo.
   ///
@@ -11077,13 +11070,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Option {value}'**
-  String option(Object value);
+  String option(num value);
 
   /// No description provided for @removeOption.
   ///
   /// In en, this message translates to:
   /// **'Remove option {value}'**
-  String removeOption(Object value);
+  String removeOption(num value);
 
   /// No description provided for @twoOptionsAreTheSame.
   ///
@@ -11371,7 +11364,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Added {added} people.'**
-  String addedPeople(Object added);
+  String addedPeople(num added);
 
   /// No description provided for @removeAsAdmin.
   ///
@@ -11641,7 +11634,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Select up to {maxSelections}'**
-  String selectUpTo(Object maxSelections);
+  String selectUpTo(num maxSelections);
 
   /// No description provided for @vote.
   ///
@@ -11659,7 +11652,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{voters} people voted'**
-  String peopleVoted(Object voters);
+  String peopleVoted(num voters);
 
   /// No description provided for @location.
   ///
@@ -11839,7 +11832,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Latest {shown} of {count} entries.'**
-  String latestOfEntries(Object shown, Object count);
+  String latestOfEntries(num shown, num count);
 
   /// No description provided for @noWalletActivityYet.
   ///
@@ -11875,7 +11868,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Total {credits} ({usd}) across {count} projects.'**
-  String totalAcrossProjects2(Object credits, Object usd, Object count);
+  String totalAcrossProjects2(Object credits, Object usd, num count);
 
   /// No description provided for @noProjectUsageYet.
   ///
@@ -11905,7 +11898,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} credit packs'**
-  String creditPacks(Object count);
+  String creditPacks(num count);
 
   /// No description provided for @lifetimeSpent.
   ///
@@ -12487,7 +12480,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Describe the work in 50 to 5,000 characters ({description} so far).'**
-  String describeTheWorkIn50To(Object description);
+  String describeTheWorkIn50To(num description);
 
   /// No description provided for @enterABudgetInUsDollars.
   ///
@@ -12787,7 +12780,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Uploaded {count} files'**
-  String uploadedFiles(Object count);
+  String uploadedFiles(num count);
 
   /// No description provided for @uploadFiles.
   ///
@@ -12847,7 +12840,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'First {maxRows} of {count} rows'**
-  String firstOfRows(Object maxRows, Object count);
+  String firstOfRows(num maxRows, num count);
 
   /// No description provided for @thisPresentationHasNoSlides.
   ///
@@ -12859,13 +12852,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Slide {value}'**
-  String slide(Object value);
+  String slide(num value);
 
   /// No description provided for @entriesInThisArchive.
   ///
   /// In en, this message translates to:
   /// **'{count} entries in this archive'**
-  String entriesInThisArchive(Object count);
+  String entriesInThisArchive(num count);
 
   /// No description provided for @thisFileIsNotAReadable.
   ///
@@ -13537,7 +13530,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Signed in ({count})'**
-  String signedIn2(Object count);
+  String signedIn2(num count);
 
   /// No description provided for @eachDeviceHasItsOwnKey.
   ///
@@ -13633,7 +13626,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{mutedSpaces} rooms and {mutedPeers} chats are muted. Unmute them from each chat’s menu.'**
-  String roomsAndChatsAreMutedUnmute(Object mutedSpaces, Object mutedPeers);
+  String roomsAndChatsAreMutedUnmute(num mutedSpaces, num mutedPeers);
 
   /// No description provided for @mutedChatsAndRooms.
   ///
@@ -13717,7 +13710,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} pinned in {name}'**
-  String pinnedIn(Object count, Object name);
+  String pinnedIn(num count, Object name);
 
   /// No description provided for @openWorkspace.
   ///
@@ -14161,13 +14154,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{needsYou} need{value} you'**
-  String needYou(Object needsYou, Object value);
+  String needYou(num needsYou, Object value);
 
   /// No description provided for @inMotion.
   ///
   /// In en, this message translates to:
   /// **'{working} in motion'**
-  String inMotion(Object working);
+  String inMotion(num working);
 
   /// No description provided for @nothingWaitingTapForYourBoard.
   ///
@@ -14437,7 +14430,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Every {hours} hours, look for things worth doing and suggest them'**
-  String everyHoursLookForThingsWorth(Object hours);
+  String everyHoursLookForThingsWorth(num hours);
 
   /// No description provided for @lastLook.
   ///
@@ -14611,13 +14604,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{needsYou} need{value} you · {working} working'**
-  String needYouWorking(Object needsYou, Object value, Object working);
+  String needYouWorking(num needsYou, Object value, num working);
 
   /// No description provided for @inMotionSuggested.
   ///
   /// In en, this message translates to:
   /// **'{working} in motion · {suggested} suggested'**
-  String inMotionSuggested(Object working, Object suggested);
+  String inMotionSuggested(num working, num suggested);
 
   /// No description provided for @whatYourAgentsAreDoingAnd.
   ///
@@ -14647,7 +14640,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{total} on the board'**
-  String onTheBoard(Object total);
+  String onTheBoard(num total);
 
   /// No description provided for @working2.
   ///
@@ -14935,19 +14928,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **' (the first {cap} rows)'**
-  String theFirstRows(Object cap);
+  String theFirstRows(num cap);
 
   /// No description provided for @exportedRows.
   ///
   /// In en, this message translates to:
   /// **'Exported {rows} rows{note}'**
-  String exportedRows(Object rows, Object note);
+  String exportedRows(num rows, Object note);
 
   /// No description provided for @savedRowsTo.
   ///
   /// In en, this message translates to:
   /// **'Saved {rows} rows{note} to {saved}'**
-  String savedRowsTo(Object rows, Object note, Object saved);
+  String savedRowsTo(num rows, Object note, Object saved);
 
   /// No description provided for @auditTrail.
   ///
@@ -15019,7 +15012,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{value}–{count} of {total}'**
-  String ofLabel(Object value, Object count, Object total);
+  String ofLabel(num value, num count, num total);
 
   /// No description provided for @networkAccess.
   ///
@@ -15103,7 +15096,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{ready} of {count} ready'**
-  String ofReady(Object ready, Object count);
+  String ofReady(num ready, num count);
 
   /// No description provided for @optional.
   ///
@@ -15223,7 +15216,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{value} active · {value2} new'**
-  String activeNew(Object value, Object value2);
+  String activeNew(num value, num value2);
 
   /// No description provided for @roomProfile.
   ///
@@ -15961,7 +15954,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{usageTokens} in / {usageTokens2} out'**
-  String inOut2(Object usageTokens, Object usageTokens2);
+  String inOut2(num usageTokens, num usageTokens2);
 
   /// No description provided for @deleteThisWorkspaceForeverAllRooms.
   ///
@@ -16033,7 +16026,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{roomName} · {count} scheduled task{value}'**
-  String scheduledTask(Object roomName, Object count, Object value);
+  String scheduledTask(Object roomName, num count, Object value);
 
   /// No description provided for @newRoutine.
   ///
@@ -16129,7 +16122,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{round}% until next run'**
-  String untilNextRun(Object round);
+  String untilNextRun(num round);
 
   /// No description provided for @routineActions.
   ///
@@ -16249,13 +16242,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{m}m {s}s'**
-  String mS(Object m, Object s);
+  String mS(num m, num s);
 
   /// No description provided for @hM2.
   ///
   /// In en, this message translates to:
   /// **'{h}h {m}m'**
-  String hM2(Object h, Object m);
+  String hM2(num h, num m);
 
   /// No description provided for @replaceTheComputer.
   ///
@@ -16968,7 +16961,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} unchanged lines'**
-  String unchangedLines(Object count);
+  String unchangedLines(num count);
 
   /// No description provided for @tooLongForAQrCode.
   ///
@@ -17010,7 +17003,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{value}–{value2} of {total}'**
-  String ofLabel2(Object value, Object value2, Object total);
+  String ofLabel2(num value, num value2, num total);
 
   /// No description provided for @tag.
   ///
@@ -17580,7 +17573,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'and {more} more'**
-  String andMore(Object more);
+  String andMore(num more);
 
   /// No description provided for @toolQuality.
   ///
@@ -18090,7 +18083,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{value} over the limit'**
-  String overTheLimit(Object value);
+  String overTheLimit(num value);
 
   /// No description provided for @boldCtrlB.
   ///
@@ -18204,7 +18197,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Column {value}'**
-  String column(Object value);
+  String column(num value);
 
   /// No description provided for @removeColumn.
   ///
@@ -18318,7 +18311,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Shared to {done} places'**
-  String sharedToPlaces(Object done);
+  String sharedToPlaces(num done);
 
   /// No description provided for @couldNotShareThePost.
   ///
@@ -18330,7 +18323,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Shared to {done}; {failed} failed'**
-  String sharedToFailed(Object done, Object failed);
+  String sharedToFailed(num done, num failed);
 
   /// No description provided for @textCopied.
   ///
@@ -19128,7 +19121,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} questions are waiting'**
-  String questionsAreWaiting(Object count);
+  String questionsAreWaiting(num count);
 
   /// No description provided for @tapToAnswer.
   ///
@@ -20675,19 +20668,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{inMinutes}m ago'**
-  String mAgo(Object inMinutes);
+  String mAgo(num inMinutes);
 
   /// No description provided for @hAgo.
   ///
   /// In en, this message translates to:
   /// **'{inHours}h ago'**
-  String hAgo(Object inHours);
+  String hAgo(num inHours);
 
   /// No description provided for @dAgo2.
   ///
   /// In en, this message translates to:
   /// **'{inDays}d ago'**
-  String dAgo2(Object inDays);
+  String dAgo2(num inDays);
 
   /// No description provided for @theFileIsEmpty.
   ///
@@ -20759,19 +20752,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{inMinutes} min ago'**
-  String minAgo(Object inMinutes);
+  String minAgo(num inMinutes);
 
   /// No description provided for @hAgo2.
   ///
   /// In en, this message translates to:
   /// **'{inHours} h ago'**
-  String hAgo2(Object inHours);
+  String hAgo2(num inHours);
 
   /// No description provided for @hMin2.
   ///
   /// In en, this message translates to:
   /// **'{inHours} h {value} min'**
-  String hMin2(Object inHours, Object value);
+  String hMin2(num inHours, num value);
 
   /// No description provided for @dispatching.
   ///
@@ -20801,7 +20794,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'the latest {n} messages'**
-  String theLatestMessages(Object n);
+  String theLatestMessages(num n);
 
   /// No description provided for @yourAnswer2.
   ///
@@ -20891,19 +20884,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The name needs at least {minLength} characters.'**
-  String theNameNeedsAtLeastCharacters(Object minLength);
+  String theNameNeedsAtLeastCharacters(num minLength);
 
   /// No description provided for @theNameCanHaveCharactersAt.
   ///
   /// In en, this message translates to:
   /// **'The name can have {maxLength} characters at most.'**
-  String theNameCanHaveCharactersAt(Object maxLength);
+  String theNameCanHaveCharactersAt(num maxLength);
 
   /// No description provided for @addAtLeast.
   ///
   /// In en, this message translates to:
   /// **'Add at least {minLength} {value}.'**
-  String addAtLeast(Object minLength, Object value);
+  String addAtLeast(num minLength, Object value);
 
   /// No description provided for @addAtLeastOnePerson.
   ///
@@ -20915,7 +20908,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'A group here can have {maxLength} people besides you at most.'**
-  String aGroupHereCanHavePeople(Object maxLength);
+  String aGroupHereCanHavePeople(num maxLength);
 
   /// No description provided for @thisKindOfGroupNeedsA.
   ///
@@ -20927,7 +20920,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The topic can have {maxLength} characters at most.'**
-  String theTopicCanHaveCharactersAt(Object maxLength);
+  String theTopicCanHaveCharactersAt(num maxLength);
 
   /// No description provided for @thisKindOfGroupNeedsA2.
   ///
@@ -20969,25 +20962,25 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{inSeconds}s ago'**
-  String sAgo(Object inSeconds);
+  String sAgo(num inSeconds);
 
   /// No description provided for @inS.
   ///
   /// In en, this message translates to:
   /// **'in {value}s'**
-  String inS(Object value);
+  String inS(num value);
 
   /// No description provided for @inM.
   ///
   /// In en, this message translates to:
   /// **'in {inMinutes}m'**
-  String inM(Object inMinutes);
+  String inM(num inMinutes);
 
   /// No description provided for @inH.
   ///
   /// In en, this message translates to:
   /// **'in {inHours}h'**
-  String inH(Object inHours);
+  String inH(num inHours);
 
   /// No description provided for @theDesktopDidNotSayWhere.
   ///
@@ -21107,19 +21100,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Active {value} min ago'**
-  String activeMinAgo(Object value);
+  String activeMinAgo(num value);
 
   /// No description provided for @activeHAgo.
   ///
   /// In en, this message translates to:
   /// **'Active {value} h ago'**
-  String activeHAgo(Object value);
+  String activeHAgo(num value);
 
   /// No description provided for @activeDAgo.
   ///
   /// In en, this message translates to:
   /// **'Active {value} d ago'**
-  String activeDAgo(Object value);
+  String activeDAgo(num value);
 
   /// No description provided for @metaIdRequired.
   ///
@@ -21413,7 +21406,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} found'**
-  String countFound(Object count);
+  String countFound(num count);
 
   /// No description provided for @n00000600.
   ///
@@ -21557,19 +21550,19 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{count} ROOMS'**
-  String roomsTag(Object count);
+  String roomsTag(num count);
 
   /// No description provided for @newCountChip.
   ///
   /// In en, this message translates to:
   /// **'{count} new'**
-  String newCountChip(Object count);
+  String newCountChip(num count);
 
   /// No description provided for @pendingCountChip.
   ///
   /// In en, this message translates to:
   /// **'{count} pending'**
-  String pendingCountChip(Object count);
+  String pendingCountChip(num count);
 
   /// No description provided for @pinned2.
   ///

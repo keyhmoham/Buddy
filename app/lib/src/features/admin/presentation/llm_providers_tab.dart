@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/llm_provider.dart';
@@ -164,7 +165,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
         LayoutBuilder(builder: (context, constraints) {
           final text = AdminText(
             context.l10n.agentsRunOnTheseProvidersToken,
-            style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
           );
           final add = FilledButton.icon(
             onPressed: () => _edit(),
@@ -213,10 +214,10 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800)),
+                            fontSize: AppText.lead, fontWeight: FontWeight.w700)),
                     AdminText(p.kind,
                         style: TextStyle(
-                            fontSize: 12, color: scheme.onSurfaceVariant)),
+                            fontSize: AppText.small, color: scheme.onSurfaceVariant)),
                   ]),
             ),
             if (p.isDefault) StatusTag('DEFAULT', AppColors.primaryOf(context)),
@@ -232,7 +233,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
             Expanded(
                 child: AdminText(context.l10n.apiKey,
                     style: TextStyle(
-                        fontSize: 13, color: scheme.onSurfaceVariant))),
+                        fontSize: AppText.label, color: scheme.onSurfaceVariant))),
             AdminStatusPill(p.hasKey ? 'ok' : 'error'),
             const SizedBox(width: 8),
             AdminText(
@@ -240,7 +241,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
                     ? (p.keyPreview.isEmpty ? 'Set' : p.keyPreview)
                     : context.l10n.missing,
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.label,
                     fontWeight: FontWeight.w700,
                     color: p.hasKey ? scheme.onSurface : AppColors.dangerOf(context))),
           ]),
@@ -458,7 +459,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
               Expanded(
                 child: AdminText(editing ? context.l10n.editLlmProvider : context.l10n.addLlmProvider,
                     style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w800)),
+                        fontSize: AppText.heading, fontWeight: FontWeight.w700)),
               ),
               IconButton(
                   onPressed: () => Navigator.pop(context),
@@ -608,7 +609,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
   Widget _label(String text) => Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: AdminText(text,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)));
+          style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700)));
 
   Widget _field(String label, TextEditingController c,
           {String? hint, bool obscure = false, bool number = false}) =>

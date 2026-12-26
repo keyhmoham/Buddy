@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../files/presentation/play_badge.dart';
 import 'shared_file_viewer.dart';
@@ -86,7 +87,7 @@ class _VideoBubbleState extends State<VideoBubble> {
     if (total <= Duration.zero) return '';
     final m = total.inMinutes.toString();
     final s = (total.inSeconds % 60).toString().padLeft(2, '0');
-    return '$m:$s';
+    return appDigits('$m:$s');
   }
 
   @override
@@ -168,7 +169,7 @@ class _VideoBubbleState extends State<VideoBubble> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                color: Colors.white70, fontSize: 11)),
+                                color: Colors.white70, fontSize: AppText.small)),
                       ),
                       if (length.isNotEmpty)
                         Container(
@@ -180,7 +181,7 @@ class _VideoBubbleState extends State<VideoBubble> {
                           ),
                           child: Text(length,
                               style: const TextStyle(
-                                  color: Colors.white, fontSize: 10)),
+                                  color: Colors.white, fontSize: AppText.small)),
                         ),
                     ]),
                   ),

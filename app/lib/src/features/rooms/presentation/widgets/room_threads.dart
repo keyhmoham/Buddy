@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../data/models/space.dart';
 import '../../../../data/services/buddy_service.dart';
@@ -171,12 +172,12 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                     children: [
                       Text(context.l10n.threads,
                           style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800)),
+                              fontSize: AppText.heading, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(
                           context.l10n.eachThreadHasItsOwnHistory,
                           style: TextStyle(
-                              fontSize: 12, color: scheme.onSurfaceVariant)),
+                              fontSize: AppText.small, color: scheme.onSurfaceVariant)),
                     ]),
               ),
               FilledButton.tonalIcon(
@@ -190,7 +191,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
               child: Text(_error!,
-                  style: TextStyle(fontSize: 12, color: scheme.error)),
+                  style: TextStyle(fontSize: AppText.small, color: scheme.error)),
             ),
           Flexible(
             child: _loading
@@ -214,7 +215,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
                           child: Text(
                               context.l10n.noOtherThreadsYetOpenOne,
                               style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppText.small,
                                   color: scheme.onSurfaceVariant)),
                         ),
                     ],

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/models/bot.dart';
@@ -99,7 +100,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
         ],
       ),
     );
-    if (ok == true) await _do(_computer.replace, 'Replace failed');
+    if (ok == true) await _do(_computer.replace, appL10n.data('Replace failed'));
   }
 
   void _open() =>
@@ -131,8 +132,8 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
               child: Text(
                 loaded ? state.label : context.l10n.connecting,
                 style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppText.label,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -149,7 +150,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
               : state.off
               ? context.l10n.itsFilesAreKeptWhileIt
               : context.l10n.thisTakesAFewSeconds,
-          style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant),
+          style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
         ),
         if (_computer.error != null && loaded) ...[
           const SizedBox(height: 6),
@@ -160,7 +161,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
               Expanded(
                 child: Text(
                   context.l10n.reconnectingToTheNode,
-                  style: TextStyle(fontSize: 10.5, color: scheme.error),
+                  style: TextStyle(fontSize: AppText.small, color: scheme.error),
                 ),
               ),
             ],
@@ -180,8 +181,8 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
                 onPressed: busy
                     ? null
                     : () => awake
-                          ? _do(_computer.sleep, 'Sleep failed')
-                          : _do(_computer.wake, 'Wake failed'),
+                          ? _do(_computer.sleep, appL10n.data('Sleep failed'))
+                          : _do(_computer.wake, appL10n.data('Wake failed')),
                 icon: Icon(
                   awake
                       ? AppIcons.moon
@@ -208,7 +209,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
           Text(
             specs,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ],
@@ -373,7 +374,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
             agent == null
                 ? context.l10n.whatEveryAgentHereKnowsConventions
                 : context.l10n.whatKeepsForItself(agent.name),
-            style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
           if (widget.agents.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -433,7 +434,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                               const Text(
                                 'AGENTS.md',
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: AppText.small,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -446,7 +447,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                                     ? context.l10n.unsavedChanges
                                     : context.l10n.saved,
                                 style: TextStyle(
-                                  fontSize: 9.5,
+                                  fontSize: AppText.small,
                                   color: _dirty
                                       ? scheme.primary
                                       : scheme.onSurfaceVariant,
@@ -485,7 +486,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                                   child: Text(
                                     context.l10n.nothingWrittenYet,
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: AppText.small,
                                       color: scheme.onSurfaceVariant,
                                     ),
                                   ),
@@ -501,17 +502,17 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                             textAlignVertical: TextAlignVertical.top,
                             style: const TextStyle(
                               fontFamily: 'monospace',
-                              fontSize: 11.5,
+                              fontSize: AppText.small,
                               height: 1.5,
                             ),
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
                               filled: false,
-                              contentPadding: EdgeInsets.all(12),
+                              contentPadding: const EdgeInsets.all(12),
                               hintText:
-                                  '# Project memory\n\nDecisions, preferences and ways of working…',
+                                  appL10n.data('# Project memory\n\nDecisions, preferences and ways of working…'),
                             ),
                           ),
                   ),
@@ -576,7 +577,7 @@ class _WhoseChip extends StatelessWidget {
       onSelected: (_) => onTap(),
       showCheckmark: false,
       visualDensity: VisualDensity.compact,
-      labelStyle: const TextStyle(fontSize: 11.5),
+      labelStyle: const TextStyle(fontSize: AppText.small),
       avatar: icon != null
           ? Icon(icon, size: 16)
           : bot != null
@@ -816,14 +817,14 @@ class _PreviewCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
+                            fontSize: AppText.label,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
                           context.l10n.port(preview.port),
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: AppText.small,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -900,7 +901,7 @@ class _PublishDialogState extends State<_PublishDialog> {
   Future<void> _submit() async {
     final port = int.tryParse(_port.text.trim());
     if (port == null || port < 1 || port > 65535) {
-      setState(() => _error = 'A port is a number from 1 to 65535.');
+      setState(() => _error = appL10n.data('A port is a number from 1 to 65535.'));
       return;
     }
     setState(() {
@@ -948,7 +949,7 @@ class _PublishDialogState extends State<_PublishDialog> {
         children: [
           Text(
             context.l10n.givesWhatAnAppServesOn,
-            style: const TextStyle(fontSize: 12.5),
+            style: const TextStyle(fontSize: AppText.label),
           ),
           const SizedBox(height: 14),
           TextField(
@@ -976,7 +977,7 @@ class _PublishDialogState extends State<_PublishDialog> {
             Text(
               _error!,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppText.small,
                 color: Theme.of(context).colorScheme.error,
               ),
             ),

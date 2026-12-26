@@ -125,7 +125,7 @@ Widget _buildOverviewPage(_AppPageContentState state) {
                       decoration: ShapeDecoration(
                         color: item.tone.withValues(alpha: .16),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                       child: Icon(item.icon, color: item.tone, size: 21),
@@ -853,9 +853,9 @@ Widget _buildChatReportsPage(_AppPageContentState state) {
                             child: AdminText(
                               'MESSAGES',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppText.small,
                                 letterSpacing: 1,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -879,7 +879,7 @@ Widget _buildChatReportsPage(_AppPageContentState state) {
                                   AdminText(
                                     '${person(m['sender'])} · ${_date(m['created_at'])}${m['edited_at'] != null ? ' · edited' : ''}',
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: AppText.small,
                                       fontWeight: FontWeight.w700,
                                       color: scheme.onSurfaceVariant,
                                     ),
@@ -893,7 +893,7 @@ Widget _buildChatReportsPage(_AppPageContentState state) {
                                       '${m['body'] ?? ''}'.isEmpty
                                           ? state.context.l10n.attachmentS("${m['attachments'] ?? 0}")
                                           : '${m['body']}',
-                                      style: const TextStyle(fontSize: 13),
+                                      style: const TextStyle(fontSize: AppText.label),
                                     ),
                                   ),
                                 ],
@@ -1077,9 +1077,9 @@ Widget _buildPostReportsPage(_AppPageContentState state) {
                             child: AdminText(
                               state.context.l10n.reportedPost,
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppText.small,
                                 letterSpacing: 1,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w700,
                                 color: scheme.onSurfaceVariant,
                               ),
                             ),
@@ -1099,7 +1099,7 @@ Widget _buildPostReportsPage(_AppPageContentState state) {
                               ),
                               child: SelectableText(
                                 '${r['body'] ?? ''}',
-                                style: const TextStyle(fontSize: 13),
+                                style: const TextStyle(fontSize: AppText.label),
                               ),
                             ),
                           ),

@@ -16,6 +16,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/shell_layout.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -1086,7 +1087,10 @@ class _WorkspaceScreenState extends State<WorkspaceScreen>
   }
 }
 
-String _timeAgo(DateTime t) {
+String _timeAgo(DateTime t) =>
+    appDigits(_timeAgoText(t));
+
+String _timeAgoText(DateTime t) {
   final d = DateTime.now().difference(t);
   if (d.inSeconds < 60) return 'now';
   if (d.inMinutes < 60) return '${d.inMinutes}m';
@@ -1097,7 +1101,10 @@ String _timeAgo(DateTime t) {
 
 String _short(String s, int n) => s.length <= n ? s : s.substring(0, n);
 
-String _fmtDuration(int sec) {
+String _fmtDuration(int sec) =>
+    appDigits(_fmtDurationText(sec));
+
+String _fmtDurationText(int sec) {
   if (sec < 60) return '${sec}s';
   if (sec < 3600) return '${(sec / 60).floor()}m';
   if (sec < 86400) return '${(sec / 3600).floor()}h';

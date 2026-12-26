@@ -7,6 +7,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -270,7 +271,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                       textAlignVertical: TextAlignVertical.top,
                       style: const TextStyle(
                         fontFamily: 'monospace',
-                        fontSize: 12.5,
+                        fontSize: AppText.label,
                         height: 1.45,
                       ),
                       decoration: const InputDecoration(
@@ -307,7 +308,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
               height: 34,
               decoration: BoxDecoration(
                 color: type.color.withValues(alpha: .16),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(type.icon, size: 19, color: type.color),
             ),
@@ -323,8 +324,8 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.body,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 Text(
@@ -336,7 +337,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: AppText.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -351,7 +352,7 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
                   ? context.l10n.unsaved
                   : context.l10n.saved,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppText.small,
                 color: _dirty ? scheme.primary : scheme.onSurfaceVariant,
               ),
             ),
@@ -599,7 +600,7 @@ class _ZoomableState extends State<_Zoomable> {
           bottom: 10,
           child: Material(
             color: context.surfaceColor(SurfaceRole.overlay),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -697,7 +698,7 @@ class _PdfViewState extends State<_PdfView> {
             child: Center(
               child: Material(
                 color: context.surfaceColor(SurfaceRole.overlay),
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(20),
                 elevation: 2,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -801,7 +802,7 @@ class _FontPreviewState extends State<_FontPreview> {
           ),
         Text(
           context.l10n.abcdefghijklmnopqrstuvwxyzAbcdefghijklmnopqr,
-          style: TextStyle(fontFamily: family, fontSize: 22, height: 1.5),
+          style: TextStyle(fontFamily: family, fontSize: AppText.heading, height: 1.5),
         ),
       ],
     );
@@ -829,7 +830,7 @@ class _HexView extends StatelessWidget {
             bytes.length > _limit
                 ? context.l10n.binaryFileSizeTruncated(formatBytes(bytes.length), formatBytes(_limit))
                 : context.l10n.binaryFileSize(formatBytes(bytes.length)),
-            style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
         ),
         Expanded(
@@ -862,7 +863,7 @@ class _HexView extends StatelessWidget {
                   ],
                 ),
                 softWrap: false,
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small),
               );
             },
           ),
@@ -897,14 +898,14 @@ class _Message extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w800),
+              style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             if (detail.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 detail,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
               ),
             ],
             if (onRetry != null) ...[

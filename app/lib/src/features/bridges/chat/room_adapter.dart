@@ -1,3 +1,4 @@
+import '../../../core/theme/app_text.dart';
 import '../../messenger/presentation/chat_page.dart' show ChatAvatar;
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/design_palette.dart';
@@ -158,7 +159,7 @@ Widget bridgedBody(
 Widget _flag(IconData icon, String text, Color fg) => Row(mainAxisSize: MainAxisSize.min, children: [
       Icon(icon, size: 12, color: fg.withValues(alpha: .7)),
       const SizedBox(width: 3),
-      Text(text, style: TextStyle(fontSize: 11, fontStyle: FontStyle.italic, color: fg.withValues(alpha: .7))),
+      Text(text, style: TextStyle(fontSize: AppText.small, fontStyle: FontStyle.italic, color: fg.withValues(alpha: .7))),
     ]);
 
 /// The Decillion chat screen's actions, answered by a connected network: what the network cannot

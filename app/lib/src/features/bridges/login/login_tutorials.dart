@@ -1,4 +1,5 @@
 // GENERATED from frontend/src/features/messenger/loginTutorials.ts (keep the two in step). {name} is the network's name.
+import '../../../core/l10n/l10n.dart';
 
 class LoginTutorial {
   const LoginTutorial(this.title, this.steps, [this.note]);
@@ -111,6 +112,6 @@ LoginTutorial? tutorialFor(String platformId, String platformName, String stepId
   final kind = stepType == 'cookies' ? 'cookies' : last;
   final t = _tutorials['$platformId:$last'] ?? _tutorials['$platformId:$kind'] ?? _tutorials['*:$kind'];
   if (t == null) return null;
-  String fill(String s) => s.replaceAll('{name}', platformName);
+  String fill(String s) => appL10n.data(s).replaceAll('{name}', platformName);
   return LoginTutorial(fill(t.title), [for (final s in t.steps) fill(s)], t.note == null ? null : fill(t.note!));
 }

@@ -52,7 +52,7 @@ class _BlockedMedia extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(AppIcons.shield, size: 16, color: scheme.onSurfaceVariant),
@@ -245,7 +245,7 @@ class _BlockView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
           ),
           child: Column(
@@ -271,7 +271,7 @@ class _BlockView extends StatelessWidget {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: CodeHighlight.background(brightness),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -344,7 +344,7 @@ class _BlockView extends StatelessWidget {
                               style: TextStyle(
                                   fontSize: AppText.label,
                                   fontWeight: r == 0
-                                      ? FontWeight.w800
+                                      ? FontWeight.w700
                                       : FontWeight.w500)),
                         ),
                     ],
@@ -537,7 +537,7 @@ InlineSpan _tokenSpan(
           text: t.text,
           style: TextStyle(
               fontSize: AppText.body,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: scheme.primary));
     case InlineKind.image:
       final raw = t.href ?? '';
@@ -551,7 +551,7 @@ InlineSpan _tokenSpan(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               child: NetworkContentImage(
                   url: url,
                   headers: headers,
@@ -616,7 +616,7 @@ class _ChartWidget extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           decoration: context.surfaceDecoration(
               SurfaceRole.card,
-              borderRadius: BorderRadius.circular(14)),
+              borderRadius: BorderRadius.circular(16)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Icon(
@@ -630,7 +630,7 @@ class _ChartWidget extends StatelessWidget {
                 child: Text(
                     title.isNotEmpty
                         ? title
-                        : (type == 'line' ? 'Line chart' : 'Bar chart'),
+                        : (type == 'line' ? appL10n.data('Line chart') : appL10n.data('Bar chart')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -741,7 +741,7 @@ class _CalloutCard extends StatelessWidget {
         Text(label,
             style: TextStyle(
                 fontSize: AppText.small,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: 0.4,
                 color: color)),
         for (final line in lines)
@@ -824,17 +824,17 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (icon, color, title) = switch (card.kind) {
-      CardKind.user => (AppIcons.person, AppColors.cyanOf(context), 'Person'),
-      CardKind.agent => (AppIcons.bot, AppColors.primaryOf(context), 'Agent'),
+      CardKind.user => (AppIcons.person, AppColors.cyanOf(context), appL10n.data('Person')),
+      CardKind.agent => (AppIcons.bot, AppColors.primaryOf(context), appL10n.data('Agent')),
       CardKind.tool => (AppIcons.layoutGrid, AppColors.warningOf(context), 'App'),
-      CardKind.space => (AppIcons.hub, AppColors.successOf(context), 'Workspace'),
+      CardKind.space => (AppIcons.hub, AppColors.successOf(context), appL10n.data('Workspace')),
     };
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
           color: color.withValues(alpha: .08),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: color.withValues(alpha: .35))),
       child: Row(children: [
         Container(
@@ -853,7 +853,7 @@ class _InfoCard extends StatelessWidget {
                 style: TextStyle(
                     fontSize: AppText.small,
                     letterSpacing: 1.1,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: color)),
             const SizedBox(height: 2),
             Text(card.target,
@@ -899,7 +899,7 @@ class _ForwardedPost extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
       decoration: BoxDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -977,7 +977,7 @@ class ForwardedTag extends StatelessWidget {
                     child: Text(initial,
                         style: TextStyle(
                             fontSize: AppText.small,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: scheme.primary)),
                   ),
                 );
@@ -995,7 +995,7 @@ class ForwardedTag extends StatelessWidget {
                         text: name,
                         style: TextStyle(
                             color: scheme.primary,
-                            fontWeight: FontWeight.w800)),
+                            fontWeight: FontWeight.w700)),
                   ]),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

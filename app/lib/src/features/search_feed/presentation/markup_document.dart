@@ -565,7 +565,7 @@ class MarkupTextController extends TextEditingController {
         for (var g = 1; g < 19; g += 3) {
           if (m.group(g) == null) continue;
           final inner = switch (g) {
-            1 => base.copyWith(fontWeight: FontWeight.w800),
+            1 => base.copyWith(fontWeight: FontWeight.w700),
             4 => base.copyWith(decoration: TextDecoration.lineThrough),
             7 => base.copyWith(
               fontFamily: 'monospace',

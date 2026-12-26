@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../computer/computer_view.dart';
 import '../../computer/preview_view.dart';
@@ -113,13 +114,13 @@ class DmDeskPanel extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               '$title desk',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+              style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             Text(
               context.l10n.appResultsAndYourComputerOpen,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
             ),
           ],
         ),

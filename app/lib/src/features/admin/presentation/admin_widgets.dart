@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -170,7 +171,7 @@ class AdminStatCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 13,
+                    fontSize: AppText.label,
                     fontWeight: FontWeight.w600,
                     color: scheme.onSurfaceVariant)),
           ),
@@ -202,7 +203,7 @@ class AdminStatCard extends StatelessWidget {
                   height: 1.05,
                   letterSpacing: -.6,
                   color: tone ?? scheme.onSurface,
-                  fontWeight: FontWeight.w800)),
+                  fontWeight: FontWeight.w700)),
         ),
         if (progress != null) ...[
           const SizedBox(height: 12),
@@ -214,7 +215,7 @@ class AdminStatCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  height: 1.3, fontSize: 12, color: scheme.onSurfaceVariant)),
+                  height: 1.3, fontSize: AppText.small, color: scheme.onSurfaceVariant)),
         ],
         if (footer != null) ...[const SizedBox(height: 12), footer!],
       ]),
@@ -267,7 +268,7 @@ class AdminSectionCard extends StatelessWidget {
                     Text(context.l10n.dataLoose(title),
                         style: TextStyle(
                             color: scheme.onSurface,
-                            fontSize: 16,
+                            fontSize: AppText.lead,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -.1)),
                     if (subtitle != null) ...[
@@ -275,7 +276,7 @@ class AdminSectionCard extends StatelessWidget {
                       Text(context.l10n.dataLoose(subtitle!),
                           style: TextStyle(
                               color: scheme.onSurfaceVariant,
-                              fontSize: 12,
+                              fontSize: AppText.small,
                               height: 1.3)),
                     ],
                   ]),
@@ -330,15 +331,15 @@ class AdminHeroCard extends StatelessWidget {
           Text(context.l10n.dataLoose(title),
               style: TextStyle(
                   color: foreground,
-                  fontSize: 26,
+                  fontSize: AppText.title,
                   height: 1.1,
                   letterSpacing: -.5,
-                  fontWeight: FontWeight.w800)),
+                  fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text(context.l10n.dataLoose(message),
               style: TextStyle(
                   color: foreground.withValues(alpha: .82),
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   height: 1.35)),
           if (actions.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -393,7 +394,7 @@ class AdminStatusPill extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+                  color: color, fontSize: AppText.small, fontWeight: FontWeight.w700)),
         ),
       ]),
     );
@@ -432,7 +433,7 @@ class AdminAvatar extends StatelessWidget {
               style: TextStyle(
                   color: color,
                   fontSize: size * .36,
-                  fontWeight: FontWeight.w800)),
+                  fontWeight: FontWeight.w700)),
     );
     return HaloRing(
       accent: color,
@@ -562,7 +563,7 @@ class AdminFilterChips<T> extends StatelessWidget {
                       borderRadius: BorderRadius.circular(999)),
                   child: Text('${option.count}',
                       style: const TextStyle(
-                          fontSize: 11, fontWeight: FontWeight.w700)),
+                          fontSize: AppText.small, fontWeight: FontWeight.w700)),
                 ),
               ],
             ]),
@@ -741,23 +742,23 @@ class AdminLiveChart extends StatelessWidget {
           Expanded(
             child: Text(context.l10n.dataLoose(label),
                 style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurface)),
           ),
           Text(context.l10n.dataLoose(value),
               style: TextStyle(
                   color: tone,
-                  fontSize: 26,
+                  fontSize: AppText.title,
                   letterSpacing: -.5,
-                  fontWeight: FontWeight.w800)),
+                  fontWeight: FontWeight.w700)),
         ]),
         // On its own line so long readings wrap instead of overflowing.
         if (subtitle != null)
           Text(context.l10n.dataLoose(subtitle!),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
         const SizedBox(height: 14),
         SizedBox(
           height: 110,
@@ -908,7 +909,7 @@ class AdminDonutChart extends StatelessWidget {
                       style: TextStyle(
                           fontSize: size * .17,
                           letterSpacing: -.5,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           color: scheme.onSurface)),
                 ),
               if (caption != null)
@@ -917,7 +918,7 @@ class AdminDonutChart extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 11, color: scheme.onSurfaceVariant)),
+                        fontSize: AppText.small, color: scheme.onSurfaceVariant)),
             ]),
           ),
         ),
@@ -1004,11 +1005,11 @@ class AdminLegend extends StatelessWidget {
                 child: Text(context.l10n.dataLoose(s.label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13))),
+                    style: const TextStyle(fontSize: AppText.label))),
             const SizedBox(width: 8),
             Text(context.l10n.dataLoose(s.display ?? _plain(s.value)),
                 style:
-                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                    const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w700)),
             if (showShare)
               SizedBox(
                 width: 46,
@@ -1016,7 +1017,7 @@ class AdminLegend extends StatelessWidget {
                     total <= 0 ? '0%' : '${(s.value / total * 100).round()}%',
                     textAlign: TextAlign.end,
                     style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant)),
+                        fontSize: AppText.small, color: scheme.onSurfaceVariant)),
               ),
           ]),
         ),
@@ -1098,11 +1099,11 @@ class AdminBarList extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600))),
+                          fontSize: AppText.label, fontWeight: FontWeight.w600))),
               const SizedBox(width: 8),
               Text(context.l10n.dataLoose(item.display ?? _plain(item.value)),
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.label,
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurface)),
             ]),
@@ -1172,10 +1173,10 @@ class AdminStackedBar extends StatelessWidget {
                     color: s.color, borderRadius: BorderRadius.circular(3))),
             const SizedBox(width: 6),
             Text('${context.l10n.dataLoose(s.label)} ',
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
             Text(context.l10n.dataLoose(s.display ?? _plain(s.value)),
                 style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700)),
           ]),
       ]),
     ]);
@@ -1236,14 +1237,14 @@ class AdminGauge extends StatelessWidget {
                     style: TextStyle(
                         fontSize: size * .2,
                         letterSpacing: -.5,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                         color: scheme.onSurface)),
               ),
               Text(context.l10n.dataLoose(label),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style:
-                      TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                      TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
             ]),
           ),
         ),
@@ -1352,7 +1353,7 @@ class AdminColumnChart extends StatelessWidget {
                               ? FittedBox(
                                   child: Text(context.l10n.dataLoose(columns[i].label),
                                       style: TextStyle(
-                                          fontSize: 10,
+                                          fontSize: AppText.small,
                                           color: scheme.onSurfaceVariant)))
                               : null,
                         ),
@@ -1384,18 +1385,18 @@ class AdminEmptyState extends StatelessWidget {
             decoration: ShapeDecoration(
                 color: ThemeRoles.wellFill(context),
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(22))),
+                    borderRadius: BorderRadius.circular(28))),
             child: Icon(icon ?? AppIcons.inbox,
                 size: 30, color: ThemeRoles.wellInk(context)),
           ),
           const SizedBox(height: 14),
           Text(context.l10n.dataLoose(title),
               style:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                  const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(context.l10n.dataLoose(body),
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
         ]),
       ),
     );
@@ -1424,7 +1425,7 @@ class AdminKeyValue extends StatelessWidget {
           Expanded(
               child: Text(context.l10n.dataLoose(label),
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.label,
                       color: Theme.of(context).colorScheme.onSurfaceVariant))),
           const SizedBox(width: 16),
           Flexible(
@@ -1437,7 +1438,7 @@ class AdminKeyValue extends StatelessWidget {
                 child: SelectableText(value.isEmpty ? '—' : value,
                     textAlign: TextAlign.end,
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.label,
                         fontFamily: mono ? 'monospace' : null,
                         fontWeight: FontWeight.w600)),
               ),

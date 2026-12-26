@@ -7,6 +7,7 @@ import '../../../core/network/cached_image.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/page_app_bar.dart';
@@ -105,11 +106,11 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
               AppAvatar(_letter(name), color: senderColor(scheme, phone), radius: 22),
               const SizedBox(width: AppSpacing.sm),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
                 Text(phone, textDirection: TextDirection.ltr, style: TextStyle(color: scheme.onSurfaceVariant)),
               ])),
             ]),
-            if (how.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.sm), child: Text(how, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant))),
+            if (how.isNotEmpty) Padding(padding: const EdgeInsets.only(top: AppSpacing.sm), child: Text(how, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
           ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -142,7 +143,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
       final l = _letter(c.person.label);
       if (l != letter) {
         letter = l;
-        items.add(Padding(padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800, fontSize: 13))));
+        items.add(Padding(padding: const EdgeInsetsDirectional.fromSTEB(AppSpacing.md, 14, AppSpacing.md, 4), child: Text(l, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: AppText.label))));
       }
       items.add(InkWell(
         key: ValueKey('contact-${c.person.id}'),
@@ -154,9 +155,9 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(c.person.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                Text(c.person.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
-                Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(c.phone, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.5, color: scheme.onSurfaceVariant)))),
+                Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(c.phone, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)))),
               ]),
             ),
           ]),

@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text.dart';
 import '../../shared/widgets/settings_kit.dart';
 import '../../shared/widgets/sky_ui.dart';
 import 'assistant_common.dart';
@@ -94,8 +95,8 @@ class SetupPanel extends StatelessWidget {
                 Text(
                   done ? context.l10n.allSet : context.l10n.ofReady(ready, required.length),
                   style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.heading,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -.4,
                   ),
                 ),
@@ -108,7 +109,7 @@ class SetupPanel extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                   child: LinearProgressIndicator(
                     minHeight: 8,
                     value: required.isEmpty ? 1 : ready / required.length,
@@ -165,7 +166,7 @@ class _SetupTile extends StatelessWidget {
         label: '${item['label']}',
         subtitle: [
           item['detail'],
-          if (fix.isNotEmpty && !ready) 'Fix: $fix',
+          if (fix.isNotEmpty && !ready) inLanguage('Fix: $fix', 'راه حل: $fix'),
         ].where((x) => '${x ?? ''}'.isNotEmpty).join('\n'),
         trailing: const SizedBox.shrink(),
       );
@@ -177,7 +178,7 @@ class _SetupTile extends StatelessWidget {
       subtitle: Text(
         [
           item['detail'],
-          if (fix.isNotEmpty && item['status'] != 'ready') 'Fix: $fix',
+          if (fix.isNotEmpty && item['status'] != 'ready') inLanguage('Fix: $fix', 'راه حل: $fix'),
         ].where((x) => '${x ?? ''}'.isNotEmpty).join('\n'),
       ),
       isThreeLine: fix.isNotEmpty && item['status'] != 'ready',

@@ -11,6 +11,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_surfaces.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
@@ -279,7 +280,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                       child: Text(
                         context.l10n.invitedYouToAs("${invite['invitedBy']}", "${invite['name']}", "${invite['role']}"),
                         style: TextStyle(
-                            fontSize: 13.5, color: scheme.onSurface),
+                            fontSize: AppText.label, color: scheme.onSurface),
                       ),
                     ),
                     TextButton(
@@ -520,7 +521,7 @@ class _DevNavTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppText.body,
                       color: selected ? color : scheme.onSurface,
                       fontWeight:
                           selected ? FontWeight.w700 : FontWeight.w500,
@@ -689,7 +690,7 @@ class _Card extends StatelessWidget {
             Expanded(
                 child: Text(title,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800, letterSpacing: -.2))),
+                        fontWeight: FontWeight.w700, letterSpacing: -.2))),
             if (trailing != null) trailing!,
           ]),
           const SizedBox(height: AppSpacing.sm),
@@ -714,15 +715,15 @@ class _Figure extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: AppText.small,
                 fontWeight: FontWeight.w600,
                 color: scheme.onSurfaceVariant)),
         Text(value,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                fontWeight: FontWeight.w800, letterSpacing: -.4)),
+                fontWeight: FontWeight.w700, letterSpacing: -.4)),
         if (hint.isNotEmpty)
           Text(hint,
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
       ]),
     );
   }

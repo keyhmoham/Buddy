@@ -10,6 +10,7 @@ import '../../../core/network/image_load_error.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
 import '../../rooms/presentation/widgets/audio_bubble.dart';
@@ -26,14 +27,20 @@ bool get _audioSupported {
       defaultTargetPlatform == TargetPlatform.windows;
 }
 
-String humanSize(int b) {
+String humanSize(int b) =>
+    appDigits(_humanSizeText(b));
+
+String _humanSizeText(int b) {
   if (b <= 0) return '';
   if (b >= 1 << 30) return '${(b / (1 << 30)).toStringAsFixed(1)} GB';
   if (b >= 1 << 20) return '${(b / (1 << 20)).toStringAsFixed(1)} MB';
   return '${(b / 1024).ceil()} KB';
 }
 
-String durationLabel(int ms) {
+String durationLabel(int ms) =>
+    appDigits(_durationLabelText(ms));
+
+String _durationLabelText(int ms) {
   final s = (ms / 1000).round();
   return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }
@@ -189,7 +196,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
         alignment: Alignment.center,
         child: icon == null
             ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
-            : Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: s.onSurfaceVariant), if (text.isNotEmpty) Text(text, style: TextStyle(color: s.onSurfaceVariant, fontSize: 11))]),
+            : Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: s.onSurfaceVariant), if (text.isNotEmpty) Text(text, style: TextStyle(color: s.onSurfaceVariant, fontSize: AppText.small))]),
       );
 
   Widget _audio(BuildContext context, BridgedMedia m) {
@@ -247,13 +254,13 @@ class _MessageMediaViewState extends State<MessageMediaView> {
               height: 40,
               decoration: BoxDecoration(color: fg.withValues(alpha: .12), borderRadius: BorderRadius.circular(AppSpacing.xs + 2)),
               alignment: Alignment.center,
-              child: ext.isEmpty || ext.length > 4 ? Icon(AppIcons.file, color: fg, size: 22) : Text(ext, style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.w800)),
+              child: ext.isEmpty || ext.length > 4 ? Icon(AppIcons.file, color: fg, size: 22) : Text(ext, style: TextStyle(color: fg, fontSize: AppText.small, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 10),
             Flexible(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
-                if (m.size > 0) Text(humanSize(m.size), style: TextStyle(color: fg.withValues(alpha: .65), fontSize: 11)),
+                if (m.size > 0) Text(humanSize(m.size), style: TextStyle(color: fg.withValues(alpha: .65), fontSize: AppText.small)),
               ]),
             ),
           ]),
@@ -315,7 +322,7 @@ class _Pill extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 14, color: Colors.white),
           const SizedBox(width: 6),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: AppText.small)),
         ]),
       );
 }
@@ -329,7 +336,7 @@ class ImageViewer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: const TextStyle(fontSize: 14)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
+        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: Colors.white, elevation: 0, title: Text(title, style: const TextStyle(fontSize: AppText.body)), leading: IconButton(tooltip: context.l10n.close, icon: const Icon(AppIcons.close), onPressed: () => Navigator.of(context).pop())),
         body: Dismissible(
           key: const ValueKey('viewer'),
           direction: DismissDirection.vertical,

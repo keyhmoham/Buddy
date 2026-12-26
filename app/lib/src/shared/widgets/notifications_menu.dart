@@ -280,7 +280,7 @@ class _InviteRow extends StatelessWidget {
     return AppRow(
       leading: AvatarFace(
         size: AppMetrics.avatar,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         backgroundColor: Colors.transparent,
         foregroundImage: image,
         onImageError: image == null ? null : (_, _) {},

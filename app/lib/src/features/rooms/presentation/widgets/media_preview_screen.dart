@@ -7,6 +7,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../../shared/widgets/network_content_image.dart';
@@ -209,7 +210,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
             style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text('${file.mime} · ${file.humanSize}',
-            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+            style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.small)),
         const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: () => _download(context),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/uploaded_file.dart';
 import '../../../../data/services/buddy_service.dart';
@@ -156,7 +157,7 @@ class SharedFileViewer extends StatelessWidget {
                     height: 34,
                     decoration: BoxDecoration(
                       color: type.color.withValues(alpha: .16),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       file.isVideo
@@ -178,15 +179,15 @@ class SharedFileViewer extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
+                            fontSize: AppText.body,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         if (file.size > 0)
                           Text(
                             file.humanSize,
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: AppText.small,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
@@ -245,7 +246,7 @@ class SharedFileViewer extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           decoration: context.surfaceDecoration(
             SurfaceRole.card,
-            borderRadius: AppShape.borderRadius(context, 24),
+            borderRadius: AppShape.borderRadius(context, 28),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -259,7 +260,7 @@ class SharedFileViewer extends StatelessWidget {
               Text(
                 name,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 16),
               AudioBubble(
@@ -282,11 +283,11 @@ class SharedFileViewer extends StatelessWidget {
         children: [
           Icon(FileType.of(file.name).icon, color: scheme.primary, size: 44),
           const SizedBox(height: 10),
-          Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
+          Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
           Text(
             [file.mime, file.humanSize].where((s) => s.isNotEmpty).join(' · '),
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
           if (download != null) ...[
             const SizedBox(height: 16),

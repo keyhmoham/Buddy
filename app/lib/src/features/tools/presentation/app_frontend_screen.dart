@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/bot.dart';
 import '../../../elpian/elpian.dart';
 import '../../../shared/widgets/page_app_bar.dart';
@@ -77,7 +79,7 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
         actions: [
           if (_source != null)
             IconButton(
-              tooltip: 'Reload app',
+              tooltip: appL10n.data('Reload app'),
               icon: const Icon(AppIcons.refreshCw),
               onPressed: () {
                 setState(() => _loading = true);
@@ -102,20 +104,20 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
             Icon(AppIcons.circleAlert,
                 size: 44, color: AppColors.dangerOf(context)),
             const SizedBox(height: 12),
-            const Text('Could not load the app',
-                style: TextStyle(fontWeight: FontWeight.w800)),
+            Text(appL10n.data('Could not load the app'),
+                style: TextStyle(fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             Text(_error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12)),
+                style: const TextStyle(fontSize: AppText.small)),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: const Text('Retry')),
+            FilledButton(onPressed: _load, child: Text(appL10n.data('Retry'))),
           ]),
         ),
       );
     }
     if (_source == null || _source!.isEmpty) {
-      return const Center(child: Text('This app has no screen.'));
+      return Center(child: Text(appL10n.data('This app has no screen.')));
     }
     final bridge = AppHostBridge(
       widget.dependencies.service,

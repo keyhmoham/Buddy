@@ -383,7 +383,7 @@ class _WindowChromeButtonState extends State<WindowChromeButton> {
                           ? scheme.error.withValues(alpha: .14)
                           : scheme.primary.withValues(alpha: .10))
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(widget.icon, size: 18, color: fg),
             ),

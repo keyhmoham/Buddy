@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import 'frontend_presentation.dart';
 
 String _s(Object? v) => v == null ? '' : '$v';
@@ -206,8 +207,8 @@ class _Small extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.lead,
+                    fontWeight: FontWeight.w700,
                     color: accent)),
           ] else if (s.title.isNotEmpty)
             Text(s.title,
@@ -215,7 +216,7 @@ class _Small extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: centered ? TextAlign.center : TextAlign.start,
                 style:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700)),
         ],
       ),
     );
@@ -251,7 +252,7 @@ class _Medium extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
+                    const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
               ),
             ),
           ]),
@@ -261,15 +262,15 @@ class _Medium extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.heading,
+                    fontWeight: FontWeight.w700,
                     color: accent,
                     height: 1.1)),
             if (hero.delta != null)
               Text(
                 hero.delta! >= 0 ? '+${hero.delta}' : '${hero.delta}',
                 style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     color: hero.delta! >= 0
                         ? scheme.primary
                         : scheme.error,
@@ -282,7 +283,7 @@ class _Medium extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 12, color: scheme.onSurfaceVariant, height: 1.3)),
+                    fontSize: AppText.small, color: scheme.onSurfaceVariant, height: 1.3)),
           ],
           if (s.metrics.isNotEmpty) ...[
             const SizedBox(height: 8),
@@ -293,7 +294,7 @@ class _Medium extends StatelessWidget {
                 for (final m in s.metrics.take(4))
                   Text('${m.label}: ${_s(m.value)}',
                       style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppText.small,
                           color: scheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600)),
               ],
@@ -307,7 +308,7 @@ class _Medium extends StatelessWidget {
                 for (final c in s.chips.take(3))
                   Chip(
                     visualDensity: VisualDensity.compact,
-                    label: Text(c.text, style: const TextStyle(fontSize: 11)),
+                    label: Text(c.text, style: const TextStyle(fontSize: AppText.small)),
                     padding: EdgeInsets.zero,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),

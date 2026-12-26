@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../core/theme/design_palette.dart';
@@ -99,7 +100,7 @@ class AgentsScreenState extends State<AgentsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     try {
       await ToolsApi.of(widget.dependencies.service).create(draft);
-      messenger.showSnackBar(SnackBar(content: Text('${draft.name} created')));
+      messenger.showSnackBar(SnackBar(content: Text(inLanguage('${draft.name} created', '${draft.name} ساخته شد'))));
       await _load();
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(context.l10n.createFailed(e))));
@@ -140,7 +141,7 @@ class AgentsScreenState extends State<AgentsScreen> {
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${result.name} created')));
+          .showSnackBar(SnackBar(content: Text(inLanguage('${result.name} created', '${result.name} ساخته شد'))));
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -240,7 +241,7 @@ class AgentsScreenState extends State<AgentsScreen> {
       final saved = await api.edit(bot.id, changes);
       messenger.showSnackBar(SnackBar(
           content:
-              Text('${saved.name.isEmpty ? tool.name : saved.name} saved')));
+              Text(inLanguage('${saved.name.isEmpty ? tool.name : saved.name} saved', '${saved.name.isEmpty ? tool.name : saved.name} ذخیره شد'))));
       await _load();
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(context.l10n.saveFailed(e))));
@@ -267,7 +268,7 @@ class AgentsScreenState extends State<AgentsScreen> {
       await service.editBot(bot.id,
           name: name == bot.name ? null : name,
           description: about == description ? null : about);
-      messenger.showSnackBar(SnackBar(content: Text('$name saved')));
+      messenger.showSnackBar(SnackBar(content: Text(inLanguage('$name saved', '$name ذخیره شد'))));
       await _load();
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(context.l10n.saveFailed(e))));
@@ -290,7 +291,7 @@ class AgentsScreenState extends State<AgentsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('$op failed: $e')));
+          .showSnackBar(SnackBar(content: Text(inLanguage('$op failed: $e', '${appL10n.dataLoose(op)} انجام نشد: $e'))));
     }
   }
 
@@ -675,7 +676,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _messages.add({'role': 'agent', 'body': 'Error: $e'});
+        _messages.add({'role': 'agent', 'body': inLanguage('Error: $e', 'خطا: $e')});
         _sending = false;
       });
     }
@@ -727,9 +728,9 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 16,
+                                fontSize: AppText.lead,
                                 letterSpacing: -.3,
-                                fontWeight: FontWeight.w800)),
+                                fontWeight: FontWeight.w700)),
                         const SizedBox(height: 2),
                         Row(children: [
                           if (bot.status == 'running') ...[
@@ -738,7 +739,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                           ],
                           Text(_statusLabel(bot.status),
                               style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppText.small,
                                   fontWeight: FontWeight.w600,
                                   color: statusColor)),
                         ]),
@@ -791,7 +792,7 @@ class _AgentChatSheetState extends State<_AgentChatSheet> {
                               color: isUser
                                   ? ThemeRoles.bubbleFill(context)
                                   : context.surfaceColor(SurfaceRole.inset),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(m['body'] ?? ''),
                           ),

@@ -158,7 +158,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
               text,
               style: const TextStyle(
                 fontFamily: 'monospace',
-                fontSize: 12.5,
+                fontSize: AppText.label,
                 height: 1.4,
               ),
             ),
@@ -355,7 +355,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
                   Expanded(
                     child: SelectableText(
                       '${'${i['path']}'.isEmpty ? '' : '${i['path']}: '}${i['message']}',
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: AppText.label),
                     ),
                   ),
                 ],
@@ -410,7 +410,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
             controller: _doc,
             minLines: 10,
             maxLines: 22,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
             decoration: const InputDecoration(
               labelText: 'Workflow (JSON)',
               alignLabelWithHint: true,
@@ -426,7 +426,7 @@ class _WorkflowsState extends _LoadedState<_Workflows> {
             controller: _inputs,
             minLines: 1,
             maxLines: 6,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+            style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
             decoration: const InputDecoration(
               labelText: 'Inputs (JSON object)',
               hintText: '{"product": "Acme"}',
@@ -620,20 +620,20 @@ class _RunDialogState extends State<_RunDialog> {
                         ),
                       ],
                     ),
-                    style: const TextStyle(fontSize: 13),
+                    style: const TextStyle(fontSize: AppText.label),
                   ),
                   if ('${s['reason'] ?? ''}'.isNotEmpty)
                     Text(
                       '${s['reason']}',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
                   if (err.isNotEmpty)
                     SelectableText(
                       err,
-                      style: TextStyle(fontSize: 12.5, color: scheme.error),
+                      style: TextStyle(fontSize: AppText.label, color: scheme.error),
                     ),
                 ],
               ),
@@ -641,7 +641,7 @@ class _RunDialogState extends State<_RunDialog> {
             if (s['duration_ms'] is num && (s['duration_ms'] as num) > 0)
               Text(
                 '${((s['duration_ms'] as num) / 1000).toStringAsFixed(1)}s',
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
               ),
           ],
         ),
@@ -670,7 +670,7 @@ class _RunDialogState extends State<_RunDialog> {
             Text(
               '${_run['mode'] == 'plan' ? 'Plan' : 'Run'} ${_run['id']} · started ${_date(_run['started_at'])}'
               '${counts.isEmpty ? '' : ' · ${counts['created'] ?? 0} created, ${counts['updated'] ?? 0} updated, ${counts['unchanged'] ?? 0} unchanged'}',
-              style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
             ),
             if (error.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.sm),
@@ -695,7 +695,7 @@ class _RunDialogState extends State<_RunDialog> {
               const SizedBox(height: 4),
               SelectableText(
                 const JsonEncoder.withIndent('  ').convert(outputs),
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
               ),
             ],
             if (events.isNotEmpty)
@@ -713,7 +713,7 @@ class _RunDialogState extends State<_RunDialog> {
                         '${e['level']}  ${'${e['path'] ?? ''}'.isEmpty ? '' : '${e['path']}  '}${e['message']}',
                         style: TextStyle(
                           fontFamily: 'monospace',
-                          fontSize: 12,
+                          fontSize: AppText.small,
                           color: e['level'] == 'error'
                               ? scheme.error
                               : scheme.onSurface,

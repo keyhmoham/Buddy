@@ -128,8 +128,8 @@ class _SearchPanelState extends State<_SearchPanel>
                       ? context.l10n.discover
                       : context.l10n.searchDiscover,
                   style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
+                    fontSize: AppText.title,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -491,7 +491,7 @@ class _SearchResultsState extends State<_SearchResults> {
     final line = body
         .split('\n')
         .map((l) => l.replaceAll(RegExp(r'^[#>*\-\s]+'), '').trim())
-        .firstWhere((l) => l.isNotEmpty, orElse: () => 'Post');
+        .firstWhere((l) => l.isNotEmpty, orElse: () => appL10n.data('Post'));
     return line.length > 90 ? '${line.substring(0, 90)}…' : line;
   }
 
@@ -725,7 +725,7 @@ class _SearchResultsState extends State<_SearchResults> {
                 height: 38,
                 decoration: BoxDecoration(
                   color: context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: BorderRadius.circular(13),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(_sectionIcon(section), size: 19),
               ),
@@ -737,8 +737,8 @@ class _SearchResultsState extends State<_SearchResults> {
                     Text(
                       context.l10n.data(section),
                       style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
+                        fontSize: AppText.heading,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
@@ -747,7 +747,7 @@ class _SearchResultsState extends State<_SearchResults> {
                           : widget.global
                           ? context.l10n.discoverAcrossThePlatform
                           : context.l10n.resultsFromWorkspace(widget.workspace),
-                      style: const TextStyle(fontSize: 10),
+                      style: const TextStyle(fontSize: AppText.small),
                     ),
                   ],
                 ),
@@ -757,7 +757,7 @@ class _SearchResultsState extends State<_SearchResults> {
                   avatar: const Icon(AppIcons.spark, size: 13),
                   label: Text(
                     context.l10n.countFound(count),
-                    style: const TextStyle(fontSize: 9),
+                    style: const TextStyle(fontSize: AppText.small),
                   ),
                 ),
             ],
@@ -955,7 +955,7 @@ class _SearchMediaCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: AppText.label,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -967,7 +967,7 @@ class _SearchMediaCard extends StatelessWidget {
                       if (when.isNotEmpty) when,
                     ].join(' · '),
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppText.small,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -1030,7 +1030,7 @@ class _SearchResultCard extends StatelessWidget {
     final open = _open(context);
     return Material(
       color: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: open,
@@ -1079,7 +1079,7 @@ class _SearchResultCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: AppText.body,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -1089,7 +1089,7 @@ class _SearchResultCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -1153,7 +1153,7 @@ class _PostPreview extends StatelessWidget {
               Expanded(
                 child: Text(
                   context.l10n.post,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
                 ),
               ),
               IconButton(
@@ -1168,7 +1168,7 @@ class _PostPreview extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
             child: DefaultTextStyle.merge(
-              style: const TextStyle(fontSize: 15, height: 1.45),
+              style: const TextStyle(fontSize: AppText.body, height: 1.45),
               child: RichPostContent(
                 post.body,
                 headers: dependencies?.service.authHeaders() ?? const {},

@@ -37,7 +37,7 @@ class AppBrand extends StatelessWidget {
               softWrap: false,
               style: TextStyle(
                   fontSize: compact ? 17 : 21,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   letterSpacing: -.6,
                   color: scheme.onSurface))),
     ]);

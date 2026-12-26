@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/post.dart';
@@ -243,12 +244,18 @@ Color feedColorForContext(BuildContext context, String id) =>
     ThemeRoles.identity(context, id);
 
 /// [n] as a short count: 1.2K for 1200.
-String compactCount(int n) {
+String compactCount(int n) =>
+    appDigits(_compactCountText(n));
+
+String _compactCountText(int n) {
   if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}K';
   return '$n';
 }
 
-String _timeAgo(DateTime t) {
+String _timeAgo(DateTime t) =>
+    appDigits(_timeAgoText(t));
+
+String _timeAgoText(DateTime t) {
   final d = DateTime.now().difference(t);
   if (d.inMinutes < 1) return 'now';
   if (d.inMinutes < 60) return '${d.inMinutes}m';

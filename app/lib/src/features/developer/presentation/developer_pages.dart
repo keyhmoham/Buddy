@@ -96,7 +96,7 @@ class _OverviewState extends _LoadedState<_Overview> {
                   child: SelectableText(kDeveloperApiBase,
                       style: TextStyle(
                           fontFamily: 'monospace',
-                          fontSize: 13,
+                          fontSize: AppText.label,
                           color: Theme.of(context).colorScheme.onSurface))),
               IconButton(
                   tooltip: context.l10n.copyBaseUrl,
@@ -314,7 +314,7 @@ Future<void> _showSecret(BuildContext context, String secret) =>
           Text(context.l10n.itIsShownOnlyThisOnce2),
           const SizedBox(height: 12),
           SelectableText(secret,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
+              style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label)),
         ]),
         actions: [
           TextButton.icon(
@@ -596,7 +596,7 @@ class _LogsState extends _LoadedState<_Logs> {
                 '${context.l10n.logKeyLine('${l['keyName']}', _date(l['at']))}\n'
                 '${'${l['error'] ?? ''}'.isEmpty ? '' : '${context.l10n.logErrorLine('${l['error']}')}\n'}'
                 '\n${context.l10n.logRequestTitle}\n${pretty(l['request'])}\n\n${context.l10n.logResponseTitle}\n${pretty(l['response'])}',
-                style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small)),
           ),
         ),
         actions: [
@@ -832,7 +832,7 @@ class _PlaygroundState extends _LoadedState<_Playground> {
           const SizedBox(height: 6),
           Text(context.l10n.chargedToThisOrganizationLikeAny,
               style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   color: Theme.of(context).colorScheme.onSurfaceVariant)),
         ]),
       ),
@@ -850,7 +850,7 @@ class _PlaygroundState extends _LoadedState<_Playground> {
             Text(
                 context.l10n.inOutMs(_count(r['tokensIn']), _count(r['tokensOut']), _usd(r['cost']), "${r['latencyMs']}"),
                 style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ]),
         ),
@@ -899,7 +899,7 @@ class _ComputersState extends _LoadedState<_Computers> {
               child: SelectableText(
                   '${r['stdout'] ?? ''}${'${r['stderr'] ?? ''}'.isEmpty ? '' : '\n--- stderr ---\n${r['stderr']}'}',
                   style:
-                      const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                      const TextStyle(fontFamily: 'monospace', fontSize: AppText.small)),
             ),
           ),
           actions: [
@@ -929,7 +929,7 @@ class _ComputersState extends _LoadedState<_Computers> {
           Text(
               context.l10n.linuxMachinesYourCodeDrivesThrough("${options['idleStopMin'] ?? 30}"),
               style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   color: Theme.of(context).colorScheme.onSurfaceVariant)),
           const SizedBox(height: 8),
           if (list.isEmpty) _empty(context, context.l10n.noComputersYet),

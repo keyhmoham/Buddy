@@ -174,12 +174,12 @@ class FoundPostSheet extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(h.where.isEmpty ? h.title : h.where, textDirection: textDirectionOf(h.where.isEmpty ? h.title : h.where), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-              Text([if (by.isNotEmpty && by != h.where && by != h.title) by, net, foundWhen(context, m.ts)].where((s) => s.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+              Text(h.where.isEmpty ? h.title : h.where, textDirection: textDirectionOf(h.where.isEmpty ? h.title : h.where), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body)),
+              Text([if (by.isNotEmpty && by != h.where && by != h.title) by, net, foundWhen(context, m.ts)].where((s) => s.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
             ]),
           ),
         ]),
-        if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant))),
+        if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
         const SizedBox(height: 14),
         SensitiveCover(covered: h.sensitive, child: Align(alignment: AlignmentDirectional.centerStart, child: body)),
         if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 14), child: FoundCounts(hit: h, size: 13)),
@@ -259,7 +259,7 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
         Text(h.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
         Text([if (h.handle.isNotEmpty) isolated(h.handle), if (members > 0) membersLine(context, h.kind, members, platform: widget.found.source.platform)].join(' · '), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
         if (about.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: Text(about, textAlign: TextAlign.center)),
-        Padding(padding: const EdgeInsets.only(top: 14), child: Text(_said.isEmpty ? exploreText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant))),
+        Padding(padding: const EdgeInsets.only(top: 14), child: Text(_said.isEmpty ? exploreText(context, 'Its messages show after you join.', 'پیام‌های آن پس از عضویت دیده می‌شود.') : _said, textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
         if (widget.onJoin != null)
           Padding(
             padding: const EdgeInsets.only(top: 16),

@@ -4,6 +4,7 @@ import '../../../../agui/agui.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/panel_header.dart';
@@ -60,7 +61,7 @@ class RoomWorkNeeds extends StatelessWidget {
     final options = q.options;
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
         child: Column(
@@ -74,7 +75,7 @@ class RoomWorkNeeds extends StatelessWidget {
                 child: Text(
                     context.l10n.answer(q.agent),
                     style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         fontWeight: FontWeight.w700,
                         color: scheme.onSurfaceVariant)),
               ),
@@ -97,7 +98,7 @@ class RoomWorkNeeds extends StatelessWidget {
                   onPressed: () => onAnswer(q,
                       context.l10n.useReasonablePlaceholdersForNowAnd),
                   child: Text(context.l10n.usePlaceholdersForNow,
-                      style: const TextStyle(fontSize: 12)),
+                      style: const TextStyle(fontSize: AppText.small)),
                 ),
               ),
           ],
@@ -120,7 +121,7 @@ class RoomWorkNeeds extends StatelessWidget {
           child: Text(text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12))),
+              style: const TextStyle(fontSize: AppText.small))),
       if (action != null)
         TextButton(
             style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
@@ -170,8 +171,8 @@ class RoomWorkPanel extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
               child: Text(text,
                   style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.small,
+                      fontWeight: FontWeight.w700,
                       color: scheme.onSurfaceVariant)));
           return PanelScaffold(
             header: PanelHeader(
@@ -296,7 +297,10 @@ class RoomWorkPanel extends StatelessWidget {
 }
 
 /// 4 s, 2 min 5 s, 1 h 3 min.
-String formatWorkDuration(Duration d) {
+String formatWorkDuration(Duration d) =>
+    appDigits(_formatWorkDurationText(d));
+
+String _formatWorkDurationText(Duration d) {
   if (d.inSeconds < 60) return '${d.inSeconds.clamp(0, 59)} s';
   if (d.inMinutes < 60) {
     final s = d.inSeconds % 60;
@@ -336,12 +340,12 @@ class PromptCommandSuggestions extends StatelessWidget {
           visualDensity: VisualDensity.compact,
           leading: Text(c.command,
               style: TextStyle(
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: scheme.primary,
                   fontFamily: 'monospace')),
           title: Text(c.title.isEmpty ? c.description : c.title,
               style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: c.title.isEmpty ? null : Text(c.description, style: const TextStyle(fontSize: 11)),
+          subtitle: c.title.isEmpty ? null : Text(c.description, style: const TextStyle(fontSize: AppText.small)),
           onTap: () => onPick(c),
         ),
     ]));

@@ -5,6 +5,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -226,7 +227,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                 Expanded(
                   child: Text(
                     context.l10n.sharePost,
-                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+                    style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
                   ),
                 ),
                 IconButton(
@@ -376,8 +377,8 @@ class _SharePostSheetState extends State<SharePostSheet> {
                                                 : s.name.characters.first
                                                     .toUpperCase(),
                                             style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.w800,
+                                              fontSize: AppText.heading,
+                                              fontWeight: FontWeight.w700,
                                               color:
                                                   ThemeRoles.wellInk(context),
                                             ),
@@ -482,7 +483,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                             '${_chatKeys.length} chat${_chatKeys.length == 1 ? '' : 's'}',
                         ].join(' · '),
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.label,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -543,7 +544,7 @@ class SharePostPreview extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      letterSpacing: -.2, fontWeight: FontWeight.w800),
+                      letterSpacing: -.2, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -551,7 +552,7 @@ class SharePostPreview extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: AppText.label,
                     height: 1.35,
                     color: scheme.onSurfaceVariant,
                   ),
@@ -620,9 +621,9 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
     style: TextStyle(
-      fontSize: 11,
+      fontSize: AppText.small,
       letterSpacing: 1,
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
       color: Theme.of(context).colorScheme.onSurfaceVariant,
     ),
   );
@@ -663,7 +664,7 @@ class _FeedTarget extends StatelessWidget {
                     duration: const Duration(milliseconds: 160),
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(19),
+                      borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         width: 2,
                         color: selected ? scheme.primary : Colors.transparent,
@@ -694,8 +695,8 @@ class _FeedTarget extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                  fontSize: AppText.small,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
             ],
@@ -735,7 +736,7 @@ class _ChatTarget extends StatelessWidget {
       color: selected
           ? ThemeRoles.selectedFill(context)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -760,7 +761,7 @@ class _ChatTarget extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -812,7 +813,7 @@ class _Note extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
             ),
           ),
         ],

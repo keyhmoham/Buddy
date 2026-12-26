@@ -387,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRecords => 'No records';
 
   @override
-  String item(Object value) {
+  String item(num value) {
     return 'Item $value';
   }
 
@@ -618,7 +618,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFeed => 'home feed';
 
   @override
-  String roomsYouReHere(Object value) {
+  String roomsYouReHere(num value) {
     return '$value rooms · You\'re here';
   }
 
@@ -780,7 +780,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String creditsAvailable(Object available) {
+  String creditsAvailable(num available) {
     return '$available credits available';
   }
 
@@ -1410,7 +1410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleFromTheDirectory => 'People from the directory';
 
   @override
-  String provisionedAccounts(Object count) {
+  String provisionedAccounts(num count) {
     return '$count provisioned accounts';
   }
 
@@ -1490,22 +1490,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String addedUpdatedUnchangedAtVercelS(
-    Object integer,
-    Object integer2,
-    Object integer3,
+    num integer,
+    num integer2,
+    num integer3,
     Object compactDecimal,
   ) {
     return '$integer added · $integer2 updated · $integer3 unchanged, at Vercel\'s price +$compactDecimal%.';
   }
 
   @override
-  String needAPriceBeforeTheyAre(Object count, Object value, Object value2) {
+  String needAPriceBeforeTheyAre(num count, Object value, Object value2) {
     return '$count need a price before they are served: $value$value2';
   }
 
   @override
   String importedBeforeAreNoLongerListed(
-    Object count,
+    num count,
     Object value,
     Object value2,
   ) {
@@ -1664,7 +1664,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notInEffect => 'Not in effect';
 
   @override
-  String agentsOnThisNode(Object count) {
+  String agentsOnThisNode(num count) {
     return '$count agents on this node';
   }
 
@@ -1747,7 +1747,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchApps => 'Search apps';
 
   @override
-  String apps2(Object count) {
+  String apps2(num count) {
     return 'Apps ($count)';
   }
 
@@ -1943,7 +1943,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The partner can no longer read requests with it. This cannot be undone.';
 
   @override
-  String workingWithToReview(Object warn) {
+  String workingWithToReview(num warn) {
     return 'Working, with $warn to review';
   }
 
@@ -2181,7 +2181,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Search by project, volume name or id';
 
   @override
-  String projects(Object count) {
+  String projects(num count) {
     return 'Projects ($count)';
   }
 
@@ -2189,7 +2189,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noVolumeHoldsAProjectS => 'No volume holds a project\'s files.';
 
   @override
-  String noProject(Object count) {
+  String noProject(num count) {
     return 'No project ($count)';
   }
 
@@ -2489,7 +2489,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get oneCommandMayTake => 'One command may take';
 
   @override
-  String hMin(Object floor, Object round) {
+  String hMin(num floor, num round) {
     return '$floor h $round min';
   }
 
@@ -2509,7 +2509,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep answers short and lead with the conclusion.';
 
   @override
-  String tooLongShortenToCharactersTo(Object limit) {
+  String tooLongShortenToCharactersTo(num limit) {
     return 'Too long: shorten to $limit characters to save';
   }
 
@@ -2517,7 +2517,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get length => 'Length';
 
   @override
-  String ofCharacters(Object limit) {
+  String ofCharacters(num limit) {
     return 'of $limit characters';
   }
 
@@ -2548,7 +2548,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Always answer in the user\'s language. Never invent delivery dates.';
 
   @override
-  String overTheCharacterLimit(Object limit) {
+  String overTheCharacterLimit(num limit) {
     return 'Over the $limit character limit';
   }
 
@@ -2774,12 +2774,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get member => 'Member';
 
   @override
-  String dH(Object days, Object hours) {
+  String dH(num days, num hours) {
     return '${days}d ${hours}h';
   }
 
   @override
-  String hM(Object hours, Object minutes) {
+  String hM(num hours, num minutes) {
     return '${hours}h ${minutes}m';
   }
 
@@ -2796,7 +2796,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProjectsMatch => 'No projects match.';
 
   @override
-  String activeInDays(Object integer, Object value) {
+  String activeInDays(num integer, num value) {
     return '$integer active in $value days';
   }
 
@@ -2810,11 +2810,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get heldInBalances => 'Held in balances';
 
   @override
-  String keysComputersRunningStored(
-    Object integer,
-    Object integer2,
-    Object bytes,
-  ) {
+  String keysComputersRunningStored(num integer, num integer2, Object bytes) {
     return '$integer keys · $integer2 computers running · $bytes stored';
   }
 
@@ -2890,7 +2886,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String filesAMonth(Object integer, Object money) {
+  String filesAMonth(num integer, Object money) {
     return '$integer files · $money a month';
   }
 
@@ -2946,7 +2942,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get income => 'Income';
 
   @override
-  String creditPacksSoldPurchases(Object integer) {
+  String creditPacksSoldPurchases(num integer) {
     return 'Credit packs sold · $integer purchases';
   }
 
@@ -3006,12 +3002,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reconcileWallets => 'Reconcile wallets';
 
   @override
-  String balancedWalletsChecked(Object integer) {
+  String balancedWalletsChecked(num integer) {
     return 'Balanced — $integer wallets checked';
   }
 
   @override
-  String reconciliationInWallets(Object count, Object value, Object integer) {
+  String reconciliationInWallets(num count, Object value, num integer) {
     return '$count reconciliation $value in $integer wallets';
   }
 
@@ -3019,7 +3015,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get charged => 'Charged';
 
   @override
-  String livePurchases(Object count) {
+  String livePurchases(num count) {
     return '$count live purchases';
   }
 
@@ -3027,7 +3023,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sandbox => 'Sandbox';
 
   @override
-  String testTransactions(Object count) {
+  String testTransactions(num count) {
     return '$count test transactions';
   }
 
@@ -3047,12 +3043,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clear => 'Clear';
 
   @override
-  String markSandbox(Object selectedLive) {
+  String markSandbox(num selectedLive) {
     return 'Mark sandbox ($selectedLive)';
   }
 
   @override
-  String markLive(Object selectedSandbox) {
+  String markLive(num selectedSandbox) {
     return 'Mark live ($selectedSandbox)';
   }
 
@@ -3243,7 +3239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletActivity => 'Wallet activity';
 
   @override
-  String ofUsers(Object count, Object count2) {
+  String ofUsers(num count, num count2) {
     return '$count of $count2 users';
   }
 
@@ -3279,7 +3275,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get asleep => 'Asleep';
 
   @override
-  String projectsTapARowForOverview(Object count) {
+  String projectsTapARowForOverview(num count) {
     return '$count projects · tap a row for overview, machine, cost, storage, logs, and people';
   }
 
@@ -3427,7 +3423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recentAiActivity => 'Recent AI activity';
 
   @override
-  String mostRecentEntries(Object count) {
+  String mostRecentEntries(num count) {
     return '$count most recent entries';
   }
 
@@ -3791,7 +3787,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You are a careful research analyst. Cite every source…';
 
   @override
-  String charactersItsSystemPrompt(Object count) {
+  String charactersItsSystemPrompt(num count) {
     return '$count characters · its system prompt';
   }
 
@@ -4562,7 +4558,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get madeForYouInCreatorMode => 'Made for you in Creator mode';
 
   @override
-  String onScreenMinimised(Object open, Object docked) {
+  String onScreenMinimised(num open, num docked) {
     return '$open on screen · $docked minimised';
   }
 
@@ -4935,7 +4931,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String actionsAcrossNamespacesNodeAdministrationAdm(
     Object count,
-    Object count2,
+    num count2,
   ) {
     return '$count actions across $count2 namespaces. Node administration (admin.*, admin_*, and the developer console namespace) stays off this door.';
   }
@@ -5070,7 +5066,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String lastDays(Object days) {
+  String lastDays(num days) {
     return 'Last $days days';
   }
 
@@ -5323,7 +5319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forwarded => 'Forwarded';
 
   @override
-  String forwardedToChats(Object done) {
+  String forwardedToChats(num done) {
     return 'Forwarded to $done chats';
   }
 
@@ -5331,7 +5327,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotForwardTheMessage => 'Could not forward the message';
 
   @override
-  String forwardedToFailed(Object done, Object failed) {
+  String forwardedToFailed(num done, num failed) {
     return 'Forwarded to $done; $failed failed';
   }
 
@@ -5474,12 +5470,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAgentHasWorkedInThis => 'No agent has worked in this room yet.';
 
   @override
-  String dAgo(Object inDays) {
+  String dAgo(num inDays) {
     return '$inDays d ago';
   }
 
   @override
-  String minS(Object inMinutes, Object s) {
+  String minS(num inMinutes, num s) {
     return '$inMinutes min $s s';
   }
 
@@ -5701,7 +5697,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewEditHistory => 'View edit history';
 
   @override
-  String waiting2(Object waiting) {
+  String waiting2(num waiting) {
     return '+$waiting waiting';
   }
 
@@ -5848,7 +5844,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotReadThatFile => 'Could not read that file.';
 
   @override
-  String deleteMessages(Object count) {
+  String deleteMessages(num count) {
     return 'Delete $count messages?';
   }
 
@@ -5946,7 +5942,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get n1UnreadMessage => '1 unread message';
 
   @override
-  String unreadMessages(Object count) {
+  String unreadMessages(num count) {
     return '$count unread messages';
   }
 
@@ -6289,12 +6285,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendPoll => 'Send poll';
 
   @override
-  String option(Object value) {
+  String option(num value) {
     return 'Option $value';
   }
 
   @override
-  String removeOption(Object value) {
+  String removeOption(num value) {
     return 'Remove option $value';
   }
 
@@ -6452,7 +6448,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String addedPeople(Object added) {
+  String addedPeople(num added) {
     return 'Added $added people.';
   }
 
@@ -6621,7 +6617,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectOne => 'Select one';
 
   @override
-  String selectUpTo(Object maxSelections) {
+  String selectUpTo(num maxSelections) {
     return 'Select up to $maxSelections';
   }
 
@@ -6632,7 +6628,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get n1PersonVoted => '1 person voted';
 
   @override
-  String peopleVoted(Object voters) {
+  String peopleVoted(num voters) {
     return '$voters people voted';
   }
 
@@ -6730,7 +6726,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activity => 'Activity';
 
   @override
-  String latestOfEntries(Object shown, Object count) {
+  String latestOfEntries(num shown, num count) {
     return 'Latest $shown of $count entries.';
   }
 
@@ -6751,7 +6747,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usageByProject => 'Usage by project';
 
   @override
-  String totalAcrossProjects2(Object credits, Object usd, Object count) {
+  String totalAcrossProjects2(Object credits, Object usd, num count) {
     return 'Total $credits ($usd) across $count projects.';
   }
 
@@ -6770,7 +6766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lifetimeBought => 'Lifetime bought';
 
   @override
-  String creditPacks(Object count) {
+  String creditPacks(num count) {
     return '$count credit packs';
   }
 
@@ -7105,7 +7101,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Partners no longer see this request.';
 
   @override
-  String describeTheWorkIn50To(Object description) {
+  String describeTheWorkIn50To(num description) {
     return 'Describe the work in 50 to 5,000 characters ($description so far).';
   }
 
@@ -7280,7 +7276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get uploaded => 'Uploaded';
 
   @override
-  String uploadedFiles(Object count) {
+  String uploadedFiles(num count) {
     return 'Uploaded $count files';
   }
 
@@ -7313,7 +7309,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisSheetIsEmpty => 'This sheet is empty.';
 
   @override
-  String firstOfRows(Object maxRows, Object count) {
+  String firstOfRows(num maxRows, num count) {
     return 'First $maxRows of $count rows';
   }
 
@@ -7321,12 +7317,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisPresentationHasNoSlides => 'This presentation has no slides.';
 
   @override
-  String slide(Object value) {
+  String slide(num value) {
     return 'Slide $value';
   }
 
   @override
-  String entriesInThisArchive(Object count) {
+  String entriesInThisArchive(num count) {
     return '$count entries in this archive';
   }
 
@@ -7698,7 +7694,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signedIn => 'Signed in';
 
   @override
-  String signedIn2(Object count) {
+  String signedIn2(num count) {
     return 'Signed in ($count)';
   }
 
@@ -7755,7 +7751,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mute a chat or room from its menu to silence its push alerts.';
 
   @override
-  String roomsAndChatsAreMutedUnmute(Object mutedSpaces, Object mutedPeers) {
+  String roomsAndChatsAreMutedUnmute(num mutedSpaces, num mutedPeers) {
     return '$mutedSpaces rooms and $mutedPeers chats are muted. Unmute them from each chat’s menu.';
   }
 
@@ -7806,7 +7802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String pinnedIn(Object count, Object name) {
+  String pinnedIn(num count, Object name) {
     return '$count pinned in $name';
   }
 
@@ -8049,12 +8045,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todaySBrief => 'Today\'s brief';
 
   @override
-  String needYou(Object needsYou, Object value) {
+  String needYou(num needsYou, Object value) {
     return '$needsYou need$value you';
   }
 
   @override
-  String inMotion(Object working) {
+  String inMotion(num working) {
     return '$working in motion';
   }
 
@@ -8216,7 +8212,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Once a day: what needs you, today\'s calendar and your tasks';
 
   @override
-  String everyHoursLookForThingsWorth(Object hours) {
+  String everyHoursLookForThingsWorth(num hours) {
     return 'Every $hours hours, look for things worth doing and suggest them';
   }
 
@@ -8317,12 +8313,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasks => 'Tasks';
 
   @override
-  String needYouWorking(Object needsYou, Object value, Object working) {
+  String needYouWorking(num needsYou, Object value, num working) {
     return '$needsYou need$value you · $working working';
   }
 
   @override
-  String inMotionSuggested(Object working, Object suggested) {
+  String inMotionSuggested(num working, num suggested) {
     return '$working in motion · $suggested suggested';
   }
 
@@ -8340,7 +8336,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quietBoard => 'Quiet board';
 
   @override
-  String onTheBoard(Object total) {
+  String onTheBoard(num total) {
     return '$total on the board';
   }
 
@@ -8502,17 +8498,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decide => 'Decide';
 
   @override
-  String theFirstRows(Object cap) {
+  String theFirstRows(num cap) {
     return ' (the first $cap rows)';
   }
 
   @override
-  String exportedRows(Object rows, Object note) {
+  String exportedRows(num rows, Object note) {
     return 'Exported $rows rows$note';
   }
 
   @override
-  String savedRowsTo(Object rows, Object note, Object saved) {
+  String savedRowsTo(num rows, Object note, Object saved) {
     return 'Saved $rows rows$note to $saved';
   }
 
@@ -8553,7 +8549,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String ofLabel(Object value, Object count, Object total) {
+  String ofLabel(num value, num count, num total) {
     return '$value–$count of $total';
   }
 
@@ -8608,7 +8604,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String ofReady(Object ready, Object count) {
+  String ofReady(num ready, num count) {
     return '$ready of $count ready';
   }
 
@@ -8678,7 +8674,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workspaceFeedLiveNow => 'Workspace feed · live now';
 
   @override
-  String activeNew(Object value, Object value2) {
+  String activeNew(num value, num value2) {
     return '$value active · $value2 new';
   }
 
@@ -9136,7 +9132,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get perAgent => 'Per agent';
 
   @override
-  String inOut2(Object usageTokens, Object usageTokens2) {
+  String inOut2(num usageTokens, num usageTokens2) {
     return '$usageTokens in / $usageTokens2 out';
   }
 
@@ -9179,7 +9175,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'It stops firing and its run history is removed.';
 
   @override
-  String scheduledTask(Object roomName, Object count, Object value) {
+  String scheduledTask(Object roomName, num count, Object value) {
     return '$roomName · $count scheduled task$value';
   }
 
@@ -9244,7 +9240,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String untilNextRun(Object round) {
+  String untilNextRun(num round) {
     return '$round% until next run';
   }
 
@@ -9312,12 +9308,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mS(Object m, Object s) {
+  String mS(num m, num s) {
     return '${m}m ${s}s';
   }
 
   @override
-  String hM2(Object h, Object m) {
+  String hM2(num h, num m) {
     return '${h}h ${m}m';
   }
 
@@ -9744,7 +9740,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theAppCouldNotOpen => 'The app could not open';
 
   @override
-  String unchangedLines(Object count) {
+  String unchangedLines(num count) {
     return '$count unchanged lines';
   }
 
@@ -9769,7 +9765,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get previous => 'Previous';
 
   @override
-  String ofLabel2(Object value, Object value2, Object total) {
+  String ofLabel2(num value, num value2, num total) {
     return '$value–$value2 of $total';
   }
 
@@ -10102,7 +10098,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatItCanDo => 'What it can do';
 
   @override
-  String andMore(Object more) {
+  String andMore(num more) {
     return 'and $more more';
   }
 
@@ -10394,7 +10390,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Switch back to Design to edit each element with its own controls.';
 
   @override
-  String overTheLimit(Object value) {
+  String overTheLimit(num value) {
     return '$value over the limit';
   }
 
@@ -10455,7 +10451,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addItem => 'Add item';
 
   @override
-  String column(Object value) {
+  String column(num value) {
     return 'Column $value';
   }
 
@@ -10516,7 +10512,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addLink => 'Add link';
 
   @override
-  String sharedToPlaces(Object done) {
+  String sharedToPlaces(num done) {
     return 'Shared to $done places';
   }
 
@@ -10524,7 +10520,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotShareThePost => 'Could not share the post';
 
   @override
-  String sharedToFailed(Object done, Object failed) {
+  String sharedToFailed(num done, num failed) {
     return 'Shared to $done; $failed failed';
   }
 
@@ -10982,7 +10978,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get n1QuestionIsWaiting => '1 question is waiting';
 
   @override
-  String questionsAreWaiting(Object count) {
+  String questionsAreWaiting(num count) {
     return '$count questions are waiting';
   }
 
@@ -11936,17 +11932,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get justNow => 'just now';
 
   @override
-  String mAgo(Object inMinutes) {
+  String mAgo(num inMinutes) {
     return '${inMinutes}m ago';
   }
 
   @override
-  String hAgo(Object inHours) {
+  String hAgo(num inHours) {
     return '${inHours}h ago';
   }
 
   @override
-  String dAgo2(Object inDays) {
+  String dAgo2(num inDays) {
     return '${inDays}d ago';
   }
 
@@ -11989,17 +11985,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use reasonable placeholders for now and carry on; I will fill them in later.';
 
   @override
-  String minAgo(Object inMinutes) {
+  String minAgo(num inMinutes) {
     return '$inMinutes min ago';
   }
 
   @override
-  String hAgo2(Object inHours) {
+  String hAgo2(num inHours) {
     return '$inHours h ago';
   }
 
   @override
-  String hMin2(Object inHours, Object value) {
+  String hMin2(num inHours, num value) {
     return '$inHours h $value min';
   }
 
@@ -12016,7 +12012,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calling => 'Calling…';
 
   @override
-  String theLatestMessages(Object n) {
+  String theLatestMessages(num n) {
     return 'the latest $n messages';
   }
 
@@ -12066,17 +12062,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giveTheGroupAName => 'Give the group a name.';
 
   @override
-  String theNameNeedsAtLeastCharacters(Object minLength) {
+  String theNameNeedsAtLeastCharacters(num minLength) {
     return 'The name needs at least $minLength characters.';
   }
 
   @override
-  String theNameCanHaveCharactersAt(Object maxLength) {
+  String theNameCanHaveCharactersAt(num maxLength) {
     return 'The name can have $maxLength characters at most.';
   }
 
   @override
-  String addAtLeast(Object minLength, Object value) {
+  String addAtLeast(num minLength, Object value) {
     return 'Add at least $minLength $value.';
   }
 
@@ -12084,7 +12080,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAtLeastOnePerson => 'Add at least one person.';
 
   @override
-  String aGroupHereCanHavePeople(Object maxLength) {
+  String aGroupHereCanHavePeople(num maxLength) {
     return 'A group here can have $maxLength people besides you at most.';
   }
 
@@ -12092,7 +12088,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisKindOfGroupNeedsA => 'This kind of group needs a topic.';
 
   @override
-  String theTopicCanHaveCharactersAt(Object maxLength) {
+  String theTopicCanHaveCharactersAt(num maxLength) {
     return 'The topic can have $maxLength characters at most.';
   }
 
@@ -12117,22 +12113,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String sAgo(Object inSeconds) {
+  String sAgo(num inSeconds) {
     return '${inSeconds}s ago';
   }
 
   @override
-  String inS(Object value) {
+  String inS(num value) {
     return 'in ${value}s';
   }
 
   @override
-  String inM(Object inMinutes) {
+  String inM(num inMinutes) {
     return 'in ${inMinutes}m';
   }
 
   @override
-  String inH(Object inHours) {
+  String inH(num inHours) {
     return 'in ${inHours}h';
   }
 
@@ -12201,17 +12197,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activeNow => 'Active now';
 
   @override
-  String activeMinAgo(Object value) {
+  String activeMinAgo(num value) {
     return 'Active $value min ago';
   }
 
   @override
-  String activeHAgo(Object value) {
+  String activeHAgo(num value) {
     return 'Active $value h ago';
   }
 
   @override
-  String activeDAgo(Object value) {
+  String activeDAgo(num value) {
     return 'Active $value d ago';
   }
 
@@ -12367,7 +12363,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String countFound(Object count) {
+  String countFound(num count) {
     return '$count found';
   }
 
@@ -12449,17 +12445,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String roomsTag(Object count) {
+  String roomsTag(num count) {
     return '$count ROOMS';
   }
 
   @override
-  String newCountChip(Object count) {
+  String newCountChip(num count) {
     return '$count new';
   }
 
   @override
-  String pendingCountChip(Object count) {
+  String pendingCountChip(num count) {
     return '$count pending';
   }
 

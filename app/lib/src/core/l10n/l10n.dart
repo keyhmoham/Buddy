@@ -95,6 +95,19 @@ extension LooseLabels on AppLocalizations {
   }
 }
 
+/// A text that carries something of its own, in both languages. The fixed ones
+/// go through [StaticLabels.data] or the .arb files.
+String inLanguage(String en, String fa) =>
+    appL10n.localeName.startsWith('fa') ? fa : en;
+
+/// [text] with the digits of the app's language.
+String appDigits(String text) => appL10n.localeName.startsWith('fa')
+    ? text.replaceAllMapped(
+        RegExp('[0-9]'),
+        (m) => String.fromCharCode(0x06F0 + int.parse(m[0]!)),
+      )
+    : text;
+
 /// The reading direction of a piece of text, from its first strong character
 /// (the rule the Unicode bidi algorithm uses for a paragraph): Persian, Arabic
 /// and Hebrew letters give right-to-left, Latin and other letters give

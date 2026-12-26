@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
@@ -44,7 +45,7 @@ class ExternalLink extends StatelessWidget {
           unawaited(launchUrl(uri, mode: LaunchMode.externalApplication));
         }
       },
-      child: Text(label, style: TextStyle(fontSize: 12, color: scheme.primary)),
+      child: Text(label, style: TextStyle(fontSize: AppText.small, color: scheme.primary)),
     );
   }
 }
@@ -257,7 +258,10 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
           if (mounted) {
             setState(
               () => _message =
-                  '${res.name} was added, but signing in did not finish: ${mcpSignInMessage(e)}',
+                  inLanguage(
+                    '${res.name} was added, but signing in did not finish: ${mcpSignInMessage(e)}',
+                    '${res.name} افزوده شد، ولی ورود کامل نشد: ${mcpSignInMessage(e)}',
+                  ),
             );
           }
         }
@@ -392,7 +396,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
         color: (warn ? scheme.error : scheme.onSurface).withValues(alpha: .08),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(text, style: TextStyle(fontSize: 11, color: ink)),
+      child: Text(text, style: TextStyle(fontSize: AppText.small, color: ink)),
     );
   }
 
@@ -475,8 +479,8 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w800,
+                                    fontSize: AppText.body,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ),
@@ -485,7 +489,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                                 Text(
                                   context.l10n.promoted,
                                   style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: AppText.small,
                                     color: scheme.onSurfaceVariant,
                                   ),
                                 ),
@@ -504,7 +508,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.label,
                           height: 1.35,
                           color: scheme.onSurfaceVariant,
                         ),
@@ -548,7 +552,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                   children: [
                     Text(
                       authSentence(c.auth),
-                      style: const TextStyle(fontSize: 13, height: 1.4),
+                      style: const TextStyle(fontSize: AppText.label, height: 1.4),
                     ),
                     if (tools.shown.isNotEmpty) ...[
                       const SizedBox(height: 10),
@@ -565,7 +569,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppText.small,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
@@ -574,7 +578,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                         Text(
                           context.l10n.andMore(tools.more),
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.small,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -588,7 +592,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                           Text(
                             context.l10n.toolQuality(c.qualityLabel),
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppText.small,
                               color: scheme.onSurfaceVariant,
                             ),
                           ),

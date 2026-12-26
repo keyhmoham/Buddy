@@ -9,6 +9,7 @@ import '../../../core/l10n/when.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/liquid_glass_style.dart';
 import '../../../core/theme/theme_chrome.dart';
@@ -1823,7 +1824,7 @@ class _TypeTag extends StatelessWidget {
       child: Text(
         context.l10n.data(text),
         style: ThemeChrome.numeric(context).copyWith(
-          fontSize: 9.5,
+          fontSize: AppText.small,
           letterSpacing: .8,
           fontWeight: FontWeight.w500,
           color: scheme.onSurfaceVariant,

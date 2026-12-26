@@ -7,6 +7,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../core/theme/theme_surface.dart';
@@ -163,7 +164,7 @@ class _CallPageState extends State<CallPage> {
       if (mounted) setState(() => _status = appL10n.data('Connecting…'));
     } catch (e) {
       _offerSent = false;
-      if (mounted) setState(() => _status = 'Offer failed: $e');
+      if (mounted) setState(() => _status = inLanguage('Offer failed: $e', 'تماس برقرار نشد: $e'));
     }
   }
 
@@ -202,7 +203,7 @@ class _CallPageState extends State<CallPage> {
           await rtc.addIce(payload);
       }
     } catch (e) {
-      if (mounted) setState(() => _status = 'Signal error: $e');
+      if (mounted) setState(() => _status = inLanguage('Signal error: $e', 'خطای تماس: $e'));
     }
   }
 
@@ -366,7 +367,7 @@ class _CallPageState extends State<CallPage> {
                         const SizedBox(height: 20),
                         Text(widget.peerLabel,
                             style: const TextStyle(
-                                fontSize: 24, fontWeight: FontWeight.w800)),
+                                fontSize: AppText.title, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 8),
                         Text(_status,
                             style: TextStyle(
@@ -375,7 +376,7 @@ class _CallPageState extends State<CallPage> {
                           const SizedBox(height: 12),
                           Text(context.l10n.mediaRunsOnTheMobileDesktop,
                               style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppText.small,
                                   color: scheme.onSurfaceVariant)),
                         ],
                         const Spacer(),

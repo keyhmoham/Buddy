@@ -60,7 +60,7 @@ Future<void> completeSso(AppDependencies deps, Uri uri) async {
   final error = uri.queryParameters['error'] ?? '';
   if (error.isNotEmpty) throw error;
   final handoff = uri.queryParameters['handoff'] ?? '';
-  if (handoff.isEmpty) throw 'The sign-in did not finish.';
+  if (handoff.isEmpty) throw appL10n.data('The sign-in did not finish.');
   final session = await deps.service.ssoComplete(handoff);
   await deps.sessionController.adopt(session);
 }

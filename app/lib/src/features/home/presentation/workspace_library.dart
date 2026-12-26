@@ -268,8 +268,8 @@ class _LibraryPanel extends StatelessWidget {
                           Text(
                             context.l10n.data(labels[active]),
                             style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
+                              fontSize: AppText.lead,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -278,7 +278,7 @@ class _LibraryPanel extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: AppText.small,
                               color: Theme.of(
                                 context,
                               ).colorScheme.onSurfaceVariant,
@@ -717,7 +717,7 @@ class _LibraryFilesListState extends State<_LibraryFilesList> {
             context.l10n.noFilesInThisWorkspaceYet,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 10,
+              fontSize: AppText.small,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -764,7 +764,10 @@ class _LibraryFilesListState extends State<_LibraryFilesList> {
     return AppIcons.file;
   }
 
-  static String _humanSize(int bytes) {
+  static String _humanSize(int bytes) =>
+      appDigits(_humanSizeText(bytes));
+
+  static String _humanSizeText(int bytes) {
     if (bytes >= 1048576) return '${(bytes / 1048576).toStringAsFixed(1)} MB';
     if (bytes >= 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
     return '$bytes B';
@@ -824,7 +827,7 @@ class _LibraryRoomCard extends StatelessWidget {
                           name.characters.first.toUpperCase(),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.w900,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                 ),
@@ -839,8 +842,8 @@ class _LibraryRoomCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -863,7 +866,7 @@ class _LibraryRoomCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: AppText.small,
                               color: Theme.of(
                                 context,
                               ).colorScheme.onSurfaceVariant,
@@ -949,7 +952,7 @@ class _LibraryListCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11.5,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -958,15 +961,15 @@ class _LibraryListCard extends StatelessWidget {
                     subtitle ??
                         (kind == 1
                             ? (index == 0
-                                  ? 'Running · 4 tasks'
-                                  : 'Ready to deploy')
+                                  ? appL10n.data('Running · 4 tasks')
+                                  : appL10n.data('Ready to deploy'))
                             : kind == 7
                             ? '${index + 1}:${20 + index * 7} · voice note'
                             : kind == 3
                             ? '${2 + index * 3} pages · edited today'
-                            : 'Saved in this workspace'),
+                            : appL10n.data('Saved in this workspace')),
                     style: TextStyle(
-                      fontSize: 9,
+                      fontSize: AppText.small,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
@@ -1030,15 +1033,15 @@ class _LibraryBotCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       '${bot.kind} · ${bot.vmType} · ${bot.status}',
                       style: TextStyle(
-                        fontSize: 9,
+                        fontSize: AppText.small,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -1104,14 +1107,14 @@ class _AddAppTile extends StatelessWidget {
                     Text(
                       context.l10n.addAnApp,
                       style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       context.l10n.mcpServerWithSignIn,
-                      style: const TextStyle(fontSize: 10),
+                      style: const TextStyle(fontSize: AppText.small),
                     ),
                   ],
                 ),
@@ -1150,7 +1153,7 @@ class _AddBotTile extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
+              child: Text(appL10n.data('OK')),
             ),
           ],
         ),
@@ -1171,8 +1174,8 @@ class _AddBotTile extends StatelessWidget {
                 child: Text(
                   context.l10n.add3(label),
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
+                    fontSize: AppText.lead,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -1187,10 +1190,10 @@ class _AddBotTile extends StatelessWidget {
                         bot: b,
                         radius: 16,
                       ),
-                      title: Text(b.name, style: const TextStyle(fontSize: 13)),
+                      title: Text(b.name, style: const TextStyle(fontSize: AppText.label)),
                       subtitle: Text(
                         '${b.kind} · ${b.vmType}',
-                        style: const TextStyle(fontSize: 10),
+                        style: const TextStyle(fontSize: AppText.small),
                       ),
                       trailing: const Icon(AppIcons.plus),
                       onTap: () => Navigator.pop(context, b),
@@ -1238,8 +1241,8 @@ class _AddBotTile extends StatelessWidget {
                 child: Text(
                   label,
                   style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.small,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -1322,8 +1325,8 @@ class _LibraryToolCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.small,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -1346,7 +1349,7 @@ class _LibraryToolCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: AppText.small,
                             color: Theme.of(
                               context,
                             ).colorScheme.onSurfaceVariant,

@@ -6,6 +6,7 @@ import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -333,9 +334,9 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
                                     child: Text(
                                       context.l10n.livePreview,
                                       style: TextStyle(
-                                        fontSize: 10.5,
+                                        fontSize: AppText.small,
                                         letterSpacing: 1,
-                                        fontWeight: FontWeight.w800,
+                                        fontWeight: FontWeight.w700,
                                         color: scheme.onSurfaceVariant,
                                       ),
                                     ),
@@ -369,7 +370,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
           context.l10n.data(widget.title),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+          style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
         ),
       ),
       SegmentedButton<_Mode>(
@@ -458,7 +459,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
     minLines: null,
     onChanged: (_) => setState(() {}),
     textAlignVertical: TextAlignVertical.top,
-    style: const TextStyle(fontFamily: 'monospace', fontSize: 13, height: 1.5),
+    style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label, height: 1.5),
     decoration: InputDecoration(
       hintText: context.l10n.markdownForThoseWhoPreferWriting,
       helperText:
@@ -493,14 +494,14 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
           Text(
             _tooLong ? context.l10n.overTheLimit(length - max) : '$length / $max',
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: AppText.small,
               color: _tooLong ? scheme.error : scheme.onSurfaceVariant,
             ),
           ),
         ] else
           Text(
             '${_blocks.where((b) => !b.isEmpty).length} blocks',
-            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
         const Spacer(),
         // On a phone the header's close button cancels.
@@ -571,7 +572,7 @@ class _Palette extends StatelessWidget {
                       Text(
                         k.label,
                         style: const TextStyle(
-                          fontSize: 12.5,
+                          fontSize: AppText.label,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -609,7 +610,7 @@ class _FormatBar extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: ThemeRoles.wellFill(context),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         child: Wrap(
@@ -648,7 +649,7 @@ class _FormatBar extends StatelessWidget {
               child: Text(
                 context.l10n.selectTextThenFormatIt,
                 style: TextStyle(
-                  fontSize: 11.5,
+                  fontSize: AppText.small,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -735,7 +736,7 @@ class _BlockCard extends StatelessWidget {
                   Text(
                     block.kind.label,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -779,7 +780,7 @@ class _BlockCard extends StatelessWidget {
         children: [
           for (final (value, label) in options)
             ChoiceChip(
-              label: Text(label, style: const TextStyle(fontSize: 11.5)),
+              label: Text(label, style: const TextStyle(fontSize: AppText.small)),
               selected: value == selected,
               showCheckmark: false,
               visualDensity: VisualDensity.compact,
@@ -810,7 +811,7 @@ class _BlockCard extends StatelessWidget {
           onConvert,
         );
       case DesignKind.chart:
-        return chips([('bar', 'Bars'), ('line', 'Line')], block.chartType, (v) {
+        return chips([('bar', appL10n.data('Bars')), ('line', appL10n.data('Line'))], block.chartType, (v) {
           block.chartType = v;
           onChanged();
         });
@@ -824,7 +825,7 @@ class _BlockCard extends StatelessWidget {
             isDense: true,
             underline: const SizedBox.shrink(),
             borderRadius: AppShape.borderRadius(context, 12),
-            style: TextStyle(fontSize: 12, color: scheme.onSurface),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurface),
             items: [
               for (final l in designCodeLanguages)
                 DropdownMenuItem(
@@ -873,7 +874,7 @@ class _BlockCard extends StatelessWidget {
         textInputAction: action,
         onSubmitted: onSubmitted,
         textCapitalization: TextCapitalization.sentences,
-        style: style ?? const TextStyle(fontSize: 15, height: 1.45),
+        style: style ?? const TextStyle(fontSize: AppText.body, height: 1.45),
         decoration: plain(hint),
       ),
     );
@@ -896,7 +897,7 @@ class _BlockCard extends StatelessWidget {
               2 => 19.0,
               _ => 16.5,
             },
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w700,
             height: 1.25,
           ),
         );
@@ -911,7 +912,7 @@ class _BlockCard extends StatelessWidget {
             hint: context.l10n.aQuoteWorthSharing,
             autofocus: autofocus,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: AppText.body,
               height: 1.45,
               fontStyle: FontStyle.italic,
               color: scheme.onSurfaceVariant,
@@ -932,7 +933,7 @@ class _BlockCard extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Focus(
@@ -946,12 +947,12 @@ class _BlockCard extends StatelessWidget {
               maxLines: 14,
               style: const TextStyle(
                 fontFamily: 'monospace',
-                fontSize: 12.5,
+                fontSize: AppText.label,
                 height: 1.45,
               ),
               decoration: plain(
                 block.kind == DesignKind.code
-                    ? '// Paste or write code'
+                    ? appL10n.data('// Paste or write code')
                     : context.l10n.markup,
               ),
             ),
@@ -1162,7 +1163,7 @@ class _ListEditorState extends State<_ListEditor> {
                   numbered ? '${i + 1}.' : '•',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: AppText.body,
                     fontWeight: FontWeight.w700,
                     color: scheme.primary,
                   ),
@@ -1201,7 +1202,7 @@ class _ListEditorState extends State<_ListEditor> {
                     textInputAction: TextInputAction.next,
                     textCapitalization: TextCapitalization.sentences,
                     onSubmitted: (_) => _addAfter(i),
-                    style: const TextStyle(fontSize: 15, height: 1.4),
+                    style: const TextStyle(fontSize: AppText.body, height: 1.4),
                     decoration: widget.decoration(context.l10n.listItem),
                   ),
                 ),
@@ -1318,9 +1319,9 @@ class _TableEditor extends StatelessWidget {
                                   child: TextField(
                                     controller: cell,
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: AppText.label,
                                       fontWeight: r == 0
-                                          ? FontWeight.w800
+                                          ? FontWeight.w700
                                           : FontWeight.w500,
                                     ),
                                     decoration: InputDecoration(
@@ -1521,7 +1522,7 @@ class _MediaEditor extends StatelessWidget {
           Text(
             context.l10n.pasteAWebAddressOnPublish,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppText.small,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
@@ -1559,7 +1560,7 @@ class _CardEditor extends StatelessWidget {
             for (final (kind, label, icon) in designCardKinds)
               ChoiceChip(
                 avatar: Icon(icon, size: 16),
-                label: Text(label),
+                label: Text(context.l10n.data(label)),
                 selected: block.cardKind == kind,
                 showCheckmark: false,
                 onSelected: (_) {
@@ -1616,7 +1617,7 @@ class _Preview extends StatelessWidget {
                   Text(
                     context.l10n.yourDesignShowsHereAsYou,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -1626,7 +1627,7 @@ class _Preview extends StatelessWidget {
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: DefaultTextStyle.merge(
-                style: const TextStyle(fontSize: 15, height: 1.45),
+                style: const TextStyle(fontSize: AppText.body, height: 1.45),
                 child: RichPostContent(markup),
               ),
             ),

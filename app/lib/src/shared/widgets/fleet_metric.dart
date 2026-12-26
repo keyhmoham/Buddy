@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_shape.dart';
+import '../../core/theme/app_text.dart';
 import 'sky_ui.dart';
 
 /// Slim metric cell used across account, settings, and panel strips:
@@ -40,10 +41,10 @@ class FleetMetric extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 20,
+                    fontSize: AppText.heading,
                     height: 1.1,
                     letterSpacing: -.4,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                     color: live ? accent : scheme.onSurface)),
           ),
           if (live) ...[
@@ -64,7 +65,7 @@ class FleetMetric extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: 10,
+                  fontSize: AppText.small,
                   fontWeight: FontWeight.w600,
                   color: scheme.onSurfaceVariant)),
         ],

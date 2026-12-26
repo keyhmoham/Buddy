@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/space.dart';
@@ -89,13 +90,13 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
             children: [
               Text(context.l10n.editHistory,
                   style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.heading,
+                      fontWeight: FontWeight.w700,
                       color: scheme.onSurface)),
               const SizedBox(height: 4),
               Text(context.l10n.earlierWordingOfThisMessageNewest,
                   style: TextStyle(
-                      fontSize: 13, color: scheme.onSurfaceVariant)),
+                      fontSize: AppText.label, color: scheme.onSurfaceVariant)),
               const SizedBox(height: 16),
               Expanded(child: _body(scheme)),
             ],
@@ -121,7 +122,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
           const SizedBox(height: 10),
           Text(context.l10n.couldNotLoadEditHistory,
               style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   fontWeight: FontWeight.w700,
                   color: scheme.onSurface)),
           const SizedBox(height: 6),
@@ -163,7 +164,7 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
             child: Text(
               context.l10n.noEarlierWordingIsKeptFor,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
             ),
           ),
       ],
@@ -209,8 +210,8 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                    fontSize: AppText.small,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: 0.2,
                     color: current ? scheme.primary : scheme.onSurfaceVariant,
                   ),
@@ -219,20 +220,20 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
               const Spacer(),
               Text(_formatWhen(at),
                   style: TextStyle(
-                      fontSize: 11, color: scheme.onSurfaceVariant)),
+                      fontSize: AppText.small, color: scheme.onSurfaceVariant)),
             ],
           ),
           const SizedBox(height: 10),
           if (body.trim().isEmpty)
             Text('(empty)',
                 style: TextStyle(
-                    fontSize: 14,
+                    fontSize: AppText.body,
                     fontStyle: FontStyle.italic,
                     color: scheme.onSurfaceVariant))
           else
             DefaultTextStyle.merge(
               style: TextStyle(
-                fontSize: 14,
+                fontSize: AppText.body,
                 height: 1.4,
                 color: scheme.onSurface,
               ),
@@ -245,7 +246,10 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
     );
   }
 
-  static String _formatWhen(DateTime at) {
+  static String _formatWhen(DateTime at) =>
+      appDigits(_formatWhenText(at));
+
+  static String _formatWhenText(DateTime at) {
     final local = at.toLocal();
     final now = DateTime.now();
     final sameDay = local.year == now.year &&

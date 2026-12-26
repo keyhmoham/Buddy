@@ -4,6 +4,7 @@ import '../../../../app_dependencies.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_shape.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_roles.dart';
 import '../../../../core/theme/theme_surface.dart';
 import '../../../../data/models/space.dart';
@@ -204,12 +205,12 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                     children: [
                       Text(context.l10n.forwardTo,
                           style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w800)),
+                              fontSize: AppText.heading, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(
                         context.l10n.directChatsAndProjectRoomsYou,
                         style: TextStyle(
-                            fontSize: 13, color: scheme.onSurfaceVariant),
+                            fontSize: AppText.label, color: scheme.onSurfaceVariant),
                       ),
                     ],
                   ),
@@ -296,7 +297,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                                     : context.l10n.noChatMatches(_query.text.trim()),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: AppText.body,
                                     color: scheme.onSurfaceVariant),
                               ),
                             ),
@@ -361,7 +362,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                         ? context.l10n.pickOneOrMoreChats
                         : '${_selected.length} selected',
                     style: TextStyle(
-                        fontSize: 12.5, color: scheme.onSurfaceVariant),
+                        fontSize: AppText.label, color: scheme.onSurfaceVariant),
                   ),
                 ),
                 FilledButton.icon(
@@ -419,15 +420,15 @@ class _Preview extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                        fontSize: AppText.small,
+                        fontWeight: FontWeight.w700,
                         color: scheme.primary)),
               ),
               if (files > 0)
                 Text(
                   files == 1 ? context.l10n.n1File : '$files files',
                   style: TextStyle(
-                      fontSize: 11, color: scheme.onSurfaceVariant),
+                      fontSize: AppText.small, color: scheme.onSurfaceVariant),
                 ),
             ],
           ),
@@ -435,7 +436,7 @@ class _Preview extends StatelessWidget {
             const SizedBox(height: 6),
             DefaultTextStyle.merge(
               style: TextStyle(
-                  fontSize: 13, height: 1.35, color: scheme.onSurface),
+                  fontSize: AppText.label, height: 1.35, color: scheme.onSurface),
               child: RichPostContent(body,
                   headers: headers, resolveUrl: resolveUrl),
             ),
@@ -444,7 +445,7 @@ class _Preview extends StatelessWidget {
               padding: const EdgeInsets.only(top: 6),
               child: Text(context.l10n.attachment,
                   style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.label,
                       fontStyle: FontStyle.italic,
                       color: scheme.onSurfaceVariant)),
             ),
@@ -483,7 +484,7 @@ class _ChatRow extends StatelessWidget {
       color: selected
           ? ThemeRoles.selectedFill(context)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -508,7 +509,7 @@ class _ChatRow extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 12, color: scheme.onSurfaceVariant)),
+                            fontSize: AppText.small, color: scheme.onSurfaceVariant)),
                   ],
                 ),
               ),

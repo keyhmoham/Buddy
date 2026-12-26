@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../data/models/messenger.dart';
 import '../../../elpian/core/elpian_engine.dart';
@@ -78,7 +79,7 @@ class ChatTagView extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon.isNotEmpty) ...[Icon(chatKitIcon(icon), size: 14, color: color), const SizedBox(width: 5)],
-        Flexible(child: Text(text, style: TextStyle(fontSize: 12, height: 1.25, fontWeight: FontWeight.w600, color: color))),
+        Flexible(child: Text(text, style: TextStyle(fontSize: AppText.small, height: 1.25, fontWeight: FontWeight.w600, color: color))),
       ]),
     );
   }
@@ -172,10 +173,10 @@ class _ChatPollViewState extends State<ChatPollView> {
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(AppIcons.chartBar, size: 18, color: scheme.primary),
         const SizedBox(width: 8),
-        Expanded(child: Text(widget.question, style: const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w700))),
+        Expanded(child: Text(widget.question, style: const TextStyle(fontSize: AppText.body, height: 1.3, fontWeight: FontWeight.w700))),
       ]),
       const SizedBox(height: 2),
-      Padding(padding: const EdgeInsetsDirectional.only(start: 26), child: Text(status, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant))),
+      Padding(padding: const EdgeInsetsDirectional.only(start: 26), child: Text(status, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
       const SizedBox(height: 8),
       for (final a in widget.answers) _option(context, a, total, showCounts),
       if (!_single && _open)
@@ -193,7 +194,7 @@ class _ChatPollViewState extends State<ChatPollView> {
       if (showCounts)
         Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text(widget.voters == 1 ? context.l10n.n1PersonVoted : context.l10n.peopleVoted(widget.voters), style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+          child: Text(widget.voters == 1 ? context.l10n.n1PersonVoted : context.l10n.peopleVoted(widget.voters), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
         ),
     ]);
   }
@@ -237,8 +238,8 @@ class _ChatPollViewState extends State<ChatPollView> {
                     color: picked ? scheme.primary : scheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 9),
-                  Expanded(child: Text(a.text, style: const TextStyle(fontSize: 14, height: 1.25))),
-                  if (showCounts) Text('${a.votes}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: scheme.onSurfaceVariant)),
+                  Expanded(child: Text(a.text, style: const TextStyle(fontSize: AppText.body, height: 1.25))),
+                  if (showCounts) Text('${a.votes}', style: TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w700, color: scheme.onSurfaceVariant)),
                 ]),
               ),
             ]),
@@ -275,12 +276,12 @@ class ChatCardView extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-              if (subtitle.isNotEmpty) Text(subtitle, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+              Text(title, style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700)),
+              if (subtitle.isNotEmpty) Text(subtitle, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
             ]),
           ),
         ]),
-        for (final l in lines) Padding(padding: const EdgeInsets.only(top: 6), child: Text(l, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant))),
+        for (final l in lines) Padding(padding: const EdgeInsets.only(top: 6), child: Text(l, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
         if (actions.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 10),
@@ -314,8 +315,8 @@ class ChatLocationView extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(context.l10n.data(title), style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
-            Text('${_coord(lat, 'N', 'S')}, ${_coord(lon, 'E', 'W')}', style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+            Text(context.l10n.data(title), style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700)),
+            Text('${_coord(lat, 'N', 'S')}, ${_coord(lon, 'E', 'W')}', style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
           ]),
         ),
         Icon(AppIcons.externalLink, size: 18, color: scheme.onSurfaceVariant),
@@ -351,9 +352,9 @@ class ChatLinkPreviewView extends StatelessWidget {
                 child: Image.network(imageUrl!, height: 140, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
               ),
             ),
-          Text(host, style: TextStyle(fontSize: 11.5, color: scheme.primary, fontWeight: FontWeight.w600)),
-          if (title.isNotEmpty) Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, height: 1.25)),
-          if (description.isNotEmpty) Text(description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, height: 1.3, color: scheme.onSurfaceVariant)),
+          Text(host, style: TextStyle(fontSize: AppText.small, color: scheme.primary, fontWeight: FontWeight.w600)),
+          if (title.isNotEmpty) Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700, height: 1.25)),
+          if (description.isNotEmpty) Text(description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, height: 1.3, color: scheme.onSurfaceVariant)),
         ]),
         onTap: onOpen,
         padding: const EdgeInsets.all(10),
@@ -371,7 +372,7 @@ class ChatBigView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
         Text(text, style: const TextStyle(fontSize: 56, height: 1.1)),
-        if (caption.isNotEmpty) Text(caption, style: TextStyle(fontSize: 12.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        if (caption.isNotEmpty) Text(caption, style: TextStyle(fontSize: AppText.label, color: Theme.of(context).colorScheme.onSurfaceVariant)),
       ]);
 }
 

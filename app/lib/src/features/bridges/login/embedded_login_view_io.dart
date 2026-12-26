@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/app_text.dart';
 import 'embedded_login.dart';
 
 /// Whether a web view can run here (flutter_inappwebview has none on Linux).
@@ -156,9 +157,9 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
         ]),
         Text(
           context.l10n.signInOnItsOwnPage(widget.networkName),
-          style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+          style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
         ),
-        if (_plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_plan.hint, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant))),
+        if (_plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(_plan.hint, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
         const SizedBox(height: 8),
         SizedBox(
           height: widget.height,
@@ -202,7 +203,7 @@ class _EmbeddedLoginViewState extends State<EmbeddedLoginView> {
                 )
               : const Center(child: CircularProgressIndicator()),
         ),
-        if (_note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_note!, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant))),
+        if (_note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_note!, style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant))),
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           FilledButton(key: const ValueKey('login-force'), onPressed: () => unawaited(_check(true)), child: Text(context.l10n.imSignedIn)),

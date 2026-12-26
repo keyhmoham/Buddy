@@ -137,7 +137,10 @@ String dayLabel(DateTime day, {DateTime? now}) {
   return '${appL10n.data(months[d.month - 1])} ${d.day}${d.year == n.year ? '' : ', ${d.year}'}';
 }
 
-String clock(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+String clock(DateTime t) =>
+    appDigits(_clockText(t));
+
+String _clockText(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
 /// A short line standing for a message (a reply quote, a chat list line, a draft banner).
 String previewOf(BridgedMessage m) {

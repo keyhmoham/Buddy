@@ -202,7 +202,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   Expanded(
                       child: InkWell(
                     onTap: post.authorId.isEmpty ? null : _openAuthor,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

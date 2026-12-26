@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/halo_ring_cache.dart';
 import '../../../../core/theme/theme_chrome.dart';
 import '../../../../core/theme/theme_roles.dart';
@@ -69,7 +70,7 @@ class OrbitStrip extends StatelessWidget {
               padding: EdgeInsetsDirectional.only(start: shown.isEmpty ? 0 : 4),
               child: Text('+$extra',
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurfaceVariant)),
             ),
@@ -149,7 +150,7 @@ class _OrbitAvatar extends StatelessWidget {
             : Text(initial,
                 style: TextStyle(
                     fontSize: size * .4,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: ThemeRoles.wellInk(context))),
       ),
     );

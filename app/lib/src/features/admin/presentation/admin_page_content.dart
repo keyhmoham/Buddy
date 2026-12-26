@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -215,7 +216,7 @@ class _AppPageContentState extends State<AdminPageContent> {
                           .join('\n'),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
-                        fontSize: 13,
+                        fontSize: AppText.label,
                       ),
                     ),
                   ),
@@ -522,9 +523,9 @@ class _AppPageContentState extends State<AdminPageContent> {
     child: AdminText(
       text,
       style: const TextStyle(
-        fontSize: 18,
+        fontSize: AppText.heading,
         letterSpacing: -.2,
-        fontWeight: FontWeight.w800,
+        fontWeight: FontWeight.w700,
       ),
     ),
   );
@@ -630,7 +631,7 @@ class _AppPageContentState extends State<AdminPageContent> {
 
   TextStyle _muted() => TextStyle(
     color: Theme.of(context).colorScheme.onSurfaceVariant,
-    fontSize: 12,
+    fontSize: AppText.small,
     height: 1.35,
   );
 }

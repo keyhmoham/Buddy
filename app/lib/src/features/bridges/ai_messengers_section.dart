@@ -6,6 +6,7 @@ import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text.dart';
 import '../../data/models/messenger.dart';
 import '../../data/repositories/messenger_repository.dart';
 import '../../shared/widgets/app_form.dart';
@@ -146,7 +147,7 @@ class _StatusLine extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppText.small,
               fontWeight: FontWeight.w600,
               color: color,
             ),
@@ -297,7 +298,7 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
           Text(
             copy.noChatYet,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppText.label,
               height: 1.4,
               color: scheme.onSurfaceVariant,
             ),
@@ -306,7 +307,7 @@ class _AiMessengerSheetState extends State<AiMessengerSheet> {
           Text(
             copy.notOnThisServer(route),
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppText.label,
               height: 1.4,
               color: AppColors.warningOf(context),
             ),
@@ -338,7 +339,7 @@ class _Numbered extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         for (var i = 0; i < items.length; i++)
@@ -358,8 +359,8 @@ class _Numbered extends StatelessWidget {
                   child: Text(
                     '${i + 1}',
                     style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                      fontSize: AppText.small,
+                      fontWeight: FontWeight.w700,
                       color: scheme.onPrimaryContainer,
                     ),
                   ),
@@ -368,7 +369,7 @@ class _Numbered extends StatelessWidget {
                 Expanded(
                   child: Text(
                     items[i],
-                    style: const TextStyle(fontSize: 13.5, height: 1.4),
+                    style: const TextStyle(fontSize: AppText.label, height: 1.4),
                   ),
                 ),
               ],
@@ -396,7 +397,7 @@ class _Bulleted extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+          style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
         for (final t in items)
@@ -417,7 +418,7 @@ class _Bulleted extends StatelessWidget {
                 Expanded(
                   child: Text(
                     t,
-                    style: const TextStyle(fontSize: 13.5, height: 1.4),
+                    style: const TextStyle(fontSize: AppText.label, height: 1.4),
                   ),
                 ),
               ],

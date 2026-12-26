@@ -190,15 +190,15 @@ class _SocialFeedState extends State<_SocialFeed> {
                 Text(
                   workspace == 'Home' ? context.l10n.universalFeed : '$workspace feed',
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w900,
+                    fontSize: AppText.lead,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
                   workspace == 'Home'
                       ? context.l10n.publicPlatformPosts
                       : context.l10n.postsFromThisWorkspace,
-                  style: const TextStyle(fontSize: 9),
+                  style: const TextStyle(fontSize: AppText.small),
                 ),
               ],
             ),
@@ -217,7 +217,7 @@ class _SocialFeedState extends State<_SocialFeed> {
             child: Text(
               context.l10n.noPostsInThisWorkspaceYet,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppText.small,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
@@ -338,7 +338,7 @@ class _SocialFeedState extends State<_SocialFeed> {
             child: Text(
               _publishing ? context.l10n.publishing : context.l10n.writeAPostForThisWorkspace,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppText.small,
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),

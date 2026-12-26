@@ -230,7 +230,7 @@ class _ThemePoster extends StatelessWidget {
             Container(
               height: 96,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: p.divider),
                 gradient: LinearGradient(
                   begin: AlignmentDirectional.topStart,

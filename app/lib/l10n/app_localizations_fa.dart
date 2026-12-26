@@ -388,8 +388,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noRecords => 'رکوردی نیست';
 
   @override
-  String item(Object value) {
-    return 'مورد $value';
+  String item(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return 'مورد $valueString';
   }
 
   @override
@@ -620,8 +624,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get homeFeed => 'فید خانه';
 
   @override
-  String roomsYouReHere(Object value) {
-    return '$value اتاق · شما اینجایید';
+  String roomsYouReHere(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString اتاق · شما اینجایید';
   }
 
   @override
@@ -784,8 +792,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get settings => 'تنظیمات';
 
   @override
-  String creditsAvailable(Object available) {
-    return '$available اعتبار در دسترس';
+  String creditsAvailable(num available) {
+    final intl.NumberFormat availableNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String availableString = availableNumberFormat.format(available);
+
+    return '$availableString اعتبار در دسترس';
   }
 
   @override
@@ -1418,8 +1430,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get peopleFromTheDirectory => 'افراد دایرکتوری';
 
   @override
-  String provisionedAccounts(Object count) {
-    return '$count حساب تأمین‌شده';
+  String provisionedAccounts(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString حساب تأمین‌شده';
   }
 
   @override
@@ -1498,26 +1514,44 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String addedUpdatedUnchangedAtVercelS(
-    Object integer,
-    Object integer2,
-    Object integer3,
+    num integer,
+    num integer2,
+    num integer3,
     Object compactDecimal,
   ) {
-    return '$integer افزوده · $integer2 به‌روز · $integer3 بدون تغییر، با قیمت Vercel به‌علاوهٔ $compactDecimal٪.';
+    final intl.NumberFormat integerNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integerString = integerNumberFormat.format(integer);
+    final intl.NumberFormat integer2NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integer2String = integer2NumberFormat.format(integer2);
+    final intl.NumberFormat integer3NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integer3String = integer3NumberFormat.format(integer3);
+
+    return '$integerString افزوده · $integer2String به‌روز · $integer3String بدون تغییر، با قیمت Vercel به‌علاوهٔ $compactDecimal٪.';
   }
 
   @override
-  String needAPriceBeforeTheyAre(Object count, Object value, Object value2) {
-    return '$count مورد پیش از ارائه به قیمت نیاز دارند: $value$value2';
+  String needAPriceBeforeTheyAre(num count, Object value, Object value2) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString مورد پیش از ارائه به قیمت نیاز دارند: $value$value2';
   }
 
   @override
   String importedBeforeAreNoLongerListed(
-    Object count,
+    num count,
     Object value,
     Object value2,
   ) {
-    return '$count مورد که پیش‌تر وارد شده بودند دیگر در Vercel فهرست نمی‌شوند (نگه داشته شدند؛ اگر استفاده نمی‌شوند حذفشان کنید): $value$value2';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString مورد که پیش‌تر وارد شده بودند دیگر در Vercel فهرست نمی‌شوند (نگه داشته شدند؛ اگر استفاده نمی‌شوند حذفشان کنید): $value$value2';
   }
 
   @override
@@ -1673,8 +1707,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get notInEffect => 'در حال اجرا نیست';
 
   @override
-  String agentsOnThisNode(Object count) {
-    return '$count عامل روی این گره';
+  String agentsOnThisNode(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString عامل روی این گره';
   }
 
   @override
@@ -1756,8 +1794,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get searchApps => 'جستجوی برنامه‌ها';
 
   @override
-  String apps2(Object count) {
-    return 'برنامه‌ها ($count)';
+  String apps2(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'برنامه‌ها ($countString)';
   }
 
   @override
@@ -1953,8 +1995,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'شریک دیگر نمی‌تواند با آن درخواست‌ها را بخواند. این کار بازگشت‌پذیر نیست.';
 
   @override
-  String workingWithToReview(Object warn) {
-    return 'کار می‌کند، با $warn مورد برای بررسی';
+  String workingWithToReview(num warn) {
+    final intl.NumberFormat warnNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String warnString = warnNumberFormat.format(warn);
+
+    return 'کار می‌کند، با $warnString مورد برای بررسی';
   }
 
   @override
@@ -2191,8 +2238,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'جستجو بر اساس پروژه، نام حجم یا شناسه';
 
   @override
-  String projects(Object count) {
-    return 'پروژه‌ها ($count)';
+  String projects(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'پروژه‌ها ($countString)';
   }
 
   @override
@@ -2200,8 +2251,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'هیچ حجمی فایل‌های یک پروژه را نگه نمی‌دارد.';
 
   @override
-  String noProject(Object count) {
-    return 'بدون پروژه ($count)';
+  String noProject(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'بدون پروژه ($countString)';
   }
 
   @override
@@ -2502,8 +2557,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get oneCommandMayTake => 'هر فرمان حداکثر می‌تواند طول بکشد';
 
   @override
-  String hMin(Object floor, Object round) {
-    return '$floor ساعت $round دقیقه';
+  String hMin(num floor, num round) {
+    final intl.NumberFormat floorNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String floorString = floorNumberFormat.format(floor);
+    final intl.NumberFormat roundNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String roundString = roundNumberFormat.format(round);
+
+    return '$floorString ساعت $roundString دقیقه';
   }
 
   @override
@@ -2522,16 +2584,24 @@ class AppLocalizationsFa extends AppLocalizations {
       'پاسخ‌ها را کوتاه نگه دار و با نتیجه شروع کن.';
 
   @override
-  String tooLongShortenToCharactersTo(Object limit) {
-    return 'بیش از حد طولانی است: برای ذخیره آن را به $limit نویسه کوتاه کنید';
+  String tooLongShortenToCharactersTo(num limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return 'بیش از حد طولانی است: برای ذخیره آن را به $limitString نویسه کوتاه کنید';
   }
 
   @override
   String get length => 'طول';
 
   @override
-  String ofCharacters(Object limit) {
-    return 'از $limit نویسه';
+  String ofCharacters(num limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return 'از $limitString نویسه';
   }
 
   @override
@@ -2561,8 +2631,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'همیشه به زبان کاربر پاسخ بده. هرگز تاریخ تحویل از خودت نساز.';
 
   @override
-  String overTheCharacterLimit(Object limit) {
-    return 'بیش از حد مجاز $limit نویسه';
+  String overTheCharacterLimit(num limit) {
+    final intl.NumberFormat limitNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String limitString = limitNumberFormat.format(limit);
+
+    return 'بیش از حد مجاز $limitString نویسه';
   }
 
   @override
@@ -2787,13 +2861,28 @@ class AppLocalizationsFa extends AppLocalizations {
   String get member => 'عضو';
 
   @override
-  String dH(Object days, Object hours) {
-    return '$days روز $hours ساعت';
+  String dH(num days, num hours) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return '$daysString روز $hoursString ساعت';
   }
 
   @override
-  String hM(Object hours, Object minutes) {
-    return '$hours ساعت $minutes دقیقه';
+  String hM(num hours, num minutes) {
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+    final intl.NumberFormat minutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minutesString = minutesNumberFormat.format(minutes);
+
+    return '$hoursString ساعت $minutesString دقیقه';
   }
 
   @override
@@ -2809,8 +2898,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noProjectsMatch => 'هیچ پروژه‌ای مطابقت ندارد.';
 
   @override
-  String activeInDays(Object integer, Object value) {
-    return '$integer فعال در $value روز';
+  String activeInDays(num integer, num value) {
+    final intl.NumberFormat integerNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integerString = integerNumberFormat.format(integer);
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$integerString فعال در $valueString روز';
   }
 
   @override
@@ -2823,12 +2919,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get heldInBalances => 'نگه‌داشته در موجودی‌ها';
 
   @override
-  String keysComputersRunningStored(
-    Object integer,
-    Object integer2,
-    Object bytes,
-  ) {
-    return '$integer کلید · $integer2 رایانهٔ در حال اجرا · $bytes ذخیره‌شده';
+  String keysComputersRunningStored(num integer, num integer2, Object bytes) {
+    final intl.NumberFormat integerNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integerString = integerNumberFormat.format(integer);
+    final intl.NumberFormat integer2NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integer2String = integer2NumberFormat.format(integer2);
+
+    return '$integerString کلید · $integer2String رایانهٔ در حال اجرا · $bytes ذخیره‌شده';
   }
 
   @override
@@ -2903,8 +3002,12 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String filesAMonth(Object integer, Object money) {
-    return '$integer فایل · $money در ماه';
+  String filesAMonth(num integer, Object money) {
+    final intl.NumberFormat integerNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integerString = integerNumberFormat.format(integer);
+
+    return '$integerString فایل · $money در ماه';
   }
 
   @override
@@ -2959,8 +3062,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get income => 'درآمد';
 
   @override
-  String creditPacksSoldPurchases(Object integer) {
-    return 'بسته‌های اعتبار فروخته‌شده · $integer خرید';
+  String creditPacksSoldPurchases(num integer) {
+    final intl.NumberFormat integerNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integerString = integerNumberFormat.format(integer);
+
+    return 'بسته‌های اعتبار فروخته‌شده · $integerString خرید';
   }
 
   @override
@@ -3019,29 +3126,48 @@ class AppLocalizationsFa extends AppLocalizations {
   String get reconcileWallets => 'تطبیق کیف پول‌ها';
 
   @override
-  String balancedWalletsChecked(Object integer) {
-    return 'متوازن — $integer کیف پول بررسی شد';
+  String balancedWalletsChecked(num integer) {
+    final intl.NumberFormat integerNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integerString = integerNumberFormat.format(integer);
+
+    return 'متوازن — $integerString کیف پول بررسی شد';
   }
 
   @override
-  String reconciliationInWallets(Object count, Object value, Object integer) {
-    return '$count $value تطبیق در $integer کیف پول';
+  String reconciliationInWallets(num count, Object value, num integer) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat integerNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String integerString = integerNumberFormat.format(integer);
+
+    return '$countString $value تطبیق در $integerString کیف پول';
   }
 
   @override
   String get charged => 'دریافت‌شده';
 
   @override
-  String livePurchases(Object count) {
-    return '$count خرید زنده';
+  String livePurchases(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString خرید زنده';
   }
 
   @override
   String get sandbox => 'سندباکس';
 
   @override
-  String testTransactions(Object count) {
-    return '$count تراکنش آزمایشی';
+  String testTransactions(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString تراکنش آزمایشی';
   }
 
   @override
@@ -3060,13 +3186,25 @@ class AppLocalizationsFa extends AppLocalizations {
   String get clear => 'پاک کردن';
 
   @override
-  String markSandbox(Object selectedLive) {
-    return 'علامت‌گذاری به‌عنوان آزمایشی ($selectedLive)';
+  String markSandbox(num selectedLive) {
+    final intl.NumberFormat selectedLiveNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedLiveString = selectedLiveNumberFormat.format(
+      selectedLive,
+    );
+
+    return 'علامت‌گذاری به‌عنوان آزمایشی ($selectedLiveString)';
   }
 
   @override
-  String markLive(Object selectedSandbox) {
-    return 'علامت‌گذاری به‌عنوان زنده ($selectedSandbox)';
+  String markLive(num selectedSandbox) {
+    final intl.NumberFormat selectedSandboxNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String selectedSandboxString = selectedSandboxNumberFormat.format(
+      selectedSandbox,
+    );
+
+    return 'علامت‌گذاری به‌عنوان زنده ($selectedSandboxString)';
   }
 
   @override
@@ -3254,8 +3392,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get walletActivity => 'فعالیت کیف پول';
 
   @override
-  String ofUsers(Object count, Object count2) {
-    return '$count از $count2 کاربر';
+  String ofUsers(num count, num count2) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat count2NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String count2String = count2NumberFormat.format(count2);
+
+    return '$countString از $count2String کاربر';
   }
 
   @override
@@ -3290,8 +3435,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get asleep => 'خواب';
 
   @override
-  String projectsTapARowForOverview(Object count) {
-    return '$count پروژه · برای نمای کلی، ماشین، هزینه، ذخیره‌سازی، گزارش‌ها و افراد روی یک ردیف بزنید';
+  String projectsTapARowForOverview(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString پروژه · برای نمای کلی، ماشین، هزینه، ذخیره‌سازی، گزارش‌ها و افراد روی یک ردیف بزنید';
   }
 
   @override
@@ -3438,8 +3587,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get recentAiActivity => 'فعالیت‌های اخیر هوش مصنوعی';
 
   @override
-  String mostRecentEntries(Object count) {
-    return '$count ردیف آخر';
+  String mostRecentEntries(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString ردیف آخر';
   }
 
   @override
@@ -3802,8 +3955,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'شما یک تحلیلگر پژوهش دقیق هستید. هر منبع را ذکر کنید…';
 
   @override
-  String charactersItsSystemPrompt(Object count) {
-    return '$count نویسه · پرامپت سیستمی آن';
+  String charactersItsSystemPrompt(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString نویسه · پرامپت سیستمی آن';
   }
 
   @override
@@ -4571,8 +4728,16 @@ class AppLocalizationsFa extends AppLocalizations {
   String get madeForYouInCreatorMode => 'ساخته‌شده برای شما در حالت سازنده';
 
   @override
-  String onScreenMinimised(Object open, Object docked) {
-    return '$open روی صفحه · $docked کوچک‌شده';
+  String onScreenMinimised(num open, num docked) {
+    final intl.NumberFormat openNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String openString = openNumberFormat.format(open);
+    final intl.NumberFormat dockedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String dockedString = dockedNumberFormat.format(docked);
+
+    return '$openString روی صفحه · $dockedString کوچک‌شده';
   }
 
   @override
@@ -4942,9 +5107,13 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String actionsAcrossNamespacesNodeAdministrationAdm(
     Object count,
-    Object count2,
+    num count2,
   ) {
-    return '$count کنش در $count2 فضای نام. مدیریت گره (admin.*، admin_* و فضای نام کنسول توسعه‌دهنده) از این درگاه بیرون می‌ماند.';
+    final intl.NumberFormat count2NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String count2String = count2NumberFormat.format(count2);
+
+    return '$count کنش در $count2String فضای نام. مدیریت گره (admin.*، admin_* و فضای نام کنسول توسعه‌دهنده) از این درگاه بیرون می‌ماند.';
   }
 
   @override
@@ -5079,8 +5248,13 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String lastDays(Object days) {
-    return '$days روز گذشته';
+  String lastDays(num days) {
+    final intl.NumberFormat daysNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String daysString = daysNumberFormat.format(days);
+
+    return '$daysString روز گذشته';
   }
 
   @override
@@ -5332,16 +5506,29 @@ class AppLocalizationsFa extends AppLocalizations {
   String get forwarded => 'بازارسال شد';
 
   @override
-  String forwardedToChats(Object done) {
-    return 'به $done گفتگو بازارسال شد';
+  String forwardedToChats(num done) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+
+    return 'به $doneString گفتگو بازارسال شد';
   }
 
   @override
   String get couldNotForwardTheMessage => 'بازارسال پیام ممکن نشد';
 
   @override
-  String forwardedToFailed(Object done, Object failed) {
-    return 'به $done بازارسال شد؛ $failed ناموفق بود';
+  String forwardedToFailed(num done, num failed) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat failedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String failedString = failedNumberFormat.format(failed);
+
+    return 'به $doneString بازارسال شد؛ $failedString ناموفق بود';
   }
 
   @override
@@ -5483,13 +5670,25 @@ class AppLocalizationsFa extends AppLocalizations {
       'هنوز هیچ عاملی در این اتاق کار نکرده است.';
 
   @override
-  String dAgo(Object inDays) {
-    return '$inDays روز پیش';
+  String dAgo(num inDays) {
+    final intl.NumberFormat inDaysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inDaysString = inDaysNumberFormat.format(inDays);
+
+    return '$inDaysString روز پیش';
   }
 
   @override
-  String minS(Object inMinutes, Object s) {
-    return '$inMinutes دقیقه و $s ثانیه';
+  String minS(num inMinutes, num s) {
+    final intl.NumberFormat inMinutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inMinutesString = inMinutesNumberFormat.format(inMinutes);
+    final intl.NumberFormat sNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sString = sNumberFormat.format(s);
+
+    return '$inMinutesString دقیقه و $sString ثانیه';
   }
 
   @override
@@ -5710,8 +5909,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get viewEditHistory => 'مشاهدهٔ تاریخچهٔ ویرایش';
 
   @override
-  String waiting2(Object waiting) {
-    return '+$waiting در انتظار';
+  String waiting2(num waiting) {
+    final intl.NumberFormat waitingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String waitingString = waitingNumberFormat.format(waiting);
+
+    return '+$waitingString در انتظار';
   }
 
   @override
@@ -5857,8 +6060,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get couldNotReadThatFile => 'آن فایل خوانده نشد.';
 
   @override
-  String deleteMessages(Object count) {
-    return '$count پیام حذف شود؟';
+  String deleteMessages(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString پیام حذف شود؟';
   }
 
   @override
@@ -5959,8 +6166,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get n1UnreadMessage => '۱ پیام خوانده‌نشده';
 
   @override
-  String unreadMessages(Object count) {
-    return '$count پیام خوانده‌نشده';
+  String unreadMessages(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString پیام خوانده‌نشده';
   }
 
   @override
@@ -6303,13 +6514,21 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sendPoll => 'ارسال نظرسنجی';
 
   @override
-  String option(Object value) {
-    return 'گزینهٔ $value';
+  String option(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return 'گزینهٔ $valueString';
   }
 
   @override
-  String removeOption(Object value) {
-    return 'حذف گزینهٔ $value';
+  String removeOption(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return 'حذف گزینهٔ $valueString';
   }
 
   @override
@@ -6466,8 +6685,12 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String addedPeople(Object added) {
-    return '$added نفر افزوده شدند.';
+  String addedPeople(num added) {
+    final intl.NumberFormat addedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String addedString = addedNumberFormat.format(added);
+
+    return '$addedString نفر افزوده شدند.';
   }
 
   @override
@@ -6635,8 +6858,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get selectOne => 'یکی را انتخاب کنید';
 
   @override
-  String selectUpTo(Object maxSelections) {
-    return 'حداکثر $maxSelections مورد انتخاب کنید';
+  String selectUpTo(num maxSelections) {
+    final intl.NumberFormat maxSelectionsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxSelectionsString = maxSelectionsNumberFormat.format(
+      maxSelections,
+    );
+
+    return 'حداکثر $maxSelectionsString مورد انتخاب کنید';
   }
 
   @override
@@ -6646,8 +6875,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get n1PersonVoted => '۱ نفر رأی داد';
 
   @override
-  String peopleVoted(Object voters) {
-    return '$voters نفر رأی دادند';
+  String peopleVoted(num voters) {
+    final intl.NumberFormat votersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String votersString = votersNumberFormat.format(voters);
+
+    return '$votersString نفر رأی دادند';
   }
 
   @override
@@ -6743,8 +6976,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get activity => 'فعالیت';
 
   @override
-  String latestOfEntries(Object shown, Object count) {
-    return 'آخرین $shown مورد از $count مورد.';
+  String latestOfEntries(num shown, num count) {
+    final intl.NumberFormat shownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String shownString = shownNumberFormat.format(shown);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'آخرین $shownString مورد از $countString مورد.';
   }
 
   @override
@@ -6764,8 +7004,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get usageByProject => 'مصرف به تفکیک پروژه';
 
   @override
-  String totalAcrossProjects2(Object credits, Object usd, Object count) {
-    return 'مجموع $credits ($usd) در $count پروژه.';
+  String totalAcrossProjects2(Object credits, Object usd, num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'مجموع $credits ($usd) در $countString پروژه.';
   }
 
   @override
@@ -6783,8 +7027,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get lifetimeBought => 'مجموع خرید';
 
   @override
-  String creditPacks(Object count) {
-    return '$count بستهٔ اعتبار';
+  String creditPacks(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString بستهٔ اعتبار';
   }
 
   @override
@@ -7117,8 +7365,14 @@ class AppLocalizationsFa extends AppLocalizations {
       'شرکا دیگر این درخواست را نمی‌بینند.';
 
   @override
-  String describeTheWorkIn50To(Object description) {
-    return 'کار را در ۵۰ تا ۵۰۰۰ نویسه شرح دهید ($description تا اینجا).';
+  String describeTheWorkIn50To(num description) {
+    final intl.NumberFormat descriptionNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String descriptionString = descriptionNumberFormat.format(
+      description,
+    );
+
+    return 'کار را در ۵۰ تا ۵۰۰۰ نویسه شرح دهید ($descriptionString تا اینجا).';
   }
 
   @override
@@ -7292,8 +7546,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get uploaded => 'بارگذاری شد';
 
   @override
-  String uploadedFiles(Object count) {
-    return '$count فایل بارگذاری شد';
+  String uploadedFiles(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString فایل بارگذاری شد';
   }
 
   @override
@@ -7325,21 +7583,36 @@ class AppLocalizationsFa extends AppLocalizations {
   String get thisSheetIsEmpty => 'این برگه خالی است.';
 
   @override
-  String firstOfRows(Object maxRows, Object count) {
-    return '$maxRows ردیف اول از $count';
+  String firstOfRows(num maxRows, num count) {
+    final intl.NumberFormat maxRowsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxRowsString = maxRowsNumberFormat.format(maxRows);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$maxRowsString ردیف اول از $countString';
   }
 
   @override
   String get thisPresentationHasNoSlides => 'این ارائه اسلایدی ندارد.';
 
   @override
-  String slide(Object value) {
-    return 'اسلاید $value';
+  String slide(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return 'اسلاید $valueString';
   }
 
   @override
-  String entriesInThisArchive(Object count) {
-    return '$count مورد در این آرشیو';
+  String entriesInThisArchive(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString مورد در این آرشیو';
   }
 
   @override
@@ -7707,8 +7980,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get signedIn => 'وارد شده';
 
   @override
-  String signedIn2(Object count) {
-    return 'وارد شده ($count)';
+  String signedIn2(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'وارد شده ($countString)';
   }
 
   @override
@@ -7764,8 +8041,17 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای بی‌صدا کردن اعلان‌های یک گفتگو یا اتاق، از منوی آن بی‌صدایش کنید.';
 
   @override
-  String roomsAndChatsAreMutedUnmute(Object mutedSpaces, Object mutedPeers) {
-    return '$mutedSpaces اتاق و $mutedPeers گفتگو بی‌صدا هستند. از منوی هر گفتگو صدادارشان کنید.';
+  String roomsAndChatsAreMutedUnmute(num mutedSpaces, num mutedPeers) {
+    final intl.NumberFormat mutedSpacesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String mutedSpacesString = mutedSpacesNumberFormat.format(
+      mutedSpaces,
+    );
+    final intl.NumberFormat mutedPeersNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String mutedPeersString = mutedPeersNumberFormat.format(mutedPeers);
+
+    return '$mutedSpacesString اتاق و $mutedPeersString گفتگو بی‌صدا هستند. از منوی هر گفتگو صدادارشان کنید.';
   }
 
   @override
@@ -7816,8 +8102,12 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String pinnedIn(Object count, Object name) {
-    return '$count سنجاق‌شده در $name';
+  String pinnedIn(num count, Object name) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString سنجاق‌شده در $name';
   }
 
   @override
@@ -8059,13 +8349,21 @@ class AppLocalizationsFa extends AppLocalizations {
   String get todaySBrief => 'خلاصهٔ امروز';
 
   @override
-  String needYou(Object needsYou, Object value) {
-    return '$needsYou مورد منتظر شماست';
+  String needYou(num needsYou, Object value) {
+    final intl.NumberFormat needsYouNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String needsYouString = needsYouNumberFormat.format(needsYou);
+
+    return '$needsYouString مورد منتظر شماست';
   }
 
   @override
-  String inMotion(Object working) {
-    return '$working در جریان';
+  String inMotion(num working) {
+    final intl.NumberFormat workingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String workingString = workingNumberFormat.format(working);
+
+    return '$workingString در جریان';
   }
 
   @override
@@ -8226,8 +8524,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'روزی یک‌بار: آنچه به شما نیاز دارد، تقویم امروز و وظایفتان';
 
   @override
-  String everyHoursLookForThingsWorth(Object hours) {
-    return 'هر $hours ساعت، به‌دنبال کارهای شایستهٔ انجام بگرد و پیشنهاد بده';
+  String everyHoursLookForThingsWorth(num hours) {
+    final intl.NumberFormat hoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return 'هر $hoursString ساعت، به‌دنبال کارهای شایستهٔ انجام بگرد و پیشنهاد بده';
   }
 
   @override
@@ -8327,13 +8629,27 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tasks => 'وظایف';
 
   @override
-  String needYouWorking(Object needsYou, Object value, Object working) {
-    return '$needsYou مورد منتظر شماست · $working در حال کار';
+  String needYouWorking(num needsYou, Object value, num working) {
+    final intl.NumberFormat needsYouNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String needsYouString = needsYouNumberFormat.format(needsYou);
+    final intl.NumberFormat workingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String workingString = workingNumberFormat.format(working);
+
+    return '$needsYouString مورد منتظر شماست · $workingString در حال کار';
   }
 
   @override
-  String inMotionSuggested(Object working, Object suggested) {
-    return '$working در جریان · $suggested پیشنهادی';
+  String inMotionSuggested(num working, num suggested) {
+    final intl.NumberFormat workingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String workingString = workingNumberFormat.format(working);
+    final intl.NumberFormat suggestedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String suggestedString = suggestedNumberFormat.format(suggested);
+
+    return '$workingString در جریان · $suggestedString پیشنهادی';
   }
 
   @override
@@ -8350,8 +8666,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get quietBoard => 'تختهٔ آرام';
 
   @override
-  String onTheBoard(Object total) {
-    return '$total مورد روی تخته';
+  String onTheBoard(num total) {
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$totalString مورد روی تخته';
   }
 
   @override
@@ -8512,18 +8832,33 @@ class AppLocalizationsFa extends AppLocalizations {
   String get decide => 'تصمیم‌گیری';
 
   @override
-  String theFirstRows(Object cap) {
-    return ' ($cap ردیف نخست)';
+  String theFirstRows(num cap) {
+    final intl.NumberFormat capNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String capString = capNumberFormat.format(cap);
+
+    return ' ($capString ردیف نخست)';
   }
 
   @override
-  String exportedRows(Object rows, Object note) {
-    return '$rows ردیف خروجی گرفته شد$note';
+  String exportedRows(num rows, Object note) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+
+    return '$rowsString ردیف خروجی گرفته شد$note';
   }
 
   @override
-  String savedRowsTo(Object rows, Object note, Object saved) {
-    return '$rows ردیف$note در $saved ذخیره شد';
+  String savedRowsTo(num rows, Object note, Object saved) {
+    final intl.NumberFormat rowsNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String rowsString = rowsNumberFormat.format(rows);
+
+    return '$rowsString ردیف$note در $saved ذخیره شد';
   }
 
   @override
@@ -8564,8 +8899,18 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String ofLabel(Object value, Object count, Object total) {
-    return '$value–$count از $total';
+  String ofLabel(num value, num count, num total) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$valueString–$countString از $totalString';
   }
 
   @override
@@ -8619,8 +8964,15 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String ofReady(Object ready, Object count) {
-    return '$ready از $count آماده';
+  String ofReady(num ready, num count) {
+    final intl.NumberFormat readyNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String readyString = readyNumberFormat.format(ready);
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$readyString از $countString آماده';
   }
 
   @override
@@ -8689,8 +9041,15 @@ class AppLocalizationsFa extends AppLocalizations {
   String get workspaceFeedLiveNow => 'فید فضای کاری · هم‌اکنون زنده';
 
   @override
-  String activeNew(Object value, Object value2) {
-    return '$value فعال · $value2 تازه';
+  String activeNew(num value, num value2) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+    final intl.NumberFormat value2NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String value2String = value2NumberFormat.format(value2);
+
+    return '$valueString فعال · $value2String تازه';
   }
 
   @override
@@ -9146,8 +9505,19 @@ class AppLocalizationsFa extends AppLocalizations {
   String get perAgent => 'به‌ازای هر عامل';
 
   @override
-  String inOut2(Object usageTokens, Object usageTokens2) {
-    return '$usageTokens ورودی / $usageTokens2 خروجی';
+  String inOut2(num usageTokens, num usageTokens2) {
+    final intl.NumberFormat usageTokensNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String usageTokensString = usageTokensNumberFormat.format(
+      usageTokens,
+    );
+    final intl.NumberFormat usageTokens2NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String usageTokens2String = usageTokens2NumberFormat.format(
+      usageTokens2,
+    );
+
+    return '$usageTokensString ورودی / $usageTokens2String خروجی';
   }
 
   @override
@@ -9189,8 +9559,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'دیگر اجرا نمی‌شود و تاریخچهٔ اجرایش حذف می‌شود.';
 
   @override
-  String scheduledTask(Object roomName, Object count, Object value) {
-    return '$roomName · $count کار زمان‌بندی‌شده';
+  String scheduledTask(Object roomName, num count, Object value) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$roomName · $countString کار زمان‌بندی‌شده';
   }
 
   @override
@@ -9254,8 +9628,12 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String untilNextRun(Object round) {
-    return '$round٪ تا اجرای بعدی';
+  String untilNextRun(num round) {
+    final intl.NumberFormat roundNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String roundString = roundNumberFormat.format(round);
+
+    return '$roundString٪ تا اجرای بعدی';
   }
 
   @override
@@ -9321,13 +9699,31 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String mS(Object m, Object s) {
-    return '$m دقیقه و $s ثانیه';
+  String mS(num m, num s) {
+    final intl.NumberFormat mNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String mString = mNumberFormat.format(m);
+    final intl.NumberFormat sNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String sString = sNumberFormat.format(s);
+
+    return '$mString دقیقه و $sString ثانیه';
   }
 
   @override
-  String hM2(Object h, Object m) {
-    return '$h ساعت و $m دقیقه';
+  String hM2(num h, num m) {
+    final intl.NumberFormat hNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String hString = hNumberFormat.format(h);
+    final intl.NumberFormat mNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String mString = mNumberFormat.format(m);
+
+    return '$hString ساعت و $mString دقیقه';
   }
 
   @override
@@ -9757,8 +10153,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get theAppCouldNotOpen => 'برنامه باز نشد';
 
   @override
-  String unchangedLines(Object count) {
-    return '$count خط بدون تغییر';
+  String unchangedLines(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString خط بدون تغییر';
   }
 
   @override
@@ -9782,8 +10182,18 @@ class AppLocalizationsFa extends AppLocalizations {
   String get previous => 'قبلی';
 
   @override
-  String ofLabel2(Object value, Object value2, Object total) {
-    return '$value–$value2 از $total';
+  String ofLabel2(num value, num value2, num total) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+    final intl.NumberFormat value2NumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String value2String = value2NumberFormat.format(value2);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$valueString–$value2String از $totalString';
   }
 
   @override
@@ -10115,8 +10525,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get whatItCanDo => 'چه کارهایی می‌تواند بکند';
 
   @override
-  String andMore(Object more) {
-    return 'و $more مورد دیگر';
+  String andMore(num more) {
+    final intl.NumberFormat moreNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String moreString = moreNumberFormat.format(more);
+
+    return 'و $moreString مورد دیگر';
   }
 
   @override
@@ -10407,8 +10822,12 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای ویرایش هر عنصر با کنترل‌های خودش به «طراحی» برگردید.';
 
   @override
-  String overTheLimit(Object value) {
-    return '$value بیش از حد مجاز';
+  String overTheLimit(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString بیش از حد مجاز';
   }
 
   @override
@@ -10468,8 +10887,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addItem => 'افزودن مورد';
 
   @override
-  String column(Object value) {
-    return 'ستون $value';
+  String column(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return 'ستون $valueString';
   }
 
   @override
@@ -10529,16 +10952,29 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addLink => 'افزودن پیوند';
 
   @override
-  String sharedToPlaces(Object done) {
-    return 'در $done مکان به اشتراک گذاشته شد';
+  String sharedToPlaces(num done) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+
+    return 'در $doneString مکان به اشتراک گذاشته شد';
   }
 
   @override
   String get couldNotShareThePost => 'اشتراک‌گذاری پست ممکن نشد';
 
   @override
-  String sharedToFailed(Object done, Object failed) {
-    return 'با $done به اشتراک گذاشته شد؛ $failed ناموفق بود';
+  String sharedToFailed(num done, num failed) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat failedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String failedString = failedNumberFormat.format(failed);
+
+    return 'با $doneString به اشتراک گذاشته شد؛ $failedString ناموفق بود';
   }
 
   @override
@@ -10996,8 +11432,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get n1QuestionIsWaiting => '۱ پرسش در انتظار است';
 
   @override
-  String questionsAreWaiting(Object count) {
-    return '$count پرسش در انتظار است';
+  String questionsAreWaiting(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString پرسش در انتظار است';
   }
 
   @override
@@ -11952,18 +12392,30 @@ class AppLocalizationsFa extends AppLocalizations {
   String get justNow => 'همین الان';
 
   @override
-  String mAgo(Object inMinutes) {
-    return '$inMinutes دقیقه پیش';
+  String mAgo(num inMinutes) {
+    final intl.NumberFormat inMinutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inMinutesString = inMinutesNumberFormat.format(inMinutes);
+
+    return '$inMinutesString دقیقه پیش';
   }
 
   @override
-  String hAgo(Object inHours) {
-    return '$inHours ساعت پیش';
+  String hAgo(num inHours) {
+    final intl.NumberFormat inHoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inHoursString = inHoursNumberFormat.format(inHours);
+
+    return '$inHoursString ساعت پیش';
   }
 
   @override
-  String dAgo2(Object inDays) {
-    return '$inDays روز پیش';
+  String dAgo2(num inDays) {
+    final intl.NumberFormat inDaysNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inDaysString = inDaysNumberFormat.format(inDays);
+
+    return '$inDaysString روز پیش';
   }
 
   @override
@@ -12005,18 +12457,33 @@ class AppLocalizationsFa extends AppLocalizations {
       'فعلاً از جایگزین‌های معقول استفاده کن و ادامه بده؛ بعداً خودم پر می‌کنم.';
 
   @override
-  String minAgo(Object inMinutes) {
-    return '$inMinutes دقیقه پیش';
+  String minAgo(num inMinutes) {
+    final intl.NumberFormat inMinutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inMinutesString = inMinutesNumberFormat.format(inMinutes);
+
+    return '$inMinutesString دقیقه پیش';
   }
 
   @override
-  String hAgo2(Object inHours) {
-    return '$inHours ساعت پیش';
+  String hAgo2(num inHours) {
+    final intl.NumberFormat inHoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inHoursString = inHoursNumberFormat.format(inHours);
+
+    return '$inHoursString ساعت پیش';
   }
 
   @override
-  String hMin2(Object inHours, Object value) {
-    return '$inHours ساعت و $value دقیقه';
+  String hMin2(num inHours, num value) {
+    final intl.NumberFormat inHoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inHoursString = inHoursNumberFormat.format(inHours);
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$inHoursString ساعت و $valueString دقیقه';
   }
 
   @override
@@ -12032,8 +12499,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get calling => 'در حال تماس…';
 
   @override
-  String theLatestMessages(Object n) {
-    return '$n پیام آخر';
+  String theLatestMessages(num n) {
+    final intl.NumberFormat nNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String nString = nNumberFormat.format(n);
+
+    return '$nString پیام آخر';
   }
 
   @override
@@ -12082,34 +12554,54 @@ class AppLocalizationsFa extends AppLocalizations {
   String get giveTheGroupAName => 'برای گروه یک نام بگذارید.';
 
   @override
-  String theNameNeedsAtLeastCharacters(Object minLength) {
-    return 'نام دست‌کم به $minLength نویسه نیاز دارد.';
+  String theNameNeedsAtLeastCharacters(num minLength) {
+    final intl.NumberFormat minLengthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minLengthString = minLengthNumberFormat.format(minLength);
+
+    return 'نام دست‌کم به $minLengthString نویسه نیاز دارد.';
   }
 
   @override
-  String theNameCanHaveCharactersAt(Object maxLength) {
-    return 'نام حداکثر می‌تواند $maxLength نویسه باشد.';
+  String theNameCanHaveCharactersAt(num maxLength) {
+    final intl.NumberFormat maxLengthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxLengthString = maxLengthNumberFormat.format(maxLength);
+
+    return 'نام حداکثر می‌تواند $maxLengthString نویسه باشد.';
   }
 
   @override
-  String addAtLeast(Object minLength, Object value) {
-    return 'دست‌کم $minLength $value اضافه کنید.';
+  String addAtLeast(num minLength, Object value) {
+    final intl.NumberFormat minLengthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String minLengthString = minLengthNumberFormat.format(minLength);
+
+    return 'دست‌کم $minLengthString $value اضافه کنید.';
   }
 
   @override
   String get addAtLeastOnePerson => 'دست‌کم یک نفر اضافه کنید.';
 
   @override
-  String aGroupHereCanHavePeople(Object maxLength) {
-    return 'یک گروه در اینجا حداکثر می‌تواند $maxLength نفر به‌جز شما داشته باشد.';
+  String aGroupHereCanHavePeople(num maxLength) {
+    final intl.NumberFormat maxLengthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxLengthString = maxLengthNumberFormat.format(maxLength);
+
+    return 'یک گروه در اینجا حداکثر می‌تواند $maxLengthString نفر به‌جز شما داشته باشد.';
   }
 
   @override
   String get thisKindOfGroupNeedsA => 'این نوع گروه به یک موضوع نیاز دارد.';
 
   @override
-  String theTopicCanHaveCharactersAt(Object maxLength) {
-    return 'موضوع حداکثر می‌تواند $maxLength نویسه باشد.';
+  String theTopicCanHaveCharactersAt(num maxLength) {
+    final intl.NumberFormat maxLengthNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String maxLengthString = maxLengthNumberFormat.format(maxLength);
+
+    return 'موضوع حداکثر می‌تواند $maxLengthString نویسه باشد.';
   }
 
   @override
@@ -12134,23 +12626,39 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String sAgo(Object inSeconds) {
-    return '$inSeconds ثانیه پیش';
+  String sAgo(num inSeconds) {
+    final intl.NumberFormat inSecondsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inSecondsString = inSecondsNumberFormat.format(inSeconds);
+
+    return '$inSecondsString ثانیه پیش';
   }
 
   @override
-  String inS(Object value) {
-    return '$value ثانیه دیگر';
+  String inS(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString ثانیه دیگر';
   }
 
   @override
-  String inM(Object inMinutes) {
-    return '$inMinutes دقیقه دیگر';
+  String inM(num inMinutes) {
+    final intl.NumberFormat inMinutesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inMinutesString = inMinutesNumberFormat.format(inMinutes);
+
+    return '$inMinutesString دقیقه دیگر';
   }
 
   @override
-  String inH(Object inHours) {
-    return '$inHours ساعت دیگر';
+  String inH(num inHours) {
+    final intl.NumberFormat inHoursNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String inHoursString = inHoursNumberFormat.format(inHours);
+
+    return '$inHoursString ساعت دیگر';
   }
 
   @override
@@ -12215,18 +12723,30 @@ class AppLocalizationsFa extends AppLocalizations {
   String get activeNow => 'اکنون فعال است';
 
   @override
-  String activeMinAgo(Object value) {
-    return '$value دقیقه پیش فعال بود';
+  String activeMinAgo(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString دقیقه پیش فعال بود';
   }
 
   @override
-  String activeHAgo(Object value) {
-    return '$value ساعت پیش فعال بود';
+  String activeHAgo(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString ساعت پیش فعال بود';
   }
 
   @override
-  String activeDAgo(Object value) {
-    return '$value روز پیش فعال بود';
+  String activeDAgo(num value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString روز پیش فعال بود';
   }
 
   @override
@@ -12381,8 +12901,12 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String countFound(Object count) {
-    return '$count یافت شد';
+  String countFound(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString یافت شد';
   }
 
   @override
@@ -12453,28 +12977,44 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String unreadAcrossYourChats(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count خوانده‌نشده در گفتگوهای شما',
+      other: '$countString خوانده‌نشده در گفتگوهای شما',
       one: '۱ خوانده‌نشده در گفتگوهای شما',
     );
     return '$_temp0';
   }
 
   @override
-  String roomsTag(Object count) {
-    return '$count اتاق';
+  String roomsTag(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString اتاق';
   }
 
   @override
-  String newCountChip(Object count) {
-    return '$count جدید';
+  String newCountChip(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString جدید';
   }
 
   @override
-  String pendingCountChip(Object count) {
-    return '$count در انتظار';
+  String pendingCountChip(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString در انتظار';
   }
 
   @override
@@ -12494,10 +13034,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String newRepliesCount(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count پاسخ تازه',
+      other: '$countString پاسخ تازه',
       one: '۱ پاسخ تازه',
     );
     return '$_temp0';
@@ -12505,10 +13049,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String postsCountLabel(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count پست',
+      other: '$countString پست',
       one: '۱ پست',
     );
     return '$_temp0';
@@ -12725,10 +13273,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String messagesCountPlural(num count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count پیام',
+      other: '$countString پیام',
       one: '۱ پیام',
     );
     return '$_temp0';

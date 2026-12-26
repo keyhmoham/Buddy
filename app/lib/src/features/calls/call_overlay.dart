@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../core/theme/theme_surface.dart';
@@ -196,13 +197,13 @@ class _CallOverlayState extends State<CallOverlay> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 15)),
+                                    fontWeight: FontWeight.w700, fontSize: AppText.body)),
                             Text(
                               video
                                   ? context.l10n.incomingVideoCall
                                   : context.l10n.incomingVoiceCall,
                               style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppText.small,
                                   color: scheme.onSurfaceVariant),
                             ),
                           ],

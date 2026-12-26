@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import 'charts/cartesian_chart.dart' show ChartSelect;
 import 'charts/polar_charts.dart';
 import 'data_widgets.dart';
@@ -212,7 +213,7 @@ class _DataGridState extends State<DataGrid> {
         : indices;
 
     final header = TextStyle(
-        fontSize: 12, fontWeight: FontWeight.w600, color: p.textSecondary);
+        fontSize: AppText.small, fontWeight: FontWeight.w600, color: p.textSecondary);
     final body = TextStyle(
         fontSize: dense ? 12.5 : 13.5,
         color: p.textPrimary,
@@ -381,7 +382,7 @@ class _DataGridState extends State<DataGrid> {
                 children: [
                   Text(
                       context.l10n.ofLabel2(page * pageSize + 1, math.min(total, (page + 1) * pageSize), total),
-                      style: VizText.label(p).copyWith(fontSize: 12)),
+                      style: VizText.label(p).copyWith(fontSize: AppText.small)),
                   IconButton(
                     visualDensity: VisualDensity.compact,
                     tooltip: context.l10n.previous,
@@ -440,7 +441,7 @@ class _DataGridState extends State<DataGrid> {
           ),
           const SizedBox(width: 8),
           Text(formatValue(n, c.format ?? (max == 1 ? 'percent' : null)),
-              style: style.copyWith(fontSize: 12)),
+              style: style.copyWith(fontSize: AppText.small)),
         ]);
       case 'sparkline':
         return Sparkline(values: [

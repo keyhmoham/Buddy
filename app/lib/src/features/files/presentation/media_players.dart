@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../elpian/core/media_file.dart';
 import '../../../shared/widgets/audio_waveform.dart';
@@ -15,7 +16,10 @@ import 'play_badge.dart';
 
 export 'play_badge.dart' show PlayBadge;
 
-String _clock(Duration d) {
+String _clock(Duration d) =>
+    appDigits(_clockText(d));
+
+String _clockText(Duration d) {
   final h = d.inHours, m = d.inMinutes % 60, s = d.inSeconds % 60;
   final mm = m.toString().padLeft(h > 0 ? 2 : 1, '0');
   final ss = s.toString().padLeft(2, '0');
@@ -50,7 +54,7 @@ class _Transport extends StatelessWidget {
     final total = duration.inMilliseconds.toDouble();
     final at = position.inMilliseconds.clamp(0, duration.inMilliseconds);
     final style = TextStyle(
-      fontSize: 11,
+      fontSize: AppText.small,
       fontFeatures: const [FontFeature.tabularFigures()],
       color: color,
     );
@@ -318,7 +322,7 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                 width: 148,
                 height: 148,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(36),
+                  borderRadius: BorderRadius.circular(999),
                   gradient: LinearGradient(
                     begin: AlignmentDirectional.topStart,
                     end: AlignmentDirectional.bottomEnd,
@@ -345,8 +349,8 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+                  fontSize: AppText.lead,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 14),
@@ -356,7 +360,7 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
                 Container(
                   decoration: context.surfaceDecoration(
                     SurfaceRole.card,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: _Transport(
                     playing: playing,

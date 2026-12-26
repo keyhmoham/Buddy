@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/messenger.dart';
@@ -111,8 +112,8 @@ class ChatComposer extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(c.editing ? context.l10n.editingMessage : context.l10n.replyTo2(c.message.sender.me ? 'yourself' : c.message.sender.name), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800, fontSize: 12)),
-                        Text(previewOf(c.message), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: 12)),
+                        Text(c.editing ? context.l10n.editingMessage : context.l10n.replyTo2(c.message.sender.me ? 'yourself' : c.message.sender.name), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w700, fontSize: AppText.small)),
+                        Text(previewOf(c.message), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.small)),
                       ]),
                     ),
                     IconButton(tooltip: context.l10n.cancel, visualDensity: VisualDensity.compact, onPressed: onClearContext, icon: const Icon(AppIcons.close, size: 18)),
@@ -149,11 +150,11 @@ class ChatComposer extends StatelessWidget {
                         onChanged: (_) => onChanged?.call(),
                         maxLength: max > 0 ? max : null,
                         buildCounter: (_, {required currentLength, required isFocused, maxLength}) =>
-                            maxLength != null && currentLength > maxLength * .8 ? Text('$currentLength / $maxLength', style: TextStyle(fontSize: 11, color: currentLength >= maxLength ? scheme.error : scheme.onSurfaceVariant)) : null,
+                            maxLength != null && currentLength > maxLength * .8 ? Text('$currentLength / $maxLength', style: TextStyle(fontSize: AppText.small, color: currentLength >= maxLength ? scheme.error : scheme.onSurfaceVariant)) : null,
                         textCapitalization: TextCapitalization.sentences,
                         keyboardType: TextInputType.multiline,
                         textInputAction: TextInputAction.newline,
-                        style: const TextStyle(fontSize: 15),
+                        style: const TextStyle(fontSize: AppText.body),
                         decoration: InputDecoration(
                           hintText: editing ? context.l10n.editMessage : context.l10n.message3(platformName),
                           hintMaxLines: 1,

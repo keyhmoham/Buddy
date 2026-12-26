@@ -87,10 +87,10 @@ class _CenterDesk extends StatelessWidget {
             Text(
               room == null ? context.l10n.myDesk : '$room desk',
               style: TextStyle(
-                fontSize: 18,
+                fontSize: AppText.heading,
                 fontWeight: ThemeChrome.isPaper(context)
                     ? FontWeight.w500
-                    : FontWeight.w900,
+                    : FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
@@ -105,7 +105,7 @@ class _CenterDesk extends StatelessWidget {
                           : context.l10n.data('App results open here as widgets. Ask an agent, or open an app from the library.'))
                     : context.l10n.appResultsOpenHereAsWindows,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
               ),
             ),
           ],
@@ -385,7 +385,7 @@ class _WebPinPreview extends StatelessWidget {
           ),
           Text(
             context.l10n.anInteractivePageOfTheSpace,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -426,7 +426,7 @@ class _FilePreview extends StatelessWidget {
               ),
               Text(
                 folder,
-                style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
               ),
             ],
           ),
@@ -455,7 +455,7 @@ class _AppPinPreview extends StatelessWidget {
           ),
           Text(
             context.l10n.opensWithItsOwnInterface,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
         ],
       ),

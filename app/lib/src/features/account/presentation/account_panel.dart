@@ -159,7 +159,7 @@ class _AccountPanelState extends State<AccountPanel> {
       if (!mounted) return;
       setState(() => results = {...results, endpoint.label: value});
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('${endpoint.label} completed')));
+          .showSnackBar(SnackBar(content: Text(inLanguage('${endpoint.label} completed', '${appL10n.data(endpoint.label)} انجام شد'))));
       await load();
     } catch (error) {
       if (!mounted) return;

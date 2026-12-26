@@ -7,6 +7,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_shape.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../core/theme/theme_surface.dart';
@@ -40,14 +41,14 @@ class AppFieldLabel extends StatelessWidget {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
                   style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppText.body,
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurface)),
               if (hint != null) ...[
                 const SizedBox(height: 2),
                 Text(hint!,
                     style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         height: 1.3,
                         color: scheme.onSurfaceVariant)),
               ],
@@ -118,7 +119,7 @@ class AppChoiceField<T> extends StatelessWidget {
       if (selected?.hint != null) ...[
         const SizedBox(height: 8),
         Text(selected!.hint!,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
       ],
     ]);
   }
@@ -159,7 +160,7 @@ class AppSegmentedField<T> extends StatelessWidget {
       if (selected?.hint != null) ...[
         const SizedBox(height: 8),
         Text(selected!.hint!,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
       ],
     ]);
   }
@@ -205,12 +206,12 @@ class AppSwitchCard extends StatelessWidget {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w700)),
+                            fontSize: AppText.body, fontWeight: FontWeight.w700)),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(subtitle!,
                           style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppText.small,
                               height: 1.3,
                               color: scheme.onSurfaceVariant)),
                     ],
@@ -335,8 +336,8 @@ class AppAmountField extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w800,
+                          fontSize: AppText.body,
+                          fontWeight: FontWeight.w700,
                           color: ThemeRoles.selectedInk(context))),
                 ),
                 const SizedBox(width: 6),
@@ -597,7 +598,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
         Expanded(
             child: Text(label,
                 style: TextStyle(
-                    fontSize: 12, color: color, fontWeight: FontWeight.w700))),
+                    fontSize: AppText.small, color: color, fontWeight: FontWeight.w700))),
         TextButton.icon(
             onPressed: _generate,
             icon: const Icon(AppIcons.spark, size: 18),
@@ -672,7 +673,7 @@ class AppExpiryField extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
             context.l10n.lapsesOn(MaterialLocalizations.of(context).formatFullDate(value!)),
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
       ],
     ]);
   }
@@ -704,7 +705,7 @@ class AppConfirmCheck extends StatelessWidget {
         controlAffinity: ListTileControlAffinity.leading,
         title: Text(label,
             style: TextStyle(
-                fontSize: 13,
+                fontSize: AppText.label,
                 fontWeight: FontWeight.w600,
                 color: scheme.onErrorContainer)),
       ),

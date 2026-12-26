@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import 'app_widgets.dart' show KitOn;
 import 'palette.dart';
@@ -149,7 +150,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
           3 => theme.textTheme.titleMedium,
           _ => theme.textTheme.titleSmall,
         })!
-            .copyWith(fontWeight: level <= 2 ? FontWeight.w800 : FontWeight.w700, color: s.onSurface, height: 1.3);
+            .copyWith(fontWeight: level <= 2 ? FontWeight.w700 : FontWeight.w700, color: s.onSurface, height: 1.3);
         blocks.add(Padding(padding: EdgeInsets.only(top: blocks.isEmpty ? 0 : (level <= 2 ? 10 : 4)), child: rich(h.group(2)!, style)));
         continue;
       }
@@ -487,7 +488,7 @@ class _KitDiffViewState extends State<KitDiffView> {
       }
       i = j;
     }
-    final mono = TextStyle(fontFamily: 'monospace', fontSize: 12.5, height: 1.5, color: s.onSurface);
+    final mono = TextStyle(fontFamily: 'monospace', fontSize: AppText.label, height: 1.5, color: s.onSurface);
     final addBg = VizPalette.good.withValues(alpha: p.dark ? .18 : .12), delBg = VizPalette.critical.withValues(alpha: p.dark ? .18 : .1);
     String no(int? n) => (n == null ? '' : '$n').padLeft(4);
     final body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [

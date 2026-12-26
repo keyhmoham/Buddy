@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -94,7 +95,7 @@ class _ReportDialogState extends State<_ReportDialog> {
               widget.chat
                   ? context.l10n.theNodeSAdminsWillSee
                   : context.l10n.theNodeSAdminsWillSee2,
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 8),
           RadioGroup<String>(
               groupValue: _reason,
@@ -105,7 +106,7 @@ class _ReportDialogState extends State<_ReportDialog> {
                       value: value,
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      title: Text(label))
+                      title: Text(context.l10n.data(label)))
               ])),
           const SizedBox(height: 8),
           TextField(

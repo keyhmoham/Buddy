@@ -228,7 +228,7 @@ class BoardToolbar extends StatelessWidget {
                 BoardBarButton(
                   key: ValueKey('board-tool-${t.name}'),
                   icon: t.icon,
-                  tooltip: '${t.label} (${t.key})',
+                  tooltip: '${appL10n.data(t.label)} (${t.key})',
                   selected: tool == t,
                   onPressed: () => onTool(t),
                 ),

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../core/theme/app_text.dart';
 import '../../../../data/services/buddy_service.dart';
 
 final _urlRe = RegExp(r'''\bhttps?://[^\s<>"'`]+''', caseSensitive: false);
@@ -124,7 +125,7 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
             child: Material(
               color: c.withValues(alpha: .10),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: c.withValues(alpha: .25)),
               ),
               clipBehavior: Clip.antiAlias,
@@ -139,9 +140,9 @@ class _LinkPreviewCardState extends State<LinkPreviewCard> {
                   Padding(
                     padding: const EdgeInsets.all(8),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      if (p.site.isNotEmpty) Text(p.site, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: c.withValues(alpha: .7))),
-                      if (p.title.isNotEmpty) Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: c)),
-                      if (p.description.isNotEmpty) Text(p.description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: c.withValues(alpha: .8))),
+                      if (p.site.isNotEmpty) Text(p.site, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.small, color: c.withValues(alpha: .7))),
+                      if (p.title.isNotEmpty) Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700, color: c)),
+                      if (p.description.isNotEmpty) Text(p.description, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.label, color: c.withValues(alpha: .8))),
                     ]),
                   ),
                 ]),

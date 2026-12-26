@@ -1223,7 +1223,7 @@ class _EmptyFeed extends StatelessWidget {
             decoration: ShapeDecoration(
               color: context.surfaceColor(SurfaceRole.inset),
               shape: RoundedRectangleBorder(
-                borderRadius: AppShape.borderRadius(context, 24),
+                borderRadius: AppShape.borderRadius(context, 28),
               ),
             ),
             child: Icon(
@@ -1236,13 +1236,13 @@ class _EmptyFeed extends StatelessWidget {
           Text(
             message ?? context.l10n.noMatchingResults,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700),
           ),
           if (hint != '') ...[
             const SizedBox(height: 4),
             Text(
               hint ?? context.l10n.tryADifferentSearchOrTab,
-              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
             ),
           ],
         ],

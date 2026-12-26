@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -198,7 +199,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
   // anything is awaited.
   Future<void> _signIn() async {
     if (_clientRedirect != null && _clientId.text.trim().isEmpty) {
-      setState(() => _error = 'Paste the client id you created first.');
+      setState(() => _error = appL10n.data('Paste the client id you created first.'));
       return;
     }
     setState(() {
@@ -249,8 +250,8 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
     if (_token.text.trim().isEmpty ||
         (fields.username && _username.text.trim().isEmpty)) {
       setState(() => _error = fields.username
-          ? 'Enter the username and password first.'
-          : 'Paste the key first.');
+          ? appL10n.data('Enter the username and password first.')
+          : appL10n.data('Paste the key first.'));
       return;
     }
     setState(() {
@@ -319,7 +320,7 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                             redirect,
                             style: const TextStyle(
                               fontFamily: 'monospace',
-                              fontSize: 12,
+                              fontSize: AppText.small,
                             ),
                           ),
                         ),

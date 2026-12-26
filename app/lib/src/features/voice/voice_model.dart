@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../core/l10n/l10n.dart';
 
 /// Voice-message timing and display helpers (aligned with Decillion's
 /// `voiceModel.ts`). Metadata is stored on `users.dm_file_upload`.
@@ -13,7 +14,10 @@ const minVoiceMs = 600;
 const waveBars = 40;
 
 /// `0:07`, `1:05`, `12:30`.
-String formatVoiceClock(int ms) {
+String formatVoiceClock(int ms) =>
+    appDigits(_formatVoiceClockText(ms));
+
+String _formatVoiceClockText(int ms) {
   final total = ms < 0 ? 0 : ms ~/ 1000;
   final m = total ~/ 60;
   final s = total % 60;

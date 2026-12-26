@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/l10n/when.dart';
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/space.dart';
@@ -78,7 +80,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed: $e')));
+          .showSnackBar(SnackBar(content: Text(inLanguage('Failed: $e', 'انجام نشد: $e'))));
     }
   }
 
@@ -148,13 +150,13 @@ class _PacketCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final peer = incoming ? packet.fromId : packet.toId;
     final (label, color, icon) = packet.isAsk
-        ? ('Question', AppColors.primaryOf(context), AppIcons.circleQuestionMark)
+        ? (appL10n.data('Question'), AppColors.primaryOf(context), AppIcons.circleQuestionMark)
         : packet.isAnswered
-            ? ('Answered', AppColors.successOf(context), AppIcons.circleCheck)
+            ? (appL10n.data('Answered'), AppColors.successOf(context), AppIcons.circleCheck)
             : packet.isRequested
-                ? ('Requested', AppColors.warningOf(context), AppIcons.hourglass)
+                ? (appL10n.data('Requested'), AppColors.warningOf(context), AppIcons.hourglass)
                 : (
-                    'Message',
+                    appL10n.data('Message'),
                     scheme.onSurfaceVariant,
                     AppIcons.chat
                   );
@@ -210,7 +212,7 @@ class _PacketCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.w700)),
+                                fontSize: AppText.body, fontWeight: FontWeight.w700)),
                       ),
                       const SizedBox(width: 8),
                       Container(
@@ -224,7 +226,7 @@ class _PacketCard extends StatelessWidget {
                           const SizedBox(width: 4),
                           Text(label,
                               style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: AppText.small,
                                   fontWeight: FontWeight.w700,
                                   color: color)),
                         ]),
@@ -232,16 +234,16 @@ class _PacketCard extends StatelessWidget {
                       const Spacer(),
                       if (time != null)
                         Text(
-                            '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                            clockOf(context, time),
                             style: TextStyle(
-                                fontSize: 12, color: scheme.onSurfaceVariant)),
+                                fontSize: AppText.small, color: scheme.onSurfaceVariant)),
                     ]),
                     const SizedBox(height: 6),
                     Text(packet.body.isEmpty ? context.l10n.noText : packet.body,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 14,
+                            fontSize: AppText.body,
                             height: 1.4,
                             color: scheme.onSurfaceVariant)),
                     if (onAnswer != null) ...[
@@ -293,7 +295,7 @@ class _ReplyFormState extends State<_ReplyForm> {
           decoration: context.surfaceDecoration(SurfaceRole.card, radius: AppShape.control),
           child: Text(widget.ask.body,
               style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppText.body,
                   height: 1.4,
                   color: scheme.onSurfaceVariant)),
         ),

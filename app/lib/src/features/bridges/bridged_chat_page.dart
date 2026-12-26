@@ -1,3 +1,4 @@
+import '../../core/theme/app_text.dart';
 import 'chat/room_adapter.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -463,7 +464,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
   }
 
   Future<void> _copy(List<BridgedMessage> list) async {
-    final text = list.length == 1 ? _textOf(list.single) : list.map((m) => '${m.sender.me ? 'You' : m.sender.name}: ${_textOf(m)}').join('\n');
+    final text = list.length == 1 ? _textOf(list.single) : list.map((m) => '${m.sender.me ? appL10n.data('You') : m.sender.name}: ${_textOf(m)}').join('\n');
     await Clipboard.setData(ClipboardData(text: text));
     _snack(context.l10n.copied);
   }
@@ -731,7 +732,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
       return FloatingChatPill(
         start: IconButton(tooltip: context.l10n.clearSelection, icon: const Icon(AppIcons.close), onPressed: () => setState(_selected.clear)),
         child: Row(children: [
-          Expanded(child: Text('${_selected.length} selected', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, letterSpacing: -.2))),
+          Expanded(child: Text(inLanguage('${_selected.length} selected', '${appDigits('${_selected.length}')} انتخاب شده'), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700, letterSpacing: -.2))),
           IconButton(key: const ValueKey('select-copy'), tooltip: context.l10n.copy, icon: const Icon(AppIcons.copy), onPressed: () async {
             await _copy(picked);
             if (mounted) setState(_selected.clear);
@@ -891,7 +892,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
             child: Row(children: [
-              Expanded(child: Text(_query.text.trim().isEmpty ? context.l10n.typeToSearch : (_hits.isEmpty ? 'No matches in the loaded messages' : '${_hit + 1} of ${_hits.length}'), key: const ValueKey('search-count'), style: TextStyle(color: scheme.onSurfaceVariant))),
+              Expanded(child: Text(_query.text.trim().isEmpty ? context.l10n.typeToSearch : (_hits.isEmpty ? appL10n.data('No matches in the loaded messages') : '${_hit + 1} of ${_hits.length}'), key: const ValueKey('search-count'), style: TextStyle(color: scheme.onSurfaceVariant))),
               IconButton(tooltip: context.l10n.olderMatch, icon: const Icon(AppIcons.chevronUp), onPressed: _hits.length > 1 ? () => _step(1) : null),
               IconButton(tooltip: context.l10n.newerMatch, icon: const Icon(AppIcons.chevronDown), onPressed: _hits.length > 1 ? () => _step(-1) : null),
             ]),
@@ -930,7 +931,7 @@ class _Notice extends StatelessWidget {
       child: Row(children: [
         Icon(icon, size: 18, color: s.onSecondaryContainer),
         const SizedBox(width: AppSpacing.xs),
-        Expanded(child: Text(text, style: TextStyle(color: s.onSecondaryContainer, fontSize: 13))),
+        Expanded(child: Text(text, style: TextStyle(color: s.onSecondaryContainer, fontSize: AppText.label))),
       ]),
     );
   }
@@ -948,7 +949,7 @@ class _DayChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(999)),
-          child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
+          child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: AppText.small, fontWeight: FontWeight.w600)),
         ),
       ),
     );
@@ -966,7 +967,7 @@ class _UnreadDivider extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs, horizontal: AppSpacing.md),
       child: Row(children: [
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
-        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: 12, fontWeight: FontWeight.w700))),
+        Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm), child: Text(count == 1 ? context.l10n.n1UnreadMessage : context.l10n.unreadMessages(count), style: TextStyle(color: s.primary, fontSize: AppText.small, fontWeight: FontWeight.w700))),
         Expanded(child: Divider(color: s.primary.withValues(alpha: .5))),
       ]),
     );
@@ -1004,7 +1005,7 @@ class _AttachSheet extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.md),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(context.l10n.sendTo(platformName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(context.l10n.sendTo(platformName), style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: AppSpacing.sm),
           if (tiles.isEmpty) Text(context.l10n.thisChatTakesTextOnly, style: TextStyle(color: scheme.onSurfaceVariant)),
           Wrap(spacing: AppSpacing.sm, runSpacing: AppSpacing.sm, children: [
@@ -1021,11 +1022,11 @@ class _AttachSheet extends StatelessWidget {
                       Container(
                         width: 56,
                         height: 56,
-                        decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(18)),
+                        decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: BorderRadius.circular(20)),
                         child: Icon(t.$2, color: scheme.onPrimaryContainer),
                       ),
                       const SizedBox(height: 6),
-                      Text(t.$3, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 12.5)),
+                      Text(t.$3, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: AppText.label)),
                     ]),
                   ),
                 ),

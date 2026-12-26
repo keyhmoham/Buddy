@@ -33,7 +33,7 @@ Widget _buildAgentsPage(_AppPageContentState state) {
         state._toolbar(
           AdminText(
             state.context.l10n.agentsOnThisNode(bots.length),
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700),
           ),
           [
             OutlinedButton.icon(
@@ -965,7 +965,7 @@ Widget _buildTalentRequestsPage(_AppPageContentState state) {
                             child: SelectableText(
                               '${r['description'] ?? ''}',
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: AppText.label,
                                 color: scheme.onSurface,
                               ),
                             ),
@@ -1107,7 +1107,7 @@ Future<void> _buildCreatePartnerKey(_AppPageContentState state) async {
             const SizedBox(height: 12),
             SelectableText(
               secret,
-              style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+              style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
             ),
           ],
         ),

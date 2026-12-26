@@ -7,6 +7,7 @@ import '../../../../core/network/session_store.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../../../shared/widgets/app_form.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/panel_header.dart';
@@ -318,7 +319,7 @@ class _DeviceRow extends StatelessWidget {
               labelStyle: TextStyle(
                 color: scheme.onPrimaryContainer,
                 fontWeight: FontWeight.w600,
-                fontSize: 12,
+                fontSize: AppText.small,
               ),
               side: BorderSide.none,
             )

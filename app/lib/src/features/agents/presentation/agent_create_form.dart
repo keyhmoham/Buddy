@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/formatting/billing_units.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/llm_provider.dart';
 import '../../../shared/pet/pet_creator.dart';
 import '../../../shared/pet/pet_look.dart';
@@ -401,7 +402,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
             catalogError != null
                 ? context.l10n.couldNotLoadLlmModels('$catalogError')
                 : context.l10n.noLlmProviderIsConfiguredOn,
-            style: const TextStyle(fontSize: 13),
+            style: const TextStyle(fontSize: AppText.label),
           ),
         ),
       ];
@@ -492,7 +493,7 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
         minLines: maxLines > 1 ? 2 : 1,
         maxLines: maxLines,
         style: mono
-            ? const TextStyle(fontFamily: 'monospace', fontSize: 13)
+            ? const TextStyle(fontFamily: 'monospace', fontSize: AppText.label)
             : null,
         decoration: InputDecoration(
           labelText: label,

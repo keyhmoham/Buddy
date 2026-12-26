@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
@@ -422,7 +423,7 @@ class _ToolFormState extends State<_ToolForm> {
               docker
                   ? context.l10n.toRunItElsewhereOrFrom(where, t.image, t.port, t.path)
                   : context.l10n.toRunItElsewhereCreateA(where),
-              style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
             ),
           ),
         ]),
@@ -521,7 +522,7 @@ class _ToolFormState extends State<_ToolForm> {
           controller: controller,
           minLines: 6,
           maxLines: 14,
-          style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+          style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
         ),
       ]);
 
@@ -550,9 +551,9 @@ class _Section extends StatelessWidget {
         child: Row(children: [
           Text(title.toUpperCase(),
               style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppText.small,
                   letterSpacing: 1.1,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                   color: Theme.of(context).colorScheme.primary)),
           const SizedBox(width: 10),
           const Expanded(child: Divider()),

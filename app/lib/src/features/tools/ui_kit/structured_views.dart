@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import 'palette.dart';
 import 'values.dart';
 
@@ -69,7 +70,7 @@ class _TreeViewState extends State<TreeView> {
             Expanded(
               child: Text(asText(m[labelField] ?? m['name'] ?? m['id']),
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13.5, color: p.textPrimary)),
+                  style: TextStyle(fontSize: AppText.label, color: p.textPrimary)),
             ),
             if (m['value'] != null)
               Text(formatValue(m['value'], format), style: VizText.value(p)),
@@ -112,7 +113,7 @@ class _JsonViewState extends State<JsonView> {
     final p = VizPalette.of(context);
     final mono = TextStyle(
         fontFamily: 'monospace',
-        fontSize: 12.5,
+        fontSize: AppText.label,
         color: p.textPrimary,
         height: 1.45);
     final rows = <Widget>[];
@@ -185,7 +186,7 @@ class _JsonViewState extends State<JsonView> {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: p.hover,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -214,7 +215,7 @@ class CodeBlock extends StatelessWidget {
     final numbers = asBool(props['lineNumbers']);
     final mono = TextStyle(
         fontFamily: 'monospace',
-        fontSize: 12.5,
+        fontSize: AppText.label,
         height: 1.5,
         color: p.textPrimary);
     Widget body = SingleChildScrollView(
@@ -246,7 +247,7 @@ class CodeBlock extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: p.dark ? const Color(0xFF151514) : const Color(0xFFF5F4F1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: p.grid),
       ),
       child: Column(
@@ -260,7 +261,7 @@ class CodeBlock extends StatelessWidget {
             child: Row(children: [
               Expanded(
                 child: Text(language ?? '',
-                    style: VizText.label(p).copyWith(fontSize: 12)),
+                    style: VizText.label(p).copyWith(fontSize: AppText.small)),
               ),
               IconButton(
                 visualDensity: VisualDensity.compact,

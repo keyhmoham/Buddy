@@ -5,6 +5,7 @@ import '../../app.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../shared/widgets/app_inputs.dart';
 import '../../shared/widgets/glass_surface.dart';
@@ -129,7 +130,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
       'hostaccess',
       'folder_share',
       picked,
-      'Shared: your agents in every project can use it',
+      appL10n.data('Shared: your agents in every project can use it'),
     );
     if (out != null) await reload();
   }
@@ -220,7 +221,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                         ),
                         Text(
                           context.l10n.projectWorkspacePath('${projectNames[f['space_id']] ?? context.l10n.aProject}', '${f['path']}'),
-                          style: const TextStyle(fontSize: 12),
+                          style: const TextStyle(fontSize: AppText.small),
                         ),
                         Row(
                           children: [
@@ -254,7 +255,7 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                                   'hostaccess',
                                   'folder_unshare',
                                   {'id': f['id']},
-                                  'No longer shared',
+                                  appL10n.data('No longer shared'),
                                 );
                                 if (out != null) await reload();
                               },
@@ -551,7 +552,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         onTap: current ? null : onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

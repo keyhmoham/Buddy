@@ -6,6 +6,7 @@ import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/default_theme_packs.dart';
 import '../../../core/theme/design_language.dart';
@@ -263,7 +264,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen>
                       Text(
                         context.l10n.themeStudio,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w700,
                             ),
                       ),
                       Text(
@@ -644,7 +645,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen>
           maxLines: 18,
           style: const TextStyle(
             fontFamily: 'monospace',
-            fontSize: 12,
+            fontSize: AppText.small,
             height: 1.35,
           ),
           onChanged: (_) {},
@@ -679,7 +680,7 @@ class _LanguagePreview extends StatelessWidget {
             Text(
               '${pack.language.label} · ${context.l10n.dataLoose(pack.meta.name)}',
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -883,13 +884,13 @@ class _PartAccentRow extends StatelessWidget {
                 for (final preset in _presets)
                   InkWell(
                     onTap: () => onChanged(preset),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(12),
                     child: Container(
                       width: 28,
                       height: 28,
                       decoration: BoxDecoration(
                         color: preset,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: current.toARGB32() == preset.toARGB32()
                               ? scheme.onSurface
@@ -909,7 +910,7 @@ class _PartAccentRow extends StatelessWidget {
                 child: Text(
                   context.l10n.usingPaletteAccent,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppText.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

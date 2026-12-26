@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import 'charts/cartesian_chart.dart' show ChartSelect;
@@ -76,8 +77,8 @@ class PivotTable extends StatelessWidget {
     final color = p.parse(props['color']) ?? p.accent;
     final showCols = colFields.isNotEmpty;
 
-    TextStyle head = VizText.label(p).copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: p.textSecondary);
-    TextStyle num0 = VizText.value(p).copyWith(fontSize: 13);
+    TextStyle head = VizText.label(p).copyWith(fontSize: AppText.small, fontWeight: FontWeight.w700, color: p.textSecondary);
+    TextStyle num0 = VizText.value(p).copyWith(fontSize: AppText.label);
     Widget cell(String text, {TextStyle? style, Color? bg, bool right = true, VoidCallback? onTap}) => InkWell(
           onTap: onTap,
           child: Container(
@@ -95,7 +96,7 @@ class PivotTable extends StatelessWidget {
     final body = [
       for (final rk in rowKeys)
         [
-          cell(rk, style: VizText.value(p).copyWith(fontSize: 13, fontWeight: FontWeight.w600), right: false),
+          cell(rk, style: VizText.value(p).copyWith(fontSize: AppText.label, fontWeight: FontWeight.w600), right: false),
           for (final ck in colKeys)
             () {
               final v = values['$rk\u0000$ck'];
@@ -110,7 +111,7 @@ class PivotTable extends StatelessWidget {
         [
           cell(context.l10n.total, style: head.copyWith(color: p.textPrimary), right: false),
           for (final ck in colKeys) cell(formatValue(_aggregate(colAll[ck] ?? const [], how), format), style: num0.copyWith(fontWeight: FontWeight.w700)),
-          if (showCols) cell(formatValue(_aggregate(all, how), format), style: num0.copyWith(fontWeight: FontWeight.w800)),
+          if (showCols) cell(formatValue(_aggregate(all, how), format), style: num0.copyWith(fontWeight: FontWeight.w700)),
         ],
     ];
     final table = Table(
@@ -200,14 +201,14 @@ class Leaderboard extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                         child: Text('${rank + 1}',
-                            style: VizText.value(p).copyWith(fontWeight: FontWeight.w800, color: rank < 3 ? p.onTonal(_medals[rank]) : p.textSecondary)),
+                            style: VizText.value(p).copyWith(fontWeight: FontWeight.w700, color: rank < 3 ? p.onTonal(_medals[rank]) : p.textSecondary)),
                       ),
                       const SizedBox(width: 10),
                       KitAvatar(name: name, url: looseStr(r['avatar'] ?? r['image'] ?? r['url']), size: 36),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: 14)),
+                          Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.title(p).copyWith(fontSize: AppText.body)),
                           if (r['subtitle'] != null) Text(asText(r['subtitle']), maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.subtitle(p)),
                           if (bar) ...[
                             const SizedBox(height: 6),
@@ -225,7 +226,7 @@ class Leaderboard extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                        Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: 15, fontWeight: FontWeight.w700)),
+                        Text(formatValue(v, format), style: VizText.value(p).copyWith(fontSize: AppText.body, fontWeight: FontWeight.w700)),
                         if (change != null && change != 0)
                           Row(mainAxisSize: MainAxisSize.min, children: [
                             Icon(change > 0 ? AppIcons.chevronUp : AppIcons.chevronDown, size: 18, color: change > 0 ? VizPalette.good : VizPalette.critical),

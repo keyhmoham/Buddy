@@ -9,6 +9,7 @@ import '../../../core/theme/app_shape.dart';
 import 'package:buddy/src/elpian/core/lenient.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_text.dart';
 import 'charts/polar_charts.dart';
 import 'palette.dart';
 import 'values.dart';
@@ -127,7 +128,7 @@ class Pill extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: p.font(
                 TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   height: 1.3,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.1,
@@ -329,7 +330,7 @@ class StatTile extends StatelessWidget {
                   Text(
                     asText(props['deltaLabel'] ?? props['caption']),
                     overflow: TextOverflow.ellipsis,
-                    style: p.font(TextStyle(fontSize: 12, color: p.textMuted)),
+                    style: p.font(TextStyle(fontSize: AppText.small, color: p.textMuted)),
                   ),
               ],
             ),
@@ -392,7 +393,7 @@ class _DeltaChip extends StatelessWidget {
             formatValue(delta, f.startsWith('+') ? f : '+$f'),
             style: p.font(
               TextStyle(
-                fontSize: 12,
+                fontSize: AppText.small,
                 fontWeight: FontWeight.w700,
                 fontFeatures: const [FontFeature.tabularFigures()],
                 color: p.onTonal(color),
@@ -494,7 +495,7 @@ class ProgressView extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: p.font(
                         TextStyle(
-                          fontSize: 13,
+                          fontSize: AppText.label,
                           fontWeight: FontWeight.w500,
                           color: p.textPrimary,
                         ),
@@ -506,7 +507,7 @@ class ProgressView extends StatelessWidget {
                     text,
                     style: VizText.value(
                       p,
-                    ).copyWith(fontSize: 13, fontWeight: FontWeight.w700),
+                    ).copyWith(fontSize: AppText.label, fontWeight: FontWeight.w700),
                   ),
               ],
             ),
@@ -743,7 +744,7 @@ class KeyValueList extends StatelessWidget {
     final p = VizPalette.of(context);
     final items = <(String, Widget)>[];
     final style = TextStyle(
-        fontSize: 13.5,
+        fontSize: AppText.label,
         color: p.textPrimary,
         fontWeight: FontWeight.w500,
         fontFeatures: const [FontFeature.tabularFigures()]);
@@ -802,7 +803,7 @@ class KeyValueList extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(e.$1,
-                    style: TextStyle(fontSize: 12, color: p.textSecondary)),
+                    style: TextStyle(fontSize: AppText.small, color: p.textSecondary)),
                 const SizedBox(height: 2),
                 e.$2,
               ],
@@ -815,7 +816,7 @@ class KeyValueList extends StatelessWidget {
             child: Row(children: [
               Expanded(
                   child: Text(e.$1,
-                      style: TextStyle(fontSize: 13, color: p.textSecondary))),
+                      style: TextStyle(fontSize: AppText.label, color: p.textSecondary))),
               const SizedBox(width: 12),
               Flexible(
                   child: Align(alignment: AlignmentDirectional.centerEnd, child: e.$2)),
@@ -900,7 +901,7 @@ class TimelineView extends StatelessWidget {
                                   asText(field(rows[i], tf) ??
                                       field(rows[i], 'label')),
                                   style: TextStyle(
-                                      fontSize: 14,
+                                      fontSize: AppText.body,
                                       fontWeight: FontWeight.w600,
                                       color: p.textPrimary)),
                             ),
@@ -909,7 +910,7 @@ class TimelineView extends StatelessWidget {
                                   formatValue(
                                       field(rows[i], timeField), timeFormat),
                                   style:
-                                      VizText.label(p).copyWith(fontSize: 12)),
+                                      VizText.label(p).copyWith(fontSize: AppText.small)),
                           ]),
                           if (field(rows[i], sf) != null ||
                               field(rows[i], 'subtitle') != null)
@@ -919,7 +920,7 @@ class TimelineView extends StatelessWidget {
                                   asText(field(rows[i], sf) ??
                                       field(rows[i], 'subtitle')),
                                   style: TextStyle(
-                                      fontSize: 13, color: p.textSecondary)),
+                                      fontSize: AppText.label, color: p.textSecondary)),
                             ),
                           if (field(rows[i], 'status') != null)
                             Padding(
@@ -1025,7 +1026,7 @@ class Callout extends StatelessWidget {
                       asText(props['title']),
                       style: p.font(
                         TextStyle(
-                          fontSize: 15,
+                          fontSize: AppText.body,
                           height: 1.3,
                           fontWeight: FontWeight.w700,
                           color: p.textPrimary,
@@ -1041,7 +1042,7 @@ class Callout extends StatelessWidget {
                         asText(props['text']),
                         style: p.font(
                           TextStyle(
-                            fontSize: 13.5,
+                            fontSize: AppText.label,
                             height: 1.4,
                             color: p.textSecondary,
                           ),

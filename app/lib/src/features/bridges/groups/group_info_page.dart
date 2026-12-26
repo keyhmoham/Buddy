@@ -7,6 +7,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/network/messenger_api.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/design/page_parts.dart';
 import '../../explore/explore_text.dart';
 import '../../../data/models/messenger.dart';
@@ -227,7 +228,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
       context,
       SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)))),
+          Padding(padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs), child: Align(alignment: AlignmentDirectional.centerStart, child: Text(m.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.lead)))),
           if (m.canSetRole)
             ListTile(
               key: const ValueKey('member-role'),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../app_dependencies.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../shared/widgets/app_inputs.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -160,7 +161,7 @@ Widget _copyable(BuildContext context, String label, String value) {
                   AdminText(
                     label,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -170,7 +171,7 @@ Widget _copyable(BuildContext context, String label, String value) {
                     text,
                     style: const TextStyle(
                       fontFamily: 'monospace',
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       height: 1.35,
                     ),
                   ),
@@ -330,7 +331,7 @@ class _GoogleAdminState extends _FormState<_GoogleAdmin> {
                     padding: const EdgeInsets.all(12),
                     child: AdminText(
                       context.l10n.talkingToAFakeGoogleDecillion,
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: AppText.label),
                     ),
                   ),
                 ),
@@ -459,7 +460,7 @@ class _ChannelsAdminState extends _FormState<_ChannelsAdmin> {
         AdminText(
           context.l10n.peopleLinkTheirTelegramSlackTeams,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppText.label,
             height: 1.35,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -612,7 +613,7 @@ class _BrokersAdminState extends _FormState<_BrokersAdmin> {
                               decoration: ShapeDecoration(
                                 color: ThemeRoles.wellFill(context),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
                               child: Icon(
@@ -628,15 +629,15 @@ class _BrokersAdminState extends _FormState<_BrokersAdmin> {
                                   AdminText(
                                     '${b['name']}',
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: AppText.body,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
                                   AdminText(
                                     '${b['site']}',
                                     style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: AppText.small,
                                       color: Theme.of(context)
                                           .colorScheme
                                           .primary,
@@ -647,7 +648,7 @@ class _BrokersAdminState extends _FormState<_BrokersAdmin> {
                                   AdminText(
                                     '${b['description']}',
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: AppText.label,
                                       height: 1.35,
                                       color: Theme.of(context)
                                           .colorScheme
@@ -659,7 +660,7 @@ class _BrokersAdminState extends _FormState<_BrokersAdmin> {
                                     AdminText(
                                       'Docs: ${b['docs']}',
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: AppText.small,
                                         color: Theme.of(context)
                                             .colorScheme
                                             .onSurfaceVariant,

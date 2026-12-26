@@ -229,8 +229,8 @@ class _ModelEditorDialogState extends State<_ModelEditorDialog> {
                   child: AdminText(
                     editing ? context.l10n.editModel : context.l10n.addModel,
                     style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.w900,
+                      fontSize: AppText.title,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -248,7 +248,7 @@ class _ModelEditorDialogState extends State<_ModelEditorDialog> {
                     ? context.l10n.importedFromAtItsPriceTyping("${previous['source']}", compactDecimal(_number(previous['markup'])))
                     : context.l10n.importedFrom("${previous['source']}"),
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -685,7 +685,7 @@ class _PricingEditorState extends State<_PricingEditor> {
                   style: const TextStyle(
                     fontSize: 34,
                     letterSpacing: -.8,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -916,7 +916,7 @@ class _MachineEditorState extends State<_MachineEditor> {
           AdminText(label, style: const TextStyle(fontWeight: FontWeight.w700)),
           AdminText(
             context.l10n.reserveBilledCeiling(reserve == null ? appL10n.data('auto') : _size(reserve, unit), _size(billed, unit), max == null ? appL10n.data('auto') : _size(max, unit)),
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
           AdminStackedBar(
@@ -1004,7 +1004,7 @@ class _MachineEditorState extends State<_MachineEditor> {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          AdminText(label, style: const TextStyle(fontSize: 12)),
+                          AdminText(label, style: const TextStyle(fontSize: AppText.small)),
                         ],
                       ),
                   ],
@@ -1330,7 +1330,7 @@ class _PromptEditorState extends State<_PromptEditor> {
 }
 
 TextStyle _labelStyle(ColorScheme scheme) => TextStyle(
-  fontSize: 13,
+  fontSize: AppText.label,
   fontWeight: FontWeight.w700,
   color: scheme.onSurfaceVariant,
 );
@@ -1396,8 +1396,8 @@ class _DetailFrame extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontSize: AppText.heading,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         AdminText(
@@ -1405,7 +1405,7 @@ class _DetailFrame extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppText.small,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -1806,7 +1806,7 @@ class _ActionTile extends StatelessWidget {
                 decoration: ShapeDecoration(
                   color: color.withValues(alpha: .16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 child: Icon(icon, color: color),
@@ -1826,7 +1826,7 @@ class _ActionTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -2215,9 +2215,9 @@ class _ProjectDialogState extends State<_ProjectDialog> {
       child: AdminText(
         text,
         style: TextStyle(
-          fontSize: 11,
+          fontSize: AppText.small,
           letterSpacing: 1,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           color: scheme.onSurfaceVariant,
         ),
       ),
@@ -2266,7 +2266,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
                   AdminText(
                     context.l10n.whereTheTimeWent,
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppText.small,
                       fontWeight: FontWeight.w700,
                       color: scheme.onSurfaceVariant,
                     ),
@@ -2287,7 +2287,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
                         AdminText(
                           '${e['sender'] ?? '—'} · ${e['kind'] == '' || e['kind'] == null ? 'message' : e['kind']} · ${_date(e['created_at'])}',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppText.small,
                             fontWeight: FontWeight.w700,
                             color: scheme.onSurfaceVariant,
                           ),
@@ -2297,7 +2297,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
                           child: SelectableText(
                             '${e['body'] ?? ''}',
                             maxLines: 8,
-                            style: const TextStyle(fontSize: 12.5),
+                            style: const TextStyle(fontSize: AppText.label),
                           ),
                         ),
                       ],
@@ -2341,7 +2341,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: AdminText(
             context.l10n.theAgentsMemoryIsChargedTo,
-            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
           ),
         ),
         AdminDataTable(
@@ -2422,7 +2422,7 @@ class _Tag extends StatelessWidget {
         color: color == null
             ? context.surfaceColor(SurfaceRole.inset)
             : tint.withValues(alpha: .15),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -2437,7 +2437,7 @@ class _Tag extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppText.small,
                 fontWeight: FontWeight.w700,
                 color: color ?? scheme.onSurface,
               ),
@@ -2703,7 +2703,7 @@ Widget _primaryCell(String primary, String secondary) => Column(
       primary,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontWeight: FontWeight.w800),
+      style: const TextStyle(fontWeight: FontWeight.w700),
     ),
     if (secondary.isNotEmpty)
       Builder(
@@ -2712,7 +2712,7 @@ Widget _primaryCell(String primary, String secondary) => Column(
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: 10,
+            fontSize: AppText.small,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

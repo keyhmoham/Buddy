@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app_dependencies.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../shared/widgets/glass_surface.dart';
 import '../../shared/widgets/overlay_panels.dart';
 import '../../shared/widgets/page_app_bar.dart';
@@ -221,7 +222,7 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
                   ),
                   Text(
                     '${d['status']}${'${d['error'] ?? ''}'.isEmpty ? '' : ' · ${d['error']}'}',
-                    style: const TextStyle(fontSize: 12),
+                    style: const TextStyle(fontSize: AppText.small),
                   ),
                   if ('${d['instructions'] ?? ''}'.isNotEmpty)
                     Padding(

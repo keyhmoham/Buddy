@@ -498,7 +498,7 @@ class _AuthScreenState extends State<AuthScreen>
                             : 'Buddy',
                         style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(
-                              fontWeight: FontWeight.w900,
+                              fontWeight: FontWeight.w700,
                               letterSpacing: -0.5,
                             ),
                       ),
@@ -635,12 +635,12 @@ class _AuthScreenState extends State<AuthScreen>
               _appleEnabled ||
               _ssoProviders.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const Row(
+            Row(
               children: [
-                Expanded(child: Divider()),
+                const Expanded(child: Divider()),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  child: Text('OR'),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(inLanguage('OR', 'یا')),
                 ),
                 Expanded(child: Divider()),
               ],

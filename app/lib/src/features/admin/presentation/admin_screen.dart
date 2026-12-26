@@ -6,6 +6,7 @@ import '../../../core/layout/breakpoints.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_surfaces.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/glass_surface.dart';
@@ -802,7 +803,7 @@ class _AppScreenState extends State<AdminScreen> {
                     decoration: ShapeDecoration(
                       color: ThemeRoles.wellFill(context),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                     child: Icon(
@@ -819,7 +820,7 @@ class _AppScreenState extends State<AdminScreen> {
                         AdminText(
                           context.l10n.data(sections[section].label).toUpperCase(),
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: AppText.small,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w700,
                             color: scheme.primary,
@@ -833,7 +834,7 @@ class _AppScreenState extends State<AdminScreen> {
                             fontSize: 30,
                             height: 1.15,
                             letterSpacing: -.6,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         AdminText(
@@ -841,7 +842,7 @@ class _AppScreenState extends State<AdminScreen> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppText.label,
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
@@ -932,7 +933,7 @@ class _AppScreenState extends State<AdminScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: AppText.heading,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -.3,
                   ),
@@ -942,7 +943,7 @@ class _AppScreenState extends State<AdminScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppText.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
@@ -1104,7 +1105,7 @@ class _NavTile extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppText.body,
                         color: selected ? color : scheme.onSurface,
                         fontWeight: selected
                             ? FontWeight.w700

@@ -397,7 +397,7 @@ class _KitKanbanState extends State<KitKanban> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: _over == c ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
-          borderRadius: AppShape.borderRadius(context, 24),
+          borderRadius: AppShape.borderRadius(context, 28),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
@@ -406,7 +406,7 @@ class _KitKanbanState extends State<KitKanban> {
             Expanded(child: Text(asText(col['title'] ?? col['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700))),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: BorderRadius.circular(12)),
               child: Text('${cards.length}', style: theme.textTheme.labelMedium),
             ),
           ]),
@@ -1134,7 +1134,7 @@ class KitBreadcrumbs extends StatelessWidget {
                 child: Text(asText(items[i]['label']), style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
               )
             : InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 onTap: () => _fire(on, 'select', {'index': i, 'label': asText(items[i]['label'])}),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),

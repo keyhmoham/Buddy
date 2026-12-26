@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_text.dart';
 import '../../data/models/space.dart';
 import 'network_mark.dart';
 import 'platform_traits.dart';
@@ -127,7 +128,7 @@ class _BadgeChip extends StatelessWidget {
                         height: 22,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: scheme.primary, shape: BoxShape.circle),
-                        child: Text('D', style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w800, fontSize: 12)),
+                        child: Text('D', style: TextStyle(color: scheme.onPrimary, fontWeight: FontWeight.w700, fontSize: AppText.small)),
                       )
                     : PlatformBadge(platform: badge.id, size: 22),
                 const SizedBox(width: 8),

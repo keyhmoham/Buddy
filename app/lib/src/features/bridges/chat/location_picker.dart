@@ -11,6 +11,7 @@ import '../../../core/map/geocoder.dart';
 import '../../../core/map/map_config.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 
 export '../../../core/map/geocoder.dart' show MapPlace;
 
@@ -376,13 +377,13 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                       ),
                       decoration: BoxDecoration(
                         color: scheme.surface.withValues(alpha: 0.85),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         kMapAttribution,
                         textDirection: TextDirection.ltr,
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppText.small,
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
@@ -432,7 +433,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
                             color: scheme.surface.withValues(alpha: 0.94),
-                            borderRadius: BorderRadius.circular(24),
+                            borderRadius: BorderRadius.circular(28),
                             boxShadow: const [
                               BoxShadow(blurRadius: 8, color: Colors.black26),
                             ],
@@ -462,7 +463,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                                     child: Text(
                                       l10n.locTitle,
                                       style: const TextStyle(
-                                        fontSize: 17,
+                                        fontSize: AppText.lead,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -625,7 +626,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     child: Text(
                       l10n.locAsLink,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppText.small,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -687,7 +688,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppText.lead,
                       fontWeight: FontWeight.w600,
                       color: onTap == null
                           ? scheme.onSurfaceVariant
@@ -700,7 +701,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: AppText.label,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),

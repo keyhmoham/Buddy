@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/map/map_config.dart';
 import '../../../core/theme/app_icons.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/messenger.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'location_picker.dart' show debugTiles;
@@ -59,7 +60,7 @@ class PlaceBubble extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(5)),
-                child: Text(kMapAttribution, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 9, color: scheme.onSurfaceVariant)),
+                child: Text(kMapAttribution, textDirection: TextDirection.ltr, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
               ),
             ),
             if (label.isNotEmpty)
@@ -69,8 +70,8 @@ class PlaceBubble extends StatelessWidget {
                 top: 6,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.88), borderRadius: BorderRadius.circular(8)),
-                  child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: scheme.onSurface)),
+                  decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.88), borderRadius: BorderRadius.circular(12)),
+                  child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w600, color: scheme.onSurface)),
                 ),
               ),
           ]),
@@ -102,9 +103,9 @@ class ContactBubble extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: fg)),
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700, color: fg)),
                 if (contact.phone.isNotEmpty)
-                  Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(contact.phone, style: TextStyle(fontSize: 13.5, color: fg.withValues(alpha: 0.75))))),
+                  Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(contact.phone, style: TextStyle(fontSize: AppText.label, color: fg.withValues(alpha: 0.75))))),
               ]),
             ),
           ]),
@@ -119,7 +120,7 @@ class ContactBubble extends StatelessWidget {
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(context.l10n.contactCopy, textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: mine ? fg : scheme.primary)),
+                child: Text(context.l10n.contactCopy, textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.body, fontWeight: FontWeight.w700, color: mine ? fg : scheme.primary)),
               ),
             ),
           ],

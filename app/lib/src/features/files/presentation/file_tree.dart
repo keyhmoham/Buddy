@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/services/buddy_service.dart';
@@ -353,7 +354,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                 '/workspace',
                 style: TextStyle(
                   fontFamily: 'monospace',
-                  fontSize: 11,
+                  fontSize: AppText.small,
                   color: scheme.onSurfaceVariant,
                 ),
               ),
@@ -434,7 +435,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
             : Text(
                 row.message,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: AppText.small,
                   fontStyle: FontStyle.italic,
                   color: scheme.onSurfaceVariant,
                 ),
@@ -481,7 +482,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppText.small,
                   fontWeight: e.isDirectory ? FontWeight.w700 : FontWeight.w500,
                   color: selected ? scheme.onPrimaryContainer : null,
                 ),
@@ -492,7 +493,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
             else if (!e.isDirectory && e.size > 0)
               Text(
                 formatBytes(e.size),
-                style: TextStyle(fontSize: 9, color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
               ),
           ],
         ),
@@ -597,7 +598,7 @@ class _Note extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+              style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant),
             ),
             if (onRetry != null)
               TextButton(onPressed: onRetry, child: Text(context.l10n.tryAgain)),

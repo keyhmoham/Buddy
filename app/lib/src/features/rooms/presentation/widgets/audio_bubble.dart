@@ -134,7 +134,10 @@ class _AudioBubbleState extends State<AudioBubble> {
     return _fmt(_playing || pos.inSeconds > 0 ? pos : total);
   }
 
-  static String _fmt(Duration d) {
+  static String _fmt(Duration d) =>
+      appDigits(_fmtText(d));
+
+  static String _fmtText(Duration d) {
     final m = d.inMinutes.toString();
     final s = (d.inSeconds % 60).toString().padLeft(2, '0');
     return '$m:$s';

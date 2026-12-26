@@ -6,6 +6,7 @@ import '../../core/cache/read_cache.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text.dart';
 import '../../data/models/messenger.dart';
 import '../../data/repositories/messenger_repository.dart';
 import '../../shared/widgets/page_app_bar.dart';
@@ -132,12 +133,12 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text(m.sender.me ? context.l10n.you : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700))),
+            Expanded(child: Text(m.sender.me ? context.l10n.you : m.sender.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.label, fontWeight: FontWeight.w700))),
             const SizedBox(width: AppSpacing.sm),
-            Text(foundWhen(context, m.ts), style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
+            Text(foundWhen(context, m.ts), style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
           ]),
           const SizedBox(height: 2),
-          SizedBox(width: double.infinity, child: markedText(context, text, _query, maxLines: 3, style: TextStyle(fontSize: 13.5, height: 1.35, color: scheme.onSurface))),
+          SizedBox(width: double.infinity, child: markedText(context, text, _query, maxLines: 3, style: TextStyle(fontSize: AppText.label, height: 1.35, color: scheme.onSurface))),
         ]),
       ),
     );
@@ -170,7 +171,7 @@ class _ChatSearchScreenState extends State<ChatSearchScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, 0),
       child: Column(children: [
-        if (note.isNotEmpty) Text(note, key: const ValueKey('chat-search-note'), textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        if (note.isNotEmpty) Text(note, key: const ValueKey('chat-search-note'), textAlign: TextAlign.center, style: TextStyle(fontSize: AppText.label, color: Theme.of(context).colorScheme.onSurfaceVariant)),
         if (action.isNotEmpty && widget.api is ChatSearcher) TextButton(key: const ValueKey('chat-search-more'), onPressed: () => unawaited(_search()), child: Text(action)),
       ]),
     );

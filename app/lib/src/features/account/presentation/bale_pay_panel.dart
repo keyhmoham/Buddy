@@ -9,6 +9,7 @@ import '../../../core/network/bale_pay_gateway.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../data/models/bale_pay.dart';
 import '../../../data/models/messenger.dart' show GatewayException;
 import '../../../shared/widgets/overlay_panels.dart';
@@ -146,7 +147,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
       // The payment is gone (or is not this person's): there is nothing to wait for.
       if (e.status == 404) {
         _timer?.cancel();
-        setState(() => _error = 'This payment could not be found. Start again.');
+        setState(() => _error = appL10n.data('This payment could not be found. Start again.'));
       } else {
         _failed();
       }
@@ -161,7 +162,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
   void _failed() {
     _pollFailures++;
     if (_pollFailures == 3) {
-      setState(() => _error = 'Cannot reach the server. Still trying; a payment you already made is safe.');
+      setState(() => _error = appL10n.data('Cannot reach the server. Still trying; a payment you already made is safe.'));
     }
   }
 
@@ -182,7 +183,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
   Future<void> _copy(String text, String what) async {
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('$what copied')));
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(inLanguage('$what copied', '$what کپی شد'))));
   }
 
   void _again() {
@@ -228,8 +229,8 @@ class _BalePayPanelState extends State<BalePayPanel> {
           for (final p in widget.info.packs)
             QuietTile(
               icon: AppIcons.creditCard,
-              label: '${groupDigits(p.credits)} ${appL10n.data('credits')}',
-              subtitle: '${groupDigits(p.priceToman)} toman',
+              label: '${appDigits(groupDigits(p.credits))} ${appL10n.data('credits')}',
+              subtitle: inLanguage('${groupDigits(p.priceToman)} toman', '${appDigits(groupDigits(p.priceToman))} تومان'),
               trailing: _choosing?.id == p.id
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(AppIcons.chevronForward),
@@ -244,7 +245,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
       const SizedBox(height: AppSpacing.md),
       Text(
         context.l10n.youWillBeTakenToBaleChat(widget.info.bot.isEmpty ? context.l10n.baleBotName : '@${widget.info.bot}'),
-        style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant, height: 1.4),
+        style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.4),
       ),
     ];
   }
@@ -261,32 +262,35 @@ class _BalePayPanelState extends State<BalePayPanel> {
     final (IconData icon, String title, String line, Color color) = switch (_status) {
       BalePayStatus.pending => (
         AppIcons.send,
-        'Open the bot in Bale',
-        'Send the code below to the bot. It then sends you the invoice.',
+        appL10n.data('Open the bot in Bale'),
+        appL10n.data('Send the code below to the bot. It then sends you the invoice.'),
         scheme.primary,
       ),
       BalePayStatus.invoiced => (
         AppIcons.receiptText,
-        'Pay the invoice in Bale',
-        'The bot sent you an invoice for ${groupDigits(p.priceToman)} toman. Pay it there.',
+        appL10n.data('Pay the invoice in Bale'),
+        inLanguage(
+          'The bot sent you an invoice for ${groupDigits(p.priceToman)} toman. Pay it there.',
+          'ربات صورت‌حسابی به مبلغ ${appDigits(groupDigits(p.priceToman))} تومان فرستاد. همان‌جا بپردازید.',
+        ),
         scheme.primary,
       ),
       BalePayStatus.paid => (
         AppIcons.hourglass,
-        'Payment received',
-        'Adding your credits. This takes a moment.',
+        appL10n.data('Payment received'),
+        appL10n.data('Adding your credits. This takes a moment.'),
         scheme.primary,
       ),
       BalePayStatus.credited => (
         AppIcons.circleCheck,
-        '${groupDigits(p.credits)} credits added',
-        'They are in your wallet now.',
+        inLanguage('${groupDigits(p.credits)} credits added', '${appDigits(groupDigits(p.credits))} اعتبار افزوده شد'),
+        appL10n.data('They are in your wallet now.'),
         AppColors.successOf(context),
       ),
       BalePayStatus.expired => (
         AppIcons.timerOff,
-        'This payment expired',
-        'Nothing was charged. Start again to get a new code.',
+        appL10n.data('This payment expired'),
+        appL10n.data('Nothing was charged. Start again to get a new code.'),
         scheme.error,
       ),
     };
@@ -304,13 +308,13 @@ class _BalePayPanelState extends State<BalePayPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                  Text(title, style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 2),
                   Text(line, style: TextStyle(color: scheme.onSurfaceVariant, height: 1.35)),
                   const SizedBox(height: AppSpacing.xs + 2),
                   Text(
                     context.l10n.creditsToman(groupDigits(p.credits), groupDigits(p.priceToman)),
-                    style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                    style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -338,7 +342,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
                 child: SelectableText(
                   c.code,
                   key: const Key('bale-code'),
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, letterSpacing: 3, fontFeatures: [FontFeature.tabularFigures()]),
+                  style: const TextStyle(fontSize: AppText.title, fontWeight: FontWeight.w700, letterSpacing: 3, fontFeatures: [FontFeature.tabularFigures()]),
                 ),
               ),
               IconButton(
@@ -352,7 +356,7 @@ class _BalePayPanelState extends State<BalePayPanel> {
         const SizedBox(height: AppSpacing.xs + 2),
         Text(
           context.l10n.oneTimeCodeSendOnlyTo(p.expiresAt == null ? '' : context.l10n.validUntilClock(_clock(p.expiresAt!)), c.bot.isEmpty ? context.l10n.theBot : '@${c.bot}'),
-          style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant, height: 1.4),
+          style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.4),
         ),
         const SizedBox(height: AppSpacing.md),
         FilledButton.icon(
@@ -381,14 +385,17 @@ class _BalePayPanelState extends State<BalePayPanel> {
         const SizedBox(height: AppSpacing.md),
         Text(
           context.l10n.youCanCloseThisOnceBale,
-          style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant, height: 1.4),
+          style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant, height: 1.4),
         ),
       ],
     ];
   }
 }
 
-String _clock(DateTime t) {
+String _clock(DateTime t) =>
+    appDigits(_clockText(t));
+
+String _clockText(DateTime t) {
   final l = t.toLocal();
   return '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';
 }

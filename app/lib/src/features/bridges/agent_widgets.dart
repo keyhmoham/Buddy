@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_chrome.dart';
 import '../../data/repositories/agent_overlay_repository.dart';
 import '../../shared/widgets/app_form.dart';
@@ -45,7 +46,7 @@ Widget _bullet(BuildContext context, IconData icon, String text) => Padding(
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(icon, size: 20, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 12),
-        Expanded(child: Text(text, style: const TextStyle(fontSize: 14, height: 1.4))),
+        Expanded(child: Text(text, style: const TextStyle(fontSize: AppText.body, height: 1.4))),
       ]),
     );
 
@@ -128,7 +129,7 @@ class _AskSheetState extends State<_AskSheet> {
               child: Chip(avatar: const Icon(AppIcons.check, size: 16), label: Text(widget.selectedCount == 1 ? context.l10n.aboutTheMessageYouChose : context.l10n.aboutCountMessages('${widget.selectedCount}'))),
             ),
           Wrap(spacing: 8, runSpacing: 4, children: [
-            for (final q in quickAsks) ActionChip(label: Text(q.$1), onPressed: () => setState(() => _text.text = q.$2)),
+            for (final q in quickAsks) ActionChip(label: Text(context.l10n.data(q.$1)), onPressed: () => setState(() => _text.text = context.l10n.data(q.$2))),
           ]),
           const SizedBox(height: 14),
           AppFieldLabel(context.l10n.whatShouldItDo),
@@ -218,7 +219,7 @@ class _AgentExchangeCardState extends State<AgentExchangeCard> {
   Widget build(BuildContext context) {
     final e = widget.exchange;
     final scheme = Theme.of(context).colorScheme;
-    final muted = TextStyle(color: scheme.onSurfaceVariant, fontSize: 12);
+    final muted = TextStyle(color: scheme.onSurfaceVariant, fontSize: AppText.small);
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: ConstrainedBox(

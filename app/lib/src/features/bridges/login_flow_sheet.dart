@@ -9,6 +9,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/network/messenger_api.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_roles.dart';
 import '../../data/models/messenger.dart';
 import '../../shared/widgets/app_form.dart';
@@ -197,14 +198,14 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const EyebrowLabel('CONNECT'),
-                      Text(widget.platform.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, height: 1.15, letterSpacing: -.4, fontWeight: FontWeight.w800)),
+                      Text(widget.platform.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.title, height: 1.15, letterSpacing: -.4, fontWeight: FontWeight.w700)),
                     ]),
                   ),
                   IconButton(tooltip: context.l10n.cancel, onPressed: _cancel, icon: const Icon(AppIcons.close)),
                 ]),
                 if (lead.isNotEmpty && _error == null && step?.type != 'cookies') ...[
                   const SizedBox(height: 12),
-                  Text(lead, style: TextStyle(fontSize: 14, height: 1.4, color: scheme.onSurfaceVariant)),
+                  Text(lead, style: TextStyle(fontSize: AppText.body, height: 1.4, color: scheme.onSurfaceVariant)),
                 ],
                 const SizedBox(height: 20),
                 if (_error != null) _errorCard(context),
@@ -262,10 +263,10 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(AppIcons.circleAlert, color: danger, size: 20),
             const SizedBox(width: 10),
-            Expanded(child: Text(e.message, style: const TextStyle(fontSize: 14, height: 1.35, fontWeight: FontWeight.w600))),
+            Expanded(child: Text(e.message, style: const TextStyle(fontSize: AppText.body, height: 1.35, fontWeight: FontWeight.w600))),
           ]),
           if (e.source == 'bridge' && e.code.isNotEmpty)
-            Padding(padding: const EdgeInsetsDirectional.only(start: 30, top: 4), child: Text(e.code, style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant))),
+            Padding(padding: const EdgeInsetsDirectional.only(start: 30, top: 4), child: Text(e.code, style: TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant))),
           const SizedBox(height: 12),
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -318,7 +319,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
             SoftCard(
               radius: AppShape.card,
               child: Row(children: [
-                Expanded(child: SelectableText(d.data, textAlign: TextAlign.center, style: text.headlineMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 4, fontWeight: FontWeight.w800))),
+                Expanded(child: SelectableText(d.data, textAlign: TextAlign.center, style: text.headlineMedium?.copyWith(fontFamily: 'monospace', letterSpacing: 4, fontWeight: FontWeight.w700))),
                 IconButton(
                   tooltip: context.l10n.copyTheCode,
                   onPressed: () async {
@@ -372,7 +373,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
       );
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(plan.hint, style: const TextStyle(fontSize: 12))),
+      if (plan.hint.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(plan.hint, style: const TextStyle(fontSize: AppText.small))),
       RemoteWindow(
         key: ValueKey('remote-${step.stepId}'),
         networkName: name,
@@ -474,18 +475,18 @@ class _TutorialCardState extends State<_TutorialCard> {
     final scheme = Theme.of(context).colorScheme;
     final t = widget.tutorial;
     return Container(
-      decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         InkWell(
           key: const ValueKey('tutorial-toggle'),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           onTap: () => setState(() => _open = !_open),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
             child: Row(children: [
               Icon(AppIcons.circleQuestionMark, size: 20, color: scheme.primary),
               const SizedBox(width: 10),
-              Expanded(child: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5))),
+              Expanded(child: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: AppText.body))),
               Icon(_open ? AppIcons.chevronUp : AppIcons.chevronDown, color: scheme.onSurfaceVariant),
             ]),
           ),
@@ -499,10 +500,10 @@ class _TutorialCardState extends State<_TutorialCard> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     SizedBox(width: 22, child: Text('${i + 1}.', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600))),
-                    Expanded(child: Text(t.steps[i], style: const TextStyle(fontSize: 13.5, height: 1.4))),
+                    Expanded(child: Text(t.steps[i], style: const TextStyle(fontSize: AppText.label, height: 1.4))),
                   ]),
                 ),
-              if (t.note != null) Text(t.note!, style: TextStyle(fontSize: 12.5, height: 1.4, color: scheme.onSurfaceVariant)),
+              if (t.note != null) Text(t.note!, style: TextStyle(fontSize: AppText.label, height: 1.4, color: scheme.onSurfaceVariant)),
             ]),
           ),
       ]),
@@ -535,7 +536,7 @@ class _Unsupported extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Icon(AppIcons.info, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(width: 10),
-          Expanded(child: Text(message, style: const TextStyle(fontSize: 13.5, height: 1.4))),
+          Expanded(child: Text(message, style: const TextStyle(fontSize: AppText.label, height: 1.4))),
         ]),
       );
 }
@@ -582,7 +583,7 @@ class _CookiesStepState extends State<_CookiesStep> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(context.l10n.signsInOnItsOwnWeb(widget.platformName), style: text.bodyMedium),
       const SizedBox(height: 10),
-      _num('1', 'Open this page in a private (incognito) window and sign in.'),
+      _num('1', appL10n.data('Open this page in a private (incognito) window and sign in.')),
       Row(children: [
         FilledButton.tonalIcon(
           key: const ValueKey('open-signin-page'),
@@ -601,8 +602,11 @@ class _CookiesStepState extends State<_CookiesStep> {
         ),
       ]),
       const SizedBox(height: 8),
-      _num('2', 'Open the browser\'s developer tools (F12), go to Network and reload the page. Right-click the request for the page you signed in to, then Copy → Copy as cURL (bash).'),
-      _num('3', 'Paste it below. A JSON object with ${needed.isEmpty ? 'the values' : needed.join(', ')} works too.'),
+      _num('2', appL10n.data('Open the browser\'s developer tools (F12), go to Network and reload the page. Right-click the request for the page you signed in to, then Copy → Copy as cURL (bash).')),
+      _num('3', inLanguage(
+        'Paste it below. A JSON object with ${needed.isEmpty ? 'the values' : needed.join(', ')} works too.',
+        'آن را پایین بچسبانید. یک شیء JSON با ${needed.isEmpty ? 'مقدارها' : needed.join('، ')} هم پذیرفته است.',
+      )),
       if (c.jsRequired)
         Padding(
           padding: const EdgeInsets.only(top: 8),
@@ -616,7 +620,7 @@ class _CookiesStepState extends State<_CookiesStep> {
         maxLines: 6,
         autocorrect: false,
         enableSuggestions: false,
-        style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+        style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.small),
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           hintText: context.l10n.curlHttpsHCookie,
@@ -643,7 +647,7 @@ class _CookiesStepState extends State<_CookiesStep> {
             height: 22,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: ThemeRoles.wellFill(context), shape: BoxShape.circle),
-            child: Text(n, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: ThemeRoles.wellInk(context))),
+            child: Text(n, style: TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700, color: ThemeRoles.wellInk(context))),
           ),
           const SizedBox(width: 8),
           Expanded(child: Text(t)),

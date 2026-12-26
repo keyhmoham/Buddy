@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../core/formatting/billing_units.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_text.dart';
 import 'app_form.dart';
 import 'app_inputs.dart';
 import 'glass_surface.dart';
@@ -1051,7 +1052,7 @@ class _BackendActionDialogState extends State<BackendActionDialog> {
         controller: f.text,
         minLines: 3,
         maxLines: 10,
-        style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+        style: const TextStyle(fontFamily: 'monospace', fontSize: AppText.label),
         decoration: InputDecoration(
           labelText: label,
           helperText: f.hint ?? context.l10n.advancedJson,
@@ -1191,7 +1192,7 @@ class BackendResultView extends StatelessWidget {
               ),
               title: Text(
                 entry.key,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               children: [
                 Padding(

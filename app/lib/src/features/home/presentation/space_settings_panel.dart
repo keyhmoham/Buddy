@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -413,9 +414,9 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                        fontSize: 22,
+                        fontSize: AppText.heading,
                         letterSpacing: -.3,
-                        fontWeight: FontWeight.w800))),
+                        fontWeight: FontWeight.w700))),
             if (_busy)
               const Padding(
                   padding: EdgeInsetsDirectional.only(end: 8),
@@ -520,7 +521,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
             TextField(
               controller: _name,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+              style: const TextStyle(fontSize: AppText.heading, fontWeight: FontWeight.w700),
               decoration: InputDecoration(labelText: context.l10n.workspaceName),
             ),
             const SizedBox(height: 10),
@@ -684,7 +685,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     final colors = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+          style: const TextStyle(fontSize: AppText.small, fontWeight: FontWeight.w700)),
       const SizedBox(height: 6),
       for (final row in rows)
         if (row is Map)
@@ -695,16 +696,16 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                     child: Text(_usageLabel(row),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12))),
+                        style: const TextStyle(fontSize: AppText.small))),
                 Text(
                   context.l10n.inOut2(_usageTokens(row, true), _usageTokens(row, false)),
                   style:
-                      TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
+                      TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant),
                 ),
                 const SizedBox(width: 8),
                 Text('${row['requests'] ?? 0}×',
                     style: TextStyle(
-                        fontSize: 10, color: colors.onSurfaceVariant)),
+                        fontSize: AppText.small, color: colors.onSurfaceVariant)),
               ])),
     ]);
   }
@@ -729,7 +730,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
         color: AppColors.dangerOf(context).withValues(alpha: .06),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.dangerOf(context).withValues(alpha: .35)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -738,13 +739,13 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
               color: AppColors.dangerOf(context), size: 20),
           const SizedBox(width: 10),
           Text(context.l10n.dangerZone,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+              style: const TextStyle(fontSize: AppText.lead, fontWeight: FontWeight.w700)),
         ]),
         const SizedBox(height: 12),
         if (_isOwner) ...[
           Text(
             context.l10n.deleteThisWorkspaceForeverAllRooms,
-            style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -761,7 +762,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
         ] else ...[
           Text(
             context.l10n.leaveThisWorkspaceYouWillLose,
-            style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+            style: TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 14),
           SizedBox(
@@ -808,9 +809,9 @@ class _Group extends StatelessWidget {
             padding: const EdgeInsetsDirectional.only(start: 6, bottom: 6),
             child: Text(label.toUpperCase(),
                 style: TextStyle(
-                    fontSize: 11,
+                    fontSize: AppText.small,
                     letterSpacing: .8,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                     color: colors.onSurfaceVariant))),
         GlassSurface(
           borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
@@ -822,7 +823,7 @@ class _Group extends StatelessWidget {
                       alignment: AlignmentDirectional.centerStart,
                       child: Text(empty!,
                           style: TextStyle(
-                              fontSize: 12, color: colors.onSurfaceVariant)))),
+                              fontSize: AppText.small, color: colors.onSurfaceVariant)))),
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0)
                 Divider(
@@ -838,7 +839,7 @@ class _Group extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 6, top: 6),
               child: Text(footer!,
                   style:
-                      TextStyle(fontSize: 11, color: colors.onSurfaceVariant))),
+                      TextStyle(fontSize: AppText.small, color: colors.onSurfaceVariant))),
       ]),
     );
   }
@@ -875,7 +876,7 @@ class _Row extends StatelessWidget {
           decoration: ShapeDecoration(
               color: ThemeRoles.wellFill(context),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(11))),
+                  borderRadius: BorderRadius.circular(12))),
           child: Icon(icon, size: 18, color: ThemeRoles.wellInk(context)),
         );
     return InkWell(
@@ -891,15 +892,15 @@ class _Row extends StatelessWidget {
                   children: [
                 Text(title,
                     style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: accent ? FontWeight.w800 : FontWeight.w700,
+                        fontSize: AppText.body,
+                        fontWeight: accent ? FontWeight.w700 : FontWeight.w700,
                         color: accent ? colors.primary : null)),
                 if (subtitle != null)
                   Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(subtitle!,
                           style: TextStyle(
-                              fontSize: 11.5,
+                              fontSize: AppText.small,
                               height: 1.3,
                               color: colors.onSurfaceVariant))),
               ])),
@@ -929,13 +930,13 @@ class _StatsStrip extends StatelessWidget {
               child: Column(children: [
             Text('$value',
                 style: const TextStyle(
-                    fontSize: 20, letterSpacing: -.4, fontWeight: FontWeight.w800)),
+                    fontSize: AppText.heading, letterSpacing: -.4, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: AppText.small,
                     fontWeight: FontWeight.w600,
                     color: colors.onSurfaceVariant)),
           ])),
@@ -1096,7 +1097,7 @@ class _InviteDialogState extends State<_InviteDialog> {
                       groupValue: _inviteeId,
                       onChanged: (v) => setState(() => _inviteeId = v),
                       title: Text('@${user['handle']}',
-                          style: const TextStyle(fontSize: 13)),
+                          style: const TextStyle(fontSize: AppText.label)),
                       secondary: AppAvatar(
                           '${user['handle'] ?? '?'}'.isEmpty
                               ? '?'
@@ -1113,10 +1114,10 @@ class _InviteDialogState extends State<_InviteDialog> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              const Text('Role: ', style: TextStyle(fontSize: 12)),
+              Text(appL10n.data('Role: '), style: TextStyle(fontSize: AppText.small)),
               for (final role in const ['member', 'admin', 'guest'])
                 ChoiceChip(
-                  label: Text(role, style: const TextStyle(fontSize: 11)),
+                  label: Text(role, style: const TextStyle(fontSize: AppText.small)),
                   selected: _role == role,
                   onSelected: (_) => setState(() => _role = role),
                 ),

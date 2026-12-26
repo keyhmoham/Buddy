@@ -47,7 +47,7 @@ Future<void> openMessengerSettings(
       dependencies: dependencies,
       openMessengers: true,
     ),
-    barrierLabel: 'Close messengers',
+    barrierLabel: appL10n.data('Close messengers'),
   );
 }
 

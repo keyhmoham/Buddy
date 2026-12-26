@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/uploaded_file.dart';
 import '../../../shared/widgets/network_content_image.dart';
@@ -116,7 +117,7 @@ class PostMediaGrid extends StatelessWidget {
                     child: Text('+$more',
                         style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 22,
+                            fontSize: AppText.heading,
                             fontWeight: FontWeight.w700)))),
         ]),
       ),
@@ -137,6 +138,6 @@ class _Label extends StatelessWidget {
           child: Text(text,
               style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 11,
+                  fontSize: AppText.small,
                   fontWeight: FontWeight.w700))));
 }

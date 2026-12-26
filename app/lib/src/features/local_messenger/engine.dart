@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 
+import '../../core/l10n/l10n.dart';
 import '../../data/models/messenger.dart';
 import 'broker.dart';
 import 'host_policy.dart';
@@ -282,7 +283,7 @@ class LocalMessengerEngine {
 
   Future<LocalLoginAnswer> loginStep(String process, String stepId, String type, Map<String, dynamic> data) async {
     final inst = _logins[process];
-    if (inst == null) throw StateError('This sign-in has ended. Start again.');
+    if (inst == null) throw StateError(appL10n.data('This sign-in has ended. Start again.'));
     Object? a;
     try {
       a = await inst.rpc.request<Object?>('loginStep', {'step_id': stepId, 'type': type, 'data': data}, const Duration(seconds: 120));
@@ -384,7 +385,7 @@ class LocalMessengerEngine {
     final n = (_restarts[account] ?? 0) + 1;
     _live.remove(account);
     if (a == null || n > 5) {
-      if (a != null) problems[account] = 'The connection was lost. Open Messengers and reconnect.';
+      if (a != null) problems[account] = appL10n.data('The connection was lost. Open Messengers and reconnect.');
       return;
     }
     _restarts[account] = n;
@@ -426,7 +427,7 @@ class LocalMessengerEngine {
         _emit(GatewayEvent('typing', chatId: chatIdOf(_deviceKey, account, '${d['chat']}'), typing: [for (final t in (d['typing'] as List? ?? const [])) '$t']));
       case 'status':
         if (d['state'] == 'failed') {
-          problems[account] = '${d['reason'] ?? ''}'.isEmpty ? 'The connection failed.' : '${d['reason']}';
+          problems[account] = '${d['reason'] ?? ''}'.isEmpty ? appL10n.data('The connection failed.') : '${d['reason']}';
         } else {
           problems.remove(account);
         }

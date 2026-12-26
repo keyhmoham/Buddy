@@ -8,6 +8,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_shape.dart';
+import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
@@ -323,8 +324,8 @@ class _GadgetManagerState extends State<GadgetManager> {
                   children: [
                     Text(context.l10n.gadgets,
                         style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
+                            fontSize: AppText.heading,
+                            fontWeight: FontWeight.w700,
                             letterSpacing: -.2)),
                     const SizedBox(height: 2),
                     Text(
@@ -332,7 +333,7 @@ class _GadgetManagerState extends State<GadgetManager> {
                           ? context.l10n.madeForYouInCreatorMode
                           : context.l10n.onScreenMinimised(open, docked),
                       style: TextStyle(
-                          fontSize: 12, color: scheme.onSurfaceVariant),
+                          fontSize: AppText.small, color: scheme.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -441,8 +442,8 @@ class _SectionLabel extends StatelessWidget {
         const SizedBox(width: 6),
         Text(label.toUpperCase(),
             style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
+                fontSize: AppText.small,
+                fontWeight: FontWeight.w700,
                 letterSpacing: .8,
                 color: scheme.primary)),
         const SizedBox(width: 8),
@@ -451,7 +452,7 @@ class _SectionLabel extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style:
-                  TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                  TextStyle(fontSize: AppText.small, color: scheme.onSurfaceVariant)),
         ),
       ]),
     );
@@ -563,14 +564,14 @@ class _GadgetTile extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14)),
+                            fontWeight: FontWeight.w700, fontSize: AppText.body)),
                     if (gadget.description.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(gadget.description,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              fontSize: 12, color: scheme.onSurfaceVariant)),
+                              fontSize: AppText.small, color: scheme.onSurfaceVariant)),
                     ],
                     const SizedBox(height: 6),
                     Wrap(spacing: 6, runSpacing: 4, children: [
@@ -647,7 +648,7 @@ class _Meta extends StatelessWidget {
           ],
           Text(label,
               style: TextStyle(
-                  fontSize: 10.5, fontWeight: FontWeight.w700, color: color)),
+                  fontSize: AppText.small, fontWeight: FontWeight.w700, color: color)),
         ]),
       );
 }
@@ -676,11 +677,11 @@ class _Notice extends StatelessWidget {
         const SizedBox(height: 12),
         Text(title,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.body)),
         const SizedBox(height: 6),
         Text(body,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+            style: TextStyle(fontSize: AppText.label, color: scheme.onSurfaceVariant)),
         if (action != null) ...[const SizedBox(height: 12), action!],
       ]),
     );
