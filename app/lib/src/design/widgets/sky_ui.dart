@@ -6,10 +6,9 @@ import '../../core/l10n/l10n.dart';
 import '../standards/contrast.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/design_palette.dart';
-import '../tokens/theme_roles.dart';
 import 'page_parts.dart';
 import 'row_parts.dart';
+import '../customization/app_style.dart';
 
 /// The name of a part of a page, a card or a form.
 class EyebrowLabel extends StatelessWidget {
@@ -165,18 +164,6 @@ class StaggerIn extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// Name-hashed accent from the portal palette (primary / tertiary / cyan / …).
-Color portalAccentFor(
-  String name,
-  ColorScheme scheme, [
-  BuildContext? context,
-]) {
-  if (context != null) {
-    return ThemeRoles.identity(context, name);
-  }
-  return scheme.primary;
 }
 
 /// Compact meta chip — tonal fill, no border glow.

@@ -15,6 +15,7 @@ import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../chat_media_list.dart';
 import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/widgets/page_metrics.dart';
 
 /// The newest pictures of a chat on its profile, with a way to all of them and
 /// to its links. Draws nothing until the network answered, and nothing when it

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 import '../../core/l10n/l10n.dart';
+import '../../core/utils/format_bytes.dart';
 
 /// A file stored in a space/room, as returned by the spaces.file_* actions.
 /// The [contentUrl] is a full URL that streams the raw bytes with the correct
@@ -78,12 +79,7 @@ class UploadedFile {
         : '';
   }
 
-  String get humanSize {
-    if (size >= 1 << 30) return '${(size / (1 << 30)).toStringAsFixed(1)} GB';
-    if (size >= 1 << 20) return '${(size / (1 << 20)).toStringAsFixed(1)} MB';
-    if (size >= 1 << 10) return '${(size / (1 << 10)).toStringAsFixed(1)} KB';
-    return '$size B';
-  }
+  String get humanSize => sizeLabel(size);
 
   factory UploadedFile.fromJson(Map<String, dynamic> json) => UploadedFile(
         id: json['file_id'] as String? ?? json['id'] as String? ?? '',

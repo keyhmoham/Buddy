@@ -17,6 +17,7 @@ import 'package:buddy/src/shared/widgets/backend_action_ui.dart';
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 /// Opens each form outside the admin console at phone and desktop sizes,
 /// fails on layout errors, and writes screenshots when UI_SHOTS is set.

@@ -10,6 +10,7 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/widgets/bot_avatar.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// Something published: a tap tells all about it, Get adds it to a space.
 class ListingRow extends StatelessWidget {
@@ -135,8 +136,7 @@ class _ListingArt extends StatelessWidget {
             status: '',
             avatar: listing.avatar,
           ),
-      radius: radius,
-    );
+      size: radius * 2);
   }
 }
 

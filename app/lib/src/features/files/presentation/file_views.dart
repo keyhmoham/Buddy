@@ -8,8 +8,8 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
-import 'file_viewer.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../core/utils/format_bytes.dart';
 
 /// Markdown laid out as the app's messages and posts are.
 class MarkdownPage extends StatelessWidget {

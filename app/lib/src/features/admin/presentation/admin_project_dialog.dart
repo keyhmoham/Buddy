@@ -16,12 +16,12 @@ import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
-import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
-import 'admin_user_dialog.dart';
 import 'admin_widgets.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'admin_calls.dart';
 
 class ProjectDialog extends StatefulWidget {
   const ProjectDialog({
@@ -103,14 +103,13 @@ class _ProjectDialogState extends State<ProjectDialog> {
     return DetailFrame(
       title: name,
       subtitle: id,
-      avatar: AdminAvatar(
+      avatar: AppAvatar(
         name,
         size: 44,
         icon: AppIcons.folder,
         avatar: avatarOf(detail).isNotEmpty
             ? avatarOf(detail)
-            : avatarOf(widget.project),
-      ),
+            : avatarOf(widget.project)),
       tabs: const [
         ('Overview', AppIcons.layoutDashboard),
         ('Machine', AppIcons.monitor),
@@ -560,7 +559,7 @@ class _ProjectDialogState extends State<ProjectDialog> {
           [
             Row(
               children: [
-                AdminAvatar(displayName(p), size: 34, avatar: avatarOf(p)),
+                AppAvatar(displayName(p), size: 34, avatar: avatarOf(p)),
                 SizedBox(width: context.space(10)),
                 Expanded(
                   child: primaryCell(

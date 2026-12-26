@@ -12,7 +12,6 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../shared/widgets/avatar.dart';
 import 'location_picker.dart' show debugTiles;
-import 'message_bubble.dart' show senderColor;
 import 'message_ops.dart' show parsePlace;
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/theme/shapes.dart';
@@ -95,13 +94,12 @@ class ContactBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final name = contact.name.trim().isEmpty ? contact.phone : contact.name.trim();
-    final initial = name.isEmpty ? '?' : String.fromCharCode(name.runes.first).toUpperCase();
     return ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 220, maxWidth: 280),
       child: IntrinsicWidth(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Row(key: const ValueKey('contact-card'), children: [
-            AppAvatar(initial, color: senderColor(scheme, name), radius: 24),
+            AppAvatar(name, size: 48),
             SizedBox(width: context.space(12)),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

@@ -28,11 +28,7 @@ mixin _RoomChatBubble on _RoomChatBase {
     return Container(
       margin: context.insets(const EdgeInsets.only(bottom: 4)),
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 2, 6, 3)),
-      decoration: BoxDecoration(
-        color: line.withValues(alpha: .1),
-        borderRadius: context.corners(4),
-        border: BorderDirectional(start: BorderSide(color: line, width: 2)),
-      ),
+      decoration: sideLineBox(fill: line.withValues(alpha: .1), corners: context.corners(4), line: line, width: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -344,30 +340,21 @@ mixin _RoomChatBubble on _RoomChatBase {
                       status: '',
                       avatar: _avatarOf(m),
                     ),
-                radius: 16,
-              )),
+                size: 32)),
       );
     } else if (showAvatar) {
       avatar = SizedBox(
         width: 32,
         child: joinedBelow
             ? null
-            : Builder(
-                builder: (context) {
-                  final faceSize = 32.0;
-                  final corners = context.avatarBorderRadius(faceSize);
-                  final picture =
-                      _actions?.avatarOf(m) ?? Avatars.of(_avatarOf(m));
-                  final face = AvatarFace(
-                    size: faceSize,
-                    borderRadius: corners,
-                    foregroundImage: picture,
-                    onImageError: picture == null ? null : (_, __) {},
-                    backgroundColor: Colors.transparent,
-                    child: LetterTile(sender.name, size: faceSize),
-                  );
-                  return _tappableFace(m, face);
-                },
+            : _tappableFace(
+                m,
+                AppAvatar(
+                  sender.name,
+                  size: 32,
+                  image: _actions?.avatarOf(m),
+                  avatar: _avatarOf(m),
+                ),
               ),
       );
     }

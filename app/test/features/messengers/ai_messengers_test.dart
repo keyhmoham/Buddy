@@ -32,7 +32,7 @@ MessengerPlatform _platform(
 
 void main() {
   group('which chat is whose', () {
-    AiMessenger ai(String id) => aiMessengerById(id)!;
+    AiMessenger ai(String id) => aiMessengers.firstWhere((a) => a.id == id);
 
     test(
       'Grok Bot and Dots are direct Slack chats named for them, not other Slack chats or other networks',

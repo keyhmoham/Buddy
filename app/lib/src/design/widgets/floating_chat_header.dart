@@ -6,10 +6,10 @@ import '../../core/l10n/l10n.dart';
 import '../customization/props/props.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/design_palette.dart';
 import 'app_menu.dart';
 import 'chat_parts.dart';
 import 'row_parts.dart';
+import '../customization/app_style.dart';
 
 /// The parts that float over the top of a chat: a round [start] one (back), a
 /// [child] in the middle (the title, or what selecting and searching needs)

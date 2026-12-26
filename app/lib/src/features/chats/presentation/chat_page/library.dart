@@ -13,17 +13,17 @@ mixin _ChatPageLibrary on _ChatPageBase {
   Future<void> _addLibraryBot(Bot bot) async {
     if (chat.spaceId.isEmpty) return;
     try {
-      await _service.addBotToSpace(chat.spaceId, bot.id);
+      await _model.service.addBotToSpace(chat.spaceId, bot.id);
       if (bot.kind == 'tool' && mounted) {
         await connectMcpToolIfNeeded(
           context,
-          _service,
+          _model.service,
           botId: bot.id,
           spaceId: chat.spaceId,
           name: bot.name,
         );
       }
-      await _loadAgents();
+      await _model.loadAgents();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -33,7 +33,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
   }
 
   Future<void> _removeLibraryBot(Bot bot) async {
-    if (_isPeerAgent(bot)) {
+    if (_model.isPeer(bot)) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -46,8 +46,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
     }
     if (chat.spaceId.isEmpty) return;
     try {
-      await _service.removeBotFromSpace(chat.spaceId, bot.id);
-      await _loadAgents();
+      await _model.removeBot(bot);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -60,23 +59,23 @@ mixin _ChatPageLibrary on _ChatPageBase {
     if (chat.spaceId.isEmpty) return;
     final added = await showAddApp(
       context,
-      _service,
+      _model.service,
       spaceId: chat.spaceId,
     );
-    if (added) await _loadAgents();
+    if (added) await _model.loadAgents();
   }
 
   Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
     if (chat.spaceId.isEmpty) return;
     final connected = await connectMcpTool(
       context,
-      _service,
+      _model.service,
       botId: bot.id,
       spaceId: chat.spaceId,
       name: bot.name,
       reconnect: reconnect,
     );
-    if (connected && mounted) await _loadAgents();
+    if (connected && mounted) await _model.loadAgents();
   }
 
   void _openLibraryApp(Bot bot) {
@@ -97,16 +96,16 @@ mixin _ChatPageLibrary on _ChatPageBase {
     dependencies: widget.dependencies,
     spaceId: chat.spaceId,
     roomId: chat.roomId,
-    agents: _agents,
-    apps: _apps,
-    allBots: _allBots,
+    agents: _model.agents,
+    apps: _model.apps,
+    allBots: _model.allBots,
     onAddBot: _addLibraryBot,
     onRemoveBot: _removeLibraryBot,
     onAddApp: _addLibraryApp,
     onOpenApp: _openLibraryApp,
-    appConnections: _connections,
+    appConnections: _model.connections,
     onConnectApp: _connectLibraryApp,
     card: card,
-    probe: () => probeRoomLibrary(_service, chat.spaceId, chat.roomId),
+    probe: () => probeRoomLibrary(_model.service, chat.spaceId, chat.roomId),
   );
 }

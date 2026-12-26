@@ -2,7 +2,7 @@ import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_reply.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_chat_page.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../fake_buddy_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
+import 'package:buddy/src/shared/rich_text/rich_post_inline.dart';
 
 const _card = '{"version":"decillion.surface/v1","title":"Invoice","root":{"c":"Card","p":{"title":"Invoice 7","content":"Due on Friday"}}}';
 
@@ -201,65 +202,16 @@ void main() {
       agents = FakeAgentApi()..runScript.add({'status': 'done', 'reply': _rich});
       repo = MessengerRepository(api);
       await repo.init();
-      await tester.pumpWidget(MaterialApp(home: BridgedChatPage(repo: repo, api: api, chatId: 'chat1', agents: agents, platformName: 'Telegram')));
+      await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', agents: agents, platformName: 'Telegram')));
       await tester.pump();
       await tester.pump();
     }
 
-    testWidgets('the agent desk is offered once the node has said where the thread is, and opens that room', (tester) async {
-      tester.view.physicalSize = const Size(900, 1600);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      api = FakeMessengerApi()
-        ..chatList = [chatOf(access: true)]
-        ..messages['chat1'] = [msg(r'$1', 'Hi', ts: 1)];
-      agents = FakeAgentApi()
-        ..threadSpace = 's' * 32
-        ..threadRoom = 'r' * 32;
-      repo = MessengerRepository(api);
-      await repo.init();
-      String? opened;
-      await tester.pumpWidget(MaterialApp(
-        home: BridgedChatPage(
-          repo: repo,
-          api: api,
-          chatId: 'chat1',
-          agents: agents,
-          platformName: 'Telegram',
-          deskBuilder: (context, space, room, title) {
-            opened = '$space/$room/$title';
-            return const Text('desk body');
-          },
-        ),
-      ));
-      await tester.pump();
-      await tester.pump();
-      await tester.tap(find.byTooltip('Agents'));
-      await tester.pumpAndSettle();
-      expect(find.text('Agent desk'), findsOneWidget);
-      await tester.tap(find.text('Agent desk'));
-      await tester.pumpAndSettle();
-      expect(opened, '${'s' * 32}/${'r' * 32}/Dana');
-      expect(find.text('desk body'), findsOneWidget);
-      expect(find.text(onlyYouNotice('Telegram')), findsOneWidget, reason: 'the desk says it is not the chat');
-      await tester.pumpWidget(const SizedBox());
-      repo.dispose();
-    });
-
-    testWidgets('without the node saying where the thread is, there is no desk to open', (tester) async {
-      await open(tester);
-      await tester.tap(find.byTooltip('Agents'));
-      await tester.pumpAndSettle();
-      expect(find.text('Agent desk'), findsNothing);
-      await tester.tapAt(const Offset(5, 5));
-      await tester.pumpAndSettle();
-      await tester.pumpWidget(const SizedBox());
-      repo.dispose();
-    });
-
     testWidgets('a tapped answer asks the same agent again in the same thread, and sends nothing to the network', (tester) async {
       await open(tester);
-      await tester.tap(find.byKey(const ValueKey('ask-agent')));
+      await tester.tap(find.byTooltip('Chat options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ask an agent'));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(ActionChip, 'Summarise'));
       await tester.pump();

@@ -35,7 +35,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
               ? null
               : () {
                   close();
-                  _openSpaceSettings();
+                  _openSpaceProfile();
                 },
           dependencies: widget.dependencies,
           spaceId: session.spaceFor(workspace)?.id ?? '',

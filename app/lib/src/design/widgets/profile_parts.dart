@@ -5,12 +5,13 @@ import '../../core/l10n/inline_text.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
-import '../tokens/design_palette.dart';
 import 'glass_surface.dart';
 import 'page_parts.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
 import 'sky_ui.dart' show SoftMetaChip;
+import '../customization/app_style.dart';
+import 'page_metrics.dart';
 
 /// The picture at the top of a profile.
 const profileAvatarSize = 96.0;
@@ -182,6 +183,55 @@ class ProfileAction extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A number of a profile, over what it counts; a tap may open what it counts.
+typedef ProfileFact = ({String value, String label, VoidCallback? onTap});
+
+/// A few numbers side by side.
+class ProfileFacts extends StatelessWidget {
+  const ProfileFacts(this.facts, {super.key});
+  final List<ProfileFact> facts;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: context.insets(const EdgeInsets.only(top: 12)),
+    child: ListCard(
+      children: [
+        Row(
+          children: [
+            for (final fact in facts)
+              Expanded(
+                child: InkWell(
+                  onTap: fact.onTap,
+                  child: Padding(
+                    padding: context.insets(
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          localDigits(context, fact.value),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(
+                          fact.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppRow.subtitleStyle(context),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
 /// A named card of a profile's rows.

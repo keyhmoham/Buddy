@@ -26,46 +26,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import 'godot_transport.dart';
 import 'protocol.dart';
 
 // The web transport is selected at compile time. Off the web the stub is
 // compiled instead, so `dart:js_interop` never reaches a native build.
 import 'godot_binding_stub.dart'
     if (dart.library.js_interop) 'godot_binding_web.dart' as web_transport;
-
-/// A callback delivered from the engine: a connected signal fired.
-typedef GodotSignalDispatch = void Function(int callbackId, List<Object?> args);
-
-/// The contract every transport implements.
-abstract class GodotBinding {
-  /// Whether a real engine is behind this binding. False for [MockGodotBinding],
-  /// which is the cue for `Scene3D` to draw its placeholder.
-  bool get isLive;
-
-  /// Send a batch of ops in one crossing and return their replies, in order.
-  ///
-  /// Implementations may reply with nulls for ops that carry no result — the
-  /// controller only reads positions it knows produce a value.
-  Future<List<Wire>> send(List<Op> ops);
-
-  /// Send a batch without awaiting replies. The hot path: property writes,
-  /// node creation, transform updates.
-  void post(List<Op> ops);
-
-  /// Bind a `Scene3D` surface to a viewport rooted at [mountHandle].
-  Future<void> mountSurface(int surfaceId, int mountHandle);
-
-  /// Release a surface's viewport when its widget is disposed.
-  Future<void> releaseSurface(int surfaceId);
-
-  /// Signal callbacks arriving from the engine.
-  set onSignal(GodotSignalDispatch? handler);
-
-  /// Transport diagnostics (`{pushed, polls, drained}`), when available.
-  Future<Map<String, Object?>?> stats() async => null;
-
-  void dispose() {}
-}
 
 // ---------------------------------------------------------------------------
 // Native
@@ -261,8 +228,7 @@ GodotBinding _createBinding() {
     // It reports `isLive` false until the page installs the drain hook and true
     // the moment it does, so a late-booting engine lights the surface up on its
     // own. Returning the mock instead would pin the placeholder forever.
-    return webGodotBindingFactory?.call() ??
-        web_transport.createWebGodotBinding() ??
+    return web_transport.createWebGodotBinding() ??
         MockGodotBinding();
   }
   switch (defaultTargetPlatform) {
@@ -277,6 +243,3 @@ GodotBinding _createBinding() {
       return MockGodotBinding();
   }
 }
-
-/// Installed by the web binding when it is compiled in.
-GodotBinding Function()? webGodotBindingFactory;

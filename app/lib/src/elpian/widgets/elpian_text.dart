@@ -4,6 +4,7 @@ import '../core/lenient.dart';
 import '../css/css_properties.dart';
 import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
+import 'node_props.dart';
 
 /// Text.
 ///

@@ -2831,29 +2831,7 @@
   "incomingVoiceCall": "Incoming voice call",
   "theChat": "the chat",
   "couldNotOpenThatLink": "Could not open that link.",
-  "couldNotReadThatFile": "Could not read that file.",
-  "deleteMessages": "Delete {count} messages?",
-  "@deleteMessages": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
-  "itIsRemovedForEveryoneIn2": "It is removed for everyone in the chat on {platformName}.",
-  "@itIsRemovedForEveryoneIn2": {
-    "placeholders": {
-      "platformName": {}
-    }
-  },
-  "agentDesk": "Agent desk · {title}",
-  "@agentDesk": {
-    "placeholders": {
-      "title": {}
-    }
-  },
   "thisChatIsNotAvailable": "This chat is not available.",
-  "latestMessages": "Latest messages",
   "thisIsAMessageRequestNothing": "This is a message request. Nothing is sent until you reply.",
   "youBlockedThisChat": "You blocked this chat.",
   "onlyAdminsCanPostHere": "Only admins can send messages here.",
@@ -2861,10 +2839,6 @@
   "youCanTSendMessagesHere": "You can''t send messages in this chat.",
   "joinToSendMessages": "Join this chat to send messages.",
   "thisAccountWasDeleted": "This account was deleted.",
-  "clearSelection": "Clear selection",
-  "askAnAgentAboutThese": "Ask an agent about these",
-  "closeSearch": "Close search",
-  "searchThisChat": "Search this chat",
   "typing": "{value} {value2} typing…",
   "@typing": {
     "placeholders": {
@@ -2872,17 +2846,7 @@
       "value2": {}
     }
   },
-  "agentDesk2": "Agent desk",
   "clearWhatIAskedAgentsHere": "Clear what I asked agents here",
-  "sayHelloOn": "Say hello on {platformName}.",
-  "@sayHelloOn": {
-    "placeholders": {
-      "platformName": {}
-    }
-  },
-  "typeToSearch": "Type to search",
-  "olderMatch": "Older match",
-  "newerMatch": "Newer match",
   "n1UnreadMessage": "1 unread message",
   "unreadMessages": "{count} unread messages",
   "@unreadMessages": {
@@ -2892,13 +2856,6 @@
       }
     }
   },
-  "sendTo": "Send to {platformName}",
-  "@sendTo": {
-    "placeholders": {
-      "platformName": {}
-    }
-  },
-  "thisChatTakesTextOnly": "This chat takes text only.",
   "howDoYouWantToConnect": "How do you want to connect?",
   "copyTheCode": "Copy the code",
   "codeCopied": "Code copied.",
@@ -2991,23 +2948,6 @@
       "platformName": {}
     }
   },
-  "letYourAgentsReadThisChat": "Let your agents read this chat?",
-  "whenYouAskAnAgentAbout": "When you ask an agent about \"{chatTitle}\", the messages you choose are sent to your Decillion to be read and answered.",
-  "@whenYouAskAnAgentAbout": {
-    "placeholders": {
-      "chatTitle": {}
-    }
-  },
-  "allowForThisChat": "Allow for this chat",
-  "onlyWhenYouAskAgentsDo": "Only when you ask. Agents do not read this chat on their own.",
-  "whatTheyWriteStaysWithYou": "What they write stays with you. It is never sent to {platformName} or to anyone in this chat.",
-  "@whatTheyWriteStaysWithYou": {
-    "placeholders": {
-      "platformName": {}
-    }
-  },
-  "sendingSomethingIsAlwaysYourOwn": "Sending something is always your own, separate action.",
-  "youCanTurnThisOffFor": "You can turn this off for this chat at any time.",
   "askAnAgent": "Ask an agent",
   "ask": "Ask",
   "whatShouldItDo": "What should it do?",
@@ -3034,18 +2974,8 @@
   "sendAsMe": "Send as me…",
   "answer3": "Answer",
   "theChatWasMadeItWill": "The chat was made. It will appear in a moment.",
-  "newMessengerChat": "New messenger chat",
-  "messageSomeoneOnOneOfYour": "Message someone on one of your connected messengers.",
   "startChat": "Start chat",
   "who": "Who?",
-  "photosAndVideos": "Photos and videos",
-  "thatFileIsTooBigFor": "That file is too big for {platformName} here (the limit is {mb} MB).",
-  "@thatFileIsTooBigFor": {
-    "placeholders": {
-      "platformName": {},
-      "mb": {}
-    }
-  },
   "newPoll": "New poll",
   "peopleInTheChatCanVote": "People in the chat can vote from their own app.",
   "sendPoll": "Send poll",
@@ -3088,22 +3018,7 @@
   "oct": "Oct",
   "nov": "Nov",
   "dec": "Dec",
-  "editingMessage": "Editing message",
-  "replyTo2": "Reply to {name}",
-  "@replyTo2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "attach": "Attach",
-  "askAnAgentOnlyYouSee": "Ask an agent (only you see this)",
-  "message3": "Message {platformName}",
-  "@message3": {
-    "placeholders": {
-      "platformName": {}
-    }
-  },
-  "saveEdit": "Save edit",
   "spoilerTapToShow": "Spoiler · tap to show",
   "removeReaction": "Remove reaction {e}",
   "@removeReaction": {
@@ -3119,13 +3034,8 @@
   },
   "reply": "Reply",
   "select": "Select",
-  "askAnAgentAboutThis": "Ask an agent about this",
-  "onlyYouSeeTheAnswer": "Only you see the answer",
-  "messageDetails": "Message details",
   "reactions": "Reactions",
   "thisMessageWasDeleted": "This message was deleted",
-  "earlierMessage": "Earlier message",
-  "notLoaded": "Not loaded",
   "edited": "edited · ",
   "theNetwork": "the network",
   "sentHasNotConfirmedItYet": "Sent. {network} has not confirmed it yet.",
@@ -4114,18 +4024,6 @@
   "nothingHereYetUploadFilesTo": "Nothing here yet. Upload files to your workspace.",
   "nothingHere": "Nothing here",
   "noFilesInThisWorkspaceYet": "No files in this workspace yet. Upload one to see it here.",
-  "workspaceFeedLiveNow": "Workspace feed · live now",
-  "activeNew": "{value} active · {value2} new",
-  "@activeNew": {
-    "placeholders": {
-      "value": {
-        "type": "num"
-      },
-      "value2": {
-        "type": "num"
-      }
-    }
-  },
   "roomProfile": "Room profile",
   "removeFromWorkspace": "Remove from workspace",
   "mcpServerWithSignIn": "MCP server, with sign-in",
@@ -4246,32 +4144,8 @@
       "handle": {}
     }
   },
-  "isAlreadyInThisWorkspace": "{name} is already in this workspace",
-  "@isAlreadyInThisWorkspace": {
-    "placeholders": {
-      "name": {}
-    }
-  },
   "addedToThisWorkspace": "Added {name} to this workspace",
   "@addedToThisWorkspace": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "installed2": "Installed {name}",
-  "@installed2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "openAWorkspaceToInstall": "Open a workspace to install {name}",
-  "@openAWorkspaceToInstall": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "youAreAlreadyAMemberOf": "You are already a member of {name}",
-  "@youAreAlreadyAMemberOf": {
     "placeholders": {
       "name": {}
     }
@@ -4326,7 +4200,6 @@
   "noRoomsYet": "No rooms yet.",
   "recentRoomActivity": "Recent room activity",
   "noMessagesYet2": "No messages yet.",
-  "couldNotLoadWorkspaceSettings": "Could not load workspace settings.",
   "budgetSaved2": "Budget saved.",
   "budgetFailed": "Budget failed: {e}",
   "@budgetFailed": {
@@ -4334,8 +4207,6 @@
       "e": {}
     }
   },
-  "workspaceNameCannotBeEmpty": "Workspace name cannot be empty.",
-  "workspaceSettingsSaved": "Workspace settings saved.",
   "delete5": "Delete “{name}”?",
   "@delete5": {
     "placeholders": {
@@ -4365,7 +4236,6 @@
       "e": {}
     }
   },
-  "thisMember": "this member",
   "remove4": "Remove @{handle}?",
   "@remove4": {
     "placeholders": {
@@ -4411,21 +4281,7 @@
   "publicWorkspace": "Public workspace",
   "anyoneCanDiscoverAndJoinPrivate": "Anyone can discover and join. Private spaces require an invite.",
   "onlyTheWorkspaceOwnerCanChange": "Only the workspace owner can change visibility.",
-  "owner2": "Owner · {value}",
-  "@owner2": {
-    "placeholders": {
-      "value": {}
-    }
-  },
-  "yourRole": "Your role · {toUpperCase}",
-  "@yourRole": {
-    "placeholders": {
-      "toUpperCase": {}
-    }
-  },
   "members": "Members",
-  "inviteMember": "Invite member",
-  "noMembersYetInviteSomeoneTo": "No members yet — invite someone to collaborate.",
   "llmUsage": "LLM usage",
   "noTokenUsageYet": "No token usage yet.",
   "perRoomChat": "Per room chat",
@@ -4443,7 +4299,6 @@
   },
   "deleteThisWorkspaceForeverAllRooms": "Delete this workspace forever. All rooms, files, posts and agents will be removed. This cannot be undone.",
   "leaveThisWorkspaceYouWillLose": "Leave this workspace. You will lose access to its rooms and agents. The workspace remains available to its other members.",
-  "manageMember": "Manage member",
   "setAsMember": "Set as member",
   "setAsAdmin": "Set as admin",
   "setAsGuest": "Set as guest",
@@ -5375,15 +5230,11 @@
   },
   "decillionAssistantIsThinking": "Decillion assistant is thinking…",
   "myTheme": "My theme",
-  "themeStudio": "Theme Studio",
   "controls": "Controls",
   "publishToStore": "Publish to Store",
   "submitForMarketplaceReview": "Submit for marketplace review",
-  "previewOnDevice": "Preview on device",
   "saveTheme": "Save theme",
-  "startFromBuiltin": "Start from builtin",
   "designLanguage": "Design language",
-  "livePreview2": "Live preview",
   "applyJsonToDraft": "Apply JSON to draft",
   "primary": "Primary",
   "outline": "Outline",
@@ -5589,15 +5440,7 @@
   "grey": "Grey",
   "red": "Red",
   "cyan": "Cyan",
-  "blueVariant": "Blue variant",
   "baseline": "Baseline",
-  "greyVariant": "Grey variant",
-  "taupe": "Taupe",
-  "lagoon": "Lagoon",
-  "sage": "Sage",
-  "clay": "Clay",
-  "copper": "Copper",
-  "plum": "Plum",
   "lapis": "Lapis",
   "firoozeh": "Firoozeh",
   "saffron": "Saffron",
@@ -6001,13 +5844,6 @@
   "yourAnswer2": "your answer",
   "notInTheExpectedFormat": "Not in the expected format",
   "notRespondingRightNow": "Not responding right now.",
-  "doesNotTakeFilesInThis": "{platformName} does not take files in this chat.",
-  "@doesNotTakeFilesInThis": {
-    "placeholders": {
-      "platformName": {}
-    }
-  },
-  "thatFileIsEmpty": "That file is empty.",
   "yesterday": "Yesterday",
   "deletedMessage": "Deleted message",
   "photo2": "📷 Photo",

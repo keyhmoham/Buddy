@@ -14,49 +14,7 @@ import '../../../shared/app_dependencies.dart';
 import 'account_forms.dart';
 import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';
-
-class _Endpoint {
-  const _Endpoint(this.namespace, this.action, [this.body = const {}]);
-  final String namespace;
-  final String action;
-  final Map<String, dynamic> body;
-  String get label => '$namespace.$action';
-}
-
-/// The account panels of the profile menu. Each opens on its own as a modal
-/// panel (a bottom sheet on phones, a floating window on wider screens).
-enum AccountArea {
-  invitations(
-      'Invitations',
-      AppIcons.mail,
-      'Project invitations waiting for you',
-      [_Endpoint('spaces', 'invitations_list')]),
-  wallet('Wallet', AppIcons.wallet,
-      'Balance, activity, top-ups and project usage', [
-    _Endpoint('finance', 'account'),
-    _Endpoint('finance', 'wallet_get'),
-    _Endpoint('finance', 'purchases_mine'),
-    _Endpoint('finance', 'credit_requests_mine'),
-    _Endpoint('usage', 'projects'),
-  ]),
-  usage('Usage', AppIcons.chartLine,
-      'Project spend, events and model token accounting', [
-    _Endpoint('usage', 'projects'),
-  ]),
-  account(
-      'Account',
-      AppIcons.shield,
-      'Sign-in identity, password and account controls',
-      [_Endpoint('auth', 'me'), _Endpoint('auth', 'config')]);
-
-  const AccountArea(this._label, this.icon, this._description, this.loads);
-  final String _label;
-  String get label => appL10n.data(_label);
-  final IconData icon;
-  final String _description;
-  String get description => appL10n.data(_description);
-  final List<_Endpoint> loads;
-}
+import 'account_area.dart';
 
 /// Opens one account area as a modal panel.
 Future<void> showAccountPanel(
@@ -144,7 +102,7 @@ class _AccountPanelState extends State<AccountPanel> {
     });
   }
 
-  Future<void> run(_Endpoint endpoint) async {
+  Future<void> run(AccountCall endpoint) async {
     final request = await showAccountActionForm(
       context,
       namespace: endpoint.namespace,
@@ -205,7 +163,7 @@ class _AccountPanelState extends State<AccountPanel> {
             results: results,
             shrinkWrap: widget.embedded,
             onAction: (namespace, action, body) =>
-                run(_Endpoint(namespace, action, body)),
+                run(AccountCall(namespace, action, body)),
             onNotifications: setNotifications,
             notificationsSupported: PushNotificationService.supported,
             balePay: balePay,

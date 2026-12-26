@@ -125,7 +125,6 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           ...all.where((p) => p.id == active),
           ...all.where((p) => p.id != active),
         ].take(3);
-        final colours = pack.selectablePalettes;
         return [
           SectionTitle(context.l10n.languageTitle),
           SegmentedChoice<Locale?>(
@@ -177,31 +176,10 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
             borderRadius: context.corners(AppShape.inner),
             child: Padding(
               padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
-              // As many in a line as fit, each line in the same places.
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  final perLine = math.min(
-                    colours.length,
-                    ((box.maxWidth + 8) / 52).floor().clamp(1, 9),
-                  );
-                  return Wrap(
-                spacing: perLine < 2
-                    ? 0
-                    : ((box.maxWidth - perLine * 44) / (perLine - 1) - .01),
-                runSpacing: context.space(12),
-                children: [
-                  for (final option in colours)
-                    AccentChoice(
-                      color: option
-                          .forBrightness(Theme.of(context).brightness)
-                          .accent,
-                      label: context.l10n.dataLoose(option.label),
-                      selected: selected.id == option.id,
-                      onTap: () => settings.setPalette(option),
-                    ),
-                ],
-                  );
-                },
+              child: AccentGrid(
+                options: pack.selectablePalettes,
+                chosen: selected.id,
+                onChosen: settings.setPalette,
               ),
             ),
           ),
@@ -237,7 +215,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
 
       case _SettingsPane.profile:
         if (deps == null) return const [];
-        return [UserProfileSheet(dependencies: deps)];
+        return [MyProfile(dependencies: deps)];
 
       case _SettingsPane.wallet:
         if (deps == null) return const [];

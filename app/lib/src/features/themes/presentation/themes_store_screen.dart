@@ -8,7 +8,6 @@ import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -16,8 +15,11 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/app_dependencies.dart';
-import 'theme_studio_screen.dart';
+import 'studio/theme_studio_screen.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/customization/theme_pack_codec.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
 class ThemesStoreScreen extends StatefulWidget {
@@ -336,7 +338,7 @@ Future<void> installThemeListingAndApply(
     final active = await dependencies.service.fetchActiveTheme();
     if (active != null) {
       await packs.syncFromServer(
-        next: ThemePack.decode(active.packJson),
+        next: ThemePackCodec.decode(active.packJson),
         listing: listing.id,
         botId: listing.botId,
       );

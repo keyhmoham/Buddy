@@ -8,6 +8,9 @@ enum Backdrop { plain, glow }
 /// The ring round the picture of a person or an agent.
 enum AvatarRing { none, line, colours }
 
+/// What stands behind the letter of an avatar without a picture.
+enum AvatarFill { gradient, flat, accent }
+
 /// What surfaces are made of: solid or glass, flat or with a shadow.
 abstract final class SurfaceProps {
   static const cardOpacity = NumberProp(
@@ -63,6 +66,21 @@ abstract final class SurfaceProps {
     names: const {
       Backdrop.plain: ('One colour', 'یک رنگ'),
       Backdrop.glow: ('Glow of the accent', 'نور رنگ اصلی'),
+    },
+  );
+  static final avatarFill = ChoiceProp<AvatarFill>(
+    'surface.avatar_fill',
+    group: PropGroup.surface,
+    values: AvatarFill.values,
+    standard: AvatarFill.gradient,
+    why: 'The letter keeps 3 to 1 against each of them.',
+    source: StandardSource.wcagShapes,
+    en: 'Avatars without a picture',
+    fa: 'آواتار بدون عکس',
+    names: const {
+      AvatarFill.gradient: ('Colours of the person', 'رنگ‌های هر شخص'),
+      AvatarFill.flat: ('One colour for each', 'یک رنگ برای هر شخص'),
+      AvatarFill.accent: ('The accent for all', 'رنگ اصلی برای همه'),
     },
   );
   static final avatarRing = ChoiceProp<AvatarRing>(
@@ -148,7 +166,7 @@ abstract final class SurfaceProps {
   );
 
   static final all = <Prop<Object?>>[
-    cardOpacity, overlayOpacity, barOpacity, blur, sheen, backdrop, avatarRing, //
+    cardOpacity, overlayOpacity, barOpacity, blur, sheen, backdrop, avatarFill, avatarRing, //
     cardShadow, buttonShadow, floatShadow, barShadow, shadowBlur, shadowX,
     shadowY, shadowColor,
   ];

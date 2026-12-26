@@ -8,7 +8,6 @@ import '../../../core/l10n/when.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
@@ -23,11 +22,14 @@ import '../../assistant/presentation/today_controller.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
-import '../../messengers/presentation/found/network_search.dart';
 import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'channels_page.dart';
 import 'explore_market.dart' as market;
 import 'explore_search.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../domain/models/found_at.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../messengers/presentation/found/found_page.dart';
 
 /// Explore at rest: the day, the places to go, what is popular in the person's
 /// messengers and what those they follow wrote.
@@ -157,7 +159,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
           ListCard(
             children: [
               for (final f in channels.take(_few))
-                _popularRow(FoundActions(deps, popular!), f),
+                _popularRow(foundActions(deps, popular!), f),
             ],
           ),
         ],
@@ -205,11 +207,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
     final name = postAuthor(p, inlineText(context, 'Post', 'پست'));
     return AppRow(
       key: ValueKey('followed-${p.id}'),
-      leading: AvatarPicture(
-        avatar: p.authorAvatar,
-        size: context.metrics.avatar,
-        fallback: LetterTile(name),
-      ),
+      leading: AppAvatar(name, avatar: p.authorAvatar),
       title: name,
       titleDirection: textDirectionOf(name),
       subtitle: SizedBox(

@@ -10,7 +10,6 @@ import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/page_parts.dart';
@@ -37,6 +36,8 @@ import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
 import 'requests_panel.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 part 'messenger_panel/actions.dart';
 part 'messenger_panel/filtering.dart';

@@ -5,8 +5,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/design_palette.dart';
-import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -14,6 +12,8 @@ import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import 'chat_list_entries.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// One project in the chat list. Tap, long-press, or right-click spreads its
 /// rooms underneath, the way a Telegram forum shows its topics in the list.
@@ -50,9 +50,8 @@ class SpaceChatTile extends StatelessWidget {
         title: space.name,
         leading: ChatAvatar(
           chat: space.latest,
-          radius: context.metrics.avatar / 2,
-          asSpace: true,
-        ),
+          size: context.metrics.avatar,
+          asSpace: true),
         mark: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -209,7 +208,7 @@ class ChatTile extends StatelessWidget {
         leading: WithNetwork(
           network: chat.isBridged ? chat.network : '',
           size: size,
-          child: ChatAvatar(chat: chat, radius: size / 2, agent: agent),
+          child: ChatAvatar(chat: chat, size: size, agent: agent),
         ),
         mark: chat.blocked
             ? Semantics(

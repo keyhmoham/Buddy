@@ -5,13 +5,25 @@ import 'package:buddy/src/design/customization/design_styles.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_changes.dart';
 import 'package:buddy/src/design/theme/pack_switch.dart';
-import 'package:buddy/src/features/themes/presentation/prop_editor.dart';
-import 'package:buddy/src/features/themes/presentation/theme_studio_model.dart';
-import 'package:buddy/src/features/themes/presentation/theme_studio_screen.dart';
+import 'package:buddy/src/features/themes/presentation/studio/prop_editor.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:buddy/src/features/themes/presentation/studio/theme_studio_model.dart';
+import 'package:buddy/src/features/themes/presentation/studio/theme_studio_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../messengers/themed.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
+import 'package:buddy/src/features/themes/domain/studio_scope.dart';
+import 'package:buddy/src/design/customization/accents.dart';
+import 'package:buddy/src/features/themes/presentation/studio/studio_deck.dart';
+import 'package:buddy/src/design/widgets/page_parts.dart';
+import 'package:buddy/src/features/themes/data/theme_draft_store.dart';
+import 'package:buddy/src/features/themes/domain/theme_dial.dart';
+import 'package:buddy/src/features/themes/domain/studio_part.dart';
+import 'package:buddy/src/features/themes/presentation/studio/feel_pad.dart';
+import 'package:buddy/src/design/widgets/soft_search_field.dart';
+import 'package:buddy/src/design/customization/app_style.dart';
 
 void main() {
   ThemeStudioModel model() =>
@@ -93,40 +105,189 @@ void main() {
     });
   });
 
-  for (final size in const [Size(390, 844), Size(1200, 900)]) {
+  group('the way back', () {
+    test('every change is a step, and a drag is one', () {
+      final m = model();
+      expect(m.canUndo, isFalse);
+      m.set(ShapeProps.card, 12.0);
+      for (final v in [20.0, 24.0, 30.0]) {
+        m.set(SizeProps.avatar, v + 10, live: true);
+      }
+      m
+        ..settle()
+        ..set(SizeProps.avatar, 50.0, live: true);
+      m.undo();
+      expect(m.style(SizeProps.avatar), 40);
+      m.undo();
+      expect(m.style(SizeProps.avatar), SizeProps.avatar.standard);
+      expect(m.style(ShapeProps.card), 12);
+      m
+        ..redo()
+        ..redo();
+      expect(m.style(SizeProps.avatar), 50);
+      expect(m.canRedo, isFalse);
+      m
+        ..undo()
+        ..set(ShapeProps.card, 8.0);
+      expect(m.canRedo, isFalse, reason: 'another way was taken');
+    });
+
+    test('goes back to the theme it started from too', () {
+      final m = model()..startFrom(DefaultThemePacks.fluent);
+      expect(m.baseId, DefaultThemePacks.fluentId);
+      expect(m.isAs(DefaultThemePacks.byId(DefaultThemePacks.fluentId)), isTrue);
+      m.surprise();
+      expect(m.isAs(DefaultThemePacks.byId(DefaultThemePacks.fluentId)), isFalse);
+      m.undo();
+      m.undo();
+      expect(m.baseId, DefaultThemePacks.skyId);
+      expect(m.draft.changes.isEmpty, isTrue);
+    });
+  });
+
+  group('the dials', () {
+    test('at rest they change nothing', () {
+      for (final b in Brightness.values) {
+        final style = ThemeResolver.standard(b);
+        for (final d in ThemeDial.values) {
+          expect(d.read(style), closeTo(d.rest, 1e-9), reason: '$d $b');
+          expect(d.at(d.rest).values, everyElement(isNull), reason: d.name);
+        }
+      }
+    });
+
+    test('stay where they are put, and keep the standards anywhere', () {
+      for (final d in ThemeDial.values) {
+        for (var i = 0; i <= 20; i++) {
+          final m = model()..turn({d: d.settle(i / 20)});
+          expect(m.findings, isEmpty, reason: '${d.name} at $i');
+          expect(d.read(m.style), closeTo(i / 20, .13), reason: '$d at $i');
+        }
+      }
+    });
+  });
+
+  group('the colour', () {
+    test('one of the shared accents is named and drawn in both lights', () {
+      final m = model();
+      expect(m.accentId, Accents.standard);
+      for (final o in Accents.all) {
+        m.useAccent(o);
+        expect(m.accentId, o.id);
+        expect(m.draft.accent, o.id);
+        expect(m.findings, isEmpty, reason: o.id);
+      }
+    });
+
+    test('in one light only it leaves the other alone', () {
+      final m = model()
+        ..scope = StudioScope.dark
+        ..useAccent(Accents.byId('pink')!);
+      expect(m.accentId, 'pink');
+      m.scope = StudioScope.light;
+      expect(m.accentId, Accents.standard);
+    });
+
+    test('a colour of their own is none of the shared ones', () {
+      final m = model()..set(ColorProps.accent, const Color(0xFF123456));
+      expect(m.accentId, isNull);
+    });
+  });
+
+  test('a surprise is another look within the standards, in one step', () {
+    for (var seed = 0; seed < 60; seed++) {
+      final m = ThemeStudioModel(
+        name: 'x',
+        brightness: Brightness.light,
+        random: Random(seed),
+      )..surprise();
+      expect(m.accentId, isNot(Accents.standard));
+      expect(m.findings, isEmpty, reason: 'seed $seed');
+      expect(m.draft.validate(), isNull);
+      m.undo();
+      expect(m.draft.changes.isEmpty, isTrue);
+      expect(m.canUndo, isFalse);
+    }
+  });
+
+  test('every part of the picture has props, each once', () {
+    for (final part in StudioPart.values) {
+      expect(part.props, isNotEmpty);
+      expect(part.props.toSet().length, part.props.length, reason: part.name);
+    }
+  });
+
+  test('what was left unfinished is there again, until it is stored', () async {
+    SharedPreferences.setMockInitialValues({});
+    ThemeStudioModel kept() => ThemeStudioModel(
+      name: 'Evening',
+      brightness: Brightness.light,
+      store: const ThemeDraftStore(),
+    );
+    kept()
+      ..set(ShapeProps.card, 9.0)
+      ..dispose();
+    await Future<void>.delayed(Duration.zero);
+    final again = kept();
+    await again.resume();
+    expect(again.style(ShapeProps.card), 9);
+    expect(again.name, 'Evening');
+    expect(again.canUndo, isFalse);
+    await again.done();
+    again.dispose();
+    final fresh = kept();
+    await fresh.resume();
+    expect(fresh.draft.changes.isEmpty, isTrue);
+    fresh.dispose();
+  });
+
+  Future<void> open(WidgetTester tester, Size size) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      themedHost(
+        DefaultThemePacks.sky,
+        false,
+        ThemeStudioScreen(dependencies: fakeDeps()),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  ThemeStudioModel made(WidgetTester tester) =>
+      tester.widget<StudioDeck>(find.byType(StudioDeck)).model;
+
+  for (final size in const [Size(360, 640), Size(390, 844), Size(1240, 900)]) {
     testWidgets('every prop can be seen and changed at ${size.width}', (
       tester,
     ) async {
-      tester.view
-        ..physicalSize = size
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        themedHost(
-          DefaultThemePacks.sky,
-          false,
-          ThemeStudioScreen(dependencies: fakeDeps()),
-        ),
-      );
+      await open(tester, size);
+      await tester.tap(find.text('All').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Design'));
-      await tester.pumpAndSettle();
-
-      final seen = <String>{};
       ScrollPosition list() => tester
           .state<ScrollableState>(
-            find.descendant(
-              of: find.byType(ListView),
-              matching: find.byType(Scrollable),
-            ).first,
+            find
+                .descendant(
+                  of: find.descendant(
+                    of: find.byType(StudioDeck),
+                    matching: find.byType(ListView),
+                  ).first,
+                  matching: find.byType(Scrollable),
+                )
+                .first,
           )
           .position;
       for (final group in PropGroup.values) {
-        final chip = find.widgetWithText(ChoiceChip, group.label);
-        await tester.tap(chip.first);
+        tester
+            .widget<ChoiceChips>(find.byType(ChoiceChips))
+            .onSelected(group.index);
         await tester.pumpAndSettle();
         final wanted = {for (final p in Props.of(group)) p.path};
-        for (var i = 0; i < 120 && !seen.containsAll(wanted); i++) {
+        final seen = <String>{};
+        for (var i = 0; i < 160 && !seen.containsAll(wanted); i++) {
           seen.addAll([
             for (final e in tester.widgetList<PropEditor>(
               find.byType(PropEditor),
@@ -134,7 +295,7 @@ void main() {
               e.prop.path,
           ]);
           final at = list();
-          at.jumpTo(min(at.pixels + 400, at.maxScrollExtent));
+          at.jumpTo(min(at.pixels + 300, at.maxScrollExtent));
           await tester.pump();
         }
         expect(wanted.difference(seen), isEmpty, reason: group.name);
@@ -143,7 +304,76 @@ void main() {
       }
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets('the tools and pages of the picture fit at ${size.width}', (
+      tester,
+    ) async {
+      await open(tester, size);
+      for (final tab in ['Colour', 'Style', 'Feel']) {
+        await tester.tap(find.text(tab).last);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: tab);
+      }
+      for (final tip in ['One chat', 'Controls', 'Dark', 'Light']) {
+        if (find.byTooltip(tip).evaluate().isEmpty) continue;
+        await tester.tap(find.byTooltip(tip));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: tip);
+      }
+    });
   }
+
+  testWidgets('a tap on a part opens its props and changes that part', (
+    tester,
+  ) async {
+    await open(tester, const Size(390, 844));
+    final light = find.byKey(const ValueKey(('picture', Brightness.light)));
+    await tester.tap(
+      find.descendant(of: light, matching: find.byType(SoftSearchField)),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(made(tester).part, StudioPart.field);
+    expect(find.text(StudioPart.field.label), findsOneWidget);
+    expect(
+      find.byKey(ValueKey(ControlProps.field.path)),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('studio-part-close')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FeelPad), findsOneWidget);
+  });
+
+  testWidgets('one drag on the pad moves corners and space, in one step', (
+    tester,
+  ) async {
+    await open(tester, const Size(390, 844));
+    final m = made(tester);
+    final pad = tester.getRect(find.byKey(const ValueKey('feel-pad')));
+    final finger = await tester.startGesture(pad.center);
+    await finger.moveTo(pad.topLeft + const Offset(24, 24));
+    await tester.pump();
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(m.style(ShapeProps.card), lessThan(4));
+    expect(m.style(SpaceProps.scale), greaterThan(1.3));
+    await tester.tap(find.byTooltip('Undo'));
+    await tester.pumpAndSettle();
+    expect(m.draft.changes.isEmpty, isTrue);
+  });
+
+  testWidgets('the handle moves between light and dark', (tester) async {
+    await open(tester, const Size(390, 844));
+    double at() =>
+        tester.getCenter(find.byKey(const ValueKey('studio-split'))).dx;
+    final before = at();
+    await tester.drag(
+      find.byKey(const ValueKey('studio-split')),
+      const Offset(-90, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(at(), lessThan(before - 40));
+  });
 
   testWidgets('a switch in the studio changes the theme', (tester) async {
     final m = model();

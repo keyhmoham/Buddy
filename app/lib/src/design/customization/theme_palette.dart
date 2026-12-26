@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../tokens/app_colors.dart';
 import 'color_codec.dart';
+import '../tokens/design_palette.dart';
 
 /// One selectable color story proposed by a theme pack (settings swatches).
 @immutable
@@ -68,7 +68,7 @@ class ThemePaletteOption {
       ThemePaletteOption(
         id: '${json['id'] ?? ''}',
         label: '${json['label'] ?? json['id'] ?? 'Accent'}',
-        accent: parseColor(json['accent']) ?? AppColors.primary,
+        accent: parseColor(json['accent']) ?? DesignPalette.standardAccent,
         accentDark: parseColor(json['accent_dark']),
         secondary: parseColor(json['secondary'] ?? json['secondary_accent']),
         success: parseColor(json['success']),

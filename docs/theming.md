@@ -49,17 +49,20 @@ who asks for less movement gets none, whatever the theme says.
   "meta": {"id": "user.evening", "name": "Evening", "author": "you"},
   "design": {
     "version": 2,
-    "all":   {"color.accent": "#7A3E9D", "shape.card": 12, "shape.button": 12},
+    "all":   {"shape.card": 12, "shape.button": 12},
     "dark":  {"color.page": "#100A14"},
     "phone": {"space.page": 12}
   },
-  "palettes": [{"id": "plum", "label": "Plum", "accent": "#7A3E9D"}]
+  "accent": "purple"
 }
 ```
 
 * `all`, `light`, `dark`, `phone`, `tablet` and `desktop` are lists of changes.
   What is said for the light wins over what is said for the window, and both
   over what is said for all.
+* `accent` is one of the accents every theme offers (below). `palettes` adds
+  colours of the theme's own to them, each with an `id`, a `label` and an
+  `accent`.
 * `ui` lets a theme draw a part of the app itself, or add a page, with the
   Elpian engine. See `customization/theme_ui_spec.dart`.
 * A file from before (without `design`) is read by `theme_pack_v1.dart` and
@@ -70,6 +73,37 @@ who asks for less movement gets none, whatever the theme says.
 
 A program of a theme runs as the person who put the theme on: it can call the
 node in their name. It never gets their session for another address.
+
+## Accents
+
+`customization/accents.dart` has the 21 accents of every theme: teal, cyan,
+light blue, blue, indigo, deep purple, purple, pink, red, deep orange, orange,
+amber, yellow, lime, light green, green, brown, warm grey, grey, blue grey and
+ink. They are the colour families of
+[Material](https://m2.material.io/design/color/the-color-system.html), with teal
+in the tone the app was designed in. Each has a deeper tone for the light and a
+lighter one for the dark, and the guard moves both until they can be read.
+
+A built-in theme only names the accent it starts with. The one a person picked
+stays when they change between built-in themes; a theme made by someone comes
+with its own.
+
+## Theme Studio
+
+`features/themes` lets a person make a theme without knowing a prop:
+
+* **The picture** (`studio_canvas.dart`) shows real parts of the app, light and
+  dark at once with a line to drag between them. Tapping a part opens only its
+  props (`domain/studio_part.dart`).
+* **Feel** moves many props together: a pad for corners and space, and sliders
+  for depth, glass, voice and movement (`domain/theme_dial.dart`).
+* **Colour** has the accents, any colour, or the colour of a picture. **Style**
+  starts from a theme or takes only its shapes. **All** has every prop, by group
+  and with a search.
+* Every change goes through the guard, so nothing here can break a standard; the
+  shield under the name says when a value was moved and why.
+* Undo and redo cover all of it, and an unfinished theme waits on the device
+  (`data/theme_draft_store.dart`).
 
 ## Where a theme is kept
 
@@ -269,6 +303,7 @@ a page of a document looks like paper in every theme.
 | `surface.blur` | Blur behind glass | 0 | 0 to 40 |
 | `surface.sheen` | Light on the edge of glass | 0 | 0 to 0.6 |
 | `surface.backdrop` | Behind a page | plain | plain, glow |
+| `surface.avatar_fill` | Avatars without a picture | gradient | gradient, flat, accent |
 | `surface.avatar_ring` | Ring of avatars | none | none, line, colours |
 | `surface.shadow_card` | Shadow of cards | 0 | 0 to 1 |
 | `surface.shadow_button` | Shadow of buttons | 0 | 0 to 1 |

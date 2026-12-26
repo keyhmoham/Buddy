@@ -20,6 +20,7 @@ import '../../../../shared/media/video_bubble.dart';
 import 'animated_media.dart';
 import '../../../../design/widgets/corner_clip.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../core/utils/format_bytes.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;
@@ -27,16 +28,6 @@ bool get _audioSupported {
       defaultTargetPlatform == TargetPlatform.iOS ||
       defaultTargetPlatform == TargetPlatform.macOS ||
       defaultTargetPlatform == TargetPlatform.windows;
-}
-
-String humanSize(int b) =>
-    appDigits(_humanSizeText(b));
-
-String _humanSizeText(int b) {
-  if (b <= 0) return '';
-  if (b >= 1 << 30) return '${(b / (1 << 30)).toStringAsFixed(1)} GB';
-  if (b >= 1 << 20) return '${(b / (1 << 20)).toStringAsFixed(1)} MB';
-  return '${(b / 1024).ceil()} KB';
 }
 
 String durationLabel(int ms) =>
@@ -202,7 +193,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
       );
 
   Widget _audio(BuildContext context, BridgedMedia m) {
-    final label = m.durationMs > 0 ? durationLabel(m.durationMs) : humanSize(m.size);
+    final label = m.durationMs > 0 ? durationLabel(m.durationMs) : sizeLabel(m.size);
     if (!_audioSupported) return _file(context, m, Theme.of(context).colorScheme);
     return FutureBuilder<String>(
       future: _url,
@@ -262,7 +253,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             Flexible(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: context.weight(600))),
-                if (m.size > 0) Text(humanSize(m.size), style: TextStyle(color: fg.withValues(alpha: .65), fontSize: context.text.small)),
+                if (m.size > 0) Text(sizeLabel(m.size), style: TextStyle(color: fg.withValues(alpha: .65), fontSize: context.text.small)),
               ]),
             ),
           ]),

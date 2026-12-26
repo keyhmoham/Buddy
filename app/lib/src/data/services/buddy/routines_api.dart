@@ -97,12 +97,4 @@ mixin RoutinesApi on BuddyApi {
         .map(SocialPost.fromJson)
         .toList();
   }
-
-  /// Top post authors by engagement.
-  Future<List<Map<String, dynamic>>> fetchLeaderboard({int limit = 10}) async {
-    final resp =
-        await client.call('posts', 'leaderboard', body: {'limit': limit});
-    final list = (resp.body as Map?)?['leaderboard'] as List? ?? [];
-    return list.whereType<Map<String, dynamic>>().toList();
-  }
 }

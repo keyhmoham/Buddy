@@ -23,6 +23,7 @@ import 'comment_tile.dart';
 import 'post_actions.dart';
 import 'share_post_parts.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/theme/halo_ring_cache.dart';
 
 /// Opens the comments of [post]: a centered modal on wide screens and a
 /// bottom sheet on phones. Readers like, reply to and report comments, their
@@ -137,7 +138,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
       setState(() => _myProfile = me);
       unawaited(_resolveAuthors());
     } catch (_) {
-      // The composer keeps the initials.
+      // The composer keeps the letter.
     }
   }
 
@@ -497,13 +498,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           children: [
             Padding(
               padding: context.insets(const EdgeInsets.only(bottom: 4)),
-              child: AppAvatar(
-                initialsOf(_myProfile?.name ?? _myHandle),
-                color: ThemeRoles.identity(context, _me),
-                radius: 18,
-                avatar: _myProfile?.avatar,
-                identity: _me,
-              ),
+              child: AppAvatar(_myProfile?.name ?? _myHandle, size: 36, avatar: widget.dependencies.sessionController.avatar, identity: HaloRingCache.person(_me)),
             ),
             SizedBox(width: context.space(10)),
             Expanded(

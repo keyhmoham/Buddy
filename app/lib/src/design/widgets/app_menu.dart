@@ -9,12 +9,12 @@ import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
 import '../tokens/app_surfaces.dart';
-import '../tokens/design_palette.dart';
 import 'app_dialog.dart';
 import 'app_sheet.dart';
 import 'glass_surface.dart';
-import 'overlay_panels.dart';
 import '../theme/shapes.dart';
+import '../customization/app_style.dart';
+import 'floating_panel_surface.dart';
 
 /// Opens a compact picker or action list: a bottom sheet on phones and, on
 /// desktop, a floating panel pinned to the control that opened it.

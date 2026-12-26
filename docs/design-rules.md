@@ -1,0 +1,109 @@
+# Design rules
+
+How a page of Buddy looks and behaves. [theming.md](theming.md) says how the
+values are made and what a theme may change; this page says how to use them.
+Rules marked ✓ are held by a test: `test/ui/design_rules_test.dart` reads the
+source, `ui_audit_test.dart` and `theme_matrix_audit_test.dart` draw the pages in
+every theme, and `test/l10n/persian_audit_test.dart` draws them in Persian.
+
+## A page
+
+* **One job, one main button.** What the page is for is its only strong button.
+  Everything else is quiet, or in the one menu of the bar.
+* **The top** is the name and at most three round buttons (`PageTop` on a tab,
+  `PageAppBar` on a page).
+* **Rows stand in cards** (`ListCard`, `AppRow`): picture, name, one line about
+  it, and at the end one thing (a time, a count, a switch or a button).
+* **Sections** have a small title in plain words (`SectionTitle`), never in
+  capitals ✓.
+* **Two levels at most.** Show the few things most people need; the rest is one
+  tap further, not three
+  ([progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/)).
+* **What cannot be used is not shown.** A button without a function, a number
+  nobody measured and an empty module do not belong on a page.
+* **Opening something**: a choice in a menu, a task in a sheet, a thing of its
+  own on a page. `showAppSheet` is a sheet on a phone and a panel on a desktop,
+  and the only way to open one ✓.
+
+## Sizes
+
+| | Values | Asked for as |
+| --- | --- | --- |
+| Text ✓ | 24 title, 20 heading, 16 names, 15 body, 13 second line, 12 notes | `context.text.body` |
+| Weight ✓ | 500 tabs and chips, 600 buttons, 700 names and titles | `context.weight(600)` |
+| Space ✓ | steps of 4; sides of a page 16, of a row 12 | `context.space(8)`, `context.insets(…)` |
+| Corners ✓ | panels and sheets 28, cards 20, fields 16, small boxes 12, buttons and chips round | `context.style.shape(…)` |
+| Touch | at least 44 by 44 | `context.metrics` |
+| Icons ✓ | one set of line icons, `AppIcons` | `context.iconSize(20)` |
+| Width | a column of text is at most 640 wide | `context.metrics` |
+
+Never write the bare number ✓: a theme could not move it, and no standard would
+hold it.
+
+## Colour
+
+* Colours come from `context.palette` and have a job (`card`, `ink`, `soft`,
+  `strong`), so light, dark and every theme are right without more work.
+* The accent marks what is chosen, what is new and the main button. It is not
+  decoration.
+* Text has a contrast of 4.5 to 1, marks 3 to 1 ✓. Colour is never the only sign:
+  a state also has a word or an icon
+  ([WCAG 1.4.1](https://www.w3.org/TR/WCAG22/#use-of-color)).
+* Every built-in theme offers the same 21 accents
+  (`design/customization/accents.dart`). A new theme picks its first one there
+  and brings no list of its own.
+
+## Avatars
+
+`AppAvatar` draws every picture of a person, a bot, a space, a room or a chat,
+`LetterTile` a letter where there is no account behind it. Without a picture
+both show the gradient of their name (`design/tokens/avatar_colors.dart`), the
+same one everywhere, in the theme's shape. No page draws one of its own.
+
+## Profiles
+
+There is one profile, `shared/profile`, for people, bots, spaces, rooms, groups
+and channels, of Decillion and of every messenger:
+
+1. picture, name and one line of status;
+2. up to four actions, the most important first; the rest go to the menu;
+3. modules, always in the order of `ProfilePlace`: facts, media, about, rooms,
+   members, posts, details, note, leave.
+
+What a network or a kind does not have is left out, not shown greyed. A new kind
+of profile is a `ProfileModel` (reads and changes) and a function that turns it
+into a `ProfileView`; it does not get a page or a look of its own.
+
+## States
+
+| State | Part |
+| --- | --- |
+| Loading | `Skeleton…` in the shape of what comes; a spinner only inside a button or a small group |
+| Nothing there | `NothingHere` on a page, `PanelEmpty` in a panel, `SettingsEmpty` in a group: what is missing, why, and the way on |
+| Failed | what went wrong in plain words and a way to try again; what was loaded before stays |
+| Changing | shown at once, taken back with a message when the server refuses |
+| Dangerous | in the danger colour, last on the page, and asked about first (`showAppDialog`) |
+
+## Words
+
+* Short, in sentence case, and about the reader: "Your messages", not "User
+  messages". A button says what it does.
+* No name of a technology, no code of an error without a sentence before it.
+* Every text exists in English and Persian ✓; see
+  [localization.md](localization.md). Layouts use start and end, never left and
+  right.
+
+## Phone, tablet, desktop
+
+* Under 600 wide the places are at the bottom; from there on they are a rail and
+  a list stands beside the page it opens.
+* The same parts and the same order on all sizes; a wide window shows more at
+  once, not something else.
+* A person can make the text larger, so nothing with text in it has a fixed
+  height. All movement stops for a person who asks for less.
+
+## Before a page is done
+
+1. `flutter test test/ui test/l10n test/architecture_test.dart`
+2. Look at it in English and Persian, light and dark, on a phone and in a wide
+   window, empty and with much too long names.

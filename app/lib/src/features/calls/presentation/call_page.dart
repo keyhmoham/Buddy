@@ -6,14 +6,12 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/avatar_face.dart';
-import '../../../design/widgets/halo_avatar.dart';
 import '../../../shared/app_dependencies.dart';
 import 'call_service.dart';
 import 'rtc_session.dart';
 import '../../../design/widgets/corner_clip.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// Full-screen call UI: ringing / active / ended with WebRTC media when
 /// [CallService.mediaSupported].
@@ -342,27 +340,7 @@ class _CallPageState extends State<CallPage> {
                   : Column(
                       children: [
                         const Spacer(),
-                        Builder(builder: (context) {
-                          const radius = 48.0;
-                          final size = radius * 2;
-                          final corners = context.avatarBorderRadius(size);
-                          return HaloRing(
-                            pad: 3,
-                            borderRadius: corners,
-                            child: AvatarFace(
-                              size: size,
-                              borderRadius: corners,
-                              backgroundColor: ThemeRoles.wellFill(context),
-                              child: Icon(
-                                widget.video
-                                    ? AppIcons.video
-                                    : AppIcons.phone,
-                                size: context.iconSize(40),
-                                color: ThemeRoles.wellInk(context),
-                              ),
-                            ),
-                          );
-                        }),
+                        AppAvatar(widget.peerLabel, size: 96),
                         SizedBox(height: context.space(20)),
                         Text(widget.peerLabel,
                             style: TextStyle(

@@ -111,14 +111,6 @@ class Workspace {
     lastSenderName: lastSenderName,
     lastAt: lastAt,
   );
-
-  String get initials {
-    final parts = name.split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
-    if (parts.isEmpty) return 'W';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
-        .toUpperCase();
-  }
 }
 
 /// A room inside a workspace.
@@ -154,3 +146,33 @@ class WorkspaceRoom {
   );
 }
 
+
+/// Someone in a space: a person, or the account of an agent.
+class SpaceMember {
+  const SpaceMember({
+    required this.id,
+    required this.handle,
+    this.kind = 'user',
+    this.role = 'member',
+    this.avatar = '',
+  });
+
+  final String id;
+  final String handle;
+  final String kind;
+
+  /// "owner", "admin", "member" or "guest".
+  final String role;
+  final String avatar;
+
+  bool get isPerson => kind != 'bot';
+  bool get isOwner => role == 'owner';
+
+  factory SpaceMember.fromJson(Map<String, dynamic> json) => SpaceMember(
+    id: '${json['member_id'] ?? json['account_id'] ?? json['id'] ?? ''}',
+    handle: json['handle'] as String? ?? '',
+    kind: json['kind'] as String? ?? 'user',
+    role: json['role'] as String? ?? 'member',
+    avatar: '${json['avatar'] ?? ''}',
+  );
+}

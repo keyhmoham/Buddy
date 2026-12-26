@@ -7,13 +7,14 @@ import '../../design/customization/default_theme_packs.dart';
 import '../../design/customization/props/shape_props.dart';
 import '../../design/customization/theme_pack.dart';
 import '../../design/customization/theme_pack_controller.dart';
-import '../../design/customization/theme_resolver.dart';
 import '../../design/theme/app_settings.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import 'card_frame.dart';
 import 'governance_cards.dart';
 import '../../design/theme/shapes.dart';
+import '../../design/customization/theme_pack_codec.dart';
+import '../../design/customization/app_style.dart';
 
 /// What the app looked like before a card changed it, for Undo.
 class _Before {
@@ -112,7 +113,7 @@ class _AgUiThemeState extends State<AgUiTheme> {
       } else if (pack == null && a != null) {
         final out = await a.invoke('themes', 'get', {'theme': _target});
         final raw = out is Map ? '${out['pack_json'] ?? ''}' : '';
-        pack = ThemePack.tryDecode(raw);
+        pack = ThemePackCodec.tryDecode(raw);
         botId = _target;
         if (pack == null) {
           throw const FormatException('That theme could not be found.');

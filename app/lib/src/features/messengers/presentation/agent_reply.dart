@@ -18,6 +18,7 @@ import '../../tools/presentation/connect/mcp_login_card.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import 'reply_blocks.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../shared/rich_text/rich_post_inline.dart';
 
 /// How an agent's reply reaches the node's own features: the signed actions behind an AG-UI
 /// approval, the sign-in of an app, the files and pages an agent delivered. Without it (a

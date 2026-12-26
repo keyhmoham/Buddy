@@ -12,7 +12,6 @@ import '../../../../design/customization/props/text_props.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/theme/telegram_chat_style.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/page_parts.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_group.dart';
@@ -25,14 +24,16 @@ import '../../../assistant/presentation/assistant_common.dart' show askText;
 import '../../../conversation/presentation/room_chat_actions.dart';
 import '../../../conversation/presentation/widgets/body_framing.dart';
 import '../plugins/chat_kit.dart';
-import '../profile/profile_widgets.dart';
+import '../profile/profile_words.dart';
 import '../row_avatar.dart';
 import 'bot_widgets.dart';
 import 'media_view.dart';
 import 'message_ops.dart';
 import 'message_text.dart';
 import 'place_bubble.dart';
-import 'timeline.dart';
+import 'message_rules.dart';
+import '../../../../design/widgets/page_metrics.dart';
+import '../../../../core/utils/format_bytes.dart';
 
 /// The account id [RoomChat] is told is the signed-in person: every message the network says is
 /// the person's own is given this sender.
@@ -321,7 +322,7 @@ class BridgedChatActions extends RoomChatActions {
   }) async {
     final max = _caps.maxFileBytes;
     if (max > 0 && bytes.length > max) {
-      throw StateError('That file is larger than this network takes (${humanSize(max)}).');
+      throw StateError('That file is larger than this network takes (${sizeLabel(max)}).');
     }
     final f = UploadedFile(id: 'pending-${++_n}', name: name, mime: mime, size: bytes.length, bytes: bytes, voice: voice, durationMs: durationMs, waveform: waveform);
     pending[f.id] = f;
@@ -388,4 +389,4 @@ String bridgedStatusLine(BuildContext context, BridgedChat chat, String network,
 
 /// A chat's face in its own header, with the badge of its network.
 Widget bridgedFace(BridgedChat chat, ChatSummary summary, double size) =>
-    WithNetwork(network: chat.platform, size: size, child: ChatAvatar(chat: summary, radius: size / 2));
+    WithNetwork(network: chat.platform, size: size, child: ChatAvatar(chat: summary, size: size));

@@ -54,6 +54,7 @@ import 'godot_web_surface.dart'
     if (dart.library.ui_web) 'godot_web_surface_web.dart';
 import 'scene_dsl.dart';
 import 'scene_taps.dart';
+import 'godot_transport.dart';
 
 /// Owns a scene's engine controller and its built nodes across rebuilds.
 ///

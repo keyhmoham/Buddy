@@ -6,12 +6,13 @@ import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
-import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/page_parts.dart';
 import '../widgets/avatar.dart';
 import 'rich_post_blocks.dart';
-import 'rich_post_content.dart';
 import 'rich_post_inline.dart';
+import '../../design/widgets/surface_box.dart';
+import 'post_links.dart';
+import '../../core/utils/capitalized.dart';
 
 class CalloutCard extends StatelessWidget {
   const CalloutCard({
@@ -36,14 +37,10 @@ class CalloutCard extends StatelessWidget {
       'important' => scheme.error,
       _ => scheme.primary,
     };
-    final label = tone.isEmpty ? context.l10n.note : tone[0].toUpperCase() + tone.substring(1);
+    final label = tone.isEmpty ? context.l10n.note : capitalized(tone);
     return Container(
       padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .08),
-        borderRadius: context.corners(12),
-        border: BorderDirectional(start: BorderSide(color: color, width: 3)),
-      ),
+      decoration: sideLineBox(fill: color.withValues(alpha: .08), corners: context.corners(12), line: color),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
             style: TextStyle(
@@ -116,16 +113,11 @@ class InfoCard extends StatelessWidget {
 /// A feed post shared into a chat (a `:::post` directive): a "Forwarded
 /// from" tag naming its author, who opens on a tap, over the post itself.
 class ForwardedPost extends StatelessWidget {
-  const ForwardedPost(this.data,
-      {required this.headers,
-      required this.resolveUrl,
-      this.onLinkTap,
-      this.depth = 0});
+  const ForwardedPost(this.data, {super.key, required this.child});
   final Map<String, dynamic> data;
-  final Map<String, String> headers;
-  final String Function(String url) resolveUrl;
-  final Future<void> Function(String link)? onLinkTap;
-  final int depth;
+
+  /// The post itself.
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -137,15 +129,10 @@ class ForwardedPost extends StatelessWidget {
         : handle.isNotEmpty
             ? '@$handle'
             : context.l10n.aPost3;
-    final body = '${data['body'] ?? ''}';
     return Container(
       width: double.infinity,
       padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 6)),
-      decoration: BoxDecoration(
-        color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: context.corners(16),
-        border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
-      ),
+      decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: context.corners(16), line: scheme.primary),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         ForwardedTag(
           name: name,
@@ -157,11 +144,7 @@ class ForwardedPost extends StatelessWidget {
               : () => PostLinks.open(context, authorId, handle),
         ),
         SizedBox(height: context.space(8)),
-        RichPostContent(body,
-            headers: headers,
-            resolveUrl: resolveUrl,
-            onLinkTap: onLinkTap,
-            depth: depth + 1),
+        child,
       ]),
     );
   }
@@ -186,12 +169,6 @@ class ForwardedTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final initial = (handle.isNotEmpty ? handle : name)
-        .replaceAll('@', '')
-        .characters
-        .take(1)
-        .toString()
-        .toUpperCase();
     return Tooltip(
       message: onTap == null ? '' : context.l10n.openNamed(handle.isEmpty ? name : '@$handle'),
       child: Material(
@@ -203,29 +180,7 @@ class ForwardedTag extends StatelessWidget {
           child: Padding(
             padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(4, 3, 10, 3)),
             child: Row(children: [
-              Builder(builder: (context) {
-                const radius = 10.0;
-                final size = radius * 2;
-                final corners = context.avatarBorderRadius(size);
-                final picture = Avatars.of(avatar);
-                return HaloRing(
-                  pad: 1.5,
-                  identity: HaloRingCache.person(authorId),
-                  borderRadius: corners,
-                  child: AvatarFace(
-                    size: size,
-                    borderRadius: corners,
-                    backgroundColor: scheme.primary.withValues(alpha: .2),
-                    foregroundImage: picture,
-                    onImageError: picture == null ? null : (_, __) {},
-                    child: Text(initial,
-                        style: TextStyle(
-                            fontSize: context.text.small,
-                            fontWeight: context.weight(700),
-                            color: scheme.primary)),
-                  ),
-                );
-              }),
+              AppAvatar(name, size: 20, avatar: avatar, identity: HaloRingCache.person(authorId)),
               SizedBox(width: context.space(6)),
               Icon(AppIcons.forwardTo, size: context.iconSize(14), color: scheme.primary),
               SizedBox(width: context.space(4)),

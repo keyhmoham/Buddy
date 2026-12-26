@@ -21,21 +21,12 @@ import 'dart:js_interop_unsafe';
 
 import 'package:flutter/foundation.dart';
 
-import 'godot_binding.dart';
+import 'godot_transport.dart';
 import 'protocol.dart';
 
 /// Construct the web transport. Called by the conditional import in
 /// `godot_binding.dart`, so nothing has to be installed by hand.
 GodotBinding? createWebGodotBinding() => WebGodotBinding();
-
-/// Install this binding as the web factory.
-///
-/// Redundant now that `godot_binding.dart` resolves the transport through a
-/// conditional import; kept for an embedder that wants to force it (or install
-/// a subclass) before the first `Scene3D` builds.
-void installWebGodotBinding() {
-  webGodotBindingFactory = WebGodotBinding.new;
-}
 
 // The queue and reply slot live on the page, not in Dart, so the Godot export
 // (which sees only JavaScript) can reach them without a Dart round trip. They

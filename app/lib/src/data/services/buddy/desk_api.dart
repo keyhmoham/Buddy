@@ -1,27 +1,12 @@
 import 'dart:async';
 
 import '../../../domain/models/room_message.dart';
-import '../../../domain/models/widget_dsl.dart';
-import '../buddy_service.dart';
 import 'agents_api.dart';
 import 'buddy_api.dart';
+import '../../../domain/models/bot_entity_keys.dart';
 
 /// The desk of a room.
 mixin DeskApi on BuddyApi, AgentsApi {
-  /// Fetch the live desk-widget DSLs of every app installed in a room.
-  Future<List<DeskWidgetDsl>> fetchRoomWidgets(
-      String spaceId, String roomId) async {
-    final resp = await client.call('spaces', 'widget_list', body: {
-      'space': spaceId,
-      if (roomId.isNotEmpty) 'room': roomId,
-    });
-    final list = (resp.body as Map?)?['widgets'] as List? ?? [];
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(DeskWidgetDsl.fromWidgetListEntry)
-        .toList();
-  }
-
   /// Run a widget action against an app's backend VM. The action is sent as
   /// a static ask request and the backend reply is returned.
   Future<String> widgetAction(String spaceId, String botId, String op,
@@ -44,17 +29,6 @@ mixin DeskApi on BuddyApi, AgentsApi {
       if (payload.isNotEmpty) 'payload': payload,
     });
     return ((resp.body as Map?)?['id'] as String?) ?? '';
-  }
-
-  Future<List<Packet>> fetchPackets(
-      {String? peer, int limit = 50, int offset = 0}) async {
-    final resp = await client.call('message', 'list', body: {
-      if (peer != null && peer.isNotEmpty) 'peer': peer,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
-    final list = (resp.body as Map?)?['messages'] as List? ?? [];
-    return list.whereType<Map<String, dynamic>>().map(Packet.fromJson).toList();
   }
 
   Future<List<Packet>> fetchPendingRequests(

@@ -228,6 +228,18 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
         body: {'peer': peer});
   }
 
+  /// Pins [chat], whatever kind it is, or takes its pin off.
+  Future<void> setPinned(ChatSummary chat, bool pinned) => chat.direct
+      ? pinChat(chat.peer?.id ?? chat.roomId, pinned)
+      : pinProject(chat.spaceId, pinned);
+
+  /// Mutes [chat], whatever kind it is, or lets it be heard again.
+  Future<void> setMuted(ChatSummary chat, bool muted) => notifyMute(
+    space: chat.direct ? '' : chat.spaceId,
+    peer: chat.direct ? chat.peer?.id ?? chat.roomId : '',
+    muted: muted,
+  );
+
   /// Deletes a direct chat for the caller only (`users.dm_delete`).
   Future<void> clearChat(String peer) async {
     await client.call('users', 'dm_delete', body: {'peer': peer});

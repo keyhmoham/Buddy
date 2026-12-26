@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../../design/theme/halo_ring_cache.dart';
 import '../../../../design/theme/theme_chrome.dart';
-import '../../../../design/tokens/theme_roles.dart';
-import '../../../../design/widgets/halo_avatar.dart';
 import '../../../../domain/models/bot.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
@@ -118,40 +116,15 @@ class _OrbitAvatar extends StatelessWidget {
   final String userId;
 
   @override
-  Widget build(BuildContext context) => _mark(context);
-
-  Widget _mark(BuildContext context) {
+  Widget build(BuildContext context) {
     final bot = item.bot;
-    // Face diameter stays [size]; HaloRing (inside BotAvatar / here) sits outside.
-    final face = size / 2;
-    if (bot != null) {
-      return BotAvatar(bot: bot, radius: face);
-    }
-    final picture = Avatars.of(item.avatar);
-    final initial = item.label.trim().isEmpty
-        ? '?'
-        : item.label.trim().characters.first.toUpperCase();
-    final personId =
-        item.keyId.startsWith('p:') ? item.keyId.substring(2) : item.keyId;
-    final corners = context.avatarBorderRadius(size);
-    return HaloRing(
-      identity: HaloRingCache.person(personId),
-      accent: scheme.secondary,
-      borderRadius: corners,
-      child: AvatarFace(
-        size: size,
-        borderRadius: corners,
-        foregroundImage: picture,
-        onImageError: picture == null ? null : (_, __) {},
-        backgroundColor: ThemeRoles.wellFill(context),
-        child: picture != null
-            ? null
-            : Text(initial,
-                style: TextStyle(
-                    fontSize: size * .4,
-                    fontWeight: context.weight(700),
-                    color: ThemeRoles.wellInk(context))),
-      ),
+    if (bot != null) return BotAvatar(bot: bot, size: size);
+    final id = item.keyId;
+    return AppAvatar(
+      item.label,
+      size: size,
+      avatar: item.avatar,
+      identity: HaloRingCache.person(id.startsWith('p:') ? id.substring(2) : id),
     );
   }
 }

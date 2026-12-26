@@ -8,6 +8,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../../design/customization/theme_pack.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/theme/app_settings.dart';
+import '../../../design/customization/theme_pack_codec.dart';
 
 /// Session-scoped theme sync (`auth.session_metadata_*` `/theming`).
 ///
@@ -153,12 +154,12 @@ class SessionThemeSync {
   static ThemePack? _packOf(Map<String, dynamic> theming) {
     final raw = theming['pack_json'];
     if (raw is String && raw.isNotEmpty) {
-      return ThemePack.tryDecode(raw);
+      return ThemePackCodec.tryDecode(raw);
     }
     final pack = theming['pack'] ?? theming['theme'];
     if (pack is Map) {
       try {
-        return ThemePack.fromJson(pack.cast<String, dynamic>());
+        return ThemePackCodec.fromJson(pack.cast<String, dynamic>());
       } catch (_) {}
     }
     return null;

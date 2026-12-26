@@ -3,13 +3,15 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/theme/halo_ring_cache.dart';
+import '../../../shared/rich_text/post_links.dart';
+import '../../../core/l10n/when.dart';
 
 /// The name a comment's author goes by: their display name, else their
 /// @handle — never their account id.
@@ -18,30 +20,6 @@ String commentAuthorName(SocialPost c) => c.authorName.isNotEmpty
     : c.authorHandle.isNotEmpty
     ? '@${c.authorHandle}'
     : appL10n.member;
-
-/// Up to two initials of [name] ("Ada Lovelace" → "AL", "@ada" → "A").
-String initialsOf(String name) {
-  final words = name
-      .replaceAll(RegExp(r'[@_.\-]+'), ' ')
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty)
-      .toList();
-  if (words.isEmpty) return '?';
-  return words.take(2).map((w) => w.characters.first.toUpperCase()).join();
-}
-
-String _timeAgo(DateTime t) =>
-    appDigits(_timeAgoText(t));
-
-String _timeAgoText(DateTime t) {
-  final d = DateTime.now().difference(t);
-  if (d.inMinutes < 1) return 'now';
-  if (d.inMinutes < 60) return '${d.inMinutes}m';
-  if (d.inHours < 24) return '${d.inHours}h';
-  if (d.inDays < 7) return '${d.inDays}d';
-  return '${d.inDays ~/ 7}w';
-}
 
 /// One comment: its author's picture, a soft bubble with their name, the
 /// time and the text, and a row of actions beneath it.
@@ -90,13 +68,7 @@ class CommentTile extends StatelessWidget {
             InkWell(
               onTap: openAuthor,
               customBorder: const CircleBorder(),
-              child: AppAvatar(
-                initialsOf(name),
-                color: ThemeRoles.identity(context, comment.authorId),
-                radius: 17,
-                avatar: comment.authorAvatar,
-                identity: comment.authorId,
-              ),
+              child: AppAvatar(name, size: 34, avatar: comment.authorAvatar, identity: HaloRingCache.person(comment.authorId)),
             ),
             SizedBox(width: context.space(10)),
             Expanded(
@@ -146,7 +118,7 @@ class CommentTile extends StatelessWidget {
                               ],
                               SizedBox(width: context.space(6)),
                               Text(
-                                '· ${_timeAgo(comment.createdAt)}',
+                                '· ${agoOf(context, comment.createdAt)}',
                                 style: muted,
                               ),
                             ],

@@ -9,7 +9,7 @@ import '../../../design/tokens/app_icons.dart';
 import 'admin_cards.dart';
 import 'admin_model_editors.dart';
 import 'admin_widgets.dart';
-import '../../../design/tokens/design_palette.dart';
+import '../../../design/customization/app_style.dart';
 
 class PromptEditor extends StatefulWidget {
   const PromptEditor({super.key, required this.value, required this.onSave});

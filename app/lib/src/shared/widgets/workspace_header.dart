@@ -7,10 +7,9 @@ import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_menu.dart';
-import '../../design/widgets/avatar_face.dart';
 import '../../design/widgets/chat_parts.dart';
-import '../../design/widgets/halo_avatar.dart';
 import 'floating_app_bar_layout.dart';
+import 'avatar.dart';
 
 /// Icon buttons inside the short pill: the theme's 48px target would force
 /// the bar taller than the avatar. Shape / ink follow the active pack.
@@ -232,39 +231,19 @@ class WorkspaceHeader extends StatelessWidget {
         if (onOpenWidgetsLibrary != null) SizedBox(width: context.space(4)),
         Builder(
           builder: (context) {
-            final ar = FloatingAppBarLayout.avatarRadius;
-            final size = ar * 2;
-            final corners = context.avatarBorderRadius(size);
-            final circular = corners.topLeft.x >= ar * .95;
-            final face = AvatarFace(
-              size: size,
-              borderRadius: corners,
-              backgroundColor: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: .18),
-              foregroundImage: avatar,
-              onImageError: avatar == null ? null : (_, __) {},
-              child: Text(
-                handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
-                style: TextStyle(
-                  fontSize: context.text.small,
-                  fontWeight: context.weight(700),
-                  height: 1,
-                ),
-              ),
-            );
+            final size = FloatingAppBarLayout.avatarRadius * 2;
             return Tooltip(
               message: context.l10n.data(profileTooltip),
               child: InkWell(
                 onTap: () => onOpenProfile!(context),
-                customBorder: circular
-                    ? const CircleBorder()
-                    : context.style.shapeOf(corners),
-                child: HaloRing(
-                  pad: 1.8,
+                customBorder: context.style.shapeOf(
+                  context.avatarBorderRadius(size),
+                ),
+                child: AppAvatar(
+                  handle,
+                  size: size,
+                  image: avatar,
                   identity: HaloRingCache.person(accountId),
-                  borderRadius: corners,
-                  child: face,
                 ),
               ),
             );
@@ -368,7 +347,6 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final iconStyle = _barIconStyle(context);
     return Material(
       color: context.surfaceColor(SurfaceRole.pane),
@@ -472,28 +450,8 @@ class _AnchoredWorkspaceBar extends StatelessWidget {
                       ),
                       child: InkWell(
                         onTap: () => onOpenProfile!(context),
-                        customBorder: const CircleBorder(),
-                        child: HaloRing(
-                          pad: 1.5,
-                          identity: HaloRingCache.person(accountId),
-                          borderRadius: context.corners(16),
-                          child: AvatarFace(
-                            size: 32,
-                            borderRadius: context.corners(16),
-                            backgroundColor: scheme.primary.withValues(
-                              alpha: .18,
-                            ),
-                            foregroundImage: avatar,
-                            onImageError: avatar == null ? null : (_, __) {},
-                            child: Text(
-                              handle.isEmpty ? 'ME' : handle[0].toUpperCase(),
-                              style: TextStyle(
-                                fontSize: context.text.small,
-                                fontWeight: context.weight(700),
-                              ),
-                            ),
-                          ),
-                        ),
+                        customBorder: context.style.shapeOf(context.avatarBorderRadius(32)),
+                        child: AppAvatar(handle, size: 32, image: avatar, identity: HaloRingCache.person(accountId)),
                       ),
                     ),
                   ),

@@ -78,6 +78,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
     final image = widget.dependencies.service.avatarImage(space?.avatar ?? '');
     final members = _memberCount(space?.id ?? '');
     return FloatingChatHeader(
+      onTap: space == null ? null : _openSpaceProfile,
       onRoom: () => scaffoldKey.currentState?.openDrawer(),
       roomTooltip: context.l10n.roomsAndWorkspace,
       title: name,
@@ -96,14 +97,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
         onPressed: widget.onBackToFeed == null ? goHome : _leaveToFeed,
         icon: const Icon(AppIcons.chevronBack),
       ),
-      avatarBuilder: (size) => AvatarFace(
-        size: size,
-        borderRadius: context.avatarBorderRadius(size),
-        backgroundColor: Colors.transparent,
-        foregroundImage: image,
-        onImageError: image == null ? null : (_, __) {},
-        child: LetterTile(name.isEmpty ? 'S' : name, size: size),
-      ),
+      avatarBuilder: (size) => AppAvatar(name.isEmpty ? 'S' : name, size: size, image: image),
       actions: [
         if (room != null)
         for (final a in _roomMenu(context))
@@ -177,26 +171,24 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       showFloatingPanel(context, child, maxWidth: maxWidth);
 
   @override
-  void _openSpaceSettings() {
-    final sp = session.spaceFor(workspace);
-    if (sp == null) return;
-    _sheet(
+  Future<void> _openSpaceProfile() async {
+    final space = session.spaceFor(workspace);
+    if (space == null) return;
+    final closed = await openProfile<String>(
       context,
-      SpaceSettingsPanel(
+      (_) => SpaceProfilePage(
         dependencies: widget.dependencies,
-        space: sp,
-        onUpdated: (updated) {
+        spaceId: space.id,
+        name: space.name,
+        onSearch: () => _search(context),
+        onChanged: (changed) {
           session.loadWorkspaces();
-          if (updated.id != session.activeSpaceId && mounted) {
-            switchWorkspace(updated.name, spaceId: updated.id);
+          if (changed.name != workspace && mounted) {
+            switchWorkspace(changed.name, spaceId: changed.id);
           }
         },
-        onExit: () {
-          Navigator.of(context).pop();
-          session.loadWorkspaces();
-        },
       ),
-      maxWidth: 880,
     );
+    if (closed == leftSpace) session.loadWorkspaces();
   }
 }

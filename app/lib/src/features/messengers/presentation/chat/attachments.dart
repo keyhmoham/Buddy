@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/l10n.dart';
@@ -19,9 +18,6 @@ class PickedAttachment {
   final String mime;
 }
 
-/// How a file is chosen. A test gives its own.
-typedef AttachmentPicker = Future<PickedAttachment?> Function(AttachmentKind kind);
-
 enum AttachmentKind { media, file }
 
 const _extMime = {
@@ -35,30 +31,6 @@ const _extMime = {
 
 /// The media type of a file name; octet-stream when it is not known.
 String mimeOfName(String name) => _extMime[name.contains('.') ? name.split('.').last.toLowerCase() : ''] ?? 'application/octet-stream';
-
-/// The app's own picker: the system file dialog.
-Future<PickedAttachment?> pickAttachment(AttachmentKind kind) async {
-  final XFile? f = await openFile(acceptedTypeGroups: [
-    if (kind == AttachmentKind.media)
-      XTypeGroup(label: appL10n.photosAndVideos, extensions: ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'mp4', 'mov', 'webm'], mimeTypes: ['image/*', 'video/*'], uniformTypeIdentifiers: ['public.image', 'public.movie']),
-  ]);
-  if (f == null) return null;
-  final bytes = await f.readAsBytes();
-  final name = f.name.isEmpty ? 'file' : f.name;
-  final mime = (f.mimeType != null && f.mimeType!.isNotEmpty) ? f.mimeType! : mimeOfName(name);
-  return PickedAttachment(bytes: bytes, name: name, mime: mime);
-}
-
-/// Why a file cannot be sent to this chat, or null when it can.
-String? attachmentProblem(PickedAttachment a, BridgedCaps caps, String platformName) {
-  if (!caps.files) return appL10n.doesNotTakeFilesInThis(platformName);
-  if (caps.maxFileBytes > 0 && a.bytes.length > caps.maxFileBytes) {
-    final mb = (caps.maxFileBytes / (1 << 20)).toStringAsFixed(caps.maxFileBytes >= 10 << 20 ? 0 : 1);
-    return appL10n.thatFileIsTooBigFor(platformName, mb);
-  }
-  if (a.bytes.isEmpty) return appL10n.thatFileIsEmpty;
-  return null;
-}
 
 /// What a person typed into the poll form.
 class PollDraft {

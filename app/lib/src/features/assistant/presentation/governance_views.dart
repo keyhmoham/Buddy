@@ -4,11 +4,11 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
+import '../../../design/widgets/page_tiles.dart';
 
 /// A project's saved credentials, shown in its settings: names and lengths,
 /// never values.
@@ -200,19 +200,7 @@ class _SecretsViewState extends State<SecretsView> {
                 for (final s in secrets)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
-                    leading: Builder(builder: (context) {
-                      const size = 40.0;
-                      final corners = context.avatarBorderRadius(size);
-                      return AvatarFace(
-                        size: size,
-                        borderRadius: corners,
-                        backgroundColor: ThemeRoles.wellFill(context),
-                        child: Icon(
-                          AppIcons.keyRound,
-                          color: ThemeRoles.wellInk(context),
-                        ),
-                      );
-                    }),
+                    leading: const IconTile(AppIcons.keyRound, size: 40),
                     title: Text(
                       '${s['name']}',
                       style: TextStyle(fontWeight: context.weight(700)),

@@ -7,8 +7,8 @@ import '../../core/l10n/l10n.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_colors.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/design_palette.dart';
 import 'app_inputs.dart';
+import '../customization/app_style.dart';
 
 /// A password entry with a generator, a copy button and a strength meter.
 class AppPasswordField extends StatefulWidget {

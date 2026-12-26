@@ -89,7 +89,7 @@ const adminPaletteSize = 6;
 /// turned around the colour wheel.
 List<Color> adminPalette(BuildContext context) {
   final scheme = Theme.of(context).colorScheme;
-  final identity = ThemeRoles.identity(context, 'admin');
+  final identity = ThemeRoles.identity(context);
   final palette = <Color>[];
   void add(Color c) {
     if (!palette.contains(c)) palette.add(c);

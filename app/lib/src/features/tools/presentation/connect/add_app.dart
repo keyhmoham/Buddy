@@ -295,8 +295,7 @@ class _AddAppDialogState extends State<AddAppDialog> {
                     name: t.name.isEmpty ? t.id : t.name,
                     kind: 'tool',
                     avatar: t.avatar,
-                    radius: 14,
-                  ),
+                    size: 28),
                   title: Text(t.name.isEmpty ? t.id : t.name),
                   subtitle: Text(personalApp(t.auth)
                       ? context.l10n.signInWithYourOwnAccount

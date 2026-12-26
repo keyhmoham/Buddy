@@ -15,8 +15,8 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../shared/files/file_types.dart';
 import '../data/workspace_files.dart';
 import 'file_actions.dart';
-import 'file_viewer.dart' show formatBytes;
 import '../../../design/theme/shapes.dart';
+import '../../../core/utils/format_bytes.dart';
 
 /// The largest file uploaded from here.
 const _uploadLimit = 48 << 20;

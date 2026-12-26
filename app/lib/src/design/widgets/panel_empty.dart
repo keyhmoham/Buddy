@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/style_context.dart';
-import '../tokens/design_palette.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
+import '../customization/app_style.dart';
 
 /// Nothing to show in a panel, a tab or a pane: an icon, what is missing, and
 /// a line on it. [compact] is for side rails and narrow panes.

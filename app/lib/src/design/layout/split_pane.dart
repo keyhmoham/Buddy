@@ -76,7 +76,6 @@ class SplitPaneState extends State<SplitPane> {
   /// The handle's grab area, centered on the 1dp line between the panes.
   static const double _grab = 13;
   static const double _line = 1;
-  static const double keyStep = 16;
 
   PaneLayout get _layout => widget.layout ?? PaneLayout.instance;
 

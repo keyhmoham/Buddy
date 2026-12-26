@@ -40,7 +40,6 @@ import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import '../../workspace/presentation/workspace_library.dart';
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
-import 'bridged_chat_view.dart';
 import 'bridged_summary.dart';
 import 'chat/attachments.dart';
 import 'chat/bot_widgets.dart';
@@ -52,14 +51,15 @@ import 'chat/room_adapter.dart';
 import 'chat_clear.dart';
 import 'chat_media_list.dart';
 import 'chat_search_screen.dart';
-import 'found/found_actions.dart';
 import 'found/found_sheets.dart';
 import 'found/messenger_links.dart';
 import 'found/network_search.dart';
-import 'groups/group_info_page.dart';
+import 'profile/group_profile.dart';
 import 'mini_app/mini_app_page.dart';
 import 'mini_app/telegram_links.dart';
-import 'profile/profile_page.dart';
+import 'profile/chat_profile.dart';
+import '../../../domain/models/found_at.dart';
+import 'found/found_page.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';
@@ -91,7 +91,6 @@ class BridgedRoomPage extends StatefulWidget {
     this.platformName,
     this.plugins,
     this.richHost = const AgentRichHost(),
-    this.deskBuilder,
     this.openUrl,
     this.embedded = false,
   });
@@ -104,7 +103,6 @@ class BridgedRoomPage extends StatefulWidget {
   final String? platformName;
   final MessengerPluginHost? plugins;
   final AgentRichHost richHost;
-  final Widget Function(BuildContext context, String spaceId, String roomId, String title)? deskBuilder;
   final Future<void> Function(Uri url)? openUrl;
   final bool embedded;
 
@@ -118,12 +116,28 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         _BridgedRoomPageAgents,
         _BridgedRoomPageBots,
         _BridgedRoomPageLibrary {
+  /// The page of another chat of the same account.
+  Widget _pageOf(String id) => PlaceAccent(
+        ColorProps.chat,
+        child: BridgedRoomPage(
+          dependencies: widget.dependencies,
+          repo: widget.repo,
+          api: widget.api,
+          chatId: id,
+          agents: widget.agents,
+          platformName: widget.platformName,
+          plugins: widget.plugins,
+          richHost: widget.richHost,
+          openUrl: widget.openUrl,
+        ),
+      );
+
   /// A thread started under a message is a chat of its own: it opens next to this one.
   @override
   void _openThread(String id) {
     if (!mounted || widget.repo.chat(id) == null) return;
     unawaited(Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => PlaceAccent(ColorProps.chat, child: BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl)),
+      builder: (_) => _pageOf(id),
     )));
   }
 
@@ -144,7 +158,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
       if (id.isNotEmpty && id != widget.chatId && widget.repo.chat(id) != null) {
         // The network gave the joined chat another id: the page follows it.
         await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-          builder: (_) => PlaceAccent(ColorProps.chat, child: BridgedRoomPage(dependencies: widget.dependencies, repo: widget.repo, api: widget.api, chatId: id, agents: widget.agents, platformName: widget.platformName, plugins: widget.plugins, richHost: widget.richHost, deskBuilder: widget.deskBuilder, openUrl: widget.openUrl)),
+          builder: (_) => _pageOf(id),
         ));
         return;
       }
@@ -208,7 +222,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final api = widget.api;
     if (api is! MessengerFinder || messengerLinkOf(u) == null) return false;
     final links = _links ??= NetworkSearch(widget.repo, api as MessengerFinder);
-    return FoundActions(widget.dependencies, links).openLink(context, u, login: _chat?.loginId ?? '');
+    return foundActions(widget.dependencies, links).openLink(context, u, login: _chat?.loginId ?? '');
   }
 
   @override
@@ -262,7 +276,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   /// Opens the direct chat made from a participant's profile.
   Future<void> _openDirect(String chatId) async {
     var chat = widget.repo.chat(chatId);
-    final deps = widget.dependencies;
     if (chat == null) {
       // A chat with nothing in it yet is not in the network's list: it is read by itself.
       try {
@@ -276,7 +289,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     }
     if (!mounted) return;
     await Navigator.of(context).push<void>(MaterialPageRoute(
-      builder: (_) => PlaceAccent(ColorProps.chat, child: BridgedChatView(dependencies: deps, chat: summaryOfBridged(chat!, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? ''))),
+      builder: (_) => _pageOf(chatId),
     ));
   }
 

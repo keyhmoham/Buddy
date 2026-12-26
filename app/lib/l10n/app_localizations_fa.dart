@@ -5909,32 +5909,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get couldNotOpenThatLink => 'آن پیوند باز نشد.';
 
   @override
-  String get couldNotReadThatFile => 'آن فایل خوانده نشد.';
-
-  @override
-  String deleteMessages(num count) {
-    final intl.NumberFormat countNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String countString = countNumberFormat.format(count);
-
-    return '$countString پیام حذف شود؟';
-  }
-
-  @override
-  String itIsRemovedForEveryoneIn2(Object platformName) {
-    return 'برای همه‌ی افراد این گفتگو در $platformName حذف می‌شود.';
-  }
-
-  @override
-  String agentDesk(Object title) {
-    return 'میز عامل · $title';
-  }
-
-  @override
   String get thisChatIsNotAvailable => 'این گفتگو در دسترس نیست.';
-
-  @override
-  String get latestMessages => 'آخرین پیام‌ها';
 
   @override
   String get thisIsAMessageRequestNothing =>
@@ -5963,42 +5938,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get thisAccountWasDeleted => 'این حساب حذف شده است.';
 
   @override
-  String get clearSelection => 'پاک کردن انتخاب';
-
-  @override
-  String get askAnAgentAboutThese => 'درباره‌ی این‌ها از یک عامل بپرسید';
-
-  @override
-  String get closeSearch => 'بستن جستجو';
-
-  @override
-  String get searchThisChat => 'جستجو در این گفتگو';
-
-  @override
   String typing(Object value, Object value2) {
     return '$value $value2 در حال نوشتن…';
   }
 
   @override
-  String get agentDesk2 => 'میز عامل';
-
-  @override
   String get clearWhatIAskedAgentsHere =>
       'پاک کردن آنچه اینجا از عامل‌ها پرسیده‌ام';
-
-  @override
-  String sayHelloOn(Object platformName) {
-    return 'در $platformName سلام کنید.';
-  }
-
-  @override
-  String get typeToSearch => 'برای جستجو بنویسید';
-
-  @override
-  String get olderMatch => 'نتیجه‌ی قدیمی‌تر';
-
-  @override
-  String get newerMatch => 'نتیجه‌ی جدیدتر';
 
   @override
   String get n1UnreadMessage => '۱ پیام خوانده‌نشده';
@@ -6011,14 +5957,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
     return '$countString پیام خوانده‌نشده';
   }
-
-  @override
-  String sendTo(Object platformName) {
-    return 'ارسال به $platformName';
-  }
-
-  @override
-  String get thisChatTakesTextOnly => 'این گفتگو فقط متن می‌پذیرد.';
 
   @override
   String get howDoYouWantToConnect => 'چگونه می‌خواهید وصل شوید؟';
@@ -6225,35 +6163,6 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get letYourAgentsReadThisChat =>
-      'به عامل‌هایتان اجازه‌ی خواندن این گفتگو داده شود؟';
-
-  @override
-  String whenYouAskAnAgentAbout(Object chatTitle) {
-    return 'وقتی درباره‌ی «$chatTitle» از یک عامل می‌پرسید، پیام‌هایی که برمی‌گزینید برای Decillion شما فرستاده می‌شود تا خوانده و پاسخ داده شود.';
-  }
-
-  @override
-  String get allowForThisChat => 'اجازه برای این گفتگو';
-
-  @override
-  String get onlyWhenYouAskAgentsDo =>
-      'فقط وقتی بخواهید. عامل‌ها خودشان این گفتگو را نمی‌خوانند.';
-
-  @override
-  String whatTheyWriteStaysWithYou(Object platformName) {
-    return 'آنچه می‌نویسند نزد شما می‌ماند. هرگز به $platformName یا به هیچ‌کس در این گفتگو فرستاده نمی‌شود.';
-  }
-
-  @override
-  String get sendingSomethingIsAlwaysYourOwn =>
-      'ارسال هر چیز همیشه اقدامی جداگانه و مختص شماست.';
-
-  @override
-  String get youCanTurnThisOffFor =>
-      'می‌توانید هر زمان این را برای این گفتگو خاموش کنید.';
-
-  @override
   String get askAnAgent => 'پرسش از یک عامل';
 
   @override
@@ -6309,25 +6218,10 @@ class AppLocalizationsFa extends AppLocalizations {
       'گفتگو ساخته شد. چند لحظه‌ی دیگر نمایش داده می‌شود.';
 
   @override
-  String get newMessengerChat => 'گفتگوی تازه‌ی پیام‌رسان';
-
-  @override
-  String get messageSomeoneOnOneOfYour =>
-      'در یکی از پیام‌رسان‌های متصل خود به کسی پیام بدهید.';
-
-  @override
   String get startChat => 'شروع گفتگو';
 
   @override
   String get who => 'چه کسی؟';
-
-  @override
-  String get photosAndVideos => 'عکس‌ها و ویدیوها';
-
-  @override
-  String thatFileIsTooBigFor(Object platformName, Object mb) {
-    return 'آن فایل برای $platformName در اینجا بیش از حد بزرگ است (حد مجاز $mb مگابایت).';
-  }
 
   @override
   String get newPoll => 'نظرسنجی تازه';
@@ -6427,26 +6321,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get dec => 'دسامبر';
 
   @override
-  String get editingMessage => 'در حال ویرایش پیام';
-
-  @override
-  String replyTo2(Object name) {
-    return 'پاسخ به $name';
-  }
-
-  @override
   String get attach => 'پیوست';
-
-  @override
-  String get askAnAgentOnlyYouSee => 'پرسش از یک عامل (فقط شما می‌بینید)';
-
-  @override
-  String message3(Object platformName) {
-    return 'پیام به $platformName';
-  }
-
-  @override
-  String get saveEdit => 'ذخیره‌ی ویرایش';
 
   @override
   String get spoilerTapToShow => 'اسپویلر · برای نمایش بزنید';
@@ -6468,25 +6343,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get select => 'انتخاب';
 
   @override
-  String get askAnAgentAboutThis => 'درباره‌ی این از یک عامل بپرسید';
-
-  @override
-  String get onlyYouSeeTheAnswer => 'فقط شما پاسخ را می‌بینید';
-
-  @override
-  String get messageDetails => 'جزئیات پیام';
-
-  @override
   String get reactions => 'واکنش‌ها';
 
   @override
   String get thisMessageWasDeleted => 'این پیام حذف شد';
-
-  @override
-  String get earlierMessage => 'پیام قبلی';
-
-  @override
-  String get notLoaded => 'بارگیری نشده';
 
   @override
   String get edited => 'ویرایش‌شده · ';
@@ -8465,21 +8325,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'هنوز فایلی در این فضای کاری نیست. یکی بارگذاری کنید تا اینجا ببینید.';
 
   @override
-  String get workspaceFeedLiveNow => 'فید فضای کاری · هم‌اکنون زنده';
-
-  @override
-  String activeNew(num value, num value2) {
-    final intl.NumberFormat valueNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String valueString = valueNumberFormat.format(value);
-    final intl.NumberFormat value2NumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String value2String = value2NumberFormat.format(value2);
-
-    return '$valueString فعال · $value2String تازه';
-  }
-
-  @override
   String get roomProfile => 'نمایه‌ی اتاق';
 
   @override
@@ -8690,28 +8535,8 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String isAlreadyInThisWorkspace(Object name) {
-    return '$name از قبل در این فضای کاری است';
-  }
-
-  @override
   String addedToThisWorkspace(Object name) {
     return '$name به این فضای کاری افزوده شد';
-  }
-
-  @override
-  String installed2(Object name) {
-    return '$name نصب شد';
-  }
-
-  @override
-  String openAWorkspaceToInstall(Object name) {
-    return 'برای نصب $name یک فضای کاری را باز کنید';
-  }
-
-  @override
-  String youAreAlreadyAMemberOf(Object name) {
-    return 'شما از قبل عضو $name هستید';
   }
 
   @override
@@ -8782,21 +8607,12 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noMessagesYet2 => 'هنوز پیامی نیست.';
 
   @override
-  String get couldNotLoadWorkspaceSettings => 'تنظیمات فضای کاری بارگیری نشد.';
-
-  @override
   String get budgetSaved2 => 'بودجه ذخیره شد.';
 
   @override
   String budgetFailed(Object e) {
     return 'ثبت بودجه ناموفق بود: $e';
   }
-
-  @override
-  String get workspaceNameCannotBeEmpty => 'نام فضای کاری نمی‌تواند خالی باشد.';
-
-  @override
-  String get workspaceSettingsSaved => 'تنظیمات فضای کاری ذخیره شد.';
 
   @override
   String delete5(Object name) {
@@ -8830,9 +8646,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String roleUpdateFailed(Object e) {
     return 'به‌روزرسانی نقش ناموفق بود: $e';
   }
-
-  @override
-  String get thisMember => 'این عضو';
 
   @override
   String remove4(Object handle) {
@@ -8896,24 +8709,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'فقط مالک فضای کاری می‌تواند دیدپذیری را تغییر دهد.';
 
   @override
-  String owner2(Object value) {
-    return 'مالک · $value';
-  }
-
-  @override
-  String yourRole(Object toUpperCase) {
-    return 'نقش شما · $toUpperCase';
-  }
-
-  @override
   String get members => 'اعضا';
-
-  @override
-  String get inviteMember => 'دعوت عضو';
-
-  @override
-  String get noMembersYetInviteSomeoneTo =>
-      'هنوز عضوی نیست — برای همکاری کسی را دعوت کنید.';
 
   @override
   String get llmUsage => 'مصرف مدل زبانی';
@@ -8950,9 +8746,6 @@ class AppLocalizationsFa extends AppLocalizations {
   @override
   String get leaveThisWorkspaceYouWillLose =>
       'این فضای کاری را ترک کنید. دسترسی شما به اتاق‌ها و عامل‌های آن از بین می‌رود. فضای کاری برای سایر اعضایش باقی می‌ماند.';
-
-  @override
-  String get manageMember => 'مدیریت عضو';
 
   @override
   String get setAsMember => 'تعیین به‌عنوان عضو';
@@ -10742,9 +10535,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get myTheme => 'پوسته‌ی من';
 
   @override
-  String get themeStudio => 'استودیوی پوسته';
-
-  @override
   String get controls => 'کنترل‌ها';
 
   @override
@@ -10754,19 +10544,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get submitForMarketplaceReview => 'ارسال برای بازبینی بازار';
 
   @override
-  String get previewOnDevice => 'پیش‌نمایش روی دستگاه';
-
-  @override
   String get saveTheme => 'ذخیره‌ی پوسته';
 
   @override
-  String get startFromBuiltin => 'شروع از پوسته‌ی داخلی';
-
-  @override
   String get designLanguage => 'زبان طراحی';
-
-  @override
-  String get livePreview2 => 'پیش‌نمایش زنده';
 
   @override
   String get applyJsonToDraft => 'اعمال JSON روی پیش‌نویس';
@@ -11124,31 +10905,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get cyan => 'فیروزه‌ای';
 
   @override
-  String get blueVariant => 'آبی (گونه‌ی دیگر)';
-
-  @override
   String get baseline => 'پایه';
-
-  @override
-  String get greyVariant => 'خاکستری (گونه‌ی دیگر)';
-
-  @override
-  String get taupe => 'طوسی گرم';
-
-  @override
-  String get lagoon => 'تالاب';
-
-  @override
-  String get sage => 'مریم‌گلی';
-
-  @override
-  String get clay => 'خاکی';
-
-  @override
-  String get copper => 'مسی';
-
-  @override
-  String get plum => 'آلویی';
 
   @override
   String get lapis => 'لاجورد';
@@ -11601,14 +11358,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get notRespondingRightNow => 'اکنون پاسخ نمی‌دهد.';
-
-  @override
-  String doesNotTakeFilesInThis(Object platformName) {
-    return '$platformName در این گفتگو فایل نمی‌پذیرد.';
-  }
-
-  @override
-  String get thatFileIsEmpty => 'آن فایل خالی است.';
 
   @override
   String get yesterday => 'دیروز';

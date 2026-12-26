@@ -16,6 +16,7 @@ import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
 import '../../design/widgets/corner_clip.dart';
+import '../../core/utils/capitalized.dart';
 
 class GridColumn {
   GridColumn({
@@ -101,7 +102,7 @@ String _title(String f) {
       .replaceAll(RegExp(r'[_\-.]'), ' ')
       .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
       .trim();
-  return s.isEmpty ? f : s[0].toUpperCase() + s.substring(1);
+  return s.isEmpty ? f : capitalized(s);
 }
 
 class DataGrid extends StatefulWidget {

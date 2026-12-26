@@ -7,11 +7,12 @@ import 'package:buddy/src/design/customization/assistant_theme.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/theme_pack_controller.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
-import 'package:buddy/src/design/customization/theme_resolver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buddy/src/design/standards/contrast.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
+import 'package:buddy/src/design/customization/app_style.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

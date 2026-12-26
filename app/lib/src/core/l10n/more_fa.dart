@@ -368,12 +368,6 @@ const moreFa = <String, String>{
       'جابه‌جایی',
   'Text':
       'متن',
-  'Running · 4 tasks':
-      'در حال اجرا · ۴ کار',
-  'Ready to deploy':
-      'آماده‌ی استقرار',
-  'Saved in this workspace':
-      'ذخیره در این فضا',
   'Post':
       'پست',
   '// Paste or write code':

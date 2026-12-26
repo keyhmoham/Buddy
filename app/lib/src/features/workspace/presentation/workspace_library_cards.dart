@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -10,125 +12,100 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import 'workspace_screen.dart';
+import 'profile/entity_profile.dart';
+import 'workspace_controller.dart';
+import '../../../design/customization/app_style.dart';
 
-class LibraryRoomCard extends StatelessWidget {
-  const LibraryRoomCard({
-    required this.name,
-    required this.index,
-    required this.selected,
-    required this.onTap,
-    this.dependencies,
-    this.spaceId = '',
+/// The picture of a [LibraryCard].
+const _pictureSize = 36.0;
+
+/// The one row of the space's side panel: a picture or a sign, a name with a
+/// line under it, and small buttons at its end.
+class LibraryCard extends StatelessWidget {
+  const LibraryCard({
+    super.key,
+    required this.title,
+    this.leading,
+    this.icon,
+    this.subtitle = '',
+    this.dot,
+    this.selected = false,
+    this.onTap,
+    this.buttons = const [],
   });
-  final String name;
-  final int index;
+  final String title;
+
+  /// The picture; without it [icon] stands on a tile.
+  final Widget? leading;
+  final IconData? icon;
+  final String subtitle;
+
+  /// A small light before the [subtitle].
+  final Color? dot;
   final bool selected;
-  final VoidCallback onTap;
-  final AppDependencies? dependencies;
-  final String spaceId;
+  final VoidCallback? onTap;
+  final List<Widget> buttons;
+
   @override
   Widget build(BuildContext context) {
-    final hall = name == hallRoom;
-    final corners = ThemeChrome.cardCorners(context);
-    final well = context.corners(AppShape.control);
+    final shape = context.style.shapeOf(ThemeChrome.cardCorners(context));
+    final small = TextStyle(fontSize: context.text.small);
     return Material(
       color: ThemeChrome.cardFillColor(context, selected: selected),
-      shape: context.style.shapeOf(corners),
+      shape: shape,
       child: InkWell(
         onTap: onTap,
-        customBorder: context.style.shapeOf(corners),
+        customBorder: shape,
         child: Padding(
           padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: ShapeDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      Theme.of(context).colorScheme.primary,
-                      Theme.of(context).colorScheme.tertiary,
-                    ],
-                  ),
-                  shape: context.style.shapeOf(well),
-                ),
-                child: Center(
-                  child: hall
-                      ? Icon(
-                          AppIcons.feed,
-                          color: Colors.white,
-                          size: context.iconSize(19),
-                        )
-                      : Text(
-                          name.characters.first.toUpperCase(),
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: context.weight(700),
-                          ),
-                        ),
-                ),
-              ),
+              leading ?? _Sign(icon!),
               SizedBox(width: context.space(9)),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name,
+                      title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        fontWeight: context.weight(700),
-                      ),
+                      style: small.copyWith(fontWeight: context.weight(700)),
                     ),
-                    SizedBox(height: context.space(3)),
-                    Row(
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: AppColors.successOf(context),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        SizedBox(width: context.space(5)),
-                        Expanded(
-                          child: Text(
-                            hall
-                                ? context.l10n.workspaceFeedLiveNow
-                                : context.l10n.activeNew(4 + index * 3, 12 + index),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: context.text.small,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                    if (subtitle.isNotEmpty) ...[
+                      SizedBox(height: context.space(3)),
+                      Row(
+                        children: [
+                          if (dot != null) ...[
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: dot,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            SizedBox(width: context.space(5)),
+                          ],
+                          Expanded(
+                            child: Text(
+                              subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: small.copyWith(
+                                color: context.palette.secondary,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                tooltip: context.l10n.roomProfile,
-                onPressed: () => openEntityProfile(
-                  context,
-                  'Rooms',
-                  name,
-                  dependencies,
-                  spaceId,
-                ),
-                icon: Icon(AppIcons.info, size: context.iconSize(17)),
-              ),
+              ...buttons,
             ],
           ),
         ),
@@ -137,99 +114,99 @@ class LibraryRoomCard extends StatelessWidget {
   }
 }
 
-class LibraryListCard extends StatelessWidget {
-  const LibraryListCard({
-    required this.label,
-    required this.icon,
-    required this.kind,
-    required this.index,
-    this.subtitle,
-    this.dependencies,
-  });
-  final String label;
+class _Sign extends StatelessWidget {
+  const _Sign(this.icon);
   final IconData icon;
-  final int kind, index;
-  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: _pictureSize,
+    height: _pictureSize,
+    decoration: ShapeDecoration(
+      color: context.surfaceColor(SurfaceRole.inset),
+      shape: context.style.shapeOf(context.corners(AppShape.control)),
+    ),
+    child: Icon(
+      icon,
+      size: context.iconSize(19),
+      color: context.palette.accentText,
+    ),
+  );
+}
+
+/// A small button at the end of a [LibraryCard].
+class _CardButton extends StatelessWidget {
+  const _CardButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.color,
+  });
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    visualDensity: VisualDensity.compact,
+    tooltip: tooltip,
+    onPressed: onPressed,
+    icon: Icon(icon, size: context.iconSize(17), color: color),
+  );
+}
+
+class LibraryRoomCard extends StatelessWidget {
+  const LibraryRoomCard({
+    super.key,
+    required this.name,
+    required this.selected,
+    required this.onTap,
+    this.dependencies,
+    this.spaceId = '',
+  });
+  final String name;
+  final bool selected;
+  final VoidCallback onTap;
   final AppDependencies? dependencies;
+  final String spaceId;
+
   @override
   Widget build(BuildContext context) {
-    final corners = ThemeChrome.cardCorners(context);
-    final well = context.corners(AppShape.control);
-    return Material(
-    color: ThemeChrome.cardFillColor(context),
-    shape: context.style.shapeOf(corners),
-    child: InkWell(
-      onTap: kind == 1 || kind == 2
-          ? () => openEntityProfile(
-              context,
-              kind == 1 ? 'Agents' : 'Apps',
-              label,
-              dependencies,
-            )
-          : null,
-      customBorder: context.style.shapeOf(corners),
-      child: Padding(
-        padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: ShapeDecoration(
-                color: context.surfaceColor(SurfaceRole.inset),
-                shape: context.style.shapeOf(well),
-              ),
-              child: Icon(icon, size: context.iconSize(17)),
-            ),
-            SizedBox(width: context.space(9)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      fontWeight: context.weight(700),
-                    ),
-                  ),
-                  SizedBox(height: context.space(2)),
-                  Text(
-                    subtitle ??
-                        (kind == 1
-                            ? (index == 0
-                                  ? appL10n.data('Running · 4 tasks')
-                                  : appL10n.data('Ready to deploy'))
-                            : kind == 7
-                            ? '${index + 1}:${20 + index * 7} · voice note'
-                            : kind == 3
-                            ? '${2 + index * 3} pages · edited today'
-                            : appL10n.data('Saved in this workspace')),
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              visualDensity: VisualDensity.compact,
-              onPressed: () {},
-              icon: Icon(AppIcons.moreHorizontal, size: context.iconSize(17)),
-            ),
-          ],
-        ),
+    final hall = name == WorkspaceController.hallRoom;
+    return LibraryCard(
+      title: name,
+      leading: AppAvatar(
+        name,
+        size: _pictureSize,
+        icon: hall ? AppIcons.feed : null,
       ),
-    ),
+      selected: selected,
+      onTap: onTap,
+      buttons: [
+        // The hall is the space's feed, not a room of it.
+        if (!hall)
+          _CardButton(
+            icon: AppIcons.info,
+            tooltip: context.l10n.roomProfile,
+            onPressed: () => unawaited(
+              openEntityProfile(
+                context,
+                dependencies,
+                section: 'Rooms',
+                title: name,
+                spaceId: spaceId,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
 
 class LibraryBotCard extends StatelessWidget {
   const LibraryBotCard({
+    super.key,
     required this.bot,
     this.dependencies,
     this.spaceId = '',
@@ -239,167 +216,129 @@ class LibraryBotCard extends StatelessWidget {
   final AppDependencies? dependencies;
   final String spaceId;
   final VoidCallback? onRemove;
+
   @override
-  Widget build(BuildContext context) {
-    final corners = ThemeChrome.cardCorners(context);
-    return Material(
-      color: ThemeChrome.cardFillColor(context),
-      shape: context.style.shapeOf(corners),
-      child: InkWell(
-        onTap: () => openEntityProfile(
-          context,
-          'Agents',
-          bot.name,
-          dependencies,
-          spaceId,
-        ),
-        customBorder: context.style.shapeOf(corners),
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(10)),
-          child: Row(
-            children: [
-              BotAvatar(
-                bot: bot,
-                radius: 18,
-              ),
-              SizedBox(width: context.space(9)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      bot.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        fontWeight: context.weight(700),
-                      ),
-                    ),
-                    SizedBox(height: context.space(3)),
-                    Text(
-                      '${bot.kind} · ${bot.vmType} · ${bot.status}',
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (onRemove != null)
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: context.l10n.removeFromWorkspace,
-                  onPressed: onRemove,
-                  icon: Icon(AppIcons.close, size: context.iconSize(17)),
-                ),
-            ],
-          ),
-        ),
+  Widget build(BuildContext context) => LibraryCard(
+    title: bot.name,
+    leading: BotAvatar(bot: bot, size: _pictureSize),
+    subtitle: '${bot.kind} · ${bot.vmType} · ${bot.status}',
+    onTap: () => unawaited(
+      openEntityProfile(
+        context,
+        dependencies,
+        section: 'Agents',
+        title: bot.name,
+        id: bot.id,
+        spaceId: spaceId,
       ),
-    );
-  }
+    ),
+    buttons: [
+      if (onRemove != null)
+        _CardButton(
+          icon: AppIcons.close,
+          tooltip: context.l10n.removeFromWorkspace,
+          onPressed: onRemove!,
+        ),
+    ],
+  );
+}
+
+class LibraryAppCard extends StatelessWidget {
+  const LibraryAppCard({
+    super.key,
+    required this.bot,
+    required this.subtitle,
+    this.onTap,
+    this.onRemove,
+    this.onConnect,
+    this.connected = true,
+  });
+  final Bot bot;
+  final String subtitle;
+  final VoidCallback? onTap;
+  final VoidCallback? onRemove;
+
+  /// Signs the caller's own account in to an app each person connects;
+  /// null for an app everyone shares.
+  final VoidCallback? onConnect;
+  final bool connected;
+
+  @override
+  Widget build(BuildContext context) => LibraryCard(
+    title: bot.name,
+    leading: BotAvatar(bot: bot, size: _pictureSize),
+    subtitle: subtitle,
+    dot: connected
+        ? AppColors.successOf(context)
+        : AppColors.warningOf(context),
+    onTap: onTap,
+    buttons: [
+      if (onConnect != null)
+        _CardButton(
+          icon: connected ? AppIcons.refreshCw : AppIcons.logIn,
+          color: connected ? null : AppColors.warningOf(context),
+          tooltip: connected
+              ? context.l10n.reconnectYourAccount
+              : context.l10n.connectYourAccount,
+          onPressed: onConnect!,
+        ),
+      if (onRemove != null)
+        _CardButton(
+          icon: AppIcons.close,
+          tooltip: context.l10n.removeFromWorkspace,
+          onPressed: onRemove!,
+        ),
+    ],
+  );
+}
+
+/// Opens "Add an app": an MCP server from the catalog or by its address,
+/// with each person's sign-in right after when it needs one.
+class AddAppTile extends StatelessWidget {
+  const AddAppTile({super.key, required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => LibraryCard(
+    icon: AppIcons.link,
+    title: context.l10n.addAnApp,
+    subtitle: context.l10n.mcpServerWithSignIn,
+    onTap: onTap,
+  );
 }
 
 /// A tile that opens a picker of candidate bots (not yet in the workspace) and
 /// adds the selected one.
-/// Opens "Add an app": an MCP server from the catalog or by its address,
-/// with each person's sign-in right after when it needs one.
-class AddAppTile extends StatelessWidget {
-  const AddAppTile({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final corners = ThemeChrome.cardCorners(context);
-    final well = context.corners(AppShape.control);
-    return Material(
-      color: ThemeChrome.cardFillColor(context),
-      shape: context.style.shapeOf(corners),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: context.style.shapeOf(corners),
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(10)),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: ShapeDecoration(
-                  color: context.surfaceColor(SurfaceRole.inset),
-                  shape: context.style.shapeOf(well),
-                ),
-                child: Icon(
-                  AppIcons.link,
-                  size: context.iconSize(19),
-                  color: scheme.primary,
-                ),
-              ),
-              SizedBox(width: context.space(10)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.addAnApp,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        fontWeight: context.weight(700),
-                      ),
-                    ),
-                    SizedBox(height: context.space(2)),
-                    Text(
-                      context.l10n.mcpServerWithSignIn,
-                      style: TextStyle(fontSize: context.text.small),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class AddBotTile extends StatelessWidget {
   const AddBotTile({
+    super.key,
     required this.label,
     required this.icon,
     required this.candidates,
     required this.onAdd,
-    this.userId = '',
   });
   final String label;
   final IconData icon;
   final List<Bot> candidates;
   final ValueChanged<Bot> onAdd;
-  final String userId;
 
-  void _pick(BuildContext context) {
+  Future<void> _pick(BuildContext context) async {
     if (candidates.isEmpty) {
-      showAppDialog<void>(
+      return showAppDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(context.l10n.nothingToAdd),
-          content: Text(
-            context.l10n.noBotsOfThisTypeAre,
-          ),
+          content: Text(context.l10n.noBotsOfThisTypeAre),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text(appL10n.data('OK')),
+              child: Text(context.l10n.data('OK')),
             ),
           ],
         ),
       );
-      return;
     }
-    showAppPicker<Bot>(
+    final picked = await showAppPicker<Bot>(
       context: context,
       anchor: context,
       showDragHandle: false,
@@ -421,209 +360,40 @@ class AddBotTile extends StatelessWidget {
               Expanded(
                 child: ListView.separated(
                   itemCount: candidates.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (context, i) {
-                    final b = candidates[i];
-                    return ListTile(
-                      leading: BotAvatar(
-                        bot: b,
-                        radius: 16,
-                      ),
-                      title: Text(b.name, style: TextStyle(fontSize: context.text.label)),
-                      subtitle: Text(
-                        '${b.kind} · ${b.vmType}',
-                        style: TextStyle(fontSize: context.text.small),
-                      ),
-                      trailing: const Icon(AppIcons.plus),
-                      onTap: () => Navigator.pop(context, b),
-                    );
-                  },
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (context, i) => _Candidate(candidates[i]),
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    ).then((b) {
-      if (b != null) onAdd(b);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final corners = ThemeChrome.cardCorners(context);
-    final well = context.corners(AppShape.control);
-    return Material(
-      color: ThemeChrome.cardFillColor(context),
-      shape: context.style.shapeOf(corners),
-      child: InkWell(
-        onTap: () => _pick(context),
-        customBorder: context.style.shapeOf(corners),
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(10)),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: ShapeDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: .14),
-                  shape: context.style.shapeOf(well),
-                ),
-                child:
-                    Icon(icon, size: context.iconSize(19), color: AppColors.primaryOf(context)),
-              ),
-              SizedBox(width: context.space(9)),
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: context.text.small,
-                    fontWeight: context.weight(700),
-                  ),
-                ),
-              ),
-              Icon(AppIcons.plus, size: context.iconSize(18)),
             ],
           ),
         ),
       ),
     );
+    if (picked != null) onAdd(picked);
   }
+
+  @override
+  Widget build(BuildContext context) => LibraryCard(
+    icon: icon,
+    title: label,
+    onTap: () => _pick(context),
+    buttons: [Icon(AppIcons.plus, size: context.iconSize(18))],
+  );
 }
 
-class LibraryToolCard extends StatelessWidget {
-  const LibraryToolCard({
-    required this.label,
-    required this.icon,
-    this.bot,
-    this.subtitle,
-    this.onTap,
-    this.onRemove,
-    this.onConnect,
-    this.connected = true,
-    this.dependencies,
-    this.spaceId = '',
-  });
-  final String label;
-  final IconData icon;
-  final Bot? bot;
-  final String? subtitle;
-  final VoidCallback? onTap;
-  final VoidCallback? onRemove;
+class _Candidate extends StatelessWidget {
+  const _Candidate(this.bot);
+  final Bot bot;
 
-  /// Signs the caller's own account in to an app each person connects;
-  /// null for an app everyone shares.
-  final VoidCallback? onConnect;
-  final bool connected;
-  final AppDependencies? dependencies;
-  final String spaceId;
   @override
-  Widget build(BuildContext context) {
-    final corners = ThemeChrome.cardCorners(context);
-    final well = context.corners(AppShape.control);
-    return Material(
-    color: ThemeChrome.cardFillColor(context),
-    shape: context.style.shapeOf(corners),
-    child: InkWell(
-      onTap:
-          onTap ??
-          () =>
-              openEntityProfile(context, 'Apps', label, dependencies, spaceId),
-      customBorder: context.style.shapeOf(corners),
-      child: Padding(
-        padding: context.insets(const EdgeInsets.all(10)),
-        child: Row(
-          children: [
-            if (bot != null)
-              BotAvatar(
-                bot: bot!,
-                radius: 18,
-              )
-            else
-              Container(
-                width: 36,
-                height: 36,
-                decoration: ShapeDecoration(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.primary.withValues(alpha: .14),
-                  shape: context.style.shapeOf(well),
-                ),
-                child: Icon(icon, size: context.iconSize(19), color: AppColors.primaryOf(context)),
-              ),
-            SizedBox(width: context.space(9)),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.text.small,
-                      fontWeight: context.weight(700),
-                    ),
-                  ),
-                  SizedBox(height: context.space(3)),
-                  Row(
-                    children: [
-                      Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          color: connected
-                              ? AppColors.successOf(context)
-                              : AppColors.warningOf(context),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      SizedBox(width: context.space(5)),
-                      Expanded(
-                        child: Text(
-                          subtitle ?? context.l10n.connected,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: context.text.small,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            if (onConnect != null)
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                tooltip: connected
-                    ? context.l10n.reconnectYourAccount
-                    : context.l10n.connectYourAccount,
-                onPressed: onConnect,
-                icon: Icon(
-                  connected ? AppIcons.refreshCw : AppIcons.logIn,
-                  size: context.iconSize(17),
-                  color: connected ? null : AppColors.warningOf(context),
-                ),
-              ),
-            if (onRemove != null)
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                tooltip: context.l10n.removeFromWorkspace,
-                onPressed: onRemove,
-                icon: Icon(AppIcons.close, size: context.iconSize(17)),
-              ),
-          ],
-        ),
-      ),
+  Widget build(BuildContext context) => ListTile(
+    leading: BotAvatar(bot: bot, size: 32),
+    title: Text(bot.name, style: TextStyle(fontSize: context.text.label)),
+    subtitle: Text(
+      '${bot.kind} · ${bot.vmType}',
+      style: TextStyle(fontSize: context.text.small),
     ),
-    );
-  }
+    trailing: const Icon(AppIcons.plus),
+    onTap: () => Navigator.pop(context, bot),
+  );
 }

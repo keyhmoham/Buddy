@@ -12,8 +12,8 @@ import '../../../../domain/models/messenger_find.dart';
 import '../chat/room_adapter.dart';
 import '../network_mark.dart';
 import '../row_avatar.dart';
-import 'network_search.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../domain/models/found_at.dart';
 
 String _lang(BuildContext context) => Localizations.localeOf(context).languageCode;
 
@@ -36,16 +36,16 @@ String membersLine(BuildContext context, String kind, int n, {String platform = 
 
 /// The picture of something found, with its network's badge.
 class FoundAvatar extends StatelessWidget {
-  const FoundAvatar({super.key, required this.found, required this.api, this.radius = 22});
+  const FoundAvatar({super.key, required this.found, required this.api, this.size = 44});
   final FoundAt found;
   final MessengerApi api;
-  final double radius;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final h = found.hit;
     // A message shows where it is, not who wrote it.
-    return RowAvatar(name: h.message != null && h.where.isNotEmpty ? h.where : h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), network: found.source.platform, size: radius * 2);
+    return RowAvatar(name: h.message != null && h.where.isNotEmpty ? h.where : h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), network: found.source.platform, size: size);
   }
 }
 
@@ -156,7 +156,7 @@ class FoundPostSheet extends StatelessWidget {
       padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 20)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          FoundAvatar(found: found, api: api, radius: 22),
+          FoundAvatar(found: found, api: api, size: 44),
           SizedBox(width: context.space(12)),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -240,7 +240,7 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
     return Padding(
       padding: context.insets(const EdgeInsets.fromLTRB(20, 8, 20, 24)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        FoundAvatar(found: widget.found, api: widget.api, radius: 38),
+        FoundAvatar(found: widget.found, api: widget.api, size: 76),
         SizedBox(height: context.space(12)),
         Text(h.title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: context.weight(700))),
         Text([if (h.handle.isNotEmpty) isolated(h.handle), if (members > 0) membersLine(context, h.kind, members, platform: widget.found.source.platform)].join(' · '), textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
@@ -257,6 +257,96 @@ class _FoundInfoSheetState extends State<FoundInfoSheet> {
               ),
             ),
           ),
+      ]),
+    );
+  }
+}
+
+/// Where an answer to a post, or a quote of it, is written. What is typed stays when sending fails.
+class FoundReplySheet extends StatefulWidget {
+  const FoundReplySheet({super.key, required this.found, required this.api, required this.onSend, this.quote = false});
+  final FoundAt found;
+  final MessengerApi api;
+  final bool quote;
+  final Future<Found> Function(String text) onSend;
+
+  /// Bluesky's limit, in characters as a reader counts them.
+  static const most = 300;
+
+  @override
+  State<FoundReplySheet> createState() => _FoundReplySheetState();
+}
+
+class _FoundReplySheetState extends State<FoundReplySheet> {
+  final _text = TextEditingController();
+  bool _busy = false;
+  String _error = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _busy = true;
+      _error = '';
+    });
+    try {
+      final f = await widget.onSend(_text.text.trim());
+      if (mounted) Navigator.of(context).pop(f);
+    } on GatewayException catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = e.message;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = widget.found.hit;
+    final scheme = Theme.of(context).colorScheme;
+    final text = _text.text.trim();
+    final left = FoundReplySheet.most - text.characters.length;
+    final body = h.message?.body.trim() ?? '';
+    final net = networkName(widget.found.source.platform);
+    return Padding(
+      padding: context.insets(const EdgeInsets.fromLTRB(20, 4, 20, 20)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Text(widget.quote ? inlineText(context, 'Quote ${isolated(h.title)}', 'نقل از ${isolated(h.title)}') : inlineText(context, 'Reply to ${isolated(h.title)}', 'پاسخ به ${isolated(h.title)}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: context.weight(700))),
+        if (body.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 6)), child: Text(body, textDirection: textDirectionOf(body), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.label, color: scheme.onSurfaceVariant))),
+        SizedBox(height: context.space(12)),
+        TextField(
+          key: const ValueKey('found-reply-text'),
+          controller: _text,
+          autofocus: true,
+          minLines: 3,
+          maxLines: 8,
+          textDirection: text.isEmpty ? null : textDirectionOf(text),
+          decoration: InputDecoration(hintText: inlineText(context, 'Write here', 'اینجا بنویسید')),
+        ),
+        if (_error.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 8)), child: Text(_error, style: TextStyle(fontSize: context.text.label, color: scheme.error))),
+        SizedBox(height: context.space(12)),
+        Row(children: [
+          Expanded(child: Text(inlineText(context, 'Public on $net, under your name', 'عمومی در $net و با نام شما'), style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+          Text(countOf(context, left), style: TextStyle(fontSize: context.text.label, fontWeight: context.weight(600), color: left < 0 ? scheme.error : scheme.onSurfaceVariant)),
+          SizedBox(width: context.space(12)),
+          FilledButton(
+            key: const ValueKey('found-reply-send'),
+            onPressed: _busy || text.isEmpty || left < 0 ? null : _send,
+            child: _busy ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(widget.quote ? inlineText(context, 'Post', 'انتشار') : inlineText(context, 'Reply', 'پاسخ')),
+          ),
+        ]),
       ]),
     );
   }

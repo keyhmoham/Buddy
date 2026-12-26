@@ -334,8 +334,7 @@ class _PublishDialogState extends State<PublishDialog> {
                       onTap: () => setState(() => _selected = b),
                       leading: BotAvatar(
                         bot: b,
-                        radius: 20,
-                      ),
+                        size: 40),
                       title: Text(
                         b.name,
                         style: TextStyle(fontWeight: context.weight(700)),

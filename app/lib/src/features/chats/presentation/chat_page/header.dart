@@ -44,14 +44,14 @@ mixin _ChatPageHeader on _ChatPageBase {
             case 'block':
               unawaited(_toggleBlock());
             case 'report':
-              unawaited(reportToAdmins(context, _service,
+              unawaited(reportToAdmins(context, _model.service,
                   spaceId: chat.spaceId,
                   roomId: chat.roomId,
-                  peer: chat.direct ? _peerId : ''));
+                  peer: chat.direct ? _model.peerId : ''));
           }
         },
         itemBuilder: (context) => [
-          if (_isAiChat)
+          if (_model.withAi)
             PopupMenuItem(
               value: 'voice',
               child: ListTile(
@@ -61,7 +61,7 @@ mixin _ChatPageHeader on _ChatPageBase {
               ),
             ),
           // The assistant (an AI chat) cannot be pinned; one pinned before keeps the row so it can be unpinned.
-          if (!_isAiChat || chat.pinned)
+          if (!_model.withAi || chat.pinned)
           PopupMenuItem(
               value: 'pin',
               child: ListTile(
@@ -217,13 +217,13 @@ mixin _ChatPageHeader on _ChatPageBase {
         size: size,
         mood: _voice?.state == LiveState.listening
             ? PetMood.asking
-            : _page.working.isNotEmpty
+            : _model.page.working.isNotEmpty
                 ? PetMood.working
                 : PetMood.idle,
         interactive: true,
       );
     }
-    if (_isAiChat) {
+    if (_model.withAi) {
       final peer = chat.peer;
       return BotAvatar(
         bot: Bot(
@@ -236,15 +236,13 @@ mixin _ChatPageHeader on _ChatPageBase {
           status: '',
           avatar: peer?.avatar ?? '',
         ),
-        radius: size / 2,
-        ring: false,
+        size: size,
         mood: _voice?.state == LiveState.listening
             ? PetMood.asking
-            : _page.working.isNotEmpty
+            : _model.page.working.isNotEmpty
                 ? PetMood.working
-                : PetMood.idle,
-      );
+                : PetMood.idle);
     }
-    return ChatAvatar(chat: chat, radius: size / 2);
+    return ChatAvatar(chat: chat, size: size);
   }
 }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
 import 'package:buddy/src/features/messengers/presentation/login_flow_sheet.dart';
-import 'package:buddy/src/features/messengers/presentation/new_messenger_chat.dart';
 import 'package:buddy/src/design/widgets/glass_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +29,6 @@ void main() {
 
   final prompts = <String, (String anchor, Future<void> Function(BuildContext, FakeMessengerApi) open)>{
     'login': ('Connect', (c, api) => showLoginFlow(c, api, platform)),
-    'agent consent': ('Let your agents read this chat?', (c, api) => showAgentConsent(c, platformName: 'WhatsApp', chatTitle: 'Dana')),
     'ask an agent': ('Ask an agent', (c, api) => showAskAgentSheet(c, platformName: 'WhatsApp', agents: [const AgentChoice(id: 'brain', name: 'Decillion', kind: 'brain')])),
   };
 
@@ -61,24 +59,4 @@ void main() {
       }
     }
   }
-
-  late BuildContext ctxHolder;
-  for (final pack in themePacks.take(3)) {
-    testWidgets('the new-chat form is drawn on the app\'s surface: ${pack.id}', (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(themedHost(pack, false, Builder(builder: (c) {
-        ctxHolder = c;
-        return const SizedBox.expand();
-      })));
-      unawaited(showNewMessengerChatForm(ctxHolder, const [platform]));
-      await tester.pump(const Duration(milliseconds: 500));
-      final text = find.text('New messenger chat');
-      expect(text, findsWidgets);
-      expect(find.ancestor(of: text.first, matching: find.byType(GlassSurface)), findsWidgets);
-      await tester.pumpWidget(const SizedBox());
-    });
-  }
 }
-

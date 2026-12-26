@@ -2,9 +2,7 @@
 
 The Buddy payments gateway (`gateway/`) can sell Decillion credits through a **Bale
 bot's payment service** and credit the buyer's Decillion wallet from **gift
-cards**. It is the same approach as Quyi's ZarinPal checkout (`quyi_custom/server`).
-It is a small standalone Go service, the only server-side part Buddy has: messengers
-are served by the Decillion node, not by it.
+cards**. It is a small standalone Go service, the only server-side part Buddy has.
 
 It is **off** until you set the `BUDDY_BALE_*` variables below.
 
@@ -31,7 +29,7 @@ It is **off** until you set the `BUDDY_BALE_*` variables below.
 * **No webhook.** The gateway only *asks* Bale for updates (`getUpdates`, with the
   bot token). Nothing listens for Bale, so nobody can post a forged "payment
   succeeded". Every update it believes arrived over a connection it opened.
-* **Credits come from gift cards**, exactly as in Quyi: an admin issues cards to
+* **Credits come from gift cards**: an admin issues cards to
   the selling account (Finance → Gift cards, *Only this account*), and each paid
   purchase is spent from them with `finance/giftcard_charge`. One card is spent
   while it can pay the purchase, otherwise the purchase is split across cards.
@@ -88,6 +86,8 @@ It is **off** until you set the `BUDDY_BALE_*` variables below.
 All unset: payments are off and the app is told so (`GET /payments/bale` → `enabled: false`).
 **Any of the four secrets set but others missing: the gateway refuses to start** and
 names everything missing, so a half-configured shop never runs silently.
+A deployment from before the app's rename may still use the old `ASEMAN_*` names:
+they are read where the new one is not set, and the log says which.
 
 ## The gateway API
 
@@ -144,7 +144,7 @@ Logs worth alerting on (they are all `ERROR`):
   Give production and any preview their own bots.
 * **Restarts are safe**: records are in PostgreSQL (`gateway.bale_payments`);
   updates Bale redelivers are idempotent.
-* **Buyers can pay for anybody**, as with Quyi: the code names the account that gets
+* **Buyers can pay for anybody**: the code names the account that gets
   the credits. They cannot take anything from an account. Codes are 40-bit, valid 30 minutes,
   and a Bale account that sends many wrong codes is paused for 10 minutes.
 * The gateway is a single instance (like the rest of its state); locks are in-process.

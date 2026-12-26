@@ -4,9 +4,9 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../design/customization/app_style.dart';
 
 /// The conversation could not be read: why, and a way to ask again.
 class MessagesFailed extends StatelessWidget {

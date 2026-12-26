@@ -14,7 +14,6 @@ import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/theme/theme_chrome.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
@@ -27,7 +26,11 @@ import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart'
 import 'package:buddy/src/features/store/presentation/market_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
-import 'package:buddy/src/features/workspace/presentation/space_settings_panel.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/account_profile.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/bot_profile.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/room_profile.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
+
 import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
 import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
@@ -45,6 +48,7 @@ import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,
 /// plus words that only appear in fixture data.
@@ -83,6 +87,20 @@ const _dataWords =
     r'Unreachable|Running|Started|Listed|Unlisted|Awake|Asleep|Default|Error|'
     r'platform|Sandbox|bank|external|Idle|reserve|Billed|size|Burst';
 
+/// What people of the fixtures wrote. Whole texts, so that a word in one of them
+/// is still found when the app says it.
+const _dataTexts = [
+  'Room topic',
+  'Morning standup notes look good.',
+  'Live market intelligence agent.',
+  'analytics',
+  'backend',
+  'spec',
+  'frontend',
+  'Builds with people and agents.',
+  'A post I wrote.',
+];
+
 final _allowed = RegExp('^($_keep|$_dataWords)\$', caseSensitive: false);
 final _word = RegExp(r"[A-Za-z][A-Za-z'’-]{2,}");
 
@@ -115,7 +133,8 @@ List<String> _visibleStrings(WidgetTester t) {
 /// Strings with an English word that is not a brand name or fixture data.
 List<String> englishLeft(WidgetTester t) {
   final bad = <String>{};
-  for (final s in _visibleStrings(t)) {
+  for (final text in _visibleStrings(t)) {
+    final s = _dataTexts.fold(text, (s, data) => s.replaceAll(data, ''));
     // Ids, handles, emails, URLs and hyphenated slugs are data, not prose.
     final prose = s
         .split(RegExp(r'\s+'))
@@ -506,16 +525,13 @@ void main() {
 
   // Panels that the other tests do not reach.
   final panels = <String, Widget Function(AppDependencies)>{
-    'space_settings': (d) => Scaffold(
-      body: SpaceSettingsPanel(
-        dependencies: d,
-        space: const Workspace(
-          id: FakeBuddyService.atlasId,
-          ownerId: 'me',
-          name: 'Atlas Collective',
-        ),
-      ),
-    ),
+    'space_profile': (d) =>
+        SpaceProfilePage(dependencies: d, spaceId: FakeBuddyService.atlasId),
+    'room_profile': (d) => RoomProfilePage(dependencies: d, roomId: 'a1'),
+    'agent_profile': (d) =>
+        BotProfilePage(dependencies: d, isAgent: true, botId: 'agent-1'),
+    'account_profile': (d) =>
+        AccountProfilePage(dependencies: d, accountId: 'u1-0000-0000'),
     'routines': (d) => Scaffold(
       body: RoutinesPanel(
         dependencies: d,

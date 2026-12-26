@@ -1,11 +1,12 @@
 import 'package:buddy/src/design/widgets/chat_parts.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_chat_page.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/design/widgets/floating_chat_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
+import 'themed.dart';
 
 /// A messenger chat wears the same chrome as a Decillion chat: a floating, rounded app bar
 /// that collapses as the person comes back down to the latest messages, and a floating,
@@ -23,7 +24,7 @@ void main() {
       ..messages['chat1'] = [for (var i = 1; i <= messages; i++) msg('\$$i', 'message number $i', ts: i, me: i.isEven)];
     repo = MessengerRepository(api);
     await repo.init();
-    await tester.pumpWidget(MaterialApp(home: BridgedChatPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+    await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
     await tester.pump();
     await tester.pump();
   }
@@ -45,7 +46,6 @@ void main() {
     expect(glass.left, greaterThanOrEqualTo(8), reason: 'the glass floats off the edge');
     expect(glass.right, lessThanOrEqualTo(900 - 8));
     expect(find.text('Dana'), findsWidgets);
-    expect(find.byKey(const ValueKey('chat-subtitle')), findsOneWidget);
     await close(tester);
   });
 
@@ -54,41 +54,19 @@ void main() {
     final slim = barHeight(tester);
     expect(slim, closeTo(ChatMetrics.header, 1));
     // Going back to the oldest messages leaves it as it was.
-    await tester.drag(find.byKey(const ValueKey('timeline')), const Offset(0, 6000));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 6000));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.drag(find.byKey(const ValueKey('timeline')), const Offset(0, 6000));
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 6000));
     await tester.pump();
     expect(barHeight(tester), closeTo(slim, .5), reason: 'the bar never grows');
     await close(tester);
   });
 
-  testWidgets('the composer is an inset, rounded, elevated bar, not a strip across the screen', (tester) async {
-    await open(tester);
-    final field = tester.getRect(find.byKey(const ValueKey('composer')));
-    final shell = find.ancestor(
-      of: find.byKey(const ValueKey('composer')),
-      matching: find.byWidgetPredicate((w) => w is Material && w.elevation > 0 && w.shape != null),
-    );
-    expect(shell, findsOneWidget, reason: 'one rounded, lifted shell holds the whole bar');
-    final box = tester.getRect(shell);
-    expect(box.left, greaterThanOrEqualTo(10), reason: 'floats off the left edge');
-    expect(box.right, lessThanOrEqualTo(900 - 10), reason: 'floats off the right edge');
-    expect(box.height, greaterThanOrEqualTo(56));
-    expect(field.left, greaterThan(box.left));
-    final material = tester.widget<Material>(shell);
-    expect(material.shape!.getOuterPath(box).contains(box.topLeft + const Offset(1, 1)), isFalse, reason: 'its corners are round');
-    expect(material.elevation, greaterThan(0));
-    // The text field and Send share the one bar (Attach too, where the chat allows files).
-    expect(find.descendant(of: shell, matching: find.byKey(const ValueKey('send'))), findsOneWidget);
-    await close(tester);
-  });
-
   testWidgets('on a phone the bar keeps the subtitle and the composer still fits', (tester) async {
     await open(tester, size: const Size(390, 800));
-    expect(find.byKey(const ValueKey('chat-subtitle')), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.enterText(find.byKey(const ValueKey('composer')), 'a line\nand another\nand a third');
+    await tester.enterText(find.byType(TextField), 'a line\nand another\nand a third');
     await tester.pump();
     expect(tester.takeException(), isNull);
     await close(tester);

@@ -5,10 +5,8 @@ import '../../../core/utils/json_read.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_menu.dart';
 import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
-import 'shared_folders_panel.dart';
 
 /// Picks a folder of the current project's computer to attach: browse the
 /// workspace, then attach. Agents always get read and write access, so there
@@ -18,7 +16,11 @@ class ProjectFolderPicker extends StatefulWidget {
     super.key,
     required this.dependencies,
     required this.space,
+    this.onManage,
   });
+
+  /// Opens the page of everything that is shared; not offered from that page.
+  final void Function(BuildContext context)? onManage;
   final AppDependencies dependencies;
 
   /// The project whose computer is browsed (the conversation's own).
@@ -168,16 +170,14 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      openPanel(
-                        context,
-                        SharedFoldersPanel(dependencies: widget.dependencies),
-                      );
-                    },
-                    child: Text(l10n.manageSharedFolders),
-                  ),
+                  if (widget.onManage case final manage?)
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        manage(context);
+                      },
+                      child: Text(l10n.manageSharedFolders),
+                    ),
                 ],
               ),
             ),
@@ -257,32 +257,3 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
   }
 }
 
-/// Lets the person pick a folder of the current project's computer to attach
-/// to a message: it is shared with their own agents (read and write) and
-/// returned for the message to carry as "folder:<id>". Returns null when
-/// cancelled.
-Future<Map<String, dynamic>?> attachProjectFolder(
-    BuildContext context, AppDependencies deps,
-    {String initialSpace = ''}) async {
-  var space = initialSpace;
-  if (space.isEmpty) {
-    final spaces = await deps.service.fetchSpaces();
-    if (!context.mounted) return null;
-    if (spaces.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.youHaveNoProjectsWithA)));
-      return null;
-    }
-    space = spaces.first.id;
-  }
-  final picked = await showAppPicker<Map<String, dynamic>>(
-    context: context,
-    maxWidth: 480,
-    maxHeight: 620,
-    builder: (_) => ProjectFolderPicker(dependencies: deps, space: space),
-  );
-  if (picked == null || !context.mounted) return null;
-  final out = await runAction(context, deps, 'hostaccess', 'folder_share', picked);
-  final folder = asJsonMap(out?['folder']);
-  return folder.isEmpty ? null : folder;
-}

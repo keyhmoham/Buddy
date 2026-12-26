@@ -20,6 +20,7 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../agents/presentation/agents_screen.dart';
 import 'market_dialogs.dart';
 import 'market_listing_row.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
@@ -442,7 +443,7 @@ class _MarketScreenState extends State<MarketScreen> {
             children: [
               for (final b in mine.take(_few))
                 AppRow(
-                  leading: BotAvatar(bot: b, radius: context.metrics.avatar / 2),
+                  leading: BotAvatar(bot: b, size: context.metrics.avatar),
                   title: b.name,
                   titleDirection: scriptDirectionOf(b.name),
                   subtitle: Text(

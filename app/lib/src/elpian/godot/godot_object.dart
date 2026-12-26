@@ -9,14 +9,22 @@
 /// with the engine, and classes added in future Godot versions work unchanged.
 library;
 
-import 'godot_controller.dart';
 import 'godot_values.dart';
 import 'protocol.dart';
+
+/// What an object asks of the controller that owns the transport.
+abstract interface class GodotCalls {
+  Future<Object?> request(Op op);
+  void enqueue(Op op);
+  int registerCallback(GodotSignalCallback callback);
+  void unregisterCallback(int id);
+  void releaseHandle(int handle);
+}
 
 class GodotObject implements GodotHandle {
   GodotObject(this.controller, this.handle);
 
-  final GodotController controller;
+  final GodotCalls controller;
 
   /// The engine-side handle. Allocated on this side, so it is valid to use in
   /// further ops immediately — before the engine has even seen the create.

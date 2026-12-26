@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
+import 'node_props.dart';
 
 /// A Material 3 badge on its child (an icon, an avatar).
 ///

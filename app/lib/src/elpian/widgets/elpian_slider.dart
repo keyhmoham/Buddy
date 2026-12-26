@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/elpian_node.dart';
 import '../core/elpian_services.dart';
 import 'elpian_expressive.dart';
+import 'node_props.dart';
 
 /// A Material 3 slider (the 2024 design: a tall track, a slim handle).
 ///

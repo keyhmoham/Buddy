@@ -3,10 +3,8 @@ import 'uploaded_file.dart';
 /// A normalized signal/post shown in the search feed.
 class FeedPost {
   const FeedPost({
-    required this.initials,
     required this.name,
     required this.handle,
-    required this.time,
     this.at,
     required this.body,
     required this.tag,
@@ -32,10 +30,8 @@ class FeedPost {
     this.forwardAvatar = '',
   });
 
-  final String initials;
   final String name;
   final String handle;
-  final String time;
 
   /// When it was written, to say it in the page's language.
   final DateTime? at;
@@ -88,10 +84,8 @@ class FeedPost {
   FeedPost copyWith(
           {bool? liked, String? likes, String? body, bool? edited}) =>
       FeedPost(
-        initials: initials,
         name: name,
         handle: handle,
-        time: time,
         at: at,
         body: body ?? this.body,
         tag: tag,

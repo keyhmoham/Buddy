@@ -13,13 +13,13 @@ import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/pet/pet.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
+import '../../../design/customization/app_style.dart';
 
 /// The places of the app on a phone: a capsule that floats over the page, or a
 /// bar at its edge, as the theme has it. The chosen place has a soft mark

@@ -29,11 +29,7 @@ mixin _RoomChatComposer on _RoomChatBase {
     return Container(
       margin: context.insets(const EdgeInsets.fromLTRB(4, 2, 4, 6)),
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 6, 4, 6)),
-      decoration: BoxDecoration(
-        color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-        border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
-      ),
+      decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: BorderRadius.circular(AppShape.innerOf(context)), line: scheme.primary),
       child: Row(
         children: [
           Icon(

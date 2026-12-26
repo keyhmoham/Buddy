@@ -14,6 +14,7 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
+import '../../../core/utils/format_bytes.dart';
 
 class DeveloperOverview extends Loaded {
   const DeveloperOverview(
@@ -380,17 +381,6 @@ class _StorageState extends LoadedState<Storage> {
     return {'info': results[0], 'files': results[1]['files']};
   }
 
-  static String bytes(dynamic v) {
-    var n = asJsonNum(v);
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    var u = 0;
-    while (n >= 1024 && u < units.length - 1) {
-      n /= 1024;
-      u++;
-    }
-    return '${n.toStringAsFixed(u == 0 ? 0 : 1)} ${units[u]}';
-  }
-
   @override
   Widget content(BuildContext context) {
     final info = asJsonMap(data['info']);
@@ -399,11 +389,11 @@ class _StorageState extends LoadedState<Storage> {
       DeveloperCard(
         title: context.l10n.storage,
         child: Wrap(spacing: context.space(24), runSpacing: context.space(16), children: [
-          Figure(context.l10n.stored, bytes(info['usedBytes']),
+          Figure(context.l10n.stored, _bytes(info['usedBytes']),
               hint: '${count(info['files'])} files'),
           Figure(context.l10n.aMonth, usd(info['perMonth']),
               hint: context.l10n.perGb(usd(info['priceGbMonth']))),
-          Figure(context.l10n.largestFile, bytes(info['maxFileBytes'])),
+          Figure(context.l10n.largestFile, _bytes(info['maxFileBytes'])),
         ]),
       ),
       DeveloperCard(
@@ -419,7 +409,7 @@ class _StorageState extends LoadedState<Storage> {
                     leading: const Icon(AppIcons.file),
                     title: Text('${f['name']}'),
                     subtitle: Text(
-                        '${bytes(f['size'])} · ${f['mime']} · ${developerDate(f['createdAt'])}'),
+                        '${_bytes(f['size'])} · ${f['mime']} · ${developerDate(f['createdAt'])}'),
                     trailing: IconButton(
                         tooltip: context.l10n.deleteFile,
                         onPressed: () async {
@@ -531,3 +521,5 @@ class _TeamState extends LoadedState<Team> {
     ]);
   }
 }
+
+String _bytes(dynamic v) => formatBytes(asJsonNum(v));

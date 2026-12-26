@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/network/cached_image.dart';
-import '../../../design/theme/theme_chrome.dart';
-import '../../../design/widgets/avatar_face.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/page_tiles.dart';
-import '../../../shared/widgets/avatar.dart' show decodedAt;
+import '../../../shared/widgets/avatar.dart';
 import 'network_mark.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// The picture at the start of a row, with the badge of its messenger at the
 /// corner. Without a picture it is the first letter of [name].
@@ -31,18 +28,12 @@ class RowAvatar extends StatelessWidget {
     return WithNetwork(
       network: network,
       size: size,
-      child: AvatarFace(
+      child: AppAvatar(
+        name,
         size: size,
-        borderRadius: context.avatarBorderRadius(size),
-        backgroundColor: Colors.transparent,
-        foregroundImage: url == null
+        image: url == null
             ? null
-            : decodedAt(
-                context,
-                cachedNetworkImage(url!, cacheWidth: (size * 3).round()),
-                size,
-              ),
-        child: LetterTile(name, size: size),
+            : cachedNetworkImage(url!, cacheWidth: (size * 3).round()),
       ),
     );
   }

@@ -5,7 +5,7 @@ import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/widgets/app_fab.dart';
 import 'package:buddy/src/design/widgets/chat_parts.dart';
 import 'package:buddy/src/design/widgets/glass_surface.dart';
-import 'package:buddy/src/design/widgets/halo_avatar.dart';
+import 'package:buddy/src/design/widgets/halo_ring.dart';
 import 'package:buddy/src/design/widgets/sky_backdrop.dart';
 import 'package:buddy/src/design/widgets/soft_card.dart';
 import 'package:flutter/material.dart';

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/design_palette.dart';
-import 'page_parts.dart';
+import '../customization/app_style.dart';
+import 'page_metrics.dart';
 
 class RowLine extends StatelessWidget {
   const RowLine({super.key, this.inset});

@@ -16,13 +16,15 @@ import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../messengers/presentation/bridged_summary.dart';
-import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import 'explore_result_rows.dart';
+import '../../../domain/models/found_at.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../messengers/presentation/found/found_page.dart';
 
 /// The channels and groups of the person's messengers: what is popular, the
 /// feeds, and those they are in.
@@ -58,7 +60,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
     widget.choices.finder,
     choices: widget.choices,
   );
-  late final _actions = FoundActions(widget.dependencies, _search);
+  late final _actions = foundActions(widget.dependencies, _search);
   final _open = <String>{};
   String? _opening;
 
@@ -275,7 +277,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
         key: ValueKey('in-${a.id}'),
         leading: WithNetwork(
           network: a.platform,
-          child: ChatAvatar(chat: chat, radius: context.metrics.avatar / 2),
+          child: ChatAvatar(chat: chat, size: context.metrics.avatar),
         ),
         title: a.title,
         subtitle: Text(

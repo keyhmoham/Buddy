@@ -16,12 +16,15 @@ takes effect immediately, with no restart.
 - English text that lives in constant tables (labels in `const` lists, status
   words, choice labels) stays English in code and is translated where it is
   shown: `context.l10n.data('Some label')`. The lookup table is
-  `lib/src/core/l10n/static_labels.dart` (generated from the ARB files by the
-  tooling used for the migration; add a row by hand, or give the string an ARB
-  key and add `'Some label' => key`). An unknown string is returned unchanged, so
+  `lib/src/core/l10n/static_labels.dart`; give the string an ARB key and add
+  `'Some label' => key`. An unknown string is returned unchanged, so
   server data and user content are never altered.
   `dataLoose` additionally translates composite text such as `125 credits` or
   `1 waiting · bank`, and is used by the admin console.
+- A sentence that is said in one place only may stand there in both languages:
+  `inlineText(context, 'English', 'فارسی')`, or `inLanguage` without a context.
+- Digits follow the language. Numbers put into a text go through
+  `localDigits(context, …)` (or `appDigits`), large ones through `shortCount`.
 - **Never compare or store a translated string.** Choice ids, protocol values
   (`'c': 'Text'`), map keys and persisted settings keep their English constant;
   only the text a person reads is translated.
@@ -56,5 +59,4 @@ positioned from pixel coordinates.
   check descriptions, error text from the gateway) is shown as received.
 - API parameter names in the admin forms are generated from the API and stay
   English.
-- The Jalali calendar and Persian digits are not forced; dates and numbers use
-  the Gregorian calendar and Western digits.
+- Dates use the Gregorian calendar in both languages.

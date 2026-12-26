@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/tokens/app_icons.dart';
+import '../../core/utils/capitalized.dart';
 
 enum BackendFieldType {
   text,
@@ -590,7 +591,7 @@ String humanLabel(String name) {
   final words = name.replaceAll('_', ' ');
   return words.isEmpty
       ? appL10n.field
-      : '${words[0].toUpperCase()}${words.substring(1)}';
+      : capitalized(words);
 }
 
 /// Field names that identify the record an action works on. When the screen

@@ -496,8 +496,7 @@ class _ChatRow extends StatelessWidget {
             children: [
               ChatAvatar(
                 chat: chat,
-                radius: 20,
-              ),
+                size: 40),
               SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(

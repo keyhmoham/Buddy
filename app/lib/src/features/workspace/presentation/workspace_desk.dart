@@ -9,9 +9,6 @@ import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../../shared/app_dependencies.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
-import '../../computer/presentation/computer_session.dart';
-import '../../computer/presentation/preview_view.dart';
-import '../../conversation/presentation/widgets/shared_file_viewer.dart';
 import '../../desk/domain/desk_models.dart';
 import '../../desk/presentation/compact_desk.dart';
 import '../../desk/presentation/desk_controller.dart';
@@ -19,10 +16,7 @@ import '../../desk/presentation/desk_layout_switch.dart';
 import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/presentation/floating_desk.dart';
 import '../../desk/presentation/free_desk.dart';
-import '../../files/presentation/file_viewer.dart';
 import '../../tools/data/tools_api.dart';
-import '../../tools/presentation/elpian_app/elpian_app_view.dart';
-import '../../tools/presentation/mcp_app_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
 import 'workspace_desk_windows.dart';
@@ -233,158 +227,3 @@ class CenterDesk extends StatelessWidget {
   }
 }
 
-/// A desk window's frontend, in full or as the compact widget the enclosing
-/// [FrontendPresentation] asks for. Shared by a room desk and the feed canvas.
-class DeskSurfaceContent extends StatelessWidget {
-  const DeskSurfaceContent({
-    super.key,
-    required this.dependencies,
-    required this.spaceId,
-    required this.roomId,
-    required this.window,
-  });
-
-  final AppDependencies dependencies;
-  final String spaceId;
-  final String roomId;
-  final DeskWindow window;
-
-  Widget _frontend(String tool, ShownResult? shown) => ToolFrontendView(
-    key: ValueKey('$tool/${shown?.microtool}/${shown?.args}'),
-    api: ToolsApi.of(dependencies.service),
-    botId: tool,
-    spaceId: spaceId,
-    roomId: roomId,
-    userId: dependencies.sessionController.session?.accountId ?? '',
-    shown: shown,
-  );
-
-  /// A web page window: the page itself, or, as a phone-board widget, a
-  /// summary that opens it. An Elpian app ([elpian], its program) runs
-  /// natively instead of as a web page.
-  Widget _page(
-    BuildContext context,
-    String id,
-    String page,
-    String title, {
-    String elpian = '',
-    String widget = '',
-  }) => FrontendPresentation.isCompact(context)
-      ? (widget.isEmpty
-            ? CompactSummaryView(
-                summary: CompactSummary(
-                  title: title.isEmpty ? 'Web page' : title,
-                  caption: 'Tap to open',
-                  icon: 'language',
-                ),
-              )
-            : LivePreview(
-                key: ValueKey('widget-$id-$page-$widget'),
-                service: dependencies.service,
-                spaceId: spaceId,
-                title: title,
-                page: page,
-                compact: true,
-                content: (_) => IgnorePointer(
-                  child: ElpianAppView(
-                    key: ValueKey('elpian-widget-$id-$page-$widget'),
-                    service: dependencies.service,
-                    page: page,
-                    entry: widget,
-                    spaceId: spaceId,
-                    roomId: roomId,
-                    title: title,
-                  ),
-                ),
-              ))
-      : LivePreview(
-          key: ValueKey('web-$id-$page-$elpian'),
-          service: dependencies.service,
-          spaceId: spaceId,
-          title: title,
-          page: page,
-          content: elpian.isEmpty
-              ? null
-              : (_) => ElpianAppView(
-                  key: ValueKey('elpian-$id-$page-$elpian'),
-                  service: dependencies.service,
-                  page: page,
-                  entry: elpian,
-                  spaceId: spaceId,
-                  roomId: roomId,
-                  title: title,
-                ),
-        );
-
-  @override
-  Widget build(BuildContext context) {
-    final w = window;
-    return w.isAgui
-        ? DeskAgUiView(window: w)
-        : w.isHtmlReport || w.isElpianReport
-        ? DeskReportView(
-            service: dependencies.service,
-            window: w,
-            spaceId: spaceId,
-            roomId: roomId,
-          )
-        : w.isWeb
-        ? _page(
-            context,
-            w.id,
-            w.page,
-            w.label,
-            elpian: w.elpian,
-            widget: w.widget,
-          )
-        : w.isComputer
-        ? (FrontendPresentation.isCompact(context)
-              ? CompactSummaryView(
-                  summary: CompactSummary(
-                    title: context.l10n.computer,
-                    caption: context.l10n.tapToOpen2,
-                    icon: 'computer',
-                  ),
-                )
-              : ComputerSession(
-                  key: ValueKey('computer-${w.id}'),
-                  service: dependencies.service,
-                  spaceId: spaceId,
-                ))
-        : w.isFile
-        ? (FrontendPresentation.isCompact(context)
-              ? FilePreview(path: w.fileId.isEmpty ? w.filePath : w.label)
-              : w.fileId.isNotEmpty
-              ? SharedFileWindow(
-                  key: ValueKey('shared-${w.id}-${w.fileId}'),
-                  service: dependencies.service,
-                  fileId: w.fileId,
-                )
-              : WorkspaceFileViewer(
-                  key: ValueKey('file-${w.id}-${w.filePath}'),
-                  service: dependencies.service,
-                  spaceId: spaceId,
-                  path: w.filePath,
-                  showHeader: false,
-                ))
-        : w.isApp
-        ? (FrontendPresentation.isCompact(context)
-              ? CompactSummaryView(
-                  summary: CompactSummary(
-                    title: w.microtool.isEmpty ? w.name : w.microtool,
-                    caption: w.argsSummary,
-                    icon: 'apps',
-                  ),
-                )
-              : McpAppView(
-                  key: ValueKey('app-${w.id}'),
-                  api: ToolsApi.of(dependencies.service),
-                  botId: w.tool,
-                  spaceId: spaceId,
-                  roomId: roomId,
-                  microtool: w.microtool,
-                  args: w.args,
-                ))
-        : _frontend(w.tool, w.shown);
-  }
-}

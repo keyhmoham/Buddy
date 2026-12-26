@@ -207,7 +207,7 @@ void main() {
     expect(f, isA<UploadedFile>());
     expect(f.name, 'report.pdf');
     expect(f.mime, 'application/pdf');
-    expect(f.humanSize, '2.0 KB');
+    expect(f.humanSize, '2 KB');
     expect(f.extension, 'pdf');
     expect(f.isVideo, isFalse);
     expect(f.isImage, isFalse);

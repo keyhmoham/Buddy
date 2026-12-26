@@ -19,6 +19,7 @@ import '../../../domain/models/room_message.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/theme/halo_ring_cache.dart';
 
 /// Opens the questions people and agents asked the caller and are waiting on
 /// (the message namespace's asks), to answer them one by one.
@@ -181,8 +182,7 @@ class _PacketCard extends StatelessWidget {
           padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 14)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stack(clipBehavior: Clip.none, children: [
-              AppAvatar(peer.isEmpty ? '?' : peer.substring(0, 2).toUpperCase(),
-                  color: color, radius: 22, identity: peer),
+              AppAvatar(peer, identity: HaloRingCache.person(peer)),
               Positioned(
                 right: -4,
                 bottom: -4,

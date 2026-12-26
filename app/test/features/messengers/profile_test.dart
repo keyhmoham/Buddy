@@ -1,9 +1,10 @@
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
-import 'package:buddy/src/features/messengers/presentation/groups/group_info_page.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/profile_page.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/profile_widgets.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/chat_profile.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/profile_words.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/person_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,7 +131,7 @@ void main() {
     testWidgets('a failed read says why and can be tried again', (tester) async {
       await setUpRepo(tester, [chatOf()]);
       api.profiles.clear();
-      await tester.pumpWidget(MaterialApp(home: ProfilePage(repo: repo, api: api, chatId: 'missing', platform: tg)));
+      await tester.pumpWidget(MaterialApp(home: PersonProfilePage(repo: repo, api: api, chatId: 'missing')));
       await tester.pumpAndSettle();
       expect(find.text('no such chat'), findsOneWidget);
       expect(find.text('Try again'), findsOneWidget);
@@ -180,7 +181,7 @@ void main() {
       expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
       expect(find.text('hello'), findsOneWidget);
       expect(api.profileCalls, contains('g1|u7'));
-      expect(find.byType(GroupInfoPage, skipOffstage: false), findsOneWidget, reason: 'the group page is still under it');
+      expect(find.byType(GroupProfilePage, skipOffstage: false), findsOneWidget, reason: 'the group page is still under it');
     });
   });
 

@@ -7,7 +7,6 @@ import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../widgets/network_content_image.dart';
 import 'rich_post_blocks.dart';
-import 'rich_post_content.dart';
 import '../../design/widgets/corner_clip.dart';
 
 /// Builds a rich [TextSpan] from inline tokens.
@@ -122,3 +121,26 @@ InlineSpan _tokenSpan(
       return TextSpan(text: t.text, style: base);
   }
 }
+
+/// What a host's `resolveUrl` returns for media it will not load. The block then
+/// says so instead of fetching: an address written by someone else (or by an
+/// agent that read someone else's message) must not make the app request it.
+const blockedMediaUrl = 'blocked://external-media';
+
+Widget mediaFallback(IconData icon, String label) =>
+    Builder(builder: (context) {
+      final scheme = Theme.of(context).colorScheme;
+      return Container(
+        height: 140,
+        alignment: Alignment.center,
+        color: context.surfaceColor(SurfaceRole.inset),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: context.iconSize(30), color: scheme.onSurfaceVariant),
+          SizedBox(height: context.space(6)),
+          Text(label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
+        ]),
+      );
+    });

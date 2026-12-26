@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../theme/style_context.dart';
-import '../tokens/design_palette.dart';
-import 'page_parts.dart';
+import '../customization/app_style.dart';
+import 'page_metrics.dart';
 
 /// The one app bar for pushed pages, matching the Settings pages: a fixed bar
 /// above the content (never inside the scrolling body) with a back arrow and a

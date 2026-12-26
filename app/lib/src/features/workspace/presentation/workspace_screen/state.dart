@@ -66,5 +66,5 @@ abstract class _WorkspaceScreenBase extends State<WorkspaceScreen>
   void goHome();
   Future<void> switchWorkspace(String value, {String spaceId = ''});
   void _search(BuildContext context);
-  void _openSpaceSettings();
+  Future<void> _openSpaceProfile();
 }

@@ -12,6 +12,7 @@ import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_connect_dialog.dart';
 import 'mcp_sign_in.dart';
 import 'oauth_window.dart';
+import '../../../../shared/widgets/avatar.dart';
 
 /// Why adding a server failed, in words a person can act on.
 String mcpInstallFailure(Object error) {
@@ -454,18 +455,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: scheme.primary.withValues(
-                            alpha: .14,
-                          ),
-                          foregroundImage: c.thumbnail.isEmpty
-                              ? null
-                              : NetworkImage(c.thumbnail),
-                          child: Text(
-                            c.name.isEmpty ? '?' : c.name[0].toUpperCase(),
-                          ),
-                        ),
+                        AppAvatar(c.name, size: 40, image: c.thumbnail.isEmpty ? null : NetworkImage(c.thumbnail)),
                         SizedBox(width: context.space(12)),
                         Expanded(
                           child: Row(

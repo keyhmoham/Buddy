@@ -7,7 +7,8 @@ import 'theme_pack.dart';
 
 /// The themes that come with the app. The first is the app's own design and
 /// changes nothing; each of the others is a list of changes to it, exactly
-/// like a theme from the store.
+/// like a theme from the store. All offer the same accents ([Accents]) and
+/// name the one they start with.
 abstract final class DefaultThemePacks {
   static const skyId = 'builtin.sky';
   static const paperId = 'builtin.paper';
@@ -46,24 +47,14 @@ abstract final class DefaultThemePacks {
       'طراحی خود برنامه، همان‌طور که هست.',
     ),
     preview: const [Color(0xFF0D9488), Color(0xFFD5EBE8), Color(0xFFF3F3F5)],
-    palettes: [
-      _accent('teal', appL10n.teal, 0xFF0D9488),
-      _accent('blue', appL10n.blue, 0xFF3B82F6),
-      _accent('violet', appL10n.violet, 0xFF8B7BFF),
-      _accent('rose', appL10n.rose, 0xFFE11D48),
-      _accent('ink', appL10n.ink, 0xFF111827),
-    ],
   );
-
-  /// The accent of the Paper theme: a warm grey. Only its hue is used.
-  static const taupeAccent = Color(0xFF776E65);
 
   /// Warm paper: tones of one quiet colour, a thin edge round each card.
   static ThemePack get paper => _pack(
     paperId,
     appL10n.paper,
     appL10n.flatMaterial3ExpressiveWarmPaper,
-    preview: const [Color(0xFFF6F1E8), taupeAccent, Color(0xFF1C1916)],
+    preview: const [Color(0xFFF6F1E8), Color(0xFF776E65), Color(0xFF1C1916)],
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.tonal),
@@ -79,64 +70,8 @@ abstract final class DefaultThemePacks {
       light: [ColorProps.success.to(const Color(0xFF2E7D32))],
       dark: [ColorProps.success.to(const Color(0xFF81C784))],
     ),
-    palettes: [
-      ThemePaletteOption(
-        id: 'taupe',
-        label: appL10n.taupe,
-        accent: taupeAccent,
-        muted: true,
-      ),
-      _accent('grey', appL10n.grey, 0xFF5E5E5E),
-      _accent('ink', appL10n.ink, 0xFF4A433C),
-      _accent('red', appL10n.red, 0xFFB3251E),
-      _accent('orange', appL10n.orange, 0xFF9A4600),
-      _accent('yellow', appL10n.yellow, 0xFF8F4E06),
-      _accent('green', appL10n.green, 0xFF006C35),
-      _accent('cyan', appL10n.cyan, 0xFF00687C),
-      _accent('blue_variant', appL10n.blueVariant, 0xFF006788),
-      _accent('blue', appL10n.blue, 0xFF1157CE),
-      _accent('purple', appL10n.purple, 0xFF7438D2),
-      _accent('baseline', appL10n.baseline, 0xFF6750A4),
-      _accent('pink', appL10n.pink, 0xFFB60D6E),
-      _accent('grey_variant', appL10n.greyVariant, 0xFF5C5F5E),
-      _accent('slate', appL10n.slate, 0xFF4A5D6E),
-      _accent('indigo', appL10n.indigo, 0xFF3C4A86),
-      _accent('lagoon', appL10n.lagoon, 0xFF1E655F),
-      _accent('sage', appL10n.sage, 0xFF5B6A45),
-      _accent('clay', appL10n.clay, 0xFF8C4A38),
-      _accent('copper', appL10n.copper, 0xFF8A5638),
-      _accent('rose', appL10n.rose, 0xFF96485A),
-      _accent('plum', appL10n.plum, 0xFF6D4B68),
-    ],
+    accent: Accents.warmGrey,
   );
-
-  /// The accents of Isfahan's tiles, which every theme here offers.
-  static const tileAccents = [
-    ThemePaletteOption(
-      id: 'lapis',
-      label: 'Lapis',
-      accent: Color(0xFF23409A),
-      accentDark: Color(0xFF9DB0F2),
-    ),
-    ThemePaletteOption(
-      id: 'firoozeh',
-      label: 'Firoozeh',
-      accent: Color(0xFF0B6B66),
-      accentDark: Color(0xFF5CC6BE),
-    ),
-    ThemePaletteOption(
-      id: 'saffron',
-      label: 'Saffron',
-      accent: Color(0xFF7E5000),
-      accentDark: Color(0xFFF0B24A),
-    ),
-    ThemePaletteOption(
-      id: 'anar',
-      label: 'Anar',
-      accent: Color(0xFFB0362C),
-      accentDark: Color(0xFFF08A7E),
-    ),
-  ];
 
   /// Isfahan tilework: limestone paper by day, night blue by night, thin
   /// edges, numbers in a fixed width and buttons in the colour of ink.
@@ -144,7 +79,7 @@ abstract final class DefaultThemePacks {
     kashiId,
     appL10n.kashi,
     appL10n.isfahanTileworkColoursLapisFiroozehSaffron,
-    preview: const [Color(0xFFF4F1EA), Color(0xFF23409A), Color(0xFF0A1020)],
+    preview: const [Color(0xFFF4F1EA), Color(0xFF3949AB), Color(0xFF0A1020)],
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.mixed),
@@ -196,20 +131,7 @@ abstract final class DefaultThemePacks {
         ColorProps.danger.to(const Color(0xFFF08A7E)),
       ],
     ),
-    palettes: const [
-      ThemePaletteOption(
-        id: 'ink',
-        label: 'Ink',
-        accent: Color(0xFF15171C),
-        accentDark: Color(0xFFE7EBF5),
-      ),
-      ThemePaletteOption(
-        id: 'kaghaz',
-        label: 'Kaghaz',
-        accent: Color(0xFF5A3E1B),
-        accentDark: Color(0xFFD9B98A),
-      ),
-    ],
+    accent: 'indigo',
   );
 
   /// Text at 7 to 1, edges round everything, larger targets.
@@ -221,6 +143,7 @@ abstract final class DefaultThemePacks {
     changes: ThemeChanges.of(
       [
         ColorProps.recipe.to(PaletteRecipe.mixed),
+        SurfaceProps.avatarFill.to(AvatarFill.flat),
         ColorProps.textContrast.to(7),
         ColorProps.shapeContrast.to(4.5),
         TextProps.titleWeight.to(900),
@@ -261,12 +184,7 @@ abstract final class DefaultThemePacks {
         ColorProps.danger.to(const Color(0xFFEF9A9A)),
       ],
     ),
-    palettes: [
-      _accent('blue', appL10n.blue, 0xFF0D47A1, 0xFF90CAF9),
-      _accent('ink', appL10n.ink, 0xFF111111, 0xFFF5F5F5),
-      _accent('forest', appL10n.forest, 0xFF1B5E20, 0xFFA5D6A7),
-      _accent('amber', appL10n.amber, 0xFF8A3B00, 0xFFFFCC80),
-    ],
+    accent: 'blue',
   );
 
   /// More of everything on one screen; Explore comes first.
@@ -296,12 +214,7 @@ abstract final class DefaultThemePacks {
         FeatureSlots.homeYou,
       ]),
     ]),
-    palettes: [
-      _accent('indigo', appL10n.indigo, 0xFF4F46E5, 0xFF818CF8),
-      _accent('teal', appL10n.teal, 0xFF0D9488),
-      _accent('slate', appL10n.slate, 0xFF334155, 0xFF94A3B8),
-      _accent('rose', appL10n.rose, 0xFFE11D48),
-    ],
+    accent: 'indigo',
   );
 
   /// Small corners, edges instead of tone, underlined tabs and a bar at the
@@ -342,12 +255,7 @@ abstract final class DefaultThemePacks {
         ColorProps.card.to(const Color(0xFF292929)),
       ],
     ),
-    palettes: [
-      _accent('blue', appL10n.blue, 0xFF0078D4, 0xFF4CC2FF),
-      _accent('purple', appL10n.purple, 0xFF8764B8, 0xFFB69AE0),
-      _accent('green', appL10n.green, 0xFF107C10, 0xFF6CCB5F),
-      _accent('orange', appL10n.orange, 0xFFD83B01, 0xFFFF9A66),
-    ],
+    accent: 'blue',
   );
 
   /// Smooth corners, titles in the middle, a glass bar at the edge, tails on
@@ -391,13 +299,7 @@ abstract final class DefaultThemePacks {
         ColorProps.bubbleIn.to(const Color(0xFF26252A)),
       ],
     ),
-    palettes: [
-      _accent('blue', appL10n.blue, 0xFF007AFF, 0xFF0A84FF),
-      _accent('purple', appL10n.purple, 0xFFAF52DE, 0xFFBF5AF2),
-      _accent('pink', appL10n.pink, 0xFFFF2D55, 0xFFFF375F),
-      _accent('teal', appL10n.teal, 0xFF30B0C7, 0xFF40C8E0),
-      _accent('orange', appL10n.orange, 0xFFFF9500, 0xFFFF9F0A),
-    ],
+    accent: 'blue',
   );
 
   /// Hard edges, thick lines, shadows with no softness.
@@ -451,12 +353,7 @@ abstract final class DefaultThemePacks {
         SurfaceProps.shadowColor.to(const Color(0xFF6B6B6B)),
       ],
     ),
-    palettes: [
-      _accent('coral', appL10n.coral, 0xFFFF6B6B),
-      _accent('yellow', appL10n.yellow, 0xFFFFD500, 0xFFFFE66D),
-      _accent('lime', appL10n.lime, 0xFF7FB800, 0xFFB8E63B),
-      _accent('magenta', appL10n.magenta, 0xFFFF3D81),
-    ],
+    accent: 'red',
   );
 
   /// Every corner of the app from the largest: [card] is the largest one,
@@ -488,7 +385,7 @@ abstract final class DefaultThemePacks {
     String description, {
     required List<Color> preview,
     ThemeChanges changes = const ThemeChanges(),
-    required List<ThemePaletteOption> palettes,
+    String accent = Accents.standard,
   }) => ThemePack(
     meta: ThemePackMeta(
       id: id,
@@ -499,21 +396,6 @@ abstract final class DefaultThemePacks {
       builtin: true,
     ),
     changes: changes,
-    // Kashi is made of the tiles, so there they come first.
-    palettes: id == kashiId
-        ? [...tileAccents, ...palettes]
-        : [...palettes, ...tileAccents],
-  );
-
-  static ThemePaletteOption _accent(
-    String id,
-    String label,
-    int color, [
-    int? dark,
-  ]) => ThemePaletteOption(
-    id: id,
-    label: label,
-    accent: Color(color),
-    accentDark: dark == null ? null : Color(dark),
+    accent: accent,
   );
 }

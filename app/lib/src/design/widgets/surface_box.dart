@@ -132,3 +132,21 @@ class _Sheen extends CustomPainter {
       old.direction != direction ||
       old.strength != strength;
 }
+
+/// A box with a line down its leading side: a quote, a note, a card's mark.
+///
+/// Flutter paints a line on one side only together with rounded corners, or
+/// with none at all, never with corners of zero: a square theme gets none.
+BoxDecoration sideLineBox({
+  required Color? line,
+  Color? fill,
+  double width = 3,
+  BorderRadius? corners,
+  List<BoxShadow>? shadow,
+}) =>
+    BoxDecoration(
+      color: fill,
+      borderRadius: corners == BorderRadius.zero ? null : corners,
+      border: line == null ? null : BorderDirectional(start: BorderSide(color: line, width: width)),
+      boxShadow: shadow,
+    );

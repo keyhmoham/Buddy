@@ -38,10 +38,6 @@ class CompactWidgetTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final tool = ToolAvatar.schemeFor(
-      window.tool,
-      Theme.of(context).brightness,
-    );
     final border = boardShape(context, shape);
     final round = shape == 'circle';
     final pill = shape == 'pill';
@@ -87,7 +83,7 @@ class CompactWidgetTile extends StatelessWidget {
           ),
       ],
     );
-    final accent = tool.primary;
+    final accent = scheme.primary;
     return Semantics(
       button: true,
       label: context.l10n.appTapToOpenLongPress(window.label),

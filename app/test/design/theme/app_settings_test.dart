@@ -67,20 +67,34 @@ void main() {
     expect(settings.accent.toARGB32(), const Color(0xFF00BCD4).toARGB32());
   });
 
-  test('syncPaletteToPack snaps to a palette the pack offers', () {
-    final settings = AppSettingsController();
-    settings.setPalette(
-      const ThemePaletteOption(
-        id: 'violet',
-        label: 'Violet',
-        accent: Color(0xFF8B7BFF),
-      ),
-    );
-    settings.syncPaletteToPack(DefaultThemePacks.fluent);
-    expect(settings.paletteId, DefaultThemePacks.fluent.defaultPalette.id);
-    expect(
-      settings.accent.toARGB32(),
-      DefaultThemePacks.fluent.defaultPalette.accent.toARGB32(),
-    );
+  test('the accent of a theme changes with the theme', () {
+    final settings = AppSettingsController()
+      ..syncPaletteToPack(DefaultThemePacks.sky);
+    expect(settings.paletteId, 'teal');
+    settings.syncPaletteToPack(DefaultThemePacks.paper);
+    expect(settings.paletteId, Accents.warmGrey);
+  });
+
+  test('an accent the person picked stays in every theme', () {
+    final settings = AppSettingsController()
+      ..syncPaletteToPack(DefaultThemePacks.sky)
+      ..setPalette(Accents.byId('pink')!);
+    for (final pack in DefaultThemePacks.all) {
+      settings.syncPaletteToPack(pack);
+      expect(settings.paletteId, 'pink', reason: pack.id);
+    }
+  });
+
+  test('an accent from an older version gives the closest one', () {
+    final settings = AppSettingsController()
+      ..setPalette(
+        const ThemePaletteOption(
+          id: 'violet',
+          label: 'Violet',
+          accent: Color(0xFF8B7BFF),
+        ),
+      )
+      ..syncPaletteToPack(DefaultThemePacks.sky);
+    expect(settings.paletteId, Accents.nearest(const Color(0xFF8B7BFF)).id);
   });
 }

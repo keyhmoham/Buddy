@@ -169,15 +169,6 @@ mixin SpacesApi on BuddyApi, AuthApi {
     await client.call('spaces', 'room_delete', body: {'room': roomId});
   }
 
-  /// Load a space's metadata tree (desk layouts, room resources, etc.).
-  Future<Map<String, dynamic>> fetchSpaceMetadata(String spaceId) async {
-    final resp =
-        await client.call('spaces', 'metadata_view', body: {'space': spaceId});
-    final m = resp.body as Map<String, dynamic>;
-    final tree = m['tree'];
-    return tree is Map<String, dynamic> ? tree : const {};
-  }
-
   /// Apply a JSON patch to a space's metadata tree.
   Future<void> patchSpaceMetadata(
       String spaceId, List<Map<String, dynamic>> patch) async {

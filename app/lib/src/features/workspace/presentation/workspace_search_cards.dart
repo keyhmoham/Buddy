@@ -8,9 +8,7 @@ import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/halo_avatar.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/app_dependencies.dart';
@@ -21,9 +19,8 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../conversation/presentation/widgets/attachment_bubble.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
-import 'workspace_explore.dart';
-import 'workspace_format.dart';
-import 'workspace_profile.dart';
+import 'profile/entity_profile.dart';
+import '../../../core/l10n/when.dart';
 
 /// A post found by search, in full as the feed shows it; liking it here
 /// likes it.
@@ -100,7 +97,7 @@ class SearchMediaCard extends StatelessWidget {
         : file.isPlayableAudio
         ? context.l10n.audio2
         : type.kind.name[0].toUpperCase() + type.kind.name.substring(1);
-    final when = file.createdAt == null ? '' : timeAgo(file.createdAt!);
+    final when = agoOf(context, file.createdAt);
     return Material(
       color: context.surfaceColor(SurfaceRole.card),
       shape: context.style.shape(AppShape.innerOf(context)- 2),
@@ -198,13 +195,18 @@ class SearchResultCard extends StatelessWidget {
   VoidCallback? _open(BuildContext context) => feed
       ? onOpen
       : _hasProfile
-      ? () => openEntityProfile(context, section, title, dependencies, spaceId)
+      ? () => openEntityProfile(
+          context,
+          dependencies,
+          section: section,
+          title: title,
+          spaceId: spaceId,
+        )
       : null;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = ThemeRoles.identity(context, '$section::$title');
     final open = _open(context);
     return Material(
       color: Colors.transparent,
@@ -222,31 +224,8 @@ class SearchResultCard extends StatelessWidget {
                       name: title,
                       kind: section == 'Apps' ? 'tool' : 'agent',
                       avatar: avatar,
-                      radius: 18,
-                    )
-                  : Builder(builder: (context) {
-                      const radius = 18.0;
-                      final size = radius * 2;
-                      final corners = context.avatarBorderRadius(size);
-                      final picture = Avatars.of(avatar);
-                      return HaloRing(
-                        accent: color,
-                        borderRadius: corners,
-                        child: AvatarFace(
-                          size: size,
-                          borderRadius: corners,
-                          backgroundColor: color.withValues(alpha: .18),
-                          foregroundImage: picture,
-                          onImageError:
-                              picture == null ? null : (_, __) {},
-                          child: Icon(
-                            sectionIcon(section),
-                            color: color,
-                            size: context.iconSize(18),
-                          ),
-                        ),
-                      );
-                    }),
+                      size: 36)
+                  : AppAvatar(title, size: 36, avatar: avatar, icon: section == 'Users' ? null : sectionIcon(section)),
               SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(
@@ -359,3 +338,19 @@ class PostPreview extends StatelessWidget {
     );
   }
 }
+
+IconData sectionIcon(String section) => switch (section) {
+  'Users' => AppIcons.people,
+  'Agents' => AppIcons.bot,
+  'Apps' => AppIcons.puzzle,
+  'Media' => AppIcons.images,
+  'Documents' => AppIcons.fileText,
+  'Links' => AppIcons.link,
+  'GIFs' => AppIcons.clapperboard,
+  'Messages' => AppIcons.chat,
+  'Posts' => AppIcons.feed,
+  'Rooms' => AppIcons.messagesSquare,
+  'Workspaces' || 'Spaces' => AppIcons.hub,
+  'Chats' => AppIcons.messagesSquare,
+  _ => AppIcons.search,
+};

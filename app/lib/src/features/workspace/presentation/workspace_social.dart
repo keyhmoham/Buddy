@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -15,6 +14,7 @@ import '../../../shared/rich_text/post_editor.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'workspace_wallpaper.dart';
+import '../../../design/customization/app_style.dart';
 
 class SocialFeed extends StatefulWidget {
   const SocialFeed({

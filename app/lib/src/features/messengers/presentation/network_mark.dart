@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/design_palette.dart';
 import 'platform_traits.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../core/utils/capitalized.dart';
 
 /// The small badge on a chat's avatar that says which messenger it is on. It sits
 /// in a ring of the card's colour so it reads on any theme and any avatar.
@@ -50,7 +51,7 @@ String _nameOf(String id) => switch (id) {
       'dots' => 'ChatGPT Dots',
       'duet' => 'Claude Duet',
       'muse' => 'Muse',
-      _ => id.isEmpty ? appL10n.messenger : '${id[0].toUpperCase()}${id.substring(1)}',
+      _ => id.isEmpty ? appL10n.messenger : capitalized(id),
     };
 
 String networkName(String id) => _nameOf(canonicalNetwork(id));

@@ -14,6 +14,7 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
+import '../../../core/utils/capitalized.dart';
 
 class Keys extends Loaded {
   const Keys({super.key, required super.service, required super.org});
@@ -249,7 +250,7 @@ class _KeyDialogState extends State<_KeyDialog> {
                       onChanged: (v) => setState(() => perms[e.key] = v),
                       choices: [
                         for (final l in e.value)
-                          AppChoice(l, l[0].toUpperCase() + l.substring(1)),
+                          AppChoice(l, capitalized(l)),
                       ],
                     ),
                     SizedBox(height: context.space(12)),

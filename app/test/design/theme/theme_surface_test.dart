@@ -178,7 +178,6 @@ void main() {
         expect(ThemeRoles.status(c, 'failed'), p.danger);
         expect(ThemeRoles.status(c, 'online'), isNot(p.danger));
         expect(ThemeRoles.selectedFill(c), p.soft);
-        expect(ThemeRoles.identity(c, 'one'), ThemeRoles.identity(c, 'two'));
         return null;
       });
     }

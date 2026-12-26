@@ -4,7 +4,6 @@ import 'package:buddy/src/design/customization/app_style.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
-import 'package:buddy/src/design/customization/theme_resolver.dart';
 import 'package:buddy/src/design/standards/contrast.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:flutter/material.dart';

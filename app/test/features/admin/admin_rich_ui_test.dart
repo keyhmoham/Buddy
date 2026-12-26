@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
-import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/admin/presentation/admin_charts.dart';
 import 'package:buddy/src/features/admin/presentation/admin_tone.dart';
 import 'package:buddy/src/features/admin/presentation/admin_table.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 void main() {
   Future<void> pumpWide(WidgetTester tester, Widget child) async {

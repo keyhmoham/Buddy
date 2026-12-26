@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/elpian_node.dart';
-import 'elpian_expressive.dart';
 import '../css/css_properties.dart';
+import 'node_props.dart';
 
 class ElpianContainer {
   static Widget build(ElpianNode node, List<Widget> children) {

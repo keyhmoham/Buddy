@@ -26,9 +26,10 @@ import 'godot_binding.dart';
 import 'godot_object.dart';
 import 'godot_values.dart';
 import 'protocol.dart';
+import 'godot_transport.dart';
 
 /// Drives the embedded Godot engine for one `Scene3D` surface.
-class GodotController extends ChangeNotifier {
+class GodotController extends ChangeNotifier implements GodotCalls {
   GodotController({GodotBinding? binding, int? surfaceId})
       : _binding = binding ?? resolveGodotBinding(),
         surfaceId = surfaceId ?? _nextSurfaceId++ {

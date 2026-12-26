@@ -1,6 +1,6 @@
-import 'messenger.dart';
 import 'messenger_find.dart';
 import 'messenger_group.dart';
+import 'messenger_json.dart';
 
 class LoginFlow {
   const LoginFlow({required this.id, required this.name, this.description = ''});

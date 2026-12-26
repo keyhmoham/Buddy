@@ -14,8 +14,10 @@ import '../core/node_events.dart';
 import '../css/css_properties.dart';
 import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
-import '../../design/widgets/halo_avatar.dart';
-import '../../design/theme/style_context.dart';
+import '../../design/widgets/letter_tile.dart';
+import '../../design/theme/theme_chrome.dart';
+import '../../design/widgets/avatar_face.dart';
+import 'node_props.dart';
 
 Widget _styled(ElpianNode node, Widget w) =>
     node.style == null ? w : CSSProperties.applyStyle(w, node.style);
@@ -208,32 +210,12 @@ class ElpianListTile {
           Widget? leading = slots['leading'];
           final avatar = textProp(node, 'leadingAvatar');
           final image = _imageUrl(textProp(node, 'leadingImage'));
-          if (leading == null && image != null) {
-            leading = HaloRing(
-              child: CircleAvatar(
-                radius: 20,
-                backgroundImage: NetworkImage(image),
-                backgroundColor: scheme.primaryContainer,
-              ),
-            );
-          } else if (leading == null && avatar != null) {
-            final initials = avatar
-                .trim()
-                .split(RegExp(r'\s+'))
-                .where((w) => w.isNotEmpty)
-                .take(2)
-                .map((w) => w.characters.first.toUpperCase())
-                .join();
-            leading = HaloRing(
-              child: CircleAvatar(
-                radius: 20,
-                backgroundColor: scheme.primaryContainer,
-                foregroundColor: scheme.onPrimaryContainer,
-                child: Text(
-                  initials,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-              ),
+          if (leading == null && (image ?? avatar) != null) {
+            leading = AvatarFace(
+              size: 40,
+              borderRadius: context.avatarBorderRadius(40),
+              foregroundImage: image == null ? null : NetworkImage(image),
+              child: LetterTile(avatar ?? '', size: 40, letters: 2),
             );
           } else if (leading == null && node.props['leading'] != null) {
             final icon = iconNamed(node.props['leading']);

@@ -10,9 +10,7 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/app_spacing.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/fleet_metric.dart';
-import '../../../design/widgets/halo_avatar.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/sky_ui.dart';
@@ -23,7 +21,7 @@ import '../../admin/presentation/admin_cards.dart';
 import '../../admin/presentation/admin_table.dart';
 import '../../admin/presentation/admin_widgets.dart';
 import 'account_format.dart';
-import 'account_panel.dart';
+import 'account_area.dart';
 
 part 'account_hub_content/overview.dart';
 part 'account_hub_content/state.dart';

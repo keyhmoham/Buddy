@@ -8,6 +8,7 @@ import 'elpian_icon.dart';
 import '../../design/widgets/app_fab.dart';
 import '../../design/customization/props/layout_props.dart';
 import '../../design/theme/style_context.dart';
+import 'node_props.dart';
 
 /// `Scaffold`: the Material page structure, with every slot filled from
 /// children.

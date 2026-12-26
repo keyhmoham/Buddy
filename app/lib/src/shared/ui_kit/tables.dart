@@ -18,6 +18,7 @@ import 'palette.dart';
 import 'values.dart';
 import '../../design/widgets/corner_clip.dart';
 import '../../design/theme/shapes.dart';
+import '../../core/utils/capitalized.dart';
 
 double? _aggregate(List<double> vs, String how) {
   if (how == 'count') return vs.length.toDouble();
@@ -91,7 +92,7 @@ class PivotTable extends StatelessWidget {
         );
     final header = [
       cell(rowFields.isEmpty ? '' : rowFields.join(' · '), style: head, right: false),
-      for (final ck in showCols ? colKeys : const ['Value']) cell(showCols ? ck : (vf == null ? 'Count' : '${how[0].toUpperCase()}${how.substring(1)} of $vf'), style: head),
+      for (final ck in showCols ? colKeys : const ['Value']) cell(showCols ? ck : (vf == null ? 'Count' : '${capitalized(how)} of $vf'), style: head),
       if (totals && showCols) cell(context.l10n.total, style: head),
     ];
     final body = [

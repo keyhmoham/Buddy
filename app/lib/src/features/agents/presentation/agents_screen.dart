@@ -1,11 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/overlay_panels.dart';
@@ -13,17 +10,19 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
-import '../../../domain/models/tool_models.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../shared/widgets/bot_avatar.dart';
-import '../../tools/data/tools_api.dart';
 import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/tool_create_form.dart';
 import '../../tools/presentation/tool_screen.dart';
 import 'agent_chat_sheet.dart';
 import 'agent_create_form.dart';
 import 'agent_profile_form.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/widgets/page_metrics.dart';
+import 'agent_status.dart';
+import 'agents_model.dart';
 
 /// The agents and apps the signed-in person created, as the body of the Bots
 /// tab of the Store page. They stay editable after they were created.
@@ -62,244 +61,139 @@ class AgentsScreenState extends State<AgentsScreen> {
       widget.padding ??
       EdgeInsets.symmetric(horizontal: context.metrics.gutter);
 
-  List<Bot> _bots = [];
-  bool _loading = true;
-  String? _error;
+  late final _model = AgentsModel(
+    widget.dependencies.service,
+    onChanged: () => widget.onChanged?.call(),
+  )..load();
 
   @override
-  void initState() {
-    super.initState();
-    _load();
+  void dispose() {
+    _model.dispose();
+    super.dispose();
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+  void _say(String words) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(words)));
+  }
+
+  /// Runs [change] and says how it went; null from it says nothing.
+  Future<void> _do(
+    Future<String?> Function() change, {
+    required String Function(Object error) failed,
+  }) async {
     try {
-      final bots = await widget.dependencies.service.fetchBots();
-      if (!mounted) return;
-      setState(() {
-        _bots = bots;
-        _loading = false;
-      });
-      widget.onChanged?.call();
+      final done = await change();
+      if (done != null) _say(done);
     } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString();
-        _loading = false;
-      });
+      _say(failed(e));
     }
   }
+
+  /// What a form starts with; null, and said, when it can't be read.
+  Future<T?> _read<T>(Future<T> Function() what) async {
+    try {
+      final value = await what();
+      return mounted ? value : null;
+    } catch (e) {
+      _say(appL10n.couldNotLoad2(e));
+      return null;
+    }
+  }
+
+  static String _saved(String name) =>
+      inLanguage('$name saved', '$name ذخیره شد');
+  static String _created(String name) =>
+      inLanguage('$name created', '$name ساخته شد');
 
   /// Makes a new agent, or an app when [what] is 'tool'.
   Future<void> create(String what) =>
       what == 'tool' ? _createTool() : _createAgent();
 
-  /// A tool: one form for its backend (external, managed or installed) and
-  /// its frontend (none or static).
   Future<void> _createTool() async {
     final draft = await showCreateToolForm(context);
-    if (draft == null || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await ToolsApi.of(widget.dependencies.service).create(draft);
-      messenger.showSnackBar(SnackBar(content: Text(inLanguage('${draft.name} created', '${draft.name} ساخته شد'))));
-      await _load();
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.createFailed(e))));
-    }
+    if (draft == null) return;
+    await _do(failed: appL10n.createFailed, () async {
+      await _model.createTool(draft);
+      return _created(draft.name);
+    });
   }
 
   Future<void> _createAgent() async {
-    final result = await showCreateBotForm(context,
-        loadLlmCatalog: widget.dependencies.service.fetchLlmCatalog);
-    if (result == null || !mounted) return;
-    try {
-      final created = await widget.dependencies.service.createBot(
-        name: result.name,
-        kind: result.kind,
-        vmType: result.vmType,
-        description: result.description,
-        instructions: result.instructions,
-        provider: result.provider,
-        model: result.model,
-        maxTurns: result.maxTurns,
-        maxTokens: result.maxTokens,
-        skills: result.skills,
-        module: result.module,
-        frontend: result.frontend.isEmpty ? null : result.frontend,
-        widgetDsl: result.widgetDsl,
-        cpu: result.cpu,
-        memoryMb: result.memoryMb,
-        diskMb: result.diskMb,
-      );
-      if (result.avatar.isNotEmpty && created.id.isNotEmpty) {
-        // Its creature, kept in the avatar field as the Expo client does.
-        try {
-          await widget.dependencies.service
-              .setBotAvatar(created.id, result.avatar);
-        } catch (_) {
-          // The agent exists; it shows its initials until a creature is set.
-        }
-      }
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(inLanguage('${result.name} created', '${result.name} ساخته شد'))));
-      await _load();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.createFailed(e))));
-    }
+    final form = await showCreateBotForm(
+      context,
+      loadLlmCatalog: _model.service.fetchLlmCatalog,
+    );
+    if (form == null) return;
+    await _do(failed: appL10n.createFailed, () async {
+      await _model.createAgent(form);
+      return _created(form.name);
+    });
   }
 
   /// Opens an agent's form filled with how it is configured today and saves
   /// what was changed.
   Future<void> _editAgent(Bot bot) async {
-    final service = widget.dependencies.service;
-    final messenger = ScaffoldMessenger.of(context);
-    final BotFormResult before;
-    try {
-      before = BotFormResult.fromDetail(await service.fetchBotDetail(bot.id))
-          .withAvatar(bot.avatar);
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.couldNotLoad2(e))));
-      return;
-    }
-    if (!mounted) return;
-    final after = await showEditBotForm(context,
-        initial: before, loadLlmCatalog: service.fetchLlmCatalog);
-    if (after == null || !mounted) return;
-    T? changed<T>(T now, T was) => now == was ? null : now;
-    final skills = [for (final s in after.skills) s['name']];
-    final skillsBefore = [for (final s in before.skills) s['name']];
-    final resized = after.cpu != before.cpu ||
-        after.memoryMb != before.memoryMb ||
-        after.diskMb != before.diskMb;
-    final backbone =
-        after.provider != before.provider || after.model != before.model;
-    final reskilled = !listEquals(skills, skillsBefore);
-    if (after.name == before.name &&
-        after.description == before.description &&
-        after.instructions == before.instructions &&
-        after.maxTurns == before.maxTurns &&
-        after.maxTokens == before.maxTokens &&
-        !backbone &&
-        !reskilled &&
-        !resized &&
-        after.avatar == before.avatar) {
-      return;
-    }
-    try {
-      await service.editBot(
-        bot.id,
-        name: changed(after.name, before.name),
-        description: changed(after.description, before.description),
-        instructions: changed(after.instructions, before.instructions),
-        provider: backbone ? after.provider : null,
-        model: backbone ? after.model : null,
-        maxTurns: changed(after.maxTurns, before.maxTurns),
-        maxTokens: changed(after.maxTokens, before.maxTokens),
-        skills: reskilled ? after.skills : null,
-        cpu: resized ? after.cpu : null,
-        memoryMb: resized ? after.memoryMb : null,
-        diskMb: resized ? after.diskMb : null,
-      );
-      if (after.avatar != before.avatar) {
-        await service.setBotAvatar(bot.id, after.avatar);
-      }
-      messenger.showSnackBar(SnackBar(content: Text('${after.name} saved')));
-      await _load();
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.saveFailed(e))));
-    }
+    final before = await _read(() => _model.formOf(bot));
+    if (before == null || !mounted) return;
+    final after = await showEditBotForm(
+      context,
+      initial: before,
+      loadLlmCatalog: _model.service.fetchLlmCatalog,
+    );
+    if (after == null) return;
+    await _do(
+      failed: appL10n.saveFailed,
+      () async => await _model.saveAgent(bot, before, after)
+          ? _saved(after.name)
+          : null,
+    );
   }
 
-  /// A tool: its form filled with what it was made from; a tool made before
-  /// tools had one form: its name and description.
+  /// An app: its form filled with what it was made from; one made before apps
+  /// had one form: its name and description.
   Future<void> _editTool(Bot bot) async {
-    final service = widget.dependencies.service;
-    final messenger = ScaffoldMessenger.of(context);
-    if (!bot.isUnifiedTool) {
-      await _editProfile(bot);
-      return;
-    }
-    final api = ToolsApi.of(service);
-    final ToolInfo tool;
-    try {
-      tool = await api.get(bot.id);
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.couldNotLoad2(e))));
-      return;
-    }
-    if (!mounted) return;
-    if (!tool.editable) {
-      messenger.showSnackBar(
-          SnackBar(content: Text(context.l10n.onlyTheAppSOwnerCan)));
-      return;
-    }
+    if (!bot.isUnifiedTool) return _editProfile(bot);
+    final tool = await _read(() => _model.toolOf(bot));
+    if (tool == null || !mounted) return;
+    if (!tool.editable) return _say(context.l10n.onlyTheAppSOwnerCan);
     final changes = await showEditToolForm(context, tool);
-    if (changes == null || !mounted) return;
-    try {
-      final saved = await api.edit(bot.id, changes);
-      messenger.showSnackBar(SnackBar(
-          content:
-              Text(inLanguage('${saved.name.isEmpty ? tool.name : saved.name} saved', '${saved.name.isEmpty ? tool.name : saved.name} ذخیره شد'))));
-      await _load();
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.saveFailed(e))));
-    }
+    if (changes == null) return;
+    await _do(failed: appL10n.saveFailed, () async {
+      final saved = await _model.saveTool(bot, changes);
+      return _saved(saved.name.isEmpty ? tool.name : saved.name);
+    });
   }
 
   Future<void> _editProfile(Bot bot) async {
-    final service = widget.dependencies.service;
-    final messenger = ScaffoldMessenger.of(context);
-    final String description;
-    try {
-      description =
-          '${(await service.fetchBotDetail(bot.id))['description'] ?? ''}';
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.couldNotLoad2(e))));
-      return;
-    }
-    if (!mounted) return;
+    final description = await _read(() => _model.descriptionOf(bot));
+    if (description == null || !mounted) return;
     final edited = await showAppForm<(String, String)>(
-        context, ProfileForm(name: bot.name, description: description));
-    if (edited == null || !mounted) return;
+      context,
+      ProfileForm(name: bot.name, description: description),
+    );
+    if (edited == null) return;
     final (name, about) = edited;
-    try {
-      await service.editBot(bot.id,
-          name: name == bot.name ? null : name,
-          description: about == description ? null : about);
-      messenger.showSnackBar(SnackBar(content: Text(inLanguage('$name saved', '$name ذخیره شد'))));
-      await _load();
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.saveFailed(e))));
-    }
+    await _do(failed: appL10n.saveFailed, () async {
+      await _model.saveProfile(
+        bot,
+        name: name == bot.name ? null : name,
+        description: about == description ? null : about,
+      );
+      return _saved(name);
+    });
   }
 
-  /// Sets or clears an agent's or an app's picture.
-  Future<void> _setAvatar(Bot bot, String fileId) async {
-    await widget.dependencies.service.setBotAvatar(bot.id, fileId);
-    if (!mounted) return;
-    setState(() => _bots = [
-          for (final b in _bots) b.id == bot.id ? b.withAvatar(fileId) : b
-        ]);
-  }
-
-  Future<void> _lifecycle(Bot bot, String op) async {
-    try {
-      await widget.dependencies.service.botLifecycle(bot.id, op);
-      await _load();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(inLanguage('$op failed: $e', '${appL10n.dataLoose(op)} انجام نشد: $e'))));
-    }
-  }
+  Future<void> _lifecycle(Bot bot, String op) => _do(
+    failed: (e) =>
+        inLanguage('$op failed: $e', '${appL10n.dataLoose(op)} انجام نشد: $e'),
+    () async {
+      await _model.run(bot, op);
+      return null;
+    },
+  );
 
   void _openApp(Bot bot) {
     if (bot.isUnifiedTool) {
@@ -311,30 +205,21 @@ class AgentsScreenState extends State<AgentsScreen> {
             AppFrontendScreen(dependencies: widget.dependencies, bot: bot)));
   }
 
-  /// A tool runs in a space; from here, the owner's home space (it is added
-  /// there first when it is not yet).
+  /// An app runs in a space; from here, the owner's home space.
   Future<void> _openTool(Bot bot) async {
-    final service = widget.dependencies.service;
-    final home =
-        widget.dependencies.sessionController.session?.homeSpaceId ?? '';
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
-    if (home.isEmpty) {
-      messenger.showSnackBar(SnackBar(
-          content: Text(context.l10n.openTheAppFromAWorkspace)));
-      return;
-    }
-    try {
-      final inHome = await service.fetchSpaceBots(home);
-      if (!inHome.any((b) => b.id == bot.id)) {
-        await service.addBotToSpace(home, bot.id);
-      }
-      await navigator.push(MaterialPageRoute<void>(
-          builder: (_) => ToolScreen(
-              dependencies: widget.dependencies, bot: bot, spaceId: home)));
-    } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(context.l10n.couldNotOpen(e))));
-    }
+    final deps = widget.dependencies, navigator = Navigator.of(context);
+    final home = deps.sessionController.session?.homeSpaceId ?? '';
+    if (home.isEmpty) return _say(context.l10n.openTheAppFromAWorkspace);
+    await _do(failed: appL10n.couldNotOpen, () async {
+      await _model.bringTo(home, bot);
+      await navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ToolScreen(dependencies: deps, bot: bot, spaceId: home),
+        ),
+      );
+      return null;
+    });
   }
 
   Future<void> _chat(Bot bot) async {
@@ -377,16 +262,16 @@ class AgentsScreenState extends State<AgentsScreen> {
   Widget _row(Bot bot) => AppRow(
     key: ValueKey(bot.id),
     leading: bot.isAgent
-        ? BotAvatar(bot: bot, radius: context.metrics.avatar / 2)
+        ? BotAvatar(bot: bot, size: context.metrics.avatar)
         // An agent's picture is in its form; an app's is changed here.
         : AvatarEditor(
             service: widget.dependencies.service,
             avatar: bot.avatar,
-            initials: _initials(bot.name, 'T'),
-            radius: context.metrics.avatar / 2,
+            name: bot.name,
+            icon: AppIcons.puzzle,
+            size: context.metrics.avatar,
             subject: context.l10n.appPicture,
-            onChanged: (id) => _setAvatar(bot, id),
-          ),
+            onChanged: (id) => _model.setAvatar(bot, id)),
     title: bot.name,
     titleDirection: scriptDirectionOf(bot.name),
     subtitle: Text(
@@ -409,9 +294,14 @@ class AgentsScreenState extends State<AgentsScreen> {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _model,
+    builder: (context, _) => _list(context),
+  );
+
+  Widget _list(BuildContext context) {
     final l = context.l10n;
-    if (_loading && _bots.isEmpty) {
+    if (_model.loading && _model.bots.isEmpty) {
       return ListView(
         padding: _padding.copyWith(top: 12),
         children: [for (var i = 0; i < 5; i++) const SkeletonListTile()],
@@ -419,18 +309,18 @@ class AgentsScreenState extends State<AgentsScreen> {
     }
     final words = widget.query.toLowerCase();
     final bots = [
-      for (final b in AgentsScreen.shownOf(_bots))
+      for (final b in AgentsScreen.shownOf(_model.bots))
         if (words.isEmpty || b.name.toLowerCase().contains(words)) b,
     ];
     final agents = bots.where((b) => b.isAgent).toList();
     final apps = bots.where((b) => !b.isAgent).toList();
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: _model.load,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: _padding,
         children: [
-          if (_error != null)
+          if (_model.error != null)
             NothingHere(
               icon: AppIcons.warning,
               title: inlineText(
@@ -438,9 +328,9 @@ class AgentsScreenState extends State<AgentsScreen> {
                 'Your bots did not load',
                 'ربات‌های شما بارگیری نشد',
               ),
-              text: _error!,
+              text: _model.error!,
               below: Center(
-                child: RowButton(label: l.tryAgain, onPressed: _load),
+                child: RowButton(label: l.tryAgain, onPressed: _model.load),
               ),
             )
           else if (bots.isEmpty)
@@ -469,7 +359,7 @@ class AgentsScreenState extends State<AgentsScreen> {
                     ),
                   ),
           for (final (name, list) in [(l.agents, agents), (l.apps, apps)])
-            if (_error == null && list.isNotEmpty) ...[
+            if (_model.error == null && list.isNotEmpty) ...[
               SectionTitle(name),
               ListCard(children: [for (final b in list) _row(b)]),
             ],
@@ -484,95 +374,4 @@ String botLine(Bot bot) => [
   bot.isAgent ? appL10n.agent : bot.toolModeLabel,
   if (bot.status.isNotEmpty) statusLabel(bot.status),
 ].join(' · ');
-
-Color statusColor(BuildContext context, String status) => switch (status) {
-      'running' => AppColors.successOf(context),
-      'paused' => AppColors.warningOf(context),
-      'failed' => AppColors.dangerOf(context),
-      _ => Theme.of(context).colorScheme.onSurfaceVariant,
-    };
-
-String statusLabel(String status) => switch (status) {
-      'running' => appL10n.running,
-      'paused' => appL10n.paused,
-      'stopped' => appL10n.stopped,
-      'pending' => appL10n.pending,
-      'failed' => appL10n.failed,
-      _ => status,
-    };
-
-/// Soft glowing indicator for live / running state.
-///
-/// Uses a finite breathe animation (not [AnimationController.repeat]) so
-/// widget tests that call [WidgetTester.pumpAndSettle] can complete.
-class LiveDot extends StatefulWidget {
-  const LiveDot({required this.color, this.size = 7});
-
-  final Color color;
-  final double size;
-
-  @override
-  State<LiveDot> createState() => _LiveDotState();
-}
-
-class _LiveDotState extends State<LiveDot> with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    // Two soft breathes, then rest at a lit glow.
-    _pulse.forward().then((_) {
-      if (!mounted) return;
-      _pulse.reverse().then((_) {
-        if (!mounted) return;
-        _pulse.forward().then((_) {
-          if (mounted) _pulse.value = 1;
-        });
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _pulse,
-        builder: (context, _) {
-          final t = Curves.easeInOut.transform(_pulse.value);
-          return Container(
-            width: widget.size,
-            height: widget.size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: widget.color,
-              boxShadow: [
-                BoxShadow(
-                  color: widget.color.withValues(alpha: .3 + .4 * t),
-                  blurRadius: 3 + 5 * t,
-                  spreadRadius: .4 + .8 * t,
-                ),
-              ],
-            ),
-          );
-        },
-      );
-}
-
-/// Up to two letters of [name] for an avatar without a picture.
-String _initials(String name, String fallback) {
-  final parts =
-      name.trim().split(RegExp(r'[\s_-]+')).where((p) => p.isNotEmpty);
-  if (parts.isEmpty) return fallback;
-  if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-  return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
-      .toUpperCase();
-}
 

@@ -18,7 +18,6 @@ import 'compact_widget_tile.dart';
 import 'desk_controller.dart';
 import 'desk_dock.dart';
 import 'pinned_desk.dart';
-import 'tool_avatar.dart';
 
 /// Below this width the desk is a [CompactDesk]; at and above it, the
 /// floating card windows of the desktop.
@@ -509,10 +508,7 @@ class CompactDeskState extends State<CompactDesk> {
               shape: shape,
               size: size,
               title: w.label,
-              accent: ToolAvatar.schemeFor(
-                w.tool,
-                Theme.of(context).brightness,
-              ).primary,
+              accent: Theme.of(context).colorScheme.primary,
               onHint: (hint) {
                 if (_hints[w.id] != hint && mounted) {
                   setState(() => _hints[w.id] = hint);

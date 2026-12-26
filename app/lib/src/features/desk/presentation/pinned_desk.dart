@@ -11,6 +11,7 @@ import '../../../design/widgets/soft_card.dart';
 import '../domain/desk_models.dart';
 import 'desk_controller.dart';
 import 'tool_avatar.dart';
+import '../../../design/tokens/theme_roles.dart';
 
 /// The pinned desk: card windows people pinned, kept as shortcuts, in a grid.
 /// Each shows a live preview of its frontend; opening one puts it back on the
@@ -128,7 +129,7 @@ class _PinTileState extends State<_PinTile> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final pin = widget.pin;
-    final accent = portalAccentFor(pin.tool, scheme, context);
+    final accent = ThemeRoles.identity(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),

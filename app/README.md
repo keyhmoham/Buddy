@@ -22,11 +22,9 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080 \
   --dart-define=DEVELOPER_API_BASE=https://api.example.com/v1
 ```
 
-**Messengers** need no server of their own. The node `API_BASE_URL` points at hosts the whole
-messenger backend (Synapse, the bridges, plugins) and serves it as its `messenger.*` actions;
-the app calls them like any other node action (`lib/src/data/services/node_messenger_api.dart`)
-and only draws what comes back. A node with messengers off shows "not available" on the
-Messengers page.
+**Messengers** need no server of their own: the node serves them as its `messenger.*` actions
+(`lib/src/data/services/node_messenger_api.dart`). A node with messengers off shows "not available"
+on the Messengers page.
 
 **Bale payments** (docs/bale-payments.md) are the one thing served by Buddy's own small gateway
 (`../gateway`). The web container proxies `/_buddy/` to it (`BUDDY_PAYMENTS_URL`; `../docker-compose.yml` and
@@ -40,7 +38,7 @@ wallet simply does not offer them.
 Apps are found in the **MCP directory** (Glama), read by the node with its own
 key: Add an app (workspace Apps library, a project's Apps, a chat) searches it,
 filters it by sign-in, shows each server's tools and adds one in a tap
-(`features/tools/connect/mcp_directory_view.dart`, `tools.glama_*` /
+(`features/tools/presentation/connect/mcp_directory_view.dart`, `tools.glama_*` /
 `mcp_install`). Glama's licence asks for its credit on the screen and a link to
 each listing; both are shown. Without a key on the node the directory says so
 and an app can still be added by its address.
@@ -64,8 +62,8 @@ sign-in serves every space the app is added to.
 `mcp_list`, `mcp_remove`, served by the node). Whatever needs the person's
 sign-in arrives as a **login card** in the chat: an AG-UI `Connect` surface in
 a room (`agui/governance_cards.dart`, drawn by
-`features/tools/connect/mcp_login_card.dart`) and a `connect` card above the
-composer of the personal chat (`brain_proposals.dart`). The card asks the node
+`features/tools/presentation/connect/mcp_login_card.dart`) and a `connect` card above the
+composer of the personal chat. The card asks the node
 whether the person is signed in and says so wherever it is read.
 
 ## How the client talks to the server
@@ -95,12 +93,6 @@ An app's static frontend is a `{ manifest, source }` bundle in its bot's
 | `host.request`  | `message.ask` (alias)                |
 | `host.send`     | `message.send` (fire-and-forget)     |
 | `ctx.user`      | the signed-in user context           |
-
-A platform's published Elpian frontend also gets an Android app of its own:
-`platform_client/`, a separate Flutter package with only this engine, the UI
-kit and the Elpian host (shared from `lib/`, listed in
-`platform_client/tool/shared.txt`) plus sign-in to the platform's accounts.
-See its README and `docs/PLATFORM.md` §8.3.
 
 ## Apps
 
@@ -132,8 +124,9 @@ with each window (`compact`, the desk's `arrange` op).
 ## Architecture
 
 The layers, what each may use and the rules that a test holds are in
-[`docs/architecture.md`](../docs/architecture.md). How the design is made and
-what a theme can change is in [`docs/theming.md`](../docs/theming.md).
+[`docs/architecture.md`](../docs/architecture.md). How a page looks and behaves
+is in [`docs/design-rules.md`](../docs/design-rules.md), how the design is made
+and what a theme can change in [`docs/theming.md`](../docs/theming.md).
 
 ```text
 lib/src/
@@ -163,6 +156,8 @@ A room shows its agents' work in one place each (`features/conversation`, driven
   that did not finish;
 * **Work** (header) — what runs and waits now (drop a waiting request) and what
   ran, with its time, outcome and error.
+
+## Checks
 
 ```bash
 flutter analyze lib test

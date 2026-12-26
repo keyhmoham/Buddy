@@ -4,7 +4,6 @@ import 'package:buddy/src/data/services/bale_pay_gateway.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/domain/models/bale_pay.dart';
 import 'package:buddy/src/features/account/presentation/account_hub_content.dart';
-import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/account/presentation/bale_pay_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +13,7 @@ import 'package:http/testing.dart';
 import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 http.Response json(int status, Object body) => http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 

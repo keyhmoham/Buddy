@@ -6,7 +6,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/sky_ui.dart';
-import 'admin_screen.dart';
 import 'admin_sections.dart';
 import 'admin_widgets.dart';
 
@@ -27,7 +26,6 @@ class Navigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    const sections = AdminScreenState.sections;
     final list = ListView(
       padding: context.insets(const EdgeInsets.fromLTRB(12, 18, 12, 24)),
       children: [
@@ -40,14 +38,14 @@ class Navigation extends StatelessWidget {
             dense: true,
           ),
         ),
-        for (var s = 0; s < sections.length; s++) ...[
+        for (var s = 0; s < adminSections.length; s++) ...[
           Padding(
             padding: context.insets(const EdgeInsets.fromLTRB(16, 18, 16, 6)),
-            child: EyebrowLabel(context.l10n.data(sections[s].label), color: scheme.primary),
+            child: EyebrowLabel(context.l10n.data(adminSections[s].label), color: scheme.primary),
           ),
-          for (var p = 0; p < sections[s].pages.length; p++)
+          for (var p = 0; p < adminSections[s].pages.length; p++)
             _NavTile(
-              page: sections[s].pages[p],
+              page: adminSections[s].pages[p],
               selected: s == selectedSection && p == selectedPage,
               onTap: () => onSelect(s, p),
             ),

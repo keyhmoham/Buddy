@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'default_theme_packs.dart';
 import 'theme_pack.dart';
+import 'theme_pack_codec.dart';
 
 /// Active installable theme pack (device cache + optional account sync).
 class ThemePackController extends ChangeNotifier {
@@ -33,7 +34,7 @@ class ThemePackController extends ChangeNotifier {
       themeBotId = prefs.getString('buddy.theme_bot_id');
       ThemePack? next;
       if (raw != null && raw.isNotEmpty) {
-        next = ThemePack.tryDecode(raw);
+        next = ThemePackCodec.tryDecode(raw);
       }
       if (next == null && id != null && id.isNotEmpty) {
         next = DefaultThemePacks.byId(id);

@@ -1,4 +1,4 @@
-import 'elpian_vm.dart';
+import 'dart:async';
 import 'governance/governor.dart';
 
 /// Common contract for runtime backends used by [ElpianVmWidget].
@@ -35,3 +35,14 @@ abstract class VmRuntimeClient {
   /// limits are set on it.
   VmGovernor get governor;
 }
+
+/// Callback for handling host function calls from the Rust VM.
+///
+/// The VM sandbox calls host functions via `askHost(apiName, payload)`.
+/// This callback receives the API name and JSON payload, and should
+/// return a JSON response in the typed value format:
+/// `{"type": "string", "data": {"value": "hello"}}`
+typedef HostCallHandler = FutureOr<String> Function(
+  String apiName,
+  String payload,
+);

@@ -22,7 +22,7 @@ import 'widgets/space_memory_tab.dart';
 import 'widgets/space_previews_tab.dart';
 import 'workspace_library_cards.dart';
 import 'workspace_library_files.dart';
-import 'workspace_screen.dart';
+import 'workspace_controller.dart';
 import 'workspace_wallpaper.dart';
 
 class MobileTabs extends StatelessWidget {
@@ -371,8 +371,7 @@ class LibraryPanel extends StatelessWidget {
           final name = rooms[index];
           return LibraryRoomCard(
             name: name,
-            index: index,
-            selected: name == (room ?? hallRoom),
+            selected: name == (room ?? WorkspaceController.hallRoom),
             dependencies: dependencies,
             spaceId: spaceId,
             onTap: () => openRoom(name),
@@ -436,9 +435,6 @@ class LibraryPanel extends StatelessWidget {
               label: context.l10n.addAgent,
               icon: AppIcons.bot,
               candidates: candidates,
-              userId: dependencies
-                      ?.sessionController.session?.accountId ??
-                  '',
               onAdd: (b) => onAddBot?.call(b),
             );
           }
@@ -491,25 +487,18 @@ class LibraryPanel extends StatelessWidget {
               label: context.l10n.addApp,
               icon: AppIcons.miniApps,
               candidates: candidates,
-              userId: dependencies
-                      ?.sessionController.session?.accountId ??
-                  '',
               onAdd: (b) => onAddBot?.call(b),
             );
           }
           final bot = tools[index];
           final connection = appConnections[bot.id];
           final connect = onConnectApp;
-          return LibraryToolCard(
+          return LibraryAppCard(
             bot: bot,
-            label: bot.name,
             subtitle:
                 personalApp(connection?.auth ?? '') && !connection!.connected
                 ? context.l10n.needsYourSignIn
                 : '${bot.toolModeLabel} · ${bot.status}',
-            icon: AppIcons.miniApps,
-            dependencies: dependencies,
-            spaceId: spaceId,
             connected: connection?.connected ?? true,
             onConnect: connect == null || !personalApp(connection?.auth ?? '')
                 ? null

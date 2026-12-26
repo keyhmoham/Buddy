@@ -23,6 +23,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../extreme_packs.dart';
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 /// Renders the app's main screens under every built-in theme pack and under
 /// the two themes that go as far as the standards let one, in light and dark, at a phone and a desktop size. Fails on any layout error, and on

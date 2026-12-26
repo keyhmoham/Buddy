@@ -303,28 +303,7 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
               padding: context.insets(const EdgeInsets.all(AppSpacing.sm + 2)),
               child: Row(
                 children: [
-                  Builder(
-                    builder: (context) {
-                      const radius = 20.0;
-                      final size = radius * 2;
-                      final corners = context.avatarBorderRadius(size);
-                      final picture = Avatars.of(invite['space_avatar']);
-                      return HaloRing(
-                        borderRadius: corners,
-                        child: AvatarFace(
-                          size: size,
-                          borderRadius: corners,
-                          backgroundColor: ThemeRoles.wellFill(context),
-                          foregroundImage: picture,
-                          onImageError: picture == null ? null : (_, __) {},
-                          child: Icon(
-                            AppIcons.folderSymlink,
-                            color: ThemeRoles.wellInk(context),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                  AppAvatar('${invite['space_name'] ?? ''}', size: 40, avatar: '${invite['space_avatar'] ?? ''}'),
                   SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
                     child: Column(

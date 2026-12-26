@@ -1,8 +1,8 @@
-# Messengers in Buddy: cloud login and on-device mode
+# Messengers: signing in, and running on the device
 
 Buddy is the client of the Decillion node's messenger system. Two things are built on the client side:
 
-1. **Cloud mode login** (`app/lib/src/features/messengers/presentation/login/`): signing in to a node bridge on the network's own page.
+1. **Cloud mode login** (`app/lib/src/features/messengers/presentation/login/`): signing in to a network of the node on the network's own page.
 2. **Local mode** (`app/lib/src/data/local_messenger/`): the network's client runs on this device as a JavaScript plugin in a hidden sandbox. The plugin files and the sandbox runtime are the ones the Expo client ships (`DecillionAIOS/frontend/src/features/localMessenger/`), reused as they are.
 
 Status: written and unit-tested; **nothing has run on a real phone, a real node or a real account.**
@@ -12,11 +12,11 @@ Status: written and unit-tested; **nothing has run on a real phone, a real node 
 | Step | Phone / desktop with a web view | Web build |
 |------|---------------------------------|-----------|
 | form, QR, code, emoji | drawn by the sheet | same |
-| `cookies` step | in-app web view (`flutter_inappwebview`); cookies read from the platform store (HttpOnly included), the bridge's script run in the page, request headers noted for LinkedIn and Discord | a live window onto a browser the node runs (`browser_start`); the node reads the cookies |
+| `cookies` step | in-app web view (`flutter_inappwebview`); cookies read from the platform store (HttpOnly included), the node's script run in the page, request headers noted for LinkedIn and Discord | a live window onto a browser the node runs (`browser_start`); the node reads the cookies |
 | Discord token | page's own `Authorization` header | node browser |
 | fallback | "Paste instead": the guided paste, as before | same |
 
-`embedded_login.dart` is a port of the Expo client's planner and is tested against the steps captured from the node's bridges (`test/fixtures/messenger_steps`).
+`embedded_login.dart` is a port of the Expo client's planner and is tested against the steps captured from the node (`test/fixtures/messenger_steps`).
 
 ## Local mode
 
@@ -63,6 +63,6 @@ None of these has a public way to message it from outside, so each is reached th
 
   **What this costs in privacy, unlike the sign-in browser (which keeps nothing):** the node keeps the signed-in browser profile on its disk (`DECILLION_SITE_BROWSER_DIR`, a short path; default `/var/lib/decillion/br` or the temp directory) until the person disconnects (`browser_forget` deletes it) and sees every request and answer. `DECILLION_SITE_BROWSER=off` turns it off. A device may ask only for the listed sites (claude.ai), `/api/` paths, GET or POST. Works on the web build too, because the node makes the request.
 
-What the Slack plugin does so these answers show: it reads Block Kit and attachment text when a bot sends no `text`; it reads the newest reply in a thread, and thread replies in the history of chats with people or apps (not channels); and it re-reads a chat the other side wrote in during the last two minutes, so an answer edited while it streams updates. Tests: Tests live in the Decillion repo (`frontend/src/features/localMessenger/__tests__/slack.test.ts`, `claudeai.test.ts`); the plugin files here are copies of those.
+What the Slack plugin does so these answers show: it reads Block Kit and attachment text when a bot sends no `text`; it reads the newest reply in a thread, and thread replies in the history of chats with people or apps (not channels); and it re-reads a chat the other side wrote in during the last two minutes, so an answer edited while it streams updates. The tests live in the Decillion repo (`frontend/src/features/localMessenger/__tests__/slack.test.ts`, `claudeai.test.ts`); the plugin files here are copies of those.
 
 Known gaps: Slack still polls (every 20 s); a thread has no view of its own; Claude chats poll every 30 s, no files, no editing.

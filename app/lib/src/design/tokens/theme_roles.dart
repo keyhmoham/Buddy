@@ -4,8 +4,8 @@ import '../customization/prop.dart';
 import '../customization/props/color_props.dart';
 import '../theme/style_context.dart';
 import 'app_colors.dart';
-import 'design_palette.dart';
 import 'theme_surface.dart';
+import '../customization/app_style.dart';
 
 export '../customization/props/color_props.dart' show ColorProps;
 
@@ -17,7 +17,7 @@ abstract final class ThemeRoles {
 
   /// The colour of names and marks. One for everybody: many colours at once
   /// say nothing.
-  static Color identity(BuildContext context, String key) =>
+  static Color identity(BuildContext context) =>
       partAccent(context, ColorProps.identity);
 
   /// The colour of a state, from the word a service uses for it.

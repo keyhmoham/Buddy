@@ -13,7 +13,6 @@ import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_login.dart';
 import '../../../../shared/widgets/avatar.dart';
-import '../chat/message_bubble.dart' show senderColor;
 
 /// Who a person adds to a group: people of one network, found through that network's bridge.
 /// A person is found by typing who they are (a phone number, a username: what the network
@@ -178,7 +177,7 @@ class _PeoplePickerState extends State<PeoplePicker> {
           value: _picked.containsKey(p.id),
           onChanged: (_) => _toggle(p),
           controlAffinity: ListTileControlAffinity.trailing,
-          secondary: AppAvatar(p.label.isEmpty ? '?' : String.fromCharCode(p.label.runes.first).toUpperCase(), color: senderColor(scheme, p.id), radius: 18, image: p.avatar.isEmpty ? null : _image(p.avatar)),
+          secondary: AppAvatar(p.label, size: 36, image: p.avatar.isEmpty ? null : _image(p.avatar)),
           title: Text(p.label, maxLines: 1, overflow: TextOverflow.ellipsis),
           subtitle: p.identifiers.isEmpty ? null : Text(p.identifiers.first, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),

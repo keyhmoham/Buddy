@@ -15,10 +15,8 @@ import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import 'explore_result_rows.dart';
 import 'explore_search.dart';
-
-/// One answer as the page lists it, from Buddy ([ExploreHit]), from a messenger
-/// ([FoundAt]) or from the messages this device keeps ([KeptMessage]).
-typedef Answer = Object;
+import '../../../domain/models/found_at.dart';
+import '../../messengers/presentation/found/found_page.dart';
 
 /// The answers of a search: a card for each kind of thing, with Buddy's own and
 /// the messengers' in one list.
@@ -50,7 +48,7 @@ class _ExploreResultsState extends State<ExploreResults> {
   NetworkSearch? get net => c.network;
   FoundActions? _found;
   FoundActions get _actions =>
-      _found ??= FoundActions(widget.dependencies, net!);
+      _found ??= foundActions(widget.dependencies, net!);
 
   bool get _all => c.scope == ExploreScope.all;
 

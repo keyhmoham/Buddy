@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:buddy/src/design/customization/props/props.dart';
-import 'package:buddy/src/design/customization/theme_resolver.dart';
 import 'package:buddy/src/design/standards/rule.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/design/customization/app_style.dart';
 
 void main() {
   test('every prop has its own path, in the group it is listed under', () {

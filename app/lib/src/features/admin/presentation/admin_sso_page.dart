@@ -10,6 +10,7 @@ import '../../assistant/presentation/assistant_common.dart';
 import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
+import '../../../shared/widgets/avatar.dart';
 
 class SsoAdmin extends AdminSettingsForm {
   const SsoAdmin(super.deps);
@@ -65,12 +66,11 @@ class _SsoAdminState extends AdminSettingsFormState<SsoAdmin> {
                 for (final p in providers)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-                    leading: AdminAvatar(
-                      '${p['name'] ?? p['slug'] ?? 'SSO'}',
+                    leading: AppAvatar(
+                      '${p['name'] ?? p['slug'] ?? 'SSO'}', size: 36,
                       icon: p['enabled'] == true
                           ? AppIcons.shieldCheck
-                          : AppIcons.circlePause,
-                    ),
+                          : AppIcons.circlePause),
                     title: AdminText(
                       '${p['name']} (${p['slug']})',
                       style: TextStyle(fontWeight: context.weight(700)),

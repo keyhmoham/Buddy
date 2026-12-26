@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/design_palette.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/code_highlight.dart';
 import '../../design/widgets/skeleton.dart';
@@ -19,25 +18,8 @@ import 'rich_post_inline.dart';
 import 'rich_post_parser.dart';
 import '../../design/widgets/corner_clip.dart';
 import '../../design/theme/shapes.dart';
-
-/// What a post links to inside the app. The app points [openAccount] at its
-/// profile panel once it has one, so a forwarded post's author opens from
-/// wherever the post shows (the feed, a chat).
-abstract final class PostLinks {
-  static void Function(BuildContext context, String accountId, String handle)?
-      openAccount;
-
-  /// Opens the profile of [accountId] (known as [handle]) when the app can.
-  static void open(BuildContext context, String accountId, String handle) {
-    if (accountId.isEmpty) return;
-    openAccount?.call(context, accountId, handle);
-  }
-}
-
-/// What a host's `resolveUrl` returns for media it will not load. The block then
-/// says so instead of fetching: an address written by someone else (or by an
-/// agent that read someone else's message) must not make the app request it.
-const blockedMediaUrl = 'blocked://external-media';
+import '../../design/widgets/surface_box.dart';
+import '../../design/customization/app_style.dart';
 
 /// A line standing in for media that was not loaded.
 class _BlockedMedia extends StatelessWidget {
@@ -242,11 +224,7 @@ class _BlockView extends StatelessWidget {
         return Container(
           margin: context.insets(const EdgeInsets.only(bottom: 6)),
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
-          decoration: BoxDecoration(
-            color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: context.corners(12),
-            border: BorderDirectional(start: BorderSide(color: scheme.primary, width: 3)),
-          ),
+          decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: context.corners(12), line: scheme.primary),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -423,32 +401,19 @@ class _BlockView extends StatelessWidget {
       case BlockKind.forward:
         return Padding(
           padding: context.insets(const EdgeInsets.only(bottom: 6)),
-          child: ForwardedPost(block.data ?? const {},
+          child: ForwardedPost(
+            block.data ?? const {},
+            child: RichPostContent(
+              '${block.data?['body'] ?? ''}',
               headers: headers,
               resolveUrl: resolveUrl,
               onLinkTap: onLinkTap,
-              depth: depth),
+              depth: depth + 1,
+            ),
+          ),
         );
     }
   }
 
 }
-
-Widget mediaFallback(IconData icon, String label) =>
-    Builder(builder: (context) {
-      final scheme = Theme.of(context).colorScheme;
-      return Container(
-        height: 140,
-        alignment: Alignment.center,
-        color: context.surfaceColor(SurfaceRole.inset),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: context.iconSize(30), color: scheme.onSurfaceVariant),
-          SizedBox(height: context.space(6)),
-          Text(label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
-        ]),
-      );
-    });
 

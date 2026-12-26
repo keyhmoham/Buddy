@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../elpian/core/lenient.dart';
 import '../../elpian/widgets/elpian_icon.dart';
+import '../../core/utils/capitalized.dart';
 
 num? asNum(Object? v) {
   if (v is num) return v.isFinite ? v : null;
@@ -290,7 +291,7 @@ String _pairHeading(String field) {
       .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
       .trim();
   if (s.isEmpty) return field;
-  return s[0].toUpperCase() + s.substring(1);
+  return capitalized(s);
 }
 
 /// The value at [path] of [row]: a field name, or a dotted path (`a.b.0`).

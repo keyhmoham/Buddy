@@ -4,16 +4,14 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/theme_pack.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/app_inputs.dart';
-import '../../../design/widgets/avatar_face.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../shared/app_dependencies.dart';
+import '../../../shared/widgets/avatar.dart';
+import '../../../design/customization/app_style.dart';
 
 /// Rebuilds a row with the messengers it counts.
 class RepoRow extends StatelessWidget implements SubtitledRow {
@@ -47,15 +45,7 @@ class AccountCard extends StatelessWidget {
       children: [
         AppRow(
           key: const ValueKey('you-account'),
-          leading: AvatarFace(
-            size: context.metrics.avatar,
-            borderRadius: context.corners(16),
-            backgroundColor: Colors.transparent,
-            foregroundImage: deps?.service.avatarImage(
-              deps.sessionController.avatar,
-            ),
-            child: LetterTile(shown),
-          ),
+          leading: AppAvatar(shown, avatar: deps?.sessionController.avatar),
           title: shown.isEmpty ? context.l10n.signedOut : shown,
           subtitle: handle.isEmpty
               ? null
@@ -159,44 +149,4 @@ class ThemeCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class AccentChoice extends StatelessWidget {
-  const AccentChoice({
-    required this.color,
-    required this.selected,
-    required this.onTap,
-    required this.label,
-  });
-  final Color color;
-  final bool selected;
-  final VoidCallback onTap;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Tooltip(
-    message: label,
-    child: Semantics(
-      button: true,
-      selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-          child: selected
-              ? Icon(
-                  AppIcons.check,
-                  size: context.iconSize(20),
-                  color: color.computeLuminance() > .45
-                      ? Colors.black87
-                      : Colors.white,
-                )
-              : null,
-        ),
-      ),
-    ),
-  );
 }

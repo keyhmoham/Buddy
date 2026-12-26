@@ -8,7 +8,6 @@ import '../../../core/l10n/when.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/docked_panel.dart';
@@ -22,6 +21,8 @@ import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import 'today_controller.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// Opens the day and its tasks: a page on phones, a panel at the side on
 /// wider screens.

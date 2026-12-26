@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
+import 'package:buddy/src/domain/models/auth_config.dart';
 
 /// Records what the app sends, and answers the way a Decillion node does.
 class _RecordingClient extends BuddyApiClient {

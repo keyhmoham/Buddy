@@ -2,11 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/halo_avatar.dart';
+import '../../../design/widgets/halo_ring.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../design/widgets/avatar_face.dart';
 
 /// A tool's mark: an icon that fits its name, on a tonal well whose hue is
 /// derived from the **active pack palette** (stable per tool id).
@@ -45,18 +45,6 @@ class ToolAvatar extends StatelessWidget {
     if (!mapEquals(next, pictures.value)) pictures.value = next;
   }
 
-  /// Pack-aware accent for [tool] (replaces the old private seed palette).
-  static Color accentFor(BuildContext context, String tool) =>
-      ThemeRoles.identity(context, tool);
-
-  /// Legacy helper for call sites without a [BuildContext]. Prefer [accentFor].
-  /// Uses a neutral seed — decorative tool colour comes from [accentFor].
-  static ColorScheme schemeFor(String tool, Brightness brightness) =>
-      ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        brightness: brightness,
-      );
-
   static IconData iconFor(String name) {
     final n = name.toLowerCase();
     bool has(List<String> words) => words.any(n.contains);
@@ -92,7 +80,7 @@ class ToolAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ambient = Theme.of(context).colorScheme;
-    final accent = accentFor(context, tool);
+    final accent = ThemeRoles.identity(context);
     final corners = context.avatarBorderRadius(size);
     final well = selected
         ? accent
@@ -114,11 +102,12 @@ class ToolAvatar extends StatelessWidget {
       borderRadius: corners,
       child: ValueListenableBuilder<Map<String, String>>(
         valueListenable: pictures,
-        builder: (context, avatars, _) => AvatarPicture(
-            avatar: avatars[tool],
-            size: size,
-            borderRadius: corners,
-            fallback: mark),
+        builder: (context, avatars, _) => AvatarFace(
+          size: size,
+          borderRadius: corners,
+          foregroundImage: Avatars.of(avatars[tool]),
+          child: mark,
+        ),
       ),
     );
   }

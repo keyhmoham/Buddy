@@ -16,6 +16,7 @@ import '../../../domain/models/llm_provider.dart';
 import 'admin_cards.dart';
 import 'admin_widgets.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// Admin panel section managing the node's LLM providers: API keys (owned by
 /// the admin's account), the models agents can choose as their backbone and the
@@ -206,7 +207,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
         padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(20, 18, 12, 14)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            AdminAvatar(p.name, size: 44, icon: AppIcons.hub),
+            AppAvatar(p.name, size: 44, icon: AppIcons.hub),
             SizedBox(width: context.space(12)),
             Expanded(
               child: Column(

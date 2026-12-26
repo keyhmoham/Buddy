@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import '../customization/props/layout_props.dart';
 import '../theme/style_context.dart';
 import '../tokens/theme_surface.dart';
-import '../widgets/page_parts.dart';
 import 'breakpoints.dart';
+import '../widgets/page_metrics.dart';
 
 /// Shared desktop layout metrics.
 ///

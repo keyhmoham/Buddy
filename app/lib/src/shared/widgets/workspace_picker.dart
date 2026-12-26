@@ -6,15 +6,12 @@ import '../../core/l10n/inline_text.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/theme_chrome.dart';
-import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/app_spacing.dart';
 import '../../design/tokens/app_surfaces.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/app_sheet.dart';
-import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/page_parts.dart';
 import '../../design/widgets/skeleton.dart';
 import '../../design/widgets/sky_backdrop.dart';
@@ -22,7 +19,7 @@ import '../../design/widgets/sky_ui.dart';
 import '../../design/widgets/soft_search_field.dart';
 import '../../domain/models/space.dart';
 import '../app_dependencies.dart';
-import '../../design/widgets/corner_clip.dart';
+import 'avatar.dart';
 
 /// Workspace switcher dialog/sheet with a searchable grid of the user's real
 /// spaces. [dependencies] lists and creates spaces through the backend.
@@ -293,11 +290,7 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                                 orElse: () =>
                                     Workspace(id: '', ownerId: '', name: name),
                               );
-                              final accent = portalAccentFor(
-                                name,
-                                scheme,
-                                context,
-                              );
+                              final accent = ThemeRoles.identity(context);
                               tile = _PortalTile(
                                 dense: dense,
                                 selected: selected,
@@ -305,9 +298,6 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
                                 title: name,
                                 subtitle: '${_roomCountFor(name)} rooms',
                                 avatar: _avatarOf(name),
-                                initials: name
-                                    .substring(0, math.min(2, name.length))
-                                    .toUpperCase(),
                                 onTap: () =>
                                     widget.onPick(name, spaceId: space.id),
                                 onSettings:
@@ -376,41 +366,18 @@ class _DockedHere extends StatelessWidget {
         : context.l10n.roomsYouReHere(roomCount ?? 0);
     final accent = isHome
         ? scheme.primary
-        : portalAccentFor(title, scheme, context);
+        : ThemeRoles.identity(context);
     final onTap = isHome ? onOpenFeed : onOpenCurrent;
 
-    const faceSize = 40.0;
-    final faceCorners = context.avatarBorderRadius(faceSize);
-    final avatarCore = HaloRing(
-      accent: accent,
-      borderRadius: faceCorners,
-      child: isHome
-          ? AvatarFace(
-              size: faceSize,
-              borderRadius: faceCorners,
-              backgroundColor: accent.withValues(alpha: .2),
-              child: Icon(AppIcons.house, color: accent),
-            )
-          : AvatarFace(
-              size: faceSize,
-              borderRadius: faceCorners,
-              backgroundColor: accent.withValues(alpha: .18),
-              foregroundImage: avatar,
-              onImageError: avatar == null ? null : (_, __) {},
-              child: Text(
-                title.substring(0, math.min(2, title.length)).toUpperCase(),
-                style: TextStyle(
-                  fontWeight: context.weight(700),
-                  fontSize: context.text.label,
-                  color: accent,
-                ),
-              ),
-            ),
+    final face = AppAvatar(
+      title,
+      size: 48,
+      image: isHome ? null : avatar,
+      icon: isHome ? AppIcons.house : null,
+      letters: 2,
     );
 
     final tileCorners = ThemeChrome.cardCorners(context);
-    final ringOuter = context.avatarBorderRadius(56);
-    final ringInner = context.avatarBorderRadius(48);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -432,51 +399,7 @@ class _DockedHere extends StatelessWidget {
             padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 12, 14, 12)),
             child: Row(
               children: [
-                SizedBox(
-                  width: 56,
-                  height: 56,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 56,
-                        height: 56,
-                        decoration: ShapeDecoration(
-                          shape: context.style.shapeOf(ringOuter, side: BorderSide(
-                            color: accent.withValues(alpha: .2),
-                            width: 1.5,
-                          )),
-                        ),
-                      ),
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: ShapeDecoration(
-                          shape: context.style.shapeOf(ringInner, side: BorderSide.none),
-                          color: null,
-                          gradient: SweepGradient(
-                                  colors: [
-                                    accent,
-                                    accent.withValues(alpha: .25),
-                                    AppColors.cyanOf(
-                                      context,
-                                    ).withValues(alpha: .8),
-                                    accent,
-                                  ],
-                                ),
-                        ),
-                        padding: context.insets(const EdgeInsets.all(2.5)),
-                        child: CornerClip(
-                          corners: faceCorners,
-                          child: ColoredBox(
-                            color: scheme.surface,
-                            child: avatarCore,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                face,
                 SizedBox(width: context.space(12)),
                 Expanded(
                   child: Column(
@@ -533,7 +456,6 @@ class _PortalTile extends StatelessWidget {
     required this.subtitle,
     required this.onTap,
     this.avatar,
-    this.initials,
     this.icon,
     this.onSettings,
     this.settingsTooltip,
@@ -546,7 +468,6 @@ class _PortalTile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   final ImageProvider? avatar;
-  final String? initials;
   final IconData? icon;
   final VoidCallback? onSettings;
   final String? settingsTooltip;
@@ -555,7 +476,6 @@ class _PortalTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final corners = ThemeChrome.cardCorners(context);
-    final avatarR = dense ? 18.0 : 22.0;
     final glowCorners = context.avatarBorderRadius(72);
     final atmospheric = ThemeChrome.paintsAtmosphere(context);
 
@@ -642,37 +562,7 @@ class _PortalTile extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Builder(
-                        builder: (context) {
-                          final size = avatarR * 2;
-                          final faceCorners = context.avatarBorderRadius(size);
-                          return HaloRing(
-                            accent: accent,
-                            borderRadius: faceCorners,
-                            child: AvatarFace(
-                              size: size,
-                              borderRadius: faceCorners,
-                              backgroundColor: scheme.surface,
-                              foregroundImage: avatar,
-                              onImageError: avatar == null ? null : (_, __) {},
-                              child: icon != null
-                                  ? Icon(
-                                      icon,
-                                      color: accent,
-                                      size: context.iconSize(dense ? 18 : 22),
-                                    )
-                                  : Text(
-                                      initials ?? '?',
-                                      style: TextStyle(
-                                        fontWeight: context.weight(700),
-                                        fontSize: dense ? context.text.small : context.text.label,
-                                        color: accent,
-                                      ),
-                                    ),
-                            ),
-                          );
-                        },
-                      ),
+                      AppAvatar(title, size: dense ? 36 : 44, image: avatar, icon: icon, letters: 2),
                       const Spacer(),
                       if (selected)
                         Icon(

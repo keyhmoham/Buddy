@@ -4,6 +4,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../elpian/core/lenient.dart';
 import '../palette.dart';
 import '../values.dart';
+import '../../../core/utils/capitalized.dart';
 
 /// Called when a mark is tapped: `{index, row, x, series, value}`.
 typedef ChartSelect = void Function(Map<String, dynamic> detail);
@@ -209,5 +210,5 @@ String humanize(String field) {
       .replaceAll(RegExp(r'[_\-.]'), ' ')
       .replaceAllMapped(RegExp(r'([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
       .trim();
-  return s.isEmpty ? field : s[0].toUpperCase() + s.substring(1);
+  return s.isEmpty ? field : capitalized(s);
 }

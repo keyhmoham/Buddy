@@ -13,7 +13,6 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/mini_tag.dart';
-import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
@@ -29,6 +28,9 @@ import 'comments_sheet.dart';
 import 'post_actions.dart';
 import 'post_media_grid.dart';
 import 'share_post_sheet.dart';
+import '../../../design/theme/halo_ring_cache.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../shared/rich_text/post_links.dart';
 
 /// A post as the feed shows it: its author (or, for a shared post, who
 /// shared it with a "Forwarded from" tag naming the original author), its
@@ -163,9 +165,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final server = post.serverId != null;
-    final accentKey =
-        post.authorId.isNotEmpty ? post.authorId : (post.serverId ?? post.name);
-    final accent = ThemeRoles.identity(context, accentKey);
+    final accent = ThemeRoles.identity(context);
     return Padding(
       padding: context.insets(const EdgeInsets.only(bottom: AppSpacing.sm)),
       // Soft portal surface — no BackdropFilter; Opacity is safe here.
@@ -183,12 +183,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   InkWell(
                     onTap: post.authorId.isEmpty ? null : _openAuthor,
                     customBorder: const CircleBorder(),
-                    child: AppAvatar(
-                        post.name.replaceFirst('@', ''),
-                        color: accent,
-                        radius: 22,
-                        avatar: post.avatar,
-                        identity: post.authorId),
+                    child: AppAvatar(post.name, avatar: post.avatar, identity: HaloRingCache.person(post.authorId)),
                   ),
                   SizedBox(width: context.space(AppSpacing.sm)),
                   Expanded(
@@ -214,9 +209,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                           Text(
                               [
                                     isolated(post.handle),
-                                    post.at == null
-                                        ? localDigits(context, post.time)
-                                        : agoOf(context, post.at),
+                                    agoOf(context, post.at),
                                     if (post.edited)
                                       inlineText(
                                           context, 'edited', 'ویرایش شده'),

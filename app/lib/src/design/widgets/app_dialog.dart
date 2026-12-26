@@ -8,7 +8,7 @@ import '../theme/style_context.dart';
 import '../tokens/app_surfaces.dart';
 import '../tokens/theme_surface.dart';
 import 'glass_surface.dart';
-import 'overlay_panels.dart';
+import 'floating_panel_surface.dart';
 
 /// Panels and dialogs appear in place. The animation arguments are unused.
 Widget desktopFloatingPanelTransition(

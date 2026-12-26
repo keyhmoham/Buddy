@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/lenient.dart';
 import '../css/css_properties.dart';
 import '../models/elpian_node.dart';
-import 'elpian_expressive.dart';
 import 'svg_path.dart';
+import 'node_props.dart';
 
 class ElpianIcon {
   static Widget build(ElpianNode node, List<Widget> children) {
@@ -740,3 +740,4 @@ class ElpianIcon {
     'dot': Icons.circle_rounded,
   };
 }
+

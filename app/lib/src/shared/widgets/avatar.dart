@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/halo_avatar.dart';
-import '../../design/widgets/page_tiles.dart';
+import '../../design/widgets/halo_ring.dart';
+import '../../design/widgets/letter_tile.dart';
+import '../../design/tokens/avatar_colors.dart';
+import '../pet/pet.dart' show PetMood;
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
-import '../../design/widgets/corner_clip.dart';
-
-export '../../design/widgets/avatar_face.dart';
+import '../../design/widgets/page_metrics.dart';
 
 /// Turns an avatar reference (a stored picture's id, its content path or a
 /// web address) into the picture to show. The app points [resolve] at its
@@ -25,114 +25,80 @@ abstract final class Avatars {
   }
 }
 
+/// The picture of a person, an agent, a chat, a group or a space, wherever it
+/// is shown: the creature someone made for it, else its picture, else its
+/// letter on its own colours.
+///
+/// Every avatar of the app is this one, so a theme changes all of them.
 class AppAvatar extends StatelessWidget {
-  const AppAvatar(this.text,
-      {super.key,
-      required this.color,
-      this.radius = 19,
-      this.image,
-      this.avatar,
-      this.identity = '',
-      this.agent = false});
-  final String text;
-  final Color color;
-  final double radius;
-
-  /// A picture shown over the initials; they stay while it loads or when it
-  /// cannot be shown.
-  final ImageProvider? image;
-
-  /// An avatar reference whose picture is shown when [image] is not given.
-  final String? avatar;
-
-  /// Person account id or agent id — binds the ring gradient in local cache.
-  final String identity;
-
-  /// When true, [identity] is treated as an agent id.
-  final bool agent;
-
-  @override
-  Widget build(BuildContext context) {
-    final picture = decodedAt(context, image ?? Avatars.of(avatar), radius * 2);
-    final ringId = agent
-        ? HaloRingCache.agent(identity)
-        : HaloRingCache.person(identity);
-    final size = radius * 2;
-    final corners = context.avatarBorderRadius(size);
-    final creature = image == null ? parsePetLook(avatar) : null;
-    final face = creature != null
-        ? PetDisc(look: creature, size: size, borderRadius: corners)
-        : AvatarFace(
-            size: size,
-            borderRadius: corners,
-            backgroundColor: Colors.transparent,
-            foregroundImage: picture,
-            child: LetterTile(text, size: size),
-          );
-    return HaloRing(
-      identity: ringId,
-      accent: color,
-      borderRadius: corners,
-      child: face,
-    );
-  }
-}
-
-/// [fallback] (initials or an icon of [size]) with the picture of [avatar]
-/// laid over it once it has loaded; the fallback stays when there is no
-/// picture or it cannot be shown. [radius] rounds the picture's corners; when
-/// omitted the active pack's avatar shape wins.
-class AvatarPicture extends StatelessWidget {
-  const AvatarPicture({
+  const AppAvatar(
+    this.name, {
     super.key,
-    required this.avatar,
-    required this.size,
-    required this.fallback,
-    this.radius,
-    this.borderRadius,
+    this.size,
+    this.image,
+    this.avatar,
+    this.icon,
+    this.letters = 1,
+    this.identity = '',
+    this.mood = PetMood.idle,
+    this.animated,
   });
 
-  final String? avatar;
-  final double size;
-  final Widget fallback;
+  final String name;
 
-  /// Legacy literal corner radius. Prefer [borderRadius] / pack defaults.
-  final double? radius;
-  final BorderRadius? borderRadius;
+  /// As large as the pictures of rows when null.
+  final double? size;
+
+  /// The picture. The letter stays while it loads or when it cannot be shown.
+  final ImageProvider? image;
+
+  /// A reference to the picture, or the look of a creature, when there is no
+  /// [image].
+  final String? avatar;
+
+  /// Instead of the letter, for what has no name of its own.
+  final IconData? icon;
+
+  /// How many letters stand for the name when there is room.
+  final int letters;
+
+  /// Whose ring it wears, from [HaloRingCache.person] or [HaloRingCache.agent],
+  /// in a theme with rings.
+  final String identity;
+
+  /// How a creature feels, and whether it moves; from 88 on it does.
+  final PetMood mood;
+  final bool? animated;
 
   @override
   Widget build(BuildContext context) {
-    final image = decodedAt(context, Avatars.of(avatar), size);
-    final corners = borderRadius ??
-        (radius != null
-            ? BorderRadius.circular(radius!)
-            : context.avatarBorderRadius(size));
-    final creature = parsePetLook(avatar);
-    if (creature != null) {
-      return PetDisc(look: creature, size: size, borderRadius: corners);
-    }
-    if (image == null) {
-      return SizedBox(
-        width: size,
-        height: size,
-        child: CornerClip(corners: corners, child: fallback),
-      );
-    }
-    final picture = Image(
-      image: image,
-      width: size,
-      height: size,
-      fit: BoxFit.cover,
-      gaplessPlayback: true,
-      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-    );
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(fit: StackFit.expand, children: [
-        CornerClip(corners: corners, child: fallback),
-        CornerClip(corners: corners, child: picture),
-      ]),
+    final size = this.size ?? context.metrics.avatar;
+    final corners = context.avatarBorderRadius(size);
+    final creature = image == null ? parsePetLook(avatar) : null;
+    final colours = AvatarColors.of(name);
+    return HaloRing(
+      identity: identity,
+      accent: colours.$1,
+      borderRadius: corners,
+      child: creature != null
+          ? PetDisc(
+              look: creature,
+              size: size,
+              borderRadius: corners,
+              mood: mood,
+              animated: animated,
+              semanticLabel: name,
+            )
+          : AvatarFace(
+              size: size,
+              borderRadius: corners,
+              foregroundImage: decodedAt(
+                context,
+                image ?? Avatars.of(avatar),
+                size,
+              ),
+              child: LetterTile(name, size: size, letters: letters, icon: icon),
+            ),
     );
   }
 }

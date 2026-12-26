@@ -13,6 +13,7 @@ import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/theme/halo_ring_cache.dart';
 
 /// A post in small, as the share and comments panels show it: its author and the start of its text.
 class SharePostPreview extends StatelessWidget {
@@ -30,13 +31,7 @@ class SharePostPreview extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppAvatar(
-            post.initials,
-            color: ThemeRoles.identity(context, post.authorId),
-            radius: 18,
-            avatar: post.isForward ? post.forwardAvatar : post.avatar,
-            identity: post.isForward ? post.forwardAuthorId : post.authorId,
-          ),
+          AppAvatar(name, size: 36, avatar: post.isForward ? post.forwardAvatar : post.avatar, identity: HaloRingCache.person(post.isForward ? post.forwardAuthorId : post.authorId)),
           SizedBox(width: context.space(10)),
           Expanded(
             child: Column(
@@ -236,7 +231,7 @@ class ChatTarget extends StatelessWidget {
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 7)),
           child: Row(
             children: [
-              ChatAvatar(chat: chat, radius: 20),
+              ChatAvatar(chat: chat, size: 40),
               SizedBox(width: context.space(12)),
               Expanded(
                 child: Column(

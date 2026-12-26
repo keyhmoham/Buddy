@@ -3,13 +3,13 @@ import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/profile.dart';
 import 'package:buddy/src/features/posts/presentation/feed_post_card.dart';
-import 'package:buddy/src/shared/rich_text/rich_post_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/features/posts/domain/feed_post_mapper.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/shared/rich_text/post_links.dart';
 
 const _me = '00000000000000010000000000000001';
 const _alice = '00000000000000010000000000000077';

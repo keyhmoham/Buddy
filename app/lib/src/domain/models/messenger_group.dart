@@ -1,4 +1,4 @@
-import 'messenger.dart';
+import 'messenger_json.dart';
 
 /// Which changes to a group a network's bridge takes from this app.
 class GroupSupport {

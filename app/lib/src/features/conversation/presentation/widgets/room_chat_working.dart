@@ -7,7 +7,6 @@ import '../../../../design/customization/props/text_props.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/glass_surface.dart';
@@ -16,6 +15,7 @@ import '../../../../shared/agui/agui.dart';
 import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../design/customization/app_style.dart';
 
 class WorkingIndicator extends StatelessWidget {
   const WorkingIndicator({

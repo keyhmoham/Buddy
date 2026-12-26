@@ -6,7 +6,6 @@ import 'dart:js_interop_unsafe';
 import 'package:flutter/foundation.dart';
 
 import '../diagnostics/elpian_trace.dart';
-import 'elpian_vm.dart';
 import 'governance/host_side_governor.dart';
 import 'vm_runtime_client.dart';
 import 'web_runtime_loader.dart';

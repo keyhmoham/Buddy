@@ -7,8 +7,8 @@ import '../customization/props/props.dart';
 import '../layout/breakpoints.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/theme_surface.dart';
-import 'page_parts.dart' show countLabel;
 import 'corner_clip.dart';
+import 'page_metrics.dart';
 
 /// The app's one tab bar, for a [TabController] or, with [selectedIndex] and
 /// [onTap], without one: the bar then keeps its own and moves to each new

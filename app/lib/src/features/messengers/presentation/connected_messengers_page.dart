@@ -22,6 +22,7 @@ import 'ai_messengers_section.dart';
 import 'login_flow_sheet.dart';
 import 'network_tile.dart';
 import 'platform_traits.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// Which messengers are connected, and how to connect more. The list is the
 /// gateway's, so a network the server does not run is not offered, and one it

@@ -3,11 +3,12 @@ import 'package:buddy/src/design/customization/design_styles.dart';
 import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
-import 'package:buddy/src/design/customization/theme_resolver.dart';
 import 'package:buddy/src/design/standards/contrast.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
+import 'package:buddy/src/design/customization/app_style.dart';
 
 void main() {
   test('the first theme is the design of the app: it changes nothing', () {
@@ -27,8 +28,9 @@ void main() {
     group(pack.id, () {
       test('is a valid package and survives a file', () {
         expect(pack.validate(), isNull);
-        final again = ThemePack.decode(pack.encode());
+        final again = ThemePackCodec.decode(pack.encode());
         expect(again.id, pack.id);
+        expect(again.accent, pack.accent);
         expect(again.changes.toJson(), pack.changes.toJson());
         expect(
           [for (final p in again.palettes) p.toJson()],
@@ -78,10 +80,14 @@ void main() {
         }
       });
 
-      test('offers the tile accents beside its own', () {
-        final ids = [for (final o in pack.selectablePalettes) o.id];
-        expect(ids.toSet(), hasLength(ids.length));
-        expect(ids, containsAll(['lapis', 'firoozeh', 'saffron', 'anar']));
+      test('offers the shared accents, and starts with one of them', () {
+        expect(pack.palettes, isEmpty);
+        expect(
+          [for (final o in pack.selectablePalettes) o.id],
+          [for (final o in Accents.all) o.id],
+        );
+        expect(Accents.byId(pack.accent), isNotNull);
+        expect(pack.defaultPalette.id, pack.accent);
       });
     });
   }
@@ -89,23 +95,53 @@ void main() {
   test('Kashi is limestone by day and night blue by night', () {
     final light = AppTheme.fromPack(DefaultThemePacks.kashi, Brightness.light);
     final dark = AppTheme.fromPack(DefaultThemePacks.kashi, Brightness.dark);
-    expect(DefaultThemePacks.kashi.defaultPalette.id, 'lapis');
+    expect(DefaultThemePacks.kashi.defaultPalette.id, 'indigo');
     expect(light.scaffoldBackgroundColor, const Color(0xFFF4F1EA));
     expect(dark.scaffoldBackgroundColor, const Color(0xFF0A1020));
   });
 
   test('Paper stays a warm grey', () {
-    final taupe = DefaultThemePacks.paper.palettes.first;
-    expect(taupe.id, 'taupe');
-    expect(
-      ThemePack.decode(DefaultThemePacks.paper.encode()).palettes.first.muted,
-      isTrue,
-    );
+    expect(DefaultThemePacks.paper.defaultPalette.muted, isTrue);
     for (final b in Brightness.values) {
       final scheme = AppTheme.fromPack(DefaultThemePacks.paper, b).colorScheme;
       expect(HSLColor.fromColor(scheme.primary).saturation, lessThan(.25));
       expect(scheme.primary.r, greaterThan(scheme.primary.b));
     }
+  });
+
+  test('there are at most thirty accents, told apart by id, name and colour', () {
+    final all = Accents.all;
+    expect(all.length, lessThanOrEqualTo(30));
+    for (final of in <Object Function(ThemePaletteOption)>[
+      (o) => o.id,
+      (o) => o.label,
+      (o) => o.accent,
+      (o) => o.forBrightness(Brightness.dark).accent,
+    ]) {
+      expect({for (final o in all) of(o)}, hasLength(all.length));
+    }
+  });
+
+  test('an accent that is no longer offered goes to the closest one', () {
+    for (final (old, now) in const [
+      (Color(0xFF23409A), 'indigo'),
+      (Color(0xFFE11D48), 'pink'),
+      (Color(0xFF111827), 'ink'),
+      (Color(0xFF7E5000), 'brown'),
+      (Color(0xFF0D47A1), 'indigo'),
+    ]) {
+      expect(Accents.nearest(old).id, now);
+    }
+  });
+
+  test('a theme with accents of its own offers them first', () {
+    final pack = DefaultThemePacks.sky.copyWith(
+      palettes: const [
+        ThemePaletteOption(id: 'mine', label: 'Mine', accent: Color(0xFF123456)),
+      ],
+    );
+    expect(pack.defaultPalette.id, 'mine');
+    expect(pack.selectablePalettes, hasLength(Accents.all.length + 1));
   });
 
   test('the looks are told apart by what they change', () {

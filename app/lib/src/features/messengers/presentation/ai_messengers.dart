@@ -337,9 +337,3 @@ const aiMessengers = <AiMessenger>[
   ),
 ];
 
-AiMessenger? aiMessengerById(String id) {
-  for (final a in aiMessengers) {
-    if (a.id == id) return a;
-  }
-  return null;
-}

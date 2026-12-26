@@ -6,9 +6,9 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../design/widgets/halo_avatar.dart';
-import '../../../shared/widgets/avatar.dart';
 import 'admin_tone.dart';
+import '../../../design/tokens/theme_surface.dart';
+import 'admin_widgets.dart';
 
 /// A key figure. [progress] adds a thin meter under the value, [footer] any
 /// small visual (a sparkline, a stacked bar).
@@ -294,46 +294,70 @@ class AdminStatusPill extends StatelessWidget {
 
 /// A round avatar with initials in a colour derived from [name], so the same
 /// person always gets the same colour.
-class AdminAvatar extends StatelessWidget {
-  const AdminAvatar(this.name,
-      {super.key, this.size = 36, this.icon, this.avatar});
-  final String name;
-  final double size;
-  final IconData? icon;
 
-  /// The picture shown over the initials or [icon], when there is one.
-  final String? avatar;
+/// A large tappable action with an icon badge.
+class ActionTile extends StatelessWidget {
+  const ActionTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.tone,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Color? tone;
 
   @override
   Widget build(BuildContext context) {
-    final palette = adminPalette(context);
-    final clean = name.replaceAll(RegExp(r'[^A-Za-z0-9 ]'), ' ').trim();
-    final words = clean.split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
-    final initials = words.isEmpty
-        ? '?'
-        : words.take(2).map((w) => w[0].toUpperCase()).join();
-    final color = palette[name.hashCode.abs() % palette.length];
-    final corners = context.avatarBorderRadius(size);
-    final fallback = AvatarFace(
-      size: size,
-      borderRadius: corners,
-      backgroundColor: color.withValues(alpha: .2),
-      child: icon != null
-          ? Icon(icon, size: size * .5, color: color)
-          : Text(initials,
-              style: TextStyle(
-                  color: color,
-                  fontSize: size * .36,
-                  fontWeight: context.weight(700))),
-    );
-    return HaloRing(
-      accent: color,
-      borderRadius: corners,
-      child: AvatarPicture(
-        avatar: avatar,
-        size: size,
-        borderRadius: corners,
-        fallback: fallback,
+    final scheme = Theme.of(context).colorScheme;
+    final color = tone ?? scheme.primary;
+    return Material(
+      color: context.surfaceColor(SurfaceRole.card),
+      shape: context.style.shape(AppShape.innerOf(context)+ 4),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: context.insets(const EdgeInsets.all(18)),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: ShapeDecoration(
+                  color: color.withValues(alpha: .16),
+                  shape: context.style.shape(context.corner(16)),
+                ),
+                child: Icon(icon, color: color),
+              ),
+              SizedBox(width: context.space(14)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AdminText(
+                      title,
+                      style: TextStyle(fontWeight: context.weight(700)),
+                    ),
+                    SizedBox(height: context.space(2)),
+                    AdminText(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.text.small,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

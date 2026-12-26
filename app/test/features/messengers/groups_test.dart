@@ -2,9 +2,9 @@ import 'dart:typed_data';
 
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_chat_page.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/messengers/presentation/chat/attachments.dart';
-import 'package:buddy/src/features/messengers/presentation/groups/group_info_page.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
 import 'package:buddy/src/features/messengers/presentation/groups/new_group_page.dart';
 import 'package:buddy/src/features/messengers/presentation/groups/people_picker.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +15,7 @@ import 'themed.dart';
 import 'package:buddy/src/domain/models/messenger_login.dart';
 import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
+import 'package:buddy/src/design/widgets/floating_chat_header.dart';
 
 const wa = MessengerPlatform(
   id: 'whatsapp',
@@ -262,7 +263,7 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () async {
-                final r = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => GroupInfoPage(repo: repo, api: api, chatId: 'g1', platform: wa, pickPicture: pick)));
+                final r = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => GroupProfilePage(repo: repo, api: api, chatId: 'g1', pickPicture: pick ?? () async => null)));
                 popped?.add('$r');
               },
               child: const Text('open'),
@@ -291,13 +292,13 @@ void main() {
       // the group call is refused (the network lists a channel's members to its admins only); the profile answers
       api.groupFailure = const GatewayException('permission_denied', 'CHAT_ADMIN_REQUIRED', status: 403);
       api.profiles['g1|'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', kind: 'channel', name: 'News', about: 'daily news', members: 4200, rich: true);
-      await tester.pumpWidget(MaterialApp(home: GroupInfoPage(repo: repo, api: api, chatId: 'g1', platform: wa)));
+      await tester.pumpWidget(MaterialApp(home: GroupProfilePage(repo: repo, api: api, chatId: 'g1')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('group-title')), findsOneWidget);
       expect(find.text('News'), findsWidgets);
       expect(find.text('CHAT_ADMIN_REQUIRED'), findsNothing, reason: 'a refusal is not shown as the page');
-      expect(find.byKey(const ValueKey('edit-group')), findsNothing);
-      expect(find.byKey(const ValueKey('add-members')), findsNothing);
+      expect(find.byKey(const ValueKey('profile-edit')), findsNothing);
+      expect(find.byKey(const ValueKey('profile-add')), findsNothing);
       expect(find.byKey(const ValueKey('leave-group')), findsNothing);
       expect(find.text('Members'), findsNothing, reason: 'no member list, so no empty heading');
       await close(tester);
@@ -305,8 +306,8 @@ void main() {
 
     testWidgets('a person who can do nothing sees no controls but Leave', (tester) async {
       await openInfo(tester, details(can: const GroupCan(leave: true), members: [mem('@me', 'Me', me: true), mem('@ann', 'Ann')]));
-      expect(find.byKey(const ValueKey('edit-group')), findsNothing);
-      expect(find.byKey(const ValueKey('add-members')), findsNothing);
+      expect(find.byKey(const ValueKey('profile-edit')), findsNothing);
+      expect(find.byKey(const ValueKey('profile-add')), findsNothing);
       expect(find.byKey(const ValueKey('member-menu-@ann')), findsNothing, reason: 'nothing to do to Ann');
       expect(find.byKey(const ValueKey('leave-group')), findsOneWidget);
       await close(tester);
@@ -315,13 +316,13 @@ void main() {
     testWidgets('a group that cannot be left (an SMS group) has no Leave', (tester) async {
       await openInfo(tester, details(can: const GroupCan(rename: true)));
       expect(find.byKey(const ValueKey('leave-group')), findsNothing);
-      expect(find.byKey(const ValueKey('edit-group')), findsOneWidget);
+      expect(find.byKey(const ValueKey('profile-edit')), findsOneWidget);
       await close(tester);
     });
 
     testWidgets('editing offers only the fields the person may change, and sends only what changed', (tester) async {
       await openInfo(tester, details(can: const GroupCan(rename: true, leave: true)));
-      await tester.tap(find.byKey(const ValueKey('edit-group')));
+      await tester.tap(find.byKey(const ValueKey('profile-edit')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('edit-topic')), findsNothing);
       expect(find.byKey(const ValueKey('edit-picture')), findsNothing);
@@ -336,7 +337,7 @@ void main() {
 
     testWidgets('what the network refuses is shown in its words', (tester) async {
       await openInfo(tester, details());
-      await tester.tap(find.byKey(const ValueKey('edit-group')));
+      await tester.tap(find.byKey(const ValueKey('profile-edit')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('edit-topic')), 'new');
       await tester.pump();
@@ -380,7 +381,7 @@ void main() {
     testWidgets('adding people sends each one\'s Matrix user, not their phone number', (tester) async {
       await openInfo(tester, details());
       api.contactList = [dee];
-      await tester.tap(find.byKey(const ValueKey('add-members')));
+      await tester.tap(find.byKey(const ValueKey('profile-add')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('person-1555123')));
       await tester.pump();
@@ -428,23 +429,23 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.groupDetails = const GroupDetails(chatId: 'g1', name: 'Team', members: []);
-      await tester.pumpWidget(MaterialApp(home: BridgedChatPage(repo: repo, api: api, chatId: 'g1', platformName: 'WhatsApp')));
+      await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'g1', platformName: 'WhatsApp')));
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('chat-title')));
+      await tester.tap(find.descendant(of: find.byType(FloatingChatHeader), matching: find.text('Team')));
       await tester.pumpAndSettle();
-      expect(find.byType(GroupInfoPage), findsOneWidget);
+      expect(find.byType(GroupProfilePage), findsOneWidget);
       await close(tester);
 
       phone(tester);
       api = FakeMessengerApi()..chatList = [chatOf()];
       repo = MessengerRepository(api);
       await repo.init();
-      await tester.pumpWidget(MaterialApp(home: BridgedChatPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+      await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
       await tester.pump();
-      await tester.tap(find.byKey(const ValueKey('chat-title')));
+      await tester.tap(find.descendant(of: find.byType(FloatingChatHeader), matching: find.text('Dana')));
       await tester.pumpAndSettle();
-      expect(find.byType(GroupInfoPage), findsNothing);
+      expect(find.byType(GroupProfilePage), findsNothing);
       await close(tester);
     });
   });
@@ -462,10 +463,10 @@ void main() {
           can: const GroupCan(rename: true, topic: true, avatar: true, invite: true, kick: true, roles: true, leave: true),
           members: [mem('@me', 'Me', me: true, admin: true), mem('@ann', 'Ann with a really long display name indeed', remove: true, role: true), mem('@cleo', 'Cleo', pending: true)]);
       for (final dark in [false, true]) {
-        await tester.pumpWidget(themedHost(pack, dark, GroupInfoPage(repo: repo, api: api, chatId: 'g1', platform: wa)));
+        await tester.pumpWidget(themedHost(pack, dark, GroupProfilePage(repo: repo, api: api, chatId: 'g1')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        await tester.tap(find.byKey(const ValueKey('edit-group')));
+        await tester.tap(find.byKey(const ValueKey('profile-edit')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.byKey(const ValueKey('edit-name')), findsOneWidget);

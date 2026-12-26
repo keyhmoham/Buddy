@@ -33,6 +33,9 @@ import 'settings_screen.dart'
     deferred as settings_ui;
 import 'widgets/devices_panel.dart'
     deferred as devices_ui;
+import '../../../design/theme/halo_ring_cache.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../account/presentation/account_area.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
@@ -404,13 +407,12 @@ class ProfileMenuBody extends StatelessWidget {
                 leading: AvatarEditor(
                   service: dependencies.service,
                   avatar: dependencies.sessionController.avatar,
-                  initials: handle.isEmpty ? '?' : handle[0].toUpperCase(),
-                  radius: context.metrics.avatar / 2,
+                  name: handle,
+                  size: context.metrics.avatar,
                   subject: context.l10n.profilePicture,
                   enabled: session?.isLoggedIn ?? false,
-                  identity: session?.accountId ?? '',
-                  onChanged: dependencies.sessionController.setAvatar,
-                ),
+                  identity: HaloRingCache.person(session?.accountId ?? ''),
+                  onChanged: dependencies.sessionController.setAvatar),
                 title: '@$handle',
                 titleDirection: TextDirection.ltr,
                 mark: showAdmin

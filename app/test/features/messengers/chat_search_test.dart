@@ -5,8 +5,8 @@ import 'package:buddy/src/domain/models/messenger_find.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/features/messengers/presentation/chat_search_screen.dart';
-import 'package:buddy/src/features/messengers/presentation/groups/group_info_page.dart';
-import 'package:buddy/src/features/messengers/presentation/profile/profile_page.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/group_profile.dart';
+import 'package:buddy/src/features/messengers/presentation/profile/chat_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,6 +17,7 @@ import 'themed.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
+import 'package:buddy/src/shared/profile/profile_page.dart';
 
 /// Searching inside one chat, going to a message, and finding a member of a group.
 void main() {
@@ -149,7 +150,7 @@ void main() {
         ..groupDetails = g;
       repo = fakeDeps(messenger: api).messengers!;
       await repo.init();
-      await t.pumpWidget(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: GroupInfoPage(repo: repo, api: api, chatId: 'chat1', platform: null)));
+      await t.pumpWidget(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: GroupProfilePage(repo: repo, api: api, chatId: 'chat1')));
       await t.pumpAndSettle();
     }
 

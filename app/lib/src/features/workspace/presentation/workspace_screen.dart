@@ -21,8 +21,6 @@ import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/glow_painter.dart';
 import '../../../design/widgets/overlay_panels.dart';
-import '../../../design/widgets/page_parts.dart';
-import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/room_message.dart';
@@ -46,7 +44,7 @@ import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import '../../tools/presentation/tool_screen.dart';
-import 'space_settings_panel.dart';
+import 'profile/space_profile.dart';
 import 'workspace_controller.dart';
 import 'workspace_desk.dart';
 import 'workspace_desk_windows.dart';
@@ -54,11 +52,13 @@ import 'workspace_explore.dart';
 import 'workspace_library.dart';
 import 'workspace_library_flyout.dart';
 import 'workspace_social.dart';
+import '../../../design/widgets/page_metrics.dart';
+import '../../../shared/profile/profile_page.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
 export 'workspace_explore.dart';
-export 'workspace_profile.dart';
+export 'profile/entity_profile.dart' show showAccountProfile;
 
 part 'workspace_screen/header.dart';
 part 'workspace_screen/layouts.dart';
@@ -416,5 +416,4 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
   }
 }
 
-const hallRoom = WorkspaceController.hallRoom;
 

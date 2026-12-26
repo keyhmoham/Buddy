@@ -5,6 +5,7 @@ import '../core/node_events.dart';
 import '../css/css_properties.dart';
 import 'elpian_expressive.dart';
 import '../../design/theme/style_context.dart';
+import 'node_props.dart';
 
 /// A Material 3 card around its children (a column).
 ///

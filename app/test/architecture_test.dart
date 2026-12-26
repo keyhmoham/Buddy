@@ -112,6 +112,31 @@ void main() {
     );
   });
 
+  test('no file needs one that needs it', () {
+    final done = <String>{}, open = <String>[];
+    final circles = <String>[];
+    void visit(String path) {
+      if (done.contains(path) || !sources.containsKey(path)) return;
+      final at = open.indexOf(path);
+      if (at >= 0) return circles.add([...open.skip(at), path].join(' > '));
+      open.add(path);
+      // The parts of a library are one file in several.
+      final parts = {
+        for (final line in sources[path]!)
+          if (RegExp(r"^part '([^']+)'").firstMatch(line)?[1] case final to?)
+            Uri.parse(path).resolve(to).path,
+      };
+      for (final to in imports(path)) {
+        if (!parts.contains(to)) visit(to);
+      }
+      open.removeLast();
+      done.add(path);
+    }
+
+    sources.keys.forEach(visit);
+    expect(circles, isEmpty);
+  });
+
   test('data and rules of a feature do not know its pages', () {
     expect([
       for (final path in sources.keys)
@@ -149,6 +174,58 @@ void main() {
             // A list of every emoji.
             path != 'shared/widgets/emoji_catalog.dart')
           '$path: ${lines.length}',
+    ], isEmpty);
+  });
+
+  // Those that are left from before the view models. Move one when you change
+  // its page, and lower the number.
+  test('pages do not take up calling services themselves', () {
+    final call = RegExp(
+      r'await [^;(]*\b\w*([sS]ervice|[aA]pi|[rR]epo|[rR]epository|[mM]essengers)[!?]?\.\w+\(',
+    );
+    final left = [
+      for (final MapEntry(key: path, value: lines) in sources.entries)
+        if (path.contains('/presentation/') &&
+            !RegExp(r'(model|controller)\.dart$').hasMatch(path))
+          for (final line in lines)
+            if (call.hasMatch(line)) path,
+    ];
+    expect(
+      left.length,
+      lessThanOrEqualTo(229),
+      reason: 'put the call in the view model of the page',
+    );
+  });
+
+  test('the docs name files that exist', () {
+    final files = {
+      for (final dir in ['lib', 'test', 'tool'])
+        for (final f in Directory(dir).listSync(recursive: true))
+          if (f is File) 'app/${f.path}',
+    };
+    final docs = [
+      for (final f in Directory('../docs').listSync())
+        if (f is File && f.path.endsWith('.md')) f,
+      for (final path in ['../README.md', 'README.md'])
+        if (File(path).existsSync()) File(path),
+    ];
+    expect(docs.length, greaterThan(6));
+    expect([
+      for (final doc in docs)
+        for (final m in RegExp(
+          r'`([\w./-]+\.(?:dart|arb))`',
+        ).allMatches(doc.readAsStringSync()))
+          if (!files.any((f) => '/$f'.endsWith('/${m[1]}'))) '${doc.path}: ${m[1]}',
+    ], isEmpty);
+    expect([
+      for (final doc in docs)
+        if (doc.path.contains('/docs/'))
+          for (final m in RegExp(
+            r'\]\((?!http|#)([^)#]+)',
+          ).allMatches(doc.readAsStringSync()))
+            if (!File('${doc.parent.path}/${m[1]}').existsSync() &&
+                !Directory('${doc.parent.path}/${m[1]}').existsSync())
+              '${doc.path}: ${m[1]}',
     ], isEmpty);
   });
 }

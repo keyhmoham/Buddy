@@ -9,6 +9,7 @@ import '../../../shared/app_dependencies.dart';
 import 'admin_cards.dart';
 import 'admin_table.dart';
 import 'admin_widgets.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
 Widget adminAILogPage(AppDependencies deps) => _Padded(_AILogPage(deps));
@@ -159,10 +160,9 @@ class _AILogPageState extends State<_AILogPage> {
                 for (final r in _rows)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-                    leading: AdminAvatar(
-                      '${r['handle'] ?? r['kind'] ?? 'AI'}',
-                      icon: AppIcons.spark,
-                    ),
+                    leading: AppAvatar(
+                      '${r['handle'] ?? r['kind'] ?? 'AI'}', size: 36,
+                      icon: AppIcons.spark),
                     title: AdminText(
                       '${r['prompt'] ?? r['plan'] ?? 'Ask'}',
                       maxLines: 2,
@@ -297,10 +297,9 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
                 for (final t in _templates)
                   ListTile(
                     contentPadding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-                    leading: AdminAvatar(
-                      '${t['name'] ?? t['key'] ?? 'Email'}',
-                      icon: AppIcons.mailCheck,
-                    ),
+                    leading: AppAvatar(
+                      '${t['name'] ?? t['key'] ?? 'Email'}', size: 36,
+                      icon: AppIcons.mailCheck),
                     title: AdminText(
                       '${t['name'] ?? t['key'] ?? 'Email'}',
                       style: TextStyle(fontWeight: context.weight(700)),

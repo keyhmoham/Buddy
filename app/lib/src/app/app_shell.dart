@@ -15,7 +15,6 @@ import '../design/theme/place_accent.dart';
 import '../design/theme/shapes.dart';
 import '../design/theme/style_context.dart';
 import '../design/tokens/app_icons.dart';
-import '../design/tokens/design_palette.dart';
 import '../design/tokens/theme_surface.dart';
 import '../design/widgets/page_parts.dart';
 import '../features/assistant/presentation/assistant.dart';
@@ -28,9 +27,10 @@ import '../features/settings/presentation/profile_menu.dart';
 import '../features/workspace/presentation/workspace_entry.dart' as workspace_entry;
 import '../shared/app_dependencies.dart';
 import '../shared/pet/decillion_look.dart';
-import '../shared/rich_text/rich_post_content.dart';
 import '../shared/theme_slots/theme_slot_host.dart';
 import '../shared/widgets/notifications_menu.dart';
+import '../design/customization/app_style.dart';
+import '../shared/rich_text/post_links.dart';
 
 enum _ShellDestination { chats, explore, you }
 

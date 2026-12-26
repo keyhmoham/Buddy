@@ -39,10 +39,6 @@ mixin PostsApi on BuddyApi {
     return const [];
   }
 
-  /// Expo has no `users.host_markup`: posts/messages send the body as written
-  /// (media via `users.file_upload` ids). Kept as a no-op for call sites.
-  Future<String> hostMarkupMedia(String body) async => body;
-
   Future<SocialPost> createPost(String body,
       {String? spaceId, List<String> tags = const []}) async {
     final resp = await client.call('posts', 'post_create', body: {

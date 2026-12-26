@@ -16,10 +16,10 @@ import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
-import '../../../shared/rich_text/rich_post_preview.dart';
-import 'workspace_profile.dart';
+import 'profile/entity_profile.dart';
 import 'workspace_search_cards.dart';
 import '../../../design/theme/shapes.dart';
+import 'workspace_search_model.dart';
 
 /// The Explore panel's key: where its search, sections and results are (for
 /// tests and anything that needs to tell it from the page under it).
@@ -238,41 +238,6 @@ class _SearchSectionNav extends StatelessWidget {
   );
 }
 
-IconData sectionIcon(String section) => switch (section) {
-  'Users' => AppIcons.people,
-  'Agents' => AppIcons.bot,
-  'Apps' => AppIcons.puzzle,
-  'Media' => AppIcons.images,
-  'Documents' => AppIcons.fileText,
-  'Links' => AppIcons.link,
-  'GIFs' => AppIcons.clapperboard,
-  'Messages' => AppIcons.chat,
-  'Posts' => AppIcons.feed,
-  'Rooms' => AppIcons.messagesSquare,
-  'Workspaces' || 'Spaces' => AppIcons.hub,
-  'Chats' => AppIcons.messagesSquare,
-  _ => AppIcons.search,
-};
-
-/// One search result: what its card shows, the entity's id when known, and
-/// the record it came from (a chat, a post, a space row).
-class _SearchHit {
-  const _SearchHit(
-    this.title, {
-    this.subtitle,
-    this.id = '',
-    this.payload,
-    this.avatar = '',
-  });
-  final String title;
-  final String? subtitle;
-  final String id;
-  final Object? payload;
-
-  /// The picture of the person, workspace, agent or app found ("" if none).
-  final String avatar;
-}
-
 class _SearchResults extends StatefulWidget {
   const _SearchResults({
     super.key,
@@ -301,19 +266,22 @@ class _SearchResults extends StatefulWidget {
 /// current space (members, installed agents/tools, space files/messages) while
 /// the Explore tab searches the whole platform, loading more on scroll.
 class _SearchResultsState extends State<_SearchResults> {
-  static const _pageSize = 24;
   final ScrollController _scroll = ScrollController();
-  List<_SearchHit> _items = const [];
-  bool _loading = true;
-  bool _loadingMore = false;
-  bool _hasMore = true;
-  int _offset = 0;
+  late WorkspaceSearchModel _found = _search();
+
+  WorkspaceSearchModel _search() => WorkspaceSearchModel(
+    service: widget.dependencies?.service,
+    section: widget.section,
+    global: widget.global,
+    feed: widget.feed,
+    spaceId: widget.spaceId,
+    query: widget.query,
+  )..load();
 
   @override
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
-    _load();
   }
 
   @override
@@ -323,201 +291,25 @@ class _SearchResultsState extends State<_SearchResults> {
         old.section != widget.section ||
         old.global != widget.global ||
         old.spaceId != widget.spaceId) {
-      _load();
+      _found.dispose();
+      _found = _search();
     }
   }
 
   @override
   void dispose() {
     _scroll.dispose();
+    _found.dispose();
     super.dispose();
   }
 
   void _onScroll() {
     if (!_scroll.hasClients || _scroll.position.extentAfter > 300) return;
-    unawaited(_loadMore());
-  }
-
-  Future<void> _load() async {
-    final deps = widget.dependencies;
-    if (deps == null) {
-      setState(() {
-        _items = const [];
-        _loading = false;
-        _hasMore = false;
-      });
-      return;
-    }
-    setState(() {
-      _loading = true;
-      _items = const [];
-      _offset = 0;
-      _hasMore = true;
-    });
-    try {
-      final page = await _fetchPage(deps, 0);
-      if (!mounted) return;
-      setState(() {
-        _items = page;
-        _offset = page.length;
-        _hasMore = page.length >= _pageSize;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _items = const [];
-        _loading = false;
-        _hasMore = false;
-      });
-    }
-  }
-
-  Future<void> _loadMore() async {
-    if (_loading || _loadingMore || !_hasMore) return;
-    final deps = widget.dependencies;
-    if (deps == null) return;
-    setState(() => _loadingMore = true);
-    try {
-      final page = await _fetchPage(deps, _offset);
-      if (!mounted) return;
-      setState(() {
-        _items = [..._items, ...page];
-        _offset += page.length;
-        _hasMore = page.length >= _pageSize;
-        _loadingMore = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _loadingMore = false;
-        _hasMore = false;
-      });
-    }
-  }
-
-  /// Fetches one page of results for the active tab + scope.
-  Future<List<_SearchHit>> _fetchPage(AppDependencies deps, int offset) async {
-    if (widget.feed) return _fetchFeedPage(deps, offset);
-    return _fetchTitles(deps, offset);
-  }
-
-  /// The feed's search: everything is the server's own search.
-  Future<List<_SearchHit>> _fetchFeedPage(
-    AppDependencies deps,
-    int offset,
-  ) async {
-    final q = widget.query.trim();
-    final service = deps.service;
-    switch (widget.section) {
-      case 'Users':
-        final users = await service.searchUsers(
-          q,
-          limit: _pageSize,
-          offset: offset,
-        );
-        return [
-          for (final u in users)
-            _SearchHit(
-              u.handle,
-              id: u.id,
-              subtitle: '@${u.handle}',
-              avatar: u.avatar,
-            ),
-        ];
-      case 'Spaces':
-        final spaces = await service.searchSpaces(
-          q,
-          limit: _pageSize,
-          offset: offset,
-        );
-        return [
-          for (final sp in spaces)
-            _SearchHit(
-              '${sp['name'] ?? ''}',
-              id: '${sp['id'] ?? ''}',
-              subtitle: [
-                if ('${sp['description'] ?? ''}'.isNotEmpty)
-                  '${sp['description']}',
-                sp['member'] == false ? context.l10n.publicSpace : context.l10n.yourSpace,
-              ].join(' · '),
-              payload: sp,
-              avatar: '${sp['avatar'] ?? ''}',
-            ),
-        ];
-      case 'Posts':
-        final posts = await service.searchPosts(
-          q,
-          following: true,
-          limit: _pageSize,
-          offset: offset,
-        );
-        return [
-          for (final p in posts)
-            _SearchHit(
-              _firstLine(p.body),
-              id: p.id,
-              subtitle: _afterFirstLine(p.body),
-              payload: p,
-            ),
-        ];
-      case 'Chats':
-        // The chat list is not paged: one page holds every match.
-        if (offset > 0) return const [];
-        final chats = await service.fetchChats(kind: 'direct', query: q);
-        return [
-          for (final c in chats)
-            _SearchHit(
-              c.title,
-              id: c.spaceId,
-              subtitle: c.lastBody.isEmpty
-                  ? context.l10n.directChat
-                  : markupPreview(c.lastBody),
-              payload: c,
-              avatar: c.peer?.avatar ?? '',
-            ),
-        ];
-      case 'Agents':
-      case 'Apps':
-        final listings = await service.fetchMarket(
-          type: widget.section == 'Apps' ? 'tool' : 'agent',
-          query: q,
-          limit: _pageSize,
-          offset: offset,
-        );
-        return [
-          for (final l in listings)
-            _SearchHit(
-              l.name,
-              id: l.botId,
-              subtitle: l.description.isEmpty
-                  ? context.l10n.inTheMarket(l.kindLabel)
-                  : l.description,
-              payload: l,
-              avatar: l.avatar,
-            ),
-        ];
-      default:
-        return const [];
-    }
-  }
-
-  /// A post's text after its first line, for the card's blurb.
-  static String _afterFirstLine(String body) {
-    final rest = body.trim().split('\n').skip(1).join(' ').trim();
-    return rest.isEmpty ? appL10n.fromYourFollowingFeed : rest;
-  }
-
-  static String _firstLine(String body) {
-    final line = body
-        .split('\n')
-        .map((l) => l.replaceAll(RegExp(r'^[#>*\-\s]+'), '').trim())
-        .firstWhere((l) => l.isNotEmpty, orElse: () => appL10n.data('Post'));
-    return line.length > 90 ? '${line.substring(0, 90)}…' : line;
+    unawaited(_found.loadMore());
   }
 
   /// Opens a result: a chat, a post, a space the user is in, or a profile.
-  VoidCallback? _opener(_SearchHit hit) {
+  VoidCallback? _opener(SearchHit hit) {
     final deps = widget.dependencies;
     final payload = hit.payload;
     if (payload is ChatSummary && deps != null) {
@@ -551,150 +343,14 @@ class _SearchResultsState extends State<_SearchResults> {
     ].contains(widget.section)) {
       return () => openEntityProfile(
         context,
-        widget.section,
-        hit.title,
         deps,
-        widget.spaceId,
-        hit.id,
+        section: widget.section,
+        title: hit.title,
+        id: hit.id,
+        spaceId: widget.spaceId,
       );
     }
     return null;
-  }
-
-  /// One page of results inside a space or across Buddy.
-  Future<List<_SearchHit>> _fetchTitles(
-    AppDependencies deps,
-    int offset,
-  ) async {
-    final q = widget.query.trim().toLowerCase();
-    final space = widget.spaceId;
-    List<_SearchHit> titles(Iterable<String> all) => [
-      for (final t in all) _SearchHit(t),
-    ];
-    switch (widget.section) {
-      case 'Users':
-        if (widget.global) {
-          final users = await deps.service.searchUsers(
-            q,
-            limit: _pageSize,
-            offset: offset,
-          );
-          return [
-            for (final u in users) _SearchHit(u.handle, avatar: u.avatar),
-          ];
-        }
-        if (space.isEmpty) return const [];
-        final mems = await deps.service.fetchSpaceMembers(
-          space,
-          kind: 'user',
-          limit: _pageSize,
-          offset: offset,
-        );
-        return [
-              for (final m in mems)
-                _SearchHit(
-                  (m['handle'] as String?) ?? (m['member_id'] as String? ?? ''),
-                  avatar: '${m['avatar'] ?? ''}',
-                ),
-            ]
-            .where(
-              (h) => h.title.isNotEmpty && h.title.toLowerCase().contains(q),
-            )
-            .toList();
-      case 'Agents':
-      case 'Apps':
-        final isTool = widget.section == 'Apps';
-        if (widget.global) {
-          final kinds = isTool ? 'tool' : 'agent';
-          final bots = await deps.service.searchBots(
-            q,
-            kind: kinds,
-            limit: _pageSize,
-            offset: offset,
-          );
-          return [
-                for (final b in bots)
-                  _SearchHit(
-                    b['name'] as String? ?? '',
-                    avatar: '${b['avatar'] ?? ''}',
-                  ),
-              ]
-              .where(
-                (h) => h.title.isNotEmpty && h.title.toLowerCase().contains(q),
-              )
-              .toList();
-        }
-        if (space.isEmpty) return const [];
-        final sb = await deps.service.fetchSpaceBots(space);
-        return sb
-            .where((b) => isTool ? (b.isTool && !b.isSandbox) : b.isAgent)
-            .where((b) => b.name.toLowerCase().contains(q))
-            .skip(offset)
-            .take(_pageSize)
-            .map((b) => _SearchHit(b.name, avatar: b.avatar))
-            .toList();
-      case 'Workspaces':
-        if (!widget.global) return const [];
-        final spaces = await deps.service.searchSpaces(
-          q,
-          limit: _pageSize,
-          offset: offset,
-        );
-        return [
-          for (final s in spaces)
-            _SearchHit(
-              s['name'] as String? ?? '',
-              avatar: '${s['avatar'] ?? ''}',
-            ),
-        ];
-      case 'Posts':
-        if (!widget.global) return const [];
-        final posts = await deps.service.searchPosts(
-          q,
-          limit: _pageSize,
-          offset: offset,
-        );
-        return [
-          for (final p in posts)
-            _SearchHit(_firstLine(p.body), id: p.id, payload: p),
-        ];
-      case 'Messages':
-        if (space.isEmpty) return const [];
-        final msgs = await deps.service.searchSpaceMessages(
-          space,
-          query: q,
-          limit: _pageSize,
-          offset: offset,
-        );
-        return titles(
-          msgs
-              .map((m) => m['body'] as String? ?? '')
-              .where((n) => n.isNotEmpty),
-        );
-      case 'Media':
-      case 'Documents':
-      case 'Links':
-      case 'GIFs':
-        if (space.isEmpty) return const [];
-        final files = await deps.service.fetchFiles(
-          space,
-          limit: _pageSize,
-          offset: offset,
-        );
-        // Each file shows as its own card: a player, a picture, a link or
-        // a document.
-        return [
-          for (final f in files)
-            if (_fileMatchesSection(f, widget.section))
-              _SearchHit(
-                f['name'] as String? ?? 'file',
-                id: '${f['file_id'] ?? f['id'] ?? ''}',
-                payload: UploadedFile.fromJson(f),
-              ),
-        ].where((h) => h.title.toLowerCase().contains(q)).toList();
-      default:
-        return const [];
-    }
   }
 
   static String _feedScope(String section) => switch (section) {
@@ -705,34 +361,18 @@ class _SearchResultsState extends State<_SearchResults> {
     _ => appL10n.discoverAcrossThePlatform,
   };
 
-  static bool _fileMatchesSection(Map<String, dynamic> file, String section) {
-    final mime = (file['mime'] as String? ?? '').toLowerCase();
-    switch (section) {
-      case 'Media':
-        return (mime.startsWith('image/') && mime != 'image/gif') ||
-            mime.startsWith('video/') ||
-            mime.startsWith('audio/');
-      case 'Documents':
-        return mime.contains('pdf') ||
-            mime.contains('text') ||
-            mime.contains('markdown') ||
-            mime.contains('doc');
-      case 'Links':
-        return mime.contains('html') || mime.contains('url');
-      case 'GIFs':
-        return mime == 'image/gif';
-      default:
-        return true;
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final section = widget.section;
-    final count = _loading ? null : _items.length;
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _found,
+    builder: (context, _) => _results(context),
+  );
+
+  Widget _results(BuildContext context) {
+    final section = widget.section, items = _found.items;
+    final count = _found.loading ? null : items.length;
     final deps = widget.dependencies;
     // The results that are rows (not posts or files) share one card.
-    final rows = _items
+    final rows = items
         .where((h) => h.payload is! SocialPost && h.payload is! UploadedFile)
         .toList();
     return Column(
@@ -787,8 +427,8 @@ class _SearchResultsState extends State<_SearchResults> {
         Expanded(
           child: Builder(
             builder: (context) {
-              if (_loading) return const SkeletonList();
-              if (_items.isEmpty) {
+              if (_found.loading) return const SkeletonList();
+              if (items.isEmpty) {
                 return PanelEmpty(
                   icon: AppIcons.searchX,
                   title: context.l10n.noMatchingResults,
@@ -798,12 +438,12 @@ class _SearchResultsState extends State<_SearchResults> {
               return ListView.builder(
                 controller: _scroll,
                 padding: context.insets(const EdgeInsets.only(bottom: 12)),
-                itemCount: _items.length + (_hasMore || _loadingMore ? 1 : 0),
+                itemCount: items.length + (_found.more ? 1 : 0),
                 itemBuilder: (context, index) {
-                  if (index >= _items.length) {
+                  if (index >= items.length) {
                     return const SkeletonListTile();
                   }
-                  final hit = _items[index];
+                  final hit = items[index];
                   final payload = hit.payload;
                   // A post shows in full, as the feed shows it.
                   if (payload is SocialPost && deps != null) {
@@ -874,7 +514,13 @@ Future<void> showExploreEntity(
   required String section,
   required String title,
   String id = '',
-}) async => openEntityProfile(context, section, title, dependencies, '', id);
+}) => openEntityProfile(
+  context,
+  dependencies,
+  section: section,
+  title: title,
+  id: id,
+);
 
 /// Opens a post found by an inline Explore search.
 Future<void> showExplorePost(

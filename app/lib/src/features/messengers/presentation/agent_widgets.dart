@@ -15,40 +15,6 @@ import 'reply_blocks.dart';
 /// say the one thing that must never be in doubt: it stays with the person.
 String onlyYouNotice(String platformName) => appL10n.onlyVisibleToYouNotSent(platformName);
 
-/// Asks to let the person's agents read a chat. Returns true when allowed.
-Future<bool> showAgentConsent(BuildContext context, {required String platformName, required String chatTitle}) async {
-  final ok = await showAppForm<bool>(
-    context,
-    Builder(
-      builder: (ctx) => AppFormFrame(
-        icon: AppIcons.lock,
-        title: context.l10n.letYourAgentsReadThisChat,
-        subtitle: context.l10n.whenYouAskAnAgentAbout(chatTitle),
-        submit: context.l10n.allowForThisChat,
-        onSubmit: () => Navigator.pop(ctx, true),
-        children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _bullet(ctx, AppIcons.pointer, context.l10n.onlyWhenYouAskAgentsDo),
-            _bullet(ctx, AppIcons.eyeOff, context.l10n.whatTheyWriteStaysWithYou(platformName)),
-            _bullet(ctx, AppIcons.send, context.l10n.sendingSomethingIsAlwaysYourOwn),
-            _bullet(ctx, AppIcons.toggleLeft, context.l10n.youCanTurnThisOffFor),
-          ]),
-        ],
-      ),
-    ),
-  );
-  return ok ?? false;
-}
-
-Widget _bullet(BuildContext context, IconData icon, String text) => Padding(
-      padding: context.insets(const EdgeInsets.only(bottom: 12)),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: context.iconSize(20), color: Theme.of(context).colorScheme.primary),
-        SizedBox(width: context.space(12)),
-        Expanded(child: Text(text, style: TextStyle(fontSize: context.text.body, height: 1.4))),
-      ]),
-    );
-
 /// What the person chose to ask.
 class AskChoice {
   const AskChoice({required this.instruction, required this.agent, required this.computer, required this.onlySelected});

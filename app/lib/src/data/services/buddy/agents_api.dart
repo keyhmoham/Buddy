@@ -474,20 +474,6 @@ mixin AgentsApi on BuddyApi, FilesApi {
     return list.whereType<Map<String, dynamic>>().toList();
   }
 
-  /// Store a runtime entity (backend, spec, frontend, static file, ...) for a
-  /// bot under a contract key. Keys are set at runtime — new entity types need
-  /// no schema or code changes. Pass [base64] = true for binary content.
-  Future<void> putBotEntity(String botId, String key, String value,
-      {String mime = '', bool base64 = false}) async {
-    await client.call('bots', 'entity_put', body: {
-      'bot': botId,
-      'key': key,
-      'value': value,
-      if (mime.isNotEmpty) 'mime': mime,
-      if (base64) 'encoding': 'base64',
-    });
-  }
-
   /// Read a runtime entity of a bot. Text entities return the raw text;
   /// binary entities return base64 (check [fetchBotEntityInfo]).
   Future<String> fetchBotEntity(String botId, String key) async {
@@ -509,22 +495,5 @@ mixin AgentsApi on BuddyApi, FilesApi {
       'size': (m['size'] as num?)?.toInt() ?? 0,
       'encoding': m['encoding'] as String? ?? 'text',
     };
-  }
-
-  /// List the runtime entity keys stored for a bot.
-  Future<List<String>> listBotEntities(String botId) async {
-    final resp = await client.call('bots', 'entity_list', body: {'bot': botId});
-    final list = (resp.body as Map?)?['entities'] as List? ?? [];
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map((e) => e['key'] as String? ?? '')
-        .where((k) => k.isNotEmpty)
-        .toList();
-  }
-
-  /// Delete a runtime entity of a bot.
-  Future<void> deleteBotEntity(String botId, String key) async {
-    await client
-        .call('bots', 'entity_delete', body: {'bot': botId, 'key': key});
   }
 }

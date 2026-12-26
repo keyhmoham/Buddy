@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../design/theme/halo_ring_cache.dart';
-import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/widgets/halo_avatar.dart';
-import '../../design/widgets/page_tiles.dart';
 import '../../domain/models/bot.dart';
 import '../../domain/models/chat_summary.dart';
 import 'avatar.dart';
@@ -18,7 +15,7 @@ class ChatAvatar extends StatelessWidget {
   const ChatAvatar({
     super.key,
     required this.chat,
-    this.radius = 24,
+    this.size = 48,
     this.agent,
     this.asSpace = false,
   });
@@ -27,7 +24,7 @@ class ChatAvatar extends StatelessWidget {
 
   /// Stands for the whole space the room is in, not for the room.
   final bool asSpace;
-  final double radius;
+  final double size;
 
   /// The agent's own record when the list has it. A thread peer only carries
   /// the account id, so without this the list seeds a different face from the
@@ -36,98 +33,47 @@ class ChatAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final peer = chat.peer;
-    final size = radius * 2;
-    final corners = context.avatarBorderRadius(size);
     if (chat.isBuddy) {
-      return HaloRing(
+      return AppAvatar(
+        chat.title,
+        size: size,
+        icon: AppIcons.spark,
         identity: HaloRingCache.agent('buddy'),
-        accent: scheme.primary,
-        borderRadius: corners,
-        child: AvatarFace(
-          size: size,
-          borderRadius: corners,
-          backgroundColor: scheme.primary,
-          child: Icon(AppIcons.spark,
-              size: radius, color: scheme.onPrimary),
-        ),
       );
     }
     if (chat.isBridged) {
-      // A chat on another messenger: its own picture, or its initial on a tint.
-      final picture = chat.imageUrl.isEmpty ? null : NetworkImage(chat.imageUrl);
-      return HaloRing(
+      return AppAvatar(
+        chat.title,
+        size: size,
+        image: chat.imageUrl.isEmpty ? null : NetworkImage(chat.imageUrl),
         identity: HaloRingCache.person(chat.roomId),
-        accent: scheme.secondary,
-        borderRadius: corners,
-        child: AvatarFace(
-          size: size,
-          borderRadius: corners,
-          foregroundImage: picture,
-          onImageError: picture == null ? null : (_, __) {},
-          backgroundColor: Colors.transparent,
-          child: LetterTile(chat.title, size: size),
-        ),
       );
     }
+    if (chat.direct && (peer?.isAgent ?? false)) return _agent(peer!);
     if (chat.direct) {
-      if (peer?.isAgent ?? false) {
-        final person = peer!;
-        final known = agent;
-        final agentId = (known != null && known.id.isNotEmpty)
-            ? known.id
-            : (person.botId.isNotEmpty ? person.botId : person.id);
-        final picture = (known != null && known.avatar.isNotEmpty)
-            ? known.avatar
-            : person.avatar;
-        // BotAvatar already draws the bound sweep ring.
-        return BotAvatar(
-          bot: Bot(
-            id: agentId,
-            ownerId: known?.ownerId ?? '',
-            accountId: known?.accountId.isNotEmpty == true
-                ? known!.accountId
-                : person.id,
-            name: known?.name.isNotEmpty == true
-                ? known!.name
-                : person.displayName,
-            kind: 'agent',
-            vmType: known?.vmType ?? '',
-            status: known?.status ?? '',
-            avatar: picture,
-          ),
-          radius: radius,
-        );
-      }
-      final name = peer?.displayName.replaceFirst('@', '') ?? '';
-      final picture = Avatars.of(peer?.avatar);
-      return HaloRing(
+      return AppAvatar(
+        peer?.displayName ?? '',
+        size: size,
+        avatar: peer?.avatar,
         identity: HaloRingCache.person(peer?.id ?? ''),
-        accent: scheme.secondary,
-        borderRadius: corners,
-        child: AvatarFace(
-          size: size,
-          borderRadius: corners,
-          foregroundImage: picture,
-          onImageError: picture == null ? null : (_, __) {},
-          backgroundColor: Colors.transparent,
-          child: LetterTile(name, size: size),
-        ),
       );
     }
     final name = asSpace ? chat.spaceName : chat.roomName;
-    final label = name.isEmpty ? '#' : name;
-    final room = LetterTile(label, size: size);
-    return HaloRing(
-      accent: scheme.primary,
-      borderRadius: corners,
-      child: AvatarPicture(
-        avatar: chat.spaceAvatar,
-        size: size,
-        borderRadius: corners,
-        fallback: room,
-      ),
+    return AppAvatar(
+      name.isEmpty ? '#' : name,
+      size: size,
+      avatar: chat.spaceAvatar,
     );
+  }
+
+  Widget _agent(ChatPeer peer) {
+    String first(String? a, String b) => a == null || a.isEmpty ? b : a;
+    return BotAvatar.fromFields(
+      id: first(agent?.id, first(peer.botId, peer.id)),
+      accountId: first(agent?.accountId, peer.id),
+      name: first(agent?.name, peer.displayName),
+      avatar: first(agent?.avatar, peer.avatar),
+      size: size);
   }
 }

@@ -9,11 +9,9 @@ import '../../core/utils/active_timer.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/design_palette.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/docked_panel.dart';
 import '../../design/widgets/page_parts.dart';
-import '../../design/widgets/page_tiles.dart';
 import '../../design/widgets/panel_empty.dart';
 import '../../design/widgets/row_parts.dart';
 import '../../design/widgets/segmented_tab_bar.dart';
@@ -21,6 +19,8 @@ import '../../design/widgets/skeleton.dart';
 import '../../domain/models/app_notification.dart';
 import '../app_dependencies.dart';
 import 'avatar.dart';
+import '../../design/customization/app_style.dart';
+import '../../design/widgets/page_metrics.dart';
 
 /// The way to the notifications from the top of a page, with how many are
 /// unread.
@@ -352,14 +352,7 @@ class _InviteRow extends StatelessWidget {
     final from = first([invite['inviter_handle'], of(invite['inviter'], 'handle')]);
     final when = agoOf(context, DateTime.tryParse('${invite['created_at'] ?? ''}'));
     return AppRow(
-      leading: AvatarFace(
-        size: context.metrics.avatar,
-        borderRadius: context.corners(16),
-        backgroundColor: Colors.transparent,
-        foregroundImage: image,
-        onImageError: image == null ? null : (_, _) {},
-        child: LetterTile(name),
-      ),
+      leading: AppAvatar(name, image: image),
       title: inlineText(context, 'Invited to $name', 'دعوت به $name'),
       titleLines: 2,
       subtitle: Text(
@@ -401,7 +394,7 @@ class _NotificationRow extends StatelessWidget {
     final p = context.palette;
     final title = note.title.isEmpty ? 'Buddy' : note.title;
     return AppRow(
-      leading: LetterTile(title),
+      leading: AppAvatar(title),
       title: title,
       titleDirection: scriptDirectionOf(title),
       mark: note.read

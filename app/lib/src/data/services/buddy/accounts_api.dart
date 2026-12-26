@@ -3,8 +3,8 @@ import 'dart:async';
 import '../../../core/platform/platform_mode.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/profile.dart';
-import '../buddy_service.dart';
 import 'buddy_api.dart';
+import '../../../domain/models/auth_config.dart';
 
 /// The person: profile, wallet, preferences and what they follow.
 mixin AccountsApi on BuddyApi {
@@ -23,17 +23,6 @@ mixin AccountsApi on BuddyApi {
     final out = await actionMap('auth', 'send_verification',
         body: {'email': email, ...PlatformMode.authField}, anonymous: true);
     return '${out['delivery'] ?? ''}';
-  }
-
-  /// Ledger entries (ordered newest first).
-  Future<List<Map<String, dynamic>>> fetchLedger(
-      {int limit = 50, int offset = 0}) async {
-    final resp = await client.call('finance', 'ledger_list', body: {
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
-    final list = (resp.body as Map?)?['entries'] as List? ?? [];
-    return list.whereType<Map<String, dynamic>>().toList();
   }
 
   /// List files uploaded to a space/room.
@@ -140,24 +129,6 @@ mixin AccountsApi on BuddyApi {
       'limit': limit,
     });
     return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
-  }
-
-  /// Raw LLM token usage events of a space, optionally filtered by room/bot
-  /// (`usage.list`), newest first.
-  Future<List<Map<String, dynamic>>> fetchUsageList(String spaceId,
-      {String roomId = '',
-      String botId = '',
-      int limit = 50,
-      int offset = 0}) async {
-    final resp = await client.call('usage', 'list', body: {
-      'space': spaceId,
-      if (roomId.isNotEmpty) 'room': roomId,
-      if (botId.isNotEmpty) 'bot': botId,
-      'limit': limit,
-      if (offset > 0) 'offset': offset,
-    });
-    final list = (resp.body as Map?)?['usages'] as List? ?? [];
-    return list.whereType<Map<String, dynamic>>().toList();
   }
 
   /// Room details (`spaces.room_get` — Expo has no `room_profile`).

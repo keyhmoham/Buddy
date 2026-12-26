@@ -18,6 +18,7 @@ import 'structured_views.dart' show CodeBlock;
 import 'values.dart';
 import '../../design/widgets/corner_clip.dart';
 import '../../design/theme/shapes.dart';
+import '../../design/widgets/surface_box.dart';
 
 // ── inline markdown ─────────────────────────────────────────────────────────
 
@@ -178,7 +179,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
         i--;
         blocks.add(Container(
           padding: context.insets(const EdgeInsets.fromLTRB(14, 10, 14, 10)),
-          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(16), border: BorderDirectional(start: BorderSide(color: s.primary, width: 3))),
+          decoration: sideLineBox(fill: context.surfaceColor(SurfaceRole.inset), corners: context.corners(16), line: s.primary),
           child: rich(quote.join(' '), body.copyWith(color: s.onSurfaceVariant, fontStyle: FontStyle.italic)),
         ));
         continue;

@@ -302,9 +302,10 @@ abstract final class PaletteRecipes {
       ColorProps.warningSoft: base[ColorProps.warningSoft]!,
       ColorProps.onWarningSoft: base[ColorProps.onWarningSoft]!,
       ColorProps.bubbleIn: card,
-      ColorProps.bubbleOut: shade(s.primaryContainer),
+      // The container of a strong accent is too loud for a page of messages.
+      ColorProps.bubbleOut: muted ? shade(s.primaryContainer) : soft,
       ColorProps.onBubbleIn: s.onSurface,
-      ColorProps.onBubbleOut: shade(s.onPrimaryContainer),
+      ColorProps.onBubbleOut: muted ? shade(s.onPrimaryContainer) : onSoft,
       ColorProps.grab: s.outlineVariant,
       ColorProps.wall: page,
       ColorProps.wallNear: Color.lerp(soft, page, .6)!,

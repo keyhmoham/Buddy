@@ -8,10 +8,10 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import 'admin_cards.dart';
 import 'admin_format.dart';
 import 'admin_widgets.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// The full-screen frame of a detail view: an avatar header, tabs, and
 /// the selected tab's content.
@@ -306,12 +306,11 @@ class _AdminsSpacePickerState extends State<_AdminsSpacePicker> {
                         final s = rows[i];
                         final selected = '${s['id']}' == widget.currentId;
                         return ListTile(
-                          leading: AdminAvatar(
+                          leading: AppAvatar(
                             '${s['name'] ?? s['id']}',
                             size: 34,
                             icon: AppIcons.folder,
-                            avatar: avatarOf(s),
-                          ),
+                            avatar: avatarOf(s)),
                           title: AdminText('${s['name'] ?? s['id']}'),
                           subtitle: AdminText('${owner(s)} · ${shortId(s['id'])}'),
                           trailing: selected

@@ -7,7 +7,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
@@ -30,9 +29,10 @@ import '../../messengers/presentation/found/network_search.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'explore_market.dart' as store;
-import 'explore_results.dart';
 import 'explore_search.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 class ExploreSection {
   const ExploreSection(this.title, this.answers, {this.tab, this.kinds = const []});
@@ -331,19 +331,14 @@ class _HitRowState extends State<HitRow> {
         name: hit.title,
         kind: hit.kind == HitKind.apps ? 'tool' : 'agent',
         avatar: hit.avatar,
-        radius: size / 2,
-      ),
+        size: size),
       HitKind.tasks => const IconTile(AppIcons.check, warning: true),
       HitKind.themes => const IconTile(AppIcons.palette),
       HitKind.chats when payload is ChatSummary => WithNetwork(
         network: payload.network,
-        child: ChatAvatar(chat: payload, radius: size / 2),
+        child: ChatAvatar(chat: payload, size: size),
       ),
-      _ => AvatarPicture(
-        avatar: hit.avatar,
-        size: size,
-        fallback: LetterTile(hit.title),
-      ),
+      _ => AppAvatar(hit.title, avatar: hit.avatar),
     };
   }
 
@@ -398,3 +393,7 @@ class _HitRowState extends State<HitRow> {
     );
   }
 }
+
+/// One answer as the page lists it, from Buddy ([ExploreHit]), from a messenger
+/// ([FoundAt]) or from the messages this device keeps ([KeptMessage]).
+typedef Answer = Object;

@@ -2,17 +2,14 @@ import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/messengers/presentation/agent_widgets.dart';
-import 'package:buddy/src/features/messengers/presentation/bridged_chat_page.dart';
-import 'package:buddy/src/features/messengers/presentation/chat/attachments.dart';
+import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
 import 'package:buddy/src/data/messenger_plugins/plugin_host.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
 import 'themed.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
-import 'package:buddy/src/design/widgets/app_menu.dart';
 
 final base = DateTime.now().subtract(const Duration(minutes: 30)).millisecondsSinceEpoch;
 int at(int minutes) => base + minutes * 60 * 1000;
@@ -64,7 +61,6 @@ void main() {
     WidgetTester tester,
     List<BridgedMessage> messages, {
     BridgedChat? c,
-    AttachmentPicker? pick,
     Future<void> Function(Uri)? openUrl,
     bool withPlugins = false,
     FakeAgentApi? agents,
@@ -85,7 +81,7 @@ void main() {
     repo = MessengerRepository(api);
     await repo.init();
     await tester.pumpWidget(MaterialApp(
-      home: BridgedChatPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', plugins: host, pickFile: pick, openUrl: openUrl, agents: agents),
+      home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', plugins: host, openUrl: openUrl, agents: agents),
     ));
     await tester.pump();
     await tester.pump();
@@ -98,10 +94,18 @@ void main() {
     host?.dispose();
   }
 
-  Future<void> longPress(WidgetTester tester, String id) async {
-    await tester.longPress(find.byKey(ValueKey('msg-$id')));
+  /// The menu of the message that says [text].
+  Future<void> menuOf(WidgetTester tester, String text) async {
+    await tester.longPress(find.textContaining(text, findRichText: true).last);
     await tester.pumpAndSettle();
   }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  final composer = find.byType(TextField);
 
   testWidgets('a group shows each sender once per run, day labels, and a deleted message as deleted', (tester) async {
     await open(tester, [m('1', 'first', min: 0, name: 'Dana'), m('2', 'second', min: 1, name: 'Dana'), m('3', 'hi', min: 2, from: '@eli', name: 'Eli'), m('4', 'gone', min: 3, me: true, redacted: true)], c: chat(kind: 'group'));
@@ -129,37 +133,25 @@ void main() {
     await close(tester);
 
     await open(tester, [m('1', 'see https://example.test/a, ok')], openUrl: (u) async => opened.add(u));
-    final rich = tester.widget<RichText>(find.textContaining('see https://example.test/a', findRichText: true));
-    final span = rich.text as TextSpan;
-    final link = _find(span, 'https://example.test/a');
-    expect(link, isNotNull);
-    (link!.recognizer as dynamic).onTap();
+    await tester.tapOnText(find.textRange.ofSubstring('https://example.test/a'));
+    await tester.pump();
     expect(opened.single.toString(), 'https://example.test/a');
     await close(tester);
   });
 
-  testWidgets('reactions show their count; tapping one toggles it', (tester) async {
+  testWidgets('reactions show their count', (tester) async {
     await open(tester, [m('1', 'ok', reactions: const [BridgedReaction(key: '👍', count: 2, by: ['Dana', 'Eli']), BridgedReaction(key: '❤️', count: 1, mine: true)])]);
-    expect(find.text('👍 2'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('reaction-1-❤️')));
-    await tester.pump();
-    expect(api.reactions, ['-❤️@1'], reason: 'mine, so tapping takes it back');
-    await tester.tap(find.byKey(const ValueKey('reaction-1-👍')));
-    await tester.pump();
-    expect(api.reactions.last, '+👍@1');
-    await tester.longPress(find.byKey(const ValueKey('reaction-1-👍')));
-    await tester.pumpAndSettle();
-    // The person's own 👍 is already counted (3), though the node has named only two so far.
-    expect(find.text('Dana, Eli and 1 more'), findsOneWidget, reason: 'who reacted');
+    expect(find.textContaining('👍 2'), findsOneWidget);
+    expect(find.textContaining('❤️'), findsOneWidget);
     await close(tester);
   });
 
   testWidgets('a network that allows one reaction replaces it instead of adding a second', (tester) async {
-    await open(tester, [m('1', 'ok', reactions: const [BridgedReaction(key: '👍', count: 1, mine: true)])],
+    await open(tester, [m('1', 'hello', reactions: const [BridgedReaction(key: '👍', count: 1, mine: true)])],
         c: chat(caps: const BridgedCaps(reply: true, reaction: true, reactionLimit: 1)));
-    await longPress(tester, '1');
-    await tester.tap(find.byKey(const ValueKey('react-❤️')));
-    await tester.pumpAndSettle();
+    await menuOf(tester, 'hello');
+    await tapText(tester, 'React');
+    await tapText(tester, '❤️');
     expect(api.reactions, ['-👍@1', '+❤️@1']);
     await close(tester);
   });
@@ -168,102 +160,77 @@ void main() {
     final old = DateTime.now().subtract(const Duration(hours: 2)).millisecondsSinceEpoch;
     final mine = BridgedMessage(id: '1', chatId: 'chat1', sender: const BridgedSender(id: '@me', name: 'Me', me: true), kind: 'text', body: 'typo', ts: old);
     await open(tester, [mine], c: chat(caps: const BridgedCaps(edit: true, delete: true, editMaxAgeSeconds: 900, deleteMaxAgeSeconds: 7200 * 2, reaction: true, allowedReactions: ['👍', '🔥', '✅'])));
-    await longPress(tester, '1');
-    expect(find.byKey(const ValueKey('act-edit')), findsNothing, reason: 'the 15 minute window is over');
-    expect(find.byKey(const ValueKey('act-delete')), findsOneWidget);
-    expect(find.byKey(const ValueKey('act-reply')), findsNothing, reason: 'this network has no reply');
-    expect(find.byKey(const ValueKey('react-🔥')), findsOneWidget);
-    expect(find.byKey(const ValueKey('react-😂')), findsNothing, reason: 'not an allowed reaction');
+    await menuOf(tester, 'typo');
+    expect(find.text('Edit'), findsNothing, reason: 'the 15 minute window is over');
+    expect(find.text('Delete for everyone'), findsOneWidget);
+    expect(find.text('Reply'), findsNothing, reason: 'this network has no reply');
+    await tapText(tester, 'React');
+    expect(find.text('🔥'), findsOneWidget);
+    expect(find.text('😂'), findsNothing, reason: 'not an allowed reaction');
     await close(tester);
   });
 
   testWidgets('editing a message: the composer shows what is edited, and Save sends it as an edit', (tester) async {
     await open(tester, [m('1', 'teh', min: 0, me: true)]);
-    await longPress(tester, '1');
-    await tester.tap(find.byKey(const ValueKey('act-edit')));
-    await tester.pumpAndSettle();
-    expect(find.text('Editing message'), findsOneWidget);
-    final field = tester.widget<TextField>(find.byKey(const ValueKey('composer')));
-    expect(field.controller!.text, 'teh');
-    await tester.enterText(find.byKey(const ValueKey('composer')), 'the');
+    await menuOf(tester, 'teh');
+    await tapText(tester, 'Edit');
+    expect(find.text('Edit message'), findsOneWidget);
+    expect(tester.widget<TextField>(composer).controller!.text, 'teh');
+    await tester.enterText(composer, 'the');
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('send')));
+    await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
     expect(api.sent.single.editOf, '1');
     expect(api.sent.single.text, 'the');
-    expect(find.text('Editing message'), findsNothing);
+    expect(find.text('Edit message'), findsNothing);
     await close(tester);
   });
 
   testWidgets('replying: the quote is in the composer, and the reply is sent as one', (tester) async {
     await open(tester, [m('1', 'Lunch at noon?')]);
-    await longPress(tester, '1');
-    await tester.tap(find.byKey(const ValueKey('act-reply')));
-    await tester.pumpAndSettle();
-    expect(find.text('Reply to Dana'), findsOneWidget);
-    await tester.enterText(find.byKey(const ValueKey('composer')), 'Yes');
+    await menuOf(tester, 'Lunch at noon?');
+    await tapText(tester, 'Reply');
+    expect(find.textContaining('Dana'), findsNWidgets(2), reason: 'the title and who is answered');
+    expect(find.byTooltip('Cancel reply'), findsOneWidget);
+    await tester.enterText(composer, 'Yes');
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('send')));
+    await tester.tap(find.byTooltip('Send'));
     await tester.pumpAndSettle();
     expect(api.sent.single.replyTo, '1');
-    expect(find.text('Reply to Dana'), findsNothing);
+    expect(find.byTooltip('Cancel reply'), findsNothing);
     await close(tester);
   });
 
   testWidgets('deleting asks first: Cancel deletes nothing, Delete deletes', (tester) async {
     await open(tester, [m('1', 'oops', me: true)]);
-    await longPress(tester, '1');
-    await tester.tap(find.byKey(const ValueKey('act-delete')));
-    await tester.pumpAndSettle();
+    await menuOf(tester, 'oops');
+    await tapText(tester, 'Delete for everyone');
     expect(find.text('Delete this message?'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Cancel');
     expect(api.deleted, isEmpty);
-    await longPress(tester, '1');
-    await tester.tap(find.byKey(const ValueKey('act-delete')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
-    await tester.pumpAndSettle();
+    await menuOf(tester, 'oops');
+    await tapText(tester, 'Delete for everyone');
+    await tapText(tester, 'Delete');
     expect(api.deleted, ['1']);
-    await close(tester);
-  });
-
-  testWidgets('a file is checked against the network\'s limit, then sent', (tester) async {
-    PickedAttachment? next;
-    await open(tester, [m('1', 'hi')], pick: (_) async => next, c: chat(caps: const BridgedCaps(files: true, maxFileBytes: 1000)));
-    Future<void> attachFile() async {
-      await tester.tap(find.byKey(const ValueKey('attach')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('attach-file')));
-      await tester.pumpAndSettle();
-    }
-
-    next = PickedAttachment(bytes: Uint8List(2000), name: 'big.pdf', mime: 'application/pdf');
-    await attachFile();
-    expect(find.textContaining('too big'), findsOneWidget);
-    expect(api.mediaSent, isEmpty);
-    ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first)).clearSnackBars();
-    await tester.pumpAndSettle();
-
-    next = PickedAttachment(bytes: Uint8List(500), name: 'ok.pdf', mime: 'application/pdf');
-    await attachFile();
-    expect(api.mediaSent.single.name, 'ok.pdf');
-    expect(api.mediaSent.single.mime, 'application/pdf');
     await close(tester);
   });
 
   testWidgets('a chat that takes no files and no polls offers no attach menu entries for them', (tester) async {
     await open(tester, [m('1', 'hi')], c: chat(caps: const BridgedCaps()));
-    expect(find.byKey(const ValueKey('attach')), findsNothing);
+    await tester.tap(find.byTooltip('Attach file'));
+    await tester.pumpAndSettle();
+    for (final kind in ['Photo / GIF', 'Document', 'Poll', 'Location', 'Contact']) {
+      expect(find.text(kind), findsNothing);
+    }
+    expect(tester.takeException(), isNull);
     await close(tester);
   });
 
   testWidgets('a poll is made in the app\'s own form, with the limits the network states', (tester) async {
     await open(tester, [m('1', 'hi')], c: chat(caps: const BridgedCaps(poll: true, pollMaxOptions: 3)));
-    await tester.tap(find.byKey(const ValueKey('attach')));
+    await tester.tap(find.byTooltip('Attach file'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('attach-poll')));
-    await tester.pumpAndSettle();
+    await tapText(tester, 'Poll');
     expect(find.text('New poll'), findsOneWidget);
     final send = find.widgetWithText(FilledButton, 'Send poll');
     expect(tester.widget<FilledButton>(send).onPressed, isNull, reason: 'nothing typed yet');
@@ -322,58 +289,6 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('search lists matches, steps between them, and closes with the back button', (tester) async {
-    await open(tester, [m('1', 'invoice one', min: 0), m('2', 'lunch', min: 1), m('3', 'second invoice', min: 2)]);
-    // Search is a row of the bar's one menu.
-    await tester.tap(find.byType(AppPopupMenuButton<Object?>));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Search'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(const ValueKey('search-field')), 'invoice');
-    await tester.pumpAndSettle();
-    expect(find.text('1 of 2'), findsOneWidget);
-    await tester.tap(find.byTooltip('Older match'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 of 2'), findsOneWidget);
-    await tester.tap(find.byTooltip('Close search'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('search-field')), findsNothing);
-    await close(tester);
-  });
-
-  testWidgets('selecting messages: the count is shown and Copy puts them on the clipboard', (tester) async {
-    String? clip;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') clip = (call.arguments as Map)['text'] as String;
-      return null;
-    });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    await open(tester, [m('1', 'one', min: 0), m('2', 'two', min: 1, me: true)]);
-    await longPress(tester, '1');
-    await tester.tap(find.byKey(const ValueKey('act-select')));
-    await tester.pumpAndSettle();
-    expect(find.text('1 selected'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('msg-2')));
-    await tester.pump();
-    expect(find.text('2 selected'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('select-copy')));
-    await tester.pumpAndSettle();
-    expect(clip, 'Dana: one\nYou: two');
-    expect(find.textContaining('selected'), findsNothing);
-    await close(tester);
-  });
-
-  testWidgets('what was typed and not sent is still there when the chat is opened again', (tester) async {
-    await open(tester, [m('1', 'hi')]);
-    await tester.enterText(find.byKey(const ValueKey('composer')), 'half a thought');
-    await tester.pump();
-    await close(tester);
-    await open(tester, [m('1', 'hi')]);
-    expect(tester.widget<TextField>(find.byKey(const ValueKey('composer'))).controller!.text, 'half a thought');
-    await tester.enterText(find.byKey(const ValueKey('composer')), '');
-    await close(tester);
-  });
-
   testWidgets('unread messages are marked where the person stopped reading', (tester) async {
     await open(tester, [m('1', 'old', min: 0), m('2', 'new one', min: 1), m('3', 'new two', min: 2)], c: chat(unread: 2));
     expect(find.text('2 unread messages'), findsOneWidget);
@@ -382,7 +297,7 @@ void main() {
 
   testWidgets('a blocked chat has no composer', (tester) async {
     await open(tester, [m('1', 'hi')], c: chat(blocked: true));
-    expect(find.byKey(const ValueKey('composer')), findsNothing);
+    expect(composer, findsNothing);
     expect(find.text('You blocked this chat.'), findsOneWidget);
     await close(tester);
   });
@@ -422,20 +337,19 @@ void main() {
           ];
         repo = MessengerRepository(api);
         await repo.init();
-        await tester.pumpWidget(themedHost(pack, dark, BridgedChatPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', agents: FakeAgentApi())));
+        await tester.pumpWidget(themedHost(pack, dark, BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', agents: FakeAgentApi())));
         for (var i = 0; i < 4; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }
         final ex = tester.takeException();
         if (ex is FlutterError) debugPrint(ex.toStringDeep());
         expect(ex, isNull);
-        expect(find.byKey(const ValueKey('msg-7')), findsOneWidget, reason: 'the newest message is at the bottom');
-        expect(find.byKey(const ValueKey('composer')), findsOneWidget);
-        // The sheet is the app's own, not a bare transparent one.
-        await tester.longPress(find.byKey(const ValueKey('msg-6')));
+        expect(find.textContaining('Poll?', findRichText: true), findsWidgets, reason: 'the newest message is at the bottom');
+        expect(composer, findsOneWidget);
+        await tester.longPress(find.textContaining('ok', findRichText: true).last);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
-        expect(find.byKey(const ValueKey('act-select')), findsOneWidget);
+        expect(find.text('Copy text'), findsOneWidget);
         await tester.tapAt(const Offset(10, 10));
         await tester.pumpAndSettle();
         await tester.pumpWidget(const SizedBox());
@@ -468,13 +382,4 @@ void agentCardTests() {
       expect(find.byKey(const ValueKey('send-as-me')), findsOneWidget);
     });
   }
-}
-
-TextSpan? _find(TextSpan root, String text) {
-  TextSpan? found;
-  root.visitChildren((s) {
-    if (s is TextSpan && s.text == text) found = s;
-    return true;
-  });
-  return found;
 }

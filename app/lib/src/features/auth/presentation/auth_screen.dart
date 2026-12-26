@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
-import '../../../data/services/buddy_service.dart' show AuthConfig;
 import '../../../data/services/federated_sign_in.dart';
 import '../../../data/services/session_controller.dart';
 import '../../../design/customization/props/color_props.dart';
@@ -27,6 +26,7 @@ import '../../themes/data/session_theme_sync.dart';
 import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
 import 'verify_code_dialog.dart';
+import '../../../domain/models/auth_config.dart';
 
 /// Gates the whole app behind authentication. Shows the auth screen until a
 /// session exists, then the main shell.

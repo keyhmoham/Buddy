@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/elpian_node.dart';
-import 'elpian_expressive.dart';
+import 'node_props.dart';
 
 class ElpianIndexedStack {
   static Widget build(ElpianNode node, List<Widget> children) {

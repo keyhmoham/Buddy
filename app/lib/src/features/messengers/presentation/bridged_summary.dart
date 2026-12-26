@@ -1,7 +1,7 @@
 import '../../../core/l10n/l10n.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart';
-import 'chat/timeline.dart';
+import 'chat/message_rules.dart';
 
 /// A bridged chat as a row of the Chats list: the same [ChatSummary] Decillion's
 /// own chats are, so the list's search, ordering, unread counts and open-beside

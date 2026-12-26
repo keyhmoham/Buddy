@@ -10,7 +10,6 @@ import '../../../../data/services/messenger_api.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
-import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/app_inputs.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../domain/models/chat_summary.dart';
@@ -22,6 +21,7 @@ import '../../../../shared/app_dependencies.dart';
 import '../bridged_summary.dart';
 import '../chat/attachments.dart';
 import 'people_picker.dart';
+import '../../../../design/widgets/picture_pick.dart';
 
 /// Reads a picture for a group: from the system dialog; a test gives its own.
 typedef AvatarPicker = Future<PickedAttachment?> Function();
@@ -303,7 +303,12 @@ class _NewGroupPageState extends State<NewGroupPage> {
             ],
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (type.avatar.allowed) ...[
-                _PictureButton(picture: _picture, onTap: _pickPicture, onClear: _picture == null ? null : () => setState(() => _picture = null)),
+                PicturePick(
+                  key: const ValueKey('group-picture'),
+                  size: 68,
+                  label: context.l10n.groupPicture,
+                  picture: _picture == null ? null : MemoryImage(Uint8List.fromList(_picture!.bytes)),
+                  onTap: _pickPicture, onClear: _picture == null ? null : () => setState(() => _picture = null)),
                 SizedBox(width: context.space(AppSpacing.md)),
               ],
               Expanded(
@@ -363,35 +368,5 @@ class _NewGroupPageState extends State<NewGroupPage> {
     if (r.minLength > 0) parts.add(inLanguage('at least ${r.minLength}', 'دست‌کم ${appDigits('${r.minLength}')}'));
     if (r.maxLength > 0) parts.add(inLanguage('up to ${r.maxLength}', 'تا ${appDigits('${r.maxLength}')}'));
     return parts.isEmpty ? context.l10n.people : context.l10n.people2(parts.join(', '));
-  }
-}
-
-class _PictureButton extends StatelessWidget {
-  const _PictureButton({required this.picture, required this.onTap, this.onClear});
-  final PickedAttachment? picture;
-  final VoidCallback onTap;
-  final VoidCallback? onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: context.l10n.groupPicture,
-      child: InkWell(
-        key: const ValueKey('group-picture'),
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        onLongPress: onClear,
-        child: CircleAvatar(
-          radius: 34,
-          backgroundColor: context.surfaceColor(SurfaceRole.inset),
-          foregroundImage: picture == null ? null : MemoryImage(Uint8List.fromList(picture!.bytes)),
-          // A file that is not a picture shows the icon, not an error; the server refuses it properly.
-          onForegroundImageError: picture == null ? null : (_, __) {},
-          child: Icon(AppIcons.camera, color: scheme.onSurfaceVariant),
-        ),
-      ),
-    );
   }
 }

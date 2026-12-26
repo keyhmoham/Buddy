@@ -3,36 +3,28 @@ import 'package:flutter/material.dart';
 import '../theme/theme_chrome.dart';
 import 'corner_clip.dart';
 
-/// Pack-shaped avatar face (fill + optional photo + label/icon).
-///
-/// Always clips to [borderRadius] / [BuildContext.avatarBorderRadius] so faces
-/// match their halo rings — never a hard-coded [CircleAvatar].
+/// [child] with a picture over it once it has loaded, cut to the shape avatars
+/// have in the theme.
 class AvatarFace extends StatelessWidget {
   const AvatarFace({
     super.key,
     required this.size,
-    required this.backgroundColor,
     this.foregroundImage,
     this.child,
     this.borderRadius,
-    this.onImageError,
   });
 
   final double size;
-  final Color backgroundColor;
   final ImageProvider? foregroundImage;
   final Widget? child;
   final BorderRadius? borderRadius;
-  final ImageErrorListener? onImageError;
 
   @override
   Widget build(BuildContext context) {
     final corners = borderRadius ?? context.avatarBorderRadius(size);
     return CornerClip(
       corners: corners,
-      child: ColoredBox(
-        color: backgroundColor,
-        child: SizedBox(
+      child: SizedBox(
           width: size,
           height: size,
           child: Stack(
@@ -49,15 +41,11 @@ class AvatarFace extends StatelessWidget {
                   ),
                   fit: BoxFit.cover,
                   gaplessPlayback: true,
-                  errorBuilder: (context, error, stack) {
-                    onImageError?.call(error, stack);
-                    return const SizedBox.shrink();
-                  },
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
             ],
           ),
         ),
-      ),
     );
   }
 }

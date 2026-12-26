@@ -9,7 +9,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_spacing.dart';
 import 'developer_format.dart';
 import 'developer_parts.dart';
-import 'developer_workflows.dart';
+import 'developer_run_status.dart';
 
 /// One run: its steps, outputs and log, followed while it is going.
 class RunDialog extends StatefulWidget {

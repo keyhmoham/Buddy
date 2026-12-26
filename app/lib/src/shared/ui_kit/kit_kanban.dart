@@ -11,6 +11,7 @@ import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
 import '../../design/theme/shapes.dart';
+import '../../design/widgets/surface_box.dart';
 
 class _CardRef {
   const _CardRef(this.column, this.index, this.card);
@@ -48,12 +49,7 @@ class _KitKanbanState extends State<KitKanban> {
       final body = Container(
         width: colW - 24,
         padding: context.insets(const EdgeInsets.all(12)),
-        decoration: BoxDecoration(
-          color: s.surface,
-          borderRadius: context.corners(16),
-          border: color == null ? null : BorderDirectional(start: BorderSide(color: color, width: 4)),
-          boxShadow: feedback ? const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))] : null,
-        ),
+        decoration: sideLineBox(fill: s.surface, corners: context.corners(16), line: color, width: 4, shadow: feedback ? const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))] : null),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Text(asText(m['title'] ?? m['label']), style: theme.textTheme.titleSmall),
           if (m['subtitle'] != null || m['description'] != null)

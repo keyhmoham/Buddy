@@ -8,8 +8,8 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/app_dependencies.dart';
-import 'agents_screen.dart';
 import '../../../design/theme/shapes.dart';
+import 'agent_status.dart';
 
 /// Chat sheet for talking to an agent (message.ask).
 class AgentChatSheet extends StatefulWidget {

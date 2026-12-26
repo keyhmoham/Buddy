@@ -6,11 +6,11 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'space_computer.dart';
 import '../../../design/widgets/corner_clip.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../design/customization/app_style.dart';
 
 /// The colors of a screen: the same in light and dark themes, as a real one.
 abstract final class Screen {

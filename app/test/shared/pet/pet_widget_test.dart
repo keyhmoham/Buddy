@@ -80,8 +80,7 @@ void main() {
         status: '',
         avatar: 'pet:v1:sky.antenna.wide.glasses.none',
       ),
-      radius: 24,
-    )));
+      size: 48)));
     expect(find.byType(Pet), findsOneWidget);
     await tester.pumpWidget(_host(const SizedBox()));
   });
@@ -96,8 +95,7 @@ void main() {
         vmType: '',
         status: '',
       ),
-      radius: 24,
-    )));
+      size: 48)));
     expect(find.text('DA'), findsOneWidget);
     expect(find.byType(Pet), findsNothing);
   });

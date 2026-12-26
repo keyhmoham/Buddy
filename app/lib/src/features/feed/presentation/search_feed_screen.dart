@@ -13,7 +13,6 @@ import '../../../design/layout/split_pane.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/shell_layout_builder.dart';
 import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/docked_panel.dart';
 import '../../../design/widgets/glow_painter.dart';
@@ -41,6 +40,8 @@ import '../../settings/presentation/profile_menu.dart';
 import 'following_page.dart';
 import 'home_tab_bar.dart';
 import 'search_feed_view_model.dart';
+import '../../../design/customization/app_style.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill

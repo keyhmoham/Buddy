@@ -8,14 +8,12 @@ import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/avatar_face.dart';
-import '../../../design/widgets/halo_avatar.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import 'call_page.dart' deferred as call_page;
 import 'call_service.dart';
+import '../../../shared/widgets/avatar.dart';
 
 /// The call screen, loaded when a call is first answered.
 final _callPage = DeferredLoader(() => call_page.loadLibrary());
@@ -166,25 +164,7 @@ class _CallOverlayState extends State<CallOverlay> {
                   padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12)),
                   child: Row(
                     children: [
-                      Builder(builder: (context) {
-                        const radius = 20.0;
-                        final size = radius * 2;
-                        final corners = context.avatarBorderRadius(size);
-                        return HaloRing(
-                          borderRadius: corners,
-                          child: AvatarFace(
-                            size: size,
-                            borderRadius: corners,
-                            backgroundColor: ThemeRoles.wellFill(context),
-                            child: Icon(
-                              video
-                                  ? AppIcons.video
-                                  : AppIcons.phone,
-                              color: ThemeRoles.wellInk(context),
-                            ),
-                          ),
-                        );
-                      }),
+                      AppAvatar(_peerLabel, size: 40),
                       SizedBox(width: context.space(12)),
                       Expanded(
                         child: Column(

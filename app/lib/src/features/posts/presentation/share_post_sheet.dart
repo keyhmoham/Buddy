@@ -4,8 +4,6 @@ import 'package:flutter/services.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_roles.dart';
-import '../../../design/widgets/halo_avatar.dart';
 import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
@@ -327,25 +325,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                                   onTap: () => setState(
                                     () => _toggle(_feeds, _publicFeed),
                                   ),
-                                  child: Builder(builder: (context) {
-                                    const radius = 26.0;
-                                    final size = radius * 2;
-                                    final corners =
-                                        context.avatarBorderRadius(size);
-                                    return HaloRing(
-                                      borderRadius: corners,
-                                      child: AvatarFace(
-                                        size: size,
-                                        borderRadius: corners,
-                                        backgroundColor:
-                                            ThemeRoles.wellFill(context),
-                                        child: Icon(
-                                          AppIcons.globe,
-                                          color: ThemeRoles.wellInk(context),
-                                        ),
-                                      ),
-                                    );
-                                  }),
+                                  child: AppAvatar(context.l10n.publicFeed2, size: 52, icon: AppIcons.globe),
                                 ),
                               for (final s in spaces)
                                 FeedTarget(
@@ -353,38 +333,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                                   selected: _feeds.contains(s.id),
                                   onTap: () =>
                                       setState(() => _toggle(_feeds, s.id)),
-                                  child: Builder(builder: (context) {
-                                    const size = 52.0;
-                                    final corners =
-                                        context.avatarBorderRadius(size);
-                                    return HaloRing(
-                                      accent: scheme.secondary,
-                                      borderRadius: corners,
-                                      child: AvatarPicture(
-                                        avatar: s.avatar,
-                                        size: size,
-                                        borderRadius: corners,
-                                        fallback: AvatarFace(
-                                          size: size,
-                                          borderRadius: corners,
-                                          backgroundColor:
-                                              ThemeRoles.wellFill(context),
-                                          child: Text(
-                                            s.name.isEmpty
-                                                ? '#'
-                                                : s.name.characters.first
-                                                    .toUpperCase(),
-                                            style: TextStyle(
-                                              fontSize: context.text.heading,
-                                              fontWeight: context.weight(700),
-                                              color:
-                                                  ThemeRoles.wellInk(context),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }),
+                                  child: AppAvatar(s.name.isEmpty ? '#' : s.name, size: 52, avatar: s.avatar),
                                 ),
                             ],
                           ),

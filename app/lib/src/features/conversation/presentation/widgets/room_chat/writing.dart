@@ -88,7 +88,7 @@ mixin _RoomChatWriting on _RoomChatBase {
                     final b = agents[i];
                     final already = _mentions.contains(b.id);
                     return ListTile(
-                      leading: BotAvatar(bot: b, radius: 14),
+                      leading: BotAvatar(bot: b, size: 28),
                       title: Text(b.name, style: TextStyle(fontSize: context.text.label)),
                       subtitle: Text(
                         b.kind,

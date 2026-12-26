@@ -99,10 +99,8 @@ class AgentVoiceSheet extends StatelessWidget {
                         status: '',
                         avatar: peerAvatar,
                       ),
-                      radius: 54,
-                      ring: false,
-                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle,
-                    ),
+                      size: 108,
+                      mood: state == LiveState.listening ? PetMood.asking : PetMood.idle),
                   SizedBox(height: context.space(14)),
                   Text(
                     title,

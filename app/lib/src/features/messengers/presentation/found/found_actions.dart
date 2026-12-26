@@ -18,18 +18,21 @@ import '../../../../shared/navigation/app_routes.dart';
 import '../bridged_summary.dart';
 import '../mini_app/mini_app_page.dart';
 import '../network_mark.dart';
-import 'found_bar.dart';
-import 'found_page.dart';
 import 'found_sheets.dart';
 import 'messenger_links.dart';
 import 'network_search.dart';
+import '../../../../domain/models/found_at.dart';
 
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
 /// first, a mini app starts, and everything else a network shows is drawn on a page of Buddy's own.
 class FoundActions {
-  const FoundActions(this.dependencies, this.search);
+  const FoundActions(this.dependencies, this.search, {required this.page});
   final AppDependencies dependencies;
   final NetworkSearch search;
+
+  /// Draws the page of something found. Pages use these actions themselves,
+  /// so the page is handed in; see `found_page.dart`.
+  final Widget Function(FoundAt f, FoundActions actions) page;
 
   MessengerRepository get _repo => search.repo;
   MessengerFinder get _finder => search.finder;
@@ -99,7 +102,7 @@ class FoundActions {
   /// Whether [join] can join it: a public chat of a network the person has an account on.
   static bool canJoin(FoundAt f) => f.hit.open == 'peek' && !f.hit.joined && f.source.login.isNotEmpty && f.hit.message == null;
 
-  Future<void> _openPage(BuildContext context, FoundAt f) => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => FoundPageScreen(found: f, actions: this)));
+  Future<void> _openPage(BuildContext context, FoundAt f) => Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => page(f, this)));
 
   /// A link in something found. One to a page Buddy can draw opens here.
   Future<void> link(BuildContext context, String url) async {
@@ -302,27 +305,6 @@ class FoundActions {
       false;
 
   static void say(BuildContext context, String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-}
-
-/// What a bsky.app address shows, as `messenger.page` takes it; empty when it is none Buddy can draw.
-String blueskyTarget(String url) {
-  final u = Uri.tryParse(url);
-  if (u == null || (u.host != 'bsky.app' && u.host != 'www.bsky.app')) return '';
-  final List<String> p;
-  try {
-    p = [for (final s in u.pathSegments) if (s.isNotEmpty) s];
-  } on FormatException {
-    return ''; // a broken percent sign
-  }
-  return switch (p) {
-    ['profile', final who] => who,
-    ['profile', final who, 'post', final key] => 'at://$who/app.bsky.feed.post/$key',
-    ['profile', final who, 'feed', final key] => 'at://$who/app.bsky.feed.generator/$key',
-    ['profile', final who, 'lists', final key] => 'at://$who/app.bsky.graph.list/$key',
-    ['starter-pack' || 'start', final who, final key] => 'at://$who/app.bsky.graph.starterpack/$key',
-    ['hashtag', final tag] => '#$tag',
-    _ => '',
-  };
 }
 
 /// Asks before a search is paid for. The price is Telegram's, for this one search.

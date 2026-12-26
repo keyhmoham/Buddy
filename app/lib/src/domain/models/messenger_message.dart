@@ -1,4 +1,4 @@
-import 'messenger.dart';
+import 'messenger_json.dart';
 
 class BridgedSender {
   const BridgedSender({required this.id, required this.name, this.avatar = '', this.me = false});

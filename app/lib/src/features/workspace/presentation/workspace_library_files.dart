@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/format_bytes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/panel_empty.dart';
@@ -153,13 +154,13 @@ class _LibraryFilesListState extends State<LibraryFilesList> {
           final name = file['name'] as String? ?? 'file';
           final mime = file['mime'] as String? ?? '';
           final size = (file['size'] as num?)?.toInt() ?? 0;
-          return LibraryListCard(
-            label: name,
+          return LibraryCard(
+            title: name,
             icon: _iconFor(mime),
-            kind: 3,
-            index: index,
-            subtitle: '$mime · ${_humanSize(size)}',
-            dependencies: widget.dependencies,
+            subtitle: [
+              if (mime.isNotEmpty) mime,
+              if (size > 0) sizeLabel(size),
+            ].join(' · '),
           );
         },
       ),
@@ -172,14 +173,5 @@ class _LibraryFilesListState extends State<LibraryFilesList> {
     if (mime.startsWith('audio/')) return AppIcons.audioLines;
     if (mime.contains('pdf')) return AppIcons.fileText;
     return AppIcons.file;
-  }
-
-  static String _humanSize(int bytes) =>
-      appDigits(_humanSizeText(bytes));
-
-  static String _humanSizeText(int bytes) {
-    if (bytes >= 1048576) return '${(bytes / 1048576).toStringAsFixed(1)} MB';
-    if (bytes >= 1024) return '${(bytes / 1024).toStringAsFixed(0)} KB';
-    return '$bytes B';
   }
 }

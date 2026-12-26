@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../design/theme/shapes.dart';
+import '../../../design/theme/theme_chrome.dart';
 
 /// A placeholder comment shown while the comments load.
 class CommentSkeleton extends StatelessWidget {
@@ -25,7 +24,14 @@ class CommentSkeleton extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(radius: 17, backgroundColor: tone),
+          Container(
+            width: 34,
+            height: 34,
+            decoration: ShapeDecoration(
+              color: tone,
+              shape: context.style.shapeOf(context.avatarBorderRadius(34)),
+            ),
+          ),
           SizedBox(width: context.space(10)),
           Expanded(
             child: LayoutBuilder(

@@ -1,5 +1,4 @@
 import '../mini_app/telegram_links.dart';
-import 'found_actions.dart' show blueskyTarget;
 
 /// What a link to a messenger leads to, in the words the node takes.
 class MessengerLink {
@@ -81,4 +80,25 @@ MessengerLink? _telegram(List<String> path, Map<String, String> q) {
   if (p.length == 1) return MessengerLink('telegram', LinkOpens.look, '@$first');
   final post = p.last; // name/12, or name/topic/12
   return p.length <= 3 && RegExp(r'^\d+$').hasMatch(post) ? MessengerLink('telegram', LinkOpens.look, '@$first', message: post) : null;
+}
+
+/// What a bsky.app address shows, as `messenger.page` takes it; empty when it is none Buddy can draw.
+String blueskyTarget(String url) {
+  final u = Uri.tryParse(url);
+  if (u == null || (u.host != 'bsky.app' && u.host != 'www.bsky.app')) return '';
+  final List<String> p;
+  try {
+    p = [for (final s in u.pathSegments) if (s.isNotEmpty) s];
+  } on FormatException {
+    return ''; // a broken percent sign
+  }
+  return switch (p) {
+    ['profile', final who] => who,
+    ['profile', final who, 'post', final key] => 'at://$who/app.bsky.feed.post/$key',
+    ['profile', final who, 'feed', final key] => 'at://$who/app.bsky.feed.generator/$key',
+    ['profile', final who, 'lists', final key] => 'at://$who/app.bsky.graph.list/$key',
+    ['starter-pack' || 'start', final who, final key] => 'at://$who/app.bsky.graph.starterpack/$key',
+    ['hashtag', final tag] => '#$tag',
+    _ => '',
+  };
 }

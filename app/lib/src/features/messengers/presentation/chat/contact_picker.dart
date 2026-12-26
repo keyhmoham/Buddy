@@ -11,7 +11,7 @@ import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/page_app_bar.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../shared/widgets/avatar.dart';
-import 'message_bubble.dart' show senderColor;
+import '../../../../design/widgets/page_tiles.dart';
 
 /// A person to send as a contact card.
 class ContactShare {
@@ -103,7 +103,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
           title: Text(l10n.contactConfirm),
           content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              AppAvatar(_letter(name), color: senderColor(scheme, phone), radius: 22),
+              AppAvatar(name),
               SizedBox(width: context.space(AppSpacing.sm)),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.lead, fontWeight: context.weight(700))),
@@ -151,7 +151,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
         child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 8)),
           child: Row(children: [
-            AppAvatar(_letter(c.person.label), color: senderColor(scheme, c.person.id), radius: 22, image: c.person.avatar.isEmpty ? null : _image(c.person.avatar)),
+            AppAvatar(c.person.label, image: c.person.avatar.isEmpty ? null : _image(c.person.avatar)),
             SizedBox(width: context.space(AppSpacing.sm)),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -189,7 +189,7 @@ class _ContactPickerPageState extends State<ContactPickerPage> {
             children: [
               ListTile(
                 key: const ValueKey('contact-by-number'),
-                leading: CircleAvatar(radius: 21, backgroundColor: scheme.primary, child: Icon(AppIcons.userRoundPlus, color: Colors.white, size: context.iconSize(22))),
+                leading: const IconTile(AppIcons.userRoundPlus),
                 title: Text(l10n.contactByNumber, style: TextStyle(color: scheme.primary, fontWeight: context.weight(600))),
                 subtitle: Text(l10n.contactByNumberSub),
                 onTap: _byNumber,

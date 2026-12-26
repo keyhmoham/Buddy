@@ -10,10 +10,13 @@ import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
-import 'package:buddy/src/domain/models/space.dart';
 import 'package:buddy/src/features/account/presentation/account_panel.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
-import 'package:buddy/src/features/workspace/presentation/space_settings_panel.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/account_profile.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/bot_profile.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/room_profile.dart';
+import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
+
 import 'package:buddy/src/features/routines/presentation/routines_panel.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
 import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
@@ -32,6 +35,7 @@ import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/features/account/presentation/account_area.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
   if (phone) {
@@ -184,16 +188,13 @@ void main() {
           ),
         ),
       ),
-    'space_settings': (d) => Scaffold(
-      body: SpaceSettingsPanel(
-        dependencies: d,
-        space: const Workspace(
-          id: FakeBuddyService.atlasId,
-          ownerId: 'me',
-          name: 'Atlas Collective',
-        ),
-      ),
-    ),
+    'space_profile': (d) =>
+        SpaceProfilePage(dependencies: d, spaceId: FakeBuddyService.atlasId),
+    'room_profile': (d) => RoomProfilePage(dependencies: d, roomId: 'a1'),
+    'agent_profile': (d) =>
+        BotProfilePage(dependencies: d, isAgent: true, botId: 'agent-1'),
+    'account_profile': (d) =>
+        AccountProfilePage(dependencies: d, accountId: 'u1-0000-0000'),
     'routines': (d) => Scaffold(
       body: RoutinesPanel(
         dependencies: d,

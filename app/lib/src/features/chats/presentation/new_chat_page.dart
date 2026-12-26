@@ -20,6 +20,7 @@ import '../../../shared/widgets/bot_avatar.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
+import '../../../design/widgets/page_metrics.dart';
 
 /// Picks who to start a direct chat with: a person or agent found by @handle,
 /// or one of the account's own agents. Pops with the chosen account id.
@@ -163,11 +164,7 @@ class _NewChatPageState extends State<NewChatPage> {
         ),
       for (final r in _results)
         _PickRow(
-          leading: AvatarPicture(
-            avatar: r.avatar,
-            size: context.metrics.avatar,
-            fallback: LetterTile(r.handle),
-          ),
+          leading: AppAvatar(r.handle, avatar: r.avatar),
           title: '@${r.handle}',
           subtitle: context.l10n.person,
           onTap: () => pick(r.id),
@@ -202,7 +199,7 @@ class _NewChatPageState extends State<NewChatPage> {
           ),
     ];
     Widget agent(Bot b) => _PickRow(
-      leading: BotAvatar(bot: b, radius: context.metrics.avatar / 2, ring: false),
+      leading: BotAvatar(bot: b, size: context.metrics.avatar),
       title: b.name,
       subtitle: context.l10n.agent,
       onTap: () => pick(_accountOf(b)),

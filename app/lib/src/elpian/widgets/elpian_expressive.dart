@@ -10,6 +10,7 @@ import 'package:flutter/physics.dart';
 
 import '../models/elpian_node.dart';
 import 'elpian_icon.dart';
+import 'node_props.dart';
 
 /// M3 Expressive motion: springs for spatial changes (position, size,
 /// shape), the emphasized easing for the rest.
@@ -214,21 +215,6 @@ IconData? iconNamed(Object? name) =>
 Widget? iconWidget(Object? name, {double? size, Color? color}) {
   final data = iconNamed(name);
   return data == null ? null : Icon(data, size: size, color: color);
-}
-
-/// A prop as a double.
-double? numProp(ElpianNode node, String key) {
-  final v = node.props[key];
-  if (v is num) return v.toDouble();
-  if (v is String) return double.tryParse(v);
-  return null;
-}
-
-/// A prop as a size: a finite, non-negative double, else null (Flutter
-/// asserts on negative sizes and factors).
-double? sizeProp(ElpianNode node, String key) {
-  final v = numProp(node, key);
-  return v == null || v < 0 || !v.isFinite ? null : v;
 }
 
 /// A `flex` prop: a positive int, else [fallback].

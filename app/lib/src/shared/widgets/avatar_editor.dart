@@ -3,15 +3,13 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../data/services/buddy_service.dart';
-import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/design_palette.dart';
 import '../../design/widgets/app_menu.dart';
-import '../../design/widgets/avatar_face.dart';
-import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/quiet_list.dart';
 import '../../design/widgets/corner_clip.dart';
+import 'avatar.dart';
+import '../../design/customization/app_style.dart';
 
 /// The largest picture taken as an avatar.
 const int maxAvatarBytes = 5 * 1024 * 1024;
@@ -42,15 +40,13 @@ class AvatarEditor extends StatefulWidget {
     super.key,
     required this.service,
     required this.avatar,
-    required this.initials,
+    required this.name,
     required this.onChanged,
-    this.color,
-    this.filled = false,
-    this.radius = 30,
+    this.size = 60,
+    this.icon,
     this.enabled = true,
     this.subject = 'avatar',
     this.identity = '',
-    this.agent = false,
   });
 
   final BuddyService service;
@@ -58,18 +54,14 @@ class AvatarEditor extends StatefulWidget {
   /// The current avatar: a stored picture's id, "" when there is none.
   final String avatar;
 
-  /// Shown when there is no picture, or while it loads.
-  final String initials;
+  /// Whose it is; its letter stands in for the picture.
+  final String name;
   final Future<void> Function(String fileId) onChanged;
 
-  /// The avatar's hue; the theme's primary color when not given.
-  final Color? color;
+  final double size;
 
-  /// A solid fill in [color] rather than a tonal one.
-  final bool filled;
-
-  /// Face radius in logical pixels (diameter is `radius * 2`).
-  final double radius;
+  /// Instead of the letter, for what has no name of its own.
+  final IconData? icon;
 
   /// False shows the avatar without offering to change it.
   final bool enabled;
@@ -77,11 +69,8 @@ class AvatarEditor extends StatefulWidget {
   /// What the avatar is called in its menu and messages.
   final String subject;
 
-  /// Person account id or agent id — binds the ring gradient in local cache.
+  /// Whose ring it wears, see [AppAvatar.identity].
   final String identity;
-
-  /// When true, [identity] is treated as an agent id.
-  final bool agent;
 
   @override
   State<AvatarEditor> createState() => _AvatarEditorState();
@@ -190,41 +179,17 @@ class _AvatarEditorState extends State<AvatarEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = widget.color ?? scheme.primary;
-    final image = widget.service.avatarImage(_avatar);
-    final radius = widget.radius;
-    final size = radius * 2;
+    final size = widget.size;
     final corners = context.avatarBorderRadius(size);
-    final ringId = widget.agent
-        ? HaloRingCache.agent(widget.identity)
-        : HaloRingCache.person(widget.identity);
-    final avatar = HaloRing(
-      identity: ringId,
-      accent: color,
-      borderRadius: corners,
-      child: AvatarFace(
-        size: size,
-        borderRadius: corners,
-        backgroundColor: widget.color == null
-            ? context.palette.avatar
-            : (widget.filled ? color : color.withValues(alpha: .18)),
-        foregroundImage: image,
-        onImageError: image == null ? null : (_, __) {},
-        child: Text(
-          widget.initials,
-          style: TextStyle(
-            color: widget.color == null
-                ? context.palette.onAvatar
-                : (widget.filled ? scheme.onPrimary : color),
-            fontWeight: context.weight(600),
-            fontSize: (radius * .75).clamp(12, 36).toDouble(),
-          ),
-        ),
-      ),
+    final avatar = AppAvatar(
+      widget.name,
+      size: size,
+      avatar: _avatar,
+      icon: widget.icon,
+      identity: widget.identity,
     );
     if (!widget.enabled) return avatar;
-    final badge = (radius * .62).clamp(16, 30).toDouble();
+    final badge = (size * .31).clamp(16, 30).toDouble();
     final badgeCorners = context.avatarBorderRadius(badge);
     return Tooltip(
       message: context.l10n.changeThe(widget.subject),

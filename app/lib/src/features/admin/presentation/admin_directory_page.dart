@@ -10,6 +10,7 @@ import '../../assistant/presentation/assistant_common.dart';
 import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
+import '../../../shared/widgets/avatar.dart';
 
 class DirectoryAdmin extends AdminSettingsForm {
   const DirectoryAdmin(super.deps);
@@ -162,10 +163,9 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                       ListTile(
                         contentPadding:
                             context.insets(const EdgeInsets.symmetric(vertical: 2)),
-                        leading: AdminAvatar(
-                          '${o['name'] ?? 'Org'}',
-                          icon: AppIcons.building2,
-                        ),
+                        leading: AppAvatar(
+                          '${o['name'] ?? 'Org'}', size: 36,
+                          icon: AppIcons.building2),
                         title: AdminText(
                           '${o['name']}',
                           style: TextStyle(fontWeight: context.weight(700)),
@@ -246,12 +246,11 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
                       ListTile(
                         contentPadding:
                             context.insets(const EdgeInsets.symmetric(vertical: 2)),
-                        leading: AdminAvatar(
-                          '${p['user_name'] ?? p['email'] ?? 'User'}',
+                        leading: AppAvatar(
+                          '${p['user_name'] ?? p['email'] ?? 'User'}', size: 36,
                           icon: p['active'] == true
                               ? AppIcons.person
-                              : AppIcons.userRoundX,
-                        ),
+                              : AppIcons.userRoundX),
                         title: AdminText(
                           '${p['user_name']}',
                           style: TextStyle(fontWeight: context.weight(700)),

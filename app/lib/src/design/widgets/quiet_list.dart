@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/pack_switch.dart';
 import '../theme/style_context.dart';
-import '../tokens/design_palette.dart';
 import 'page_parts.dart';
 import 'page_tiles.dart';
 import 'row_parts.dart';
+import '../customization/app_style.dart';
+import 'page_metrics.dart';
 
 /// A row that may carry a second line under its name.
 abstract interface class SubtitledRow {

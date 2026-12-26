@@ -5,7 +5,8 @@ agents, apps, billing) talking to a **Decillion** node as its API.
 
 ```
 Buddy/
-├── app/        # Buddy Flutter client (web, iOS, Android, desktop) — see app/README.md
+├── app/        # Buddy Flutter client (web, iOS, Android, desktop), see app/README.md
+├── docs/       # how it is built and why
 ├── gateway/    # the small Go service that sells credits through Bale (docs/bale-payments.md)
 └── workflows/  # Decillion workflow installers; buddy-peyda/ builds the Peyda search platform
 ```
@@ -39,22 +40,35 @@ derivable from the URL, `DECILLION_API_HOST`).
 See [`app/README.md`](app/README.md) for running the Flutter app directly
 (`flutter run`), its OAuth/sign-in flow, and the Elpian frontend engine.
 
+## Docs
+
+| | |
+| --- | --- |
+| [`architecture.md`](docs/architecture.md) | layers, features, rules for clean code |
+| [`design-rules.md`](docs/design-rules.md) | how a page looks and behaves |
+| [`theming.md`](docs/theming.md) | standards, themes, Theme Studio, every setting |
+| [`localization.md`](docs/localization.md) | English and Persian, right to left |
+| [`offline-cache.md`](docs/offline-cache.md) | what the device keeps |
+| [`local-messengers.md`](docs/local-messengers.md) | signing in to messengers, and running them on the device |
+| [`messenger-search.md`](docs/messenger-search.md) | searching messengers from Explore |
+| [`bale-payments.md`](docs/bale-payments.md) | selling credits through Bale |
+
 ## Messengers
 
 Buddy is a pure client for messengers (Telegram, WhatsApp, Signal, …). Their
-whole backend (Synapse, the bridges, plugins, the unified chat model) is a feature
-of the Decillion node, served as its `messenger.*` actions; Buddy keeps none of
-it. The Flutter app signs those calls with the account's session like any other
-node call (`app/lib/src/data/services/node_messenger_api.dart`). To get
-messengers, run a node with its messenger stack on; see the Decillion docs
-(`docs/messenger.md` in DecillionAIOS).
+connectors and the unified chat model are part of the Decillion node, which
+serves them as its `messenger.*` actions. The app signs those calls with the
+account's session like any other
+(`app/lib/src/data/services/node_messenger_api.dart`). To get messengers, run a
+node with them turned on.
 
 ## Buying credits with Bale
 
-The one server-side piece Buddy still has, the payments gateway in `gateway/`, can sell Decillion credits through a Bale bot's payment service
-(پرداخت بازو) and credit the buyer's wallet from gift cards. It is off until you
-set the `BUDDY_BALE_*` variables; see [`docs/bale-payments.md`](docs/bale-payments.md).
-`docker compose up -d --build` and `render.yaml` run it beside the client.
+The payments gateway in `gateway/` is the only server Buddy has of its own. It
+sells Decillion credits through a Bale bot's payment service (پرداخت بازو) and
+credits the buyer's wallet from gift cards. It is off until you set the
+`BUDDY_BALE_*` variables; `docker compose up -d --build` and `render.yaml` run it
+beside the client.
 
 ## Deploying
 

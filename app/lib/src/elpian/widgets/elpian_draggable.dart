@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/node_events.dart';
 import '../models/elpian_node.dart';
-import 'elpian_expressive.dart';
+import 'node_props.dart';
 
 /// `Draggable`: drag the child (carrying `props.data`) onto a `DragTarget`.
 ///

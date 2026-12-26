@@ -11,6 +11,7 @@ import 'package:buddy/src/shared/widgets/avatar.dart';
 import 'package:buddy/src/shared/widgets/avatar_editor.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import 'package:buddy/src/design/widgets/avatar_face.dart';
 
 const fileId = '00000000000000010000000000000001';
 
@@ -72,16 +73,15 @@ void main() {
             child: AvatarEditor(
               service: _service(),
               avatar: fileId,
-              initials: 'AI',
+              name: 'Ada',
               subject: 'agent picture',
-              onChanged: (id) async => saved.add(id),
-            ),
+              onChanged: (id) async => saved.add(id)),
           ),
         ),
       ),
     );
     expect(find.byIcon(AppIcons.camera), findsOneWidget);
-    await tester.tap(find.text('AI'));
+    await tester.tap(find.text('A'));
     await tester.pumpAndSettle();
     expect(find.text('Upload a new picture'), findsOneWidget);
     await tester.tap(find.text('Remove the agent picture'));
@@ -90,7 +90,7 @@ void main() {
     expect(find.text('The agent picture was removed.'), findsOneWidget);
 
     // Without a picture there is nothing to remove.
-    await tester.tap(find.text('AI'));
+    await tester.tap(find.text('A'));
     await tester.pumpAndSettle();
     expect(find.text('Upload a picture'), findsOneWidget);
     expect(find.text('Remove the agent picture'), findsNothing);
@@ -105,10 +105,9 @@ void main() {
           body: AvatarEditor(
             service: _service(),
             avatar: '',
-            initials: 'W',
+            name: 'W',
             enabled: false,
-            onChanged: (_) async => fail('nothing may be saved'),
-          ),
+            onChanged: (_) async => fail('nothing may be saved')),
         ),
       ),
     );
@@ -154,17 +153,17 @@ void main() {
     addTearDown(() => Avatars.resolve = (_) => null);
     await tester.pumpWidget(const MaterialApp(
         home: Column(children: [
-      AvatarPicture(avatar: fileId, size: 30, fallback: Text('F1')),
-      AvatarPicture(avatar: '', size: 30, fallback: Text('F2')),
-      AppAvatar('A', color: Colors.blue, avatar: fileId),
+      AppAvatar('Fay', avatar: fileId),
+      AppAvatar('Gus'),
+      AppAvatar('Ada', avatar: fileId),
     ])));
     // The fallback stays under the picture (which cannot load in tests).
-    expect(find.text('F1'), findsOneWidget);
-    expect(find.text('F2'), findsOneWidget);
-    // A picture for each avatar that has one (F1 and the AppAvatar's face),
-    // none for F2.
+    expect(find.text('F'), findsOneWidget);
+    expect(find.text('G'), findsOneWidget);
+    // A picture for each avatar that has one ,
+    // none for G.
     expect(find.byType(Image), findsNWidgets(2));
-    final face = tester.widget<AvatarFace>(find.byType(AvatarFace));
+    final face = tester.widget<AvatarFace>(find.descendant(of: find.widgetWithText(AppAvatar, 'A'), matching: find.byType(AvatarFace)));
     // Decoded at the size it is drawn, so the network image sits inside a resize wrapper.
     expect(face.foregroundImage, isA<ResizeImage>());
     expect(

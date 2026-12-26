@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/elpian_node.dart';
-import 'elpian_expressive.dart';
 import 'elpian_scaffold.dart';
+import 'node_props.dart';
 
 /// `AppBar`, with its slots filled from children.
 ///

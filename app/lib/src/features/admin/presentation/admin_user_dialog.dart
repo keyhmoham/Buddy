@@ -4,21 +4,19 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/theme_surface.dart';
-import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_editors.dart';
 import 'admin_format.dart';
-import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
+import '../../../shared/widgets/avatar.dart';
+import 'admin_calls.dart';
 
 class UserDialog extends StatefulWidget {
   const UserDialog({
@@ -66,7 +64,7 @@ class _UserDialogState extends State<UserDialog> {
     return DetailFrame(
       title: name,
       subtitle: '@${a['handle']} · ${a['email'] ?? ''}',
-      avatar: AdminAvatar(name, size: 44, avatar: avatarOf(a)),
+      avatar: AppAvatar(name, size: 44, avatar: avatarOf(a)),
       tabs: const [
         ('Summary', AppIcons.layoutDashboard),
         ('Purchases', AppIcons.shoppingBag),
@@ -326,70 +324,3 @@ class _UserDialogState extends State<UserDialog> {
   }
 }
 
-/// A large tappable action with an icon badge.
-class ActionTile extends StatelessWidget {
-  const ActionTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.tone,
-  });
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Color? tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = tone ?? scheme.primary;
-    return Material(
-      color: context.surfaceColor(SurfaceRole.card),
-      shape: context.style.shape(AppShape.innerOf(context)+ 4),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: context.insets(const EdgeInsets.all(18)),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: ShapeDecoration(
-                  color: color.withValues(alpha: .16),
-                  shape: context.style.shape(context.corner(16)),
-                ),
-                child: Icon(icon, color: color),
-              ),
-              SizedBox(width: context.space(14)),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AdminText(
-                      title,
-                      style: TextStyle(fontWeight: context.weight(700)),
-                    ),
-                    SizedBox(height: context.space(2)),
-                    AdminText(
-                      subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.text.small,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

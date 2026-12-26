@@ -102,20 +102,10 @@ mixin _ChatListActions on _ChatListBase {
       }
       if (picked == 'pin') {
         _patchNative(chat, pinned: !chat.pinned);
-        if (chat.direct) {
-          final peer = chat.peer?.id ?? chat.roomId;
-          await _service.pinChat(peer, !chat.pinned);
-        } else {
-          await _service.pinProject(chat.spaceId, !chat.pinned);
-        }
+        await _service.setPinned(chat, !chat.pinned);
       } else if (picked == 'mute') {
         _patchNative(chat, muted: !chat.muted);
-        final peer = chat.peer?.id ?? chat.roomId;
-        await _service.notifyMute(
-          space: chat.direct ? '' : chat.spaceId,
-          peer: chat.direct ? peer : '',
-          muted: !chat.muted,
-        );
+        await _service.setMuted(chat, !chat.muted);
       } else {
         final peer = chat.peer?.id ?? chat.roomId;
         await _service.clearChat(peer);

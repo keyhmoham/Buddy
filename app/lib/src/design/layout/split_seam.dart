@@ -5,14 +5,16 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/l10n.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
-import '../tokens/design_palette.dart';
 import '../tokens/theme_surface.dart';
-import 'split_pane.dart';
 import '../theme/shapes.dart';
+import '../customization/app_style.dart';
 
 /// The handle on the line between two panes: a hairline with a grip pill
 /// centered vertically on it.
 class Seam extends StatefulWidget {
+  /// How far an arrow key moves it.
+  static const double keyStep = 16;
+
   const Seam({
     required this.quiet,
     required this.onNear,
@@ -73,7 +75,7 @@ class _SeamState extends State<Seam> {
     // Moving the line toward the trailing edge widens a leading pane and
     // narrows a trailing one.
     final widen = widget.sideLeading ? towardTrailing : -towardTrailing;
-    widget.onNudge(widen * SplitPaneState.keyStep);
+    widget.onNudge(widen * Seam.keyStep);
     return KeyEventResult.handled;
   }
 
@@ -85,10 +87,10 @@ class _SeamState extends State<Seam> {
       container: true,
       label: context.l10n.resize(widget.label),
       value: '${widget.value.round()}',
-      increasedValue: '${(widget.value + SplitPaneState.keyStep).round()}',
-      decreasedValue: '${(widget.value - SplitPaneState.keyStep).round()}',
-      onIncrease: () => widget.onNudge(SplitPaneState.keyStep),
-      onDecrease: () => widget.onNudge(-SplitPaneState.keyStep),
+      increasedValue: '${(widget.value + Seam.keyStep).round()}',
+      decreasedValue: '${(widget.value - Seam.keyStep).round()}',
+      onIncrease: () => widget.onNudge(Seam.keyStep),
+      onDecrease: () => widget.onNudge(-Seam.keyStep),
       child: Focus(
         onKeyEvent: _onKey,
         onFocusChange: (value) {

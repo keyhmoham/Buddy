@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -6,10 +5,10 @@ import '../customization/props/props.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/app_icons.dart';
 import '../tokens/app_shape.dart';
-import '../tokens/design_palette.dart';
 import 'glass_surface.dart';
-import 'page_parts.dart';
 import 'row_parts.dart';
+import '../customization/app_style.dart';
+import 'page_metrics.dart';
 
 /// An icon on a soft square, where a row has no picture.
 class IconTile extends StatelessWidget {
@@ -44,40 +43,6 @@ class IconTile extends StatelessWidget {
         icon,
         size: context.iconSize(iconSize),
         color: warning ? p.onWarningSoft : p.onSoft,
-      ),
-    );
-  }
-}
-
-/// A letter in place of a missing picture.
-class LetterTile extends StatelessWidget {
-  const LetterTile(this.text, {super.key, this.size});
-  final String text;
-
-  /// As large as the pictures of rows when null.
-  final double? size;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final size = this.size ?? context.metrics.avatar;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: ShapeDecoration(
-        color: p.avatar,
-        shape: context.style.shapeOf(context.avatarBorderRadius(size)),
-      ),
-      child: Text(
-        text.trim().isEmpty ? '?' : text.trim().characters.first.toUpperCase(),
-        style: TextStyle(
-          fontSize: size >= 36
-              ? context.text.lead * math.max(1, size / 60)
-              : size * .42,
-          fontWeight: context.weight(700),
-          color: p.onAvatar,
-        ),
       ),
     );
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../customization/app_style.dart';
 import '../customization/prop.dart';
 import '../customization/props/color_props.dart';
 import '../standards/contrast.dart';
@@ -93,7 +92,6 @@ class DesignPalette {
   /// Over the page while a panel is open.
   Color get barrier => _of(ColorProps.barrier);
 
-  static DesignPalette of(BuildContext context) => AppStyle.of(context).palette;
 
   /// [scheme] with these colours in the Material roles, so what is drawn by
   /// Material itself (menus, dialogs, switches) matches the pages.
@@ -115,8 +113,4 @@ class DesignPalette {
     onSecondaryContainer: onSoft,
     outlineVariant: outline,
   );
-}
-
-extension DesignPaletteContext on BuildContext {
-  DesignPalette get palette => DesignPalette.of(this);
 }

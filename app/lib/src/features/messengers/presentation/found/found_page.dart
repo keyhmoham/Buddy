@@ -24,6 +24,12 @@ import 'found_sheets.dart';
 import 'network_results.dart';
 import 'network_search.dart';
 import '../../../../design/widgets/corner_clip.dart';
+import '../../../../domain/models/found_at.dart';
+import '../../../../shared/app_dependencies.dart';
+
+/// What a tap on something found does, with the page this file draws.
+FoundActions foundActions(AppDependencies dependencies, NetworkSearch search) =>
+    FoundActions(dependencies, search, page: (f, actions) => FoundPageScreen(found: f, actions: actions));
 
 /// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, drawn by Buddy. Everything
 /// tapped on it opens another such page; the network itself is only a button in the bar.
@@ -270,7 +276,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
             padding: context.insets(const EdgeInsets.all(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                FoundAvatar(found: FoundAt(_source, a), api: _api, radius: 34),
+                FoundAvatar(found: FoundAt(_source, a), api: _api, size: 68),
                 SizedBox(width: context.space(14)),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

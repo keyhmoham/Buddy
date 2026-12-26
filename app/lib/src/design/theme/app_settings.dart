@@ -125,18 +125,26 @@ class AppSettingsController extends ChangeNotifier {
     _scheduleSave();
   }
 
-  /// When the theme pack changes, snap to a palette that pack actually offers.
+  /// The theme the accent was fitted to, by its id and the accent it starts
+  /// with.
+  (String, ThemePaletteOption)? _fitted;
+
+  /// Fits the accent to [pack]. One that came with the last theme gives way to
+  /// that of the new one. One the person picked stays, unless they put on a
+  /// theme somebody made: its colour is part of it.
   void syncPaletteToPack(ThemePack pack) {
-    final resolved = pack.resolvePalette(paletteId: paletteId, accent: accent);
-    if (paletteId == resolved.id &&
-        accent.toARGB32() == resolved.accent.toARGB32()) {
-      return;
-    }
-    paletteId = resolved.id;
-    accent = resolved.accent;
-    _epoch++;
-    notifyListeners();
-    _scheduleSave();
+    final own = pack.defaultPalette, last = _fitted;
+    final another =
+        last != null && (last.$1 != pack.id || last.$2.accent != own.accent);
+    final picked = paletteId.isEmpty
+        ? accent != defaultAccent
+        : last == null || paletteId != last.$2.id;
+    _fitted = (pack.id, own);
+    setPalette(
+      picked && (pack.meta.builtin || !another)
+          ? pack.resolvePalette(paletteId: paletteId, accent: accent)
+          : own,
+    );
   }
 
   /// Completes once the latest theme settings have been written to cache.

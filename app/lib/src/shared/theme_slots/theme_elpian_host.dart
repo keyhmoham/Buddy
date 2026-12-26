@@ -3,8 +3,8 @@ import 'dart:async';
 import '../../core/network/node_address.dart';
 import '../../core/network/program_requests.dart';
 import '../../data/services/buddy_service.dart';
-import '../../elpian/vm/elpian_vm.dart';
 import '../elpian/host_values.dart';
+import '../../elpian/vm/vm_runtime_client.dart';
 
 /// Host bridge for theme-declared Elpian programs (UI islands / slot panels).
 ///

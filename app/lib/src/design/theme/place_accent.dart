@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../customization/app_style.dart';
 import '../customization/props/props.dart';
 import '../customization/theme_palette.dart';
-import '../customization/theme_resolver.dart';
 import 'material_theme.dart';
 import 'style_context.dart';
 

@@ -4,10 +4,11 @@ import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/design/customization/feature_slots.dart';
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_pack.dart';
-import 'package:buddy/src/design/customization/theme_resolver.dart';
 import 'package:buddy/src/design/customization/theme_ui_spec.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/design/customization/theme_pack_codec.dart';
+import 'package:buddy/src/design/customization/app_style.dart';
 
 ThemePack _pack(ThemeChanges changes) => ThemePack(
   meta: const ThemePackMeta(id: 'test.mine', name: 'Mine'),
@@ -26,11 +27,11 @@ void main() {
         isNotNull,
       );
       expect(
-        () => ThemePack.decode('{"schema":"other/v9","meta":{},"tokens":{}}'),
+        () => ThemePackCodec.decode('{"schema":"other/v9","meta":{},"tokens":{}}'),
         throwsFormatException,
       );
-      expect(() => ThemePack.decode('{"meta":{"id":"x"}}'), throwsFormatException);
-      expect(ThemePack.tryDecode('no json'), isNull);
+      expect(() => ThemePackCodec.decode('{"meta":{"id":"x"}}'), throwsFormatException);
+      expect(ThemePackCodec.tryDecode('no json'), isNull);
     });
 
     test('says only what it changes, and the few tokens the node asks for', () {
@@ -54,7 +55,7 @@ void main() {
           jsonDecode(_pack(ThemeChanges.of([ShapeProps.card.to(12)])).encode())
               as Map<String, dynamic>;
       ((json['design'] as Map)['all'] as Map)['shape.tail'] = 'curly';
-      final pack = ThemePack.fromJson(json);
+      final pack = ThemePackCodec.fromJson(json);
       expect(pack.toJson()['design'], json['design']);
       final style = ThemeResolver.resolve(pack, Brightness.light);
       expect(style(ShapeProps.card), 12);
@@ -82,7 +83,7 @@ void main() {
           },
         ),
       );
-      final ui = ThemePack.decode(pack.encode()).ui;
+      final ui = ThemePackCodec.decode(pack.encode()).ui;
       expect(ui.disabled, pack.ui.disabled);
       expect(ui.surfaceFor(FeatureSlots.homeYou)?.mode, ThemeSurfaceMode.after);
       expect(ui.islandFor('island.pulse')?.elpian.hasProgram, isTrue);
@@ -126,11 +127,10 @@ void main() {
   group('the accents', () {
     test('a person picks one by id, by colour, or brings their own', () {
       final pack = DefaultThemePacks.sky;
-      expect(pack.resolvePalette(paletteId: 'rose').id, 'rose');
+      expect(pack.resolvePalette(paletteId: 'pink').id, 'pink');
       expect(pack.resolvePalette(accent: const Color(0xFF3B82F6)).id, 'blue');
       const own = Color(0xFF123456);
-      expect(pack.resolvePalette(accent: own).id, 'teal');
-      expect(pack.resolvePalette(accent: own, custom: true).accent, own);
+      expect(pack.resolvePalette(accent: own).id, Accents.nearest(own).id);
     });
 
     test('one can have another shade at night', () {
@@ -165,7 +165,7 @@ void main() {
     };
 
     test('becomes the changes it really asked for', () {
-      final pack = ThemePack.fromJson(
+      final pack = ThemePackCodec.fromJson(
         old({
           'tokens': {
             'light': {
@@ -218,19 +218,19 @@ void main() {
         'color.part.nav': '#4F46E5',
       });
       // Written again it is a theme of this format.
-      final again = ThemePack.decode(pack.encode());
+      final again = ThemePackCodec.decode(pack.encode());
       expect(again.changes.toJson(), pack.changes.toJson());
     });
 
     test('that changed nothing but its accent changes nothing else', () {
-      expect(ThemePack.fromJson(old({})).changes.toJson(), {
+      expect(ThemePackCodec.fromJson(old({})).changes.toJson(), {
         'version': 2,
         'all': {'color.accent': '#336699'},
       });
     });
 
     test('with a known language starts from that look', () {
-      final pack = ThemePack.fromJson(
+      final pack = ThemePackCodec.fromJson(
         old({
           'language': {'id': 'neo_brutal'},
         }),

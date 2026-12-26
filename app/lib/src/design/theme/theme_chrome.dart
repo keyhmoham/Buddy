@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 
 import '../customization/props/props.dart';
 import '../tokens/app_shape.dart';
-import '../tokens/design_palette.dart';
 import '../tokens/theme_surface.dart';
 import 'shapes.dart';
 import 'style_context.dart';
 import 'telegram_chat_style.dart';
+import '../customization/app_style.dart';
 
 export 'shapes.dart';
 export 'style_context.dart';

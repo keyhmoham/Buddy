@@ -5,7 +5,8 @@
 /// transport (and never pulls `dart:js_interop` into a VM/AOT compile).
 library;
 
-import 'godot_binding.dart';
+import 'godot_transport.dart';
 
 /// No web transport off the web. [resolveGodotBinding] falls back to the mock.
 GodotBinding? createWebGodotBinding() => null;
+

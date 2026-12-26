@@ -21,14 +21,7 @@ import 'file_actions.dart';
 import 'file_views.dart';
 import 'html_preview/html_preview.dart';
 import '../../../design/theme/shapes.dart';
-
-/// "1.4 MB".
-String formatBytes(int bytes) {
-  if (bytes >= 1 << 30) return '${(bytes / (1 << 30)).toStringAsFixed(1)} GB';
-  if (bytes >= 1 << 20) return '${(bytes / (1 << 20)).toStringAsFixed(1)} MB';
-  if (bytes >= 1 << 10) return '${(bytes / (1 << 10)).toStringAsFixed(0)} KB';
-  return '$bytes B';
-}
+import '../../../core/utils/format_bytes.dart';
 
 /// Opens a workspace file in a bottom sheet (phones).
 Future<void> showWorkspaceFileSheet(
