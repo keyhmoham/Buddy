@@ -312,7 +312,11 @@ class _NetworkSectionsState extends State<NetworkSections> {
       final hits = search.hitsOf({kind});
       if (hits.isNotEmpty) any = true;
       final offers = [for (final s in mine) if (s.offer.quota && !s.asked && s.quota != null && s.state == FindState.done) s];
-      if (hits.isEmpty && offers.isEmpty) continue;
+      final recent = widget.brief || popular ? const <String>[] : [for (final s in mine) if (s.offer.recent && s.state == FindState.done) networkName(s.source.platform)];
+      if (hits.isEmpty && offers.isEmpty) {
+        if (recent.isNotEmpty) out.add(_RecentNote(networks: {...recent}));
+        continue;
+      }
       out.add(_Header(
         text: findKindLabel(context, kind, popular: popular),
         onAll: widget.brief && hits.length > _brief && widget.onShowKind != null ? () => widget.onShowKind!(kind) : null,
@@ -349,6 +353,7 @@ class _NetworkSectionsState extends State<NetworkSections> {
           },
         ));
       }
+      if (recent.isNotEmpty) out.add(_RecentNote(networks: {...recent}));
     }
     final loading = slots.any((s) => s.state == FindState.loading);
     if (!any && loading) out.add(const _Skeleton());
@@ -364,7 +369,7 @@ class _NetworkSectionsState extends State<NetworkSections> {
 }
 
 /// The words of a search among a found text, marked.
-Widget _marked(BuildContext context, String text, String query, {int maxLines = 2, TextStyle? style}) {
+Widget markedText(BuildContext context, String text, String query, {int maxLines = 2, TextStyle? style}) {
   // Read in its own direction, set against the page's edge.
   final align = Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left;
   final dir = textDirectionOf(text);
@@ -438,7 +443,7 @@ class _FoundRowState extends State<FoundRow> {
                 if (m != null) ...[const SizedBox(width: 8), Text(foundWhen(context, m.ts), style: quiet)],
               ]),
               if (by.isNotEmpty) Text(by, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(fontWeight: FontWeight.w600)),
-              if (said.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: SizedBox(width: double.infinity, child: _marked(context, said, widget.query, maxLines: 3, style: TextStyle(fontSize: 13, height: 1.35, color: scheme.onSurface)))),
+              if (said.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: SizedBox(width: double.infinity, child: markedText(context, said, widget.query, maxLines: 3, style: TextStyle(fontSize: 13, height: 1.35, color: scheme.onSurface)))),
               if (said.isEmpty && m?.media != null) Text([m!.media!.name, humanSize(m.media!.size)].where((s) => s.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet),
               if (facts.isNotEmpty) Text(facts, maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet.copyWith(height: 1.35)),
               if (h.sponsored && h.adInfo.isNotEmpty) Text(h.adInfo, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet),
@@ -524,6 +529,23 @@ class _Header extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Says which networks have no search, so only their recent messages were looked at, and where the older ones are found.
+class _RecentNote extends StatelessWidget {
+  const _RecentNote({required this.networks});
+  final Set<String> networks;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        key: const ValueKey('find-recent-note'),
+        padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+        child: Text(
+          exploreText(context, 'From ${networks.join(', ')} only recent messages were searched. For older ones, open a chat and choose Search in its menu.',
+              'از ${networks.map(isolated).join('، ')} فقط پیام‌های تازه جستجو شد. برای پیام‌های قدیمی‌تر، گفتگو را باز کنید و از منوی آن «جستجو» را بزنید.'),
+          style: TextStyle(fontSize: 11.5, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ),
+      );
 }
 
 class _More extends StatelessWidget {
@@ -812,7 +834,7 @@ class KeptSection extends StatelessWidget {
                 Expanded(child: Text(chat.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700))),
                 Text(foundWhen(context, m.ts), style: quiet),
               ]),
-              SizedBox(width: double.infinity, child: _marked(context, by.isEmpty ? text : '$by: $text', query, style: TextStyle(fontSize: 12.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),),
+              SizedBox(width: double.infinity, child: markedText(context, by.isEmpty ? text : '$by: $text', query, style: TextStyle(fontSize: 12.5, color: Theme.of(context).colorScheme.onSurfaceVariant)),),
             ]),
           ),
         ]),

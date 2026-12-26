@@ -35,6 +35,7 @@ import '../../calls/call_page.dart' deferred as call_page;
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
+import '../../home/presentation/workspace_entry.dart' as entry;
 import '../../home/presentation/workspace_screen.dart';
 import '../../rooms/presentation/widgets/room_chat.dart';
 import '../../tools/connect/add_app.dart';
@@ -208,6 +209,17 @@ class _ChatPageState extends State<ChatPage> {
   BuddyService get _service => widget.dependencies.service;
   String get _me =>
       widget.dependencies.sessionController.session?.accountId ?? '';
+
+  /// Opens the profile of who the chat is with. Buddy and Saved have none.
+  VoidCallback? get _openPeer {
+    final peer = chat.peer;
+    if (!chat.direct || chat.saved || chat.isBuddy || peer == null) return null;
+    if (peer.isAgent) {
+      if (peer.botId.isEmpty) return null;
+      return () => unawaited(entry.showExploreEntity(context, widget.dependencies, section: 'Agents', title: peer.displayName, id: peer.botId));
+    }
+    return () => unawaited(entry.showAccountProfile(context, widget.dependencies, accountId: peer.id, handle: peer.handle));
+  }
 
   bool get _isAiChat =>
       chat.isBuddy || (chat.direct && (chat.peer?.isAgent ?? false));
@@ -1309,6 +1321,7 @@ class _ChatPageState extends State<ChatPage> {
                     child: FloatingChatHeader(
                       height: _avatarHeaderHeight,
                       collapse: _avatarCollapse,
+                      onTap: _openPeer,
                       title: chat.title,
                       subtitle: _headerSubtitle,
                       avatarBuilder: _headerAvatar,
@@ -1382,6 +1395,7 @@ class _ChatPageState extends State<ChatPage> {
                   child: FloatingChatHeader(
                     height: _avatarHeaderHeight,
                     collapse: _avatarCollapse,
+                    onTap: _openPeer,
                     title: chat.title,
                     subtitle: _headerSubtitle,
                     avatarBuilder: _headerAvatar,
@@ -1455,6 +1469,7 @@ class _ChatPageState extends State<ChatPage> {
                 FloatingChatHeader(
                   height: _avatarHeaderHeight,
                   collapse: _avatarCollapse,
+                  onTap: _openPeer,
                   title: chat.title,
                   subtitle: _headerSubtitle,
                   avatarBuilder: _headerAvatar,

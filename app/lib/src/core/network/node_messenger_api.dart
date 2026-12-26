@@ -17,7 +17,7 @@ import '../../data/models/reaction_choices.dart';
 /// homeserver, bridge or secret that ever reaches the app. The node reads a person's other messengers into
 /// the same chat list as their Decillion chats, runs the plugins that draw what each network adds to a
 /// message, and keeps what the person opens as files of theirs.
-class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder {
+class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder, ChatSearcher {
   NodeMessengerApi(this._client);
 
   final BuddyApiClient _client;
@@ -553,6 +553,14 @@ class NodeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerF
   @override
   Future<BridgedProfile> profile(String chatId, {String userId = ''}) async =>
       BridgedProfile.fromJson(await _call('profile', {'chat': chatId, if (userId.isNotEmpty) 'user': userId}, _slow));
+
+  @override
+  Future<ChatMatches> searchChat(String chatId, String query, {String cursor = ''}) async =>
+      ChatMatches.fromJson(await _call('chat_search', {'chat': chatId, 'query': query, 'limit': 30, if (cursor.isNotEmpty) 'cursor': cursor}, _slow));
+
+  @override
+  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''}) async =>
+      MemberPage.fromJson(await _call('members', {'chat': chatId, 'query': query, 'limit': 50, if (cursor.isNotEmpty) 'cursor': cursor}, _slow));
 
   @override
   Future<GroupOutcome> editGroup(String chatId, {String? name, String? topic, String avatarMxc = ''}) async => GroupOutcome.fromJson(

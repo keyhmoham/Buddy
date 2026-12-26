@@ -331,7 +331,7 @@ class MessengerRepository extends ChangeNotifier {
   /// Ends a visit: what was read of the chat goes with it unless it is one of the person's chats now.
   void endVisit(String chatId) {
     if (_visited.remove(chatId) == null || chats.any((c) => c.id == chatId)) return;
-    for (final kept in [_messages, _older, _openErrors, _bots]) {
+    for (final kept in [_messages, _older, _openErrors, _bots, _goTo]) {
       kept.remove(chatId);
     }
     for (final kept in [_atStart, _opened, _botAsked]) {
@@ -625,6 +625,49 @@ class MessengerRepository extends ChangeNotifier {
       error = e.message;
     }
     _notify();
+  }
+
+  /// The message a chat should show when it opens, left by whoever opens it (a search answer).
+  final Map<String, BridgedMessage> _goTo = {};
+
+  void goTo(String chatId, BridgedMessage m) {
+    if (m.id.isNotEmpty) _goTo[chatId] = m;
+  }
+
+  /// The message left for [chatId] by [goTo], once.
+  BridgedMessage? takeGoTo(String chatId) => _goTo.remove(chatId);
+
+  /// How many messages are read back at most to reach one of them: the chat draws all it holds.
+  static const _reach = 10, _reachPage = 100;
+
+  /// Reads the chat back until it holds [m]. False when the message is further back than that, or not in the chat any more.
+  Future<bool> loadUntil(String id, BridgedMessage m) async {
+    var held = _messages[id] ?? const <BridgedMessage>[];
+    bool has() => held.any((x) => x.id == m.id);
+    var next = _older[id] ?? '';
+    final read = <BridgedMessage>[];
+    for (var i = 0; !has() && i < _reach && next.isNotEmpty && !_atStart.contains(id); i++) {
+      // Past its time: the message was deleted, or never was in this chat.
+      if (m.ts > 0 && held.isNotEmpty && held.first.ts < m.ts) break;
+      try {
+        final page = await api.history(id, before: next, limit: _reachPage);
+        read.addAll(page.messages);
+        held = _merge(held, page.messages);
+        next = page.messages.isEmpty || page.next == next ? '' : page.next;
+      } on GatewayException catch (e) {
+        error = e.message;
+        break;
+      }
+    }
+    if (read.isEmpty) return has();
+    // Shown in one go, and only when the message is there: the page would draw every step otherwise.
+    if (has()) {
+      _messages[id] = _merge(_messages[id] ?? const [], read);
+      _older[id] = next;
+      if (next.isEmpty) _atStart.add(id);
+      _notify();
+    }
+    return has();
   }
 
   Future<void> typing(String chatId, {required bool on}) async {

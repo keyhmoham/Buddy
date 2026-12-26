@@ -144,11 +144,17 @@ class FoundCounts extends StatelessWidget {
 
 /// A post or message on its own: who and where, the whole text, its media, and the way to its chat.
 class FoundPostSheet extends StatelessWidget {
-  const FoundPostSheet({super.key, required this.found, required this.api, required this.onLink, this.onOpenChat});
+  const FoundPostSheet({super.key, required this.found, required this.api, required this.onLink, this.onLeave, this.onOpenChat, this.note = ''});
   final FoundAt found;
+
+  /// Why the message is shown here and not where it stands.
+  final String note;
   final MessengerApi api;
   final void Function(BuildContext context)? onOpenChat;
   final void Function(BuildContext context, String url) onLink;
+
+  /// Opens the message on the network's own site.
+  final void Function(BuildContext context, String url)? onLeave;
 
   @override
   Widget build(BuildContext context) {
@@ -171,6 +177,7 @@ class FoundPostSheet extends StatelessWidget {
             ]),
           ),
         ]),
+        if (note.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(note, style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant))),
         const SizedBox(height: 14),
         SensitiveCover(covered: h.sensitive, child: Align(alignment: AlignmentDirectional.centerStart, child: body)),
         if (FoundCounts.any(h)) Padding(padding: const EdgeInsets.only(top: 14), child: FoundCounts(hit: h, size: 13)),
@@ -193,7 +200,7 @@ class FoundPostSheet extends StatelessWidget {
               ),
             ),
           if (onOpenChat != null && h.url.isNotEmpty) const SizedBox(width: 10),
-          if (h.url.isNotEmpty) Expanded(child: OutlinedButton(onPressed: () => onLink(context, h.url), child: Text(exploreText(context, 'Open on $net', 'باز کردن در $net'), maxLines: 1, overflow: TextOverflow.ellipsis))),
+          if (h.url.isNotEmpty) Expanded(child: OutlinedButton(onPressed: () => (onLeave ?? onLink)(context, h.url), child: Text(exploreText(context, 'Open on $net', 'باز کردن در $net'), maxLines: 1, overflow: TextOverflow.ellipsis))),
         ]),
       ]),
     );

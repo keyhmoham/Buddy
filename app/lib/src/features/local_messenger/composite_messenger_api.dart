@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../../core/cache/read_cache.dart';
 import '../../core/network/messenger_api.dart';
 import '../../core/network/node_messenger_api.dart';
 import '../../data/models/messenger.dart';
@@ -15,7 +16,7 @@ import '../../data/models/reaction_choices.dart';
 /// A chat id that starts `lc_` (and a login process or id that starts `acct_`) belongs to the engine;
 /// everything else goes to the node exactly as before. Where a feature only exists on the node (groups,
 /// polls, agent access, plugins that draw messages), a chat on this device says so instead of failing oddly.
-class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder {
+class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, MessengerFinder, ChatSearcher {
   CompositeMessengerApi(this.node, this.hub);
   final NodeMessengerApi node;
   final LocalMessengerHub hub;
@@ -183,6 +184,28 @@ class CompositeMessengerApi implements MessengerApi, CachedMessengerReads, Messe
   @override
   Future<({List<BridgedMessage> messages, String next})> history(String chatId, {String before = '', int limit = 40}) =>
       isLocalChat(chatId) ? _guard(() => _local.history(chatId, before: before, limit: limit)) : node.history(chatId, before: before, limit: limit);
+
+  /// A chat on this device is read back here, a few pages for each ask, as the node does for a network without a search.
+  @override
+  Future<ChatMatches> searchChat(String chatId, String query, {String cursor = ''}) async {
+    if (!isLocalChat(chatId)) return node.searchChat(chatId, query, cursor: cursor);
+    final found = <BridgedMessage>[];
+    var before = cursor, until = 0;
+    for (var i = 0; i < 5 && found.length < 30; i++) {
+      final page = await _guard(() => _local.history(chatId, before: before, limit: 100));
+      for (final m in page.messages) {
+        if (until == 0 || m.ts < until) until = m.ts;
+        if (!m.redacted && !m.viewOnce && ReadCache.holdsWords('${m.body} ${m.media?.name ?? ''}', query)) found.add(m);
+      }
+      before = page.next == before || page.messages.isEmpty ? '' : page.next;
+      if (before.isEmpty) break;
+    }
+    found.sort((a, b) => b.ts.compareTo(a.ts));
+    return ChatMatches(messages: found, next: before, until: until);
+  }
+
+  @override
+  Future<MemberPage> searchMembers(String chatId, String query, {String cursor = ''}) => isLocalChat(chatId) ? Future.error(_nodeOnly) : node.searchMembers(chatId, query, cursor: cursor);
 
   @override
   Future<LibraryPage> library(String chatId, {String kind = 'all', String before = '', int limit = 60}) =>

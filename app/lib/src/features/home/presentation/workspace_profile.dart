@@ -7,8 +7,10 @@ void showAccountProfile(
   AppDependencies dependencies, {
   required String accountId,
   String handle = '',
-}) => _openEntityProfile(context, context.l10n.users, handle, dependencies, '', accountId);
+}) => _openEntityProfile(context, 'Users', handle, dependencies, '', accountId);
 
+/// [section] says what kind of thing it is, always by the same word: Users, Agents, Apps, Spaces or Rooms. It is never shown,
+/// so it is not translated.
 void _openEntityProfile(
   BuildContext context,
   String section,
@@ -18,7 +20,7 @@ void _openEntityProfile(
   String entityId = '',
 ]) {
   final profile = _EntityProfileScreen(
-    section: section == 'Spaces' ? context.l10n.workspaces : section,
+    section: section == 'Spaces' ? 'Workspaces' : section,
     title: title,
     dependencies: dependencies,
     spaceId: spaceId,
@@ -692,16 +694,16 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
                                     ),
                                   );
                                 }),
-                          const Spacer(),
-                          if (_canMessage) ...[
+                          const SizedBox(width: 12),
+                          // On a narrow page the second button goes under the first.
+                          Expanded(child: Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 6, children: [
+                          if (_canMessage)
                             OutlinedButton.icon(
                               key: const ValueKey('profile-message'),
                               onPressed: _busy ? null : _message,
                               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 17),
                               label: Text(exploreText(context, 'Message', 'پیام')),
                             ),
-                            const SizedBox(width: 8),
-                          ],
                           if (action != null)
                             FilledButton.icon(
                               onPressed: _busy ? null : _performAction,
@@ -721,6 +723,7 @@ class _EntityProfileScreenState extends State<_EntityProfileScreen> {
                                     ),
                               label: Text(action.$1),
                             ),
+                          ])),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -1153,7 +1156,7 @@ class _WorkspaceProfileDetail extends StatelessWidget {
                             Icons.forum_outlined,
                             onTap: () => _openEntityProfile(
                               context,
-                              context.l10n.rooms,
+                              'Rooms',
                               r,
                               deps,
                               space.id,
@@ -1239,7 +1242,7 @@ class _RoomProfileDetail extends StatelessWidget {
                       ? null
                       : () => _openEntityProfile(
                           context,
-                          context.l10n.workspaces,
+                          'Workspaces',
                           room.spaceName,
                           deps,
                           '',

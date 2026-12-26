@@ -289,11 +289,45 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('the chats of the messengers are found by name beside Buddy’s own, and open', (t) async {
+      api.chatList = [chatOf(title: 'Maya Tehran', activity: DateTime(2026, 3, 5).millisecondsSinceEpoch), chatOf(id: 'chat2', title: 'Someone else')];
+      await pump(t);
+      await type(t, 'maya', enter: false);
+      expect(find.text('Maya Tehran'), findsOneWidget);
+      expect(find.text('Maya Chen'), findsWidgets, reason: 'Buddy’s own chat');
+      expect(find.text('Someone else'), findsNothing);
+      expect(api.asked, isEmpty);
+      await t.tap(find.text('Maya Tehran'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(find.byType(BridgedRoomPage), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a network without a search says it looked at recent messages only, and an answer opens its chat at the message', (t) async {
+      api.platformList = [findPlatform('whatsapp', 'WhatsApp', const [FindOffer(kind: 'messages', scope: 'mine', recent: true)])];
+      api.long = [for (var i = 0; i < 90; i++) msg('m$i', 'message number $i', ts: 1000 + i)];
+      api.answers['whatsapp/messages'] = FindPage(hits: [Found(kind: 'messages', id: 'chat1', chatId: 'chat1', title: 'Dana', where: 'Dana', open: 'chat', message: api.long[10])]);
+      await pump(t, size: const Size(390, 900));
+      await type(t, 'number');
+      c.setScope(ExploreScope.messages);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('find-recent-note')), findsOneWidget);
+      await t.ensureVisible(find.textContaining('message number 10', findRichText: true).first);
+      await t.tap(find.textContaining('message number 10', findRichText: true).first);
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('found-open-chat')));
+      await t.pumpAndSettle();
+      expect(find.descendant(of: find.byType(BridgedRoomPage), matching: find.textContaining('message number 10', findRichText: true)).hitTestable(), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+    });
+
     testWidgets('a channel is looked at first: no read mark, no composer, a Join button; joining opens it for real', (t) async {
       final chat = BridgedChat(id: 'ch1', platform: 'telegram', title: 'Flutter news', kind: 'channel');
-      api.answers['telegram/channels'] = FindPage(hits: [channel('ch1', 'Flutter news')]);
-      api.peeks['ch1'] = FoundPeek(chat: chat, canJoin: true, canRead: true);
+      api.answers['telegram/channels'] = FindPage(hits: [channel('c77', 'Flutter news')]);
+      api.peeks['c77'] = FoundPeek(chat: chat, canJoin: true, canRead: true);
       api.messages['ch1'] = [msg('m1', 'Version 4 is out', chat: 'ch1')];
+      api.joins['c77'] = 'ch1';
       api.onJoin = (_) => api.chatList = [...api.chatList, chat];
       await pump(t, size: const Size(390, 1600));
       await type(t, 'flutter');
@@ -307,7 +341,7 @@ void main() {
       await t.tap(find.byKey(const ValueKey('join-found-chat')));
       await t.pump();
       await t.pump(const Duration(seconds: 1));
-      expect(api.joined, ['ch1']);
+      expect(api.joined, ['c77'], reason: 'the network knows it by the id it was found with, not by the id of the chat in Buddy');
       expect(find.text('Join channel'), findsNothing);
       expect(deps.messengers!.visitOf('ch1'), isNull);
       await t.pumpWidget(const SizedBox());

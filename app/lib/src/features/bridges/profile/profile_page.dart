@@ -110,7 +110,11 @@ class _ProfilePageState extends State<ProfilePage> {
     if (chat == null || _busy) return;
     setState(() => _busy = true);
     try {
-      final id = await widget.api.startDm(chat.platform, chat.loginId, widget.userId);
+      final api = widget.api;
+      // The node says how the network addresses the person; an older one takes the id the person has in the chat.
+      final id = p.messageTo.isNotEmpty && api is MessengerFinder
+          ? await (api as MessengerFinder).startFound(chat.platform, chat.loginId, p.messageTo)
+          : await api.startDm(chat.platform, chat.loginId, widget.userId);
       await widget.repo.refreshChats();
       if (!mounted) return;
       final open = widget.onMessage;

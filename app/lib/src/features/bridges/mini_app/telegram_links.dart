@@ -11,8 +11,7 @@ String? telegramMiniAppLink(Uri u) {
   final bot = parts[0];
   // Not a username: invites, channels by id, stickers, proxies, shares.
   if (!RegExp(r'^[A-Za-z][A-Za-z0-9_]{3,31}$').hasMatch(bot)) return null;
-  const reserved = {'joinchat', 'addstickers', 'addemoji', 'share', 'proxy', 'socks', 'login', 'iv', 'c', 'boost', 'giftcode', 'addlist', 'addtheme', 'setlanguage', 'confirmphone', 'invoice', 'm', 'contact', 'bg', 'msg'};
-  if (reserved.contains(bot.toLowerCase())) return null;
+  if (telegramReserved.contains(bot.toLowerCase())) return null;
   final start = u.queryParameters['startapp'];
   if (parts.length == 2) {
     final short = parts[1];
@@ -24,3 +23,6 @@ String? telegramMiniAppLink(Uri u) {
   if (!u.queryParameters.containsKey('startapp')) return null;
   return '$bot?startapp=${Uri.encodeQueryComponent(start ?? '')}';
 }
+
+/// The t.me addresses that lead to something else than an account.
+const telegramReserved = {'joinchat', 'addstickers', 'addemoji', 'share', 'proxy', 'socks', 'login', 'iv', 'c', 'boost', 'giftcode', 'addlist', 'addtheme', 'setlanguage', 'confirmphone', 'invoice', 'm', 'contact', 'bg', 'msg'};

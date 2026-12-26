@@ -1303,6 +1303,7 @@ class BridgedProfile {
     this.contact = false,
     this.blocked = false,
     this.canMessage = false,
+    this.messageTo = '',
     this.presence,
     this.members = 0,
     this.online = 0,
@@ -1341,6 +1342,9 @@ class BridgedProfile {
   final String warning;
   final bool contact;
   final bool blocked;
+
+  /// What opens a direct chat with this person, as `messenger.chat_start` takes it; empty from a node that does not say.
+  final String messageTo;
 
   /// The network opens a direct chat with this person from here.
   final bool canMessage;
@@ -1385,6 +1389,7 @@ class BridgedProfile {
       contact: _bool(p['contact']),
       blocked: _bool(p['blocked']),
       canMessage: _bool(p['can_message']),
+      messageTo: _str(p['message_to']),
       presence: p['presence'] is Map ? BridgedPresence.fromJson((p['presence'] as Map).cast<String, dynamic>()) : null,
       members: _int(p['members']),
       online: _int(p['online']),
@@ -1406,12 +1411,15 @@ class BridgedProfile {
 
 /// A group's page: details, members and what the person may do.
 class GroupDetails {
-  const GroupDetails({required this.chatId, required this.name, this.topic = '', this.avatar = '', this.members = const [], this.can = const GroupCan()});
+  const GroupDetails({required this.chatId, required this.name, this.topic = '', this.avatar = '', this.members = const [], this.partial = false, this.can = const GroupCan()});
   final String chatId;
   final String name;
   final String topic;
   final String avatar;
   final List<GroupMember> members;
+
+  /// The network gave only some of the members: the rest are found by searching.
+  final bool partial;
   final GroupCan can;
 
   factory GroupDetails.fromJson(Map<String, dynamic> j) {
@@ -1422,6 +1430,7 @@ class GroupDetails {
       topic: _str(g['topic']),
       avatar: _str(g['avatar']),
       members: _list(g['members'], GroupMember.fromJson),
+      partial: _bool(g['partial']),
       can: GroupCan.fromJson(j['can']),
     );
   }

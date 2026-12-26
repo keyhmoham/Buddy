@@ -94,6 +94,13 @@ void main() {
     expect(calls.where((c) => c.startsWith('history')), isEmpty, reason: 'a chat on this device never asks the node for its messages');
     await api.history('cloud-1');
     expect(calls.single, startsWith('history'));
+    // Searching in it reads it back here; the words go nowhere.
+    calls.clear();
+    final word = (await api.history(local)).messages.first.body.split(' ').first;
+    expect((await api.searchChat(local, word.toUpperCase())).messages, isNotEmpty);
+    expect((await api.searchChat(local, 'nothing like this')).messages, isEmpty);
+    expect(calls, isEmpty);
+    await expectLater(api.searchMembers(local, 'a'), throwsA(isA<GatewayException>()));
     await expectLater(api.startPoll(local, question: 'q', answers: ['a', 'b']), throwsA(isA<GatewayException>()));
     // Agent access, pin, mute and clear for a chat on this device are device-only settings.
     expect((await api.setAgentAccess(local, true)).agentAccess, isTrue);
