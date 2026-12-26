@@ -39,8 +39,8 @@ enum AppWindowClass {
   bool get isCompact => this == AppWindowClass.compact;
   bool get isMedium => this == AppWindowClass.medium;
 
-  /// Expanded and wider: enough room for a docked navigation rail.
-  bool get hasNavigationRail => index >= AppWindowClass.expanded.index;
+  /// Medium and wider: a tablet has room for a docked navigation rail.
+  bool get hasNavigationRail => index >= AppWindowClass.medium.index;
 
   /// Large and wider: a fixed pane beside one flexible pane.
   bool get hasSupportingPane => index >= AppWindowClass.large.index;
@@ -69,7 +69,7 @@ abstract final class Breakpoints {
   static const compact = 600.0;
   static const medium = 600.0;
 
-  /// Expanded window width: the desktop shell and navigation rail start here.
+  /// Expanded window width: pages open in a panel beside the page behind them.
   static const expanded = 840.0;
   static const large = 1200.0;
   static const extraLarge = 1600.0;

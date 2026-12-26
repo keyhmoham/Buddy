@@ -12,8 +12,8 @@ import 'breakpoints.dart';
 /// panes, and a 1200dp content cap so reading measure stays comfortable on
 /// large monitors.
 abstract final class AppLayout {
-  /// Collapsed navigation rail (M3 Expressive: 96dp, labels under icons).
-  static const double navigationRailWidth = 96;
+  /// The navigation rail: icons with their labels under them.
+  static const double navigationRailWidth = 84;
 
   /// Expanded navigation rail. Expressive range is 220–360; 280 is the default.
   static const double extendedNavigationRailWidth = 280;
@@ -253,10 +253,8 @@ class AppDestination {
   const AppDestination({
     required this.label,
     required this.icon,
-    required this.selectedIcon,
   });
 
   final String label;
   final IconData icon;
-  final IconData selectedIcon;
 }

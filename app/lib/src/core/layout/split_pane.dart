@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/theme/theme_surface.dart';
 import '../l10n/l10n.dart';
 import '../theme/app_icons.dart';
+import '../theme/design_palette.dart';
 
 /// What the person arranged on the desktop panes, kept on this device:
 /// each resizable pane's width, which side a desk sits on, and whether a
@@ -207,6 +208,15 @@ class _SplitPaneState extends State<SplitPane> {
   /// Where the width is while a drag is under way, before it is clamped.
   double _dragWidth = 0;
 
+  /// Whether the pointer or the focus is on the line. The app's own design
+  /// shows the grip and its buttons only then; a tap on the line shows them
+  /// where there is no pointer.
+  bool _near = false;
+
+  void _setNear(bool value) {
+    if (mounted && _near != value) setState(() => _near = value);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -244,6 +254,7 @@ class _SplitPaneState extends State<SplitPane> {
         // A hidden pane is still laid out at the width it will come back at,
         // so its content never squeezes while it is away.
         final side = _sideWidth(total);
+        final quiet = context.flatDesign && !_near;
 
         // Both panes are always children of one Stack, in a fixed order, so
         // moving or hiding either keeps its State.
@@ -301,6 +312,9 @@ class _SplitPaneState extends State<SplitPane> {
                     : total - side - _line / 2 - _grab / 2,
                 width: _grab,
                 child: _Seam(
+                  quiet: quiet,
+                  onNear: _setNear,
+                  onTap: () => _setNear(!_near),
                   label: widget.sideLabel,
                   value: side,
                   sideLeading: leading,
@@ -327,22 +341,36 @@ class _SplitPaneState extends State<SplitPane> {
                     ? side + _line / 2 - _SeamButton.size / 2
                     : total - side - _line / 2 - _SeamButton.size / 2,
                 width: _SeamButton.size,
-                child: Center(
-                  child: _SeamActions(
-                    sideLeading: leading,
-                    label: widget.sideLabel,
-                    onHide: widget.collapsible
-                        ? () => _layout.setFlag(
-                            '${widget.storageKey}.hidden',
-                            true,
-                          )
-                        : null,
-                    onSwap: widget.swappable
-                        ? () => _layout.setFlag(
-                            '${widget.storageKey}.swapped',
-                            !swapped,
-                          )
-                        : null,
+                child: IgnorePointer(
+                  ignoring: quiet,
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 120),
+                    opacity: quiet ? 0 : 1,
+                    child: Center(
+                      child: MouseRegion(
+                        onEnter: (_) => _setNear(true),
+                        onExit: (_) => _setNear(false),
+                        child: _SeamActions(
+                          sideLeading: leading,
+                          label: widget.sideLabel,
+                          onHide: widget.collapsible
+                              ? () {
+                                  _near = false;
+                                  _layout.setFlag(
+                                    '${widget.storageKey}.hidden',
+                                    true,
+                                  );
+                                }
+                              : null,
+                          onSwap: widget.swappable
+                              ? () => _layout.setFlag(
+                                  '${widget.storageKey}.swapped',
+                                  !swapped,
+                                )
+                              : null,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -357,6 +385,9 @@ class _SplitPaneState extends State<SplitPane> {
 /// centered vertically on it.
 class _Seam extends StatefulWidget {
   const _Seam({
+    required this.quiet,
+    required this.onNear,
+    required this.onTap,
     required this.label,
     required this.value,
     required this.sideLeading,
@@ -367,6 +398,10 @@ class _Seam extends StatefulWidget {
     required this.onReset,
   });
 
+  /// Only the line, without its grip.
+  final bool quiet;
+  final ValueChanged<bool> onNear;
+  final VoidCallback onTap;
   final String label;
   final double value;
 
@@ -427,11 +462,20 @@ class _SeamState extends State<_Seam> {
       onDecrease: () => widget.onNudge(-_SplitPaneState._keyStep),
       child: Focus(
         onKeyEvent: _onKey,
-        onFocusChange: (value) => setState(() => _focused = value),
+        onFocusChange: (value) {
+          setState(() => _focused = value);
+          widget.onNear(value);
+        },
         child: MouseRegion(
           cursor: SystemMouseCursors.resizeColumn,
-          onEnter: (_) => setState(() => _hover = true),
-          onExit: (_) => setState(() => _hover = false),
+          onEnter: (_) {
+            setState(() => _hover = true);
+            widget.onNear(true);
+          },
+          onExit: (_) {
+            setState(() => _hover = false);
+            if (!_dragging) widget.onNear(false);
+          },
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             // The line follows the pointer from the first pixel, not from
@@ -452,6 +496,7 @@ class _SeamState extends State<_Seam> {
               setState(() => _dragging = false);
               widget.onDragEnd();
             },
+            onTap: widget.onTap,
             onDoubleTap: widget.onReset,
             child: Stack(
               alignment: Alignment.center,
@@ -462,10 +507,13 @@ class _SeamState extends State<_Seam> {
                   width: _active ? 3 : 1,
                   color: _active
                       ? scheme.primary.withValues(alpha: _dragging ? .9 : .6)
+                      : context.flatDesign
+                      ? context.palette.paneLine
                       : scheme.outlineVariant.withValues(alpha: .5),
                 ),
                 // The grip, dead center on the line.
-                AnimatedContainer(
+                if (!widget.quiet || _active)
+                  AnimatedContainer(
                   duration: const Duration(milliseconds: 120),
                   width: 5,
                   height: 40,

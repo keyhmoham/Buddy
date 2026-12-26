@@ -143,9 +143,9 @@ class _SegmentedTabBarState extends State<SegmentedTabBar>
         final iconSz = (tokens?.language.iconSize ?? 22) - 5;
         final liquid = LiquidGlassStyle.enabled(context);
         final indicator = AppFab.tabIndicatorOf(scheme, tokens: tokens);
-        // A phone's bar runs from edge to edge of the page.
-        final fill = constraints.hasBoundedWidth &&
-            MediaQuery.sizeOf(context).width < Breakpoints.compact;
+        // On a phone, and in a pane as narrow as one, the bar runs from edge
+        // to edge.
+        final fill = constraints.maxWidth < Breakpoints.compact;
         return Container(
           constraints: BoxConstraints(
             minWidth: fill ? constraints.maxWidth : 0,

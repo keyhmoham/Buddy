@@ -1,3 +1,5 @@
+import 'dart:async';
+import '../../core/utils/active_timer.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_dependencies.dart';
@@ -15,6 +17,69 @@ import 'overlay_panels.dart';
 import 'panel_empty.dart';
 import 'segmented_tab_bar.dart';
 import 'skeleton.dart';
+
+/// The way to the notifications from the top of a page, with how many are
+/// unread.
+class NotificationsBell extends StatefulWidget {
+  const NotificationsBell({
+    super.key,
+    required this.dependencies,
+    this.onOpenSpace,
+  });
+
+  final AppDependencies dependencies;
+  final ValueChanged<String>? onOpenSpace;
+
+  @override
+  State<NotificationsBell> createState() => _NotificationsBellState();
+}
+
+class _NotificationsBellState extends State<NotificationsBell> {
+  int _unread = 0;
+  Timer? _poll;
+
+  @override
+  void initState() {
+    super.initState();
+    _poll = ActiveTimer.periodic(const Duration(seconds: 10), (_) => _load());
+    unawaited(_load());
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final page = await widget.dependencies.service.fetchNotifications(
+        limit: 1,
+      );
+      if (mounted && page.unread != _unread) {
+        setState(() => _unread = page.unread);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _open() async {
+    setState(() => _unread = 0);
+    await showNotificationsMenu(
+      context,
+      widget.dependencies,
+      onOpenSpace: widget.onOpenSpace,
+    );
+    if (mounted) unawaited(_load());
+  }
+
+  @override
+  Widget build(BuildContext context) => RoundAction(
+    icon: AppIcons.bell,
+    tooltip: context.l10n.notifications,
+    count: _unread,
+    onPressed: _open,
+  );
+}
 
 /// Opens the latest notifications. On desktop it is a full-height sheet stuck
 /// to the leading edge; on phones it is a bottom sheet.
@@ -48,9 +113,14 @@ Future<void> showNotificationsMenu(
       width: 400,
       edge: DockedEdge.leading,
       barrierLabel: context.l10n.closeNotifications,
-      builder: (panelContext) => _NotificationsBody(
-        dependencies: dependencies,
-        onSelect: (n) => Navigator.pop(panelContext, n),
+      builder: (panelContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: _NotificationsBody(
+            dependencies: dependencies,
+            onSelect: (n) => Navigator.pop(panelContext, n),
+          ),
+        ),
       ),
     );
   }

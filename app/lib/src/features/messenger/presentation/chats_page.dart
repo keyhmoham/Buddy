@@ -1,3 +1,4 @@
+import '../../../shared/widgets/notifications_menu.dart';
 import 'package:flutter/material.dart';
 
 import '../../../app_dependencies.dart';
@@ -23,6 +24,7 @@ class ChatsPage extends StatefulWidget {
     required this.dependencies,
     this.onOpenSpaceRoom,
     this.onOpenWorkspace,
+    this.assistantAsks,
   });
 
   final AppDependencies dependencies;
@@ -39,6 +41,9 @@ class ChatsPage extends StatefulWidget {
   /// Opens a newly created workspace.
   final ValueChanged<String>? onOpenWorkspace;
 
+  /// Rings when the rail's assistant button is pressed.
+  final Listenable? assistantAsks;
+
   @override
   State<ChatsPage> createState() => _ChatsPageState();
 }
@@ -48,6 +53,31 @@ class _ChatsPageState extends State<ChatsPage> {
 
   /// A space opened from this list, shown beside it like a direct chat.
   ({String spaceId, String spaceName, String roomName, String roomId})? _space;
+
+  bool _split = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.assistantAsks?.addListener(_onAssistantAsked);
+  }
+
+  @override
+  void dispose() {
+    widget.assistantAsks?.removeListener(_onAssistantAsked);
+    super.dispose();
+  }
+
+  /// The assistant opens beside the list, or over it where there is no room.
+  Future<void> _onAssistantAsked() async {
+    final chat = await openAssistantChat(context, widget.dependencies);
+    if (!mounted || chat == null) return;
+    if (!_split) return showChat(context, widget.dependencies, chat);
+    setState(() {
+      _space = null;
+      _selected = chat;
+    });
+  }
 
   void _openHere(
     String spaceId,
@@ -71,7 +101,12 @@ class _ChatsPageState extends State<ChatsPage> {
     final size = MediaQuery.sizeOf(context);
     final split =
         !AppHeightClass.fromHeight(size.height).isCompact && size.width >= 720;
+    _split = split;
     final list = MessengerPanel(
+      bell: NotificationsBell(
+        dependencies: widget.dependencies,
+        onOpenSpace: widget.onOpenWorkspace,
+      ),
       dependencies: widget.dependencies,
       embedded: true,
       onOpenSpaceRoom: split && widget.onOpenSpaceRoom != null

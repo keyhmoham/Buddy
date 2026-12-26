@@ -1072,7 +1072,9 @@ Future<T?> showDockedPanel<T>({
   bool barrierDismissible = true,
   String barrierLabel = 'Close panel',
 }) {
-  final fromRight = edge == DockedEdge.trailing;
+  // Beside the page's end, whichever way the page runs.
+  final rtl = Directionality.of(context) == TextDirection.rtl;
+  final fromRight = (edge == DockedEdge.trailing) != rtl;
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
@@ -1083,19 +1085,23 @@ Future<T?> showDockedPanel<T>({
       final size = MediaQuery.sizeOf(routeContext);
       final panelWidth = math.min(width, size.width);
       final full = panelWidth >= size.width - 1;
-      final onTrailing = edge == DockedEdge.trailing;
+      final onTrailing = fromRight;
+      final flat = routeContext.flatDesign;
+      final corner = Radius.circular(flat ? 28 : 16);
       final radius = full
           ? BorderRadius.zero
           : BorderRadius.horizontal(
-              left: onTrailing ? const Radius.circular(16) : Radius.zero,
-              right: onTrailing ? Radius.zero : const Radius.circular(16),
+              left: onTrailing ? corner : Radius.zero,
+              right: onTrailing ? Radius.zero : corner,
             );
       final edgeLine = routeContext.surfaceEdge(SurfaceRole.overlay);
       // The slide child is the panel, so Offset(1, 0) travels [panelWidth],
       // not the window.
       Widget panel = Material(
-        color: routeContext.surfaceColor(SurfaceRole.overlay),
-        elevation: 1,
+        color: flat
+            ? routeContext.palette.page
+            : routeContext.surfaceColor(SurfaceRole.overlay),
+        elevation: flat ? 0 : 1,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: radius),
         clipBehavior: Clip.antiAlias,
@@ -1104,7 +1110,7 @@ Future<T?> showDockedPanel<T>({
           height: size.height,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              border: full
+              border: full || flat
                   ? null
                   : Border(
                       left: onTrailing ? edgeLine : BorderSide.none,

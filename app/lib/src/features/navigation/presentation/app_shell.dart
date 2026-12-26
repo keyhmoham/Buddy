@@ -1,41 +1,38 @@
+import '../../messenger/presentation/chat_page.dart';
+import '../../../shared/widgets/notifications_menu.dart';
+import '../../desk/presentation/widgets_library.dart';
+import '../../../shared/pet/decillion_look.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../app_dependencies.dart';
-import '../../../core/deferred/deferred_loader.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/layout/app_layout.dart';
 import '../../../core/layout/breakpoints.dart';
+import '../../../core/theme/shell_layout.dart';
+import '../../../shared/widgets/theme_slot_host.dart';
 import '../../../core/theme/app_icons.dart';
 import '../../../core/theme/app_text.dart';
-import '../../../core/theme/halo_ring_cache.dart';
-import '../../../core/theme/theme_chrome.dart';
+import '../../../core/theme/design_palette.dart';
 import '../../../core/theme/theme_surface.dart';
-import '../../../shared/widgets/avatar_face.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/profile_menu.dart';
-import '../../../shared/widgets/sky_ui.dart';
 import '../../assistant/assistant.dart';
 import '../../gadgets/presentation/gadgets_controller.dart';
 import '../../home/presentation/workspace_entry.dart' as workspace_entry;
 import '../../messenger/presentation/chats_page.dart';
 import '../../search_feed/presentation/rich_post_content.dart';
 import '../../search_feed/presentation/search_feed_screen.dart';
-import '../../settings/presentation/settings_screen.dart'
-    deferred as settings_ui;
-import 'deferred_destination.dart';
 
-/// The store, settings and workspace libraries load on first use.
-final _settingsLibrary = DeferredLoader(() => settings_ui.loadLibrary());
-
-enum _ShellDestination { home, chats, settings }
+enum _ShellDestination { chats, explore, you }
 
 /// Root shell.
 ///
 /// Compact windows keep the existing phone shell (bottom pill navigation).
-/// Expanded and wider windows get a collapsed Material 3 navigation rail
-/// (icons with labels underneath, no expand control) and render every
+/// Tablets and wider windows get a navigation rail (the assistant, then icons
+/// with their labels underneath) and render every
 /// destination inside the content pane, so navigation, back behaviour and
 /// window-size class stay consistent on desktop.
 class AppShell extends StatefulWidget {
@@ -63,8 +60,29 @@ class _AppShellState extends State<AppShell> {
   int _workspaceEpoch = 0;
 
   /// Desktop destination and whether a space is open inside the shell.
-  _ShellDestination _destination = _ShellDestination.home;
+  _ShellDestination _destination = _ShellDestination.explore;
   bool _inWorkspace = false;
+
+  /// Rings the page that is showing, so it opens the assistant in its own
+  /// place.
+  final _assistantAsks = _Bell();
+
+  @override
+  void dispose() {
+    _assistantAsks.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openAssistant() async {
+    if (!_inWorkspace && _destination != _ShellDestination.you) {
+      _assistantAsks.ring();
+      return;
+    }
+    final chat = await openAssistantChat(context, widget.dependencies);
+    if (mounted && chat != null) {
+      await showChat(context, widget.dependencies, chat);
+    }
+  }
 
   @override
   void initState() {
@@ -266,7 +284,7 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final windowClass = AppWindowClass.of(context);
     if (!windowClass.hasNavigationRail) {
-      // Compact / medium: the phone shell owns its own bottom navigation.
+      // Compact: the phone shell owns its own bottom navigation.
       return SearchFeedScreen(
         key: ValueKey('search-feed-$_workspace-$_mobileTab'),
         dependencies: widget.dependencies,
@@ -284,7 +302,7 @@ class _AppShellState extends State<AppShell> {
         selectedIndex: _selectedDestination,
         onDestinationSelected: _selectDestination,
         onSearch: _openSearch,
-        dependencies: widget.dependencies,
+        onAssistant: () => unawaited(_openAssistant()),
         body: AppContentMedia(child: _desktopBody(windowClass)),
       ),
     );
@@ -305,12 +323,13 @@ class _AppShellState extends State<AppShell> {
       );
     }
     switch (_destination) {
-      case _ShellDestination.home:
+      case _ShellDestination.explore:
         return SearchFeedScreen(
           key: ValueKey('search-feed-desktop-$_workspace'),
           dependencies: widget.dependencies,
           workspace: _workspace,
           desktopShell: true,
+          assistantAsks: _assistantAsks,
           onOpenWorkspace: _openWorkspace,
           onOpenSpaceRoom: (spaceId, spaceName, roomName, roomId) =>
               _openWorkspaceRoom(spaceId, spaceName, roomName, roomId),
@@ -321,50 +340,68 @@ class _AppShellState extends State<AppShell> {
           dependencies: widget.dependencies,
           onOpenSpaceRoom: _openWorkspaceRoom,
           onOpenWorkspace: _openWorkspace,
+          assistantAsks: _assistantAsks,
         );
-      case _ShellDestination.settings:
-        return DeferredDestination(
-          loader: _settingsLibrary,
-          builder: (_) =>
-              settings_ui.SettingsScreen(dependencies: widget.dependencies),
+      case _ShellDestination.you:
+        return ListenableBuilder(
+          listenable: widget.dependencies.sessionController,
+          builder: (context, _) => ColoredBox(
+            color: context.surfaceColor(SurfaceRole.page),
+            child: ThemeSlotHost(
+              slot: FeatureSlots.homeYou,
+              child: YouSettingsTab(
+                dependencies: widget.dependencies,
+                topInset: 0,
+                bottomInset: 32,
+                paneTop: PageTop(
+                  title: context.l10n.you,
+                  actions: [
+                    NotificationsBell(
+                      dependencies: widget.dependencies,
+                      onOpenSpace: _openWorkspace,
+                    ),
+                  ],
+                ),
+                onOpenWidgets: () => unawaited(
+                  showWidgetsLibrary(
+                    context,
+                    widget.dependencies,
+                    onOpenSpace: _openWorkspace,
+                  ),
+                ),
+              ),
+            ),
+          ),
         );
     }
   }
 }
 
-/// The desktop shell: a docked Material 3 navigation rail around the
+class _Bell extends ChangeNotifier {
+  void ring() => notifyListeners();
+}
+
+/// The wide shell: a docked navigation rail around the
 /// destination body, with standard keyboard shortcuts.
 class _DesktopShell extends StatelessWidget {
   const _DesktopShell({
     required this.selectedIndex,
     required this.onDestinationSelected,
     required this.onSearch,
-    required this.dependencies,
+    required this.onAssistant,
     required this.body,
   });
 
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
   final VoidCallback onSearch;
-  final AppDependencies dependencies;
+  final VoidCallback onAssistant;
   final Widget body;
 
   static List<AppDestination> get _destinations => <AppDestination>[
-    AppDestination(
-      label: appL10n.data('Home'),
-      icon: AppIcons.house,
-      selectedIcon: AppIcons.house,
-    ),
-    AppDestination(
-      label: appL10n.data('Chats'),
-      icon: AppIcons.messagesSquare,
-      selectedIcon: AppIcons.messagesSquare,
-    ),
-    AppDestination(
-      label: appL10n.data('Settings'),
-      icon: AppIcons.settings,
-      selectedIcon: AppIcons.settings,
-    ),
+    AppDestination(label: appL10n.chats, icon: AppIcons.chat),
+    AppDestination(label: appL10n.explore, icon: AppIcons.compass),
+    AppDestination(label: appL10n.you, icon: AppIcons.person),
   ];
 
   Map<ShortcutActivator, VoidCallback> get _shortcuts {
@@ -372,9 +409,9 @@ class _DesktopShell extends StatelessWidget {
       const SingleActivator(LogicalKeyboardKey.keyK, meta: true): onSearch,
       const SingleActivator(LogicalKeyboardKey.keyK, control: true): onSearch,
       const SingleActivator(LogicalKeyboardKey.comma, meta: true): () =>
-          onDestinationSelected(_ShellDestination.settings.index),
+          onDestinationSelected(_ShellDestination.you.index),
       const SingleActivator(LogicalKeyboardKey.comma, control: true): () =>
-          onDestinationSelected(_ShellDestination.settings.index),
+          onDestinationSelected(_ShellDestination.you.index),
     };
     for (var i = 0; i < _destinations.length; i++) {
       final index = i;
@@ -395,7 +432,6 @@ class _DesktopShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return CallbackShortcuts(
       bindings: _shortcuts,
       child: Focus(
@@ -405,33 +441,11 @@ class _DesktopShell extends StatelessWidget {
           body: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              NavigationRail(
+              AppRail(
+                destinations: _destinations,
                 selectedIndex: selectedIndex,
-                onDestinationSelected: onDestinationSelected,
-                extended: false,
-                minWidth: AppLayout.navigationRailWidth,
-                groupAlignment: -1,
-                labelType: NavigationRailLabelType.all,
-                backgroundColor: context.surfaceColor(SurfaceRole.pane),
-                indicatorShape: const StadiumBorder(),
-                leadingAtTop: true,
-                trailingAtBottom: true,
-                leading: const SizedBox(height: 12),
-                trailing: _RailFooter(dependencies: dependencies),
-                destinations: [
-                  for (final destination in _destinations)
-                    NavigationRailDestination(
-                      icon: Icon(destination.icon),
-                      selectedIcon: Icon(destination.selectedIcon),
-                      label: Text(destination.label),
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                    ),
-                ],
-              ),
-              VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: scheme.outlineVariant,
+                onSelect: onDestinationSelected,
+                onAssistant: onAssistant,
               ),
               Expanded(child: body),
             ],
@@ -442,58 +456,127 @@ class _DesktopShell extends StatelessWidget {
   }
 }
 
-class _RailFooter extends StatelessWidget {
-  const _RailFooter({required this.dependencies});
+/// The places of the app at the side of a tablet or a desktop window, with the
+/// assistant over them.
+class AppRail extends StatelessWidget {
+  const AppRail({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.onAssistant,
+  });
 
-  final AppDependencies dependencies;
+  final List<AppDestination> destinations;
+  final int selectedIndex;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onAssistant;
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: dependencies.sessionController,
-      builder: (context, _) {
-        final scheme = Theme.of(context).colorScheme;
-        final session = dependencies.sessionController.session;
-        final handle = session?.handle ?? '';
-        final initial = handle.isEmpty ? '?' : handle[0].toUpperCase();
-        final accountId = session?.accountId ?? '';
-        final picture = dependencies.service.avatarImage(
-          dependencies.sessionController.avatar,
-        );
-        const size = 36.0;
-        final corners = context.avatarBorderRadius(size);
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Tooltip(
-            message: handle.isEmpty ? context.l10n.account : '@$handle',
-            child: InkWell(
-              onTap: () =>
-                  showProfileMenu(context, dependencies, anchor: context),
-              customBorder: RoundedRectangleBorder(borderRadius: corners),
-              child: HaloRing(
-                pad: 1.6,
-                identity: HaloRingCache.person(accountId),
-                borderRadius: corners,
-                child: AvatarFace(
-                  size: size,
-                  borderRadius: corners,
-                  backgroundColor: scheme.primary.withValues(alpha: .18),
-                  foregroundImage: picture,
-                  onImageError: picture == null ? null : (_, __) {},
-                  child: Text(
-                    initial,
-                    style: TextStyle(
-                      fontSize: AppText.body,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.primary,
+    final p = context.palette;
+    return Material(
+      color: context.surfaceColor(SurfaceRole.pane),
+      child: Container(
+        width: AppLayout.navigationRailWidth,
+        decoration: BoxDecoration(
+          border: BorderDirectional(end: BorderSide(color: p.paneLine)),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(top: 16, bottom: 16),
+            child: Column(
+              spacing: 14,
+              children: [
+                Tooltip(
+                  message: appL10n.data('Assistant'),
+                  child: Semantics(
+                    button: true,
+                    label: appL10n.data('Assistant'),
+                    excludeSemantics: true,
+                    child: Material(
+                      key: const ValueKey('rail-assistant'),
+                      color: p.card,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onAssistant,
+                        child: const SizedBox.square(
+                          dimension: 52,
+                          child: Center(child: DecillionPet(size: 38)),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+                for (final (i, d) in destinations.indexed)
+                  _RailItem(
+                    destination: d,
+                    selected: i == selectedIndex,
+                    onTap: () => onSelect(i),
+                  ),
+              ],
             ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+}
+
+class _RailItem extends StatelessWidget {
+  const _RailItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final ink = selected ? p.onSoft : p.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: destination.label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          width: 72,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 56,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: selected ? p.soft : p.soft.withValues(alpha: 0),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Icon(destination.icon, size: 22, color: ink),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                destination.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: AppText.small,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: ink,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

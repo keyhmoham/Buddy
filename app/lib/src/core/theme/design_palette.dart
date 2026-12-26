@@ -25,6 +25,7 @@ class DesignPalette {
     required this.onSoft,
     required this.ask,
     required this.divider,
+    required this.paneLine,
     required this.outline,
     required this.avatar,
     required this.onAvatar,
@@ -63,6 +64,9 @@ class DesignPalette {
 
   /// Between two rows, and around a chip.
   final Color divider, outline;
+
+  /// Between two panes of a wide window, and beside its rail.
+  final Color paneLine;
   final Color avatar, onAvatar;
   final Color unread, onUnread;
 
@@ -105,6 +109,7 @@ class DesignPalette {
     onSoft: Color(0xFF075E56),
     ask: Color(0xFFE3F0EE),
     divider: Color(0xFFE8EBEB),
+    paneLine: Color(0xFFE2E7E6),
     outline: Color(0xFFC5CFCD),
     avatar: Color(0xFFD9E7E5),
     onAvatar: Color(0xFF245F59),
@@ -138,6 +143,7 @@ class DesignPalette {
     onSoft: Color(0xFF8FE0D6),
     ask: Color(0xFF12302C),
     divider: Color(0xFF2A3331),
+    paneLine: Color(0xFF2A3331),
     outline: Color(0xFF3A4543),
     avatar: Color(0xFF22403C),
     onAvatar: Color(0xFFA5DDD5),
@@ -189,6 +195,7 @@ class DesignPalette {
       onSoft: on(soft, base.onSoft),
       ask: turn(base.ask),
       divider: turn(base.divider),
+      paneLine: turn(base.paneLine),
       outline: turn(base.outline),
       avatar: turn(base.avatar),
       onAvatar: on(turn(base.avatar), base.onAvatar),
@@ -239,6 +246,7 @@ class DesignPalette {
         card,
       ),
       divider: scheme.outlineVariant.withValues(alpha: .55),
+      paneLine: scheme.outlineVariant,
       outline: scheme.outlineVariant,
       avatar: scheme.secondaryContainer,
       onAvatar: scheme.onSecondaryContainer,

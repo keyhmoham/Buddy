@@ -10,6 +10,9 @@ import '../glass_surface.dart';
 
 /// Sizes of a chat's page.
 abstract final class ChatMetrics {
+  /// The messages of a wide pane are at most this wide.
+  static const double column = 640;
+
   /// The parts of the header, and the space over them and beside them.
   static const island = 52.0, islandTop = 10.0, side = 12.0;
 

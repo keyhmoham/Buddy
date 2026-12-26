@@ -77,9 +77,13 @@ class YouSettingsTab extends StatefulWidget {
     required this.topInset,
     required this.bottomInset,
     this.onOpenWidgets,
+    this.paneTop,
   });
 
   final AppDependencies dependencies;
+
+  /// See [SettingsScreen.paneTop].
+  final Widget? paneTop;
   final double topInset;
   final double bottomInset;
 
@@ -123,6 +127,7 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
     }
     final deps = widget.dependencies;
     return settings_ui.SettingsScreen(
+      paneTop: widget.paneTop,
       dependencies: deps,
       embedded: true,
       topInset: widget.topInset,

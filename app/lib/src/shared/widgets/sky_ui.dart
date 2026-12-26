@@ -1180,6 +1180,7 @@ class QuietTile extends StatelessWidget implements SubtitledRow {
     this.trailing,
     this.danger = false,
     this.warning = false,
+    this.selected = false,
   });
 
   final IconData? icon;
@@ -1188,6 +1189,9 @@ class QuietTile extends StatelessWidget implements SubtitledRow {
   final String? subtitle;
   final VoidCallback? onTap;
   final Widget? trailing;
+
+  /// Its page is the one open beside the list.
+  final bool selected;
 
   /// Takes something away: red, with no square behind the icon.
   final bool danger;
@@ -1207,7 +1211,7 @@ class QuietTile extends StatelessWidget implements SubtitledRow {
         ? Icon(icon, size: 20, color: p.danger)
         : IconTile(icon, size: line.isEmpty ? 36 : 44, warning: warning);
     if (wide && lead != null) lead = SizedBox(width: 44, child: Center(child: lead));
-    return AppRow(
+    final row = AppRow(
       title: label,
       titleColor: danger ? p.danger : null,
       minHeight: line.isEmpty ? 56 : AppMetrics.row,
@@ -1222,6 +1226,11 @@ class QuietTile extends StatelessWidget implements SubtitledRow {
             ),
       end: trailing ?? (onTap == null || danger ? null : const RowArrow()),
       onTap: onTap,
+    );
+    if (!selected) return row;
+    return Semantics(
+      selected: true,
+      child: Ink(color: p.soft, child: row),
     );
   }
 }

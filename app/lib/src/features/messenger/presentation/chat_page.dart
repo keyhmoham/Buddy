@@ -61,6 +61,36 @@ Future<void> loadChatScreens() async {
   await _dmDesk.ensure();
 }
 
+/// A page with a pane for the chat a person opens on it. Below this, [showChat]
+/// puts a direct or messenger chat in that pane instead of over the page.
+class ChatBeside extends InheritedWidget {
+  const ChatBeside({super.key, required this.show, required super.child});
+
+  final ValueChanged<ChatSummary> show;
+
+  @override
+  bool updateShouldNotify(ChatBeside oldWidget) => false;
+}
+
+/// The assistant's chat, or null after saying that it could not be opened.
+Future<ChatSummary?> openAssistantChat(
+  BuildContext context,
+  AppDependencies dependencies,
+) async {
+  try {
+    return await dependencies.service.openSaved();
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.couldNotOpenDecillionAssistant3('$e')),
+        ),
+      );
+    }
+    return null;
+  }
+}
+
 /// Opens [chat]: on a wide screen a direct chat (or personal Buddy) is a
 /// full-height sheet stuck to the trailing edge; project rooms and compact
 /// widths keep a full-page push
@@ -70,6 +100,11 @@ Future<void> showChat(
   AppDependencies dependencies,
   ChatSummary chat,
 ) {
+  final beside = context.getInheritedWidgetOfExactType<ChatBeside>();
+  if (beside != null && (chat.isBridged || chat.direct)) {
+    beside.show(chat);
+    return Future.value();
+  }
   // A chat on another messenger has its own page, opened the same way.
   if (chat.isBridged) {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;

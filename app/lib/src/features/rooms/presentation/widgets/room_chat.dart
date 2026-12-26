@@ -2147,15 +2147,21 @@ class _RoomChatState extends State<RoomChat> {
   Widget _messageList({
     required EdgeInsets padding,
     required List<Widget> children,
-  }) {
-    return _ChatList(
-      atEnd: context.flatDesign,
-      controller: _chatScroll,
-      cacheExtent: _messageCacheExtent,
-      padding: padding,
-      children: children,
-    );
-  }
+  }) => LayoutBuilder(
+    builder: (context, box) {
+      // A wide pane keeps the talk in one column that is easy to read.
+      final spare = (box.maxWidth - ChatMetrics.column) / 2;
+      return _ChatList(
+        atEnd: context.flatDesign,
+        controller: _chatScroll,
+        cacheExtent: _messageCacheExtent,
+        padding: context.flatDesign && spare > padding.left
+            ? padding.copyWith(left: spare, right: spare)
+            : padding,
+        children: children,
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) {

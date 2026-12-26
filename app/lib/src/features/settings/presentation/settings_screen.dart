@@ -71,6 +71,7 @@ class SettingsScreen extends StatefulWidget {
     this.onOpenDeveloper,
     this.onLogOut,
     this.profileItems = const [],
+    this.paneTop,
   }) : _only = null;
 
   /// One settings page on its own (Back leaves it): what a row of the
@@ -84,6 +85,7 @@ class SettingsScreen extends StatefulWidget {
        bottomInset = 0,
        onOpenDeveloper = null,
        onLogOut = null,
+       paneTop = null,
        profileItems = const [];
 
   final AppDependencies? dependencies;
@@ -105,6 +107,10 @@ class SettingsScreen extends StatefulWidget {
 
   /// Extra rows for the embedded hub (theme-declared profile pages).
   final List<Widget> profileItems;
+
+  /// The title over the embedded hub where it is a page beside the rail. A
+  /// wide window then opens the rows beside the hub.
+  final Widget? paneTop;
 
   final _SettingsPane? _only;
 
@@ -322,13 +328,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       );
     }
-    if (widget.embedded) {
+    final paneTop = widget.paneTop;
+    if (widget.embedded && !(split && paneTop != null)) {
       return LayoutBuilder(
-        builder: (context, box) => _buildHub(
-          context,
-          math.max(box.maxWidth < 600 ? 16.0 : windowClass.margin, (box.maxWidth - 840) / 2),
-          isAdmin,
-        ),
+        builder: (context, box) {
+          if (paneTop == null) {
+            return _buildHub(
+              context,
+              math.max(box.maxWidth < 600 ? 16.0 : windowClass.margin, (box.maxWidth - 840) / 2),
+              isAdmin,
+            );
+          }
+          final pad = math.max(AppMetrics.gutter, (box.maxWidth - 640) / 2);
+          return _hubPane(context, pad, isAdmin, paneTop);
+        },
       );
     }
     if (widget.openMessengers) {
@@ -348,43 +361,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (!split) return _buildMobile(context, side, isAdmin);
 
-    final page = Scaffold(
-      backgroundColor: context.surfaceColor(SurfaceRole.page),
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                side,
-                AppSpacing.lg,
-                side,
-                AppSpacing.md,
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _SettingsNav.labelOf(_pane),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+    final page = SafeArea(
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final pad = math.max(AppMetrics.gutter, (box.maxWidth - 640) / 2);
+          return CustomScrollView(
+            key: ValueKey(_pane),
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad, AppMetrics.barTop, pad, 0),
+                sliver: SliverToBoxAdapter(
+                  child: PageTop(
+                    title: _titleOf(_pane),
+                    actions: [
+                      if (_pane == _SettingsPane.messengers)
+                        goToAddMessenger(context, _addMessenger),
+                      if (_refreshable.contains(_pane))
+                        RoundAction(
+                          icon: AppIcons.refreshCw,
+                          tooltip: context.l10n.refresh,
+                          onPressed: _refresh.refreshAll,
+                        ),
+                    ],
                   ),
-                  if (_pane == _SettingsPane.messengers)
-                    goToAddMessenger(context, _addMessenger),
-                  if (_refreshable.contains(_pane))
-                    IconButton(
-                      tooltip: context.l10n.refresh,
-                      onPressed: _refresh.refreshAll,
-                      icon: const Icon(AppIcons.refreshCw),
-                    ),
-                ],
+                ),
               ),
-            ),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(side, 0, side, AppSpacing.xl),
-            sliver: SliverList.list(children: [_paneBody(_pane, split: true)]),
-          ),
-        ],
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(pad, 0, pad, AppSpacing.xl),
+                sliver: SliverList.list(
+                  children: [_paneBody(_pane, split: true)],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
     return Scaffold(
@@ -393,23 +403,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: AppLayout.listPaneWidth,
-            child: Material(
-              color: context.surfaceColor(SurfaceRole.pane),
-              child: _SettingsNav(
-                selected: _pane,
-                showSignedIn: widget.dependencies != null,
-                showAdmin: isAdmin,
-                onSelect: (pane) => setState(() => _pane = pane),
-              ),
-            ),
+            width: AppLayout.supportingPaneWidth,
+            child: paneTop == null
+                ? _buildHub(context, AppMetrics.gutter, isAdmin, split: true)
+                : _hubPane(
+                    context,
+                    AppMetrics.gutter,
+                    isAdmin,
+                    paneTop,
+                    split: true,
+                  ),
           ),
-          const PaneDivider(),
+          VerticalDivider(
+            width: 1,
+            thickness: 1,
+            color: context.palette.paneLine,
+          ),
           Expanded(child: page),
         ],
       ),
     );
   }
+
+  /// The hub with its page's title over it.
+  Widget _hubPane(
+    BuildContext context,
+    double pad,
+    bool isAdmin,
+    Widget top, {
+    bool split = false,
+  }) => SafeArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(pad, AppMetrics.barTop, pad, 0),
+          child: top,
+        ),
+        Expanded(child: _buildHub(context, pad, isAdmin, split: split)),
+      ],
+    ),
+  );
 
   // --------------------------------------------------------------- mobile
 
@@ -475,7 +509,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildHub(BuildContext context, double side, bool isAdmin) {
+  /// [split] keeps the rows' pages beside the hub and marks the open one.
+  Widget _buildHub(
+    BuildContext context,
+    double side,
+    bool isAdmin, {
+    bool split = false,
+  }) {
     final signedIn = widget.dependencies != null;
     final packs = ThemePackScope.maybeOf(context);
     final settings = AppSettingsScope.maybeOf(context);
@@ -486,7 +526,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ThemeMode.dark => context.l10n.dark,
     };
     final embedded = widget.embedded;
-    void open(_SettingsPane pane) => embedded
+    void open(_SettingsPane pane) => split
+        ? setState(() => _pane = pane)
+        : embedded
         ? unawaited(_openPage(pane))
         : setState(() => _mobilePane = pane);
 
@@ -499,6 +541,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       icon: icon,
       label: label,
       subtitle: subtitle,
+      selected: split && _pane == pane,
       onTap: () => open(pane),
     );
 
@@ -692,7 +735,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     backgroundColor: Colors.transparent,
     appBar: PageAppBar(
       flush: true,
-      title: Text(_SettingsNav.labelOf(pane)),
+      title: Text(_titleOf(pane)),
       leading: BackButton(
         onPressed: onBack ?? () => setState(() => _mobilePane = null),
       ),
@@ -756,13 +799,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     switch (pane) {
       case _SettingsPane.account:
         return [
-          if (split) ...[
-            _AccountCard(
-              dependencies: deps,
-              name: _displayName,
-              onTap: () => setState(() => _pane = _SettingsPane.profile),
-            ),
-          ],
           if (deps != null)
             AccountPanel(
               dependencies: deps,
@@ -1194,148 +1230,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-class _SettingsNav extends StatelessWidget {
-  const _SettingsNav({
-    required this.selected,
-    required this.showSignedIn,
-    required this.showAdmin,
-    required this.onSelect,
-  });
-
-  final _SettingsPane selected;
-  final bool showSignedIn;
-  final bool showAdmin;
-  final ValueChanged<_SettingsPane> onSelect;
-
-  static List<({_SettingsPane pane, String label, IconData icon, bool signedIn})>
-  get _items => <({_SettingsPane pane, String label, IconData icon, bool signedIn})>[
-        (
-          pane: _SettingsPane.account,
-          label: appL10n.data('Account'),
-          icon: AppIcons.circleUserRound,
-          signedIn: false,
-        ),
-        (
-          pane: _SettingsPane.profile,
-          label: appL10n.data('Profile'),
-          icon: AppIcons.person,
-          signedIn: true,
-        ),
-        (
-          pane: _SettingsPane.appearance,
-          label: appL10n.data('Appearance'),
-          icon: AppIcons.palette,
-          signedIn: false,
-        ),
-        (
-          pane: _SettingsPane.wallet,
-          label: appL10n.data('Wallet'),
-          icon: AppIcons.wallet,
-          signedIn: true,
-        ),
-        (
-          pane: _SettingsPane.assistant,
-          label: appL10n.data('Setup'),
-          icon: AppIcons.listChecks,
-          signedIn: true,
-        ),
-        (
-          pane: _SettingsPane.connections,
-          label: appL10n.data('Connections'),
-          icon: AppIcons.hub,
-          signedIn: true,
-        ),
-        (
-          pane: _SettingsPane.messengers,
-          label: appL10n.data('Messengers'),
-          icon: AppIcons.messagesSquare,
-          signedIn: true,
-        ),
-        (
-          pane: _SettingsPane.agents,
-          label: appL10n.data('Agents'),
-          icon: AppIcons.bot,
-          signedIn: false,
-        ),
-        (
-          pane: _SettingsPane.notifications,
-          label: appL10n.data('Notifications'),
-          icon: AppIcons.bell,
-          signedIn: false,
-        ),
-        (
-          pane: _SettingsPane.privacy,
-          label: appL10n.data('Privacy'),
-          icon: AppIcons.lock,
-          signedIn: false,
-        ),
-        (
-          pane: _SettingsPane.devices,
-          label: appL10n.data('Devices'),
-          icon: AppIcons.monitorSmartphone,
-          signedIn: true,
-        ),
-        (
-          pane: _SettingsPane.storage,
-          label: appL10n.data('Storage'),
-          icon: AppIcons.database,
-          signedIn: false,
-        ),
-        (
-          pane: _SettingsPane.about,
-          label: appL10n.data('About'),
-          icon: AppIcons.info,
-          signedIn: false,
-        ),
-      ];
-
-  /// The title a pane carries on its phone page.
-  static String labelOf(_SettingsPane pane) => switch (pane) {
-    _SettingsPane.account => appL10n.accountSignIn,
-    _SettingsPane.agents => appL10n.agentsActions,
-    _SettingsPane.privacy => appL10n.privacySecurity,
-    _SettingsPane.storage => appL10n.storageData,
-    _SettingsPane.about => appL10n.aboutBuddy,
-    _SettingsPane.admin => appL10n.adminConsole,
-    _ => _items.firstWhere((i) => i.pane == pane).label,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
-          child: Text(
-            context.l10n.settings,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
-        for (final item in _items)
-          if (!item.signedIn || showSignedIn)
-            ListTile(
-              selected: selected == item.pane,
-              selectedTileColor: scheme.secondaryContainer,
-              shape: const StadiumBorder(),
-              leading: Icon(item.icon),
-              title: Text(item.label),
-              onTap: () => onSelect(item.pane),
-            ),
-        if (showAdmin)
-          ListTile(
-            selected: selected == _SettingsPane.admin,
-            selectedTileColor: scheme.secondaryContainer,
-            shape: const StadiumBorder(),
-            leading: const Icon(AppIcons.layoutDashboard),
-            title: Text(context.l10n.admin),
-            onTap: () => onSelect(_SettingsPane.admin),
-          ),
-      ],
-    );
-  }
-}
+/// The title a settings page carries.
+String _titleOf(_SettingsPane pane) => switch (pane) {
+  _SettingsPane.account => appL10n.accountSignIn,
+  _SettingsPane.profile => appL10n.data('Profile'),
+  _SettingsPane.appearance => appL10n.data('Appearance'),
+  _SettingsPane.wallet => appL10n.data('Wallet'),
+  _SettingsPane.assistant => appL10n.data('Setup'),
+  _SettingsPane.connections => appL10n.data('Connections'),
+  _SettingsPane.messengers => appL10n.data('Messengers'),
+  _SettingsPane.agents => appL10n.agentsActions,
+  _SettingsPane.notifications => appL10n.data('Notifications'),
+  _SettingsPane.privacy => appL10n.privacySecurity,
+  _SettingsPane.devices => appL10n.data('Devices'),
+  _SettingsPane.storage => appL10n.storageData,
+  _SettingsPane.about => appL10n.aboutBuddy,
+  _SettingsPane.admin => appL10n.adminConsole,
+};
 
 /// Rebuilds a row with the messengers it counts.
 class _RepoRow extends StatelessWidget implements SubtitledRow {

@@ -1,3 +1,4 @@
+import '../../bridges/bridged_chat_view.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -46,7 +47,6 @@ import '../domain/feed_post.dart';
 import 'feed_post_card.dart';
 import 'post_editor.dart';
 import 'search_feed_view_model.dart';
-import '../../../core/utils/active_timer.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill
@@ -67,6 +67,7 @@ class SearchFeedScreen extends StatefulWidget {
     this.onOpenSpaceRoom,
     this.initialMobileTab = HomeMobileTab.assistant,
     this.desktopShell = false,
+    this.assistantAsks,
   });
 
   final AppDependencies dependencies;
@@ -76,6 +77,9 @@ class SearchFeedScreen extends StatefulWidget {
   /// Desktop shell: the window already has a navigation rail, so this screen
   /// always uses the desktop pane layout and never the phone tab shell.
   final bool desktopShell;
+
+  /// Rings when the rail's assistant button is pressed.
+  final Listenable? assistantAsks;
 
   /// Opens a project on the workspace page with [roomName] / [roomId]
   /// already selected (desk, chat, and the rest of that room).
@@ -109,18 +113,21 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     value: 0,
   );
   final scrollController = ScrollController();
-  Timer? _chatsPoll;
 
   /// The brief + tasks card's data, and the page's own search.
   late final TodayController today;
   late final ExploreSearchController exploreSearch;
 
-  /// How many notifications are unread, badging the app bar's bell.
-  int _unreadNotifications = 0;
-
   late String _mobileSlot;
 
   bool _assistantOpen = false;
+
+  /// The chat open beside Explore on a wide window; null shows the assistant.
+  ChatSummary? _beside;
+
+  /// Words handed to the assistant beside Explore, and which time that was.
+  String _draft = '';
+  int _drafts = 0;
 
   ChatSummary? _buddyChat;
   Object? _buddyError;
@@ -143,11 +150,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     exploreSearch = ExploreSearchController(widget.dependencies, today: today)
       ..addListener(_onSearchChanged);
     model.load();
-    // Bell badge; chats refresh themselves inside MessengerPanel.
-    _chatsPoll = ActiveTimer.periodic(const Duration(seconds: 10), (_) {
-      _loadUnread();
-    });
-    _loadUnread();
+    widget.assistantAsks?.addListener(_onAssistantAsked);
     unawaited(_loadBuddy());
     motion.forward();
   }
@@ -168,27 +171,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         _buddyLoading = false;
       });
     }
-  }
-
-  Future<void> _loadUnread() async {
-    try {
-      final page = await widget.dependencies.service.fetchNotifications(
-        limit: 1,
-      );
-      if (mounted && page.unread != _unreadNotifications) {
-        setState(() => _unreadNotifications = page.unread);
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _openNotifications() async {
-    setState(() => _unreadNotifications = 0);
-    await showNotificationsMenu(
-      context,
-      widget.dependencies,
-      onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
-    );
-    if (mounted) unawaited(_loadUnread());
   }
 
   /// Opens the workspace called [name] once the feed's panels have left.
@@ -243,7 +225,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   @override
   void dispose() {
-    _chatsPoll?.cancel();
+    widget.assistantAsks?.removeListener(_onAssistantAsked);
     exploreSearch
       ..removeListener(_onSearchChanged)
       ..dispose();
@@ -254,6 +236,8 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     super.dispose();
   }
 
+  void _onAssistantAsked() => unawaited(_openAssistant());
+
   void _setMobileSlot(String slot) {
     if (_mobileSlot == slot) return;
     setState(() => _mobileSlot = slot);
@@ -262,6 +246,16 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   /// Opens the assistant's chat / desk page as a bottom sheet: full screen
   /// by default, draggable to 2/3 of the screen or down to close.
   Future<void> _openAssistant({String draft = ''}) async {
+    if (!_compact && AppWindowScope.supportingPane(context)) {
+      setState(() {
+        _beside = null;
+        if (draft.isNotEmpty) {
+          _draft = draft;
+          _drafts++;
+        }
+      });
+      return;
+    }
     if (_assistantOpen) return;
     _assistantOpen = true;
     try {
@@ -351,12 +345,10 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                 child: ExploreSearchHeader(
                   controller: exploreSearch,
                   dependencies: widget.dependencies,
-                  title: phone
-                      ? PageTop(
-                          title: context.l10n.explore,
-                          actions: [_bell()],
-                        )
-                      : null,
+                  title: PageTop(
+                    title: context.l10n.explore,
+                    actions: [_bell()],
+                  ),
                 ),
               ),
               Expanded(
@@ -394,12 +386,41 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         },
       );
 
+  /// The chat beside Explore.
+  Widget _besidePane() {
+    final chat = _beside;
+    if (chat == null) {
+      return KeyedSubtree(
+        key: ValueKey('assistant-$_drafts'),
+        child: _buddyPane(bottomInset: 0, initialDraft: _draft),
+      );
+    }
+    final key = ValueKey('${chat.spaceId}/${chat.roomId}');
+    return chat.isBridged
+        ? BridgedChatView(
+            key: key,
+            dependencies: widget.dependencies,
+            chat: chat,
+            embedded: true,
+          )
+        : ChatPage(
+            key: key,
+            dependencies: widget.dependencies,
+            chat: chat,
+            embedded: true,
+          );
+  }
+
+  /// The bar of a theme pack that draws its own.
+  Widget? _packBar(BuildContext context) =>
+      themeSlotSurface(context, FeatureSlots.workspaceHeader) == null
+      ? null
+      : _workspaceBar(context, false, anchored: true);
+
   /// The way to the notifications, at the top of every tab.
-  Widget _bell() => RoundAction(
-    icon: AppIcons.bell,
-    tooltip: context.l10n.notifications,
-    count: _unreadNotifications,
-    onPressed: _openNotifications,
+  Widget _bell() => NotificationsBell(
+    dependencies: widget.dependencies,
+    onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
   );
 
   void _openWidgets() => showWidgetsLibrary(
@@ -556,76 +577,63 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                       ],
                     );
                   }
-                  // The bar sits only over the feed pane; Buddy (chat + desk)
-                  // runs the full height beside it. When the feed pane is
-                  // hidden (too narrow a window, or put away with its
-                  // handle), the bar moves over Buddy so it is never lost.
-                  final bar = _workspaceBar(context, false, anchored: true);
-                  final room = AppWindowScope.supportingPane(context);
-                  if (!room) {
+                  // A tablet: Explore is the whole page. A wide window has the
+                  // open chat beside it, the assistant until one is chosen.
+                  final bar = _packBar(context);
+                  if (!AppWindowScope.supportingPane(context)) {
                     return WorkspacePanelMotion(
                       animation: motion,
                       scaleFrom: WorkspacePanelMotions.centerScale,
                       child: AppPane(
                         child: Column(
                           children: [
-                            bar,
-                            Expanded(child: _buddyPane(bottomInset: 0)),
+                            ?bar,
+                            Expanded(child: _feedPane(phone: false)),
                           ],
                         ),
                       ),
                     );
                   }
-                  return ListenableBuilder(
-                    listenable: PaneLayout.instance,
-                    builder: (context, _) {
-                      final feedHidden = PaneLayout.instance.hidden(
-                        _feedPaneKey,
-                      );
-                      return SplitPane(
-                        storageKey: _feedPaneKey,
-                        sideLabel: context.l10n.homeFeed,
-                        sideLeading: true,
-                        collapsible: true,
-                        minSideWidth: 240,
-                        minMainWidth: AppLayout.flexiblePaneMin,
-                        defaultSideWidth: (total) => AppLayout.paneWidths(
-                          innerWidth: total,
-                          leading: false,
-                          trailing: true,
-                        ).trailing,
-                        side: WorkspacePanelMotion(
-                          animation: motion,
-                          hiddenOffset: WorkspacePanelMotions.left,
-                          child: AppPane(
-                            child: Column(
-                              children: [
-                                if (!feedHidden) bar,
-                                Expanded(
-                                  key: const ValueKey('home-feed'),
-                                  child: _feedPane(phone: false, topInset: 0),
-                                ),
-                              ],
+                  return SplitPane(
+                    storageKey: _feedPaneKey,
+                    sideLabel: context.l10n.homeFeed,
+                    sideLeading: true,
+                    collapsible: true,
+                    minSideWidth: 280,
+                    minMainWidth: AppLayout.flexiblePaneMin,
+                    defaultSideWidth: (total) => AppLayout.paneWidths(
+                      innerWidth: total,
+                      leading: false,
+                      trailing: true,
+                    ).trailing,
+                    side: WorkspacePanelMotion(
+                      animation: motion,
+                      hiddenOffset: WorkspacePanelMotions.left,
+                      child: AppPane(
+                        child: Column(
+                          children: [
+                            ?bar,
+                            Expanded(
+                              key: const ValueKey('home-feed'),
+                              child: ChatBeside(
+                                show: (chat) => setState(() => _beside = chat),
+                                child: _feedPane(phone: false),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                        main: WorkspacePanelMotion(
-                          animation: motion,
-                          scaleFrom: WorkspacePanelMotions.centerScale,
-                          child: AppPane(
-                            child: Column(
-                              children: [
-                                if (feedHidden) bar,
-                                Expanded(
-                                  key: const ValueKey('home-assistant-pane'),
-                                  child: _buddyPane(bottomInset: 0),
-                                ),
-                              ],
-                            ),
-                          ),
+                      ),
+                    ),
+                    main: WorkspacePanelMotion(
+                      animation: motion,
+                      scaleFrom: WorkspacePanelMotions.centerScale,
+                      child: AppPane(
+                        child: KeyedSubtree(
+                          key: const ValueKey('home-assistant-pane'),
+                          child: _besidePane(),
                         ),
-                      );
-                    },
+                      ),
+                    ),
                   );
                 },
               ),
@@ -708,8 +716,14 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
           compact: compact,
           anchored: anchored,
           feed: true,
-          onOpenNotifications: _openNotifications,
-          unreadNotifications: _unreadNotifications,
+          onOpenNotifications: () => showNotificationsMenu(
+            context,
+            widget.dependencies,
+            onOpenSpace: widget.onOpenWorkspace == null
+                ? null
+                : _enterWorkspace,
+          ),
+          unreadNotifications: 0,
           handle: widget.dependencies.sessionController.session?.handle ?? '',
           accountId:
               widget.dependencies.sessionController.session?.accountId ?? '',
