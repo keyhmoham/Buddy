@@ -109,8 +109,8 @@ void main() {
     ),
     'market': (d) => MarketScreen(dependencies: d),
     'my_bots': (d) => AgentsScreen(dependencies: d),
-    'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
-    'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
+    'market_agents': (d) => MarketScreen(dependencies: d, tab: MarketTab.agents),
+    'themes_store': (d) => ThemesStoreScreen(dependencies: d),
     'wallet': (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),
     'account': (d) => AccountPanel(dependencies: d, area: AccountArea.account),
   };

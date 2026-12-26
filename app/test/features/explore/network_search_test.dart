@@ -8,6 +8,7 @@ import 'package:buddy/src/core/theme/default_theme_packs.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/data/models/messenger_find.dart';
 import 'package:buddy/src/features/bridges/bridged_room_page.dart';
+import 'package:buddy/src/features/explore/explore_results.dart';
 import 'package:buddy/src/features/explore/explore_search.dart';
 import 'package:buddy/src/features/explore/network/network_search.dart';
 import 'package:buddy/src/features/explore/today_controller.dart';
@@ -251,7 +252,7 @@ void main() {
           body: SingleChildScrollView(
             child: ListenableBuilder(
               listenable: c,
-              builder: (_, __) => Column(children: [ExploreSearchHeader(controller: c), ExploreResults(controller: c, dependencies: deps, onAsk: (_) {})]),
+              builder: (_, __) => Column(children: [ExploreSearchHeader(controller: c, dependencies: deps), ExploreResults(controller: c, dependencies: deps, onAsk: (_) {})]),
             ),
           ),
         ),
@@ -282,7 +283,7 @@ void main() {
       expect(find.text('Channel 3'), findsNothing); // three of a kind in the overview
       expect(find.textContaining('Learning', findRichText: true), findsOneWidget);
       expect(find.textContaining('7 of 10 free searches'), findsOneWidget);
-      await t.tap(find.text('Show all'));
+      await t.tap(find.text('More').first);
       await t.pump();
       await t.pump(const Duration(milliseconds: 50));
       expect(c.scope, ExploreScope.channels);
@@ -311,12 +312,13 @@ void main() {
       api.answers['whatsapp/messages'] = FindPage(hits: [Found(kind: 'messages', id: 'chat1', chatId: 'chat1', title: 'Dana', where: 'Dana', open: 'chat', message: api.long[10])]);
       await pump(t, size: const Size(390, 900));
       await type(t, 'number');
-      c.setScope(ExploreScope.messages);
+      c.setScope(ExploreScope.chats);
       await t.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const ValueKey('find-recent-note')), findsOneWidget);
       await t.ensureVisible(find.textContaining('message number 10', findRichText: true).first);
       await t.tap(find.textContaining('message number 10', findRichText: true).first);
-      await t.pumpAndSettle();
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
       await t.tap(find.byKey(const ValueKey('found-open-chat')));
       await t.pumpAndSettle();
       expect(find.descendant(of: find.byType(BridgedRoomPage), matching: find.textContaining('message number 10', findRichText: true)).hitTestable(), findsOneWidget);
@@ -384,6 +386,8 @@ void main() {
       api.answers['bluesky/posts'] = FindPage(hits: [post('p1', 'look', warning: 'sensitive', media: const BridgedMedia(url: 'media/x', mime: 'image/png', name: 'x', size: 1, width: 10, height: 10, durationMs: 0))]);
       await pump(t);
       await type(t, 'cats');
+      c.setScope(ExploreScope.posts);
+      await t.pump(const Duration(milliseconds: 400));
       expect(find.byIcon(AppIcons.eyeOff), findsOneWidget);
       await t.tap(find.textContaining('look', findRichText: true));
       await t.pumpAndSettle();
@@ -409,7 +413,6 @@ void main() {
       api.keptMessages = [KeptMessage('chat1', msg('m1', 'the invoice is late')), KeptMessage('gone', msg('m2', 'invoice', chat: 'gone'))];
       await pump(t);
       await type(t, 'invoice', enter: false);
-      expect(find.text('MESSAGES ON THIS DEVICE'), findsOneWidget);
       expect(find.textContaining('is late', findRichText: true), findsOneWidget);
       expect(api.asked, isEmpty);
     });
@@ -425,31 +428,31 @@ void main() {
       await t.tap(find.text('Try again'));
       await t.pump();
       await t.pump(const Duration(milliseconds: 50));
-      expect(find.text('No results for “zzz”.'), findsOneWidget);
+      expect(find.text('Nothing in Channels'), findsOneWidget);
     });
 
     testWidgets('tapping a risky network asks first', (t) async {
       await pump(t);
       await type(t, 'dana', enter: false);
+      await t.tap(find.byTooltip('Where to search'));
+      await t.pumpAndSettle();
       await t.tap(find.byKey(const ValueKey('find-source-twitter|l-twitter')));
       await t.pumpAndSettle();
       expect(find.text('Search X from here?'), findsOneWidget);
       await t.tap(find.text('Leave it off'));
       await t.pumpAndSettle();
       expect(c.network!.isOn(c.network!.sources.last), isFalse);
-      await t.tap(find.byTooltip('Where to search'));
-      await t.pumpAndSettle();
       expect(find.text('May get your account limited', findRichText: true).evaluate().isNotEmpty || find.textContaining('May get your account limited').evaluate().isNotEmpty, isTrue);
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('without a network to search, the messenger tabs are not there', (t) async {
+    testWidgets('without a network to search, nothing is offered to be asked', (t) async {
       api.platformList = [];
       api.chatList = [];
       await pump(t);
       await type(t, 'x');
-      expect(find.text('Channels & groups'), findsNothing);
-      expect(find.text('Posts'), findsOneWidget);
+      expect(find.byKey(const ValueKey('explore-search-networks')), findsNothing);
+      expect(find.byTooltip('Where to search'), findsNothing);
     });
   });
 }

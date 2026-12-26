@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:buddy/src/features/navigation/presentation/app_shell.dart';
 import 'package:buddy/src/core/theme/app_icons.dart';
+import 'package:buddy/src/features/explore/explore_results.dart';
 import 'package:buddy/src/features/explore/explore_search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,17 +11,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
 import 'package:buddy/src/app.dart';
 import 'package:buddy/src/features/home/presentation/workspace_screen.dart';
+import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
 import 'package:buddy/src/core/layout/app_layout.dart';
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/data/models/space.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:buddy/src/shared/widgets/glass_surface.dart';
-import 'package:buddy/src/shared/widgets/profile_menu.dart';
-import 'package:buddy/src/shared/widgets/workspace_header.dart';
 
 import 'fake_buddy_service.dart';
-import 'home_nav.dart';
 
 void main() {
   tearDown(() {
@@ -32,7 +32,7 @@ void main() {
   Future<void> openAtlas(WidgetTester tester) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Chats'),
       ),
     );
@@ -43,14 +43,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  /// Profile avatar (desktop only; phones use You): the navigation rail's, or the workspace header's.
-  Finder profileAvatar() => find.byWidgetPredicate(
-  (w) => w is Tooltip && (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
-);
+  /// Opens a place of the app from the rail of a wide window.
+  Future<void> openFromRail(WidgetTester tester, String name) async {
+    await tester.tap(
+      find.descendant(of: find.byType(AppRail), matching: find.text(name)),
+    );
+    await tester.pumpAndSettle();
+  }
 
-  /// Opens the phone You tab (replaces the app-bar avatar on compact widths).
+  /// Opens the You tab of a phone.
   Future<void> openYouTab(WidgetTester tester) async {
-    await showHomeNav(tester);
     await tester.tap(
       find.descendant(of: find.byType(HomeTabBar), matching: find.text('You')),
     );
@@ -92,22 +94,22 @@ void main() {
 
     expect(find.text('Global'), findsNothing);
     expect(find.text('People'), findsNothing);
-    expect(find.text('Following'), findsOneWidget);
-    expect(find.text('Search Buddy, or ask…'), findsOneWidget);
+    expect(find.text('Discover'), findsOneWidget);
+    expect(find.text('Search or ask Buddy'), findsOneWidget);
 
     // Large desktop: the feed is the supporting pane, Buddy the flexible
     // pane on its right. Chats are a destination, not a third column.
     // Beside the feed the assistant has its chat; its desk joins it only once something is on the desk.
     expect(find.text('Decillion assistant desk'), findsNothing);
-    expect(find.text('Message Decillion assistant…'), findsWidgets);
+    expect(find.text('Message the assistant'), findsWidgets);
     final feedPane = find.ancestor(
-      of: find.text('Following'),
+      of: find.text('Discover'),
       matching: find.byType(AppPane),
     );
     expect(tester.getSize(feedPane.first).width, greaterThan(280));
     expect(tester.getSize(feedPane.first).width, lessThan(420));
     final buddyPane = find.ancestor(
-      of: find.text('Message Decillion assistant…'),
+      of: find.text('Message the assistant'),
       matching: find.byType(AppPane),
     );
     expect(
@@ -118,14 +120,17 @@ void main() {
     expect(find.text('Open a workspace or start a new one'), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Chats'),
       ),
       findsOneWidget,
     );
 
-    // Explore rests as a search page: posts are on the Following page, not on the landing.
-    expect(find.text('Private update inside the Home workspace.'), findsNothing);
+    // Explore shows the newest of what the person follows.
+    expect(
+      find.text('Private update inside the Home workspace.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('phone home bottom nav switches assistant, chats, explore, you', (
@@ -142,11 +147,10 @@ void main() {
       matching: find.text(label),
     );
 
-    // Phones land on Chats; the assistant is not a tab (it opens from Explore and its button), so the pill is
+    // Phones land on Chats; the assistant is not a tab (it is the round button beside them), so the pill is
     // Chats, Explore, You.
     expect(find.text('Maya Chen'), findsOneWidget);
-    expect(find.text('Message Decillion assistant…'), findsNothing);
-    await showHomeNav(tester);
+    expect(find.text('Message the assistant'), findsNothing);
     final capsule = tester.getRect(
       find
           .descendant(
@@ -168,15 +172,18 @@ void main() {
     ];
     expect(order, [...order]..sort(), reason: 'Chats is the leftmost tab');
 
-    await showHomeNav(tester);
     await tester.tap(navLabel('Explore'));
     await tester.pumpAndSettle();
-    expect(find.text('Search Buddy, or ask…'), findsOneWidget);
-    // The resting page is a minimal search page: no feed under it.
-    expect(find.byKey(const ValueKey('explore-assistant')), findsOneWidget);
+    expect(find.text('Search or ask Buddy'), findsOneWidget);
+    // Under the field: what waits for the person, the places to discover, and
+    // the newest of what they follow.
+    expect(find.text('Discover'), findsOneWidget);
+    for (final place in ['Channels', 'Mini apps', 'Agents & apps', 'Themes']) {
+      expect(find.text(place), findsOneWidget, reason: place);
+    }
     expect(
       find.text('Private update inside the Home workspace.'),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
 
@@ -202,10 +209,15 @@ void main() {
     await tester.tapAt(const Offset(8, 8));
     await tester.pumpAndSettle();
 
-    // Avatar is gone on phones; widgets library owns the top-right corner.
-    expect(profileAvatar(), findsNothing);
-    expect(find.byTooltip('Widgets & windows'), findsOneWidget);
-    await tester.tap(find.byTooltip('Widgets & windows'));
+    // The pinned widgets are a row of the You tab.
+    await tester.scrollUntilVisible(
+      find.text('Widgets & windows'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Widgets & windows'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Pinned widgets'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -258,12 +270,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(inResults('Maya Chen'), findsOneWidget);
 
-    await tester.tap(inScopes('Spaces'));
-    await tester.pumpAndSettle();
+    // Spaces are among the chats, agents among the apps.
     expect(inResults('Atlas Collective'), findsOneWidget);
 
-    await tester.ensureVisible(inScopes('Agents'));
-    await tester.tap(inScopes('Agents'));
+    await tester.ensureVisible(inScopes('Apps'));
+    await tester.tap(inScopes('Apps'));
     await tester.pumpAndSettle();
     expect(inResults('AlphaBot'), findsOneWidget);
 
@@ -298,16 +309,37 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(inResults('Maya Chen'));
     await tester.pumpAndSettle();
-    expect(find.text('Message Maya Chen…'), findsOneWidget);
-    // The chat opened from Explore is a modal over it.
-    await tester.tap(find.byTooltip('Close').last);
-    await tester.pumpAndSettle();
-
-    await tester.tap(inScopes('Spaces'));
-    await tester.pumpAndSettle();
+    // It opens beside the results, which stay where they were.
+    expect(find.text('Message'), findsWidgets);
+    expect(
+      find.byWidgetPredicate((w) => w is ChatPage && w.chat.title == 'Maya Chen'),
+      findsOneWidget,
+    );
     await tester.tap(inResults('Atlas Collective'));
     await tester.pumpAndSettle();
     expect(find.byType(RoomChat), findsNothing, reason: 'the workspace opens on its feed');
+  });
+
+  testWidgets('a tablet has the rail, and Explore alone beside it', (
+    tester,
+  ) async {
+    await seedSession();
+    tester.view.physicalSize = const Size(820, 1180);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeTabBar), findsNothing);
+    await openFromRail(tester, 'Explore');
+    expect(tester.getSize(find.byType(AppRail)).width, 84);
+    // No room for two pages: a chat found here covers them.
+    expect(find.text('Message the assistant'), findsNothing);
+    await searchExplore(tester, 'maya');
+    await tester.tap(inResults('Maya Chen').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ChatPage), findsOneWidget);
+    expect(tester.getSize(find.byType(ChatPage)).width, greaterThan(700));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('leaving a workspace returns to the chats list', (
@@ -324,7 +356,7 @@ void main() {
     expect(find.byTooltip('Switch workspace'), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Spaces'),
       ),
       findsNothing,
@@ -333,15 +365,15 @@ void main() {
     // The gadgets edge tab is there only when some gadget can be shown (none here).
     expect(find.byTooltip('Gadgets'), findsNothing);
 
-    // Leaving the workspace is the rail's Home: back to Explore and the assistant.
-    await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Home')));
+    // Leaving the workspace is the rail's Explore: back to Explore and the assistant.
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Explore')));
     await tester.pumpAndSettle();
     expect(find.byType(WorkspaceScreen), findsNothing);
-    expect(find.text('Search Buddy, or ask…'), findsOneWidget);
+    expect(find.text('Search or ask Buddy'), findsOneWidget);
     expect(find.descendant(of: find.byType(ExploreSearchHeader), matching: find.text('Ask')), findsNothing);
     expect(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Chats'),
       ),
       findsOneWidget,
@@ -359,7 +391,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Chats'),
       ),
     );
@@ -393,7 +425,7 @@ void main() {
 
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Chats'),
       ),
     );
@@ -436,16 +468,17 @@ void main() {
     expect(find.byType(RoomChat), findsOneWidget, reason: 'the general room, its desk only once something is on it');
 
     // Open the mention picker and mention AssistBot.
-    await tester.tap(find.byIcon(AppIcons.at));
+    await tester.tap(find.byTooltip('Attach file'));
     await tester.pumpAndSettle();
-    expect(find.text('Mention an agent'), findsOneWidget);
+    await tester.tap(find.text('Mention an agent'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('AssistBot'));
     await tester.pumpAndSettle();
     expect(find.text('@AssistBot'), findsOneWidget);
 
     // Sending the message keeps the structured mention attached.
     final composerField = find.byWidgetPredicate(
-      (w) => w is TextField && w.decoration?.hintText == 'Message room…',
+      (w) => w is TextField && w.decoration?.hintText == 'Message general',
     );
     await tester.enterText(composerField, 'Please summarize the room notes');
     await tester.tap(find.byIcon(AppIcons.send));
@@ -453,16 +486,14 @@ void main() {
     expect(find.textContaining('Please summarize the room notes'), findsOneWidget);
   });
 
-  testWidgets('profile menu has the wallet; Explore suggestions open pages', (tester) async {
+  testWidgets('You has the wallet; the places of Explore open pages', (tester) async {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(BuddyApp(dependencies: app()));
     await tester.pumpAndSettle();
 
-    await tester.tap(profileAvatar());
-    await tester.pumpAndSettle();
-    // On a wide screen the avatar opens a short account menu: Wallet and the developer shortcut.
+    await openFromRail(tester, 'You');
     expect(find.text('Wallet'), findsOneWidget);
     expect(find.text('Developer API'), findsOneWidget);
     expect(find.text('Store'), findsNothing);
@@ -470,19 +501,17 @@ void main() {
     // Messages is a workspace-desk entry, not the feed's.
     expect(find.text('Messages'), findsNothing);
 
-    // Close the popup, then open the agents page from Explore's suggestions.
-    await tester.tapAt(const Offset(8, 8));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Browse agents'));
+    await openFromRail(tester, 'Explore');
+    await tester.tap(find.text('Agents & apps'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pumpAndSettle();
     expect(
-      find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents')),
+      find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('Agents & apps')),
       findsOneWidget,
     );
-    expect(find.byTooltip('Publish'), findsOneWidget);
+    expect(find.byTooltip('Create'), findsOneWidget);
   });
 
   testWidgets('the phone Chats tab has a button to connect messengers', (
@@ -504,7 +533,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Explore starts as a minimal search page with shortcuts', (
+  testWidgets('Explore rests on its places, and searches in place', (
     tester,
   ) async {
     // The chat composer creates an audio recorder; tests have no plugin.
@@ -519,34 +548,21 @@ void main() {
     await tester.pumpWidget(BuddyApp(dependencies: app()));
     await tester.pumpAndSettle();
 
-    // Nothing but the assistant, the field and a few shortcuts.
-    expect(find.byKey(const ValueKey('explore-assistant')), findsOneWidget);
-    expect(find.text('Search Buddy, or ask anything'), findsOneWidget);
-    expect(find.text('Trending agents'), findsNothing);
+    expect(find.text('Discover'), findsOneWidget);
+    expect(find.text('Search or ask Buddy'), findsOneWidget);
     expect(find.byType(ExploreResults), findsNothing);
-    expect(
-      find.text('Private update inside the Home workspace.'),
-      findsNothing,
-    );
-    // Typing turns it into the results page, with the scopes; clearing
-    // brings the resting page back.
+    // Typing turns it into the results page, with the scopes; Cancel brings
+    // the resting page back.
     await searchExplore(tester, 'a');
     expect(find.byType(ExploreResults), findsOneWidget);
-    expect(find.byKey(const ValueKey('explore-assistant')), findsNothing);
+    expect(find.text('Discover'), findsNothing);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('explore-assistant')), findsOneWidget);
+    expect(find.text('Discover'), findsOneWidget);
 
-    // A shortcut can scope the search.
-    await tester.tap(find.text('Find a chat'));
-    await tester.pumpAndSettle();
-    expect(find.byType(ExploreResults), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-
-    // Apps and Themes open their own pages.
-    Future<void> open(String chip, String title) async {
-      await tester.tap(find.text(chip));
+    // Each place opens a page of its own.
+    Future<void> open(String place, String title) async {
+      await tester.tap(find.text(place));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
@@ -563,19 +579,21 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await open('Browse apps', 'Apps');
+    await open('Agents & apps', 'Agents & apps');
     await open('Themes', 'Themes');
 
-    // Following is a page of its own now.
-    await tester.tap(find.widgetWithText(ActionChip, 'Following'));
+    // Every followed post is a page of its own, behind More.
+    await tester.tap(find.text('More').last);
     await tester.pumpAndSettle();
     expect(
-      find.text('Private update inside the Home workspace.'),
+      find.descendant(
+        of: find.bySubtype<AppBar>(),
+        matching: find.text('Following'),
+      ),
       findsOneWidget,
     );
     await tester.pageBack();
     await tester.pumpAndSettle();
-
   });
 
   testWidgets('the You tab on mobile has no Store card', (tester) async {
@@ -654,7 +672,7 @@ void main() {
     expect(find.text('Admin console'), findsNothing);
   });
 
-  testWidgets('workspace header opens the profile popup on the feed', (
+  testWidgets('You of a wide window opens its pages beside the list', (
     tester,
   ) async {
     await seedSession();
@@ -663,27 +681,15 @@ void main() {
     await tester.pumpWidget(BuddyApp(dependencies: app()));
     await tester.pumpAndSettle();
 
-    // The rail has the profile avatar; tapping opens the account menu.
-    await tester.tap(profileAvatar());
-    await tester.pumpAndSettle();
+    await openFromRail(tester, 'You');
     expect(find.text('Wallet'), findsOneWidget);
     expect(find.text('Developer API'), findsOneWidget);
-    expect(find.text('Settings'), findsOneWidget, reason: "only the rail's own Settings destination");
-    expect(find.text('Messages'), findsNothing);
-  });
-
-  testWidgets('workspace profile menu omits Messages', (tester) async {
-    await seedSession();
-    tester.view.physicalSize = const Size(1440, 900);
-    tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    expect(find.text('Mode'), findsOneWidget, reason: 'Appearance is open');
+    await tester.tap(find.text('Notifications').first);
     await tester.pumpAndSettle();
-
-    await openAtlas(tester);
-    await tester.tap(profileAvatar().first);
-    await tester.pumpAndSettle();
-    expect(find.text('Messages'), findsNothing);
-    expect(find.text('Wallet'), findsOneWidget);
+    expect(find.text('Wallet'), findsOneWidget, reason: 'the list stays');
+    expect(find.text('Mode'), findsNothing);
+    expect(find.text('Quiet hours'), findsOneWidget);
   });
 
   testWidgets('room chat renders attachments and offers an attach button', (
@@ -721,10 +727,10 @@ void main() {
     expect(find.text('quarterly-report.pdf'), findsOneWidget);
     expect(find.textContaining('tap to open'), findsOneWidget);
 
-    // The composer exposes an attach button (and the mention picker still
-    // works alongside it).
-    expect(find.byTooltip('Attach file'), findsOneWidget);
-    expect(find.byTooltip('Mention an agent'), findsOneWidget);
+    // The composer has one attach button; the mention picker is behind it.
+    await tester.tap(find.byTooltip('Attach file'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mention an agent'), findsOneWidget);
   });
 
   testWidgets('workspace left panel classifies uploaded attachments', (
@@ -927,7 +933,7 @@ void main() {
     }
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Chats'),
       ),
     );

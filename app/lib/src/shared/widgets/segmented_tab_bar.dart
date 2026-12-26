@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/semantics.dart' show SemanticsRole;
 
 import '../../core/layout/breakpoints.dart';
@@ -332,15 +333,9 @@ class _FilledTabsState extends State<_FilledTabs> {
               container: true,
               explicitChildNodes: true,
               role: SemanticsRole.tabBar,
-              child: Table(
-                defaultColumnWidth: const IntrinsicColumnWidth(flex: 1),
-                children: [
-                  TableRow(
-                    children: [
-                      for (var i = 0; i < n; i++) _tab(context, i, radius),
-                    ],
-                  ),
-                ],
+              child: _ShareRow(
+                textDirection: Directionality.of(context),
+                children: [for (var i = 0; i < n; i++) _tab(context, i, radius)],
               ),
             ),
           ),
@@ -387,6 +382,123 @@ class _FilledTabsState extends State<_FilledTabs> {
       ),
     );
   }
+}
+
+/// Children side by side, each as wide as it asks to be; the room that is left
+/// over is shared out equally.
+class _ShareRow extends MultiChildRenderObjectWidget {
+  const _ShareRow({required this.textDirection, required super.children});
+
+  final TextDirection textDirection;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderShareRow(textDirection);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderShareRow renderObject) =>
+      renderObject.textDirection = textDirection;
+}
+
+class _ShareRowData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderShareRow extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _ShareRowData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _ShareRowData> {
+  _RenderShareRow(this._textDirection);
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (_textDirection == value) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _ShareRowData) child.parentData = _ShareRowData();
+  }
+
+  double _sum(double Function(RenderBox child) of) {
+    var sum = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      sum += of(c);
+    }
+    return sum;
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _sum((c) => c.getMaxIntrinsicWidth(height));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      computeMinIntrinsicWidth(height);
+
+  double _tallest(double Function(RenderBox child) of) {
+    var tallest = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      tallest = math.max(tallest, of(c));
+    }
+    return tallest;
+  }
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      _tallest((c) => c.getMinIntrinsicHeight(double.infinity));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      _tallest((c) => c.getMaxIntrinsicHeight(double.infinity));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
+    Size(
+      math.max(constraints.minWidth, computeMinIntrinsicWidth(double.infinity)),
+      _tallest((c) => c.getMaxIntrinsicHeight(double.infinity)),
+    ),
+  );
+
+  @override
+  void performLayout() {
+    final wanted = computeMinIntrinsicWidth(double.infinity);
+    final width = constraints.constrainWidth(
+      math.max(constraints.minWidth, wanted),
+    );
+    final extra = childCount == 0
+        ? 0.0
+        : math.max(0.0, width - wanted) / childCount;
+    var height = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      c.layout(
+        BoxConstraints(
+          minWidth: c.getMaxIntrinsicWidth(double.infinity) + extra,
+          maxWidth: c.getMaxIntrinsicWidth(double.infinity) + extra,
+          maxHeight: constraints.maxHeight,
+        ),
+        parentUsesSize: true,
+      );
+      height = math.max(height, c.size.height);
+    }
+    size = constraints.constrain(Size(width, height));
+    var x = 0.0;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      (c.parentData! as _ShareRowData).offset = Offset(
+        _textDirection == TextDirection.rtl ? size.width - x - c.size.width : x,
+        0,
+      );
+      x += c.size.width;
+    }
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
 }
 
 /// "Caption 12": the number is a size smaller than its caption.

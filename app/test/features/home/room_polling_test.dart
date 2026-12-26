@@ -122,7 +122,7 @@ void main() {
     final service = _Service()..failSending = true;
     await open(tester, service);
     final composer = find.byWidgetPredicate((widget) =>
-        widget is TextField && widget.decoration?.hintText == 'Message room…');
+        widget is TextField && widget.decoration?.hintText == 'Message general');
     await tester.enterText(composer, 'Keep my instruction');
     // An empty composer shows the microphone; the send button appears once the field has text.
     await tester.pump();
@@ -172,7 +172,7 @@ void main() {
     ));
     await open(tester, service);
     final composer = find.byWidgetPredicate((widget) =>
-        widget is TextField && widget.decoration?.hintText == 'Message room…');
+        widget is TextField && widget.decoration?.hintText == 'Message general');
     await tester.enterText(composer, 'Draft for general');
     final pending = Completer<_Page>();
     service.pending = pending;
@@ -185,7 +185,9 @@ void main() {
     await tester.tap(find.textContaining('Ideas room content').last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Ideas room content'), findsWidgets);
-    expect(tester.widget<TextField>(composer).controller!.text, isEmpty);
+    final other = find.byWidgetPredicate((widget) =>
+        widget is TextField && widget.decoration?.hintText == 'Message Ideas');
+    expect(tester.widget<TextField>(other).controller!.text, isEmpty);
     pending.complete((
       messages: [_message('late', 'a1', 'Late general response')],
       working: 'old-worker',

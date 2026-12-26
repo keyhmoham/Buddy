@@ -198,24 +198,6 @@ class AppContent extends StatelessWidget {
   );
 }
 
-/// A hairline between two panes that share an edge.
-class PaneDivider extends StatelessWidget {
-  const PaneDivider({super.key, this.axis = Axis.vertical});
-
-  final Axis axis;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(
-      context,
-    ).colorScheme.outlineVariant.withValues(alpha: .5);
-    if (axis == Axis.horizontal) {
-      return Divider(height: 1, thickness: 1, color: color);
-    }
-    return VerticalDivider(width: 1, thickness: 1, color: color);
-  }
-}
-
 /// A pane that fills its slot and meets its neighbors on a shared edge.
 class AppPane extends StatelessWidget {
   const AppPane({

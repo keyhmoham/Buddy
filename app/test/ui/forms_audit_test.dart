@@ -93,7 +93,11 @@ void main() {
         ),
         'market_publish': (
           (d) => MarketScreen(dependencies: d),
-          (t) => t.tap(find.text('Publish')),
+          (t) async {
+            await t.tap(find.byTooltip('Create'));
+            await t.pumpAndSettle();
+            await t.tap(find.text('Publish'));
+          },
         ),
         'wallet_add_credits': (
           (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),

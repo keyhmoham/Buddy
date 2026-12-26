@@ -430,7 +430,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('chat-title')));
       await tester.pumpAndSettle();
-      expect(find.text('Group info'), findsOneWidget);
+      expect(find.byType(GroupInfoPage), findsOneWidget);
       await close(tester);
 
       phone(tester);
@@ -441,7 +441,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.byKey(const ValueKey('chat-title')));
       await tester.pumpAndSettle();
-      expect(find.text('Group info'), findsNothing);
+      expect(find.byType(GroupInfoPage), findsNothing);
       await close(tester);
     });
   });

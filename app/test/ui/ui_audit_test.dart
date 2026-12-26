@@ -22,24 +22,21 @@ import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
 import 'package:buddy/src/features/messenger/presentation/messenger_panel.dart';
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/shared/widgets/workspace_header.dart';
+import 'package:buddy/src/core/theme/app_icons.dart';
+import 'package:buddy/src/features/navigation/presentation/app_shell.dart';
 
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
-import '../home_nav.dart';
-
-Finder profileAvatar() => find.byWidgetPredicate(
-  (w) => w is Tooltip && (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
-);
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
   if (phone) {
-    await showHomeNav(tester);
     await tester.tap(
       find.descendant(of: find.byType(HomeTabBar), matching: find.text('You')),
     );
   } else {
-    await tester.tap(profileAvatar());
+    await tester.tap(
+      find.descendant(of: find.byType(AppRail), matching: find.text('You')),
+    );
   }
   await tester.pumpAndSettle();
 }
@@ -154,8 +151,8 @@ void main() {
         ),
     'market': (d) => MarketScreen(dependencies: d),
     'my_bots': (d) => AgentsScreen(dependencies: d),
-    'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
-    'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
+    'market_agents': (d) => MarketScreen(dependencies: d, tab: MarketTab.agents),
+    'themes_store': (d) => ThemesStoreScreen(dependencies: d),
     for (final area in AccountArea.values)
       'account_${area.name}': (d) => AccountPanel(dependencies: d, area: area),
     // The space's facility tabs, at the left panel's width.
@@ -321,7 +318,16 @@ void main() {
       await app('feed');
       await app('profile_menu', () => openProfile(tester, phone: phone));
       await app('widgets_library', () async {
-        await tester.tap(find.byTooltip('Widgets & windows'));
+        await openProfile(tester, phone: phone);
+        final row = find.text('Widgets & windows', skipOffstage: false);
+        await tester.scrollUntilVisible(
+          row,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(row);
+        await tester.pumpAndSettle();
+        await tester.tap(row, warnIfMissed: false);
         await tester.pumpAndSettle();
       });
       await app('workspace', openAtlas);
@@ -329,7 +335,9 @@ void main() {
         await openAtlas();
         await tester.pumpAndSettle();
         if (phone) {
-          await tester.tap(find.byTooltip('Rooms and workspace').first);
+          await tester.tap(find.byIcon(AppIcons.more).first);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Rooms and workspace'));
           await tester.pumpAndSettle();
         }
         await tester.tap(find.text('general').first);
@@ -341,7 +349,7 @@ void main() {
       }, roomService());
       await app('menu_wallet', () async {
         await openProfile(tester, phone: phone);
-        await tester.tap(find.text('Wallet').last);
+        await tester.tap(find.text('Wallet').first);
       });
       await app('menu_invitations', () async {
         await tester.tap(find.byTooltip('Notifications'));
@@ -417,7 +425,6 @@ void main() {
       // On a phone the feed is the Explore tab (the app opens on Chats).
       Future<void> openFeed() async {
         if (!phone) return;
-        await showHomeNav(tester);
         await tester.tap(
           find.descendant(
             of: find.byType(HomeTabBar),
@@ -429,7 +436,7 @@ void main() {
 
       await app('feed_following', () async {
         await openFeed();
-        await tester.tap(find.text('Following').first);
+        await tester.tap(find.text('More').last);
       });
       // Spaces and Chats: the chats list's filter (a phone's Chats tab).
       await app('feed_spaces', () async {

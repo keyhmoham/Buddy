@@ -5,11 +5,18 @@ import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/data/models/bot.dart';
 import 'package:buddy/src/features/market/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/market/presentation/market_screen.dart';
+import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
 
 import '../../fake_buddy_service.dart';
 
+/// A tab of the Store by its name (a category chip can have the same one).
+Finder _tab(String name) => find.descendant(
+  of: find.byType(SegmentedTabBar),
+  matching: find.text(name),
+);
+
 void main() {
-  testWidgets('agents and apps both offer add to', (tester) async {
+  testWidgets('agents and apps can both be got', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -22,17 +29,25 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'a');
-    await tester.tap(find.byIcon(AppIcons.chevronForward));
+    await tester.testTextInput.receiveAction(TextInputAction.search);
     await tester.pumpAndSettle();
 
+    // Words are looked for in both kinds at once.
     expect(find.text('AlphaBot'), findsWidgets);
-    expect(find.text('Add to'), findsOneWidget);
+    expect(find.text('Chart Studio'), findsWidgets);
+    expect(find.text('Get'), findsNWidgets(2));
 
-    await tester.tap(find.text('Apps'));
+    await tester.tap(_tab('Agents'));
+    await tester.pumpAndSettle();
+    expect(find.text('AlphaBot'), findsWidgets);
+    expect(find.text('Chart Studio'), findsNothing);
+    expect(find.text('Get'), findsOneWidget);
+
+    await tester.tap(_tab('Apps'));
     await tester.pumpAndSettle();
 
     expect(find.text('Chart Studio'), findsWidgets);
-    expect(find.text('Add to'), findsOneWidget);
+    expect(find.text('Get'), findsOneWidget);
   });
 
   testWidgets('browse layout fits phone and desktop', (tester) async {
@@ -44,20 +59,21 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: MarketScreen(dependencies: deps, embedded: true, kind: 'agent'),
+            body: MarketScreen(dependencies: deps, tab: MarketTab.agents),
           ),
         ),
       );
       await tester.pumpAndSettle();
-      // One kind per page: no Agents / Apps switch, no refresh button.
+      // One list of one kind of row: no banner, no charts, no refresh button.
       expect(find.byIcon(AppIcons.refreshCw), findsNothing);
-      expect(find.text('FEATURED'), findsOneWidget);
-      expect(find.text('Top charts'), findsOneWidget);
+      expect(find.text('Field Agent 0'), findsOneWidget);
+      expect(find.text('Studio 0'), findsNothing);
+      expect(find.text('Get'), findsWidgets);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: ThemesStoreScreen(dependencies: deps, embedded: true),
+            body: ThemesStoreScreen(dependencies: deps),
           ),
         ),
       );
@@ -65,7 +81,12 @@ void main() {
       // One unified list: no "Included with Decillion" / "From the Store" split.
       expect(find.text('Included with Decillion'), findsNothing);
       expect(find.text('From the Store'), findsNothing);
-      expect(find.text('Published'), findsOneWidget);
+      expect(find.text('Dusk Glass'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Kashi'),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Kashi'), findsOneWidget);
       expect(tester.takeException(), isNull);
     }
@@ -95,11 +116,11 @@ void main() {
       const Offset(0, -900),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Add to'), findsWidgets);
-    await tester.tap(find.text('Apps'));
+    expect(find.text('Get'), findsWidgets);
+    await tester.tap(_tab('Apps'));
     await tester.pumpAndSettle();
     expect(find.text('Studio 0'), findsOneWidget);
-    expect(find.text('Add to'), findsWidgets);
+    expect(find.text('Get'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
@@ -118,7 +139,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Add to').first);
+    await tester.tap(find.text('Get').first);
     await tester.pumpAndSettle();
 
     expect(find.text('Workspaces'), findsOneWidget);

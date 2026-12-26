@@ -163,8 +163,8 @@ void main() {
     await open(tester, api: api);
     final pinned = tester.getTopLeft(find.text('Pixel Guild')).dy;
     expect(pinned, lessThan(tester.getTopLeft(find.text('Dana Whitfield')).dy), reason: 'pinned first, whatever its age');
-    expect(find.byIcon(AppIcons.pinFilled), findsWidgets);
-    expect(find.byIcon(Icons.notifications_off_rounded), findsOneWidget);
+    expect(find.byIcon(AppIcons.pin), findsWidgets);
+    expect(find.byIcon(AppIcons.bellOff), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -189,7 +189,7 @@ void main() {
       expect(find.text('This payment expired'), findsOneWidget);
       await t.tap(find.text('Start again'));
       await t.pump();
-      expect(find.text('Choose a pack'.toUpperCase()), findsOneWidget);
+      expect(find.text('Choose a pack'), findsOneWidget);
     });
 
     testWidgets('when Bale cannot be opened the code stays on screen to be copied', (t) async {

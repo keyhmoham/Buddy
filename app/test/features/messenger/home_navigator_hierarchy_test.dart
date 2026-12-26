@@ -89,8 +89,8 @@ void main() {
   testWidgets('the in-app New chat page opens above the home chrome', (tester) async {
     await openHome(tester);
     await compose(tester, 'New chat');
-    expect(find.byTooltip('Back to chats'), findsOneWidget);
-    expectOnRoot(tester, find.byTooltip('Back to chats'), 'the New chat page');
+    expect(find.byTooltip('Back'), findsOneWidget);
+    expectOnRoot(tester, find.byTooltip('Back'), 'the New chat page');
     await tester.pumpWidget(const SizedBox());
   });
 }

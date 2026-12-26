@@ -7,6 +7,8 @@ import 'package:buddy/src/core/theme/liquid_glass_style.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../glass_pack.dart';
+
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
   return ((la > lb ? la : lb) + .05) / ((la > lb ? lb : la) + .05);
@@ -29,13 +31,13 @@ void main() {
   });
 
   for (final (name, theme) in [
-    ('dark', AppTheme.darkWith(Colors.teal, pack: DefaultThemePacks.sky)),
-    ('light', AppTheme.lightWith(Colors.teal, pack: DefaultThemePacks.sky)),
+    ('dark', AppTheme.darkWith(Colors.teal, pack: glassPack)),
+    ('light', AppTheme.lightWith(Colors.teal, pack: glassPack)),
   ]) {
     test('$name theme gives every modal surface the same colour and scrim', () {
       // The pack's tokens set the overlay opacity (Sky: its own per mode).
       final tokens = theme.extension<BuddyTokens>();
-      // Sky is liquid glass: every raw Material modal (dialog, menus) shares
+      // A glass pack: every raw Material modal (dialog, menus) shares
       // the thick-glass body colour GlassSurface paints.
       final overlay = LiquidGlassStyle.resolve(
         theme.colorScheme,
@@ -47,15 +49,15 @@ void main() {
       expect(theme.bottomSheetTheme.backgroundColor, Colors.transparent);
       expect(theme.bottomSheetTheme.modalBackgroundColor, Colors.transparent);
       expect(theme.drawerTheme.backgroundColor, Colors.transparent);
-      expect(theme.drawerTheme.scrimColor, AppSurfaces.barrier);
+      expect(theme.drawerTheme.scrimColor, tokens!.barrier);
       expect(theme.popupMenuTheme.color, overlay);
       expect(theme.menuTheme.style?.backgroundColor?.resolve({}), overlay);
       expect(
         theme.dropdownMenuTheme.menuStyle?.backgroundColor?.resolve({}),
         overlay,
       );
-      expect(theme.dialogTheme.barrierColor, AppSurfaces.barrier);
-      expect(theme.bottomSheetTheme.modalBarrierColor, AppSurfaces.barrier);
+      expect(theme.dialogTheme.barrierColor, tokens!.barrier);
+      expect(theme.bottomSheetTheme.modalBarrierColor, tokens!.barrier);
       expect(theme.dialogTheme.shape, AppSurfaces.overlayShape);
       expect(theme.bottomSheetTheme.shape, AppSurfaces.sheetShape);
       // In-page cards are the thin-glass body, without an outline.
@@ -84,7 +86,7 @@ void main() {
         final scheme = theme.colorScheme;
         // Filled theme leaves colors to Material so FilledButton.tonal can use
         // secondary-container; elevated / outlined set explicit roles.
-        // Sky's buttons are liquid glass: a translucent fill seeded from the
+        // Its buttons are liquid glass: a translucent fill seeded from the
         // role colour, and an ink re-checked against it (see
         // liquid_glass_controls_test for the contrast sweep).
         final elevatedFill =
@@ -110,7 +112,7 @@ void main() {
         );
         expect(
           theme.textButtonTheme.style?.foregroundColor?.resolve({}),
-          scheme.primary,
+          AppTheme.readableOn(scheme.surface, scheme.primary, 4.5),
         );
       },
     );

@@ -348,6 +348,7 @@ class _SplitPaneState extends State<SplitPane> {
                     opacity: quiet ? 0 : 1,
                     child: Center(
                       child: MouseRegion(
+                        hitTestBehavior: HitTestBehavior.deferToChild,
                         onEnter: (_) => _setNear(true),
                         onExit: (_) => _setNear(false),
                         child: _SeamActions(

@@ -62,7 +62,10 @@ abstract final class ThemeRoles {
       return AppColors.successOf(context);
     }
     if (s.contains('info') || s.contains('cyan') || s.contains('secondary')) {
-      return partAccent(context, ThemePartId.links);
+      // One accent: the shade of it that reads as words.
+      return _tokens(context)?.unifiedAccent ?? true
+          ? Theme.of(context).colorScheme.primary
+          : partAccent(context, ThemePartId.links);
     }
     return Theme.of(context).colorScheme.primary;
   }

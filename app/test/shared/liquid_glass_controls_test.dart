@@ -9,6 +9,8 @@ import 'package:buddy/src/shared/widgets/sky_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../glass_pack.dart';
+
 double _contrast(Color a, Color b) {
   final la = a.computeLuminance(), lb = b.computeLuminance();
   return ((la > lb ? la : lb) + .05) / ((la > lb ? lb : la) + .05);
@@ -36,7 +38,7 @@ ShapeBorder? _materialShape(WidgetTester tester, Finder of) => tester
 void main() {
   test('accent glass is translucent and keeps its ink readable on the page '
       'in every Sky palette, light and dark', () {
-    final sky = DefaultThemePacks.sky;
+    final sky = glassPack;
     for (final b in Brightness.values) {
       final theme = AppTheme.fromPack(sky, b);
       final page = theme.scaffoldBackgroundColor;
@@ -63,7 +65,7 @@ void main() {
     tester,
   ) async {
     const button = FilledButton(onPressed: _noop, child: Text('Top up'));
-    final sky = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light);
+    final sky = AppTheme.fromPack(glassPack, Brightness.light);
     await _pump(tester, sky, button);
     // Buttons draw their glass through the shape (GlassButtonBorder), not a LiquidGlass wrapper.
     expect(_materialShape(tester, find.byType(FilledButton)), isA<GlassButtonBorder>());
@@ -76,7 +78,7 @@ void main() {
   });
 
   testWidgets('a disabled Sky button is flat, not glass', (tester) async {
-    final sky = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.dark);
+    final sky = AppTheme.fromPack(glassPack, Brightness.dark);
     await _pump(
       tester,
       sky,
@@ -87,7 +89,7 @@ void main() {
 
   testWidgets('Sky FAB is translucent glass', (tester) async {
     for (final b in Brightness.values) {
-      final sky = AppTheme.fromPack(DefaultThemePacks.sky, b);
+      final sky = AppTheme.fromPack(glassPack, b);
       await _pump(tester, sky, const SkyFab(onPressed: _noop, icon: Icons.add));
       expect(find.byType(LiquidGlass), findsOneWidget, reason: '$b');
       expect(_materialColor(tester, find.byType(SkyFab)).a, lessThan(1));
@@ -112,7 +114,7 @@ void main() {
       onTap: _noop,
     );
     for (final b in Brightness.values) {
-      final sky = AppTheme.fromPack(DefaultThemePacks.sky, b);
+      final sky = AppTheme.fromPack(glassPack, b);
       await _pump(tester, sky, card);
       final glass = tester.widget<LiquidGlass>(find.byType(LiquidGlass));
       expect(glass.accent, isNotNull, reason: '$b');
@@ -127,7 +129,7 @@ void main() {
     const red = Color(0xFFD32F2F);
     await _pump(
       tester,
-      AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light),
+      AppTheme.fromPack(glassPack, Brightness.light),
       Builder(builder: (c) {
         sky = ThemeChrome.glassFill(c, red);
         return const SizedBox();
@@ -146,7 +148,7 @@ void main() {
   });
 
   group('themed components follow the glass system', () {
-    final sky = DefaultThemePacks.sky;
+    final sky = glassPack;
     final paper = DefaultThemePacks.paper;
 
     test('Sky inputs, chips, menus, dialogs and cards use glass fills', () {

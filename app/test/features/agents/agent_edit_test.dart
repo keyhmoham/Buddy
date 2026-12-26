@@ -99,7 +99,9 @@ void main() {
               AgentsScreen(dependencies: AppDependencies.withService(service))),
     ));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Edit'));
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     return service;
   }

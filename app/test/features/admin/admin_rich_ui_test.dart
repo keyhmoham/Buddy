@@ -184,10 +184,9 @@ void main() {
         notificationsSupported: false,
       ),
     );
-    // Metric labels read in capitals, like the section titles.
-    expect(find.text('AVAILABLE BALANCE'), findsOneWidget);
+    expect(find.text('Available balance'), findsOneWidget);
     expect(find.text('Add credits'), findsOneWidget);
-    expect(find.text('WALLET ACTIVITY'), findsOneWidget);
+    expect(find.text('Wallet activity'), findsOneWidget);
     expect(find.text('Top-up'), findsOneWidget);
     // Granted credits say when they lapse; lapsed ones say so.
     expect(find.text('Credits that expire'), findsOneWidget);

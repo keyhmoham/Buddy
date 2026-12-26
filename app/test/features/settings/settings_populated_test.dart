@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:buddy/src/shared/widgets/sky_ui.dart';
 import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/core/settings/app_settings.dart';
@@ -284,26 +285,30 @@ void main() {
   // Every overlay settings can open, as (pane to open, what to tap).
   final overlays = <(String, String)>[
     ('Notifications', 'Quiet hours'),
-    ('Privacy', 'Who may message you'),
-    ('Agents', 'Currency'),
-    ('Storage', 'Upload quality'),
-    ('Storage', 'Clear local cache'),
-    ('Account', 'Edit identity'),
-    ('Account', 'Change password'),
-    ('Account', 'Delete account'),
+    ('Privacy & security', 'Who may message you'),
+    ('Agents & actions', 'Currency'),
+    ('Storage & data', 'Upload quality'),
+    ('Storage & data', 'Clear local cache'),
+    ('Account & sign-in', 'Edit identity'),
+    ('Account & sign-in', 'Change password'),
+    ('Account & sign-in', 'Delete account'),
     ('Wallet', 'Add credits'),
     ('Devices', 'Sign out other devices'),
-    ('Appearance', 'Browse themes in Store'),
+    ('Appearance', 'More'),
   ];
 
   testWidgets('desktop never opens a bottom sheet from settings', (
     tester,
   ) async {
-    await pumpSettings(tester, const Size(1440, 900));
+    await pumpSettings(tester, const Size(1440, 1600));
     for (final (pane, trigger) in overlays) {
-      await tester.tap(find.widgetWithText(ListTile, pane));
+      final row = find.widgetWithText(QuietTile, pane);
+      await tester.ensureVisible(row);
+      await tester.pumpAndSettle();
+      await tester.tap(row);
       await tester.pumpAndSettle();
       final target = find.text(trigger).first;
+      expect(find.text(trigger), findsWidgets, reason: '$pane · $trigger');
       await tester.ensureVisible(target);
       await tester.pumpAndSettle();
       await tester.tap(target);
@@ -328,7 +333,7 @@ void main() {
     tester,
   ) async {
     await pumpSettings(tester, const Size(1440, 900));
-    await tester.tap(find.widgetWithText(ListTile, 'Notifications'));
+    await tester.tap(find.widgetWithText(QuietTile, 'Notifications'));
     await tester.pumpAndSettle();
     final row = tester.getRect(find.text('Quiet hours'));
     await tester.tap(find.text('Quiet hours'));

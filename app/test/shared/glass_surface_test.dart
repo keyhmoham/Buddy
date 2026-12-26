@@ -8,6 +8,8 @@ import 'package:buddy/src/shared/widgets/liquid_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../glass_pack.dart';
+
 Color _fill(WidgetTester tester) => tester
     .widget<Material>(
       find.descendant(
@@ -34,7 +36,7 @@ void main() {
     expect(_fill(tester).a, 1);
     expect(find.byType(LiquidGlass), findsNothing);
 
-    final sky = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light);
+    final sky = AppTheme.fromPack(glassPack, Brightness.light);
     await tester.pumpWidget(
       MaterialApp(
         theme: sky,
@@ -53,7 +55,7 @@ void main() {
 
   testWidgets('liquid glass blurs only what floats: a card in a scroll view '
       'is tinted, a fixed surface is frosted', (tester) async {
-    final sky = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.dark);
+    final sky = AppTheme.fromPack(glassPack, Brightness.dark);
     const card = GlassSurface(child: SizedBox(width: 120, height: 80));
     await tester.pumpWidget(
       MaterialApp(theme: sky, home: const Scaffold(body: card)),
@@ -71,7 +73,7 @@ void main() {
   });
 
   testWidgets('high contrast turns the glass off', (tester) async {
-    final sky = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light);
+    final sky = AppTheme.fromPack(glassPack, Brightness.light);
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(highContrast: true),
@@ -112,7 +114,7 @@ void main() {
   testWidgets('Sky cards carry no outline in light or dark; its modal glass '
       'and other packs keep theirs', (tester) async {
     for (final b in Brightness.values) {
-      final sky = AppTheme.fromPack(DefaultThemePacks.sky, b);
+      final sky = AppTheme.fromPack(glassPack, b);
       expect(await cardSide(tester, sky), BorderSide.none, reason: '$b');
       final overlay = sky.extension<BuddyTokens>()!.overlayAlpha;
       expect(
@@ -130,7 +132,7 @@ void main() {
   });
 
   testWidgets('light modal glass stays translucent', (tester) async {
-    final theme = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light);
+    final theme = AppTheme.fromPack(glassPack, Brightness.light);
     final tokens = theme.extension<BuddyTokens>()!;
     await tester.pumpWidget(
       MaterialApp(
@@ -156,7 +158,7 @@ void main() {
 
   testWidgets('a zero radius stays square: full-bleed pages and docked '
       'sidebars do not take the pack card corners', (tester) async {
-    final theme = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.dark);
+    final theme = AppTheme.fromPack(glassPack, Brightness.dark);
     // The pack's card recipe is rounded, so a plain card would be too.
     expect(
       theme.extension<BuddyTokens>()!.control('card').radius,

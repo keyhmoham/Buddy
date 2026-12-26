@@ -275,6 +275,7 @@ class DesignPalette {
     primary: unread,
     onPrimary: onUnread,
     error: danger,
+    onError: AppTheme.readableOn(danger, Colors.white, 4.5),
     onSurface: ink,
     onSurfaceVariant: secondary,
     surfaceContainerLowest: page,

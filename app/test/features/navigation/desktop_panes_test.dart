@@ -1,3 +1,4 @@
+import 'package:buddy/src/features/navigation/presentation/app_shell.dart';
 import 'package:buddy/src/app.dart';
 import 'dart:convert';
 
@@ -74,7 +75,7 @@ void main() {
   Future<void> openChats(WidgetTester tester) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationRail),
+        of: find.byType(AppRail),
         matching: find.text('Chats'),
       ),
     );

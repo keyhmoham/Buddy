@@ -11,6 +11,7 @@ import 'package:buddy/src/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/core/settings/app_settings.dart';
+import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/core/theme/theme_chrome.dart';
 import 'package:buddy/src/data/models/space.dart';
@@ -19,9 +20,10 @@ import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
 import 'package:buddy/src/features/developer/presentation/developer_console.dart';
 import 'package:buddy/src/core/theme/shell_layout.dart';
+import 'package:buddy/src/features/navigation/presentation/app_shell.dart' show AppRail;
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
 import 'package:buddy/src/features/assistant/tasks_panel.dart';
-import 'package:buddy/src/features/market/presentation/store_pages.dart';
+import 'package:buddy/src/features/explore/explore_market.dart' show openMarket;
 import 'package:buddy/src/features/market/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/market/presentation/market_screen.dart';
 import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
@@ -31,7 +33,6 @@ import 'package:buddy/src/features/home/presentation/workspace_screen.dart';
 import 'package:buddy/src/features/home/presentation/widgets/routines_panel.dart';
 import 'package:buddy/src/features/home/presentation/widgets/space_facility_tabs.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
-import 'package:buddy/src/shared/widgets/workspace_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -255,10 +256,10 @@ void main() {
       ),
       'market': (d) => MarketScreen(dependencies: d),
       'my_agents': (d) => AgentsScreen(dependencies: d),
-      'market_agents': (d) => MarketScreen(dependencies: d, embedded: true, kind: 'agent'),
+      'market_agents': (d) => MarketScreen(dependencies: d, tab: MarketTab.agents),
     // (Themes page: its built-in pack blurbs are already Persian but name iOS,
     // which the audit reads as untranslated; the phone variant is checked.)
-    if (sz.key == 'phone') 'themes_store': (d) => ThemesStoreScreen(dependencies: d, embedded: true),
+    if (sz.key == 'phone') 'themes_store': (d) => ThemesStoreScreen(dependencies: d),
       'tasks': (d) => TasksPanel(dependencies: d),
       for (final area in AccountArea.values)
         'account_${area.name}': (d) =>
@@ -365,18 +366,32 @@ void main() {
     });
   }
 
+  Future<void> openYou(WidgetTester t) async {
+    await t.tap(
+      find.descendant(of: find.byType(AppRail), matching: find.text('شما')),
+    );
+    await settle(t);
+  }
+
+  Finder scope(String name) => find.descendant(
+    of: find.byKey(const ValueKey('explore-scopes')),
+    matching: find.text(name),
+  );
+
   final flows = <String, Future<void> Function(WidgetTester)>{
     'feed': (t) async {},
-    'profile_menu': (t) async {
-      await t.tap(find.byTooltip('@test').first);
-    },
+    'you': openYou,
     'wallet': (t) async {
-      await t.tap(find.byTooltip('@test').first);
-      await settle(t);
-      await t.tap(find.text(tt('Wallet')).last);
+      await openYou(t);
+      await t.tap(find.text(tt('Wallet')).first);
     },
     'widgets_library': (t) async {
-      await t.tap(find.byTooltip(tt('Widgets & windows')));
+      await openYou(t);
+      final row = find.text(tt('Widgets & windows'));
+      await t.scrollUntilVisible(row, 200, scrollable: find.ancestor(of: find.text(tt('Wallet')).first, matching: find.byType(Scrollable)).first);
+      await t.ensureVisible(row);
+      await settle(t);
+      await t.tap(row);
     },
     'notifications': (t) async {
       await t.tap(find.byTooltip(tt('Notifications')));
@@ -393,9 +408,26 @@ void main() {
       );
       await t.pump(const Duration(milliseconds: 400));
       // People only, as the audit's fake agents and posts are English data.
-      await t.tap(find.text('افراد'));
+      await t.tap(scope('افراد'));
       await settle(t);
     },
+    for (final name in [
+      'همه',
+      'گفتگوها',
+      'افراد',
+      'کانال‌ها',
+      'پست‌ها',
+      'برنامه‌ها',
+    ])
+      'search_nothing · $name': (t) async {
+        await t.enterText(
+          find.byKey(const ValueKey('explore-search-field')),
+          'ژژژ',
+        );
+        await t.pump(const Duration(milliseconds: 400));
+        await t.tap(scope(name));
+        await settle(t);
+      },
     'workspace': (t) async {
       await t.tap(find.text(tt('Chats')).first);
       await settle(t);
@@ -436,24 +468,25 @@ void main() {
     await t.pumpWidget(host(SettingsScreen(dependencies: deps())));
     await settle(t);
     for (final pane in [
-      'Account',
+      'Account & sign-in',
       'Appearance',
       'Wallet',
       'Setup',
       'Connections',
-      'Messengers',
-      'Agents',
+      'Agents & actions',
       'Notifications',
-      'Privacy',
+      'Privacy & security',
       'Devices',
-      'Storage',
-      'About',
+      'Storage & data',
+      'About Buddy',
     ]) {
-      final f = find.text(tt(pane));
+      final f = find.text(tt(pane), skipOffstage: false);
       if (f.evaluate().isEmpty) {
         failures.add('pane "$pane" not found');
         continue;
       }
+      await t.ensureVisible(f.first);
+      await settle(t);
       await t.tap(f.first, warnIfMissed: false);
       await settle(t);
       final bad = englishLeft(t);
@@ -533,9 +566,12 @@ void main() {
           (d) => MarketScreen(dependencies: d),
           (t) => tapT(t, 'Apps'),
         ),
-        'agents create': (
-          (d) => AgentsScreen(dependencies: d),
-          (t) => tapT(t, 'Create'),
+        'market create': (
+          (d) => MarketScreen(dependencies: d),
+          (t) async {
+            await t.tap(find.byTooltip(tt('Create')));
+            await settle(t);
+          },
         ),
         'messenger new chat': (
           (d) => MessengerPanel(dependencies: d),
@@ -572,14 +608,15 @@ void main() {
   }
 
   // ── layout regressions reported from the phone ───────────────────────────
-  testWidgets('fa tasks sheet · both header buttons are the same height', (t) async {
+  testWidgets('fa today page · the plus trails, big enough for a finger', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     await t.pumpWidget(host(TasksPanel(dependencies: deps())));
     await settle(t);
-    final refresh = t.getSize(find.byTooltip(tt('Refresh')).first);
-    final look = t.getSize(find.ancestor(of: find.text(tt('Look')), matching: find.byType(FilledButton)).first);
-    expect(look.height, refresh.height, reason: 'the text button is taller than the icon button');
+    final plus = t.getRect(find.byTooltip(tt('Look now')).first);
+    expect(plus.height, greaterThanOrEqualTo(44));
+    expect(plus.center.dx, lessThan(195), reason: 'in Persian the actions of a page are on the left');
+    await t.pumpWidget(const SizedBox());
     t.view.resetPhysicalSize();
     t.view.resetDevicePixelRatio();
   });
@@ -608,14 +645,14 @@ void main() {
     final d = deps();
     await t.pumpWidget(host(Builder(
       builder: (context) => TextButton(
-        onPressed: () => showAgentsPage(context, d),
+        onPressed: () => openMarket(context, d),
         child: const Text('open agents'),
       ),
     )));
     await t.tap(find.text('open agents'));
     await settle(t);
     // The title and back arrow are a real AppBar, which the list never moves.
-    final title = find.descendant(of: find.bySubtype<AppBar>(), matching: find.text(tt('Agents')));
+    final title = find.descendant(of: find.bySubtype<AppBar>(), matching: find.text('عامل‌ها و برنامه‌ها'));
     expect(title, findsOneWidget);
     // In Persian the back arrow leads, so it sits on the right.
     final back = t.getCenter(find.byType(BackButton));
@@ -641,7 +678,7 @@ void main() {
     expect(mine.borderRadius!.resolve(ltr).topRight.x, lessThan(mine.borderRadius!.resolve(ltr).topLeft.x));
   });
 
-  testWidgets('fa workspace room · the drawer button starts on the right', (t) async {
+  testWidgets('fa workspace room · the rooms are a row of its one menu, on the left', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     seed();
@@ -652,25 +689,28 @@ void main() {
       initialRoom: 'general',
     )));
     await settle(t);
-    final menu = find.byTooltip(tt('Rooms and workspace'));
-    expect(menu, findsOneWidget);
-    expect(t.getCenter(menu).dx, greaterThan(195), reason: 'in Persian the drawer button starts on the right');
+    final menu = find.byIcon(AppIcons.more).first;
+    expect(t.getCenter(menu).dx, lessThan(195), reason: 'in Persian the menu is on the left');
+    await t.tap(menu);
+    await settle(t);
+    expect(find.text(tt('Rooms and workspace')), findsOneWidget);
     t.view.resetPhysicalSize();
     t.view.resetDevicePixelRatio();
   });
 
-  testWidgets('fa chat toolbar · menu button leads, home button trails', (t) async {
+  testWidgets('fa chat toolbar · the way back leads, the menu trails', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     await t.pumpWidget(host(ChatPage(
       dependencies: deps(),
       chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false),
-      onHomeNav: () {},
+      onBack: () {},
     )));
     await settle(t);
-    final menu = t.getCenter(find.byTooltip(tt('Library')).first);
-    final home = t.getCenter(find.byKey(const ValueKey('assistant-home-nav')));
-    expect(menu.dx, greaterThan(home.dx), reason: 'in Persian the menu button starts on the right');
+    final back = t.getCenter(find.byIcon(AppIcons.chevronBack).first);
+    final menu = t.getCenter(find.byIcon(AppIcons.more).first);
+    expect(back.dx, greaterThan(195), reason: 'in Persian the way back is on the right');
+    expect(menu.dx, lessThan(195), reason: 'and the menu on the left');
     t.view.resetPhysicalSize();
     t.view.resetDevicePixelRatio();
   });

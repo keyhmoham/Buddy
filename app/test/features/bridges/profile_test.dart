@@ -53,9 +53,10 @@ void main() {
       expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
       expect(find.text('Dana Lee'), findsOneWidget);
       expect(find.byKey(const ValueKey('profile-verified')), findsOneWidget);
-      expect(find.text('online'), findsOneWidget);
+      // Who they are and whether they are there now share the line under the name.
+      expect(find.text('\u200E@dana · online'), findsOneWidget);
       expect(find.text('Designer in Tehran'), findsOneWidget);
-      expect(find.text('@dana'), findsOneWidget);
+      expect(find.text('@dana'), findsOneWidget, reason: 'to copy, among the rows');
       expect(find.text('+98 912 000 0000'), findsOneWidget);
       expect(find.text('09-03'), findsOneWidget);
       expect(find.text('she/her'), findsOneWidget);
@@ -79,7 +80,7 @@ void main() {
       api.profiles['g1|u7'] = const BridgedProfile(chatId: 'g1', platform: 'telegram', userId: 'u7', name: 'Ann', canMessage: true, rich: true);
       final opened = <String>[];
       await show(tester, chat: 'g1', user: 'u7', onMessage: (id) async => opened.add(id));
-      expect(find.text('Contact info'), findsOneWidget);
+      expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('profile-message')));
       await tester.pumpAndSettle();
       expect(opened, ['chat1']);
@@ -149,7 +150,7 @@ void main() {
       await show(tester, chat: 'g1');
       await tester.tap(find.text('Ann'));
       await tester.pumpAndSettle();
-      expect(find.text('Contact info'), findsOneWidget);
+      expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
       expect(find.text('hello'), findsOneWidget);
       expect(api.profileCalls, contains('g1|u7'));
       expect(find.byType(GroupInfoPage, skipOffstage: false), findsOneWidget, reason: 'the group page is still under it');
@@ -184,7 +185,7 @@ void main() {
       await tester.tap(avatar);
       await tester.pumpAndSettle();
       expect(api.profileCalls, contains('g1|@dana'));
-      expect(find.text('Contact info'), findsOneWidget);
+      expect(find.byKey(const ValueKey('profile-name')), findsOneWidget);
     });
   });
 

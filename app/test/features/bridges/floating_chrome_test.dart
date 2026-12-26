@@ -1,3 +1,4 @@
+import 'package:buddy/src/shared/widgets/design/chat_parts.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
 import 'package:buddy/src/features/bridges/bridged_chat_page.dart';
 import 'package:buddy/src/shared/widgets/floating_chat_header.dart';
@@ -51,7 +52,7 @@ void main() {
   testWidgets('the bar keeps one fixed slim height, however the chat is scrolled', (tester) async {
     await open(tester, messages: 60);
     final slim = barHeight(tester);
-    expect(slim, closeTo(56, 1));
+    expect(slim, closeTo(ChatMetrics.header, 1));
     // Going back to the oldest messages leaves it as it was.
     await tester.drag(find.byKey(const ValueKey('timeline')), const Offset(0, 6000));
     await tester.pump();

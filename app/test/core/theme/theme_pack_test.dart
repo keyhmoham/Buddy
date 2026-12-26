@@ -5,6 +5,7 @@ import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/core/theme/buddy_tokens.dart';
 import 'package:buddy/src/core/theme/control_look.dart';
 import 'package:buddy/src/core/theme/default_theme_packs.dart';
+import 'package:buddy/src/core/theme/design_palette.dart';
 import 'package:buddy/src/core/theme/design_language.dart';
 import 'package:buddy/src/core/theme/shell_layout.dart';
 import 'package:buddy/src/core/theme/shell_layout_builder.dart';
@@ -18,6 +19,8 @@ import 'package:buddy/src/shared/widgets/sky_ui.dart';
 import 'package:buddy/src/shared/widgets/theme_slot_host.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../glass_pack.dart';
 
 void main() {
   test('sky pack round-trips JSON and validates', () {
@@ -43,10 +46,13 @@ void main() {
       expect(BuddyTokens.fromPack(sky, b).cardBorders, isFalse);
     }
     expect(sky.graphics.liquidGlass, isTrue);
-    expect(sky.graphics.haloScale, lessThan(1));
+    // Its glass is for the bars that float; cards and buttons are solid.
+    expect(sky.graphics.flatCards, isTrue);
+    expect(sky.graphics.haloStyle, 'none');
     final again = ThemePack.decode(sky.encode()).graphics;
     expect(again.liquidGlass, isTrue);
-    expect(again.haloScale, sky.graphics.haloScale);
+    expect(again.flatCards, isTrue);
+    expect(again.haloStyle, 'none');
     // Every other built-in keeps its hairline, solid surfaces and full rings.
     for (final pack in DefaultThemePacks.all) {
       if (pack.id == DefaultThemePacks.skyId) continue;
@@ -184,7 +190,7 @@ void main() {
     );
 
     final sky = AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light);
-    expect(sky.extension<BuddyTokens>()!.atmosphere, 'mist');
+    expect(sky.extension<BuddyTokens>()!.atmosphere, 'flat');
     expect(sky.extension<BuddyTokens>()!.blurSigma, greaterThan(0));
   });
 
@@ -207,23 +213,29 @@ void main() {
     expect(find.byKey(const Key('face')), findsOneWidget);
   });
 
-  testWidgets('sky avatars keep the gradient halo', (tester) async {
+  testWidgets('sky avatars have no halo; a pack that asks for one has it', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light),
         home: const HaloRing(child: SizedBox(width: 40, height: 40)),
       ),
     );
-    expect(
-      find.descendant(
-        of: find.byType(HaloRing),
-        matching: find.byType(CustomPaint),
-      ),
-      findsOneWidget,
+    final ring = find.descendant(
+      of: find.byType(HaloRing),
+      matching: find.byType(CustomPaint),
     );
+    expect(ring, findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.fromPack(glassPack, Brightness.light),
+        home: const HaloRing(child: SizedBox(width: 40, height: 40)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(ring, findsOneWidget);
   });
 
-  testWidgets('paper backdrop skips the sky atmosphere wash', (tester) async {
+  testWidgets('only a pack with an atmosphere gets the wash; Sky and Paper are plain', (tester) async {
     Future<bool> wash(ThemeData theme) async {
       await tester.pumpWidget(
         MaterialApp(
@@ -243,8 +255,9 @@ void main() {
     );
     expect(
       await wash(AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light)),
-      isTrue,
+      isFalse,
     );
+    expect(await wash(AppTheme.fromPack(glassPack, Brightness.light)), isTrue);
   });
 
   test('each builtin pack proposes dedicated palette options', () {
@@ -259,7 +272,11 @@ void main() {
     final rose = pack.resolvePalette(paletteId: 'rose');
     final theme = AppTheme.fromPack(pack, Brightness.light, paletteId: rose.id);
     final tokens = theme.extension<BuddyTokens>()!;
-    expect(theme.colorScheme.primary, rose.accent);
+    // Sky's accent as words and behind words is the readable shade of it.
+    expect(
+      theme.colorScheme.primary,
+      DesignPalette.sky(rose.accent, Brightness.light).unread,
+    );
     // Unified packs fold decorative secondary/cyan into the brand accent.
     expect(tokens.cyan, rose.accent);
     expect(theme.colorScheme.secondary, rose.accent);
@@ -292,9 +309,8 @@ void main() {
         ),
       ),
     );
-    // Sky's card is liquid glass: a translucent neutral white — no rose in
-    // it, and no accent wash laid over the glass.
-    expect(fill.a, lessThan(1));
+    // Sky's card is plain white: no rose in it, and no accent wash over it.
+    expect(fill.a, 1);
     expect(fill.r, fill.g);
     expect(fill.g, fill.b);
     expect(theme.colorScheme.surfaceTint, Colors.transparent);
@@ -772,7 +788,7 @@ void main() {
     expect(success, tokens.success);
     expect(danger, tokens.danger);
     expect(pool, isNotEmpty);
-    expect(pool.first, theme.colorScheme.primary);
+    expect(pool.first, tokens.partAccent(ThemePartId.identity));
     expect(pool, contains(identity));
     expect(identity, identityAgain);
     // Quiet fills — not solid Material container washes.
@@ -820,8 +836,9 @@ void main() {
     );
     final tokens = theme.extension<BuddyTokens>()!;
     expect(tokens.unifiedAccent, isTrue);
-    expect(theme.colorScheme.secondary, theme.colorScheme.primary);
-    expect(tokens.cyan, theme.colorScheme.primary);
+    final accent = tokens.partAccent(ThemePartId.selection);
+    expect(theme.colorScheme.secondary, accent);
+    expect(tokens.cyan, accent);
     late Color identity;
     late Color nav;
     await tester.pumpWidget(
@@ -836,8 +853,8 @@ void main() {
         ),
       ),
     );
-    expect(identity, theme.colorScheme.primary);
-    expect(nav, theme.colorScheme.primary);
+    expect(identity, accent);
+    expect(nav, accent);
   });
 
   testWidgets('the assistant is never a phone home tab (it is a round button)', (
@@ -1034,7 +1051,10 @@ void main() {
       ),
     );
     expect(nav, navAccent);
-    expect(feed, theme.colorScheme.primary);
+    expect(
+      feed,
+      theme.extension<BuddyTokens>()!.partAccent(ThemePartId.chat),
+    );
     expect(nav, isNot(equals(feed)));
   });
 

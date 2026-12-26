@@ -117,7 +117,10 @@ void main() {
     final repo = await open(tester);
     tester.view.physicalSize = const Size(420, 900);
     await tester.pump();
-    await tester.tap(find.byIcon(AppIcons.menu).first);
+    // The library is a row of the chat's one menu.
+    await tester.tap(find.byIcon(AppIcons.more).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(AppIcons.folders).last);
     await tester.pumpAndSettle();
     expect(find.byType(Drawer), findsOneWidget);
     final tabs = find.descendant(of: find.byType(Drawer), matching: find.byType(Tooltip));

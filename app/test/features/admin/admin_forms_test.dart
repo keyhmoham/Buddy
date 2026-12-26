@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
 import 'package:buddy/src/core/theme/app_theme.dart';
 import 'package:buddy/src/features/admin/presentation/admin_forms.dart';
 import 'package:buddy/src/features/admin/presentation/admin_page_content.dart';
@@ -94,7 +95,7 @@ void main() {
       'status': 'active',
       'profile': {'firstName': 'Ada', 'lastName': 'Lovelace'},
     });
-    expect(find.byType(SegmentedButton<String>), findsWidgets);
+    expect(find.byType(SegmentedTabBar), findsWidgets);
     await tester.tap(find.text('Administrator'));
     await tester.pump();
     await shot(tester, 'user');

@@ -682,7 +682,9 @@ void main() {
       // The space spreads its rooms; the room row opens it.
       await tester.tap(find.text('general').first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Rooms and workspace'));
+      await tester.tap(find.byIcon(AppIcons.more).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Rooms and workspace'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Files'));
       await tester.pumpAndSettle();

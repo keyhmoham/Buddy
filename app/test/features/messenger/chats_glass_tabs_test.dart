@@ -1,7 +1,7 @@
+import 'package:buddy/src/core/theme/app_text.dart';
 import 'package:buddy/src/core/theme/default_theme_packs.dart';
 import 'package:buddy/src/data/models/messenger.dart';
 import 'package:buddy/src/features/messenger/presentation/messenger_panel.dart';
-import 'package:buddy/src/shared/widgets/liquid_glass.dart';
 import 'package:buddy/src/shared/widgets/segmented_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,7 +10,7 @@ import '../bridges/fakes.dart';
 import '../bridges/themed.dart';
 
 void main() {
-  testWidgets('chats use the glass card and the shared tab bar with small counts', (tester) async {
+  testWidgets('chats lie on one plain card, under the shared tab bar with small counts', (tester) async {
     final api = FakeMessengerApi()
       ..streaming = false
       ..platformList = [
@@ -23,7 +23,7 @@ void main() {
         ),
       ]
       ..chatList = [
-        BridgedChat(id: 'c1', platform: 'telegram', title: 'Person', kind: 'dm', activityAt: 2000000000000),
+        BridgedChat(id: 'c1', platform: 'telegram', title: 'Person', kind: 'dm', unread: 7, activityAt: 2000000000000),
       ];
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -34,24 +34,27 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
 
-    final card = tester.widget<LiquidGlass>(
-      find.ancestor(of: find.text('Person'), matching: find.byType(LiquidGlass)).first,
+    // The list is one plain card: nothing of the page is blurred behind it.
+    expect(
+      find.ancestor(of: find.text('Person'), matching: find.byType(BackdropFilter)),
+      findsNothing,
     );
-    expect(card.sheenExtent, isNotNull);
 
     final bar = find.byKey(const ValueKey('chat-filters'));
     expect(tester.widget(bar), isA<SegmentedTabBar>());
+    // Only what is unread is counted, and only once: on All.
     final caption = tester.widget<RichText>(
-      find.descendant(of: bar, matching: find.textContaining('Messengers 1', findRichText: true)).first,
+      find.descendant(of: bar, matching: find.textContaining(RegExp(r'^All \d+$'), findRichText: true)).first,
     );
     final spans = <TextSpan>[];
     caption.text.visitChildren((s) {
       if (s is TextSpan && s.text != null) spans.add(s);
       return true;
     });
-    final count = spans.firstWhere((s) => s.text == ' 1');
-    expect(count.style!.fontSize, lessThan(12.5));
-    expect(count.style!.color!.a, closeTo(.6, .01));
+    final count = spans.firstWhere((s) => int.tryParse(s.text!) != null);
+    expect(int.parse(count.text!), greaterThanOrEqualTo(7));
+    expect(count.style!.fontSize, AppText.small);
+    expect(find.descendant(of: bar, matching: find.text('Messengers')), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

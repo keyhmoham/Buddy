@@ -71,7 +71,7 @@ void main() {
     expect(find.text('Appearance'), findsOneWidget);
     expect(find.text('Notifications'), findsOneWidget);
     // Pane content is not on the hub.
-    expect(find.text('MODE'), findsNothing);
+    expect(find.text('Mode'), findsNothing);
     expect(find.text('Quiet hours'), findsNothing);
     await shot(tester, 'settings_hub_dark');
   });
@@ -82,13 +82,13 @@ void main() {
     await pumpPhone(tester);
     await tester.tap(find.text('Appearance'));
     await tester.pumpAndSettle();
-    expect(find.text('MODE'), findsOneWidget);
+    expect(find.text('Mode'), findsOneWidget);
     expect(find.text('Notifications'), findsNothing);
     await shot(tester, 'settings_appearance_dark');
 
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('MODE'), findsNothing);
+    expect(find.text('Mode'), findsNothing);
     expect(find.text('Notifications'), findsOneWidget);
   });
 

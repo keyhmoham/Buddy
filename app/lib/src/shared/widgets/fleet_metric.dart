@@ -73,19 +73,3 @@ class FleetMetric extends StatelessWidget {
     );
   }
 }
-
-/// Horizontal row of [FleetMetric] cells that share remaining width.
-class FleetMetricStrip extends StatelessWidget {
-  const FleetMetricStrip({super.key, required this.cells, this.gap = 10});
-
-  final List<FleetMetric> cells;
-  final double gap;
-
-  @override
-  Widget build(BuildContext context) => Row(children: [
-        for (var i = 0; i < cells.length; i++) ...[
-          if (i > 0) SizedBox(width: gap),
-          Expanded(child: cells[i]),
-        ],
-      ]);
-}

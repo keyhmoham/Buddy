@@ -146,9 +146,13 @@ void main() {
         for (final n in ['Grok Bot', 'ChatGPT Dots', 'Claude Duet', 'Muse']) {
           expect(find.text(n), findsOneWidget, reason: n);
         }
-        expect(find.text('Not connected'), findsWidgets);
+        // Nothing is said of one that can be connected; the row opens it.
+        expect(find.text('Connected'), findsNothing);
         // Claude's route is not on this server: it says so instead of hiding.
-        expect(find.text('Not available on this server'), findsOneWidget);
+        expect(
+          find.textContaining('Not available on this server', findRichText: true),
+          findsOneWidget,
+        );
       },
     );
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:buddy/src/features/navigation/presentation/app_shell.dart';
 import 'package:buddy/src/core/theme/app_icons.dart';
 import 'package:buddy/src/features/rooms/presentation/widgets/room_chat.dart';
 import 'package:flutter/gestures.dart';
@@ -15,20 +16,13 @@ import 'package:buddy/src/features/home/presentation/workspace_screen.dart';
 import 'package:buddy/src/features/messenger/presentation/chat_page.dart';
 import 'package:buddy/src/features/messenger/presentation/messenger_panel.dart';
 import 'package:buddy/src/features/search_feed/presentation/search_feed_screen.dart';
-import 'package:buddy/src/shared/widgets/profile_menu.dart';
-import 'package:buddy/src/shared/widgets/workspace_header.dart';
 
 import '../../fake_buddy_service.dart';
-import '../../home_nav.dart';
-
-Finder profileAvatar() => find.byWidgetPredicate(
-  (w) => w is Tooltip && (w.message == '@test' || w.message == WorkspaceHeader.profileTooltip),
-);
 
 Future<void> openAtlas(WidgetTester tester) async {
   await tester.tap(
     find.descendant(
-      of: find.byType(NavigationRail),
+      of: find.byType(AppRail),
       matching: find.text('Chats'),
     ),
   );
@@ -146,7 +140,7 @@ void main() {
   }
 
   testWidgets(
-    'the feed profile menu opens store and wallet without invitations',
+    'You holds the wallet and the developer API; invitations are under the bell',
     (tester) async {
       SharedPreferences.setMockInitialValues({
         'buddy.session':
@@ -161,14 +155,13 @@ void main() {
         BuddyApp(dependencies: AppDependencies.withService(_MessengerService())),
       );
       await tester.pumpAndSettle();
-      await tester.tap(profileAvatar());
+      await tester.tap(
+        find.descendant(of: find.byType(AppRail), matching: find.text('You')),
+      );
       await tester.pumpAndSettle();
-      // The wide account menu: Wallet and the developer shortcut (the Store lives in Explore now).
       expect(find.text('Developer API'), findsOneWidget);
       expect(find.text('Wallet'), findsOneWidget);
       expect(find.text('Invitations'), findsNothing);
-      await tester.tapAt(const Offset(8, 8));
-      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Notifications'));
       await tester.pumpAndSettle();
       expect(find.text('All'), findsOneWidget);
@@ -189,13 +182,13 @@ void main() {
     // A space's rooms stay folded until that space is spread open.
     expect(inMessenger(find.text('general')), findsNothing);
 
-    // The chips carry their unread count: Personal (direct chats and agents) and Rooms (spaces).
-    await tester.tap(find.text('Personal 2'));
+    // Two of its tabs: Personal (direct chats and agents) and Rooms (spaces).
+    await tester.tap(find.text('Personal'));
     await tester.pumpAndSettle();
     expect(inMessenger(find.text('Maya Chen')), findsOneWidget);
     expect(inMessenger(find.text('Atlas Collective')), findsNothing);
 
-    await tester.tap(find.text('Rooms 2'));
+    await tester.tap(find.text('Rooms'));
     await tester.pumpAndSettle();
     expect(inMessenger(find.text('Maya Chen')), findsNothing);
     expect(inMessenger(find.text('Atlas Collective')), findsOneWidget);
@@ -207,7 +200,7 @@ void main() {
       await openMessenger(tester);
       await tester.tap(inMessenger(find.text('Maya Chen')));
       await tester.pumpAndSettle();
-      expect(find.text('Message Maya Chen…'), findsOneWidget);
+      expect(find.text('Message'), findsOneWidget);
       // Nothing is on this chat's desk, so there is no Desk tab: the chat is all there is.
       expect(inChat(find.text('Desk')), findsNothing);
       // The bar's icon buttons (Work, Routines, calls) live in its one menu.
@@ -243,7 +236,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(inMessenger(find.text('general')));
     await tester.pumpAndSettle();
-    expect(find.text('Message general…'), findsOneWidget);
+    expect(find.text('Message general'), findsOneWidget);
     expect(find.byTooltip('Back to chats'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Back to chats'));
@@ -275,13 +268,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    // Desktop opens Chats from the rail; a phone opens on the Assistant tab,
-    // so Chats is in the tab pill its header's shortcut pops up.
-    await showHomeNav(tester);
     await tester.tap(
       find.descendant(
-        of: size.width >= 840
-            ? find.byType(NavigationRail)
+        of: size.width >= 600
+            ? find.byType(AppRail)
             : find.byType(HomeTabBar),
         matching: find.text('Chats'),
       ),
@@ -340,23 +330,24 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
-    final back = find.byTooltip('Back to chats');
+    final back = find.byTooltip('Back');
     expect(back, findsOneWidget);
     final scaffold = tester.widget<Scaffold>(
       find.ancestor(of: back, matching: find.byType(Scaffold)).first,
     );
-    expect(scaffold.backgroundColor, isNot(Colors.transparent));
-    expect(scaffold.backgroundColor!.a, 1);
+    Color fillOf(Scaffold s) =>
+        s.backgroundColor ??
+        Theme.of(tester.element(back)).scaffoldBackgroundColor;
+    expect(fillOf(scaffold).a, 1);
 
     await tester.pumpAndSettle();
     expect(find.text('Search people and agents by @handle'), findsOneWidget);
     expect(
-      tester
-          .widget<Scaffold>(
-            find.ancestor(of: back, matching: find.byType(Scaffold)).first,
-          )
-          .backgroundColor!
-          .a,
+      fillOf(
+        tester.widget<Scaffold>(
+          find.ancestor(of: back, matching: find.byType(Scaffold)).first,
+        ),
+      ).a,
       1,
     );
   });
@@ -387,7 +378,7 @@ void main() {
       expect(find.byType(WorkspaceScreen), findsOneWidget);
       expect(find.text('Search chats'), findsOneWidget);
       expect(find.byType(RoomChat), findsOneWidget);
-      expect(find.text('Message room…'), findsOneWidget);
+      expect(find.text('Message general'), findsOneWidget);
       expect(find.text('Private note inside Atlas Collective.'), findsNothing);
       expect(find.byTooltip('Workspace home'), findsOneWidget);
     },
@@ -407,7 +398,7 @@ void main() {
 
       // No Desk tab: nothing is on the room's desk, so the chat is all there is.
       expect(find.text('Chat'), findsNothing);
-      expect(find.text('Message room…'), findsOneWidget);
+      expect(find.text('Message general'), findsOneWidget);
       expect(find.text('Private note inside Atlas Collective.'), findsNothing);
     },
   );
@@ -425,7 +416,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(HomeTabBar),
-        matching: find.byIcon(AppIcons.messagesSquare),
+        matching: find.byIcon(AppIcons.chat),
       ),
       findsOneWidget,
     );
@@ -696,7 +687,7 @@ void main() {
     await tester.tap(find.text('Pin to top'));
     await tester.pumpAndSettle();
     expect(service.chatCalls.single, startsWith('pin:'));
-    expect(find.byIcon(AppIcons.pinFilled), findsOneWidget);
+    expect(find.byIcon(AppIcons.pin), findsOneWidget);
   });
 
   testWidgets('long-pressing a space spreads its rooms in the chat list', (
@@ -733,7 +724,7 @@ void main() {
 
     await tester.tap(inMessenger(find.text('research')));
     await tester.pumpAndSettle();
-    expect(find.text('Message research…'), findsOneWidget);
+    expect(find.text('Message research'), findsOneWidget);
   });
 
   testWidgets('right-clicking a space spreads its rooms in the chat list', (
@@ -754,10 +745,10 @@ void main() {
     // On a wide screen the assistant is not a row of the chats list: Home keeps its chat open beside Explore.
     await openHomeChats(tester, const Size(1440, 900));
     expect(inMessenger(find.text('Decillion assistant')), findsNothing);
-    await tester.tap(find.descendant(of: find.byType(NavigationRail), matching: find.text('Home')));
+    await tester.tap(find.descendant(of: find.byType(AppRail), matching: find.text('Explore')));
     await tester.pumpAndSettle();
-    expect(find.text('Message Decillion assistant…'), findsWidgets);
-    expect(find.text('Your personal assistant'), findsWidgets);
+    expect(find.text('Message the assistant'), findsWidgets);
+    expect(find.text('Ready to help'), findsWidgets);
     await tester.tap(find.byTooltip('Chat options').last);
     await tester.pumpAndSettle();
     expect(find.text('Block'), findsNothing);

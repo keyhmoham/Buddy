@@ -19,7 +19,7 @@ List<RoomMessage> _many() => [
     ];
 
 Future<ScrollController?> _controllerOf(WidgetTester tester) async {
-  final list = tester.widget<ListView>(find.byType(ListView).first);
+  final list = tester.widget<ListView>(find.bySubtype<ListView>().first);
   return list.controller;
 }
 

@@ -4,9 +4,16 @@ import 'package:intl/intl.dart' as intl;
 String _lang(BuildContext context) =>
     Localizations.localeOf(context).languageCode;
 
+/// The locale for dates. American English is built into intl; the others are
+/// there once the app has loaded its texts.
+String _dates(BuildContext context) {
+  final l = _lang(context);
+  return l == 'en' ? 'en_US' : l;
+}
+
 /// The time of day, in the page's digits.
 String clockOf(BuildContext context, DateTime at) =>
-    intl.DateFormat.Hm(_lang(context)).format(at.toLocal());
+    intl.DateFormat.Hm(_dates(context)).format(at.toLocal());
 
 /// When something happened, as short as it can be said: the time today, then
 /// "Yesterday", the day of this week, the day of this year, or the date.
@@ -14,7 +21,7 @@ String whenOf(BuildContext context, DateTime? at, {DateTime? now}) {
   if (at == null || at.millisecondsSinceEpoch <= 0) return '';
   at = at.toLocal();
   now = (now ?? DateTime.now()).toLocal();
-  final l = _lang(context);
+  final l = _dates(context);
   final days = DateTime.utc(
     now.year,
     now.month,

@@ -40,7 +40,7 @@ void main() {
 
   double overflow(WidgetTester tester) => tester
       .state<ScrollableState>(find.descendant(
-          of: find.byType(TabBar), matching: find.byType(Scrollable)))
+          of: find.byType(SegmentedTabBar), matching: find.byType(Scrollable)))
       .position
       .maxScrollExtent;
 
