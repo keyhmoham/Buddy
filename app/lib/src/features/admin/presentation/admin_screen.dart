@@ -643,6 +643,11 @@ class _AppScreenState extends State<AdminScreen> {
     '',
   );
 
+  static int _importCount(Object? value, String key) {
+    final v = value is Map ? value[key] : null;
+    return v is num ? v.toInt() : 0;
+  }
+
   Future<void> runAction(_Call call) async {
     final body = await showAdminActionForm(
       context,
@@ -659,15 +664,38 @@ class _AppScreenState extends State<AdminScreen> {
     );
     if (body == null || !mounted) return;
     try {
-      final value = await widget.dependencies.service.invokeAction(
+      var value = await widget.dependencies.service.invokeAction(
         call.namespace,
         call.action,
         body: body,
         timeout: const Duration(minutes: 10),
       );
+      String? summary;
+      if (call.namespace == 'bots' && call.action == 'agent_import_samples') {
+        // One call imports for a bounded time; carry on until nothing is left.
+        var added = _importCount(value, 'added');
+        var failed = _importCount(value, 'failed');
+        var remaining = _importCount(value, 'remaining');
+        for (var round = 0; round < 40 && remaining > 0 && mounted; round++) {
+          final before = added;
+          value = await widget.dependencies.service.invokeAction(
+            call.namespace,
+            call.action,
+            body: body,
+            timeout: const Duration(minutes: 10),
+          );
+          added += _importCount(value, 'added');
+          failed += _importCount(value, 'failed');
+          remaining = _importCount(value, 'remaining');
+          if (added == before) break;
+        }
+        summary = 'Added $added agent${added == 1 ? '' : 's'}'
+            '${failed > 0 ? ', $failed failed' : ''}'
+            '${remaining > 0 ? ', $remaining left (run import again)' : ''}';
+      }
       if (!mounted) return;
       setState(() => results = {...results, call.label: value});
-      _toast(adminActionDone(call.namespace, call.action));
+      _toast(summary ?? adminActionDone(call.namespace, call.action));
       await refresh(afterChange: true);
     } catch (error) {
       if (!mounted) return;
