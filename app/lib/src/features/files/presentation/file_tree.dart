@@ -16,6 +16,7 @@ import '../../../shared/files/file_types.dart';
 import '../data/workspace_files.dart';
 import 'file_actions.dart';
 import 'file_viewer.dart' show formatBytes;
+import '../../../design/theme/shapes.dart';
 
 /// The largest file uploaded from here.
 const _uploadLimit = 48 << 20;
@@ -545,9 +546,9 @@ class _HoverRowState extends State<_HoverRow> {
       onExit: (_) => setState(() => _hovered = false),
       child: Material(
         color: widget.selected ? ThemeRoles.selectedFill(context) : Colors.transparent,
-        borderRadius: AppShape.borderRadius(context, AppShape.control),
+        shape: context.style.shapeOf(context.corners(AppShape.control)),
         child: InkWell(
-          borderRadius: AppShape.borderRadius(context, AppShape.control),
+          customBorder: context.style.shapeOf(context.corners(AppShape.control)),
           onTap: widget.onTap,
           onLongPress: () {
             final box = context.findRenderObject()! as RenderBox;

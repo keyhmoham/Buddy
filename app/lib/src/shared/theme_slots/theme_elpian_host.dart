@@ -1,8 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:http/http.dart' as http;
-
+import '../../core/network/node_address.dart';
+import '../../core/network/program_requests.dart';
 import '../../data/services/buddy_service.dart';
 import '../../elpian/vm/elpian_vm.dart';
 import '../elpian/host_values.dart';
@@ -21,8 +20,8 @@ class ThemeElpianHost {
     this.spaceId = '',
     this.roomId = '',
     this.onNavigate,
-    http.Client? client,
-  }) : _client = client ?? http.Client();
+    ProgramRequests? requests,
+  }) : _requests = requests ?? ProgramRequests();
 
   final BuddyService service;
   final Map<String, dynamic> Function() env;
@@ -31,12 +30,12 @@ class ThemeElpianHost {
   final String spaceId;
   final String roomId;
   final FutureOr<void> Function(Map<String, dynamic> intent)? onNavigate;
-  final http.Client _client;
+  final ProgramRequests _requests;
   bool _disposed = false;
 
   void dispose() {
     _disposed = true;
-    _client.close();
+    _requests.close();
   }
 
   Map<String, HostCallHandler> handlers() => {
@@ -272,41 +271,16 @@ class ThemeElpianHost {
         'error': 'only http(s) urls are allowed',
       };
     }
-    final method = '${req['method'] ?? 'GET'}'.toUpperCase();
     final ms = (req['timeoutMs'] as num?)?.toInt() ?? 60000;
-    final timeout = Duration(milliseconds: ms.clamp(1000, 120000).toInt());
-    final headers = <String, String>{
-      ...service.authHeaders(),
-      if (req['headers'] is Map)
-        for (final e in (req['headers'] as Map).entries)
-          if (!_reserved('${e.key}')) '${e.key}': '${e.value}',
-    };
     try {
-      final request = http.Request(method, uri)..headers.addAll(headers);
-      if (req.containsKey('body') && method != 'GET') {
-        final body = req['body'];
-        request.body = body is String ? body : jsonEncode(body);
-        request.headers.putIfAbsent('Content-Type', () => 'application/json');
-      }
-      final streamed = await _client.send(request).timeout(timeout);
-      final res = await http.Response.fromStream(streamed).timeout(timeout);
-      final text = utf8.decode(res.bodyBytes, allowMalformed: true);
-      dynamic json;
-      try {
-        json = text.isEmpty ? null : jsonDecode(text);
-      } catch (_) {
-        json = null;
-      }
-      return {
-        'ok': res.statusCode >= 200 && res.statusCode < 300,
-        'status': res.statusCode,
-        'data': {
-          'status': res.statusCode,
-          'ok': res.statusCode >= 200 && res.statusCode < 300,
-          'json': json,
-          'text': text.length > 1 << 20 ? text.substring(0, 1 << 20) : text,
-        },
-      };
+      final res = await _requests.send(
+        req,
+        uri,
+        // Anyone can make a theme: only the node itself learns who is asking.
+        own: NodeAddress.headersFor(uri, service.authHeaders()),
+        timeout: Duration(milliseconds: ms.clamp(1000, 120000).toInt()),
+      );
+      return {'ok': res.ok, 'status': res.status, 'data': res.toData()};
     } on TimeoutException {
       return {'ok': false, 'status': 504, 'error': 'timed out'};
     }
@@ -314,11 +288,6 @@ class ThemeElpianHost {
 
   static bool _safeToken(String s) =>
       s.isNotEmpty && RegExp(r'^[A-Za-z0-9_./-]+$').hasMatch(s);
-
-  static bool _reserved(String name) {
-    final n = name.toLowerCase();
-    return n == 'authorization' || n == 'cookie' || n.startsWith('x-decillion-');
-  }
 
   static Map<String, dynamic>? _decodeMap(String payload) {
     dynamic v = HostValues.decode(payload);

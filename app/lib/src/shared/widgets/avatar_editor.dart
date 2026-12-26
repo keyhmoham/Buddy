@@ -11,6 +11,7 @@ import '../../design/widgets/app_menu.dart';
 import '../../design/widgets/avatar_face.dart';
 import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/quiet_list.dart';
+import '../../design/widgets/corner_clip.dart';
 
 /// The largest picture taken as an avatar.
 const int maxAvatarBytes = 5 * 1024 * 1024;
@@ -231,7 +232,7 @@ class _AvatarEditorState extends State<AvatarEditor> {
         button: true,
         label: context.l10n.changeThe(widget.subject),
         child: InkWell(
-          borderRadius: corners,
+          customBorder: context.style.shapeOf(corners),
           onTap: _busy ? null : _change,
           child: Stack(
             clipBehavior: Clip.none,
@@ -239,8 +240,8 @@ class _AvatarEditorState extends State<AvatarEditor> {
               avatar,
               if (_busy)
                 Positioned.fill(
-                  child: ClipRRect(
-                    borderRadius: corners,
+                  child: CornerClip(
+                    corners: corners,
                     child: ColoredBox(
                       color: Colors.black.withValues(alpha: .35),
                       child: const Center(
@@ -262,10 +263,9 @@ class _AvatarEditorState extends State<AvatarEditor> {
                 child: Container(
                   width: badge,
                   height: badge,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: context.palette.card,
-                    borderRadius: badgeCorners,
-                    border: Border.all(color: context.palette.divider),
+                    shape: context.style.shapeOf(badgeCorners, side: BorderSide(color: context.palette.divider)),
                   ),
                   child: Icon(
                     AppIcons.camera,

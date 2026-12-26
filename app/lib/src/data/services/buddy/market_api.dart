@@ -5,31 +5,6 @@ import 'buddy_api.dart';
 
 /// The Store, talent and published themes.
 mixin MarketApi on BuddyApi {
-  /// The jobs the caller posted for talent, newest first.
-  Future<List<Map<String, dynamic>>> fetchTalentRequests() async {
-    final resp = await client.call('talent', 'request_list');
-    final list = (resp.body as Map?)?['requests'] as List? ?? const [];
-    return list.whereType<Map<String, dynamic>>().toList().reversed.toList();
-  }
-
-  /// Posts a request for talent (`talent.request_create`).
-  Future<Map<String, dynamic>> createTalentRequest(
-      Map<String, dynamic> input) async {
-    final resp = await client.call('talent', 'request_create', body: input);
-    return ((resp.body as Map?)?['request'] as Map?)?.cast<String, dynamic>() ??
-        const {};
-  }
-
-  /// Closes ("closed") or reopens ("open") one of the caller's requests.
-  Future<void> setTalentRequestStatus(String id, String status) async {
-    await client
-        .call('talent', 'request_status', body: {'id': id, 'status': status});
-  }
-
-  Future<void> deleteTalentRequest(String id) async {
-    await client.call('talent', 'request_delete', body: {'id': id});
-  }
-
   /// Records that the caller has read a space's conversation up to [at].
   Future<void> markSeen(String spaceId, DateTime at) async {
     await client.call('spaces', 'seen_set',
@@ -49,12 +24,6 @@ mixin MarketApi on BuddyApi {
         .whereType<Map<String, dynamic>>()
         .map(MarketListing.fromJson)
         .toList();
-  }
-
-  Future<MarketListing> fetchMarketItem(String listingId) async {
-    final resp =
-        await client.call('market', 'get', body: {'listing': listingId});
-    return MarketListing.fromJson(resp.body as Map<String, dynamic>);
   }
 
   Future<String> publishListing({
@@ -78,15 +47,6 @@ mixin MarketApi on BuddyApi {
 
   Future<void> unpublishListing(String listingId) async {
     await client.call('market', 'unpublish', body: {'listing': listingId});
-  }
-
-  Future<List<MarketListing>> fetchMyListings() async {
-    final resp = await client.call('market', 'my_listings');
-    final list = (resp.body as Map?)?['items'] as List? ?? [];
-    return list
-        .whereType<Map<String, dynamic>>()
-        .map(MarketListing.fromJson)
-        .toList();
   }
 
   /// Install a listing into a workspace (`market.install` requires space).
@@ -137,13 +97,6 @@ mixin MarketApi on BuddyApi {
       listingId: '${body['listing_id'] ?? ''}',
       packJson: raw,
     );
-  }
-
-  Future<void> applyTheme({String? themeId, String? listingId}) async {
-    await client.call('themes', 'apply', body: {
-      if (themeId != null && themeId.isNotEmpty) 'theme': themeId,
-      if (listingId != null && listingId.isNotEmpty) 'listing': listingId,
-    });
   }
 
   Future<void> uninstallActiveTheme() async {

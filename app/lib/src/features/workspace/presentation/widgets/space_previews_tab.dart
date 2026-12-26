@@ -219,10 +219,10 @@ class _PreviewCard extends StatelessWidget {
     final corners = ThemeChrome.cardCorners(context);
     return Material(
       color: ThemeChrome.cardFillColor(context),
-      borderRadius: corners,
+      shape: context.style.shapeOf(corners),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: corners,
+        customBorder: context.style.shapeOf(corners),
         onTap: onOpen,
         child: Padding(
           padding: context.insets(const EdgeInsets.all(8)),

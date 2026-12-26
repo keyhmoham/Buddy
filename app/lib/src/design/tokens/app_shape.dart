@@ -15,9 +15,6 @@ abstract final class AppShape {
   /// Boxes inside a card.
   static const control = 16.0;
 
-  static const fab = 16.0;
-  static const fabSmall = 12.0;
-
   static double innerOf(BuildContext context) =>
       context.style(ShapeProps.inner);
   static double controlOf(BuildContext context) =>
@@ -29,17 +26,4 @@ abstract final class AppShape {
 
   static BorderRadius borderRadius(BuildContext context, double radius) =>
       context.corners(radius);
-
-  static BorderRadius resolveBorderRadius(
-    BuildContext context,
-    BorderRadius r,
-  ) {
-    Radius map(Radius r) => Radius.circular(context.corner(r.x));
-    return BorderRadius.only(
-      topLeft: map(r.topLeft),
-      topRight: map(r.topRight),
-      bottomLeft: map(r.bottomLeft),
-      bottomRight: map(r.bottomRight),
-    );
-  }
 }

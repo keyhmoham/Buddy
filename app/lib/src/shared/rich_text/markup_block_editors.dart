@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import 'markup_document.dart';
 import 'rich_post_content.dart';
+import '../../design/theme/shapes.dart';
 
 /// A table as a grid of cells, its first row the header, with buttons to
 /// add or remove rows and columns.
@@ -61,11 +61,10 @@ class TableEditor extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: Container(
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: AppShape.borderRadius(context, 12),
-              border: Border.all(
+            decoration: ShapeDecoration(
+              shape: context.style.shapeOf(context.corners(12), side: BorderSide(
                 color: scheme.outlineVariant.withValues(alpha: .7),
-              ),
+              )),
             ),
             child: Column(
               children: [

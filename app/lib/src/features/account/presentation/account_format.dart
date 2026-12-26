@@ -31,7 +31,10 @@ String _dateText(dynamic v) {
 Widget primary(String a, String b) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   children: [
-    Text(a, style: const TextStyle(fontWeight: FontWeight.w700)),
+    Builder(
+      builder: (context) =>
+          Text(a, style: TextStyle(fontWeight: context.weight(700))),
+    ),
     if (b.isNotEmpty)
       Builder(
         builder: (context) => Text(

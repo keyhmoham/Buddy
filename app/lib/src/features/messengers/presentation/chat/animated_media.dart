@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../../core/network/cached_image.dart';
 import '../../../../design/tokens/app_spacing.dart';
+import '../../../../design/widgets/corner_clip.dart';
 
 /// A GIF, or an animated sticker, that a network sends as a short mp4/webm: it plays by itself, silently and in a loop, with no
 /// controls (as Telegram draws it). [fallback] is drawn when this device has no video player or the clip cannot be opened.
@@ -65,8 +66,8 @@ class _LoopingClipState extends State<LoopingClip> {
     if (_failed) return widget.fallback;
     return GestureDetector(
       onTap: widget.onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.radius),
+      child: CornerClip(
+        corners: BorderRadius.circular(widget.radius),
         child: SizedBox(
           width: widget.width,
           height: widget.height,

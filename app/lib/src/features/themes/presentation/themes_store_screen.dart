@@ -8,7 +8,6 @@ import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_shape.dart';
-import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/design_palette.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
@@ -18,6 +17,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/app_dependencies.dart';
 import 'theme_studio_screen.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
 class ThemesStoreScreen extends StatefulWidget {
@@ -218,9 +218,9 @@ class _ThemePoster extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final shown = colors.isEmpty ? [p.accent, p.soft] : colors.take(3).toList();
-    const label = TextStyle(
-      fontSize: AppText.label,
-      fontWeight: FontWeight.w700,
+    final label = TextStyle(
+      fontSize: context.text.label,
+      fontWeight: context.weight(700),
     );
     return GlassSurface(
       borderRadius: context.corners(AppShape.inner),
@@ -231,9 +231,8 @@ class _ThemePoster extends StatelessWidget {
           children: [
             Container(
               height: 96,
-              decoration: BoxDecoration(
-                borderRadius: context.corners(16),
-                border: Border.all(color: p.divider),
+              decoration: ShapeDecoration(
+                shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: p.divider)),
                 gradient: LinearGradient(
                   begin: AlignmentDirectional.topStart,
                   end: AlignmentDirectional.bottomEnd,

@@ -21,6 +21,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import 'today_controller.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Opens the day and its tasks: a page on phones, a panel at the side on
 /// wider screens.
@@ -464,7 +465,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
     if (task.isEmpty) return const SizedBox.shrink();
     return Material(
       color: ThemeRoles.selectedFill(context),
-      borderRadius: context.corners(16),
+      shape: context.style.shapeOf(context.corners(16)),
       child: Padding(
         padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
         child: Row(

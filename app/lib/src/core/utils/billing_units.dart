@@ -45,9 +45,6 @@ String formatLedgerUsdPerMillion(num units) {
   return '\$$text';
 }
 
-String ledgerCreditsField(num units) =>
-    units == 0 ? '' : compactDecimal(ledgerToCredits(units));
-
 String ledgerUsdField(num units) =>
     units == 0 ? '' : compactDecimal(ledgerToUsd(units), decimals: 6);
 

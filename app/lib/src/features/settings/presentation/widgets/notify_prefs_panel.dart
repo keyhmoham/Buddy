@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/quiet_list.dart';
@@ -17,16 +16,6 @@ const _categories = [
   ('calls', 'Calls', 'Incoming call alerts', AppIcons.phone),
   ('invites', 'Invites', 'Project invitations', AppIcons.mail),
 ];
-
-/// Push categories the person wants, plus a note about muted chats.
-Future<void> showNotifyPrefs(
-  BuildContext context,
-  AppDependencies dependencies,
-) => showFloatingPanel(
-  context,
-  NotifyPrefsPanel(dependencies: dependencies),
-  maxWidth: 520,
-);
 
 class NotifyPrefsPanel extends StatefulWidget {
   const NotifyPrefsPanel({

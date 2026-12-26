@@ -37,18 +37,11 @@ enum AppWindowClass {
   final double margin;
 
   bool get isCompact => this == AppWindowClass.compact;
-  bool get isMedium => this == AppWindowClass.medium;
-
   /// Medium and wider: a tablet has room for a docked navigation rail.
   bool get hasNavigationRail => index >= AppWindowClass.medium.index;
 
   /// Large and wider: a fixed pane beside one flexible pane.
   bool get hasSupportingPane => index >= AppWindowClass.large.index;
-
-  /// Extra-large only. A third pane is not used below 1600dp.
-  bool get hasThreePanes => this == AppWindowClass.extraLarge;
-
-  bool atLeast(AppWindowClass other) => index >= other.index;
 
   static AppWindowClass fromWidth(double width) {
     if (width < AppWindowClass.medium.minWidth) return AppWindowClass.compact;
@@ -73,7 +66,6 @@ abstract final class Breakpoints {
   static const expanded = 840.0;
   static const large = 1200.0;
   static const extraLarge = 1600.0;
-
 }
 
 /// Material 3 height breakpoints. A compact height cannot hold two stacked
@@ -113,9 +105,6 @@ class AppWindowScope extends InheritedWidget {
   bool get showSupportingPane =>
       widthClass.hasSupportingPane && !heightClass.isCompact;
 
-  /// Extra-large and tall enough for a third pane.
-  bool get showThreePanes => widthClass.hasThreePanes && !heightClass.isCompact;
-
   static AppWindowScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppWindowScope>();
 
@@ -126,15 +115,6 @@ class AppWindowScope extends InheritedWidget {
     if (scope != null) return scope.showSupportingPane;
     final size = MediaQuery.sizeOf(context);
     return AppWindowClass.fromWidth(size.width).hasSupportingPane &&
-        !AppHeightClass.fromHeight(size.height).isCompact;
-  }
-
-  /// Third pane from the scope, or from the raw media size outside the shell.
-  static bool threePanes(BuildContext context) {
-    final scope = maybeOf(context);
-    if (scope != null) return scope.showThreePanes;
-    final size = MediaQuery.sizeOf(context);
-    return AppWindowClass.fromWidth(size.width).hasThreePanes &&
         !AppHeightClass.fromHeight(size.height).isCompact;
   }
 

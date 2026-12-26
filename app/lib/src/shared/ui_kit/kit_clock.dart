@@ -8,6 +8,7 @@ import '../../design/tokens/theme_roles.dart';
 import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
 
 /// A live countdown to `to` (a date/time) or for `seconds`: days, hours,
 /// minutes and seconds on tonal tiles. `done` fires when it reaches zero.
@@ -86,7 +87,7 @@ class _KitCountdownState extends State<KitCountdown> {
           Container(
             constraints: BoxConstraints(minWidth: hero ? 96 : (compact ? 48 : 68)),
             padding: context.insets(EdgeInsets.symmetric(horizontal: compact ? 8 : 12, vertical: compact ? 6 : 10)),
-            decoration: BoxDecoration(color: ThemeRoles.wellFill(context), borderRadius: BorderRadius.circular(compact ? 12 : 20)),
+            decoration: ShapeDecoration(color: ThemeRoles.wellFill(context), shape: context.style.shapeOf(BorderRadius.circular(compact ? 12 : 20))),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(part.$1.toString().padLeft(2, '0'), style: numStyle),
               Text(part.$2, style: theme.textTheme.labelSmall?.copyWith(color: ThemeRoles.wellInk(context).withValues(alpha: .8))),

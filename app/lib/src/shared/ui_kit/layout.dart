@@ -8,11 +8,11 @@ import 'package:flutter/material.dart';
 
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'palette.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
 
 /// Children in equal-width columns: as many as fit at [minColumnWidth]
 /// (capped by [maxColumns]), or exactly [columns].
@@ -89,9 +89,9 @@ class KitSection extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: ThemeRoles.wellFill(context),
-                  borderRadius: AppShape.borderRadius(context, 12),
+                  shape: context.style.shapeOf(context.corners(12)),
                 ),
                 child: Icon(icon,
                     size: context.iconSize(20), color: ThemeRoles.wellInk(context)),
@@ -153,11 +153,11 @@ class _ExpandableState extends State<Expandable> {
     return AnimatedContainer(
       duration: context.motion(300),
       curve: Curves.easeInOutCubicEmphasized,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: _open
             ? context.surfaceColor(SurfaceRole.inset)
             : context.surfaceColor(SurfaceRole.insetSoft),
-        borderRadius: radius,
+        shape: context.style.shapeOf(radius),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(

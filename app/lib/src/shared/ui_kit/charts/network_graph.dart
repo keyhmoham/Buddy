@@ -13,6 +13,7 @@ import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
+import '../../../design/widgets/corner_clip.dart';
 
 class _GNode {
   _GNode(this.id, this.label, this.group, this.size, this.row);
@@ -237,8 +238,8 @@ class _NetworkGraphState extends State<NetworkGraph> {
           : const [],
       child: SizedBox(
         height: height,
-        child: ClipRRect(
-          borderRadius: context.corners(8),
+        child: CornerClip(
+          corners: context.corners(8),
           child: LayoutBuilder(builder: (context, box) {
             final size = Size(box.maxWidth, height);
             Offset place(_GNode n) => Offset(

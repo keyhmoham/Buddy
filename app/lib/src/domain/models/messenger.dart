@@ -13,10 +13,6 @@ List<T> messengerList<T>(Object? v, T Function(Map<String, dynamic>) f) => v is 
     ? [for (final e in v) if (e is Map) f(e.cast<String, dynamic>())]
     : <T>[];
 
-// ── platforms and logins ─────────────────────────────────────────────────────
-
-// ── login steps ──────────────────────────────────────────────────────────────
-
 // ── chats and messages ───────────────────────────────────────────────────────
 
 /// What a chat accepts, as its bridge reports it.
@@ -373,6 +369,3 @@ class PluginInfo {
         size: messengerInt(j['size']),
       );
 }
-
-// ── groups ───────────────────────────────────────────────────────────────────
-

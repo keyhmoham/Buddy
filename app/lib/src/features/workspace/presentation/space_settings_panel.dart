@@ -12,7 +12,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/mini_tag.dart';
-import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/profile.dart';
 import '../../../domain/models/space.dart';
@@ -22,6 +21,7 @@ import '../../../shared/widgets/backend_action_ui.dart';
 import '../../conversation/presentation/widgets/new_room_dialog.dart';
 import 'space_settings_dialogs.dart';
 import 'space_settings_parts.dart';
+import '../../../design/theme/shapes.dart';
 
 /// The one settings panel of a workspace (space): profile & visibility,
 /// stats, rooms, members & invites, usage & budget, and — as the very last
@@ -726,10 +726,9 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
     final colors = Theme.of(context).colorScheme;
     return Container(
       padding: context.insets(const EdgeInsets.fromLTRB(18, 16, 18, 18)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: AppColors.dangerOf(context).withValues(alpha: .06),
-        borderRadius: context.corners(20),
-        border: Border.all(color: AppColors.dangerOf(context).withValues(alpha: .35)),
+        shape: context.style.shapeOf(context.corners(20), side: BorderSide(color: AppColors.dangerOf(context).withValues(alpha: .35))),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -780,22 +779,3 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
 
 // ── shared building blocks ──────────────────────────────────────────────────
 
-/// Open the space settings panel as a responsive floating panel.
-Future<void> showSpaceSettings(
-  BuildContext context, {
-  required AppDependencies dependencies,
-  required Workspace space,
-  VoidCallback? onExit,
-  ValueChanged<Workspace>? onUpdated,
-}) =>
-    showFloatingPanel(
-      context,
-      SpaceSettingsPanel(
-        dependencies: dependencies,
-        space: space,
-        onExit: onExit,
-        onUpdated: onUpdated,
-      ),
-      maxWidth: 880,
-      barrierLabel: context.l10n.workspaceSettings,
-    );

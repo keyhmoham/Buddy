@@ -11,6 +11,8 @@ import '../chat/media_view.dart' show showImageViewer, showVideoViewer;
 import '../chat/message_text.dart';
 import '../row_avatar.dart';
 import 'found_sheets.dart';
+import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// A post of a network as Buddy draws it: who wrote it, the text with its links, every picture, the video, the web page it
 /// points to and the post it quotes. [main] is the post its page is about: larger, and not a way to itself.
@@ -57,23 +59,23 @@ class FoundPostView extends StatelessWidget {
             ),
           InkWell(
             onTap: author,
-            borderRadius: context.corners(12),
+            customBorder: context.style.shapeOf(context.corners(12)),
             child: Row(children: [
               RowAvatar(name: h.title, url: h.avatar.isEmpty ? null : api.mediaUrlNow(h.avatar), size: main ? 44 : 36),
               SizedBox(width: context.space(10)),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  _NameLine(name: h.title, verified: h.verified, size: main ? 15.5 : 14),
+                  _NameLine(name: h.title, verified: h.verified, size: main ? context.text.body : context.text.label),
                   Text([if (h.handle.isNotEmpty) isolated('@${h.handle.replaceFirst('@', '')}'), if (m != null) foundWhen(context, m.ts)].where((s) => s.isNotEmpty).join(' · '), maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet),
                 ]),
               ),
             ]),
           ),
-          if (text.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: _Text(message: m!, size: main ? 16 : 14, onLink: onLink)),
+          if (text.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: _Text(message: m!, size: main ? context.text.lead : context.text.body, onLink: onLink)),
           FoundPostMedia(post: h, api: api),
           if (h.card case final FoundCard c when c.url.isNotEmpty) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: _CardView(card: c, api: api, onTap: () => onLink(c.url))),
           if (h.quote case final Found q) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: _QuoteView(quote: q, api: api, onTap: () => onOpen(q))),
-          if (bar != null && h.can.isNotEmpty) bar!(h) else if (FoundCounts.any(h)) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: FoundCounts(hit: h, size: main ? 13.5 : 12)),
+          if (bar != null && h.can.isNotEmpty) bar!(h) else if (FoundCounts.any(h)) Padding(padding: context.insets(const EdgeInsets.only(top: 10)), child: FoundCounts(hit: h, size: main ? context.text.label : context.text.small)),
         ]),
       ),
     );
@@ -133,8 +135,8 @@ class FoundPostMedia extends StatelessWidget {
       padding: context.insets(const EdgeInsets.only(top: 10)),
       child: SensitiveCover(
         covered: post.sensitive,
-        child: ClipRRect(
-          borderRadius: context.corners(16),
+        child: CornerClip(
+          corners: context.corners(16),
           child: LayoutBuilder(
             builder: (context, box) => post.message?.kind == 'video' && media != null ? _video(context, media, box.maxWidth) : _album(context, all, box.maxWidth),
           ),
@@ -198,10 +200,9 @@ class FoundPostMedia extends StatelessWidget {
   }
 }
 
-BoxDecoration _frame(BuildContext context) => BoxDecoration(
+ShapeDecoration _frame(BuildContext context) => ShapeDecoration(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: context.corners(16),
-      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .6)),
+      shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: .6))),
     );
 
 /// The web page a post points to. It is outside the network, so it opens in the browser.

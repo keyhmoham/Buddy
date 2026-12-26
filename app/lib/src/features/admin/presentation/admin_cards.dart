@@ -48,8 +48,7 @@ class AdminStatCard extends StatelessWidget {
               height: 36,
               decoration: ShapeDecoration(
                 color: accent.withValues(alpha: .16),
-                shape: RoundedRectangleBorder(
-                    borderRadius: AppShape.borderRadius(context, 12)),
+                shape: context.style.shapeOf(context.corners(12)),
               ),
               child: Icon(icon, size: context.iconSize(19), color: accent),
             ),
@@ -126,7 +125,7 @@ class AdminSectionCard extends StatelessWidget {
     this.subtitle,
     this.trailing,
     this.icon,
-    this.padding = const EdgeInsets.all(18),
+    this.padding,
   });
 
   final String title;
@@ -134,7 +133,7 @@ class AdminSectionCard extends StatelessWidget {
   final Widget? trailing;
   final IconData? icon;
   final Widget child;
-  final EdgeInsets padding;
+  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +175,10 @@ class AdminSectionCard extends StatelessWidget {
         SizedBox(height: trailing == null ? context.space(10) : context.space(4)),
         SizedBox(
           width: double.infinity,
-          child: Padding(padding: padding, child: child),
+          child: Padding(
+            padding: padding ?? context.insets(const EdgeInsets.all(18)),
+            child: child,
+          ),
         ),
       ]),
     );
@@ -237,9 +239,9 @@ class AdminHeroCard extends StatelessWidget {
         ]);
     return Container(
       padding: context.insets(const EdgeInsets.all(24)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppShape.innerOf(context)+ 4),
+        shape: context.style.shape(AppShape.innerOf(context)+ 4),
       ),
       child: LayoutBuilder(builder: (context, constraints) {
         if (visual == null) return text;
@@ -269,9 +271,9 @@ class AdminStatusPill extends StatelessWidget {
     final label = normalized.isEmpty ? 'unknown' : normalized;
     return Container(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
           color: color.withValues(alpha: .15),
-          borderRadius: context.corners(999)),
+          shape: context.style.shapeOf(context.corners(999))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(
             width: 7,

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'app_widgets.dart';
@@ -14,6 +13,8 @@ import 'data_widgets.dart';
 import 'palette.dart';
 import 'text_views.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
+import '../../design/customization/props/shape_props.dart';
 
 /// A chat thread: the person's messages on the right (primary container),
 /// others on the left with avatars, consecutive messages grouped, system
@@ -51,18 +52,18 @@ class KitChat extends StatelessWidget {
               }
               final prevSame = i > 0 && asText(msgs[i - 1]['role'] ?? msgs[i - 1]['from'] ?? 'assistant') == role;
               final nextSame = i < msgs.length - 1 && asText(msgs[i + 1]['role'] ?? msgs[i + 1]['from'] ?? 'assistant') == role;
-              const big = Radius.circular(20), small = Radius.circular(6);
+              final big = Radius.circular(context.style(ShapeProps.bubble)), small = Radius.circular(context.style(ShapeProps.bubbleNear));
               final bubble = Container(
                 constraints: BoxConstraints(maxWidth: maxBubble),
                 padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: mine ? ThemeRoles.bubbleFill(context) : context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: BorderRadiusDirectional.only(
+                  shape: context.style.shapeOf(BorderRadiusDirectional.only(
                     topStart: !mine && prevSame ? small : big,
                     bottomStart: !mine && nextSame ? small : (mine ? big : small),
                     topEnd: mine && prevSame ? small : big,
                     bottomEnd: mine && nextSame ? small : (mine ? small : big),
-                  ),
+                  ).resolve(Directionality.of(context))),
                 ),
                 child: Text.rich(
                   TextSpan(children: inlineSpans(asText(m['text']), theme.textTheme.bodyMedium!.copyWith(color: s.onSurface, height: 1.4), p)),
@@ -127,7 +128,7 @@ class _TypingState extends State<_Typing> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => Container(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
-        decoration: BoxDecoration(color: widget.bg, borderRadius: AppShape.borderRadius(context, 20)),
+        decoration: ShapeDecoration(color: widget.bg, shape: context.style.shapeOf(context.corners(20))),
         child: AnimatedBuilder(
           animation: _a,
           builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [

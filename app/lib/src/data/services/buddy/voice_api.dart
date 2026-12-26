@@ -32,27 +32,6 @@ mixin VoiceApi on BuddyApi {
       actionMap('users', 'call_signal',
           body: {'id': id, 'kind': kind, 'payload': payload});
 
-  Future<Map<String, dynamic>> brainRetry(String message) =>
-      actionMap('users', 'brain_retry', body: {'message': message});
-
-  Future<Map<String, dynamic>> brainRooms() =>
-      actionMap('users', 'brain_rooms');
-
-  /// [space] is a room/project id the personal assistant may read (`json:"space"`).
-  Future<Map<String, dynamic>> brainRoomSet(String space,
-          {required bool allowed}) =>
-      actionMap('users', 'brain_room_set',
-          body: {'space': space, 'allowed': allowed});
-
-  Future<Map<String, dynamic>> brainMemoryGet() =>
-      actionMap('users', 'brain_memory_get');
-
-  /// Set personal-assistant notes (`users.brain_memory_set`: {notes}).
-  Future<Map<String, dynamic>> brainMemorySet(Map<String, dynamic> body) {
-    final notes = '${body['notes'] ?? ''}';
-    return actionMap('users', 'brain_memory_set', body: {'notes': notes});
-  }
-
   /// A direct conversation as the node sends it (`users.dm_list`), unparsed:
   /// messages, proposals and `agents_working`.
   Future<Map<String, dynamic>> dmList(String peer, {int limit = 40}) =>

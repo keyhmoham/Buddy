@@ -137,9 +137,7 @@ Widget buildOverviewPage(AdminPageContentState state) {
               children: [
                 for (final item in needs)
                   ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                    ),
+                    shape: state.context.style.shape(AppShape.controlOf(state.context)),
                     leading: Container(
                       width: 40,
                       height: 40,

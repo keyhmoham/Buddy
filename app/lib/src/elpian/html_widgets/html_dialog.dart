@@ -6,6 +6,7 @@ import '../css/css_parser.dart';
 import '../css/css_properties.dart';
 import 'html_details.dart';
 import '../../design/tokens/app_shape.dart';
+import '../../design/theme/style_context.dart';
 
 /// `<dialog>`.
 ///
@@ -93,7 +94,7 @@ class _HtmlDialogState extends State<_HtmlDialog> {
 
   Widget _card(BuildContext context) {
     final style = widget.node.style;
-    final radius = style?.borderRadius ?? AppShape.borderRadius(context, AppShape.inner);
+    final radius = style?.borderRadius ?? context.corners(AppShape.inner);
     Widget content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,

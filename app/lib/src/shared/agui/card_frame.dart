@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/theme/shapes.dart';
 
 /// How a card's state reads: the tone picks the colour of its pill.
 enum AgUiTone { info, success, warning, danger, neutral }
@@ -88,7 +88,7 @@ class AgUiCard extends StatelessWidget {
       padding: context.insets(const EdgeInsets.fromLTRB(14, 14, 14, 14)),
       decoration: context.surfaceDecoration(
         SurfaceRole.card,
-        borderRadius: AppShape.borderRadius(context, 16),
+        borderRadius: context.corners(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,9 +100,9 @@ class AgUiCard extends StatelessWidget {
               Container(
                 width: 32,
                 height: 32,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: color.withValues(alpha: .14),
-                  borderRadius: AppShape.borderRadius(context, 10),
+                  shape: context.style.shapeOf(context.corners(10)),
                 ),
                 child: Icon(icon, size: context.iconSize(18), color: color),
               ),
@@ -146,9 +146,9 @@ class AgUiCard extends StatelessWidget {
                     horizontal: 10,
                     vertical: 3,
                   )),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: statusColor.withValues(alpha: .14),
-                    borderRadius: context.corners(999),
+                    shape: context.style.shapeOf(context.corners(999)),
                   ),
                   child: Text(
                     status,
@@ -267,9 +267,9 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
       alignment: AlignmentDirectional.centerStart,
       child: Container(
         height: 10,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: scheme.outlineVariant,
-          borderRadius: context.corners(5),
+          shape: context.style.shapeOf(context.corners(5)),
         ),
       ),
     );
@@ -283,7 +283,7 @@ class _AgUiSkeletonState extends State<AgUiSkeleton>
           padding: context.insets(const EdgeInsets.all(14)),
           decoration: context.surfaceDecoration(
             SurfaceRole.inset,
-            borderRadius: AppShape.borderRadius(context, 16),
+            borderRadius: context.corners(16),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

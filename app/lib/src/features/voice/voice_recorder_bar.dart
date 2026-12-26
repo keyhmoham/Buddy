@@ -6,10 +6,10 @@ import 'package:just_audio/just_audio.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/widgets/audio_waveform.dart';
 import 'voice_model.dart';
 import 'voice_recorder.dart';
+import '../../design/theme/shapes.dart';
 
 /// Composer replacement while a voice message is made (Decillion's
 /// `VoiceRecorderBar`): discard, live/preview wave, stop-to-listen, send.
@@ -232,9 +232,7 @@ class _VoiceRecorderBarState extends State<VoiceRecorderBar> {
             tooltip: context.l10n.sendVoiceMessage,
             onPressed: widget.onSend,
             style: IconButton.styleFrom(
-              shape: RoundedRectangleBorder(
-                borderRadius: AppShape.borderRadius(context, 20),
-              ),
+              shape: context.style.shapeOf(context.corners(20)),
             ),
             icon: Icon(AppIcons.send, size: context.iconSize(20)),
           ),

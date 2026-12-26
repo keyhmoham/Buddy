@@ -6,6 +6,7 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_spacing.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/theme/shapes.dart';
 
 class Notice extends StatelessWidget {
   const Notice({required this.icon, required this.text});
@@ -38,7 +39,7 @@ class DayChip extends StatelessWidget {
       child: Center(
         child: Container(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 4)),
-          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(999)),
+          decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shapeOf(context.corners(999))),
           child: Text(label, style: TextStyle(color: s.onSurfaceVariant, fontSize: context.text.small, fontWeight: context.weight(600))),
         ),
       ),
@@ -102,7 +103,7 @@ class AttachSheet extends StatelessWidget {
                 width: 96,
                 child: InkWell(
                   key: ValueKey('attach-${t.$1}'),
-                  borderRadius: BorderRadius.circular(AppSpacing.sm),
+                  customBorder: context.style.shape(AppSpacing.sm),
                   onTap: () => Navigator.pop(context, t.$1),
                   child: Padding(
                     padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.xs)),
@@ -110,7 +111,7 @@ class AttachSheet extends StatelessWidget {
                       Container(
                         width: 56,
                         height: 56,
-                        decoration: BoxDecoration(color: scheme.primaryContainer, borderRadius: context.corners(20)),
+                        decoration: ShapeDecoration(color: scheme.primaryContainer, shape: context.style.shapeOf(context.corners(20))),
                         child: Icon(t.$2, color: scheme.onPrimaryContainer),
                       ),
                       SizedBox(height: context.space(6)),

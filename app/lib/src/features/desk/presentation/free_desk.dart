@@ -17,6 +17,7 @@ import 'board/board_painter.dart';
 import 'board/board_toolbar.dart';
 import 'card_window.dart';
 import 'desk_controller.dart';
+import '../../../design/theme/shapes.dart';
 
 part 'free_desk/bars.dart';
 part 'free_desk/board_items.dart';

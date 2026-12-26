@@ -8,6 +8,7 @@ import '../layout/breakpoints.dart';
 import '../theme/theme_chrome.dart';
 import '../tokens/theme_surface.dart';
 import 'page_parts.dart' show countLabel;
+import 'corner_clip.dart';
 
 /// The app's one tab bar, for a [TabController] or, with [selectedIndex] and
 /// [onTap], without one: the bar then keeps its own and moves to each new
@@ -316,8 +317,8 @@ class _FilledTabsState extends State<_FilledTabs> {
     final n = widget.labels.length;
     if (_keys.length != n) _keys = [for (var i = 0; i < n; i++) GlobalKey()];
     return LayoutBuilder(
-      builder: (context, box) => ClipRRect(
-        borderRadius: widget.corners,
+      builder: (context, box) => CornerClip(
+        corners: widget.corners,
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
@@ -347,7 +348,7 @@ class _FilledTabsState extends State<_FilledTabs> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: widget.corners,
+          customBorder: context.style.shapeOf(widget.corners),
           onTap: () {
             if (widget.controller.index != i) widget.controller.animateTo(i);
             widget.onTap?.call(i);

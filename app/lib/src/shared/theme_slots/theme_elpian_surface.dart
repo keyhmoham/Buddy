@@ -3,8 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
 
+import '../../core/network/node_address.dart';
+import '../../core/network/read_text.dart';
 import '../../data/services/buddy_service.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/customization/props/color_props.dart';
@@ -161,12 +162,14 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
 
   Future<String> _fetchProgram(String path, BuddyService? service) async {
     if (path.startsWith('http://') || path.startsWith('https://')) {
-      final headers = service?.authHeaders() ?? const <String, String>{};
-      final res = await http.get(Uri.parse(path), headers: headers);
-      if (res.statusCode != 200) {
-        throw StateError('theme program HTTP ${res.statusCode}');
-      }
-      return utf8.decode(res.bodyBytes, allowMalformed: true);
+      final uri = Uri.parse(path);
+      return readText(
+        uri,
+        headers: NodeAddress.headersFor(
+          uri,
+          service?.authHeaders() ?? const {},
+        ),
+      );
     }
     final asset = path.startsWith('assets/') ? path : 'assets/$path';
     return rootBundle.loadString(asset);
@@ -271,7 +274,7 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
     final error = _error;
     if (error != null) {
       return Padding(
-        padding: const EdgeInsets.all(12),
+        padding: context.insets(const EdgeInsets.all(12)),
         child: Text(
           'Theme panel failed: $error',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(

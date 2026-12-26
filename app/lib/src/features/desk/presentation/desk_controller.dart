@@ -397,15 +397,6 @@ class DeskController extends ChangeNotifier {
     if (_minimized.remove(id)) _notify();
   }
 
-  /// Brings every minimized window of [tool] back onto the desk.
-  void restoreTool(String tool) {
-    final before = _minimized.length;
-    _minimized.removeWhere(
-      (id) => _state.windows.any((w) => w.id == id && w.tool == tool),
-    );
-    if (_minimized.length != before) _notify();
-  }
-
   /// The pin keeping [w].
   bool _pins(DeskPin p, DeskWindow w) =>
       p.tool == w.tool &&

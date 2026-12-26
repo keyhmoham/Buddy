@@ -95,13 +95,13 @@ class SettingsCard extends StatelessWidget {
     this.caption,
     this.captionTrailing,
     this.footer,
-    this.padding = const EdgeInsets.all(16),
+    this.padding,
   });
   final Widget child;
   final String? caption;
   final Widget? captionTrailing;
   final String? footer;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) => _Captioned(
@@ -110,7 +110,10 @@ class SettingsCard extends StatelessWidget {
     footer: footer,
     child: GlassSurface(
       borderRadius: context.corners(AppShape.inner),
-      child: Padding(padding: padding, child: child),
+      child: Padding(
+        padding: padding ?? context.insets(const EdgeInsets.all(16)),
+        child: child,
+      ),
     ),
   );
 }
@@ -159,9 +162,13 @@ class SettingsInfoRow extends StatelessWidget {
     constraints: const BoxConstraints(minHeight: 56),
     child: Padding(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-      child: Row(
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
         children: [
-          Text(label, style: AppRow.titleStyle(context)),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: box.maxWidth * .65),
+            child: Text(label, style: AppRow.titleStyle(context)),
+          ),
           SizedBox(width: context.metrics.rowGap),
           Expanded(
             child: trailing != null
@@ -178,6 +185,7 @@ class SettingsInfoRow extends StatelessWidget {
                   ),
           ),
         ],
+      ),
       ),
     ),
   );

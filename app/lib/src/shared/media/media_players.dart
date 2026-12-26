@@ -13,6 +13,7 @@ import '../../design/widgets/audio_waveform.dart';
 import '../../design/widgets/skeleton.dart';
 import '../../elpian/core/media_file.dart';
 import 'play_badge.dart';
+import '../../design/theme/shapes.dart';
 
 export 'play_badge.dart' show PlayBadge;
 
@@ -321,14 +322,14 @@ class _FileAudioPlayerState extends State<FileAudioPlayer> {
               Container(
                 width: 148,
                 height: 148,
-                decoration: BoxDecoration(
-                  borderRadius: context.corners(999),
+                decoration: ShapeDecoration(
+                  shape: context.style.shapeOf(context.corners(999)),
                   gradient: LinearGradient(
                     begin: AlignmentDirectional.topStart,
                     end: AlignmentDirectional.bottomEnd,
                     colors: [widget.color, widget.color.withValues(alpha: .45)],
                   ),
-                  boxShadow: [
+                  shadows: [
                     BoxShadow(
                       color: widget.color.withValues(alpha: .35),
                       blurRadius: 32,

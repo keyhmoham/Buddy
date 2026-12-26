@@ -378,13 +378,13 @@ class _WindowChromeButtonState extends State<WindowChromeButton> {
             width: 32,
             height: 32,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: _hover
                     ? (widget.danger
                           ? scheme.error.withValues(alpha: .14)
                           : scheme.primary.withValues(alpha: .10))
                     : Colors.transparent,
-                borderRadius: context.corners(12),
+                shape: context.style.shapeOf(context.corners(12)),
               ),
               child: Icon(widget.icon, size: context.iconSize(18), color: fg),
             ),

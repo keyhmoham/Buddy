@@ -12,6 +12,7 @@ import '../../../domain/models/feed_post.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/chat_avatar.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A post in small, as the share and comments panels show it: its author and the start of its text.
 class SharePostPreview extends StatelessWidget {
@@ -31,7 +32,7 @@ class SharePostPreview extends StatelessWidget {
         children: [
           AppAvatar(
             post.initials,
-            color: post.color,
+            color: ThemeRoles.identity(context, post.authorId),
             radius: 18,
             avatar: post.isForward ? post.forwardAvatar : post.avatar,
             identity: post.isForward ? post.forwardAuthorId : post.authorId,
@@ -83,10 +84,7 @@ class QuickAction extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: context.surfaceColor(SurfaceRole.card),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-        side: context.surfaceEdge(SurfaceRole.card),
-      ),
+      shape: context.style.shape(AppShape.controlOf(context), side: context.surfaceEdge(SurfaceRole.card)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -146,7 +144,7 @@ class FeedTarget extends StatelessWidget {
       label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: AppShape.borderRadius(context, 16),
+        customBorder: context.style.shapeOf(context.corners(16)),
         child: SizedBox(
           width: 76,
           child: Column(
@@ -158,12 +156,11 @@ class FeedTarget extends StatelessWidget {
                   AnimatedContainer(
                     duration: context.motion(160),
                     padding: context.insets(const EdgeInsets.all(2)),
-                    decoration: BoxDecoration(
-                      borderRadius: context.corners(20),
-                      border: Border.all(
+                    decoration: ShapeDecoration(
+                      shape: context.style.shapeOf(context.corners(20), side: BorderSide(
                         width: 2,
                         color: selected ? scheme.primary : Colors.transparent,
-                      ),
+                      )),
                     ),
                     child: child,
                   ),
@@ -231,7 +228,7 @@ class ChatTarget extends StatelessWidget {
       color: selected
           ? ThemeRoles.selectedFill(context)
           : Colors.transparent,
-      borderRadius: context.corners(16),
+      shape: context.style.shapeOf(context.corners(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

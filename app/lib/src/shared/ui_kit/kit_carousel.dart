@@ -9,6 +9,8 @@ import '../../design/tokens/theme_surface.dart';
 import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'values.dart';
+import '../../design/widgets/corner_clip.dart';
+import '../../design/theme/shapes.dart';
 
 /// A carousel: slides (the children, or `items: [{image, title, subtitle}]`)
 /// that swipe, peek at their neighbours, autoplay and show dots.
@@ -98,8 +100,8 @@ class _KitCarouselState extends State<KitCarousel> {
                 duration: context.motion(300),
                 curve: context.motionCurve,
                 padding: context.insets(EdgeInsets.symmetric(horizontal: 6, vertical: i == _page ? 0 : 10)),
-                child: ClipRRect(
-                  borderRadius: AppShape.borderRadius(context, AppShape.inner),
+                child: CornerClip(
+                  corners: context.corners(AppShape.inner),
                   child: widget.children.isNotEmpty ? widget.children[i] : _item(context, items[i]),
                 ),
               ),
@@ -115,7 +117,7 @@ class _KitCarouselState extends State<KitCarousel> {
                   width: i == _page ? 20 : 7,
                   height: 7,
                   margin: context.insets(const EdgeInsets.symmetric(horizontal: 3)),
-                  decoration: BoxDecoration(color: i == _page ? s.primary : s.outlineVariant, borderRadius: context.corners(4)),
+                  decoration: ShapeDecoration(color: i == _page ? s.primary : s.outlineVariant, shape: context.style.shapeOf(context.corners(4))),
                 ),
             ]),
           ],

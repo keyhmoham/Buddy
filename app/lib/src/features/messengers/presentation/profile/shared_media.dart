@@ -14,6 +14,7 @@ import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../chat_media_list.dart';
+import '../../../../design/widgets/corner_clip.dart';
 
 /// The newest pictures of a chat on its profile, with a way to all of them and
 /// to its links. Draws nothing until the network answered, and nothing when it
@@ -100,8 +101,8 @@ class _SharedMediaState extends State<SharedMedia> {
                       ? const SizedBox.shrink()
                       : SizedBox(
                           height: 108,
-                          child: ClipRRect(
-                            borderRadius: context.corners(AppShape.control),
+                          child: CornerClip(
+                            corners: context.corners(AppShape.control),
                             child: LibraryTile(
                               item: _media[i],
                               api: widget.api,

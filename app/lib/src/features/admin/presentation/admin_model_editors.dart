@@ -15,6 +15,7 @@ import 'admin_charts.dart';
 import 'admin_format.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 class ModelEditorDialog extends StatefulWidget {
   const ModelEditorDialog({
@@ -500,9 +501,9 @@ class SaveBar extends StatelessWidget {
               key: const ValueKey('dirty'),
               margin: context.insets(const EdgeInsets.only(bottom: 16)),
               padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(18, 8, 8, 8)),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: scheme.inverseSurface,
-                borderRadius: context.corners(999),
+                shape: context.style.shapeOf(context.corners(999)),
               ),
               child: Row(
                 children: [

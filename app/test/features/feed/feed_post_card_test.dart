@@ -292,7 +292,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Who wrote me?'), findsOneWidget);
     expect(find.text('Bob Stone'), findsOneWidget);
-    expect(find.text('BS'), findsOneWidget);
+    expect(find.text('B'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(Dialog),

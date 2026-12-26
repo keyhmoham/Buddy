@@ -6,10 +6,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_text.dart';
 import 'admin_cards.dart';
 import 'admin_model_editors.dart';
 import 'admin_widgets.dart';
+import '../../../design/tokens/design_palette.dart';
 
 class PromptEditor extends StatefulWidget {
   const PromptEditor({super.key, required this.value, required this.onSave});
@@ -55,7 +55,6 @@ class _PromptEditorState extends State<PromptEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final length = controller.text.trim().length;
     // Roughly four characters a token for English text.
     final tokens = (length / 4).ceil();
@@ -119,7 +118,7 @@ class _PromptEditorState extends State<PromptEditor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AdminText(context.l10n.quickAdd, style: _labelStyle(scheme)),
+                AdminText(context.l10n.quickAdd, style: _labelStyle(context)),
                 SizedBox(height: context.space(8)),
                 Wrap(
                   spacing: context.space(8),
@@ -162,8 +161,8 @@ class _PromptEditorState extends State<PromptEditor> {
   }
 }
 
-TextStyle _labelStyle(ColorScheme scheme) => TextStyle(
-  fontSize: AppText.label,
-  fontWeight: FontWeight.w700,
-  color: scheme.onSurfaceVariant,
+TextStyle _labelStyle(BuildContext context) => TextStyle(
+  fontSize: context.text.label,
+  fontWeight: context.weight(700),
+  color: context.palette.secondary,
 );

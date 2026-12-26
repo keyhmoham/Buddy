@@ -11,6 +11,7 @@ import '../../../shared/app_dependencies.dart';
 import '../data/gadgets_api.dart';
 import 'gadgets_controller.dart';
 import 'gadgets_panel.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A floating app gadget: the same content stack as an App UI, but
 /// **frameless** (no window chrome, glass pad or title bar) so the screen can
@@ -245,19 +246,18 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
                                   width: _dragging ? 48 : 40,
                                   height: 18,
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(
+                                  decoration: ShapeDecoration(
                                     color: (_dragging
                                             ? ThemeRoles.selectedFill(context)
                                             : context.surfaceColor(SurfaceRole.inset))
                                         .withValues(alpha: _dragging ? .95 : .72),
-                                    borderRadius: context.corners(99),
-                                    border: Border.all(
+                                    shape: context.style.shapeOf(context.corners(99), side: BorderSide(
                                       color: (_dragging
                                               ? ThemeRoles.selectedInk(context)
                                               : scheme.outlineVariant)
                                           .withValues(alpha: .55),
-                                    ),
-                                    boxShadow: [
+                                    )),
+                                    shadows: [
                                       BoxShadow(
                                         color: scheme.shadow
                                             .withValues(alpha: .18),
@@ -269,12 +269,12 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
                                   child: Container(
                                     width: 18,
                                     height: 3,
-                                    decoration: BoxDecoration(
+                                    decoration: ShapeDecoration(
                                       color: (_dragging
                                               ? ThemeRoles.selectedInk(context)
                                               : scheme.onSurfaceVariant)
                                           .withValues(alpha: .75),
-                                      borderRadius: context.corners(99),
+                                      shape: context.style.shapeOf(context.corners(99)),
                                     ),
                                   ),
                                 ),

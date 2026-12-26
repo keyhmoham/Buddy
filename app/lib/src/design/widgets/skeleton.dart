@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_shape.dart';
+import '../theme/shapes.dart';
 
 /// Shimmering placeholders shown in place of content that is still loading.
 ///
@@ -130,9 +131,9 @@ class SkeletonBox extends StatelessWidget {
         child: Container(
           width: width,
           height: height,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: _blockColor(context),
-            borderRadius: AppShape.borderRadius(context, radius),
+            shape: context.style.shapeOf(context.corners(radius)),
           ),
         ),
       );
@@ -272,9 +273,8 @@ class SkeletonCard extends StatelessWidget {
       child: Container(
         height: height,
         padding: context.insets(const EdgeInsets.all(14)),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-          border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
+        decoration: ShapeDecoration(
+          shape: context.style.shape(AppShape.innerOf(context), side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .4))),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

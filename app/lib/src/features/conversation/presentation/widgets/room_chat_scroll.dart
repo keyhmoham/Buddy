@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/widgets/chat_parts.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Marks the message a search led to: a tint that fades.
 class Flash extends StatelessWidget {
@@ -15,9 +16,9 @@ class Flash extends StatelessWidget {
     curve: Curves.easeInCubic,
     child: child,
     builder: (context, a, child) => DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: Theme.of(context).colorScheme.primary.withValues(alpha: a),
-        borderRadius: context.corners(16),
+        shape: context.style.shapeOf(context.corners(16)),
       ),
       child: child,
     ),

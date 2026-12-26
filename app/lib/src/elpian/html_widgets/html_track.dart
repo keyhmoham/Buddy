@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:http/http.dart' as http;
 import 'package:video_player/video_player.dart';
+
+import '../../core/network/read_text.dart';
 import '../core/resources.dart';
 import '../models/elpian_node.dart';
 
@@ -39,11 +40,7 @@ class HtmlTrack {
     final src = ElpianResources.resolve(track.props['src'].toString());
     final String text;
     if (src.startsWith('http://') || src.startsWith('https://')) {
-      final response = await http.get(Uri.parse(src));
-      if (response.statusCode >= 400) {
-        throw StateError('track $src: HTTP ${response.statusCode}');
-      }
-      text = response.body;
+      text = await readText(Uri.parse(src));
     } else if (src.startsWith('data:')) {
       text = UriData.parse(src).contentAsString();
     } else {

@@ -17,15 +17,15 @@ class AppBrand extends StatelessWidget {
       Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          borderRadius: context.avatarBorderRadius(size),
+        decoration: ShapeDecoration(
+          shape: context.style.shapeOf(context.avatarBorderRadius(size)),
           gradient: LinearGradient(
             colors: [cyan, scheme.primary],
           ),
         ),
         child: Icon(
           AppIcons.zap,
-          size: compact ? 18 : 20,
+          size: context.iconSize(compact ? 18 : 20),
           color: scheme.onPrimary,
         ),
       ),
@@ -36,7 +36,7 @@ class AppBrand extends StatelessWidget {
               overflow: TextOverflow.fade,
               softWrap: false,
               style: TextStyle(
-                  fontSize: compact ? 17 : 21,
+                  fontSize: compact ? context.text.lead : context.text.heading,
                   fontWeight: context.weight(700),
                   letterSpacing: -.6,
                   color: scheme.onSurface))),

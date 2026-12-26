@@ -20,8 +20,6 @@ extension BuddyThemeX on BuildContext {
     math.max(0, (size * style(ShapeProps.avatar)).roundToDouble()),
   );
 
-  bool get avatarsAreCircular => style(ShapeProps.avatar) >= .48;
-
   /// The buttons in a bar that is lower than a touch target; the bar around
   /// them takes the touch.
   ButtonStyle barIconButtonStyle({
@@ -113,7 +111,7 @@ abstract final class ThemeChrome {
         : context.style.line(ShapeProps.cardLine),
   );
 
-  static BoxDecoration cardDecoration(
+  static ShapeDecoration cardDecoration(
     BuildContext context, {
     Color? accent,
     bool selected = false,
@@ -194,13 +192,17 @@ abstract final class ThemeChrome {
     );
   }
 
+  /// One line of the field a message is written in, with what is round it.
+  static double composerHeight(BuildContext context) =>
+      context.style(SizeProps.field) + 8;
+
   /// The box round the field a message is written in.
   static ({Color color, double elevation, BorderRadius radius, EdgeInsets padding})
   inputShell(BuildContext context, {bool elevated = false}) => (
     color: context.surfaceColor(SurfaceRole.overlay),
     elevation: elevated ? 3 : 0,
     radius: BorderRadius.circular(context.style(ShapeProps.field)),
-    padding: const EdgeInsets.all(11),
+    padding: context.insets(const EdgeInsets.all(11)),
   );
 
   // -- Messages -------------------------------------------------------------

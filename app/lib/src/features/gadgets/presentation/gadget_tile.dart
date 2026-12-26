@@ -114,13 +114,10 @@ class GadgetTile extends StatelessWidget {
         color: onScreen
             ? ThemeRoles.selectedFill(context)
             : context.surfaceColor(SurfaceRole.inset),
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(
+        shape: context.style.shapeOf(radius, side: BorderSide(
               color: onScreen
                   ? ThemeRoles.selectedInk(context).withValues(alpha: .35)
-                  : scheme.outlineVariant.withValues(alpha: .5)),
-        ),
+                  : scheme.outlineVariant.withValues(alpha: .5))),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onPrimary,

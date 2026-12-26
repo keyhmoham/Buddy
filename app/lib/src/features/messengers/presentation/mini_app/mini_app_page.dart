@@ -10,6 +10,8 @@ import '../../../../design/widgets/adaptive_sheet.dart';
 import 'mini_app_frame.dart';
 import 'mini_app_state.dart';
 import 'telegram_launch.dart';
+import '../../../../design/theme/shapes.dart';
+import '../../../../design/widgets/corner_clip.dart';
 
 /// Opens a Telegram mini app the way Telegram does: inside the app, in the web view (or the frame
 /// of the web build), with the Web Apps bridge. [signedUrl] is the address Telegram signed for this
@@ -55,8 +57,8 @@ Future<void> showMiniApp(BuildContext context, {required String title, required 
     dragFromContent: false,
     isDismissible: false,
     handle: const _MiniAppHandle(),
-    surface: (c, radius, content) => ClipRRect(
-      borderRadius: radius,
+    surface: (c, radius, content) => CornerClip(
+      corners: radius,
       child: Material(color: Theme.of(c).colorScheme.surface, child: content),
     ),
     body: MiniAppPage(title: title, signedUrl: signedUrl, openExternal: external, inSheet: true),
@@ -73,7 +75,7 @@ class _MiniAppHandle extends StatelessWidget {
           child: Container(
             width: 36,
             height: 4,
-            decoration: BoxDecoration(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .4), borderRadius: context.corners(2)),
+            decoration: ShapeDecoration(color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: .4), shape: context.style.shapeOf(context.corners(2))),
           ),
         ),
       );
@@ -407,7 +409,7 @@ class _BottomButtons extends StatelessWidget {
   final MiniAppState state;
   final ColorScheme scheme;
 
-  Widget _button(MiniAppButton b, VoidCallback onTap, {required bool main}) {
+  Widget _button(BuildContext context, MiniAppButton b, VoidCallback onTap, {required bool main}) {
     final bg = b.color ?? (main ? scheme.primary : scheme.surfaceContainerHighest);
     final fg = b.textColor ?? (main ? scheme.onPrimary : scheme.primary);
     return SizedBox(
@@ -419,7 +421,7 @@ class _BottomButtons extends StatelessWidget {
           foregroundColor: fg,
           disabledBackgroundColor: bg.withValues(alpha: 0.5),
           disabledForegroundColor: fg.withValues(alpha: 0.7),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: context.style.shape(context.corner(12)),
         ),
         child: b.progress ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg)) : Text(b.text, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
@@ -428,8 +430,8 @@ class _BottomButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final main = state.main.visible ? _button(state.main, state.pressMain, main: true) : null;
-    final second = state.secondary.visible ? _button(state.secondary, state.pressSecondary, main: false) : null;
+    final main = state.main.visible ? _button(context, state.main, state.pressMain, main: true) : null;
+    final second = state.secondary.visible ? _button(context, state.secondary, state.pressSecondary, main: false) : null;
     if (main == null && second == null) return const SizedBox.shrink();
     final Widget content;
     if (main != null && second != null) {

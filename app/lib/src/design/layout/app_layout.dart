@@ -33,14 +33,6 @@ abstract final class AppLayout {
   /// Maximum width for body content on large screens.
   static const double maxContentWidth = 1200;
 
-  /// Modal dialog width cap.
-  static const double dialogMaxWidth = 560;
-
-  /// Material minimum interactive target.
-  static const double minTargetSize = 48;
-
-  /// M3 motion durations.
-
   /// The space on each side of a page that is [width] wide, so that what is on
   /// it stays one column that is easy to read.
   static double columnMargin(BuildContext context, double width) => math.max(
@@ -52,9 +44,6 @@ abstract final class AppLayout {
 
   static double gutter(AppWindowClass windowClass) =>
       windowClass.isCompact ? 16 : 24;
-
-  static EdgeInsets pageInsets(AppWindowClass windowClass) =>
-      EdgeInsets.symmetric(horizontal: pageMargin(windowClass));
 
   /// Widths for a fixed-and-flexible row inside [innerWidth].
   ///
@@ -85,9 +74,6 @@ abstract final class AppLayout {
   }
 
   static const double gutterWidth = 24;
-
-  /// Height of the docked conversation or feed under the desk on large windows.
-  static const double stageBandHeight = 300;
 
   /// Width of the room-desk pane on the desktop workspace.
   ///

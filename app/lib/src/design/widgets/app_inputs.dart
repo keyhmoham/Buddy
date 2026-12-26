@@ -9,6 +9,7 @@ import '../tokens/theme_roles.dart';
 import '../tokens/theme_surface.dart';
 import 'glass_surface.dart';
 import 'segmented_tab_bar.dart';
+import '../theme/shapes.dart';
 
 export '../tokens/app_shape.dart';
 
@@ -239,8 +240,7 @@ class AppConfirmCheck extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: scheme.errorContainer.withValues(alpha: .45),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.innerOf(context))),
+      shape: context.style.shape(AppShape.innerOf(context)),
       clipBehavior: Clip.antiAlias,
       child: CheckboxListTile(
         value: value,
@@ -273,16 +273,16 @@ class AppMeter extends StatelessWidget {
       builder: (context, v, _) => LayoutBuilder(
         builder: (context, constraints) => Container(
           height: height,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: BorderRadius.circular(height),
+            shape: context.style.shape(height),
           ),
           alignment: AlignmentDirectional.centerStart,
           child: Container(
             width: constraints.maxWidth * v,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: color ?? scheme.primary,
-              borderRadius: BorderRadius.circular(height),
+              shape: context.style.shape(height),
             ),
           ),
         ),

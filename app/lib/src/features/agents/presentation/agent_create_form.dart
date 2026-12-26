@@ -11,6 +11,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/llm_provider.dart';
 import '../../../shared/pet/pet_creator.dart';
 import '../../../shared/pet/pet_look.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Result of the structured agent creation form (tools have their own form:
 /// features/tools/presentation/tool_create_form.dart). Sent to the backend which
@@ -395,9 +396,9 @@ class _CreateBotDialogState extends State<_CreateBotDialog> {
       return [
         Container(
           padding: context.insets(const EdgeInsets.all(14)),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: scheme.errorContainer.withValues(alpha: .5),
-            borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+            shape: context.style.shape(AppShape.controlOf(context)),
           ),
           child: Text(
             catalogError != null

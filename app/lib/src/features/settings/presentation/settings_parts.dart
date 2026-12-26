@@ -129,8 +129,8 @@ class ThemeCard extends StatelessWidget {
               children: [
                 Container(
                   height: 64,
-                  decoration: BoxDecoration(
-                    borderRadius: context.corners(16),
+                  decoration: ShapeDecoration(
+                    shape: context.style.shapeOf(context.corners(16)),
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,

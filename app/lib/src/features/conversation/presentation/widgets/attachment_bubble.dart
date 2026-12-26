@@ -6,7 +6,6 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/media/audio_bubble.dart';
@@ -15,6 +14,8 @@ import '../../../../shared/media/media_preview_screen.dart';
 import '../../../../shared/media/video_bubble.dart';
 import '../../../../shared/widgets/network_content_image.dart';
 import 'shared_file_viewer.dart';
+import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Renders a single attached file inside a chat bubble, adapting to its type:
 /// images/gifs inline preview, videos/audio inline players (with graceful
@@ -29,7 +30,7 @@ class AttachmentBubble extends StatelessWidget {
     this.mine = false,
     this.maxWidth = 240,
     this.compact = false,
-    this.radius = 14,
+    this.radius,
     this.overlay,
   });
 
@@ -49,7 +50,7 @@ class AttachmentBubble extends StatelessWidget {
   final bool compact;
 
   /// The corner of a picture or video; 0 where it fills a bubble's edge.
-  final double radius;
+  final double? radius;
   final Widget? overlay;
 
   String get _url => resolveUrl?.call(file) ?? file.contentUrl;
@@ -80,9 +81,9 @@ class AttachmentBubble extends StatelessWidget {
       return Container(
         constraints: BoxConstraints(maxWidth: maxWidth),
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: AppShape.borderRadius(context, 12)),
+            shape: context.style.shapeOf(context.corners(12))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.folderSymlink, color: scheme.primary),
           SizedBox(width: context.space(10)),
@@ -177,11 +178,11 @@ class AttachmentBubble extends StatelessWidget {
     final fg = mine ? scheme.onPrimaryContainer : scheme.onSurface;
     return Container(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: mine
             ? scheme.onPrimaryContainer.withValues(alpha: .08)
             : context.surfaceColor(SurfaceRole.inset),
-        borderRadius: context.corners(16),
+        shape: context.style.shapeOf(context.corners(16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -210,7 +211,7 @@ class AttachmentBubble extends StatelessWidget {
   Widget _link(BuildContext context, ColorScheme scheme) {
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: context.corners(16),
+      shape: context.style.shapeOf(context.corners(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => _open(context),
@@ -267,8 +268,8 @@ class AttachmentBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     if (compact) return _compactImage(context, scheme);
     final child = Column(mainAxisSize: MainAxisSize.min, children: [
-      ClipRRect(
-        borderRadius: context.corners(12),
+      CornerClip(
+        corners: context.corners(12),
         child: SizedBox(
           width: maxWidth,
           child: AspectRatio(
@@ -296,9 +297,9 @@ class AttachmentBubble extends StatelessWidget {
                   child: Container(
                     padding:
                         context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: Colors.black54,
-                      borderRadius: context.corners(6),
+                      shape: context.style.shapeOf(context.corners(6)),
                     ),
                     child: Text('GIF',
                         style: TextStyle(
@@ -347,9 +348,9 @@ class AttachmentBubble extends StatelessWidget {
   /// The picture alone, in its own proportions (wide ones no wider than 4:3's height, tall ones no taller than 4:5), rounded to sit
   /// inside a message's thin frame.
   Widget _compactImage(BuildContext context, ColorScheme scheme) {
-    final corners = BorderRadius.circular(radius);
-    Widget picture(double aspect) => ClipRRect(
-          borderRadius: corners,
+    final corners = BorderRadius.circular(radius ?? context.corner(14));
+    Widget picture(double aspect) => CornerClip(
+          corners: corners,
           child: SizedBox(
             width: maxWidth,
             child: AspectRatio(
@@ -374,7 +375,7 @@ class AttachmentBubble extends StatelessWidget {
                     top: 8,
                     child: Container(
                       padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-                      decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(6)),
+                      decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(6))),
                       child: Text('GIF', style: TextStyle(color: Colors.white, fontSize: context.text.small, fontWeight: context.weight(700))),
                     ),
                   ),
@@ -405,9 +406,9 @@ class AttachmentBubble extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: AppShape.borderRadius(context, 12),
+      shape: context.style.shapeOf(context.corners(12)),
       child: InkWell(
-        borderRadius: AppShape.borderRadius(context, 12),
+        customBorder: context.style.shapeOf(context.corners(12)),
         onTap: () => _openExternal(),
         child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
@@ -428,9 +429,9 @@ class AttachmentBubble extends StatelessWidget {
     final ext = file.extension.isEmpty ? 'FILE' : file.extension.toUpperCase();
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: AppShape.borderRadius(context, 12),
+      shape: context.style.shapeOf(context.corners(12)),
       child: InkWell(
-        borderRadius: AppShape.borderRadius(context, 12),
+        customBorder: context.style.shapeOf(context.corners(12)),
         onTap: () => _open(context),
         child: Padding(
           padding: context.insets(const EdgeInsets.all(10)),
@@ -438,10 +439,9 @@ class AttachmentBubble extends StatelessWidget {
             Container(
               width: 38,
               height: 46,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: color.withValues(alpha: .16),
-                borderRadius: context.corners(12),
-                border: Border.all(color: color.withValues(alpha: .4)),
+                shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: color.withValues(alpha: .4))),
               ),
               alignment: Alignment.center,
               child: Text(ext,

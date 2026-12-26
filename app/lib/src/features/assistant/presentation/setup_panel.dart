@@ -11,6 +11,7 @@ import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
+import '../../../design/widgets/corner_clip.dart';
 
 /// The setup checklist: what the person's assistant depends on, each Ready,
 /// Not checked or Needs setup from the node's real answer, with how to fix
@@ -108,8 +109,8 @@ class SetupPanel extends StatelessWidget {
                   style: TextStyle(color: scheme.onSurfaceVariant),
                 ),
                 SizedBox(height: context.space(AppSpacing.md)),
-                ClipRRect(
-                  borderRadius: context.corners(12),
+                CornerClip(
+                  corners: context.corners(12),
                   child: LinearProgressIndicator(
                     minHeight: 8,
                     value: required.isEmpty ? 1 : ready / required.length,

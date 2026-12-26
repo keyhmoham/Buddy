@@ -20,6 +20,8 @@ import '../platform_traits.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
+import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/theme/shapes.dart';
 
 String findKindLabel(BuildContext context, String kind, {bool popular = false}) => switch (kind) {
       FindKinds.people => inlineText(context, 'People', 'افراد'),
@@ -254,8 +256,8 @@ class _FoundRowState extends State<FoundRow> {
       ]),
       time: m == null ? '' : foundWhen(context, m.ts),
       end: picture != null
-          ? ClipRRect(
-              borderRadius: context.corners(AppShape.control),
+          ? CornerClip(
+              corners: context.corners(AppShape.control),
               child: SizedBox.square(
                 dimension: 56,
                 child: Stack(fit: StackFit.expand, children: [
@@ -293,7 +295,7 @@ class _OnPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 5)),
-        decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(AppShape.control)),
+        decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(AppShape.control))),
         child: Text(text, style: TextStyle(color: Colors.white, fontSize: context.text.small)),
       );
 }
@@ -305,7 +307,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
-        decoration: BoxDecoration(color: color.withValues(alpha: .14), borderRadius: context.corners(AppShape.control)),
+        decoration: ShapeDecoration(color: color.withValues(alpha: .14), shape: context.style.shapeOf(context.corners(AppShape.control))),
         child: Text(text, style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(700), color: color)),
       );
 }
@@ -348,7 +350,7 @@ class RowSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.palette.track;
-    Widget bar(double w, double h) => Container(width: w, height: h, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(h / 2)));
+    Widget bar(double w, double h) => Container(width: w, height: h, decoration: ShapeDecoration(color: c, shape: context.style.shape(h / 2)));
     return Padding(
       key: const ValueKey('find-skeleton'),
       padding: context.insets(const EdgeInsets.only(top: 16)),
@@ -358,7 +360,7 @@ class RowSkeleton extends StatelessWidget {
             height: context.metrics.row,
             child: Row(children: [
               SizedBox(width: context.space(12)),
-              Container(width: context.metrics.avatar, height: context.metrics.avatar, decoration: BoxDecoration(color: c, borderRadius: context.corners(16))),
+              Container(width: context.metrics.avatar, height: context.metrics.avatar, decoration: ShapeDecoration(color: c, shape: context.style.shapeOf(context.corners(16)))),
               SizedBox(width: context.metrics.rowGap),
               Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [bar(w, 11), SizedBox(height: context.space(8)), bar(w * .7, 9)]),
             ]),
@@ -471,8 +473,8 @@ class FoundMediaGrid extends StatelessWidget {
     return Semantics(
       button: true,
       label: '${f.hit.where} ${m.body}'.trim(),
-      child: ClipRRect(
-        borderRadius: context.corners(12),
+      child: CornerClip(
+        corners: context.corners(12),
         child: Material(
           color: scheme.surfaceContainerHighest,
           child: InkWell(

@@ -16,7 +16,7 @@ import '../../../design/theme/app_settings.dart';
 /// legacy account-level `themes.active` / `user_themes` row is never used
 /// here (that was incorrectly re-applying old Decillion packs on login).
 ///
-/// Device [SharedPreferences] hold the pre-login default (Sky + blue). When
+/// Device [SharedPreferences] hold the pre-login default (Sky). When
 /// this session's tree is empty we keep that default and publish it into the
 /// session. When the tree already has theming (same session resumed) we
 /// hydrate from it.
@@ -53,7 +53,7 @@ class SessionThemeSync {
       }
 
       if (theming.isEmpty) {
-        // New session — no saved look. Keep device Sky + blue and seed the tree.
+        // New session — no saved look. Keep device Sky and seed the tree.
         await pushNow();
         return;
       }

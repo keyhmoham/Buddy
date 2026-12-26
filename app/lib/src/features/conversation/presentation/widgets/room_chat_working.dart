@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/inline_text.dart';
@@ -17,8 +15,9 @@ import '../../../../design/widgets/row_parts.dart';
 import '../../../../shared/agui/agui.dart';
 import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../design/theme/shapes.dart';
 
-class WorkingIndicator extends StatefulWidget {
+class WorkingIndicator extends StatelessWidget {
   const WorkingIndicator({
     required this.agent,
     this.detail = '',
@@ -42,47 +41,37 @@ class WorkingIndicator extends StatefulWidget {
   /// Requests waiting after this one.
   final int waiting;
 
-  @override
-  State<WorkingIndicator> createState() => _WorkingIndicatorState();
-}
-
-class _WorkingIndicatorState extends State<WorkingIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1300),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   /// What the room works on, as a card like any other; the answer being
   /// written lies above it, as it comes.
-  Widget _card(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     final p = context.palette;
-    final what = widget.task.trim().split('\n').first.trim();
-    final detail = widget.detail.trim();
+    final what = task.trim().split('\n').first.trim();
+    final doing = detail.trim();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (widget.draft.trim().isNotEmpty)
+        if (draft.trim().isNotEmpty)
           Padding(
             padding: context.insets(const EdgeInsets.fromLTRB(6, 10, 6, 0)),
-            child: _draft(context, widget.draft.trim()),
+            child: _draft(context, draft.trim()),
           ),
         SizedBox(height: context.space(context.style(ChatProps.gap))),
         GlassSurface(
           borderRadius: context.corners(AppShape.inner),
-          onTap: widget.onOpen,
+          onTap: onOpen,
           child: Padding(
-            padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 10)),
+            padding: context.insets(
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            ),
             child: Row(
               children: [
-                Icon(AppIcons.clock, size: context.iconSize(20), color: p.onSoft),
+                Icon(
+                  AppIcons.clock,
+                  size: context.iconSize(20),
+                  color: p.onSoft,
+                ),
                 SizedBox(width: context.space(12)),
                 Expanded(
                   child: Column(
@@ -91,8 +80,8 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
                       Text(
                         inlineText(
                           context,
-                          'Working: ${what.isEmpty ? widget.agent : what}',
-                          'در حال کار: ${what.isEmpty ? widget.agent : what}',
+                          'Working: ${what.isEmpty ? agent : what}',
+                          'در حال کار: ${what.isEmpty ? agent : what}',
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -100,14 +89,13 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
                       ),
                       Text(
                         [
-                          if (what.isNotEmpty) widget.agent,
-                          widget.draft.trim().isNotEmpty
+                          if (what.isNotEmpty) agent,
+                          draft.trim().isNotEmpty
                               ? context.l10n.data('writing')
-                              : detail.isEmpty
+                              : doing.isEmpty
                               ? context.l10n.data('working')
-                              : detail,
-                          if (widget.waiting > 0)
-                            context.l10n.waiting2(widget.waiting),
+                              : doing,
+                          if (waiting > 0) context.l10n.waiting2(waiting),
                         ].join(' · '),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -116,7 +104,7 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
                     ],
                   ),
                 ),
-                if (widget.onOpen != null) const RowArrow(),
+                if (onOpen != null) const RowArrow(),
               ],
             ),
           ),
@@ -148,49 +136,14 @@ class _WorkingIndicatorState extends State<WorkingIndicator>
       ],
     );
   }
-
-  @override
-  Widget build(BuildContext context) => _card(context);
-}
-
-class WorkingDots extends StatelessWidget {
-  const WorkingDots({required this.controller, required this.color});
-  final AnimationController controller;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => SizedBox(
-        width: 22,
-        height: 12,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: List.generate(3, (i) {
-            // Staggered phase so the dots pulse left-to-right.
-            final t = (controller.value * 3 + (2 - i)) % 1.0;
-            final opacity = 0.2 + 0.8 * (0.5 - 0.5 * math.cos(t * 2 * math.pi));
-            return Opacity(
-              opacity: opacity.clamp(0.2, 1.0),
-              child: Container(
-                width: 5,
-                height: 5,
-                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-              ),
-            );
-          }),
-        ),
-      ),
-    );
-  }
 }
 
 String logTitle(String body) {
   final first = body.trim().split('\n').first.trim();
   final lower = first.toLowerCase();
   if (first.startsWith('📋')) return appL10n.dispatching;
-  if (lower.contains('execution plan') || lower.startsWith('1.')) return appL10n.plan;
+  if (lower.contains('execution plan') || lower.startsWith('1.'))
+    return appL10n.plan;
   if (first.startsWith('###')) {
     final t = first.replaceAll('#', '').trim();
     return t.isEmpty ? appL10n.agentContribution : t;
@@ -229,17 +182,19 @@ class LogSection extends StatelessWidget {
         children: [
           InkWell(
             onTap: onToggle,
-            borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+            customBorder: context.style.shape(AppShape.controlOf(context)),
             child: Padding(
-              padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8)),
+              padding: context.insetsDirectional(
+                const EdgeInsetsDirectional.fromSTEB(8, 8, 10, 8),
+              ),
               child: Row(
                 children: [
                   Container(
                     width: 26,
                     height: 26,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: ThemeRoles.wellFill(context),
-                      borderRadius: context.corners(9),
+                      shape: context.style.shapeOf(context.corners(9)),
                     ),
                     child: Icon(
                       AppIcons.terminal,
@@ -306,19 +261,9 @@ class FloatingChatPanel extends StatelessWidget {
       ? Material(color: context.surfaceColor(SurfaceRole.page), child: child)
       : Container(
           clipBehavior: Clip.antiAlias,
-          decoration: context
-              .surfaceDecoration(
-                SurfaceRole.overlay,
-                borderRadius: context.corners(30),
-              )
-              .copyWith(
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .12),
-                blurRadius: 30,
-                offset: const Offset(0, 12),
-              ),
-            ],
+          decoration: context.surfaceDecoration(
+            SurfaceRole.overlay,
+            borderRadius: context.corners(30),
           ),
           child: Material(type: MaterialType.transparency, child: child),
         );

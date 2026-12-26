@@ -12,9 +12,6 @@ String _quoteText(RoomMessage m) {
   return m.attachments.isEmpty ? appL10n.message2 : appL10n.attachment2;
 }
 
-/// Default single-line message composer height (Material control size).
-const double _composerHeight = 56;
-
 /// Shared size for attach / mention / dictate / send in the composer row.
 const double _composerIconSize = 40;
 
@@ -111,13 +108,14 @@ mixin _RoomChatComposer on _RoomChatBase {
     if (notice != null) {
       if (widget.composerBar case final Widget bar) return bar;
       return Container(
-        constraints: const BoxConstraints(minHeight: _composerHeight),
+        constraints: BoxConstraints(
+          minHeight: ThemeChrome.composerHeight(context),
+        ),
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 16, vertical: 14)),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: context.palette.card,
-          borderRadius: BorderRadius.circular(
-            math.min(AppShape.card, context.style(ShapeProps.bar)),
-          ),
+          shape: context.style.shape(
+            math.min(AppShape.card, context.style(ShapeProps.bar))),
         ),
         child: Row(
           children: [
@@ -217,7 +215,9 @@ mixin _RoomChatComposer on _RoomChatBase {
               )
             else
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: _composerHeight),
+                constraints: BoxConstraints(
+          minHeight: ThemeChrome.composerHeight(context),
+        ),
                 child: inputRow,
               ),
             if (widget.keyboardPanel != null && _kbOpen && _voicePhase == null)

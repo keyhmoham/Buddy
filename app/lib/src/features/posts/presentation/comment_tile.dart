@@ -9,6 +9,7 @@ import '../../../design/widgets/app_menu.dart';
 import '../../../domain/models/post.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../design/theme/shapes.dart';
 
 /// The name a comment's author goes by: their display name, else their
 /// @handle — never their account id.
@@ -107,14 +108,14 @@ class CommentTile extends StatelessWidget {
                     child: Container(
                       width: double.infinity,
                       padding: context.insets(const EdgeInsets.fromLTRB(14, 9, 14, 11)),
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: context.surfaceColor(SurfaceRole.inset),
-                        borderRadius: BorderRadiusDirectional.only(
+                        shape: context.style.shapeOf(BorderRadiusDirectional.only(
                           topStart: Radius.circular(context.corner(6)),
                           topEnd: Radius.circular(context.corner(20)),
                           bottomStart: Radius.circular(context.corner(20)),
                           bottomEnd: Radius.circular(context.corner(20)),
-                        ),
+                        ).resolve(Directionality.of(context))),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,7 +125,7 @@ class CommentTile extends StatelessWidget {
                               Flexible(
                                 child: InkWell(
                                   onTap: openAuthor,
-                                  borderRadius: context.corners(6),
+                                  customBorder: context.style.shapeOf(context.corners(6)),
                                   child: Text(
                                     name,
                                     maxLines: 1,
@@ -253,7 +254,7 @@ class _TextAction extends StatelessWidget {
       message: tooltip,
       child: InkWell(
         onTap: onTap,
-        borderRadius: context.corners(99),
+        customBorder: context.style.shapeOf(context.corners(99)),
         child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
           child: Row(
@@ -290,9 +291,9 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 1)),
-    decoration: BoxDecoration(
+    decoration: ShapeDecoration(
       color: color.withValues(alpha: .14),
-      borderRadius: context.corners(99),
+      shape: context.style.shapeOf(context.corners(99)),
     ),
     child: Text(
       text,

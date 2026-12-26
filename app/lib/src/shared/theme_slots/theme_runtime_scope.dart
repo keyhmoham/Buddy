@@ -28,9 +28,6 @@ class ThemeRuntimeScope extends InheritedWidget {
   static BuddyService? serviceOf(BuildContext context) =>
       maybeOf(context)?.service;
 
-  static AppDependencies? dependenciesOf(BuildContext context) =>
-      maybeOf(context)?.dependencies;
-
   @override
   bool updateShouldNotify(ThemeRuntimeScope oldWidget) =>
       oldWidget.dependencies != dependencies;

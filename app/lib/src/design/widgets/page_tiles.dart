@@ -16,17 +16,20 @@ class IconTile extends StatelessWidget {
   const IconTile(
     this.icon, {
     super.key,
-    this.size = 44,
+    this.size,
     this.iconSize = 20,
     this.warning = false,
   });
   final IconData icon;
-  final double size, iconSize;
+  /// As large as the pictures of the other rows when it is not said.
+  final double? size;
+  final double iconSize;
   final bool warning;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final size = this.size ?? context.metrics.avatar;
     return Container(
       width: size,
       height: size,
@@ -62,9 +65,9 @@ class LetterTile extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: p.avatar,
-        borderRadius: context.avatarBorderRadius(size),
+        shape: context.style.shapeOf(context.avatarBorderRadius(size)),
       ),
       child: Text(
         text.trim().isEmpty ? '?' : text.trim().characters.first.toUpperCase(),

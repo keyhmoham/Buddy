@@ -13,6 +13,7 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import 'card_frame.dart';
 import 'governance_cards.dart';
+import '../../design/theme/shapes.dart';
 
 /// What the app looked like before a card changed it, for Undo.
 class _Before {
@@ -247,16 +248,15 @@ class _Preview extends StatelessWidget {
         child: Container(
           height: 84,
           padding: context.insets(const EdgeInsets.all(8)),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: p.page,
-            borderRadius: BorderRadius.circular(style.corner(12)),
-            border: Border.all(color: p.outline),
+            shape: context.style.shape(style.corner(12), side: BorderSide(color: p.outline)),
           ),
           child: Container(
             padding: context.insets(const EdgeInsets.all(8)),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: p.card,
-              borderRadius: BorderRadius.circular(style.corner(8)),
+              shape: context.style.shape(style.corner(8)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,11 +273,10 @@ class _Preview extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 12,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: p.accent,
-                    borderRadius: BorderRadius.circular(
-                      math.min(6, style(ShapeProps.button)),
-                    ),
+                    shape: context.style.shape(
+                      math.min(6, style(ShapeProps.button))),
                   ),
                 ),
               ],

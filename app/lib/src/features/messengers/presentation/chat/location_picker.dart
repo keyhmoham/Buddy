@@ -12,6 +12,7 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import 'device_location.dart';
+import '../../../../design/theme/shapes.dart';
 
 export '../../../../core/map/geocoder.dart' show MapPlace;
 
@@ -347,9 +348,9 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                         horizontal: 8,
                         vertical: 3,
                       )),
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: scheme.surface.withValues(alpha: 0.85),
-                        borderRadius: context.corners(12),
+                        shape: context.style.shapeOf(context.corners(12)),
                       ),
                       child: Text(
                         kMapAttribution,
@@ -403,10 +404,10 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                         child: Container(
                           height: 48,
                           padding: context.insets(const EdgeInsets.symmetric(horizontal: 16)),
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: scheme.surface.withValues(alpha: 0.94),
-                            borderRadius: context.corners(28),
-                            boxShadow: const [
+                            shape: context.style.shapeOf(context.corners(28)),
+                            shadows: const [
                               BoxShadow(blurRadius: 8, color: Colors.black26),
                             ],
                           ),
@@ -527,7 +528,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     return Material(
       color: scheme.surface,
       elevation: 8,
-      borderRadius: BorderRadius.vertical(top: Radius.circular(context.corner(20))),
+      shape: context.style.shapeOf(BorderRadius.vertical(top: Radius.circular(context.corner(20)))),
       clipBehavior: Clip.antiAlias,
       child: SafeArea(top: false, child: child),
     );

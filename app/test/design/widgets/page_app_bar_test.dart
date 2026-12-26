@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/design/widgets/page_app_bar.dart';
 
 void main() {
   testWidgets('title stays fixed while the body scrolls', (tester) async {
     await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.fromPack(DefaultThemePacks.sky, Brightness.light),
       home: Navigator(
         onGenerateRoute: (_) => MaterialPageRoute<void>(
           builder: (_) => Scaffold(
@@ -21,6 +24,6 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, -900));
     await tester.pump();
     expect(tester.getTopLeft(find.text('Decillion Store')), before);
-    expect(tester.widget<PageAppBar>(find.byType(PageAppBar)).toolbarHeight, PageAppBar.height);
+    expect(tester.getSize(find.byType(PageAppBar)).height, 68);
   });
 }

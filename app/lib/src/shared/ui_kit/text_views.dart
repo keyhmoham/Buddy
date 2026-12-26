@@ -10,13 +10,14 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'app_widgets.dart' show KitOn;
 import 'palette.dart';
 import 'qr_encoder.dart';
 import 'structured_views.dart' show CodeBlock;
 import 'values.dart';
+import '../../design/widgets/corner_clip.dart';
+import '../../design/theme/shapes.dart';
 
 // ── inline markdown ─────────────────────────────────────────────────────────
 
@@ -162,8 +163,8 @@ class _KitMarkdownState extends State<KitMarkdown> {
       final img = RegExp(r'^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$').firstMatch(line);
       if (img != null) {
         flush();
-        blocks.add(ClipRRect(
-          borderRadius: AppShape.borderRadius(context, 16),
+        blocks.add(CornerClip(
+          corners: context.corners(16),
           child: Image.network(img.group(2)!, fit: BoxFit.cover, semanticLabel: img.group(1), errorBuilder: (_, __, ___) => Text(img.group(1)!, style: body.copyWith(color: s.onSurfaceVariant))),
         ));
         continue;
@@ -177,7 +178,7 @@ class _KitMarkdownState extends State<KitMarkdown> {
         i--;
         blocks.add(Container(
           padding: context.insets(const EdgeInsets.fromLTRB(14, 10, 14, 10)),
-          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16), border: BorderDirectional(start: BorderSide(color: s.primary, width: 3))),
+          decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(16), border: BorderDirectional(start: BorderSide(color: s.primary, width: 3))),
           child: rich(quote.join(' '), body.copyWith(color: s.onSurfaceVariant, fontStyle: FontStyle.italic)),
         ));
         continue;
@@ -190,10 +191,10 @@ class _KitMarkdownState extends State<KitMarkdown> {
           rows.add(cellsOf(lines[i]));
         }
         i--;
-        blocks.add(ClipRRect(
-          borderRadius: AppShape.borderRadius(context, 16),
+        blocks.add(CornerClip(
+          corners: context.corners(16),
           child: Container(
-            decoration: BoxDecoration(border: Border.all(color: s.outlineVariant), borderRadius: AppShape.borderRadius(context, 16)),
+            decoration: ShapeDecoration( shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: s.outlineVariant))),
             child: Table(
               defaultColumnWidth: const FlexColumnWidth(),
               border: TableBorder(horizontalInside: BorderSide(color: s.outlineVariant.withValues(alpha: .6))),
@@ -342,7 +343,7 @@ class _KitLogViewState extends State<KitLogView> {
     ]);
     final maxH = asSize(widget.props['maxHeight'], 320);
     return Container(
-      decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16)),
+      decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shapeOf(context.corners(16))),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         if (widget.props['title'] != null)
@@ -521,7 +522,7 @@ class _KitDiffViewState extends State<KitDiffView> {
           ),
     ]);
     return Container(
-      decoration: BoxDecoration(border: Border.all(color: s.outlineVariant), borderRadius: AppShape.borderRadius(context, 16)),
+      decoration: ShapeDecoration( shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: s.outlineVariant))),
       clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Container(
@@ -571,7 +572,7 @@ class KitQrCode extends StatelessWidget {
       width: size,
       height: size,
       padding: EdgeInsets.all(size * 0.06),
-      decoration: BoxDecoration(color: p.parse(props['background']) ?? Colors.white, borderRadius: BorderRadius.circular(size * 0.1)),
+      decoration: ShapeDecoration(color: p.parse(props['background']) ?? Colors.white, shape: context.style.shape(size * 0.1)),
       child: qr == null
           ? Center(child: Text(error ?? context.l10n.noData, textAlign: TextAlign.center, style: theme.textTheme.bodySmall?.copyWith(color: Colors.black54)))
           : CustomPaint(painter: _QrPainter(qr, ink, asBool(props['rounded'], true))),

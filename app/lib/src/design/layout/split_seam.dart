@@ -8,6 +8,7 @@ import '../tokens/app_icons.dart';
 import '../tokens/design_palette.dart';
 import '../tokens/theme_surface.dart';
 import 'split_pane.dart';
+import '../theme/shapes.dart';
 
 /// The handle on the line between two panes: a hairline with a grip pill
 /// centered vertically on it.
@@ -278,14 +279,14 @@ class RevealTab extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // The tab hangs off the edge the pane left from.
     final radius = Radius.circular(context.corner(12));
-    final shape = RoundedRectangleBorder(
-      side: context.surfaceEdge(SurfaceRole.overlay),
-      borderRadius: BorderRadiusDirectional.only(
+    final shape = context.style.shapeOf(
+      BorderRadiusDirectional.only(
         topEnd: leading ? radius : Radius.zero,
         bottomEnd: leading ? radius : Radius.zero,
         topStart: leading ? Radius.zero : radius,
         bottomStart: leading ? Radius.zero : radius,
-      ),
+      ).resolve(Directionality.of(context)),
+      side: context.surfaceEdge(SurfaceRole.overlay),
     );
     return PositionedDirectional(
       top: 0,

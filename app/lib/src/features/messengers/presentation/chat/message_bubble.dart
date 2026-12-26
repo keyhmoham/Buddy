@@ -87,9 +87,9 @@ class BridgedBubble extends StatelessWidget {
         onSecondaryTap: onLongPress,
         child: AnimatedContainer(
           duration: context.motion(180),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: selected ? scheme.primary.withValues(alpha: .14) : (highlighted ? scheme.tertiary.withValues(alpha: .18) : Colors.transparent),
-            borderRadius: BorderRadius.circular(AppSpacing.sm),
+            shape: context.style.shape(AppSpacing.sm),
           ),
           padding: context.insetsDirectional(EdgeInsetsDirectional.only(start: AppSpacing.sm, end: AppSpacing.sm, top: entry.first ? AppSpacing.xxs + 2 : 1, bottom: entry.last ? AppSpacing.xxs + 2 : 1)),
           child: Row(
@@ -143,13 +143,13 @@ class BridgedBubble extends StatelessWidget {
       ]));
     } else {
       for (final n in slots?.above ?? const <Map<String, dynamic>>[]) {
-        children.add(_node(n));
+        children.add(_node(context, n));
       }
       if (hasMedia) {
         children.add(Padding(padding: context.insets(EdgeInsets.only(bottom: caption || slots?.body != null ? 4 : 0)), child: MessageMediaView(message: m, api: api, foreground: fg, hint: slots?.media)));
       }
       if (slots?.body != null) {
-        children.add(_node(slots!.body!));
+        children.add(_node(context, slots!.body!));
       } else if (caption) {
         children.add(AutoDirection(
           text: m.body,
@@ -162,7 +162,7 @@ class BridgedBubble extends StatelessWidget {
         children.add(Padding(padding: context.insets(const EdgeInsets.only(top: 2)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(AppIcons.mapPin, size: context.iconSize(16), color: fg), SizedBox(width: context.space(4)), Flexible(child: Text(m.location, style: text))])));
       }
       for (final n in slots?.below ?? const <Map<String, dynamic>>[]) {
-        children.add(_node(n));
+        children.add(_node(context, n));
       }
     }
     if (!stickerOnly) children.add(_footer(context, fg));
@@ -188,8 +188,8 @@ class BridgedBubble extends StatelessWidget {
     return true;
   }
 
-  Widget _node(Map<String, dynamic> node) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
+  Widget _node(BuildContext context, Map<String, dynamic> node) => Padding(
+        padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
         child: PluginNodeView(
           key: ValueKey('${m.id}|${node.hashCode}'),
           node: node,
@@ -204,7 +204,7 @@ class BridgedBubble extends StatelessWidget {
     return Padding(
       padding: context.insets(const EdgeInsets.only(bottom: 4)),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.xs),
+        customBorder: context.style.shape(AppSpacing.xs),
         onTap: target == null ? null : () => onOpenQuote?.call(target),
         child: Container(
           padding: context.insets(const EdgeInsets.fromLTRB(8, 4, 8, 4)),
@@ -249,15 +249,14 @@ class BridgedBubble extends StatelessWidget {
             button: true,
             child: InkWell(
               key: ValueKey('reaction-${m.id}-${r.key}'),
-              borderRadius: context.corners(999),
+              customBorder: context.style.shapeOf(context.corners(999)),
               onTap: onReact == null || !chat.caps.reaction ? null : () => onReact!(r.key),
               onLongPress: onWho == null ? null : () => onWho!(r),
               child: Container(
                 padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: r.mine ? scheme.primary.withValues(alpha: .18) : context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: context.corners(999),
-                  border: Border.all(color: r.mine ? scheme.primary.withValues(alpha: .7) : scheme.outlineVariant.withValues(alpha: .5)),
+                  shape: context.style.shapeOf(context.corners(999), side: BorderSide(color: r.mine ? scheme.primary.withValues(alpha: .7) : scheme.outlineVariant.withValues(alpha: .5))),
                 ),
                 child: Text(r.count > 1 ? '${r.key} ${r.count}' : r.key, style: TextStyle(fontSize: context.text.label, color: scheme.onSurface, fontWeight: r.mine ? context.weight(700) : context.weight(500))),
               ),

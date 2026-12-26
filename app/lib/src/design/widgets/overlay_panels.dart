@@ -76,19 +76,6 @@ class FloatingPanelSurface extends StatelessWidget {
   }
 }
 
-/// Shows [pageBuilder]'s widget as an animated floating panel over the
-/// app's shared scrim.
-Future<T?> showFloatingDialog<T>(
-  BuildContext context, {
-  required WidgetBuilder pageBuilder,
-  String barrierLabel = 'Close panel',
-}) => showAppDialog<T>(
-  context: context,
-  barrierLabel: barrierLabel,
-  frosted: false,
-  builder: pageBuilder,
-);
-
 /// Opens [child] as a responsive panel: a bottom sheet on compact widths,
 /// and a full-height sheet stuck to the trailing edge on wider screens.
 ///

@@ -163,11 +163,10 @@ mixin _RoomChatMessageList on _RoomChatBase {
                   width: 42,
                   height: 42,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: ThemeRoles.wellFill(context),
-                    borderRadius: BorderRadius.circular(
-                      AppShape.controlOf(context),
-                    ),
+                    shape: context.style.shape(
+                      AppShape.controlOf(context)),
                   ),
                   child: Text(
                     widget.room.isEmpty ? 'R' : widget.room[0].toUpperCase(),

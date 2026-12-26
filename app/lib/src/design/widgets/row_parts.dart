@@ -166,9 +166,10 @@ class RowEnd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return SizedBox(
-      height: 44,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Row(
@@ -206,9 +207,9 @@ class UnreadCount extends StatelessWidget {
       height: 20,
       constraints: const BoxConstraints(minWidth: 20),
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: p.unread,
-        borderRadius: context.corners(10),
+        shape: context.style.shapeOf(context.corners(10)),
       ),
       child: Center(
         widthFactor: 1,
@@ -280,5 +281,5 @@ class RowArrow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Icon(AppIcons.chevronForward, size: size, color: context.palette.muted);
+      Icon(AppIcons.chevronForward, size: context.iconSize(size), color: context.palette.muted);
 }

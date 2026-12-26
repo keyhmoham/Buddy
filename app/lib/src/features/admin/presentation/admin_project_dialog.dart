@@ -21,6 +21,7 @@ import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_user_dialog.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 class ProjectDialog extends StatefulWidget {
   const ProjectDialog({
@@ -411,12 +412,8 @@ class _ProjectDialogState extends State<ProjectDialog> {
         else
           for (final run in runs)
             ExpansionTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-              ),
-              collapsedShape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-              ),
+              shape: context.style.shape(AppShape.controlOf(context)),
+              collapsedShape: context.style.shape(AppShape.controlOf(context)),
               title: AdminText(
                 [
                   stringList(run['agents']).isNotEmpty

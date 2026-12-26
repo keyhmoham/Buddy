@@ -120,7 +120,7 @@ class _MessengersPanelState extends State<MessengersPanel> {
           trailing: again
               ? RowButton(label: inlineText(context, 'Sign in', 'ورود'), onPressed: () => unawaited(_connect(p, local: local)))
               : Builder(
-                  builder: (context) => RoundAction(icon: AppIcons.moreHorizontal, iconSize: context.iconSize(20), tooltip: context.l10n.account, onPressed: () => unawaited(menu(context))),
+                  builder: (context) => RoundAction(icon: AppIcons.moreHorizontal, iconSize: 20, tooltip: context.l10n.account, onPressed: () => unawaited(menu(context))),
                 ),
         );
       },

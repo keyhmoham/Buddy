@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'charts/chart_frame.dart';
@@ -17,6 +16,8 @@ import 'charts/chart_spec.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
+import '../../design/widgets/corner_clip.dart';
+import '../../design/theme/shapes.dart';
 
 double? _aggregate(List<double> vs, String how) {
   if (how == 'count') return vs.length.toDouble();
@@ -131,10 +132,10 @@ class PivotTable extends StatelessWidget {
       title: looseStr(props['title']),
       subtitle: looseStr(props['subtitle']),
       child: LayoutBuilder(builder: (context, box) {
-        Widget out = ClipRRect(
-          borderRadius: AppShape.borderRadius(context, 16),
+        Widget out = CornerClip(
+          corners: context.corners(16),
           child: DecoratedBox(
-            decoration: BoxDecoration(border: Border.all(color: p.grid), borderRadius: AppShape.borderRadius(context, 16)),
+            decoration: ShapeDecoration( shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: p.grid))),
             child: table,
           ),
         );
@@ -185,9 +186,9 @@ class Leaderboard extends StatelessWidget {
               padding: context.insets(const EdgeInsets.symmetric(vertical: 2)),
               child: Material(
                 color: me ? ThemeRoles.selectedFill(context) : Colors.transparent,
-                borderRadius: AppShape.borderRadius(context, 16),
+                shape: context.style.shapeOf(context.corners(16)),
                 child: InkWell(
-                  borderRadius: AppShape.borderRadius(context, 16),
+                  customBorder: context.style.shapeOf(context.corners(16)),
                   onTap: onSelect == null ? null : () => onSelect!({'index': i, 'rank': rank + 1, 'row': r}),
                   child: Padding(
                     padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
@@ -212,8 +213,8 @@ class Leaderboard extends StatelessWidget {
                           if (r['subtitle'] != null) Text(asText(r['subtitle']), maxLines: 1, overflow: TextOverflow.ellipsis, style: VizText.subtitle(p)),
                           if (bar) ...[
                             SizedBox(height: context.space(6)),
-                            ClipRRect(
-                              borderRadius: context.corners(3),
+                            CornerClip(
+                              corners: context.corners(3),
                               child: LinearProgressIndicator(
                                 value: top <= 0 ? 0 : (v / top).clamp(0, 1),
                                 minHeight: 5,

@@ -4,7 +4,7 @@ import '../models/css_style.dart';
 import '../core/node_events.dart';
 import '../css/css_properties.dart';
 import 'elpian_expressive.dart';
-import '../../design/tokens/app_shape.dart';
+import '../../design/theme/style_context.dart';
 
 /// A Material 3 card around its children (a column).
 ///
@@ -68,7 +68,7 @@ class ElpianCard {
         if (corners == null && themeShape is RoundedRectangleBorder) {
           corners = themeShape.borderRadius;
         }
-        corners ??= AppShape.borderRadius(context, 24);
+        corners ??= context.corners(24);
         final side = style?.borderColor != null
             ? BorderSide(
                 color: style!.borderColor!,

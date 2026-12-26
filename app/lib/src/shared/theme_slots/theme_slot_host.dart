@@ -274,15 +274,6 @@ class _DeferredThemeIslandState extends State<_DeferredThemeIsland> {
   }
 }
 
-/// Filters [slots] removing those disabled by the active theme.
-List<String> themeEnabledSlots(
-  BuildContext context,
-  Iterable<String> slots,
-) {
-  final ui = themeUiOf(context);
-  return [for (final s in slots) if (!ui.isDisabled(s)) s];
-}
-
 /// Opens a theme island as a full page.
 Future<void> openThemeIslandPage(
   BuildContext context,

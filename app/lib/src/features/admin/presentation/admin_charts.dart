@@ -8,6 +8,8 @@ import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
 import 'admin_widgets.dart';
+import '../../../design/widgets/corner_clip.dart';
+import '../../../design/theme/shapes.dart';
 
 class AdminLiveChart extends StatelessWidget {
   const AdminLiveChart({
@@ -297,8 +299,8 @@ class AdminLegend extends StatelessWidget {
             Container(
                 width: 12,
                 height: 12,
-                decoration: BoxDecoration(
-                    color: s.color, borderRadius: context.corners(4))),
+                decoration: ShapeDecoration(
+                    color: s.color, shape: context.style.shapeOf(context.corners(4)))),
             SizedBox(width: context.space(10)),
             Expanded(
                 child: Text(context.l10n.dataLoose(s.label),
@@ -427,8 +429,8 @@ class AdminStackedBar extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final visible = slices.where((s) => s.value > 0).toList();
     final total = visible.fold<double>(0, (sum, s) => sum + s.value);
-    final bar = ClipRRect(
-      borderRadius: BorderRadius.circular(height),
+    final bar = CornerClip(
+      corners: BorderRadius.circular(height),
       child: SizedBox(
         height: height,
         child: total <= 0
@@ -444,9 +446,9 @@ class AdminStackedBar extends StatelessWidget {
                       flex: math.max(
                           1, (visible[i].value / total * 1000 * t).round()),
                       child: Container(
-                        decoration: BoxDecoration(
+                        decoration: ShapeDecoration(
                             color: visible[i].color,
-                            borderRadius: context.corners(4)),
+                            shape: context.style.shapeOf(context.corners(4))),
                       ),
                     ),
                   ],
@@ -468,8 +470,8 @@ class AdminStackedBar extends StatelessWidget {
             Container(
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(
-                    color: s.color, borderRadius: context.corners(3))),
+                decoration: ShapeDecoration(
+                    color: s.color, shape: context.style.shapeOf(context.corners(3)))),
             SizedBox(width: context.space(6)),
             Text('${context.l10n.dataLoose(s.label)} ',
                 style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
@@ -629,9 +631,9 @@ class AdminColumnChart extends StatelessWidget {
                                     ? 4
                                     : columns[i].total / top * height * t),
                             clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color: context.surfaceColor(SurfaceRole.inset),
-                              borderRadius: context.corners(6),
+                              shape: context.style.shapeOf(context.corners(6)),
                             ),
                             child: Column(children: [
                               for (final part in columns[i].parts.reversed)

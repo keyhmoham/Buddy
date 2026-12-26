@@ -267,8 +267,6 @@ class LocalMessengerEngine {
           ),
       ];
 
-  PluginManifest? manifestOf(String network) => _d.registry.where((p) => p.manifest.network == network).firstOrNull?.manifest;
-
   Future<LocalStep> loginStart(String network, String flow) async {
     final bundle = await _bundleFor(network);
     final id = 'acct_${_hex(_d.random(8))}';
@@ -547,18 +545,6 @@ class LocalMessengerEngine {
           : 'Agents need Decillion to link this chat to a room, and syncing is off.');
     }
     return l;
-  }
-
-  /// The latest [count] messages (or the [selected] ones) of a chat, read on this device, for one
-  /// question to an agent: they reach the node only now, and this is the person's consent for exactly them.
-  Future<List<Map<String, Object?>>> messagesForAgent(String chat, {int count = 40, List<String> selected = const []}) async {
-    final page = await history(chat, limit: count.clamp(1, 200));
-    final pick = selected.toSet();
-    return [
-      for (final m in page.messages)
-        if (!m.redacted && (pick.isEmpty || pick.contains(m.id)))
-          {'id': m.id, 'sender': m.sender.name, 'me': m.sender.me, 'text': m.body.isNotEmpty ? m.body : (m.media != null ? '[${m.kind}: ${m.media!.name}]' : ''), 'at': DateTime.fromMillisecondsSinceEpoch(m.ts, isUtc: true).toIso8601String(), 'kind': m.kind},
-    ];
   }
 
   // ── the one thing the node learns ──

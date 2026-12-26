@@ -5,7 +5,6 @@ import '../../design/theme/halo_ring_cache.dart';
 import '../../design/theme/theme_chrome.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/page_parts.dart';
@@ -82,17 +81,17 @@ class InfoCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: context.insets(const EdgeInsets.all(12)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
           color: color.withValues(alpha: .08),
-          borderRadius: context.corners(16),
-          border: Border.all(color: color.withValues(alpha: .35))),
+          shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: color.withValues(alpha: .35))),
+          ),
       child: Row(children: [
         Container(
           width: 38,
           height: 38,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
               color: color.withValues(alpha: .16),
-              borderRadius: AppShape.borderRadius(context, 12)),
+              shape: context.style.shapeOf(context.corners(12))),
           child: Icon(icon, size: context.iconSize(20), color: color),
         ),
         SizedBox(width: context.space(10)),

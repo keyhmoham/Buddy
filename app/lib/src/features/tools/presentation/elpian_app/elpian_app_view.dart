@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
 import '../../../../data/services/buddy_service.dart';
 import '../../../../design/customization/app_style.dart';
@@ -162,21 +161,10 @@ class _ElpianAppViewState extends State<ElpianAppView> {
       return;
     }
     try {
-      final page = widget.page.endsWith('/') ? widget.page : '${widget.page}/';
-      final entry = widget.entry.replaceFirst(RegExp(r'^/+'), '');
-      final url =
-          Uri.parse('${_base.replaceFirst(RegExp(r'/+$'), '')}$page$entry');
-      var res = await http.get(url, headers: widget.service.authHeaders());
-      final asleep = widget.onAsleep;
-      if (res.statusCode == 503 && asleep != null && await asleep()) {
-        res = await http.get(url, headers: widget.service.authHeaders());
-      }
+      final code = await _host!.readProgram(widget.entry);
       if (!mounted) return;
-      if (res.statusCode != 200) {
-        throw StateError('The app did not serve its program ($entry): HTTP ${res.statusCode}');
-      }
       setState(() {
-        _code = utf8.decode(res.bodyBytes, allowMalformed: true);
+        _code = code;
         _envSent = jsonEncode(_env);
       });
     } catch (e) {
@@ -321,7 +309,7 @@ class _AppError extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
+        padding: context.insets(const EdgeInsets.all(20)),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(AppIcons.circleAlert, color: scheme.error),
           SizedBox(height: context.space(8)),

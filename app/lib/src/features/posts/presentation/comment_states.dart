@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/theme_surface.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A placeholder comment shown while the comments load.
 class CommentSkeleton extends StatelessWidget {
@@ -14,9 +15,9 @@ class CommentSkeleton extends StatelessWidget {
     Widget bar(double width, double height) => Container(
       width: width,
       height: height,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: tone,
-        borderRadius: context.corners(12),
+        shape: context.style.shapeOf(context.corners(12)),
       ),
     );
     return Padding(

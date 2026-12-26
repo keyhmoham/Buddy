@@ -19,6 +19,7 @@ import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 Widget buildTalentPage(AdminPageContentState state) {
     final response = asJsonMap(state.widget.results['users.accounts_list']);
@@ -325,12 +326,8 @@ Widget buildTalentRequestsPage(AdminPageContentState state) {
                   children: [
                     for (final r in rows)
                       ExpansionTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
-                        collapsedShape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
+                        shape: state.context.style.shape(AppShape.controlOf(state.context)),
+                        collapsedShape: state.context.style.shape(AppShape.controlOf(state.context)),
                         leading: AdminAvatar(
                           '${r['title']}',
                           icon: AppIcons.briefcase,

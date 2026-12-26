@@ -15,6 +15,7 @@ import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
 import 'viz_canvas.dart';
+import '../../../design/theme/shapes.dart';
 
 String? s(Object? v) => v == null ? null : '$v';
 
@@ -196,7 +197,7 @@ class BulletChart extends StatelessWidget {
             width: w,
             child: Stack(clipBehavior: Clip.none, children: [
               // Ranges, darkest first so lighter bands sit on top of their start.
-              Positioned.fill(child: Container(decoration: BoxDecoration(color: p.neutral, borderRadius: context.corners(11)))),
+              Positioned.fill(child: Container(decoration: ShapeDecoration(color: p.neutral, shape: context.style.shapeOf(context.corners(11))))),
               for (var k = ranges.length - 1; k >= 0; k--)
                 Positioned(
                   left: 0,
@@ -204,9 +205,9 @@ class BulletChart extends StatelessWidget {
                   bottom: 0,
                   width: x(ranges[k]),
                   child: Container(
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: Color.lerp(p.neutral, p.textMuted, 0.18 + 0.16 * (ranges.length - 1 - k)),
-                      borderRadius: context.corners(11),
+                      shape: context.style.shapeOf(context.corners(11)),
                     ),
                   ),
                 ),
@@ -218,7 +219,7 @@ class BulletChart extends StatelessWidget {
                   tween: Tween(begin: 0, end: x(value)),
                   duration: context.motion(700),
                   curve: context.motionCurve,
-                  builder: (context, v, _) => Container(width: v, decoration: BoxDecoration(color: color, borderRadius: context.corners(5))),
+                  builder: (context, v, _) => Container(width: v, decoration: ShapeDecoration(color: color, shape: context.style.shapeOf(context.corners(5)))),
                 ),
               ),
               if (target != null)
@@ -226,7 +227,7 @@ class BulletChart extends StatelessWidget {
                   left: x(target) - 2,
                   top: -3,
                   bottom: -3,
-                  child: Container(width: 4, decoration: BoxDecoration(color: p.textPrimary, borderRadius: context.corners(2))),
+                  child: Container(width: 4, decoration: ShapeDecoration(color: p.textPrimary, shape: context.style.shapeOf(context.corners(2)))),
                 ),
             ]),
           );
@@ -277,12 +278,12 @@ class SegmentedBar extends StatelessWidget {
                     message: '${part.$2}: ${formatValue(part.$3, format)} (${formatValue(part.$3 / total, 'percent:0')})',
                     child: Container(
                       width: math.max(3, (w - gaps) * part.$3 / total),
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: part.$4,
-                        borderRadius: BorderRadius.horizontal(
+                        shape: context.style.shapeOf(BorderRadius.horizontal(
                           left: Radius.circular(n == 0 ? thickness / 2 : 3),
                           right: Radius.circular(n == parts.length - 1 ? thickness / 2 : 3),
-                        ),
+                        )),
                       ),
                     ),
                   ),

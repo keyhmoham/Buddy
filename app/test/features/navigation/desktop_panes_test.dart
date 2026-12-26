@@ -19,6 +19,14 @@ import 'package:buddy/src/design/layout/pane_layout.dart';
 /// The desktop panes of the dashboard tabs: each pair of neighbors is joined
 /// by one handle that resizes it, the chat/desk pairs can trade places, and
 /// the Home feed and the Chats list can be put away.
+/// The buttons of a line come out when its handle is pressed.
+Future<void> press(WidgetTester tester, Finder handle, Finder button) async {
+  await tester.tap(handle);
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+}
+
 void main() {
   final handles = find.byKey(const ValueKey('split-handle'));
   final swaps = find.byKey(const ValueKey('split-swap'));
@@ -89,7 +97,6 @@ void main() {
     expect(handles, findsNWidgets(2));
     // Only the chat/desk pair swaps; only the feed can be hidden.
     expect(swaps, findsOneWidget);
-    expect(hides, findsOneWidget);
     // Each handle is centered vertically on its joining line, in its pane.
     for (final handle in handles.evaluate()) {
       final box = tester.getRect(find.byWidget(handle.widget));
@@ -113,7 +120,7 @@ void main() {
     // The assistant's own chat + desk pair is the inner SplitPane.
     final assistant = find.byType(SplitPane).last;
     final assistantBefore = tester.getSize(assistant).width;
-    await tester.tap(hides);
+    await press(tester, outerHandle, hides);
     await tester.pumpAndSettle();
     expect(PaneLayout.instance.hidden('home.feed'), isTrue);
     expect(shows, findsOneWidget);
@@ -131,11 +138,12 @@ void main() {
       (tester) async {
     await openDesktop(tester);
     final deskOnRight = tester.getRect(innerHandle).center.dx;
-    await tester.tap(swaps);
+    await press(tester, innerHandle, swaps);
     await tester.pumpAndSettle();
     expect(PaneLayout.instance.swapped('desk.assistant'), isTrue);
     // The desk now leads: the line between the two moved to the left.
     expect(tester.getRect(innerHandle).center.dx, lessThan(deskOnRight));
+    // The buttons are still out.
     await tester.tap(swaps);
     await tester.pumpAndSettle();
     expect(PaneLayout.instance.swapped('desk.assistant'), isFalse);
@@ -146,13 +154,12 @@ void main() {
     await openDesktop(tester);
     await openChats(tester);
     expect(handles, findsOneWidget);
-    expect(hides, findsOneWidget);
     final before = tester.getRect(handles).center.dx;
     await tester.drag(handles, const Offset(-40, 0));
     await tester.pumpAndSettle();
     expect(tester.getRect(handles).center.dx, closeTo(before - 40, 1));
 
-    await tester.tap(hides);
+    await press(tester, handles, hides);
     await tester.pumpAndSettle();
     expect(PaneLayout.instance.hidden('chats.list'), isTrue);
     expect(handles, findsNothing);
@@ -173,7 +180,7 @@ void main() {
     // The list, and the room's chat and desk.
     expect(handles, findsNWidgets(2));
     final line = tester.getRect(innerHandle).center.dx;
-    await tester.tap(swaps);
+    await press(tester, innerHandle, swaps);
     await tester.pumpAndSettle();
     expect(PaneLayout.instance.swapped('desk.room'), isTrue);
     expect(tester.getRect(innerHandle).center.dx, lessThan(line));

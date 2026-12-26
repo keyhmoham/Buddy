@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:buddy/src/core/network/program_requests.dart';
 import 'package:buddy/src/features/tools/presentation/elpian_app/elpian_app_host.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -18,7 +19,7 @@ ElpianAppHost host(
       headers: () => {'Authorization': 'Bearer person'},
       env: () => {'display': 'full'},
       settle: (r) async => onSettle?.call(r),
-      client: client,
+      requests: ProgramRequests(client),
     );
 
 dynamic unwrap(String raw) => (jsonDecode(raw) as Map)['data']['value'];
@@ -53,7 +54,7 @@ void main() {
     expect(env['appUrl'], 'https://node.example$page');
     expect(env['display'], 'full');
     final platform = ElpianAppHost(baseUrl: 'https://arena.example', page: '/v1/platforms/arena/app', headers: () => {},
-        env: () => {}, settle: (_) async {}, client: MockClient((_) async => http.Response('{}', 200)));
+        env: () => {}, settle: (_) async {}, requests: ProgramRequests(MockClient((_) async => http.Response('{}', 200))));
     expect(platform.appUrl, 'https://arena.example/v1/platforms/arena/app/');
   });
 
@@ -128,9 +129,9 @@ void main() {
         wakes++;
         return true;
       },
-      client: MockClient((req) async => ++calls == 1
+      requests: ProgramRequests(MockClient((req) async => ++calls == 1
           ? http.Response('{"code":"WAKING"}', 503)
-          : http.Response('{"items":[]}', 200)),
+          : http.Response('{"items":[]}', 200))),
     );
     h.handlers()['decillion.request']!(
         'decillion.request', jsonEncode({'id': 'r1', 'target': 'app', 'path': 'api/items'}));

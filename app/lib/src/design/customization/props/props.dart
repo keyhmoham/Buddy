@@ -95,6 +95,22 @@ abstract final class Props {
         why: 'What a bar or a row holds has to fit into it.',
         source: StandardSource.touchTarget,
       ),
+    LeavesRoom(
+      {
+        for (final (space, times) in [
+          (SpaceProps.page, 2),
+          (SpaceProps.row, 2),
+          (SpaceProps.rowGap, 2),
+        ])
+          space.path: (times: times, least: space.range.min),
+      },
+      fixed: [SizeProps.avatar.path],
+      scale: SpaceProps.scale.path,
+      most: 176,
+      why:
+          'In a window 320 wide the text of a row keeps nearly half of it.',
+      source: StandardSource.wcagReflow,
+    ),
     _ground(ColorProps.card),
     _ground(ColorProps.card, ratio: 3, from: ColorProps.shapeContrast),
     _ground(ColorProps.page, like: ColorProps.card),

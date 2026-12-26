@@ -32,8 +32,6 @@ const String appFrontend = 'app';
 /// tool, a site it built); its args hold `{"page": "/v1/proxy/<id>/…"}`.
 /// Pages of no tool share the dock entry [webTool].
 const String webKind = 'web';
-const String webTool = 'pages';
-
 /// The kind of a window that shows a file of the space's workspace with the
 /// app's own viewer; its args hold `{"path": "/workspace/…"}`. Every file
 /// window shares the dock entry [fileTool].
@@ -49,8 +47,6 @@ const String computerTool = 'computer';
 /// The kind of a window that shows an AG-UI generative surface (complex
 /// non-interactive data viz). Args hold `{"surface": {…}}`.
 const String aguiKind = 'agui';
-const String aguiTool = 'agui';
-
 /// How a window sits on the phone board (the desk as compact widgets).
 /// Empty [shape] / [size] take the frontend's hint, else a medium card.
 class DeskCompact {
@@ -320,20 +316,6 @@ class DeskPin {
           .where((e) => e.value is! Map && e.value is! List)
           .map((e) => '${e.key}: ${e.value}')
           .join(' · ');
-
-  /// A window opened from this shortcut, for a surface that shows the pin.
-  DeskWindow asWindow({required String id, Rect? rect}) => DeskWindow(
-        id: id,
-        tool: tool,
-        kind: kind,
-        name: name,
-        title: title,
-        frontend: frontend,
-        microtool: microtool,
-        args: args,
-        rect: rect ?? Rect.fromLTWH(0, 0, size.width, size.height),
-        compact: compact,
-      );
 
   Map<String, dynamic> toJson() => {
         'id': id,

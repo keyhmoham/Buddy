@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/theme_chrome.dart';
+import 'corner_clip.dart';
 
 /// Pack-shaped avatar face (fill + optional photo + label/icon).
 ///
@@ -27,8 +28,8 @@ class AvatarFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners = borderRadius ?? context.avatarBorderRadius(size);
-    return ClipRRect(
-      borderRadius: corners,
+    return CornerClip(
+      corners: corners,
       child: ColoredBox(
         color: backgroundColor,
         child: SizedBox(

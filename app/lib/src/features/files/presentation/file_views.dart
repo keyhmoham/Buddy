@@ -9,6 +9,7 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import 'file_viewer.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Markdown laid out as the app's messages and posts are.
 class MarkdownPage extends StatelessWidget {
@@ -85,7 +86,7 @@ class _ZoomableState extends State<Zoomable> {
           bottom: 10,
           child: Material(
             color: context.surfaceColor(SurfaceRole.overlay),
-            borderRadius: context.corners(16),
+            shape: context.style.shapeOf(context.corners(16)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -183,7 +184,7 @@ class _PdfViewState extends State<PdfView> {
             child: Center(
               child: Material(
                 color: context.surfaceColor(SurfaceRole.overlay),
-                borderRadius: context.corners(20),
+                shape: context.style.shapeOf(context.corners(20)),
                 elevation: 2,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

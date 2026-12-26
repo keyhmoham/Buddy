@@ -32,13 +32,13 @@ class LibraryRoomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hall = name == hallRoom;
     final corners = ThemeChrome.cardCorners(context);
-    final well = AppShape.borderRadius(context, AppShape.control);
+    final well = context.corners(AppShape.control);
     return Material(
       color: ThemeChrome.cardFillColor(context, selected: selected),
-      borderRadius: corners,
+      shape: context.style.shapeOf(corners),
       child: InkWell(
         onTap: onTap,
-        borderRadius: corners,
+        customBorder: context.style.shapeOf(corners),
         child: Padding(
           padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
@@ -46,14 +46,14 @@ class LibraryRoomCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   gradient: LinearGradient(
                     colors: [
                       Theme.of(context).colorScheme.primary,
                       Theme.of(context).colorScheme.tertiary,
                     ],
                   ),
-                  borderRadius: well,
+                  shape: context.style.shapeOf(well),
                 ),
                 child: Center(
                   child: hall
@@ -154,10 +154,10 @@ class LibraryListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners = ThemeChrome.cardCorners(context);
-    final well = AppShape.borderRadius(context, AppShape.control);
+    final well = context.corners(AppShape.control);
     return Material(
     color: ThemeChrome.cardFillColor(context),
-    borderRadius: corners,
+    shape: context.style.shapeOf(corners),
     child: InkWell(
       onTap: kind == 1 || kind == 2
           ? () => openEntityProfile(
@@ -167,7 +167,7 @@ class LibraryListCard extends StatelessWidget {
               dependencies,
             )
           : null,
-      borderRadius: corners,
+      customBorder: context.style.shapeOf(corners),
       child: Padding(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
         child: Row(
@@ -175,9 +175,9 @@ class LibraryListCard extends StatelessWidget {
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: context.surfaceColor(SurfaceRole.inset),
-                borderRadius: well,
+                shape: context.style.shapeOf(well),
               ),
               child: Icon(icon, size: context.iconSize(17)),
             ),
@@ -244,7 +244,7 @@ class LibraryBotCard extends StatelessWidget {
     final corners = ThemeChrome.cardCorners(context);
     return Material(
       color: ThemeChrome.cardFillColor(context),
-      borderRadius: corners,
+      shape: context.style.shapeOf(corners),
       child: InkWell(
         onTap: () => openEntityProfile(
           context,
@@ -253,7 +253,7 @@ class LibraryBotCard extends StatelessWidget {
           dependencies,
           spaceId,
         ),
-        borderRadius: corners,
+        customBorder: context.style.shapeOf(corners),
         child: Padding(
           padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
@@ -314,13 +314,13 @@ class AddAppTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final corners = ThemeChrome.cardCorners(context);
-    final well = AppShape.borderRadius(context, AppShape.control);
+    final well = context.corners(AppShape.control);
     return Material(
       color: ThemeChrome.cardFillColor(context),
-      borderRadius: corners,
+      shape: context.style.shapeOf(corners),
       child: InkWell(
         onTap: onTap,
-        borderRadius: corners,
+        customBorder: context.style.shapeOf(corners),
         child: Padding(
           padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
@@ -328,9 +328,9 @@ class AddAppTile extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: well,
+                  shape: context.style.shapeOf(well),
                 ),
                 child: Icon(
                   AppIcons.link,
@@ -452,13 +452,13 @@ class AddBotTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners = ThemeChrome.cardCorners(context);
-    final well = AppShape.borderRadius(context, AppShape.control);
+    final well = context.corners(AppShape.control);
     return Material(
       color: ThemeChrome.cardFillColor(context),
-      borderRadius: corners,
+      shape: context.style.shapeOf(corners),
       child: InkWell(
         onTap: () => _pick(context),
-        borderRadius: corners,
+        customBorder: context.style.shapeOf(corners),
         child: Padding(
           padding: context.insets(const EdgeInsets.all(10)),
           child: Row(
@@ -466,11 +466,11 @@ class AddBotTile extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: Theme.of(
                     context,
                   ).colorScheme.primary.withValues(alpha: .14),
-                  borderRadius: well,
+                  shape: context.style.shapeOf(well),
                 ),
                 child:
                     Icon(icon, size: context.iconSize(19), color: AppColors.primaryOf(context)),
@@ -523,16 +523,16 @@ class LibraryToolCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final corners = ThemeChrome.cardCorners(context);
-    final well = AppShape.borderRadius(context, AppShape.control);
+    final well = context.corners(AppShape.control);
     return Material(
     color: ThemeChrome.cardFillColor(context),
-    borderRadius: corners,
+    shape: context.style.shapeOf(corners),
     child: InkWell(
       onTap:
           onTap ??
           () =>
               openEntityProfile(context, 'Apps', label, dependencies, spaceId),
-      borderRadius: corners,
+      customBorder: context.style.shapeOf(corners),
       child: Padding(
         padding: context.insets(const EdgeInsets.all(10)),
         child: Row(
@@ -546,11 +546,11 @@ class LibraryToolCard extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: Theme.of(
                     context,
                   ).colorScheme.primary.withValues(alpha: .14),
-                  borderRadius: well,
+                  shape: context.style.shapeOf(well),
                 ),
                 child: Icon(icon, size: context.iconSize(19), color: AppColors.primaryOf(context)),
               ),

@@ -11,6 +11,8 @@ import '../../design/tokens/app_icons.dart';
 import '../../domain/models/uploaded_file.dart';
 import '../navigation/app_routes.dart';
 import 'play_badge.dart';
+import '../../design/widgets/corner_clip.dart';
+import '../../design/theme/shapes.dart';
 
 /// A video as a card: its first frame (where the platform can show it) under
 /// a play button, its length and name. Tapping it opens the player — a card
@@ -25,7 +27,7 @@ class VideoBubble extends StatefulWidget {
     this.download,
     this.poster,
     this.mine = false,
-    this.radius = 14,
+    this.radius,
     this.width = 240,
   });
 
@@ -37,7 +39,7 @@ class VideoBubble extends StatefulWidget {
   final Future<Uint8List> Function(UploadedFile file)? download;
   final Widget? poster;
   final bool mine;
-  final double radius;
+  final double? radius;
   final double width;
 
   @override
@@ -109,8 +111,8 @@ class _VideoBubbleState extends State<VideoBubble> {
     return Semantics(
       button: true,
       label: context.l10n.playVideo,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.radius),
+      child: CornerClip(
+        corners: BorderRadius.circular(widget.radius ?? context.corner(14)),
         child: SizedBox(
           width: widget.width,
           child: AspectRatio(
@@ -176,9 +178,9 @@ class _VideoBubbleState extends State<VideoBubble> {
                         Container(
                           padding: context.insets(const EdgeInsets.symmetric(
                               horizontal: 6, vertical: 2)),
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: Colors.black54,
-                            borderRadius: context.corners(6),
+                            shape: context.style.shapeOf(context.corners(6)),
                           ),
                           child: Text(length,
                               style: TextStyle(

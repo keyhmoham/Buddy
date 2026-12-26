@@ -6,10 +6,8 @@ import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../computer/presentation/preview_view.dart';
-import '../../desk/presentation/desk_controller.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart' deferred as elpian_app;
 import '../data/gadgets_api.dart';
-import 'gadgets_controller.dart';
 
 /// The App UI view library, loaded on first use (once).
 final _elpianApp = DeferredLoader(() => elpian_app.loadLibrary());
@@ -136,27 +134,6 @@ class _DeferredElpianAppViewState extends State<_DeferredElpianAppView> {
       title: widget.title,
     );
   }
-}
-
-/// Opens a gadget as a floating gadget on its surface, or as a page when
-/// placement is [GadgetPlacement.page].
-Future<void> openGadget(BuildContext context, AppDependencies dependencies,
-    GadgetInfo gadget,
-    {String spaceId = '', String roomId = '', DeskController? desk}) async {
-  final gadgets = GadgetsScope.maybeOf(context);
-
-  if (gadget.appWide && gadgets != null) {
-    gadgets.open(gadget.id);
-    return;
-  }
-
-  if (gadget.placement != GadgetPlacement.page && gadgets != null) {
-    gadgets.open(gadget.id);
-    return;
-  }
-
-  return openGadgetPage(context, dependencies, gadget,
-      spaceId: spaceId, roomId: roomId);
 }
 
 /// Opens [gadget] as a page of its own, whatever its placement.

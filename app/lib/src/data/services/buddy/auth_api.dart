@@ -219,14 +219,4 @@ mixin AuthApi on BuddyApi {
       if (session != null && session.isNotEmpty) 'session': session,
     });
   }
-
-  Future<void> sessionMetadataReplace(
-    Map<String, dynamic> tree, {
-    String? session,
-  }) async {
-    await actionMap('auth', 'session_metadata_replace', body: {
-      'tree': tree,
-      if (session != null && session.isNotEmpty) 'session': session,
-    });
-  }
 }

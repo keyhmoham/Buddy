@@ -32,6 +32,7 @@ import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'explore_market.dart' as store;
 import 'explore_results.dart';
 import 'explore_search.dart';
+import '../../../design/theme/shapes.dart';
 
 class ExploreSection {
   const ExploreSection(this.title, this.answers, {this.tab, this.kinds = const []});
@@ -58,7 +59,7 @@ class AskRow extends StatelessWidget {
       padding: context.insets(const EdgeInsets.only(top: 4)),
       child: Material(
         color: p.ask,
-        borderRadius: context.corners(AppShape.control),
+        shape: context.style.shapeOf(context.corners(AppShape.control)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: const ValueKey('explore-ask-row'),

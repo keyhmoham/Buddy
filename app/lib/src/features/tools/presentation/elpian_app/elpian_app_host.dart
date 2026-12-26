@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
-
+import '../../../../core/network/program_requests.dart';
 import '../../../../elpian/elpian.dart';
 import '../../../../shared/elpian/host_values.dart';
 
@@ -34,11 +33,11 @@ class ElpianAppHost {
     required this.headers,
     required this.settle,
     required this.env,
-    http.Client? client,
+    ProgramRequests? requests,
     this.onCompact,
     this.onExpand,
     this.onAsleep,
-  }) : _client = client ?? http.Client();
+  }) : _requests = requests ?? ProgramRequests();
 
   /// The node, e.g. `https://node.example`.
   final String baseUrl;
@@ -63,7 +62,7 @@ class ElpianAppHost {
   /// the request is sent once more. Null: the 503 reaches the program.
   final Future<bool> Function()? onAsleep;
 
-  final http.Client _client;
+  final ProgramRequests _requests;
   bool _disposed = false;
 
   /// The page API ops a program may call.
@@ -91,7 +90,7 @@ class ElpianAppHost {
   /// Stops answering: the program is gone.
   void dispose() {
     _disposed = true;
-    _client.close();
+    _requests.close();
   }
 
   FutureOr<String> _request(String apiName, String payload) {
@@ -179,59 +178,24 @@ class ElpianAppHost {
 
   /// Runs a request and describes the outcome for the program.
   Future<Map<String, dynamic>> perform(Map<String, dynamic> req, Uri url) async {
-    final method = '${req['method'] ?? 'GET'}'.toUpperCase();
     final ms = (req['timeoutMs'] as num?)?.toInt() ?? 120000;
-    final timeout = Duration(milliseconds: ms.clamp(1000, 600000).toInt());
-    final hasBody = req.containsKey('body') && method != 'GET';
-    final body = req['body'];
-    final extra = req['headers'] is Map
-        ? (req['headers'] as Map).map((k, v) => MapEntry('$k', '$v'))
-        : const <String, String>{};
-    final h = <String, String>{
-      // The app's own headers never override who the person is.
-      for (final e in extra.entries)
-        if (!_reserved(e.key)) e.key: e.value,
-      ...headers(),
-      if (hasBody) 'Content-Type': 'application/json',
-    };
-    Future<http.Response> send() async {
-      final request = http.Request(method, url)..headers.addAll(h);
-      if (hasBody) {
-        request.body = body is String ? body : jsonEncode(body);
-      }
-      final streamed = await _client.send(request).timeout(timeout);
-      return http.Response.fromStream(streamed).timeout(timeout);
-    }
-
     try {
-      var res = await send();
-      final asleep = onAsleep;
-      if (res.statusCode == 503 && asleep != null && !_disposed && await asleep()) {
-        res = await send();
-      }
-      final text = utf8.decode(res.bodyBytes, allowMalformed: true);
-      final json = _json(text);
+      final res = await _send(
+        req,
+        url,
+        Duration(milliseconds: ms.clamp(1000, 600000).toInt()),
+      );
       if (req['target'] == 'app') {
         // The app's server answered: the program decides what a status means.
-        return {
-          'ok': true,
-          'status': res.statusCode,
-          'data': {
-            'status': res.statusCode,
-            'ok': res.statusCode >= 200 && res.statusCode < 300,
-            'json': json,
-            'text': text.length > 1 << 20 ? text.substring(0, 1 << 20) : text,
-            'contentType': res.headers['content-type'] ?? '',
-          },
-        };
+        return {'ok': true, 'status': res.status, 'data': res.toData()};
       }
-      if (res.statusCode >= 200 && res.statusCode < 300) {
-        return {'ok': true, 'status': res.statusCode, 'data': json};
-      }
-      final message = json is Map
-          ? '${json['error'] ?? json['message'] ?? 'request failed'}'
-          : 'request failed (HTTP ${res.statusCode})';
-      return {'ok': false, 'status': res.statusCode, 'error': message};
+      if (res.ok) return {'ok': true, 'status': res.status, 'data': res.json};
+      final message = switch (res.json) {
+        final Map<dynamic, dynamic> m =>
+          '${m['error'] ?? m['message'] ?? 'request failed'}',
+        _ => 'request failed (HTTP ${res.status})',
+      };
+      return {'ok': false, 'status': res.status, 'error': message};
     } on TimeoutException {
       return {'ok': false, 'status': 504, 'error': 'timed out'};
     } catch (e) {
@@ -239,17 +203,43 @@ class ElpianAppHost {
     }
   }
 
-  static bool _reserved(String name) {
-    final n = name.toLowerCase();
-    return n == 'authorization' || n == 'cookie' || n.startsWith('x-decillion-');
+  /// The source of the app's program, [entry] under its page.
+  Future<String> readProgram(String entry) async {
+    final path = entry.replaceFirst(RegExp(r'^/+'), '');
+    final root = '${baseUrl.replaceFirst(RegExp(r'/+$'), '')}$page';
+    final res = await _send(
+      const {},
+      Uri.parse('$root${root.endsWith('/') ? '' : '/'}$path'),
+      const Duration(minutes: 2),
+    );
+    if (res.status != 200) {
+      throw StateError(
+        'The app did not serve its program ($path): HTTP ${res.status}',
+      );
+    }
+    return res.text;
   }
 
-  static dynamic _json(String text) {
-    if (text.isEmpty) return null;
-    try {
-      return jsonDecode(text);
-    } catch (_) {
-      return null;
-    }
+  /// Sends it as the signed-in person, once more after waking an app that
+  /// sleeps.
+  Future<ProgramAnswer> _send(
+    Map<String, dynamic> req,
+    Uri url,
+    Duration timeout,
+  ) async {
+    Future<ProgramAnswer> send() => _requests.send(
+      req,
+      url,
+      own: {
+        ...headers(),
+        if (req.containsKey('body')) 'Content-Type': 'application/json',
+      },
+      timeout: timeout,
+    );
+    final res = await send();
+    final wake = onAsleep;
+    final again =
+        res.status == 503 && wake != null && !_disposed && await wake();
+    return again ? send() : res;
   }
 }

@@ -41,7 +41,7 @@ void main() {
     expect(find.byType(AppBar), findsNothing);
     final pill = tester.getRect(find.byType(FloatingChatPill));
     expect(pill.left, 0, reason: 'the pill frame spans the width and insets its glass itself');
-    final glass = tester.getRect(find.descendant(of: find.byType(FloatingChatPill), matching: find.byType(ClipPath)).first);
+    final glass = tester.getRect(find.descendant(of: find.byType(FloatingChatPill), matching: find.byType(ChatIsland)).first);
     expect(glass.left, greaterThanOrEqualTo(8), reason: 'the glass floats off the edge');
     expect(glass.right, lessThanOrEqualTo(900 - 8));
     expect(find.text('Dana'), findsWidgets);
@@ -68,7 +68,7 @@ void main() {
     final field = tester.getRect(find.byKey(const ValueKey('composer')));
     final shell = find.ancestor(
       of: find.byKey(const ValueKey('composer')),
-      matching: find.byWidgetPredicate((w) => w is Material && w.elevation > 0 && w.borderRadius != null),
+      matching: find.byWidgetPredicate((w) => w is Material && w.elevation > 0 && w.shape != null),
     );
     expect(shell, findsOneWidget, reason: 'one rounded, lifted shell holds the whole bar');
     final box = tester.getRect(shell);
@@ -77,7 +77,7 @@ void main() {
     expect(box.height, greaterThanOrEqualTo(56));
     expect(field.left, greaterThan(box.left));
     final material = tester.widget<Material>(shell);
-    expect(material.borderRadius, isNotNull);
+    expect(material.shape!.getOuterPath(box).contains(box.topLeft + const Offset(1, 1)), isFalse, reason: 'its corners are round');
     expect(material.elevation, greaterThan(0));
     // The text field and Send share the one bar (Attach too, where the chat allows files).
     expect(find.descendant(of: shell, matching: find.byKey(const ValueKey('send'))), findsOneWidget);

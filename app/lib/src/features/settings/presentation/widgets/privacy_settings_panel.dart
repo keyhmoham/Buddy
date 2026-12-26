@@ -5,7 +5,6 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/widgets/app_inputs.dart' show AppChoice;
-import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/panel_header.dart';
 import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/quiet_list.dart';
@@ -33,16 +32,6 @@ const _fields = [
   ('calls_video', 'Who may video-call you', AppIcons.video),
   ('invites', 'Who may invite you', AppIcons.mail),
 ];
-
-/// Who may message / call / invite the signed-in person.
-Future<void> showPrivacySettings(
-  BuildContext context,
-  AppDependencies dependencies,
-) => showFloatingPanel(
-  context,
-  PrivacySettingsPanel(dependencies: dependencies),
-  maxWidth: 520,
-);
 
 class PrivacySettingsPanel extends StatefulWidget {
   const PrivacySettingsPanel({

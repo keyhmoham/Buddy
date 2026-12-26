@@ -72,8 +72,6 @@ class ThemePackController extends ChangeNotifier {
   Future<void> applyBuiltin(String id) =>
       apply(DefaultThemePacks.byId(id), listing: null, botId: null);
 
-  Future<void> clearToDefault() => applyBuiltin(DefaultThemePacks.defaultPackId);
-
   /// Replace pack JSON from the server active-theme sync without wiping ids.
   Future<void> syncFromServer({
     required ThemePack next,

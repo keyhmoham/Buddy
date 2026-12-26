@@ -104,18 +104,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageTitle;
 
-  /// Settings: follow the device language.
-  ///
-  /// In en, this message translates to:
-  /// **'System default'**
-  String get languageSystem;
-
-  /// Settings: help text under the language picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Persian switches the whole app to right-to-left.'**
-  String get languageHint;
-
   /// No description provided for @accountId.
   ///
   /// In en, this message translates to:
@@ -794,18 +782,6 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address'**
   String get enterAValidEmailAddress;
 
-  /// No description provided for @noRecordsReturned.
-  ///
-  /// In en, this message translates to:
-  /// **'No records returned.'**
-  String get noRecordsReturned;
-
-  /// No description provided for @noRecords.
-  ///
-  /// In en, this message translates to:
-  /// **'No records'**
-  String get noRecords;
-
   /// No description provided for @item.
   ///
   /// In en, this message translates to:
@@ -835,18 +811,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notifications'**
   String get notifications;
-
-  /// No description provided for @mentionsRepliesAndUpdates.
-  ///
-  /// In en, this message translates to:
-  /// **'Mentions, replies and updates'**
-  String get mentionsRepliesAndUpdates;
-
-  /// No description provided for @projectInvitationsWaitingOnYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Project invitations waiting on you'**
-  String get projectInvitationsWaitingOnYou;
 
   /// No description provided for @couldNotLoad.
   ///
@@ -1322,24 +1286,6 @@ abstract class AppLocalizations {
   /// **'Your posts'**
   String get yourPosts;
 
-  /// No description provided for @signalStream.
-  ///
-  /// In en, this message translates to:
-  /// **'Signal stream'**
-  String get signalStream;
-
-  /// No description provided for @yourPublishedPosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Your published posts'**
-  String get yourPublishedPosts;
-
-  /// No description provided for @filterPosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Filter posts'**
-  String get filterPosts;
-
   /// No description provided for @noPostsYet.
   ///
   /// In en, this message translates to:
@@ -1351,12 +1297,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Publish your first signal above.'**
   String get publishYourFirstSignalAbove;
-
-  /// No description provided for @shareProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Share profile'**
-  String get shareProfile;
 
   /// No description provided for @edit.
   ///
@@ -1412,24 +1352,6 @@ abstract class AppLocalizations {
   /// **'Store'**
   String get store;
 
-  /// No description provided for @decillionStore.
-  ///
-  /// In en, this message translates to:
-  /// **'Decillion Store'**
-  String get decillionStore;
-
-  /// No description provided for @agentsAppsAndThemesInOne.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents, apps, and themes in one storefront'**
-  String get agentsAppsAndThemesInOne;
-
-  /// No description provided for @myBots.
-  ///
-  /// In en, this message translates to:
-  /// **'My bots'**
-  String get myBots;
-
   /// No description provided for @market.
   ///
   /// In en, this message translates to:
@@ -1447,24 +1369,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wallet'**
   String get wallet;
-
-  /// No description provided for @balanceUsage.
-  ///
-  /// In en, this message translates to:
-  /// **'Balance · Usage'**
-  String get balanceUsage;
-
-  /// No description provided for @creditsPurchasesAndWhatEachProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Credits, purchases and what each project spent'**
-  String get creditsPurchasesAndWhatEachProject;
-
-  /// No description provided for @topUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Top up'**
-  String get topUp;
 
   /// No description provided for @usage.
   ///
@@ -1514,41 +1418,11 @@ abstract class AppLocalizations {
   /// **'{available} credits available'**
   String creditsAvailable(num available);
 
-  /// No description provided for @customizeAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Customize avatar'**
-  String get customizeAvatar;
-
-  /// No description provided for @allowedAndAlwaysAllowedFromNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Allowed, and always allowed from now on'**
-  String get allowedAndAlwaysAllowedFromNow;
-
-  /// No description provided for @allowedOnce.
-  ///
-  /// In en, this message translates to:
-  /// **'Allowed once'**
-  String get allowedOnce;
-
   /// No description provided for @refused.
   ///
   /// In en, this message translates to:
   /// **'Refused'**
   String get refused;
-
-  /// No description provided for @noAnswerInTimeNotDone.
-  ///
-  /// In en, this message translates to:
-  /// **'No answer in time: not done'**
-  String get noAnswerInTimeNotDone;
-
-  /// No description provided for @canceled.
-  ///
-  /// In en, this message translates to:
-  /// **'Canceled'**
-  String get canceled;
 
   /// No description provided for @allowed.
   ///
@@ -1579,30 +1453,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To '**
   String get to;
-
-  /// No description provided for @askedByTheRule.
-  ///
-  /// In en, this message translates to:
-  /// **'Asked by the rule {rule}'**
-  String askedByTheRule(Object rule);
-
-  /// No description provided for @waitingOnThePersonThisAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting on the person this agent works for.'**
-  String get waitingOnThePersonThisAgent;
-
-  /// No description provided for @allowOnce.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow once'**
-  String get allowOnce;
-
-  /// No description provided for @alwaysAllow.
-  ///
-  /// In en, this message translates to:
-  /// **'Always allow'**
-  String get alwaysAllow;
 
   /// No description provided for @refuse.
   ///
@@ -2854,18 +2704,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every agent decides with its own model.'**
   String get everyAgentDecidesWithItsOwn;
-
-  /// No description provided for @autoApproveLowRiskCalls.
-  ///
-  /// In en, this message translates to:
-  /// **'Auto-approve low-risk calls'**
-  String get autoApproveLowRiskCalls;
-
-  /// No description provided for @everyOtherActionStillWaitsFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Every other action still waits for a person; approvals are written to the work log.'**
-  String get everyOtherActionStillWaitsFor;
 
   /// No description provided for @agentsMakeImagesThroughThePlatform.
   ///
@@ -5927,47 +5765,11 @@ abstract class AppLocalizations {
   /// **'{count} projects · tap a row for overview, machine, cost, storage, logs, and people'**
   String projectsTapARowForOverview(num count);
 
-  /// No description provided for @chooseProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose project'**
-  String get chooseProject;
-
   /// No description provided for @change.
   ///
   /// In en, this message translates to:
   /// **'Change'**
   String get change;
-
-  /// No description provided for @platformAdminsSpace.
-  ///
-  /// In en, this message translates to:
-  /// **'Platform admins space'**
-  String get platformAdminsSpace;
-
-  /// No description provided for @everyPlatformAdminIsAddedTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Every platform admin is added to this project automatically, now and whenever someone is made an admin. Its agents and apps can read the platform database when they work for an admin.'**
-  String get everyPlatformAdminIsAddedTo;
-
-  /// No description provided for @theChosenProjectWasDeletedChoose.
-  ///
-  /// In en, this message translates to:
-  /// **'The chosen project was deleted. Choose another one.'**
-  String get theChosenProjectWasDeletedChoose;
-
-  /// No description provided for @noProjectChosenAdminsAreNot.
-  ///
-  /// In en, this message translates to:
-  /// **'No project chosen. Admins are not added anywhere.'**
-  String get noProjectChosenAdminsAreNot;
-
-  /// No description provided for @stopUsingAnAdminsSpace.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop using an admins space?'**
-  String get stopUsingAnAdminsSpace;
 
   /// No description provided for @stop.
   ///
@@ -7682,35 +7484,11 @@ abstract class AppLocalizations {
   /// **'Could not open: {e}'**
   String couldNotOpen(Object e);
 
-  /// No description provided for @anAssistantWithItsOwnModel.
-  ///
-  /// In en, this message translates to:
-  /// **'An assistant with its own model'**
-  String get anAssistantWithItsOwnModel;
-
   /// No description provided for @app.
   ///
   /// In en, this message translates to:
   /// **'App'**
   String get app;
-
-  /// No description provided for @aBackendAndTheFrontendIt.
-  ///
-  /// In en, this message translates to:
-  /// **'A backend and the frontend it is used through'**
-  String get aBackendAndTheFrontendIt;
-
-  /// No description provided for @yourAgentsAndAppsCreateRun.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agents and apps — create, run, refine'**
-  String get yourAgentsAndAppsCreateRun;
-
-  /// No description provided for @noAgentsYet2.
-  ///
-  /// In en, this message translates to:
-  /// **'No agents yet'**
-  String get noAgentsYet2;
 
   /// No description provided for @spinUpAnAssistantWithIts.
   ///
@@ -7730,18 +7508,6 @@ abstract class AppLocalizations {
   /// **'Running'**
   String get running;
 
-  /// No description provided for @noAppsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No apps yet'**
-  String get noAppsYet;
-
-  /// No description provided for @buildABackendAndTheFrontend.
-  ///
-  /// In en, this message translates to:
-  /// **'Build a backend and the frontend people use it through.'**
-  String get buildABackendAndTheFrontend;
-
   /// No description provided for @managed.
   ///
   /// In en, this message translates to:
@@ -7759,12 +7525,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stopped'**
   String get stopped;
-
-  /// No description provided for @agentPicture.
-  ///
-  /// In en, this message translates to:
-  /// **'agent picture'**
-  String get agentPicture;
 
   /// No description provided for @chat.
   ///
@@ -8324,23 +8084,11 @@ abstract class AppLocalizations {
   /// **'Couldn’t play the spoken answer. Its text is on screen.'**
   String get couldnTPlayTheSpokenAnswer;
 
-  /// No description provided for @couldnTThatTryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn’t {value} that. Try again.'**
-  String couldnTThatTryAgain(Object value);
-
   /// No description provided for @couldnTStartListening.
   ///
   /// In en, this message translates to:
   /// **'Couldn’t start listening.'**
   String get couldnTStartListening;
-
-  /// No description provided for @tapConfirmOnTheScreenTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap Confirm on the screen to go ahead.'**
-  String get tapConfirmOnTheScreenTo;
 
   /// No description provided for @couldnTSendThatTapTo.
   ///
@@ -9662,18 +9410,6 @@ abstract class AppLocalizations {
   /// **'Run again'**
   String get runAgain;
 
-  /// No description provided for @yesGoAhead.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, go ahead'**
-  String get yesGoAhead;
-
-  /// No description provided for @needsYourGoAhead.
-  ///
-  /// In en, this message translates to:
-  /// **'{agent} needs your go-ahead'**
-  String needsYourGoAhead(Object agent);
-
   /// No description provided for @answer.
   ///
   /// In en, this message translates to:
@@ -10346,12 +10082,6 @@ abstract class AppLocalizations {
   /// **'It is removed for everyone in the chat on {platformName}.'**
   String itIsRemovedForEveryoneIn2(Object platformName);
 
-  /// No description provided for @yourAgentsCanNoLongerRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agents can no longer read this chat.'**
-  String get yourAgentsCanNoLongerRead;
-
   /// No description provided for @agentDesk.
   ///
   /// In en, this message translates to:
@@ -10442,29 +10172,11 @@ abstract class AppLocalizations {
   /// **'{value} {value2} typing…'**
   String typing(Object value, Object value2);
 
-  /// No description provided for @yourAgentsMayReadThisChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agents may read this chat'**
-  String get yourAgentsMayReadThisChat;
-
-  /// No description provided for @agentsHaveNoAccessToThis.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents have no access to this chat'**
-  String get agentsHaveNoAccessToThis;
-
   /// No description provided for @agentDesk2.
   ///
   /// In en, this message translates to:
   /// **'Agent desk'**
   String get agentDesk2;
-
-  /// No description provided for @stopAgentsReadingThisChat.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop agents reading this chat'**
-  String get stopAgentsReadingThisChat;
 
   /// No description provided for @clearWhatIAskedAgentsHere.
   ///
@@ -10688,12 +10400,6 @@ abstract class AppLocalizations {
   /// **'Your accounts'**
   String get yourAccounts;
 
-  /// No description provided for @theirChatsAreInYourChats.
-  ///
-  /// In en, this message translates to:
-  /// **'Their chats are in your Chats tab. Disconnecting deletes nothing from the messenger.'**
-  String get theirChatsAreInYourChats;
-
   /// No description provided for @signInAgain.
   ///
   /// In en, this message translates to:
@@ -10747,12 +10453,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not available.'**
   String get notAvailable;
-
-  /// No description provided for @connectYourAccountsTheirChatsJoin.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect your accounts. Their chats join your Chats tab.'**
-  String get connectYourAccountsTheirChatsJoin;
 
   /// No description provided for @messengersAreNotAvailableOnThis.
   ///
@@ -10999,12 +10699,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answer'**
   String get answer3;
-
-  /// No description provided for @noneOfYourConnectedMessengersCan.
-  ///
-  /// In en, this message translates to:
-  /// **'None of your connected messengers can start a chat from here.'**
-  String get noneOfYourConnectedMessengersCan;
 
   /// No description provided for @theChatWasMadeItWill.
   ///
@@ -11444,12 +11138,6 @@ abstract class AppLocalizations {
   /// **'You left {name}.'**
   String youLeft(Object name);
 
-  /// No description provided for @groupInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Group info'**
-  String get groupInfo;
-
   /// No description provided for @leaveGroup.
   ///
   /// In en, this message translates to:
@@ -11659,12 +11347,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Location'**
   String get location;
-
-  /// No description provided for @theCodeDoesNotMatchIts.
-  ///
-  /// In en, this message translates to:
-  /// **'the code does not match its hash'**
-  String get theCodeDoesNotMatchIts;
 
   /// No description provided for @identity.
   ///
@@ -12368,12 +12050,6 @@ abstract class AppLocalizations {
   /// **'Wallet address'**
   String get walletAddress;
 
-  /// No description provided for @closeTalentRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'Close talent requests'**
-  String get closeTalentRequests;
-
   /// No description provided for @development.
   ///
   /// In en, this message translates to:
@@ -12403,168 +12079,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Research'**
   String get research;
-
-  /// No description provided for @postedHiringPartnersCanNowSee.
-  ///
-  /// In en, this message translates to:
-  /// **'Posted. Hiring partners can now see it.'**
-  String get postedHiringPartnersCanNowSee;
-
-  /// No description provided for @deleteThisRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete this request?'**
-  String get deleteThisRequest;
-
-  /// No description provided for @isRemovedForGood.
-  ///
-  /// In en, this message translates to:
-  /// **'“{title}” is removed for good.'**
-  String isRemovedForGood(Object title);
-
-  /// No description provided for @hireTalent.
-  ///
-  /// In en, this message translates to:
-  /// **'Hire talent'**
-  String get hireTalent;
-
-  /// No description provided for @postAJobHiringPartnersRead.
-  ///
-  /// In en, this message translates to:
-  /// **'Post a job; hiring partners read the open ones'**
-  String get postAJobHiringPartnersRead;
-
-  /// No description provided for @newRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'New request'**
-  String get newRequest;
-
-  /// No description provided for @couldNotLoadRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load requests: {error}'**
-  String couldNotLoadRequests(Object error);
-
-  /// No description provided for @noRequestsYet2.
-  ///
-  /// In en, this message translates to:
-  /// **'No requests yet'**
-  String get noRequestsYet2;
-
-  /// No description provided for @describeTheWorkYouNeedHiring.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe the work you need: hiring partners see it and contact you.'**
-  String get describeTheWorkYouNeedHiring;
-
-  /// No description provided for @requestOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'Request options'**
-  String get requestOptions;
-
-  /// No description provided for @takenDownByAdmins.
-  ///
-  /// In en, this message translates to:
-  /// **'Taken down by admins'**
-  String get takenDownByAdmins;
-
-  /// No description provided for @partnersNoLongerSeeThisRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Partners no longer see this request.'**
-  String get partnersNoLongerSeeThisRequest;
-
-  /// No description provided for @describeTheWorkIn50To.
-  ///
-  /// In en, this message translates to:
-  /// **'Describe the work in 50 to 5,000 characters ({description} so far).'**
-  String describeTheWorkIn50To(num description);
-
-  /// No description provided for @enterABudgetInUsDollars.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a budget in US dollars, up to \$1,000,000.'**
-  String get enterABudgetInUsDollars;
-
-  /// No description provided for @nameTheCompanyOrProject2.
-  ///
-  /// In en, this message translates to:
-  /// **'Name the company or project (2 to 80 characters).'**
-  String get nameTheCompanyOrProject2;
-
-  /// No description provided for @newRequestForTalent.
-  ///
-  /// In en, this message translates to:
-  /// **'New request for talent'**
-  String get newRequestForTalent;
-
-  /// No description provided for @seniorFlutterDeveloperForASocial.
-  ///
-  /// In en, this message translates to:
-  /// **'Senior Flutter developer for a social app'**
-  String get seniorFlutterDeveloperForASocial;
-
-  /// No description provided for @whatYouNeed.
-  ///
-  /// In en, this message translates to:
-  /// **'What you need'**
-  String get whatYouNeed;
-
-  /// No description provided for @theWorkTheSkillsItTakes.
-  ///
-  /// In en, this message translates to:
-  /// **'The work, the skills it takes and how you will work together (at least 50 characters).'**
-  String get theWorkTheSkillsItTakes;
-
-  /// No description provided for @inUsDollars.
-  ///
-  /// In en, this message translates to:
-  /// **'In US dollars'**
-  String get inUsDollars;
-
-  /// No description provided for @companyOrProject.
-  ///
-  /// In en, this message translates to:
-  /// **'Company or project'**
-  String get companyOrProject;
-
-  /// No description provided for @timelineOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Timeline (optional)'**
-  String get timelineOptional;
-
-  /// No description provided for @skillsOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Skills (optional)'**
-  String get skillsOptional;
-
-  /// No description provided for @flutterGoPostgres.
-  ///
-  /// In en, this message translates to:
-  /// **'Flutter, Go, Postgres'**
-  String get flutterGoPostgres;
-
-  /// No description provided for @separatedByCommasUpTo10.
-  ///
-  /// In en, this message translates to:
-  /// **'Separated by commas, up to 10.'**
-  String get separatedByCommasUpTo10;
-
-  /// No description provided for @yourNameAndEmailAreShared.
-  ///
-  /// In en, this message translates to:
-  /// **'Your name and email are shared with hiring partners so they can contact you. The project you post from is not.'**
-  String get yourNameAndEmailAreShared;
-
-  /// No description provided for @postRequest.
-  ///
-  /// In en, this message translates to:
-  /// **'Post request'**
-  String get postRequest;
 
   /// No description provided for @thisVideoCannotBePlayedHere.
   ///
@@ -12968,12 +12482,6 @@ abstract class AppLocalizations {
   /// **'Email, password and identity'**
   String get emailPasswordAndIdentity;
 
-  /// No description provided for @nameBioAndLinks.
-  ///
-  /// In en, this message translates to:
-  /// **'Name, bio and links'**
-  String get nameBioAndLinks;
-
   /// No description provided for @balanceAndPayments.
   ///
   /// In en, this message translates to:
@@ -13010,23 +12518,11 @@ abstract class AppLocalizations {
   /// **'Agents & actions'**
   String get agentsActions;
 
-  /// No description provided for @confirmationsCurrencyLimits.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirmations, currency, limits'**
-  String get confirmationsCurrencyLimits;
-
   /// No description provided for @approvals.
   ///
   /// In en, this message translates to:
   /// **'Approvals'**
   String get approvals;
-
-  /// No description provided for @pendingPermissionRequests.
-  ///
-  /// In en, this message translates to:
-  /// **'Pending permission requests'**
-  String get pendingPermissionRequests;
 
   /// No description provided for @connections.
   ///
@@ -13124,35 +12620,11 @@ abstract class AppLocalizations {
   /// **'Mode'**
   String get mode;
 
-  /// No description provided for @themePack.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme pack'**
-  String get themePack;
-
-  /// No description provided for @browseThemesInStore.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse themes in Store'**
-  String get browseThemesInStore;
-
   /// No description provided for @textSize.
   ///
   /// In en, this message translates to:
   /// **'Text size'**
   String get textSize;
-
-  /// No description provided for @theQuickBrownFoxJumpsOver2.
-  ///
-  /// In en, this message translates to:
-  /// **'The quick brown fox jumps over the lazy dog.'**
-  String get theQuickBrownFoxJumpsOver2;
-
-  /// No description provided for @motionNumbers.
-  ///
-  /// In en, this message translates to:
-  /// **'Motion & numbers'**
-  String get motionNumbers;
 
   /// No description provided for @reduceMotion.
   ///
@@ -13160,23 +12632,11 @@ abstract class AppLocalizations {
   /// **'Reduce motion'**
   String get reduceMotion;
 
-  /// No description provided for @useSimplerInterfaceTransitions.
-  ///
-  /// In en, this message translates to:
-  /// **'Use simpler interface transitions'**
-  String get useSimplerInterfaceTransitions;
-
   /// No description provided for @compactNumbers.
   ///
   /// In en, this message translates to:
   /// **'Compact numbers'**
   String get compactNumbers;
-
-  /// No description provided for @show12kInsteadOf1.
-  ///
-  /// In en, this message translates to:
-  /// **'Show 1.2K instead of 1,200'**
-  String get show12kInsteadOf1;
 
   /// No description provided for @connectedApps.
   ///
@@ -13207,18 +12667,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask before an agent takes a sensitive action'**
   String get askBeforeAnAgentTakesA;
-
-  /// No description provided for @approveNewPermissions.
-  ///
-  /// In en, this message translates to:
-  /// **'Approve new permissions'**
-  String get approveNewPermissions;
-
-  /// No description provided for @askBeforeAnAgentGetsA.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask before an agent gets a new capability'**
-  String get askBeforeAnAgentGetsA;
 
   /// No description provided for @defaults.
   ///
@@ -14144,84 +13592,6 @@ abstract class AppLocalizations {
   /// **'Stop and write it down'**
   String get stopAndWriteItDown;
 
-  /// No description provided for @todaySBrief.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'\'s brief'**
-  String get todaySBrief;
-
-  /// No description provided for @needYou.
-  ///
-  /// In en, this message translates to:
-  /// **'{needsYou} need{value} you'**
-  String needYou(num needsYou, Object value);
-
-  /// No description provided for @inMotion.
-  ///
-  /// In en, this message translates to:
-  /// **'{working} in motion'**
-  String inMotion(num working);
-
-  /// No description provided for @nothingWaitingTapForYourBoard.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing waiting · tap for your board'**
-  String get nothingWaitingTapForYourBoard;
-
-  /// No description provided for @waitingOnYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting on you'**
-  String get waitingOnYou;
-
-  /// No description provided for @agentsAskBeforeTheySendPay.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents ask before they send, pay, sign or delete, or as your policy says.'**
-  String get agentsAskBeforeTheySendPay;
-
-  /// No description provided for @nothingIsWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is waiting.'**
-  String get nothingIsWaiting;
-
-  /// No description provided for @alwaysAllowed.
-  ///
-  /// In en, this message translates to:
-  /// **'Always allowed'**
-  String get alwaysAllowed;
-
-  /// No description provided for @whatYouLetAnAgentDo.
-  ///
-  /// In en, this message translates to:
-  /// **'What you let an agent do without asking again, and where.'**
-  String get whatYouLetAnAgentDo;
-
-  /// No description provided for @noStandingGrants.
-  ///
-  /// In en, this message translates to:
-  /// **'No standing grants.'**
-  String get noStandingGrants;
-
-  /// No description provided for @nothingIsWaiting2.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing is waiting'**
-  String get nothingIsWaiting2;
-
-  /// No description provided for @youAreAllCaughtUp.
-  ///
-  /// In en, this message translates to:
-  /// **'You are all caught up.'**
-  String get youAreAllCaughtUp;
-
-  /// No description provided for @noStandingGrants2.
-  ///
-  /// In en, this message translates to:
-  /// **'No standing grants'**
-  String get noStandingGrants2;
-
   /// No description provided for @theSecretIsShownOnlyNow.
   ///
   /// In en, this message translates to:
@@ -14600,24 +13970,6 @@ abstract class AppLocalizations {
   /// **'Tasks'**
   String get tasks;
 
-  /// No description provided for @needYouWorking.
-  ///
-  /// In en, this message translates to:
-  /// **'{needsYou} need{value} you · {working} working'**
-  String needYouWorking(num needsYou, Object value, num working);
-
-  /// No description provided for @inMotionSuggested.
-  ///
-  /// In en, this message translates to:
-  /// **'{working} in motion · {suggested} suggested'**
-  String inMotionSuggested(num working, num suggested);
-
-  /// No description provided for @whatYourAgentsAreDoingAnd.
-  ///
-  /// In en, this message translates to:
-  /// **'What your agents are doing and what needs you'**
-  String get whatYourAgentsAreDoingAnd;
-
   /// No description provided for @look.
   ///
   /// In en, this message translates to:
@@ -14629,18 +13981,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Look now'**
   String get lookNow;
-
-  /// No description provided for @quietBoard.
-  ///
-  /// In en, this message translates to:
-  /// **'Quiet board'**
-  String get quietBoard;
-
-  /// No description provided for @onTheBoard.
-  ///
-  /// In en, this message translates to:
-  /// **'{total} on the board'**
-  String onTheBoard(num total);
 
   /// No description provided for @working2.
   ///
@@ -14660,29 +14000,11 @@ abstract class AppLocalizations {
   /// **'Nothing in this view'**
   String get nothingInThisView;
 
-  /// No description provided for @aClearBoard.
-  ///
-  /// In en, this message translates to:
-  /// **'A clear board'**
-  String get aClearBoard;
-
-  /// No description provided for @tryAnotherFilterOrLookFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Try another filter, or look for new suggestions.'**
-  String get tryAnotherFilterOrLookFor;
-
   /// No description provided for @yourAgentsSuggestTasksHereAs.
   ///
   /// In en, this message translates to:
   /// **'Your agents suggest tasks here as they notice things, and every task you start shows its progress.'**
   String get yourAgentsSuggestTasksHereAs;
-
-  /// No description provided for @yourBrief.
-  ///
-  /// In en, this message translates to:
-  /// **'Your brief · {value}'**
-  String yourBrief(Object value);
 
   /// No description provided for @today.
   ///
@@ -14695,12 +14017,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All day'**
   String get allDay;
-
-  /// No description provided for @aQuietDayNothingNeedsYou.
-  ///
-  /// In en, this message translates to:
-  /// **'A quiet day: nothing needs you.'**
-  String get aQuietDayNothingNeedsYou;
 
   /// No description provided for @resolve.
   ///
@@ -14828,72 +14144,6 @@ abstract class AppLocalizations {
   /// **'The agents hold the computer.'**
   String get theAgentsHoldTheComputer;
 
-  /// No description provided for @couldNotLoadPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not load policy'**
-  String get couldNotLoadPolicy;
-
-  /// No description provided for @actionPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'Action policy'**
-  String get actionPolicy;
-
-  /// No description provided for @theDefaultPolicyIsInEffect.
-  ///
-  /// In en, this message translates to:
-  /// **'The default policy is in effect: it asks before sending, paying, signing or deleting, and lets work started on its own only read.'**
-  String get theDefaultPolicyIsInEffect;
-
-  /// No description provided for @thisScopeHasItsOwnPolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'This scope has its own policy.'**
-  String get thisScopeHasItsOwnPolicy;
-
-  /// No description provided for @oneCelRulePerLineA.
-  ///
-  /// In en, this message translates to:
-  /// **'One CEL rule per line. A match refuses the action.'**
-  String get oneCelRulePerLineA;
-
-  /// No description provided for @aMatchAsksThePersonAllow.
-  ///
-  /// In en, this message translates to:
-  /// **'A match asks the person (Allow once, Always allow, Refuse).'**
-  String get aMatchAsksThePersonAllow;
-
-  /// No description provided for @aMatchAllowsTheActionNothing.
-  ///
-  /// In en, this message translates to:
-  /// **'A match allows the action. Nothing matching: refused.'**
-  String get aMatchAllowsTheActionNothing;
-
-  /// No description provided for @savePolicy.
-  ///
-  /// In en, this message translates to:
-  /// **'Save policy'**
-  String get savePolicy;
-
-  /// No description provided for @startFromTheDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Start from the default'**
-  String get startFromTheDefault;
-
-  /// No description provided for @tryAnAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Try an action'**
-  String get tryAnAction;
-
-  /// No description provided for @dryRunASampleRequestAgainst.
-  ///
-  /// In en, this message translates to:
-  /// **'Dry-run a sample request against the rules above.'**
-  String get dryRunASampleRequestAgainst;
-
   /// No description provided for @tool.
   ///
   /// In en, this message translates to:
@@ -14906,59 +14156,11 @@ abstract class AppLocalizations {
   /// **'Effect'**
   String get effect;
 
-  /// No description provided for @startedBy.
-  ///
-  /// In en, this message translates to:
-  /// **'Started by'**
-  String get startedBy;
-
-  /// No description provided for @commandOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'Command (optional)'**
-  String get commandOptional;
-
   /// No description provided for @decide.
   ///
   /// In en, this message translates to:
   /// **'Decide'**
   String get decide;
-
-  /// No description provided for @theFirstRows.
-  ///
-  /// In en, this message translates to:
-  /// **' (the first {cap} rows)'**
-  String theFirstRows(num cap);
-
-  /// No description provided for @exportedRows.
-  ///
-  /// In en, this message translates to:
-  /// **'Exported {rows} rows{note}'**
-  String exportedRows(num rows, Object note);
-
-  /// No description provided for @savedRowsTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved {rows} rows{note} to {saved}'**
-  String savedRowsTo(num rows, Object note, Object saved);
-
-  /// No description provided for @auditTrail.
-  ///
-  /// In en, this message translates to:
-  /// **'Audit trail'**
-  String get auditTrail;
-
-  /// No description provided for @everyAgentActionWhoStartedIt2.
-  ///
-  /// In en, this message translates to:
-  /// **'Every agent action, who started it and what was decided.'**
-  String get everyAgentActionWhoStartedIt2;
-
-  /// No description provided for @exportCsv.
-  ///
-  /// In en, this message translates to:
-  /// **'Export CSV'**
-  String get exportCsv;
 
   /// No description provided for @decision.
   ///
@@ -14966,89 +14168,11 @@ abstract class AppLocalizations {
   /// **'Decision'**
   String get decision;
 
-  /// No description provided for @anyDecision.
-  ///
-  /// In en, this message translates to:
-  /// **'Any decision'**
-  String get anyDecision;
-
-  /// No description provided for @initiator.
-  ///
-  /// In en, this message translates to:
-  /// **'Initiator'**
-  String get initiator;
-
-  /// No description provided for @anyInitiator.
-  ///
-  /// In en, this message translates to:
-  /// **'Any initiator'**
-  String get anyInitiator;
-
-  /// No description provided for @unattendedOnly.
-  ///
-  /// In en, this message translates to:
-  /// **'Unattended only'**
-  String get unattendedOnly;
-
-  /// No description provided for @nothingRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing recorded'**
-  String get nothingRecorded;
-
-  /// No description provided for @nothingMatchesThisFilterYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing matches this filter yet.'**
-  String get nothingMatchesThisFilterYet;
-
-  /// No description provided for @startedBy2.
-  ///
-  /// In en, this message translates to:
-  /// **'started by {value}'**
-  String startedBy2(Object value);
-
-  /// No description provided for @ofLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{value}–{count} of {total}'**
-  String ofLabel(num value, num count, num total);
-
-  /// No description provided for @networkAccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Network access'**
-  String get networkAccess;
-
-  /// No description provided for @whereThisProjectSComputerMay.
-  ///
-  /// In en, this message translates to:
-  /// **'Where this project’s computer may connect.'**
-  String get whereThisProjectSComputerMay;
-
   /// No description provided for @hosts.
   ///
   /// In en, this message translates to:
   /// **'Hosts'**
   String get hosts;
-
-  /// No description provided for @onePerLineApiExampleCom.
-  ///
-  /// In en, this message translates to:
-  /// **'One per line: api.example.com, or *.example.com for its subdomains'**
-  String get onePerLineApiExampleCom;
-
-  /// No description provided for @alwaysReachable.
-  ///
-  /// In en, this message translates to:
-  /// **'Always reachable: {value}'**
-  String alwaysReachable(Object value);
-
-  /// No description provided for @onlyTheProjectSOwnerChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Only the project’s owner changes this.'**
-  String get onlyTheProjectSOwnerChanges;
 
   /// No description provided for @eGStripeKey.
   ///
@@ -15872,12 +14996,6 @@ abstract class AppLocalizations {
   /// **'workspace picture'**
   String get workspacePicture;
 
-  /// No description provided for @responsibilitiesDemonstrationsTheComputerIts.
-  ///
-  /// In en, this message translates to:
-  /// **'Responsibilities, demonstrations, the computer, its network, credentials, policy and audit'**
-  String get responsibilitiesDemonstrationsTheComputerIts;
-
   /// No description provided for @publicWorkspace.
   ///
   /// In en, this message translates to:
@@ -16610,12 +15728,6 @@ abstract class AppLocalizations {
   /// **'Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.'**
   String get createAProjectAddAgentsAnd;
 
-  /// No description provided for @confirmAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm action'**
-  String get confirmAction;
-
   /// No description provided for @thisApp2.
   ///
   /// In en, this message translates to:
@@ -17299,12 +16411,6 @@ abstract class AppLocalizations {
   /// **'Apps give this space’s agents and people new abilities. Search the directory, and one that runs with your own account asks you to sign in at its own website, once.'**
   String get appsGiveThisSpaceSAgents;
 
-  /// No description provided for @findAnApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Find an app'**
-  String get findAnApp;
-
   /// No description provided for @onThisNode.
   ///
   /// In en, this message translates to:
@@ -17527,12 +16633,6 @@ abstract class AppLocalizations {
   /// **'The MCP directory is not set up on this node yet. An administrator adds a Glama API key. You can still connect an app by its address below.'**
   String get theMcpDirectoryIsNotSet;
 
-  /// No description provided for @searchAppsGithubTicketsPayments.
-  ///
-  /// In en, this message translates to:
-  /// **'Search apps (GitHub, tickets, payments…)'**
-  String get searchAppsGithubTicketsPayments;
-
   /// No description provided for @nothingIsListedForThisFilter.
   ///
   /// In en, this message translates to:
@@ -17617,12 +16717,6 @@ abstract class AppLocalizations {
   /// **'Not answering lately'**
   String get notAnsweringLately;
 
-  /// No description provided for @noSignIn.
-  ///
-  /// In en, this message translates to:
-  /// **'No sign-in'**
-  String get noSignIn;
-
   /// No description provided for @theToolReportedAnError.
   ///
   /// In en, this message translates to:
@@ -17634,24 +16728,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Widget'**
   String get widget;
-
-  /// No description provided for @buddyBrainByAvatarSkin.
-  ///
-  /// In en, this message translates to:
-  /// **'buddy.brain.by.{userId}.avatar.skin'**
-  String buddyBrainByAvatarSkin(Object userId);
-
-  /// No description provided for @buddyBrainByAvatarHair.
-  ///
-  /// In en, this message translates to:
-  /// **'buddy.brain.by.{userId}.avatar.hair'**
-  String buddyBrainByAvatarHair(Object userId);
-
-  /// No description provided for @buddyBrainByAvatarAccent.
-  ///
-  /// In en, this message translates to:
-  /// **'buddy.brain.by.{userId}.avatar.accent'**
-  String buddyBrainByAvatarAccent(Object userId);
 
   /// No description provided for @crop.
   ///
@@ -17683,42 +16759,6 @@ abstract class AppLocalizations {
   /// **'Silver'**
   String get silver;
 
-  /// No description provided for @closeAvatar.
-  ///
-  /// In en, this message translates to:
-  /// **'Close avatar'**
-  String get closeAvatar;
-
-  /// No description provided for @n3dCompanionLook.
-  ///
-  /// In en, this message translates to:
-  /// **'3D companion look'**
-  String get n3dCompanionLook;
-
-  /// No description provided for @n3dAgentLook.
-  ///
-  /// In en, this message translates to:
-  /// **'3D agent look'**
-  String get n3dAgentLook;
-
-  /// No description provided for @softClayStyleKeptOnThis.
-  ///
-  /// In en, this message translates to:
-  /// **'Soft clay style — kept on this device.'**
-  String get softClayStyleKeptOnThis;
-
-  /// No description provided for @personal3dLookOnlyYouSee.
-  ///
-  /// In en, this message translates to:
-  /// **'Personal 3D look — only you see this.'**
-  String get personal3dLookOnlyYouSee;
-
-  /// No description provided for @skin.
-  ///
-  /// In en, this message translates to:
-  /// **'Skin'**
-  String get skin;
-
   /// No description provided for @hair.
   ///
   /// In en, this message translates to:
@@ -17730,12 +16770,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accent'**
   String get accent;
-
-  /// No description provided for @couldNotOpenDecillionAssistant.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not open Decillion assistant: {e}'**
-  String couldNotOpenDecillionAssistant(Object e);
 
   /// No description provided for @decillionAssistant.
   ///
@@ -17749,41 +16783,11 @@ abstract class AppLocalizations {
   /// **'Could not load spaces'**
   String get couldNotLoadSpaces;
 
-  /// No description provided for @yourDesk.
-  ///
-  /// In en, this message translates to:
-  /// **'Your desk'**
-  String get yourDesk;
-
-  /// No description provided for @openTheToolboxAndPlaceA.
-  ///
-  /// In en, this message translates to:
-  /// **'Open the toolbox and place a pinned window from any space. Drag it anywhere on this desk.'**
-  String get openTheToolboxAndPlaceA;
-
   /// No description provided for @toolbox.
   ///
   /// In en, this message translates to:
   /// **'Toolbox'**
   String get toolbox;
-
-  /// No description provided for @placedWindowsShowUpHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Placed windows show up here'**
-  String get placedWindowsShowUpHere;
-
-  /// No description provided for @pinnedWindowsFromEverySpaceAnd.
-  ///
-  /// In en, this message translates to:
-  /// **'Pinned windows from every space and room'**
-  String get pinnedWindowsFromEverySpaceAnd;
-
-  /// No description provided for @searchPinsAndSpaces.
-  ///
-  /// In en, this message translates to:
-  /// **'Search pins and spaces'**
-  String get searchPinsAndSpaces;
 
   /// No description provided for @noSpacesYet.
   ///
@@ -17791,41 +16795,11 @@ abstract class AppLocalizations {
   /// **'No spaces yet'**
   String get noSpacesYet;
 
-  /// No description provided for @lookingForPinnedWindows.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking for pinned windows…'**
-  String get lookingForPinnedWindows;
-
-  /// No description provided for @noPinnedWindows.
-  ///
-  /// In en, this message translates to:
-  /// **'No pinned windows'**
-  String get noPinnedWindows;
-
-  /// No description provided for @open3.
-  ///
-  /// In en, this message translates to:
-  /// **'Open {name}'**
-  String open3(Object name);
-
-  /// No description provided for @addWidget.
-  ///
-  /// In en, this message translates to:
-  /// **'Add widget'**
-  String get addWidget;
-
   /// No description provided for @place.
   ///
   /// In en, this message translates to:
   /// **'Place'**
   String get place;
-
-  /// No description provided for @onYourDesk.
-  ///
-  /// In en, this message translates to:
-  /// **'On your desk'**
-  String get onYourDesk;
 
   /// No description provided for @openImage.
   ///
@@ -17874,12 +16848,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing here yet — follow people or join spaces to fill your feed.'**
   String get nothingHereYetFollowPeopleOr;
-
-  /// No description provided for @searchPeopleAgentsPosts.
-  ///
-  /// In en, this message translates to:
-  /// **'Search people, agents, posts…'**
-  String get searchPeopleAgentsPosts;
 
   /// No description provided for @peopleAgentsYourSpaces.
   ///
@@ -18673,18 +17641,6 @@ abstract class AppLocalizations {
   /// **'App results and your computer open here. This desk is yours in this chat.'**
   String get appResultsAndYourComputerOpen;
 
-  /// No description provided for @closeRoom.
-  ///
-  /// In en, this message translates to:
-  /// **'Close room'**
-  String get closeRoom;
-
-  /// No description provided for @couldNotAddAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not add agent: {e}'**
-  String couldNotAddAgent(Object e);
-
   /// No description provided for @theOtherParticipantCannotBeRemoved.
   ///
   /// In en, this message translates to:
@@ -18696,42 +17652,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not remove: {e}'**
   String couldNotRemove2(Object e);
-
-  /// No description provided for @noOtherAgentsAreAvailableCreate.
-  ///
-  /// In en, this message translates to:
-  /// **'No other agents are available. Create one in My bots or install from the market.'**
-  String get noOtherAgentsAreAvailableCreate;
-
-  /// No description provided for @agentsYouAddHereAreYours.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents you add here are yours in this chat and use your personal sandbox.'**
-  String get agentsYouAddHereAreYours;
-
-  /// No description provided for @appsYouInstallHereAreScoped.
-  ///
-  /// In en, this message translates to:
-  /// **'Apps you install here are scoped to this chat in your personal sandbox.'**
-  String get appsYouInstallHereAreScoped;
-
-  /// No description provided for @closeFile.
-  ///
-  /// In en, this message translates to:
-  /// **'Close file'**
-  String get closeFile;
-
-  /// No description provided for @nothingHereYet.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing here yet'**
-  String get nothingHereYet;
-
-  /// No description provided for @filesSharedInThisChatShow.
-  ///
-  /// In en, this message translates to:
-  /// **'Files shared in this chat show up in these tabs.'**
-  String get filesSharedInThisChatShow;
 
   /// No description provided for @closeChat.
   ///
@@ -18883,18 +17803,6 @@ abstract class AppLocalizations {
   /// **'You can\'\'t reply to this chat.'**
   String get youCanTReplyToThis;
 
-  /// No description provided for @messageDecillionAssistant.
-  ///
-  /// In en, this message translates to:
-  /// **'Message Decillion assistant…'**
-  String get messageDecillionAssistant;
-
-  /// No description provided for @message4.
-  ///
-  /// In en, this message translates to:
-  /// **'Message {title}…'**
-  String message4(Object title);
-
   /// No description provided for @yourPersonalAssistant.
   ///
   /// In en, this message translates to:
@@ -18906,18 +17814,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to chats'**
   String get backToChats;
-
-  /// No description provided for @hideNavigation.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide navigation'**
-  String get hideNavigation;
-
-  /// No description provided for @showNavigation.
-  ///
-  /// In en, this message translates to:
-  /// **'Show navigation'**
-  String get showNavigation;
 
   /// No description provided for @endVoiceCall.
   ///
@@ -18997,29 +17893,11 @@ abstract class AppLocalizations {
   /// **'Could not start chat: {e}'**
   String couldNotStartChat(Object e);
 
-  /// No description provided for @newMessengerGroup.
-  ///
-  /// In en, this message translates to:
-  /// **'New messenger group'**
-  String get newMessengerGroup;
-
-  /// No description provided for @newSpace.
-  ///
-  /// In en, this message translates to:
-  /// **'New space'**
-  String get newSpace;
-
   /// No description provided for @newRoomOrGroup.
   ///
   /// In en, this message translates to:
   /// **'New room or group'**
   String get newRoomOrGroup;
-
-  /// No description provided for @onYourMessengers.
-  ///
-  /// In en, this message translates to:
-  /// **'On your messengers'**
-  String get onYourMessengers;
 
   /// No description provided for @newChat.
   ///
@@ -19063,12 +17941,6 @@ abstract class AppLocalizations {
   /// **'Start one with a person or an agent.'**
   String get startOneWithAPersonOr;
 
-  /// No description provided for @peopleAgentsYourRooms.
-  ///
-  /// In en, this message translates to:
-  /// **'People, agents & your rooms'**
-  String get peopleAgentsYourRooms;
-
   /// No description provided for @personal.
   ///
   /// In en, this message translates to:
@@ -19086,18 +17958,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show rooms'**
   String get showRooms;
-
-  /// No description provided for @sayHi.
-  ///
-  /// In en, this message translates to:
-  /// **'Say hi'**
-  String get sayHi;
-
-  /// No description provided for @agentIsWorking.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent is working…'**
-  String get agentIsWorking;
 
   /// No description provided for @typing2.
   ///
@@ -19165,35 +18025,17 @@ abstract class AppLocalizations {
   /// **'Decillion assistant is thinking…'**
   String get decillionAssistantIsThinking;
 
-  /// No description provided for @decillionAssistantProposes.
-  ///
-  /// In en, this message translates to:
-  /// **'Decillion assistant proposes'**
-  String get decillionAssistantProposes;
-
   /// No description provided for @myTheme.
   ///
   /// In en, this message translates to:
   /// **'My theme'**
   String get myTheme;
 
-  /// No description provided for @preview2.
-  ///
-  /// In en, this message translates to:
-  /// **'Preview: {label} · {name}'**
-  String preview2(Object label, Object name);
-
   /// No description provided for @themeStudio.
   ///
   /// In en, this message translates to:
   /// **'Theme Studio'**
   String get themeStudio;
-
-  /// No description provided for @designLanguagesControlRecipesShellLayout.
-  ///
-  /// In en, this message translates to:
-  /// **'Design languages · control recipes · shell layout'**
-  String get designLanguagesControlRecipesShellLayout;
 
   /// No description provided for @controls.
   ///
@@ -19237,119 +18079,11 @@ abstract class AppLocalizations {
   /// **'Design language'**
   String get designLanguage;
 
-  /// No description provided for @presetsReshapeButtonsChipsInputsCards.
-  ///
-  /// In en, this message translates to:
-  /// **'Presets reshape buttons, chips, inputs, cards, sheets, FABs and menus. Pick Custom to keep recipes and edit them in Controls.'**
-  String get presetsReshapeButtonsChipsInputsCards;
-
-  /// No description provided for @partColours.
-  ///
-  /// In en, this message translates to:
-  /// **'Part colours'**
-  String get partColours;
-
-  /// No description provided for @byDefaultOneSettingsAccentColours.
-  ///
-  /// In en, this message translates to:
-  /// **'By default one Settings accent colours every decorative UI part. Turn off Unified accent to give nav, feed, desk, and others their own accents. Status colours (success / warning / danger) stay semantic either way.'**
-  String get byDefaultOneSettingsAccentColours;
-
-  /// No description provided for @unifiedAccent.
-  ///
-  /// In en, this message translates to:
-  /// **'Unified accent'**
-  String get unifiedAccent;
-
-  /// No description provided for @allColouredPartsShareTheSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'All coloured parts share the selected palette accent'**
-  String get allColouredPartsShareTheSelected;
-
-  /// No description provided for @perPartOverridesAreActive.
-  ///
-  /// In en, this message translates to:
-  /// **'Per-part overrides are active'**
-  String get perPartOverridesAreActive;
-
-  /// No description provided for @uiComposition.
-  ///
-  /// In en, this message translates to:
-  /// **'UI composition'**
-  String get uiComposition;
-
-  /// No description provided for @disableBuiltInShellChromeSlots.
-  ///
-  /// In en, this message translates to:
-  /// **'Disable built-in shell / chrome slots or attach Elpian panels (replace, before, after, wrap). Live programs use `code` / `program` with `Decillion.api(ns, action, body)` against the core client. New sections go in `ui.islands` (home tabs, profile, pages). Wrap trees may embed the built-in via `ThemeHostChild`.'**
-  String get disableBuiltInShellChromeSlots;
-
-  /// No description provided for @disabledSlots.
-  ///
-  /// In en, this message translates to:
-  /// **'Disabled slots'**
-  String get disabledSlots;
-
-  /// No description provided for @elpianPanelOnHomeYouExample.
-  ///
-  /// In en, this message translates to:
-  /// **'Elpian panel on home.you (example)'**
-  String get elpianPanelOnHomeYouExample;
-
   /// No description provided for @livePreview2.
   ///
   /// In en, this message translates to:
   /// **'Live preview'**
   String get livePreview2;
-
-  /// No description provided for @buttonRecipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Button recipe'**
-  String get buttonRecipe;
-
-  /// No description provided for @cardRecipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Card recipe'**
-  String get cardRecipe;
-
-  /// No description provided for @toggleRecipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Toggle recipe'**
-  String get toggleRecipe;
-
-  /// No description provided for @fabRecipe.
-  ///
-  /// In en, this message translates to:
-  /// **'FAB recipe'**
-  String get fabRecipe;
-
-  /// No description provided for @inputRecipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Input recipe'**
-  String get inputRecipe;
-
-  /// No description provided for @chatBubbleRecipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat bubble recipe'**
-  String get chatBubbleRecipe;
-
-  /// No description provided for @tipUseTheJsonTabFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Tip: use the JSON tab for full richness — gradients, per-state hovered/pressed/selected styles, typography, iconography, extras slots, and global graphics (grain/sheen/vignette).'**
-  String get tipUseTheJsonTabFor;
-
-  /// No description provided for @decillionThemeV1Json.
-  ///
-  /// In en, this message translates to:
-  /// **'decillion.theme/v1 JSON'**
-  String get decillionThemeV1Json;
 
   /// No description provided for @applyJsonToDraft.
   ///
@@ -19375,24 +18109,6 @@ abstract class AppLocalizations {
   /// **'Chip'**
   String get chip;
 
-  /// No description provided for @inputField.
-  ///
-  /// In en, this message translates to:
-  /// **'Input field'**
-  String get inputField;
-
-  /// No description provided for @typedInThisLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Typed in this language'**
-  String get typedInThisLanguage;
-
-  /// No description provided for @cardPanelChromeFollowsTheLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Card / panel chrome follows the language fill, radius and border.'**
-  String get cardPanelChromeFollowsTheLanguage;
-
   /// No description provided for @hexColour.
   ///
   /// In en, this message translates to:
@@ -19410,12 +18126,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hex'**
   String get hex;
-
-  /// No description provided for @usingPaletteAccent.
-  ///
-  /// In en, this message translates to:
-  /// **'Using palette accent'**
-  String get usingPaletteAccent;
 
   /// No description provided for @radius.
   ///
@@ -19440,12 +18150,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ink'**
   String get ink;
-
-  /// No description provided for @motionPressMs.
-  ///
-  /// In en, this message translates to:
-  /// **'Motion · press {value} · {durationMs}ms'**
-  String motionPressMs(Object value, Object durationMs);
 
   /// No description provided for @glow.
   ///
@@ -19477,18 +18181,6 @@ abstract class AppLocalizations {
   /// **'Could not add {name}: {e}'**
   String couldNotAdd2(Object name, Object e);
 
-  /// No description provided for @searchDecillionStore.
-  ///
-  /// In en, this message translates to:
-  /// **'Search Decillion Store'**
-  String get searchDecillionStore;
-
-  /// No description provided for @discoverAgentsAndAppsOnDecillion.
-  ///
-  /// In en, this message translates to:
-  /// **'Discover agents and apps on Decillion'**
-  String get discoverAgentsAndAppsOnDecillion;
-
   /// No description provided for @nothingPublishedHereYet.
   ///
   /// In en, this message translates to:
@@ -19507,41 +18199,11 @@ abstract class AppLocalizations {
   /// **'Browse agents, then add one to a workspace or a direct chat.'**
   String get browseAgentsThenAddOneTo;
 
-  /// No description provided for @nothingInThisCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing in this category.'**
-  String get nothingInThisCategory;
-
-  /// No description provided for @topCharts.
-  ///
-  /// In en, this message translates to:
-  /// **'Top charts'**
-  String get topCharts;
-
-  /// No description provided for @moreToExplore.
-  ///
-  /// In en, this message translates to:
-  /// **'More to explore'**
-  String get moreToExplore;
-
-  /// No description provided for @all2.
-  ///
-  /// In en, this message translates to:
-  /// **'All {shelfNoun}'**
-  String all2(Object shelfNoun);
-
   /// No description provided for @couldnTLoadMoreTapTo.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'\'t load more. Tap to retry'**
   String get couldnTLoadMoreTapTo;
-
-  /// No description provided for @addTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to'**
-  String get addTo;
 
   /// No description provided for @addToASpace.
   ///
@@ -19633,59 +18295,11 @@ abstract class AppLocalizations {
   /// **'Could not install theme: {e}'**
   String couldNotInstallTheme(Object e);
 
-  /// No description provided for @colorsGlassShapesAndShellLayout.
-  ///
-  /// In en, this message translates to:
-  /// **'Colors, glass, shapes, and shell layout'**
-  String get colorsGlassShapesAndShellLayout;
-
-  /// No description provided for @includedWithDecillion.
-  ///
-  /// In en, this message translates to:
-  /// **'Included with Decillion'**
-  String get includedWithDecillion;
-
-  /// No description provided for @swipeTheShelfApplyingOneRestyles.
-  ///
-  /// In en, this message translates to:
-  /// **'Swipe the shelf. Applying one restyles the whole app.'**
-  String get swipeTheShelfApplyingOneRestyles;
-
-  /// No description provided for @fromTheStore.
-  ///
-  /// In en, this message translates to:
-  /// **'From the store'**
-  String get fromTheStore;
-
   /// No description provided for @couldNotLoadThemes.
   ///
   /// In en, this message translates to:
   /// **'Could not load themes'**
   String get couldNotLoadThemes;
-
-  /// No description provided for @pullToRetry.
-  ///
-  /// In en, this message translates to:
-  /// **'{error} — pull to retry'**
-  String pullToRetry(Object error);
-
-  /// No description provided for @noPublishedThemesYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No published themes yet'**
-  String get noPublishedThemesYet;
-
-  /// No description provided for @createOneInThemeStudioOr.
-  ///
-  /// In en, this message translates to:
-  /// **'Create one in Theme Studio, or ask the Decillion assistant to design one.'**
-  String get createOneInThemeStudioOr;
-
-  /// No description provided for @restyleTheWholeApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Restyle the whole app'**
-  String get restyleTheWholeApp;
 
   /// No description provided for @thePictureCouldNotBeStored.
   ///
@@ -19855,18 +18469,6 @@ abstract class AppLocalizations {
   /// **'This took too long. Start again.'**
   String get thisTookTooLongStartAgain;
 
-  /// No description provided for @thePluginCouldNotBeLoaded.
-  ///
-  /// In en, this message translates to:
-  /// **'The plugin {id} could not be loaded.'**
-  String thePluginCouldNotBeLoaded(Object id);
-
-  /// No description provided for @theStreamWasRefused.
-  ///
-  /// In en, this message translates to:
-  /// **'The stream was refused.'**
-  String get theStreamWasRefused;
-
   /// No description provided for @navigation.
   ///
   /// In en, this message translates to:
@@ -19891,24 +18493,6 @@ abstract class AppLocalizations {
   /// **'Selection'**
   String get selection;
 
-  /// No description provided for @identityMarks.
-  ///
-  /// In en, this message translates to:
-  /// **'Identity marks'**
-  String get identityMarks;
-
-  /// No description provided for @avatarHalos.
-  ///
-  /// In en, this message translates to:
-  /// **'Avatar halos'**
-  String get avatarHalos;
-
-  /// No description provided for @chatBubbles.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat bubbles'**
-  String get chatBubbles;
-
   /// No description provided for @themePackExceedsBytes.
   ///
   /// In en, this message translates to:
@@ -19920,12 +18504,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Material Expressive'**
   String get materialExpressive;
-
-  /// No description provided for @material3.
-  ///
-  /// In en, this message translates to:
-  /// **'Material 3'**
-  String get material3;
 
   /// No description provided for @fluent.
   ///
@@ -19951,12 +18529,6 @@ abstract class AppLocalizations {
   /// **'Flat'**
   String get flat;
 
-  /// No description provided for @denseModern.
-  ///
-  /// In en, this message translates to:
-  /// **'Dense modern'**
-  String get denseModern;
-
   /// No description provided for @assistant.
   ///
   /// In en, this message translates to:
@@ -19968,12 +18540,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Advanced'**
   String get advanced;
-
-  /// No description provided for @defaultBuddyGlassAndMaterial3.
-  ///
-  /// In en, this message translates to:
-  /// **'Default Buddy glass and Material 3 Expressive look.'**
-  String get defaultBuddyGlassAndMaterial3;
 
   /// No description provided for @blue.
   ///
@@ -20418,18 +18984,6 @@ abstract class AppLocalizations {
   /// **'Updated {time} · paused'**
   String updatedAtPaused(Object time);
 
-  /// No description provided for @adminsAlreadyInStayMembers.
-  ///
-  /// In en, this message translates to:
-  /// **'Admins already in {project} stay members; new admins are no longer added.'**
-  String adminsAlreadyInStayMembers(Object project);
-
-  /// No description provided for @theProject.
-  ///
-  /// In en, this message translates to:
-  /// **'the project'**
-  String get theProject;
-
   /// No description provided for @reasonOnAPost.
   ///
   /// In en, this message translates to:
@@ -20675,12 +19229,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{inHours}h ago'**
   String hAgo(num inHours);
-
-  /// No description provided for @dAgo2.
-  ///
-  /// In en, this message translates to:
-  /// **'{inDays}d ago'**
-  String dAgo2(num inDays);
 
   /// No description provided for @theFileIsEmpty.
   ///
@@ -20934,18 +19482,6 @@ abstract class AppLocalizations {
   /// **'This kind of group needs a picture.'**
   String get thisKindOfGroupNeedsA3;
 
-  /// No description provided for @theTitleNeeds5To120.
-  ///
-  /// In en, this message translates to:
-  /// **'The title needs 5 to 120 characters.'**
-  String get theTitleNeeds5To120;
-
-  /// No description provided for @addAtMost10Skills.
-  ///
-  /// In en, this message translates to:
-  /// **'Add at most 10 skills.'**
-  String get addAtMost10Skills;
-
   /// No description provided for @hallRoom.
   ///
   /// In en, this message translates to:
@@ -21161,12 +19697,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vazirmatn'**
   String get vazirmatn;
-
-  /// No description provided for @packColour.
-  ///
-  /// In en, this message translates to:
-  /// **'{pack} colour'**
-  String packColour(Object pack);
 
   /// No description provided for @adminApi.
   ///
@@ -21540,29 +20070,11 @@ abstract class AppLocalizations {
   /// **'credits'**
   String get credits2;
 
-  /// No description provided for @unreadAcrossYourChats.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 unread across your chats} other{{count} unread across your chats}}'**
-  String unreadAcrossYourChats(num count);
-
   /// No description provided for @roomsTag.
   ///
   /// In en, this message translates to:
   /// **'{count} ROOMS'**
   String roomsTag(num count);
-
-  /// No description provided for @newCountChip.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} new'**
-  String newCountChip(num count);
-
-  /// No description provided for @pendingCountChip.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} pending'**
-  String pendingCountChip(num count);
 
   /// No description provided for @pinned2.
   ///
@@ -21593,18 +20105,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'credit'**
   String get credit;
-
-  /// No description provided for @newRepliesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 new reply} other{{count} new replies}}'**
-  String newRepliesCount(num count);
-
-  /// No description provided for @postsCountLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 post} other{{count} posts}}'**
-  String postsCountLabel(num count);
 
   /// No description provided for @youColonText.
   ///
@@ -22230,12 +20730,6 @@ abstract class AppLocalizations {
   /// **'Clear this chat'**
   String get clearChatHere;
 
-  /// No description provided for @clearChatHereMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Hides the messages shown so far. They stay on {platform}.'**
-  String clearChatHereMessage(Object platform);
-
   /// No description provided for @clearAction.
   ///
   /// In en, this message translates to:
@@ -22277,12 +20771,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hidden here only: {platform} still has these messages'**
   String clearDoneHidden(Object platform);
-
-  /// No description provided for @agentsOnDeviceNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.'**
-  String get agentsOnDeviceNote;
 
   /// No description provided for @petYourCreature.
   ///
@@ -22367,12 +20855,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}, admin only'**
   String petAdminOnly(Object name);
-
-  /// No description provided for @petCreature.
-  ///
-  /// In en, this message translates to:
-  /// **'Creature'**
-  String get petCreature;
 
   /// No description provided for @petColorMint.
   ///
@@ -22656,18 +21138,6 @@ abstract class AppLocalizations {
   /// **'Contact'**
   String get sendContact;
 
-  /// No description provided for @locationHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Latitude, longitude, or a map link'**
-  String get locationHint;
-
-  /// No description provided for @locationInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not read a place from that.'**
-  String get locationInvalid;
-
   /// No description provided for @placeName.
   ///
   /// In en, this message translates to:
@@ -22715,12 +21185,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After 90 days'**
   String get disappearQuarter;
-
-  /// No description provided for @openInMaps.
-  ///
-  /// In en, this message translates to:
-  /// **'Open in maps'**
-  String get openInMaps;
 
   /// No description provided for @scheduledFor.
   ///

@@ -4,11 +4,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_text.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../widgets/network_content_image.dart';
 import 'rich_post_blocks.dart';
 import 'rich_post_content.dart';
+import '../../design/widgets/corner_clip.dart';
 
 /// Builds a rich [TextSpan] from inline tokens.
 InlineSpan inline(
@@ -17,7 +17,7 @@ InlineSpan inline(
   Future<void> Function(String)? onLinkTap,
   Map<String, String> headers = const {},
   String Function(String url)? resolveUrl,
-  double fontSize = AppText.body,
+  double? fontSize,
 }) {
   final scheme = Theme.of(context).colorScheme;
   return TextSpan(children: [
@@ -37,11 +37,12 @@ InlineSpan _tokenSpan(
   Future<void> Function(String)? onLinkTap,
   Map<String, String> headers = const {},
   String Function(String url)? resolveUrl,
-  double fontSize = AppText.body,
+  double? fontSize,
 }) {
   // A heading's runs keep its size.
+  final size = fontSize ?? context.text.body;
   final base =
-      TextStyle(fontSize: fontSize, color: scheme.onSurface);
+      TextStyle(fontSize: size, color: scheme.onSurface);
   switch (t.kind) {
     case InlineKind.bold:
       return TextSpan(
@@ -60,7 +61,7 @@ InlineSpan _tokenSpan(
           text: t.text,
           style: base.copyWith(
               fontFamily: 'monospace',
-              fontSize: fontSize - 1,
+              fontSize: size - 1,
               color: scheme.primary,
               backgroundColor: context.surfaceColor(SurfaceRole.inset)));
     case InlineKind.link:
@@ -106,8 +107,8 @@ InlineSpan _tokenSpan(
           alignment: PlaceholderAlignment.middle,
           child: Padding(
             padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
-            child: ClipRRect(
-              borderRadius: context.corners(12),
+            child: CornerClip(
+              corners: context.corners(12),
               child: NetworkContentImage(
                   url: url,
                   headers: headers,

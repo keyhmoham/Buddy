@@ -89,9 +89,5 @@ abstract final class FeatureSlots {
   };
 
   static bool isKnown(String id) => known.contains(id);
-
-  /// Built-in slots or theme islands (`island.*`) shell lists may place.
-  static bool isPlaceable(String id) =>
-      isKnown(id) || id.startsWith('island.');
 }
 

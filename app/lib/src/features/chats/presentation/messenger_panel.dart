@@ -36,6 +36,7 @@ import 'chat_page.dart';
 import 'messenger_chrome.dart';
 import 'new_chat_page.dart';
 import 'requests_panel.dart';
+import '../../../design/theme/shapes.dart';
 
 part 'messenger_panel/actions.dart';
 part 'messenger_panel/filtering.dart';

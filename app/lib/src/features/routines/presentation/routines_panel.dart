@@ -17,6 +17,7 @@ import '../../../shared/app_dependencies.dart';
 import 'routine_card.dart';
 import 'routine_form_dialog.dart';
 import 'routine_time_text.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Opens the per-room routines manager as a floating panel (a bottom sheet on
 /// compact widths), the same as the messenger and requests panels. Lists,
@@ -215,7 +216,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    final gutter = compact ? 16.0 : 26.0;
+    final gutter = context.space(compact ? 16 : 26);
     final next = _dueSoon;
     final shown = _shown;
     final count = _routines.length;
@@ -348,8 +349,7 @@ class _NextRunBanner extends StatelessWidget {
     final next = parseT(routine['next_run_at']);
     return Material(
       color: ThemeRoles.selectedFill(context),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.innerOf(context))),
+      shape: context.style.shape(AppShape.innerOf(context)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -411,8 +411,7 @@ class _Empty extends StatelessWidget {
             height: 72,
             decoration: ShapeDecoration(
                 color: ThemeRoles.wellFill(context),
-                shape: RoundedRectangleBorder(
-                    borderRadius: AppShape.borderRadius(context, AppShape.inner))),
+                shape: context.style.shapeOf(context.corners(AppShape.inner))),
             child: Icon(icon, size: context.iconSize(34), color: ThemeRoles.wellInk(context)),
           ),
           SizedBox(height: context.space(16)),
@@ -433,8 +432,3 @@ class _Empty extends StatelessWidget {
     );
   }
 }
-
-// ── form dialog ────────────────────────────────────────────────────────────
-
-// ── formatting helpers ──────────────────────────────────────────────────────
-

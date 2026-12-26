@@ -153,11 +153,11 @@ class _DockButtonState extends State<_DockButton> {
                 curve: Curves.easeOutBack,
                 width: s,
                 height: s,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: widget.selected
                       ? scheme.primary
                       : context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: _dockWellRadius(context, s),
+                  shape: context.style.shapeOf(_dockWellRadius(context, s)),
                 ),
                 child: Icon(widget.icon,
                     size: s * .5,
@@ -284,15 +284,13 @@ class _DockToolState extends State<_DockTool> {
                               curve: Curves.easeOutBack,
                               child: Material(
                                 color: scheme.inverseSurface,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: _dockWellRadius(
+                                shape: context.style.shapeOf(_dockWellRadius(
                                     context,
-                                    18),
-                                ),
+                                    18)),
                                 child: InkWell(
-                                  borderRadius: _dockWellRadius(
+                                  customBorder: context.style.shapeOf(_dockWellRadius(
                                     context,
-                                    18),
+                                    18)),
                                   onTap: widget.onClose,
                                   child: Padding(
                                     padding: context.insets(const EdgeInsets.all(2)),
@@ -317,8 +315,8 @@ class _DockToolState extends State<_DockTool> {
                         ? 18
                         : (widget.count.clamp(1, 3) * 6.0 + 2),
                     height: 4,
-                    decoration: BoxDecoration(
-                      borderRadius: context.corners(2),
+                    decoration: ShapeDecoration(
+                      shape: context.style.shapeOf(context.corners(2)),
                       color: widget.selected ? scheme.primary : null,
                     ),
                     child: widget.selected

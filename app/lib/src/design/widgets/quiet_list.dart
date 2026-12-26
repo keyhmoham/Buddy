@@ -32,7 +32,7 @@ class QuietList extends StatelessWidget {
     return _WideIcons(
       wide: wide,
       child: ListCard(
-        inset: inset ?? (wide ? 44 : 36) + context.metrics.rowGap,
+        inset: inset ?? (wide ? context.metrics.avatar : 36) + context.metrics.rowGap,
         children: children,
       ),
     );
@@ -91,7 +91,7 @@ class QuietTile extends StatelessWidget implements SubtitledRow {
         ? null
         : danger
         ? Icon(icon, size: context.iconSize(20), color: p.danger)
-        : IconTile(icon, size: line.isEmpty ? 36 : 44, warning: warning);
+        : IconTile(icon, size: line.isEmpty ? 36 : null, warning: warning);
     if (wide && lead != null) lead = SizedBox(width: 44, child: Center(child: lead));
     final row = AppRow(
       title: label,

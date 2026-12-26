@@ -35,17 +35,6 @@ mixin DeskApi on BuddyApi, AgentsApi {
     return ((resp.body as Map?)?['reply'] as String?) ?? '';
   }
 
-  /// Store the default desk-widget DSL of an app (used as a fallback when
-  /// its backend VM cannot answer a live widget ask).
-  Future<void> setBotWidget(String botId, String dsl) async {
-    await putBotEntity(botId, BotEntityKeys.widgetDsl, dsl);
-  }
-
-  /// Read the stored default desk-widget DSL of an app.
-  Future<String> fetchBotWidget(String botId) async {
-    return fetchBotEntity(botId, BotEntityKeys.widgetDsl);
-  }
-
   /// Fire-and-forget packet to a user or bot.
   Future<String> sendPacket(String toId, String body,
       {String payload = ''}) async {
@@ -94,9 +83,5 @@ mixin DeskApi on BuddyApi, AgentsApi {
     final resp =
         await client.call('bots', 'frontend_get', body: {'bot': botId});
     return ((resp.body as Map?)?['frontend'] as String?) ?? '';
-  }
-
-  Future<void> setBotFrontend(String botId, String frontend) async {
-    await putBotEntity(botId, BotEntityKeys.frontend, frontend);
   }
 }

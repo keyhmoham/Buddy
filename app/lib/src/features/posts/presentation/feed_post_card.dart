@@ -194,7 +194,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   Expanded(
                       child: InkWell(
                     onTap: post.authorId.isEmpty ? null : _openAuthor,
-                    borderRadius: context.corners(12),
+                    customBorder: context.style.shapeOf(context.corners(12)),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -209,7 +209,6 @@ class _FeedPostCardState extends State<FeedPostCard> {
                               Icon(AppIcons.badgeCheck,
                                   size: context.iconSize(16), color: scheme.primary),
                             ],
-                            
                           ]),
                           SizedBox(height: context.space(1)),
                           Text(

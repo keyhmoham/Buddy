@@ -150,7 +150,7 @@ mixin _RoomChatAttaching on _RoomChatBase {
     final p = context.palette;
     return InkWell(
       onTap: onTap,
-      borderRadius: AppShape.borderRadius(context, 16),
+      customBorder: context.style.shapeOf(context.corners(16)),
       child: Padding(
         padding: context.insets(const EdgeInsets.symmetric(vertical: 4)),
         child: Column(
@@ -159,9 +159,9 @@ mixin _RoomChatAttaching on _RoomChatBase {
             Container(
               width: 56,
               height: 56,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: p.soft,
-                borderRadius: context.corners(AppShape.inner),
+                shape: context.style.shapeOf(context.corners(AppShape.inner)),
               ),
               child: Icon(icon, color: p.onSoft, size: context.iconSize(22)),
             ),
@@ -288,15 +288,15 @@ mixin _RoomChatAttaching on _RoomChatBase {
     return Container(
       width: 160,
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: AppShape.borderRadius(context, 12),
+        shape: context.style.shapeOf(context.corners(12)),
       ),
       child: Row(
         children: [
           if (d.bytes.isNotEmpty && d.mime.startsWith('image/'))
-            ClipRRect(
-              borderRadius: context.corners(6),
+            CornerClip(
+              corners: context.corners(6),
               child: Image.memory(
                 d.bytes,
                 width: 30,

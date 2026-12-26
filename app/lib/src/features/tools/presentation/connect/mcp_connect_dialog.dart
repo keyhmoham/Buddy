@@ -11,6 +11,7 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../../domain/models/mcp_directory.dart';
 import 'mcp_sign_in.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Asks the person to connect their own account to the tool [botId] in the
 /// project [spaceId]: sign in with the provider (OAuth), with an OAuth client
@@ -309,9 +310,9 @@ class _McpConnectDialogState extends State<McpConnectDialog> {
                   SizedBox(height: context.space(8)),
                   Container(
                     padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6)),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: context.surfaceColor(SurfaceRole.inset),
-                      borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
+                      shape: context.style.shape(AppShape.innerOf(context)),
                     ),
                     child: Row(
                       children: [

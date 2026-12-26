@@ -6,6 +6,7 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
 import '../../../../design/tokens/design_palette.dart';
 import '../../../../design/tokens/theme_roles.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// The conversation could not be read: why, and a way to ask again.
 class MessagesFailed extends StatelessWidget {
@@ -64,9 +65,9 @@ class NoMessages extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: ThemeRoles.wellFill(context),
-                borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
+                shape: context.style.shape(AppShape.innerOf(context)),
               ),
               child: Icon(
                 AppIcons.messagesSquare,
@@ -127,7 +128,7 @@ class EditedLabel extends StatelessWidget {
       message: context.l10n.viewEditHistory,
       child: InkWell(
         onTap: onTap,
-        borderRadius: context.corners(6),
+        customBorder: context.style.shapeOf(context.corners(6)),
         child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 2, vertical: 1)),
           child: label,
@@ -146,9 +147,9 @@ class AiTag extends StatelessWidget {
     final p = context.palette;
     return Container(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 5)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: p.soft,
-        borderRadius: context.corners(6),
+        shape: context.style.shapeOf(context.corners(6)),
       ),
       child: Text(
         'AI',

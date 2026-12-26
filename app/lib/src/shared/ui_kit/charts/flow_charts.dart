@@ -7,13 +7,13 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../data_widgets.dart' show Pill;
 import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
 import 'viz_canvas.dart';
+import '../../../design/theme/shapes.dart';
 
 String? _s(Object? v) => v == null ? null : '$v';
 
@@ -59,7 +59,7 @@ class FunnelChart extends StatelessWidget {
                 ),
               ),
             InkWell(
-              borderRadius: AppShape.borderRadius(context, 16),
+              customBorder: context.style.shapeOf(context.corners(16)),
               onTap: onSelect == null ? null : () => onSelect!({'index': i, 'row': rows[i], 'label': label, 'value': v}),
               child: Padding(
                 padding: context.insets(const EdgeInsets.symmetric(vertical: 4, horizontal: 2)),
@@ -83,9 +83,9 @@ class FunnelChart extends StatelessWidget {
                         builder: (context, t, _) => Container(
                           width: math.max(12, w * t),
                           height: 28,
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: Color.lerp(base, p.tonal(base, 2), n / math.max(1, stages.length - 1) * 0.7),
-                            borderRadius: context.corners(14),
+                            shape: context.style.shapeOf(context.corners(14)),
                           ),
                         ),
                       ),

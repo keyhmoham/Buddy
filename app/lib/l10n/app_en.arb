@@ -4,14 +4,6 @@
   "@languageTitle": {
     "description": "Settings: caption of the language picker."
   },
-  "languageSystem": "System default",
-  "@languageSystem": {
-    "description": "Settings: follow the device language."
-  },
-  "languageHint": "Persian switches the whole app to right-to-left.",
-  "@languageHint": {
-    "description": "Settings: help text under the language picker."
-  },
   "accountId": "Account ID",
   "userOrAdmin": "user or admin",
   "creditsShownToTheUser": "Credits shown to the user",
@@ -135,8 +127,6 @@
   "enterAWholeNumber": "Enter a whole number",
   "enterANumber": "Enter a number",
   "enterAValidEmailAddress": "Enter a valid email address",
-  "noRecordsReturned": "No records returned.",
-  "noRecords": "No records",
   "item": "Item {value}",
   "@item": {
     "placeholders": {
@@ -149,8 +139,6 @@
   "cancel": "Cancel",
   "closeNotifications": "Close notifications",
   "notifications": "Notifications",
-  "mentionsRepliesAndUpdates": "Mentions, replies and updates",
-  "projectInvitationsWaitingOnYou": "Project invitations waiting on you",
   "couldNotLoad": "Could not load",
   "notificationsCouldNotBeLoadedTry": "Notifications could not be loaded. Try again shortly.",
   "youReAllCaughtUp": "You''re all caught up",
@@ -309,12 +297,8 @@
   "publishing": "Publishing…",
   "publish": "Publish",
   "yourPosts": "Your posts",
-  "signalStream": "Signal stream",
-  "yourPublishedPosts": "Your published posts",
-  "filterPosts": "Filter posts",
   "noPostsYet": "No posts yet",
   "publishYourFirstSignalAbove": "Publish your first signal above.",
-  "shareProfile": "Share profile",
   "edit": "Edit",
   "posts": "Posts",
   "bots": "Bots",
@@ -329,15 +313,9 @@
     }
   },
   "store": "Store",
-  "decillionStore": "Decillion Store",
-  "agentsAppsAndThemesInOne": "Agents, apps, and themes in one storefront",
-  "myBots": "My bots",
   "market": "Market",
   "themes": "Themes",
   "wallet": "Wallet",
-  "balanceUsage": "Balance · Usage",
-  "creditsPurchasesAndWhatEachProject": "Credits, purchases and what each project spent",
-  "topUp": "Top up",
   "usage": "Usage",
   "devices": "Devices",
   "developerApi": "Developer API",
@@ -353,26 +331,12 @@
       }
     }
   },
-  "customizeAvatar": "Customize avatar",
-  "allowedAndAlwaysAllowedFromNow": "Allowed, and always allowed from now on",
-  "allowedOnce": "Allowed once",
   "refused": "Refused",
-  "noAnswerInTimeNotDone": "No answer in time: not done",
-  "canceled": "Canceled",
   "allowed": "Allowed",
   "expired": "Expired",
   "needsYou": "Needs you",
   "waiting": "Waiting",
   "to": "To ",
-  "askedByTheRule": "Asked by the rule {rule}",
-  "@askedByTheRule": {
-    "placeholders": {
-      "rule": {}
-    }
-  },
-  "waitingOnThePersonThisAgent": "Waiting on the person this agent works for.",
-  "allowOnce": "Allow once",
-  "alwaysAllow": "Always allow",
   "refuse": "Refuse",
   "forLabel": "For {site}",
   "@forLabel": {
@@ -689,8 +653,6 @@
   "decisionsUseTheFastModelBelow": "Decisions use the fast model below together with each agent’s own model.",
   "pickAProviderAndModelBelow": "Pick a provider and model below to turn it on. Until then every agent decides with its own model.",
   "everyAgentDecidesWithItsOwn": "Every agent decides with its own model.",
-  "autoApproveLowRiskCalls": "Auto-approve low-risk calls",
-  "everyOtherActionStillWaitsFor": "Every other action still waits for a person; approvals are written to the work log.",
   "agentsMakeImagesThroughThePlatform": "Agents make images through the platform''s image function, never with their own chat model, so any agent can make images. Mark a model \"Image\" on the Models page to offer it here.",
   "imagesAreMadeWithTheModel": "Images are made with the model below and charged at its prices on the Models page.",
   "pickAProviderAndModelBelow2": "Pick a provider and model below to turn it on. Until then agents cannot make images.",
@@ -1553,13 +1515,7 @@
       }
     }
   },
-  "chooseProject": "Choose project",
   "change": "Change",
-  "platformAdminsSpace": "Platform admins space",
-  "everyPlatformAdminIsAddedTo": "Every platform admin is added to this project automatically, now and whenever someone is made an admin. Its agents and apps can read the platform database when they work for an admin.",
-  "theChosenProjectWasDeletedChoose": "The chosen project was deleted. Choose another one.",
-  "noProjectChosenAdminsAreNot": "No project chosen. Admins are not added anywhere.",
-  "stopUsingAnAdminsSpace": "Stop using an admins space?",
   "stop": "Stop",
   "unknown": "Unknown",
   "openReports": "Open reports",
@@ -1981,20 +1937,13 @@
       "e": {}
     }
   },
-  "anAssistantWithItsOwnModel": "An assistant with its own model",
   "app": "App",
-  "aBackendAndTheFrontendIt": "A backend and the frontend it is used through",
-  "yourAgentsAndAppsCreateRun": "Your agents and apps — create, run, refine",
-  "noAgentsYet2": "No agents yet",
   "spinUpAnAssistantWithIts": "Spin up an assistant with its own model and skills.",
   "total": "Total",
   "running": "Running",
-  "noAppsYet": "No apps yet",
-  "buildABackendAndTheFrontend": "Build a backend and the frontend people use it through.",
   "managed": "Managed",
   "installed": "Installed",
   "stopped": "Stopped",
-  "agentPicture": "agent picture",
   "chat": "Chat",
   "appPicture": "app picture",
   "itsNameAndWhatPeopleAnd": "Its name and what people and agents read about it.",
@@ -2164,14 +2113,7 @@
   "noted": "Noted.",
   "voiceIsNotSetUpOn": "Voice is not set up on this node. Ask an admin to enable speech and transcription under Admin → AI → Voice.",
   "couldnTPlayTheSpokenAnswer": "Couldn’t play the spoken answer. Its text is on screen.",
-  "couldnTThatTryAgain": "Couldn’t {value} that. Try again.",
-  "@couldnTThatTryAgain": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "couldnTStartListening": "Couldn’t start listening.",
-  "tapConfirmOnTheScreenTo": "Tap Confirm on the screen to go ahead.",
   "couldnTSendThatTapTo": "Couldn’t send that. Tap to try again.",
   "noAnswerCameTapToTry": "No answer came. Tap to try again.",
   "balanceCapsAndHowToCall": "Balance, caps and how to call the API",
@@ -2645,13 +2587,6 @@
     }
   },
   "runAgain": "Run again",
-  "yesGoAhead": "Yes, go ahead",
-  "needsYourGoAhead": "{agent} needs your go-ahead",
-  "@needsYourGoAhead": {
-    "placeholders": {
-      "agent": {}
-    }
-  },
   "answer": "Answer {agent}",
   "@answer": {
     "placeholders": {
@@ -2911,7 +2846,6 @@
       "platformName": {}
     }
   },
-  "yourAgentsCanNoLongerRead": "Your agents can no longer read this chat.",
   "agentDesk": "Agent desk · {title}",
   "@agentDesk": {
     "placeholders": {
@@ -2938,10 +2872,7 @@
       "value2": {}
     }
   },
-  "yourAgentsMayReadThisChat": "Your agents may read this chat",
-  "agentsHaveNoAccessToThis": "Agents have no access to this chat",
   "agentDesk2": "Agent desk",
-  "stopAgentsReadingThisChat": "Stop agents reading this chat",
   "clearWhatIAskedAgentsHere": "Clear what I asked agents here",
   "sayHelloOn": "Say hello on {platformName}.",
   "@sayHelloOn": {
@@ -3017,7 +2948,6 @@
   "messengersAreNotAvailable": "Messengers are not available",
   "messengersAreOffOnThisNode": "This Decillion node has no messengers switched on, or it could not be reached.",
   "yourAccounts": "Your accounts",
-  "theirChatsAreInYourChats": "Their chats are in your Chats tab. Disconnecting deletes nothing from the messenger.",
   "signInAgain": "Sign in again",
   "addAMessenger": "Add a messenger",
   "onceConnectedAMessengerSChats": "Once connected, a messenger''s chats appear in your Chats tab beside your agents, people and rooms.",
@@ -3037,7 +2967,6 @@
     }
   },
   "notAvailable": "Not available.",
-  "connectYourAccountsTheirChatsJoin": "Connect your accounts. Their chats join your Chats tab.",
   "messengersAreNotAvailableOnThis": "Messengers are not available on this server.",
   "followTheStepsToConnectYour": "Follow the steps to connect your account.",
   "linkThisAppAsADevice": "Link this app as a device: scan a QR code in WhatsApp (Settings → Linked devices), or enter a pairing code on your phone.",
@@ -3104,7 +3033,6 @@
   "useAsDraft": "Use as draft",
   "sendAsMe": "Send as me…",
   "answer3": "Answer",
-  "noneOfYourConnectedMessengersCan": "None of your connected messengers can start a chat from here.",
   "theChatWasMadeItWill": "The chat was made. It will appear in a moment.",
   "newMessengerChat": "New messenger chat",
   "messageSomeoneOnOneOfYour": "Message someone on one of your connected messengers.",
@@ -3280,7 +3208,6 @@
       "name": {}
     }
   },
-  "groupInfo": "Group info",
   "leaveGroup": "Leave group",
   "invited": "Invited",
   "editGroup": "Edit group",
@@ -3355,7 +3282,6 @@
     }
   },
   "location": "Location",
-  "theCodeDoesNotMatchIts": "the code does not match its hash",
   "identity": "Identity",
   "emailStatus": "Email status",
   "verified": "Verified",
@@ -3547,56 +3473,11 @@
   "solana": "Solana",
   "bitcoin": "Bitcoin",
   "walletAddress": "Wallet address",
-  "closeTalentRequests": "Close talent requests",
   "development": "Development",
   "design": "Design",
   "marketing": "Marketing",
   "community": "Community",
   "research": "Research",
-  "postedHiringPartnersCanNowSee": "Posted. Hiring partners can now see it.",
-  "deleteThisRequest": "Delete this request?",
-  "isRemovedForGood": "“{title}” is removed for good.",
-  "@isRemovedForGood": {
-    "placeholders": {
-      "title": {}
-    }
-  },
-  "hireTalent": "Hire talent",
-  "postAJobHiringPartnersRead": "Post a job; hiring partners read the open ones",
-  "newRequest": "New request",
-  "couldNotLoadRequests": "Could not load requests: {error}",
-  "@couldNotLoadRequests": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "noRequestsYet2": "No requests yet",
-  "describeTheWorkYouNeedHiring": "Describe the work you need: hiring partners see it and contact you.",
-  "requestOptions": "Request options",
-  "takenDownByAdmins": "Taken down by admins",
-  "partnersNoLongerSeeThisRequest": "Partners no longer see this request.",
-  "describeTheWorkIn50To": "Describe the work in 50 to 5,000 characters ({description} so far).",
-  "@describeTheWorkIn50To": {
-    "placeholders": {
-      "description": {
-        "type": "num"
-      }
-    }
-  },
-  "enterABudgetInUsDollars": "Enter a budget in US dollars, up to $1,000,000.",
-  "nameTheCompanyOrProject2": "Name the company or project (2 to 80 characters).",
-  "newRequestForTalent": "New request for talent",
-  "seniorFlutterDeveloperForASocial": "Senior Flutter developer for a social app",
-  "whatYouNeed": "What you need",
-  "theWorkTheSkillsItTakes": "The work, the skills it takes and how you will work together (at least 50 characters).",
-  "inUsDollars": "In US dollars",
-  "companyOrProject": "Company or project",
-  "timelineOptional": "Timeline (optional)",
-  "skillsOptional": "Skills (optional)",
-  "flutterGoPostgres": "Flutter, Go, Postgres",
-  "separatedByCommasUpTo10": "Separated by commas, up to 10.",
-  "yourNameAndEmailAreShared": "Your name and email are shared with hiring partners so they can contact you. The project you post from is not.",
-  "postRequest": "Post request",
   "thisVideoCannotBePlayedHere": "This video cannot be played here.",
   "thisAudioCannotBePlayedHere": "This audio cannot be played here.",
   "discardYourChanges": "Discard your changes?",
@@ -3740,7 +3621,6 @@
   "dark": "Dark",
   "accountSignIn": "Account & sign-in",
   "emailPasswordAndIdentity": "Email, password and identity",
-  "nameBioAndLinks": "Name, bio and links",
   "balanceAndPayments": "Balance and payments",
   "personalise": "Personalise",
   "appearance": "Appearance",
@@ -3752,9 +3632,7 @@
     }
   },
   "agentsActions": "Agents & actions",
-  "confirmationsCurrencyLimits": "Confirmations, currency, limits",
   "approvals": "Approvals",
-  "pendingPermissionRequests": "Pending permission requests",
   "connections": "Connections",
   "servicesAppsAndWallets": "Services, apps and wallets",
   "whatsappTelegramSignalAndMore": "WhatsApp, Telegram, Signal and more",
@@ -3777,22 +3655,14 @@
   "peopleRoomsMoneyAndTheNode": "People, rooms, money and the node",
   "signInToManageYourAccount": "Sign in to manage your account.",
   "mode": "Mode",
-  "themePack": "Theme pack",
-  "browseThemesInStore": "Browse themes in Store",
   "textSize": "Text size",
-  "theQuickBrownFoxJumpsOver2": "The quick brown fox jumps over the lazy dog.",
-  "motionNumbers": "Motion & numbers",
   "reduceMotion": "Reduce motion",
-  "useSimplerInterfaceTransitions": "Use simpler interface transitions",
   "compactNumbers": "Compact numbers",
-  "show12kInsteadOf1": "Show 1.2K instead of 1,200",
   "connectedApps": "Connected apps",
   "safety": "Safety",
   "agentsAlwaysAskFirstWhenA": "Agents always ask first when a rule here says so.",
   "confirmSensitiveActions": "Confirm sensitive actions",
   "askBeforeAnAgentTakesA": "Ask before an agent takes a sensitive action",
-  "approveNewPermissions": "Approve new permissions",
-  "askBeforeAnAgentGetsA": "Ask before an agent gets a new capability",
   "defaults": "Defaults",
   "currency": "Currency",
   "usd": "USD $",
@@ -4032,34 +3902,6 @@
   "allowTheMicrophoneForBuddyTo": "Allow the microphone for Buddy to dictate.",
   "dictate": "Dictate",
   "stopAndWriteItDown": "Stop and write it down",
-  "todaySBrief": "Today''s brief",
-  "needYou": "{needsYou} need{value} you",
-  "@needYou": {
-    "placeholders": {
-      "needsYou": {
-        "type": "num"
-      },
-      "value": {}
-    }
-  },
-  "inMotion": "{working} in motion",
-  "@inMotion": {
-    "placeholders": {
-      "working": {
-        "type": "num"
-      }
-    }
-  },
-  "nothingWaitingTapForYourBoard": "Nothing waiting · tap for your board",
-  "waitingOnYou": "Waiting on you",
-  "agentsAskBeforeTheySendPay": "Agents ask before they send, pay, sign or delete, or as your policy says.",
-  "nothingIsWaiting": "Nothing is waiting.",
-  "alwaysAllowed": "Always allowed",
-  "whatYouLetAnAgentDo": "What you let an agent do without asking again, and where.",
-  "noStandingGrants": "No standing grants.",
-  "nothingIsWaiting2": "Nothing is waiting",
-  "youAreAllCaughtUp": "You are all caught up.",
-  "noStandingGrants2": "No standing grants",
   "theSecretIsShownOnlyNow": "The secret is shown only now.",
   "everyMin": "every {interval_minutes} min",
   "@everyMin": {
@@ -4177,56 +4019,14 @@
   },
   "closeTasks": "Close tasks",
   "tasks": "Tasks",
-  "needYouWorking": "{needsYou} need{value} you · {working} working",
-  "@needYouWorking": {
-    "placeholders": {
-      "needsYou": {
-        "type": "num"
-      },
-      "value": {},
-      "working": {
-        "type": "num"
-      }
-    }
-  },
-  "inMotionSuggested": "{working} in motion · {suggested} suggested",
-  "@inMotionSuggested": {
-    "placeholders": {
-      "working": {
-        "type": "num"
-      },
-      "suggested": {
-        "type": "num"
-      }
-    }
-  },
-  "whatYourAgentsAreDoingAnd": "What your agents are doing and what needs you",
   "look": "Look",
   "lookNow": "Look now",
-  "quietBoard": "Quiet board",
-  "onTheBoard": "{total} on the board",
-  "@onTheBoard": {
-    "placeholders": {
-      "total": {
-        "type": "num"
-      }
-    }
-  },
   "working2": "Working",
   "suggested": "Suggested",
   "nothingInThisView": "Nothing in this view",
-  "aClearBoard": "A clear board",
-  "tryAnotherFilterOrLookFor": "Try another filter, or look for new suggestions.",
   "yourAgentsSuggestTasksHereAs": "Your agents suggest tasks here as they notice things, and every task you start shows its progress.",
-  "yourBrief": "Your brief · {value}",
-  "@yourBrief": {
-    "placeholders": {
-      "value": {}
-    }
-  },
   "today": "Today",
   "allDay": "All day",
-  "aQuietDayNothingNeedsYou": "A quiet day: nothing needs you.",
   "resolve": "Resolve",
   "responsibilities": "Responsibilities",
   "demonstrations": "Demonstrations",
@@ -4258,90 +4058,11 @@
     }
   },
   "theAgentsHoldTheComputer": "The agents hold the computer.",
-  "couldNotLoadPolicy": "Could not load policy",
-  "actionPolicy": "Action policy",
-  "theDefaultPolicyIsInEffect": "The default policy is in effect: it asks before sending, paying, signing or deleting, and lets work started on its own only read.",
-  "thisScopeHasItsOwnPolicy": "This scope has its own policy.",
-  "oneCelRulePerLineA": "One CEL rule per line. A match refuses the action.",
-  "aMatchAsksThePersonAllow": "A match asks the person (Allow once, Always allow, Refuse).",
-  "aMatchAllowsTheActionNothing": "A match allows the action. Nothing matching: refused.",
-  "savePolicy": "Save policy",
-  "startFromTheDefault": "Start from the default",
-  "tryAnAction": "Try an action",
-  "dryRunASampleRequestAgainst": "Dry-run a sample request against the rules above.",
   "tool": "Tool",
   "effect": "Effect",
-  "startedBy": "Started by",
-  "commandOptional": "Command (optional)",
   "decide": "Decide",
-  "theFirstRows": " (the first {cap} rows)",
-  "@theFirstRows": {
-    "placeholders": {
-      "cap": {
-        "type": "num"
-      }
-    }
-  },
-  "exportedRows": "Exported {rows} rows{note}",
-  "@exportedRows": {
-    "placeholders": {
-      "rows": {
-        "type": "num"
-      },
-      "note": {}
-    }
-  },
-  "savedRowsTo": "Saved {rows} rows{note} to {saved}",
-  "@savedRowsTo": {
-    "placeholders": {
-      "rows": {
-        "type": "num"
-      },
-      "note": {},
-      "saved": {}
-    }
-  },
-  "auditTrail": "Audit trail",
-  "everyAgentActionWhoStartedIt2": "Every agent action, who started it and what was decided.",
-  "exportCsv": "Export CSV",
   "decision": "Decision",
-  "anyDecision": "Any decision",
-  "initiator": "Initiator",
-  "anyInitiator": "Any initiator",
-  "unattendedOnly": "Unattended only",
-  "nothingRecorded": "Nothing recorded",
-  "nothingMatchesThisFilterYet": "Nothing matches this filter yet.",
-  "startedBy2": "started by {value}",
-  "@startedBy2": {
-    "placeholders": {
-      "value": {}
-    }
-  },
-  "ofLabel": "{value}–{count} of {total}",
-  "@ofLabel": {
-    "placeholders": {
-      "value": {
-        "type": "num"
-      },
-      "count": {
-        "type": "num"
-      },
-      "total": {
-        "type": "num"
-      }
-    }
-  },
-  "networkAccess": "Network access",
-  "whereThisProjectSComputerMay": "Where this project’s computer may connect.",
   "hosts": "Hosts",
-  "onePerLineApiExampleCom": "One per line: api.example.com, or *.example.com for its subdomains",
-  "alwaysReachable": "Always reachable: {value}",
-  "@alwaysReachable": {
-    "placeholders": {
-      "value": {}
-    }
-  },
-  "onlyTheProjectSOwnerChanges": "Only the project’s owner changes this.",
   "eGStripeKey": "e.g. stripe_key",
   "valueOf": "Value of {name}",
   "@valueOf": {
@@ -4687,7 +4408,6 @@
     }
   },
   "workspacePicture": "workspace picture",
-  "responsibilitiesDemonstrationsTheComputerIts": "Responsibilities, demonstrations, the computer, its network, credentials, policy and audit",
   "publicWorkspace": "Public workspace",
   "anyoneCanDiscoverAndJoinPrivate": "Anyone can discover and join. Private spaces require an invite.",
   "onlyTheWorkspaceOwnerCanChange": "Only the workspace owner can change visibility.",
@@ -4981,7 +4701,6 @@
   "asleepWakesWhenOpened": "Asleep · wakes when opened",
   "linkCopied": "Link copied",
   "createAProjectAddAgentsAnd": "Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.",
-  "confirmAction": "Confirm action",
   "thisApp2": "this app",
   "connectYourAccount2": "Connect your {account} account",
   "@connectYourAccount2": {
@@ -5164,7 +4883,6 @@
     }
   },
   "appsGiveThisSpaceSAgents": "Apps give this space’s agents and people new abilities. Search the directory, and one that runs with your own account asks you to sign in at its own website, once.",
-  "findAnApp": "Find an app",
   "onThisNode": "On this node",
   "everyAvailableAppIsAlreadyHere": "Every available app is already here.",
   "signInWithYourOwnAccount": "Sign in with your own account",
@@ -5257,7 +4975,6 @@
   "thatAppAnsweredButNotAs": "That app answered, but not as an MCP server. It may have moved: try another.",
   "theMcpDirectoryCouldNotBe": "The MCP directory could not be reached just now.",
   "theMcpDirectoryIsNotSet": "The MCP directory is not set up on this node yet. An administrator adds a Glama API key. You can still connect an app by its address below.",
-  "searchAppsGithubTicketsPayments": "Search apps (GitHub, tickets, payments…)",
   "nothingIsListedForThisFilter": "Nothing is listed for this filter.",
   "noMatchingAppsTryADifferent": "No matching apps. Try a different word, or connect the app by its address below.",
   "showMore": "Show more",
@@ -5284,66 +5001,20 @@
   "itNeedsAUsernameAndPassword": "It needs a username and password from the app. You enter them once.",
   "noSignInItWorksAs": "No sign-in: it works as soon as it is added.",
   "notAnsweringLately": "Not answering lately",
-  "noSignIn": "No sign-in",
   "theToolReportedAnError": "the tool reported an error",
   "widget": "Widget",
-  "buddyBrainByAvatarSkin": "buddy.brain.by.{userId}.avatar.skin",
-  "@buddyBrainByAvatarSkin": {
-    "placeholders": {
-      "userId": {}
-    }
-  },
-  "buddyBrainByAvatarHair": "buddy.brain.by.{userId}.avatar.hair",
-  "@buddyBrainByAvatarHair": {
-    "placeholders": {
-      "userId": {}
-    }
-  },
-  "buddyBrainByAvatarAccent": "buddy.brain.by.{userId}.avatar.accent",
-  "@buddyBrainByAvatarAccent": {
-    "placeholders": {
-      "userId": {}
-    }
-  },
   "crop": "Crop",
   "waves": "Waves",
   "fluff": "Fluff",
   "sweep": "Sweep",
   "silver": "Silver",
-  "closeAvatar": "Close avatar",
-  "n3dCompanionLook": "3D companion look",
-  "n3dAgentLook": "3D agent look",
-  "softClayStyleKeptOnThis": "Soft clay style — kept on this device.",
-  "personal3dLookOnlyYouSee": "Personal 3D look — only you see this.",
-  "skin": "Skin",
   "hair": "Hair",
   "accent": "Accent",
-  "couldNotOpenDecillionAssistant": "Could not open Decillion assistant: {e}",
-  "@couldNotOpenDecillionAssistant": {
-    "placeholders": {
-      "e": {}
-    }
-  },
   "decillionAssistant": "Decillion assistant",
   "couldNotLoadSpaces": "Could not load spaces",
-  "yourDesk": "Your desk",
-  "openTheToolboxAndPlaceA": "Open the toolbox and place a pinned window from any space. Drag it anywhere on this desk.",
   "toolbox": "Toolbox",
-  "placedWindowsShowUpHere": "Placed windows show up here",
-  "pinnedWindowsFromEverySpaceAnd": "Pinned windows from every space and room",
-  "searchPinsAndSpaces": "Search pins and spaces",
   "noSpacesYet": "No spaces yet",
-  "lookingForPinnedWindows": "Looking for pinned windows…",
-  "noPinnedWindows": "No pinned windows",
-  "open3": "Open {name}",
-  "@open3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "addWidget": "Add widget",
   "place": "Place",
-  "onYourDesk": "On your desk",
   "openImage": "Open image",
   "shareYourAnalysis": "Share your analysis…",
   "postPublished": "Post published",
@@ -5357,7 +5028,6 @@
     }
   },
   "nothingHereYetFollowPeopleOr": "Nothing here yet — follow people or join spaces to fill your feed.",
-  "searchPeopleAgentsPosts": "Search people, agents, posts…",
   "peopleAgentsYourSpaces": "People, agents & your spaces",
   "tryADifferentSearchOrTab": "Try a different search or tab",
   "couldNotPostYourComment": "Could not post your comment: {e}",
@@ -5577,13 +5247,6 @@
   "selectAChat": "Select a chat",
   "yourPersonalSandbox": "Your personal sandbox",
   "appResultsAndYourComputerOpen": "App results and your computer open here. This desk is yours in this chat.",
-  "closeRoom": "Close room",
-  "couldNotAddAgent": "Could not add agent: {e}",
-  "@couldNotAddAgent": {
-    "placeholders": {
-      "e": {}
-    }
-  },
   "theOtherParticipantCannotBeRemoved": "The other participant cannot be removed from this chat.",
   "couldNotRemove2": "Could not remove: {e}",
   "@couldNotRemove2": {
@@ -5591,12 +5254,6 @@
       "e": {}
     }
   },
-  "noOtherAgentsAreAvailableCreate": "No other agents are available. Create one in My bots or install from the market.",
-  "agentsYouAddHereAreYours": "Agents you add here are yours in this chat and use your personal sandbox.",
-  "appsYouInstallHereAreScoped": "Apps you install here are scoped to this chat in your personal sandbox.",
-  "closeFile": "Close file",
-  "nothingHereYet": "Nothing here yet",
-  "filesSharedInThisChatShow": "Files shared in this chat show up in these tabs.",
   "closeChat": "Close chat",
   "pinnedToTheTopOfYour": "Pinned to the top of your chats",
   "unpinned": "Unpinned",
@@ -5658,17 +5315,8 @@
   },
   "youBlockedThisChatUnblockIt": "You blocked this chat. Unblock it from the menu to write.",
   "youCanTReplyToThis": "You can''t reply to this chat.",
-  "messageDecillionAssistant": "Message Decillion assistant…",
-  "message4": "Message {title}…",
-  "@message4": {
-    "placeholders": {
-      "title": {}
-    }
-  },
   "yourPersonalAssistant": "Your personal assistant",
   "backToChats": "Back to chats",
-  "hideNavigation": "Hide navigation",
-  "showNavigation": "Show navigation",
   "endVoiceCall": "End voice call",
   "interrupt": "Interrupt",
   "talk": "Talk",
@@ -5687,10 +5335,7 @@
       "e": {}
     }
   },
-  "newMessengerGroup": "New messenger group",
-  "newSpace": "New space",
   "newRoomOrGroup": "New room or group",
-  "onYourMessengers": "On your messengers",
   "newChat": "New chat",
   "couldNotLoadChats": "Could not load chats",
   "noMatchingChats": "No matching chats",
@@ -5698,12 +5343,9 @@
   "noChatsYet": "No chats yet",
   "projectsYouBelongToShowUp": "Projects you belong to show up here.",
   "startOneWithAPersonOr": "Start one with a person or an agent.",
-  "peopleAgentsYourRooms": "People, agents & your rooms",
   "personal": "Personal",
   "hideRooms": "Hide rooms",
   "showRooms": "Show rooms",
-  "sayHi": "Say hi",
-  "agentIsWorking": "Agent is working…",
   "typing2": "typing…",
   "sayHello": "Say hello",
   "n1QuestionIsWaiting": "1 question is waiting",
@@ -5732,17 +5374,8 @@
     }
   },
   "decillionAssistantIsThinking": "Decillion assistant is thinking…",
-  "decillionAssistantProposes": "Decillion assistant proposes",
   "myTheme": "My theme",
-  "preview2": "Preview: {label} · {name}",
-  "@preview2": {
-    "placeholders": {
-      "label": {},
-      "name": {}
-    }
-  },
   "themeStudio": "Theme Studio",
-  "designLanguagesControlRecipesShellLayout": "Design languages · control recipes · shell layout",
   "controls": "Controls",
   "publishToStore": "Publish to Store",
   "submitForMarketplaceReview": "Submit for marketplace review",
@@ -5750,36 +5383,14 @@
   "saveTheme": "Save theme",
   "startFromBuiltin": "Start from builtin",
   "designLanguage": "Design language",
-  "presetsReshapeButtonsChipsInputsCards": "Presets reshape buttons, chips, inputs, cards, sheets, FABs and menus. Pick Custom to keep recipes and edit them in Controls.",
-  "partColours": "Part colours",
-  "byDefaultOneSettingsAccentColours": "By default one Settings accent colours every decorative UI part. Turn off Unified accent to give nav, feed, desk, and others their own accents. Status colours (success / warning / danger) stay semantic either way.",
-  "unifiedAccent": "Unified accent",
-  "allColouredPartsShareTheSelected": "All coloured parts share the selected palette accent",
-  "perPartOverridesAreActive": "Per-part overrides are active",
-  "uiComposition": "UI composition",
-  "disableBuiltInShellChromeSlots": "Disable built-in shell / chrome slots or attach Elpian panels (replace, before, after, wrap). Live programs use `code` / `program` with `Decillion.api(ns, action, body)` against the core client. New sections go in `ui.islands` (home tabs, profile, pages). Wrap trees may embed the built-in via `ThemeHostChild`.",
-  "disabledSlots": "Disabled slots",
-  "elpianPanelOnHomeYouExample": "Elpian panel on home.you (example)",
   "livePreview2": "Live preview",
-  "buttonRecipe": "Button recipe",
-  "cardRecipe": "Card recipe",
-  "toggleRecipe": "Toggle recipe",
-  "fabRecipe": "FAB recipe",
-  "inputRecipe": "Input recipe",
-  "chatBubbleRecipe": "Chat bubble recipe",
-  "tipUseTheJsonTabFor": "Tip: use the JSON tab for full richness — gradients, per-state hovered/pressed/selected styles, typography, iconography, extras slots, and global graphics (grain/sheen/vignette).",
-  "decillionThemeV1Json": "decillion.theme/v1 JSON",
   "applyJsonToDraft": "Apply JSON to draft",
   "primary": "Primary",
   "outline": "Outline",
   "chip": "Chip",
-  "inputField": "Input field",
-  "typedInThisLanguage": "Typed in this language",
-  "cardPanelChromeFollowsTheLanguage": "Card / panel chrome follows the language fill, radius and border.",
   "hexColour": "Hex colour",
   "apply": "Apply",
   "hex": "Hex",
-  "usingPaletteAccent": "Using palette accent",
   "radius": "Radius {value}",
   "@radius": {
     "placeholders": {
@@ -5799,13 +5410,6 @@
     }
   },
   "ink": "Ink",
-  "motionPressMs": "Motion · press {value} · {durationMs}ms",
-  "@motionPressMs": {
-    "placeholders": {
-      "value": {},
-      "durationMs": {}
-    }
-  },
   "glow": "Glow {value}",
   "@glow": {
     "placeholders": {
@@ -5838,22 +5442,10 @@
       "e": {}
     }
   },
-  "searchDecillionStore": "Search Decillion Store",
-  "discoverAgentsAndAppsOnDecillion": "Discover agents and apps on Decillion",
   "nothingPublishedHereYet": "Nothing published here yet",
   "appsAppearHereWhenCreatorsPublish": "Apps appear here when creators publish them.",
   "browseAgentsThenAddOneTo": "Browse agents, then add one to a workspace or a direct chat.",
-  "nothingInThisCategory": "Nothing in this category.",
-  "topCharts": "Top charts",
-  "moreToExplore": "More to explore",
-  "all2": "All {shelfNoun}",
-  "@all2": {
-    "placeholders": {
-      "shelfNoun": {}
-    }
-  },
   "couldnTLoadMoreTapTo": "Couldn''t load more. Tap to retry",
-  "addTo": "Add to",
   "addToASpace": "Add to a space",
   "chooseWhereShouldLiveAWorkspace": "Choose where {listingName} should live — a workspace or a direct chat.",
   "@chooseWhereShouldLiveAWorkspace": {
@@ -5889,20 +5481,7 @@
       "e": {}
     }
   },
-  "colorsGlassShapesAndShellLayout": "Colors, glass, shapes, and shell layout",
-  "includedWithDecillion": "Included with Decillion",
-  "swipeTheShelfApplyingOneRestyles": "Swipe the shelf. Applying one restyles the whole app.",
-  "fromTheStore": "From the store",
   "couldNotLoadThemes": "Could not load themes",
-  "pullToRetry": "{error} — pull to retry",
-  "@pullToRetry": {
-    "placeholders": {
-      "error": {}
-    }
-  },
-  "noPublishedThemesYet": "No published themes yet",
-  "createOneInThemeStudioOr": "Create one in Theme Studio, or ask the Decillion assistant to design one.",
-  "restyleTheWholeApp": "Restyle the whole app",
   "thePictureCouldNotBeStored": "The picture could not be stored",
   "downloadFailed2": "Download failed: {statusCode}",
   "@downloadFailed2": {
@@ -5968,20 +5547,10 @@
   "theServerDidNotAnswerIn2": "The server did not answer in time.",
   "theLoginWasStopped": "The login was stopped.",
   "thisTookTooLongStartAgain": "This took too long. Start again.",
-  "thePluginCouldNotBeLoaded": "The plugin {id} could not be loaded.",
-  "@thePluginCouldNotBeLoaded": {
-    "placeholders": {
-      "id": {}
-    }
-  },
-  "theStreamWasRefused": "The stream was refused.",
   "navigation": "Navigation",
   "topBar": "Top bar",
   "auth": "Auth",
   "selection": "Selection",
-  "identityMarks": "Identity marks",
-  "avatarHalos": "Avatar halos",
-  "chatBubbles": "Chat bubbles",
   "themePackExceedsBytes": "theme pack exceeds {themePackMaxBytes} bytes",
   "@themePackExceedsBytes": {
     "placeholders": {
@@ -5989,15 +5558,12 @@
     }
   },
   "materialExpressive": "Material Expressive",
-  "material3": "Material 3",
   "fluent": "Fluent",
   "cupertino": "Cupertino",
   "glass": "Glass",
   "flat": "Flat",
-  "denseModern": "Dense modern",
   "assistant": "Assistant",
   "advanced": "Advanced",
-  "defaultBuddyGlassAndMaterial3": "Default Buddy glass and Material 3 Expressive look.",
   "blue": "Blue",
   "violet": "Violet",
   "teal": "Teal",
@@ -6177,13 +5743,6 @@
       "time": {}
     }
   },
-  "adminsAlreadyInStayMembers": "Admins already in {project} stay members; new admins are no longer added.",
-  "@adminsAlreadyInStayMembers": {
-    "placeholders": {
-      "project": {}
-    }
-  },
-  "theProject": "the project",
   "reasonOnAPost": "{reason} · a post",
   "@reasonOnAPost": {
     "placeholders": {
@@ -6384,14 +5943,6 @@
       }
     }
   },
-  "dAgo2": "{inDays}d ago",
-  "@dAgo2": {
-    "placeholders": {
-      "inDays": {
-        "type": "num"
-      }
-    }
-  },
   "theFileIsEmpty": "the file is empty",
   "addAtLeastOneModel": "Add at least one model.",
   "apiKeyRequired": "API key required.",
@@ -6511,8 +6062,6 @@
   },
   "thisKindOfGroupNeedsA2": "This kind of group needs a username.",
   "thisKindOfGroupNeedsA3": "This kind of group needs a picture.",
-  "theTitleNeeds5To120": "The title needs 5 to 120 characters.",
-  "addAtMost10Skills": "Add at most 10 skills.",
   "hallRoom": "Hall room",
   "addFailed": "Add failed: {e}",
   "@addFailed": {
@@ -6608,12 +6157,6 @@
   "paper": "Paper",
   "kashi": "Kashi",
   "vazirmatn": "Vazirmatn",
-  "packColour": "{pack} colour",
-  "@packColour": {
-    "placeholders": {
-      "pack": {}
-    }
-  },
   "adminApi": "Admin API",
   "deleteForEveryone": "Delete for everyone",
   "edited2": "Edited",
@@ -6693,32 +6236,8 @@
   "whoMayVideoCallYou": "Who may video-call you",
   "whoMayVoiceCallYou": "Who may voice-call you",
   "credits2": "credits",
-  "unreadAcrossYourChats": "{count, plural, =1{1 unread across your chats} other{{count} unread across your chats}}",
-  "@unreadAcrossYourChats": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "roomsTag": "{count} ROOMS",
   "@roomsTag": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
-  "newCountChip": "{count} new",
-  "@newCountChip": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
-  "pendingCountChip": "{count} pending",
-  "@pendingCountChip": {
     "placeholders": {
       "count": {
         "type": "num"
@@ -6730,22 +6249,6 @@
   "room3": "ROOM",
   "agent3": "AGENT",
   "credit": "credit",
-  "newRepliesCount": "{count, plural, =1{1 new reply} other{{count} new replies}}",
-  "@newRepliesCount": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
-  "postsCountLabel": "{count, plural, =1{1 post} other{{count} posts}}",
-  "@postsCountLabel": {
-    "placeholders": {
-      "count": {
-        "type": "num"
-      }
-    }
-  },
   "youColonText": "You: {text}",
   "@youColonText": {
     "placeholders": {
@@ -6903,12 +6406,6 @@
   "muteChat": "Mute",
   "unmuteChat": "Unmute",
   "clearChatHere": "Clear this chat",
-  "clearChatHereMessage": "Hides the messages shown so far. They stay on {platform}.",
-  "@clearChatHereMessage": {
-    "placeholders": {
-      "platform": {}
-    }
-  },
   "clearAction": "Clear",
   "clearChatEmpties": "Empties this chat on {platform} for you only. The other people keep their copy. The chat stays in your list, empty.",
   "@clearChatEmpties": {
@@ -6946,7 +6443,6 @@
       "platform": {}
     }
   },
-  "agentsOnDeviceNote": "Agents never read a chat on this device by themselves: each question sends them only the messages shown with it.",
   "petYourCreature": "Your creature. Tap it.",
   "petGiveTap": "Give it a tap",
   "petSurprise": "Surprise me",
@@ -6966,7 +6462,6 @@
       "name": {}
     }
   },
-  "petCreature": "Creature",
   "petColorMint": "Mint",
   "petColorSky": "Sky",
   "petColorGrape": "Grape",
@@ -7014,8 +6509,6 @@
   "pinnedLabel": "Pinned",
   "sendLocation": "Location",
   "sendContact": "Contact",
-  "locationHint": "Latitude, longitude, or a map link",
-  "locationInvalid": "Could not read a place from that.",
   "placeName": "Name (optional)",
   "contactName": "Name",
   "contactPhone": "Phone number",
@@ -7024,7 +6517,6 @@
   "disappearWeek": "After 7 days",
   "disappearMonth": "After 30 days",
   "disappearQuarter": "After 90 days",
-  "openInMaps": "Open in maps",
   "scheduledFor": "Scheduled for {when}",
   "@scheduledFor": {
     "placeholders": {

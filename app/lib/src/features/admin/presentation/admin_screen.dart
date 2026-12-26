@@ -936,11 +936,7 @@ class AdminScreenState extends State<AdminScreen> {
                   child: Material(
                     color: context.surfaceColor(SurfaceRole.card),
                     clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppShape.innerOf(context)+ 4),
-                      side: context.surfaceEdge(SurfaceRole.card),
-                    ),
+                    shape: context.style.shape(AppShape.innerOf(context)+ 4, side: context.surfaceEdge(SurfaceRole.card)),
                     child: content,
                   ),
                 ),

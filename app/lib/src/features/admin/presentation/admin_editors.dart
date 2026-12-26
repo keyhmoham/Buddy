@@ -11,6 +11,7 @@ import '../../../design/widgets/skeleton.dart';
 import 'admin_cards.dart';
 import 'admin_format.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 /// The full-screen frame of a detail view: an avatar header, tabs, and
 /// the selected tab's content.
@@ -153,11 +154,11 @@ class AdminPageContentTag extends StatelessWidget {
     final tint = color ?? scheme.onSurfaceVariant;
     return Container(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 9, vertical: 4)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color == null
             ? context.surfaceColor(SurfaceRole.inset)
             : tint.withValues(alpha: .15),
-        borderRadius: context.corners(12),
+        shape: context.style.shapeOf(context.corners(12)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -217,11 +218,13 @@ Widget primaryCell(String primary, String secondary) => Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   mainAxisSize: MainAxisSize.min,
   children: [
-    AdminText(
-      primary,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(fontWeight: FontWeight.w700),
+    Builder(
+      builder: (context) => AdminText(
+        primary,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontWeight: context.weight(700)),
+      ),
     ),
     if (secondary.isNotEmpty)
       Builder(

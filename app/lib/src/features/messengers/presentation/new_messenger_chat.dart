@@ -11,24 +11,6 @@ import '../../../shared/app_dependencies.dart';
 import 'bridged_summary.dart';
 import 'platform_traits.dart';
 
-/// Starts a chat on a connected messenger: which messenger and account, and who.
-/// Returns the new chat as a row of the Chats list, or null when it was not made.
-Future<ChatSummary?> promptNewMessengerChat(BuildContext context, AppDependencies deps) async {
-  final repo = deps.messengers;
-  final api = deps.messengerApi;
-  if (repo == null || api == null) return null;
-  await repo.refreshPlatforms();
-  if (!context.mounted) return null;
-  final options = [for (final p in repo.platforms) if (p.startChat.supported && p.logins.isNotEmpty) p];
-  if (options.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.noneOfYourConnectedMessengersCan)));
-    return null;
-  }
-  final pick = await showNewMessengerChatForm(context, options);
-  if (pick == null || !context.mounted) return null;
-  return startNetworkChat(context, deps, pick);
-}
-
 /// Starts (or finds) the chat with [pick] on its network and gives it as a row of the Chats list.
 Future<ChatSummary?> startNetworkChat(BuildContext context, AppDependencies deps, NewChatPick pick) async {
   final repo = deps.messengers;

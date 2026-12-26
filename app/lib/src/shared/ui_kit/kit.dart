@@ -66,14 +66,6 @@ export 'tables.dart';
 export 'text_views.dart';
 export 'values.dart';
 
-/// The chart types of a `Chart` node.
-const List<String> chartTypes = [
-  'line', 'area', 'bar', 'scatter', 'bubble', 'candlestick', 'histogram', //
-  'pie', 'donut', 'radar', 'heatmap', 'treemap', //
-  'funnel', 'waterfall', 'sankey', 'gantt', 'boxplot', 'sunburst', 'bullet',
-  'segmented', 'radialbar', 'calendar', 'wordcloud',
-];
-
 /// Builds the kit widget of a node: [props] as the node carries them,
 /// [children] its rendered children, [emit] dispatches one of its events
 /// (null when the node declares no handler for it).

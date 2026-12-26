@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/design/tokens/app_shape.dart';
 import 'package:buddy/src/design/tokens/app_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -10,13 +9,30 @@ import 'package:flutter_test/flutter_test.dart';
 /// with the line to change.
 void main() {
   /// Parts that draw for others: what an app of the Store looks like is up to
-  /// its maker, and a theme decides its own values.
+  /// its maker, charts keep their own scale, and the design itself is where
+  /// the numbers are.
   const foreign = [
-    'lib/src/design/',
+    'lib/src/design/standards/',
+    'lib/src/design/customization/',
+    'lib/src/design/tokens/',
     'lib/src/elpian/',
-    'lib/src/shared/agui/',
     'lib/src/shared/ui_kit/',
-    'lib/src/features/tools/presentation/elpian_app/',
+    'lib/src/domain/models/tool_templates.dart',
+  ];
+
+  /// Drawings and pages of a document: they look the same in every theme.
+  const pictures = [
+    // The creature is itself in every theme.
+    'shared/pet/pet.dart',
+    'shared/pet/pet_creator.dart',
+    'files/presentation/document_views.dart',
+    'desk/presentation/board/board_painter.dart',
+    'desk/presentation/compact_board.dart',
+    'conversation/presentation/widgets/room_chat_wallpaper.dart',
+    'shared/rich_text/rich_post_chart.dart',
+    'design/widgets/skeleton.dart',
+    // Code, where bold is a keyword.
+    'design/widgets/code_highlight.dart',
   ];
 
   final sources = {
@@ -39,18 +55,8 @@ void main() {
               if (wrong(m)) '$path:${i + 1}  ${line.trim()}',
   ];
 
-  test('text has one of the six sizes', () {
+  test('the six sizes of text are the ones of the design', () {
     expect(sources.length, greaterThan(300), reason: 'the source is read');
-    // A picture made of letters (an emoji to compare, a balance, a letter in
-    // a big circle) may be larger than any text.
-    expect(
-      find(
-        RegExp(r'fontSize:\s*(\d+(?:\.\d+)?)\b'),
-        (m) => double.parse(m[1]!) < 30,
-      ),
-      isEmpty,
-      reason: 'use AppText.title, heading, lead, body, label or small',
-    );
     expect(
       [
         AppText.title,
@@ -64,33 +70,93 @@ void main() {
     );
   });
 
-  test('corners are one of the few of the app', () {
-    const scale = [
-      AppShape.card,
-      AppShape.inner,
-      AppShape.control,
-      AppShape.fabSmall,
-      // A pill, whatever its height.
-      99.0,
-      999.0,
-    ];
-    expect(
-      find(
-        RegExp(
-          r'(?:Radius\.circular\(|borderRadius\(context,\s*)(\d+(?:\.\d+)?)\)',
-        ),
-        // Under 8 it is the end of a line, a mark or the tail of a bubble.
-        (m) => double.parse(m[1]!) >= 8 && !scale.contains(double.parse(m[1]!)),
-        except: const [
-          // Drawings, not surfaces.
-          'shared/pet/pet_creator.dart',
-          // The parts themselves: bubbles, tiles and what lies inside them.
-          'conversation/presentation/widgets/room_chat_working.dart',
-          'conversation/presentation/widgets/room_chat/bubble.dart',
-        ],
+  // A number that is written into a page is one no theme can change and no
+  // standard holds, so each kind of them has one way to be asked for.
+  for (final (what, pattern, ask, wrong) in <(String, RegExp, String, bool Function(double))>[
+    (
+      'text',
+      // A picture made of letters (a balance, a letter in a big circle) may
+      // be larger than any text.
+      RegExp(r'[fF]ontSize(?::|\s=)\s*(?:\w+ \? )?(\d+(?:\.\d+)?)\b'),
+      'context.text.title, heading, lead, body, label or small',
+      (n) => n > 0 && n < 30,
+    ),
+    (
+      'weights',
+      RegExp(r'FontWeight\.w([5-9])00'),
+      'context.weight(600)',
+      (_) => true,
+    ),
+    (
+      'corners',
+      RegExp(
+        r'Radius\.circular\((\d+(?:\.\d+)?)\)',
       ),
+      'context.corners(12)',
+      // The end of a line or a pill, whatever its height.
+      (n) => n >= 5 && n < 99,
+    ),
+    (
+      'gaps',
+      RegExp(r'SizedBox\((?:width|height): (\d+(?:\.\d+)?)\)'),
+      'context.space(8)',
+      (n) => n < 48,
+    ),
+    (
+      'insets',
+      RegExp(
+        r'(?:padding|margin): (?:const )?EdgeInsets\w*\.\w+\([^()]*?\b(\d+(?:\.\d+)?)\s*[,)]',
+      ),
+      'context.insets(const EdgeInsets.all(8))',
+      (n) => n > 0,
+    ),
+  ]) {
+    test('$what follow the theme', () {
+      expect(
+        find(
+          pattern,
+          (m) => wrong(double.parse(m[1]!)),
+          except: pictures,
+        ),
+        isEmpty,
+        reason: 'use $ask',
+      );
+    });
+  }
+
+  // A theme may cut its corners off or make them smooth. Flutter's own boxes
+  // only know round ones.
+  test('boxes, presses and pictures take the kind of corner of the theme', () {
+    final wrong = <String>[];
+    for (final MapEntry(key: path, value: lines) in sources.entries) {
+      if (path.contains('/design/theme/') ||
+          path.endsWith('corner_clip.dart') ||
+          pictures.any(path.endsWith)) {
+        continue;
+      }
+      final text = lines.join('\n');
+      for (final m in RegExp(
+        r'\b(BoxDecoration|ClipRRect|InkWell|InkResponse|Material|RoundedRectangleBorder)\(',
+      ).allMatches(text)) {
+        final own = _ownArguments(text, m.end);
+        if (!own.contains('borderRadius:')) continue;
+        // A line at one side only, which no other kind of box can draw, and a
+        // handle that is a circle or a small square.
+        if (own.contains('border: Border') ||
+            own.contains('BorderDirectional') ||
+            own.contains('shape:')) {
+          continue;
+        }
+        final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
+        wrong.add('$path:$line  ${m[1]}');
+      }
+    }
+    expect(
+      wrong,
       isEmpty,
-      reason: 'use AppShape.card, inner, control or fabSmall',
+      reason:
+          'use ShapeDecoration(shape: context.style.shape(12)), CornerClip or '
+          'customBorder',
     );
   });
 
@@ -144,9 +210,24 @@ void main() {
       find(
         RegExp(r'\bshowModalBottomSheet\b'),
         (_) => true,
+        except: const ['design/widgets/adaptive_sheet.dart'],
       ),
       isEmpty,
       reason: 'use showAppSheet: a sheet on a phone, a panel on a desktop',
     );
   });
+}
+
+/// What is written between the bracket that ends at [start] and its other
+/// half, without what stands in brackets inside it.
+String _ownArguments(String text, int start) {
+  final own = StringBuffer();
+  var depth = 1;
+  for (var i = start; i < text.length; i++) {
+    final c = text[i];
+    if ('([{'.contains(c)) depth++;
+    if (depth == 1) own.write(c);
+    if (')]}'.contains(c) && --depth == 0) break;
+  }
+  return own.toString();
 }

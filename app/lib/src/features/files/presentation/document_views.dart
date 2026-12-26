@@ -6,6 +6,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/app_text.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../domain/documents.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A text document as a page of paper: headings, paragraphs, lists and
 /// tables, with their bold, italic and underline.
@@ -31,10 +32,10 @@ class DocumentPageView extends StatelessWidget {
                   horizontal: narrow ? 20 : 64,
                   vertical: narrow ? 24 : 56,
                 )),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: Colors.white,
-                  borderRadius: context.corners(4),
-                  boxShadow: const [
+                  shape: context.style.shapeOf(context.corners(4)),
+                  shadows: const [
                     BoxShadow(
                       color: Color(0x33000000),
                       blurRadius: 18,
@@ -342,10 +343,10 @@ class SlidesView extends StatelessWidget {
                 aspectRatio: 16 / 9,
                 child: Container(
                   padding: context.insets(const EdgeInsets.all(24)),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: Colors.white,
-                    borderRadius: context.corners(12),
-                    boxShadow: const [
+                    shape: context.style.shapeOf(context.corners(12)),
+                    shadows: const [
                       BoxShadow(
                         color: Color(0x33000000),
                         blurRadius: 14,

@@ -131,7 +131,7 @@ class RoundAction extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Icon(icon, size: iconSize, color: primary ? p.onSoft : p.ink),
+            Icon(icon, size: context.iconSize(iconSize), color: primary ? p.onSoft : p.ink),
             if (dot)
               PositionedDirectional(
                 top: -3,
@@ -466,7 +466,7 @@ class NothingHere extends StatelessWidget {
           padding: context.insets(const EdgeInsets.fromLTRB(24, 56, 24, 20)),
           child: Column(
             children: [
-              IconTile(icon, size: 64, iconSize: context.iconSize(28)),
+              IconTile(icon, size: 64, iconSize: 28),
               SizedBox(height: context.space(14)),
               Text(
                 title,

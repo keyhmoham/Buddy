@@ -14,6 +14,7 @@ import 'app_dialog.dart';
 import 'app_sheet.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart';
+import '../theme/shapes.dart';
 
 /// Opens a compact picker or action list: a bottom sheet on phones and, on
 /// desktop, a floating panel pinned to the control that opened it.
@@ -271,7 +272,7 @@ class AppPopupMenuButton<T> extends StatelessWidget {
         for (final a in actions)
           PopupMenuItem<Object?>(
             value: a,
-            child: Row(children: [a.icon, const SizedBox(width: 12), Flexible(child: Text(a.label))]),
+            child: Row(children: [a.icon, SizedBox(width: c.space(12)), Flexible(child: Text(a.label))]),
           ),
         const PopupMenuDivider(),
         for (final e in itemBuilder(c)) e as PopupMenuEntry<Object?>,
@@ -327,7 +328,7 @@ class AppPopupMenuButton<T> extends StatelessWidget {
     if (child != null) {
       return InkWell(
         onTap: enabled ? () => _open(context) : null,
-        borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+        customBorder: context.style.shape(AppShape.controlOf(context)),
         child: child,
       );
     }

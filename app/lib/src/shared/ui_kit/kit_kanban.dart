@@ -10,6 +10,7 @@ import 'app_widgets.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
 
 class _CardRef {
   const _CardRef(this.column, this.index, this.card);
@@ -49,7 +50,7 @@ class _KitKanbanState extends State<KitKanban> {
         padding: context.insets(const EdgeInsets.all(12)),
         decoration: BoxDecoration(
           color: s.surface,
-          borderRadius: AppShape.borderRadius(context, 16),
+          borderRadius: context.corners(16),
           border: color == null ? null : BorderDirectional(start: BorderSide(color: color, width: 4)),
           boxShadow: feedback ? const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))] : null,
         ),
@@ -83,9 +84,9 @@ class _KitKanbanState extends State<KitKanban> {
       if (feedback) return Material(type: MaterialType.transparency, child: body);
       final tappable = Material(
         color: Colors.transparent,
-        borderRadius: AppShape.borderRadius(context, 16),
+        shape: context.style.shapeOf(context.corners(16)),
         child: InkWell(
-          borderRadius: AppShape.borderRadius(context, 16),
+          customBorder: context.style.shapeOf(context.corners(16)),
           onTap: () => fire(widget.on, 'select', {'column': c, 'index': i, 'card': m, 'columnId': columns[c]['id'] ?? columns[c]['title']}),
           child: body,
         ),
@@ -107,9 +108,9 @@ class _KitKanbanState extends State<KitKanban> {
         duration: context.motion(180),
         width: colW,
         padding: context.insets(const EdgeInsets.all(12)),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: _over == c ? ThemeRoles.selectedFill(context) : context.surfaceColor(SurfaceRole.inset),
-          borderRadius: AppShape.borderRadius(context, AppShape.inner),
+          shape: context.style.shapeOf(context.corners(AppShape.inner)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           Row(children: [
@@ -118,7 +119,7 @@ class _KitKanbanState extends State<KitKanban> {
             Expanded(child: Text(asText(col['title'] ?? col['label']), style: theme.textTheme.titleSmall?.copyWith(fontWeight: context.weight(700)))),
             Container(
               padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 2)),
-              decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(12)),
+              decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shapeOf(context.corners(12))),
               child: Text('${cards.length}', style: theme.textTheme.labelMedium),
             ),
           ]),

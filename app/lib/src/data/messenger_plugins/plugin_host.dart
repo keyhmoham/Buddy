@@ -33,9 +33,6 @@ class MessengerPluginHost extends ChangeNotifier implements ChatSyncPlugins {
   @override
   bool loadedFor(String network) => _offered.values.any((p) => p.drawsFor(network));
 
-  /// Plugin ids the node runs, for tests and diagnostics.
-  Iterable<String> get loadedIds => _offered.keys;
-
   /// Learns which plugins the node runs, once. Safe to call from every screen.
   @override
   Future<void> ensureLoaded() => _loading ??= _load();

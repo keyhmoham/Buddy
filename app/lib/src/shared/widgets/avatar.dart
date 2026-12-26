@@ -7,6 +7,7 @@ import '../../design/widgets/halo_avatar.dart';
 import '../../design/widgets/page_tiles.dart';
 import '../pet/pet_disc.dart';
 import '../pet/pet_look.dart';
+import '../../design/widgets/corner_clip.dart';
 
 export '../../design/widgets/avatar_face.dart';
 
@@ -114,7 +115,7 @@ class AvatarPicture extends StatelessWidget {
       return SizedBox(
         width: size,
         height: size,
-        child: ClipRRect(borderRadius: corners, child: fallback),
+        child: CornerClip(corners: corners, child: fallback),
       );
     }
     final picture = Image(
@@ -129,8 +130,8 @@ class AvatarPicture extends StatelessWidget {
       width: size,
       height: size,
       child: Stack(fit: StackFit.expand, children: [
-        ClipRRect(borderRadius: corners, child: fallback),
-        ClipRRect(borderRadius: corners, child: picture),
+        CornerClip(corners: corners, child: fallback),
+        CornerClip(corners: corners, child: picture),
       ]),
     );
   }

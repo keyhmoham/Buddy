@@ -19,6 +19,7 @@ import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import 'workspace_profile.dart';
 import 'workspace_search_cards.dart';
+import '../../../design/theme/shapes.dart';
 
 /// The Explore panel's key: where its search, sections and results are (for
 /// tests and anything that needs to tell it from the page under it).
@@ -743,9 +744,9 @@ class _SearchResultsState extends State<_SearchResults> {
               Container(
                 width: 38,
                 height: 38,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: context.surfaceColor(SurfaceRole.inset),
-                  borderRadius: context.corners(12),
+                  shape: context.style.shapeOf(context.corners(12)),
                 ),
                 child: Icon(sectionIcon(section), size: context.iconSize(19)),
               ),
@@ -836,12 +837,12 @@ class _SearchResultsState extends State<_SearchResults> {
                       8,
                       last ? 8 : 0,
                     )),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: context.surfaceColor(SurfaceRole.card),
-                      borderRadius: BorderRadius.vertical(
+                      shape: context.style.shapeOf(BorderRadius.vertical(
                         top: first ? r : Radius.zero,
                         bottom: last ? r : Radius.zero,
-                      ),
+                      )),
                     ),
                     child: SearchResultCard(
                       section: section,

@@ -184,11 +184,11 @@ mixin _ChatListRows on _ChatListBase {
       duration: context.motion(220),
       curve: context.motionCurve,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: context.palette.ask.withValues(alpha: open ? .6 : 0),
-        borderRadius: grouped
+        shape: context.style.shapeOf(grouped
             ? BorderRadius.zero
-            : BorderRadius.circular(AppShape.innerOf(context)),
+            : BorderRadius.circular(AppShape.innerOf(context))),
       ),
       child: Column(
         children: [

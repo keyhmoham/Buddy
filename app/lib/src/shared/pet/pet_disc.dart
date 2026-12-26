@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../design/theme/theme_chrome.dart';
 import 'pet.dart';
 import 'pet_look.dart';
+import '../../design/widgets/corner_clip.dart';
 
 /// A creature someone made, as an avatar: a soft disc in its colour with the
 /// creature on it. Still in lists, alive when large (the Expo client's
@@ -35,8 +36,8 @@ class PetDisc extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: ClipRRect(
-        borderRadius: corners,
+      child: CornerClip(
+        corners: corners,
         child: ColoredBox(
           color: petColorOf(look.color).withAlpha(0x26),
           child: Center(

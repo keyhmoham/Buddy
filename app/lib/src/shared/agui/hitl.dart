@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'card_frame.dart';
 
@@ -179,7 +178,7 @@ InputDecoration _fieldLook(
   Widget? suffix,
 }) {
   final scheme = Theme.of(context).colorScheme;
-  final radius = AppShape.borderRadius(context, 12);
+  final radius = context.corners(12);
   OutlineInputBorder border(Color color) => OutlineInputBorder(
     borderRadius: radius,
     borderSide: BorderSide(color: color),
@@ -682,9 +681,3 @@ class _AgUiFormState extends State<AgUiForm> {
   }
 }
 
-String jsonLine(Map<String, String> values) {
-  final parts = values.entries
-      .where((e) => e.value.isNotEmpty)
-      .map((e) => '${e.key}: ${e.value}');
-  return parts.join('\n');
-}

@@ -4,6 +4,7 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../domain/models/room_work.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// A bot's commands as the entries of the composer's "/" list.
 List<PromptCommand> botPromptCommands(BotInfo? bot) => [
@@ -82,7 +83,7 @@ class _ButtonTile extends StatelessWidget {
     final enabled = button.actionable && !busy;
     return Material(
       color: color.withValues(alpha: .14),
-      borderRadius: context.corners(12),
+      shape: context.style.shapeOf(context.corners(12)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: ValueKey('btn-${button.id}'),

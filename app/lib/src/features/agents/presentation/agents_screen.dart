@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/design_palette.dart';
@@ -401,7 +400,7 @@ class AgentsScreenState extends State<AgentsScreen> {
     end: Builder(
       builder: (anchor) => RoundAction(
         icon: AppIcons.moreHorizontal,
-        iconSize: context.iconSize(20),
+        iconSize: 20,
         tooltip: context.l10n.more,
         onPressed: () => _menu(anchor, bot),
       ),

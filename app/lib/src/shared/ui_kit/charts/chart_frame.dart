@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../palette.dart';
+import '../../../design/theme/shapes.dart';
 
 /// One entry of a legend or a tooltip.
 class LegendItem {
@@ -102,9 +103,9 @@ class Swatch extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: line ? 14 : 10,
         height: line ? 3 : 10,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(line ? 2 : 3),
+          shape: context.style.shapeOf(BorderRadius.circular(line ? 2 : 3)),
         ),
       );
 }
@@ -122,11 +123,10 @@ class ChartTooltip extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 260),
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: p.dark ? const Color(0xFF262624) : Colors.white,
-          borderRadius: context.corners(8),
-          border: Border.all(color: p.grid),
-          boxShadow: const [
+          shape: context.style.shapeOf(context.corners(8), side: BorderSide(color: p.grid)),
+          shadows: const [
             BoxShadow(
                 color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4))
           ],

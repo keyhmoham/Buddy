@@ -347,9 +347,7 @@ class ActionTile extends StatelessWidget {
     final color = tone ?? scheme.primary;
     return Material(
       color: context.surfaceColor(SurfaceRole.card),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppShape.innerOf(context)+ 4),
-      ),
+      shape: context.style.shape(AppShape.innerOf(context)+ 4),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

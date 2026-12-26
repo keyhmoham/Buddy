@@ -138,38 +138,3 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
   }
 }
 
-/// Default QuickJS template shipped for newly created apps. It renders a
-/// minimal card and echoes a backend call through `server.call`.
-const String kDefaultAppTemplate = r'''
-function MainComponent() {
-  return { type: 'Column', props: { style: { padding: '20', gap: '12' } }, children: [
-    { type: 'Text', props: { text: 'Hello from elpian', style: { fontSize: '22', fontWeight: 'bold' } } },
-    { type: 'Text', props: { text: 'This app runs inside the Buddy sandbox.' } },
-    { type: 'Button', props: { text: 'Call backend', className: 'primary' }, events: { tap: 'ping' } },
-    { type: 'Text', key: 'reply', props: { text: 'Press the button to ask the backend.' } }
-  ] };
-}
-
-function ping() {
-  var raw = askHost('server.call', ['ping', { ts: Date.now() }]);
-  var reply = 'no reply';
-  try {
-    var parsed = JSON.parse(raw);
-    if (parsed && parsed.data && parsed.data.value != null) {
-      reply = JSON.stringify(parsed.data.value);
-    }
-  } catch (e) { reply = 'parse error'; }
-  askHost('updateApp', JSON.stringify({
-    reply: reply
-  }));
-  askHost('render', JSON.stringify({
-    type: 'Column', props: { style: { padding: '20', gap: '12' } }, children: [
-      { type: 'Text', props: { text: 'Hello from elpian', style: { fontSize: '22', fontWeight: 'bold' } } },
-      { type: 'Button', props: { text: 'Call backend', className: 'primary' }, events: { tap: 'ping' } },
-      { type: 'Text', key: 'reply', props: { text: 'Backend says: ' + reply } }
-    ]
-  }));
-}
-
-askHost('render', JSON.stringify(MainComponent()));
-''';

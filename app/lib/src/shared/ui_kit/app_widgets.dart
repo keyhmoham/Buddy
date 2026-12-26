@@ -15,6 +15,7 @@ import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'data_widgets.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
 
 /// The emitter of a node's [event], or null when the node declares no
 /// handler for it (as the kit's builders receive it).
@@ -127,12 +128,6 @@ class _KitTabsState extends State<KitTabs> with TickerProviderStateMixin {
   }
 }
 
-// ── Calendar ────────────────────────────────────────────────────────────────
-
-// ── Kanban ──────────────────────────────────────────────────────────────────
-
-// ── Carousel ────────────────────────────────────────────────────────────────
-
 // ── Stepper ─────────────────────────────────────────────────────────────────
 
 /// Progress through steps: done (check), current (filled), error, to do;
@@ -170,10 +165,10 @@ class KitStepper extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(st == 'current' || st == 'active' ? size * 0.32 : size / 2),
-            boxShadow: st == 'current' || st == 'active' ? [BoxShadow(color: s.primary.withValues(alpha: .35), blurRadius: 0, spreadRadius: 4)] : null,
+            shape: context.style.shapeOf(BorderRadius.circular(st == 'current' || st == 'active' ? size * 0.32 : size / 2)),
+            shadows: st == 'current' || st == 'active' ? [BoxShadow(color: s.primary.withValues(alpha: .35), blurRadius: 0, spreadRadius: 4)] : null,
           ),
           child: DefaultTextStyle.merge(style: TextStyle(color: fg), child: child),
         ),
@@ -208,7 +203,7 @@ class KitStepper extends StatelessWidget {
               Column(children: [
                 dot(i, 32),
                 if (i < steps.length - 1)
-                  Expanded(child: Container(width: 3, margin: context.insets(const EdgeInsets.symmetric(vertical: 4)), decoration: BoxDecoration(color: doneAt(i) ? s.primary : s.outlineVariant, borderRadius: context.corners(2)))),
+                  Expanded(child: Container(width: 3, margin: context.insets(const EdgeInsets.symmetric(vertical: 4)), decoration: ShapeDecoration(color: doneAt(i) ? s.primary : s.outlineVariant, shape: context.style.shapeOf(context.corners(2))))),
               ]),
               SizedBox(width: context.space(14)),
               Flexible(
@@ -227,10 +222,6 @@ class KitStepper extends StatelessWidget {
     });
   }
 }
-
-// ── Chat ────────────────────────────────────────────────────────────────────
-
-// ── Countdown and clock ─────────────────────────────────────────────────────
 
 // ── Small pieces ────────────────────────────────────────────────────────────
 
@@ -252,8 +243,8 @@ class KitEmptyState extends StatelessWidget {
         Container(
           width: compact ? 56 : 80,
           height: compact ? 56 : 80,
-          decoration: BoxDecoration(color: ThemeRoles.wellFill(context), borderRadius: BorderRadius.circular(compact ? 20 : 28)),
-          child: Icon(iconFor(props['icon']) ?? AppIcons.inbox, size: compact ? 28 : 38, color: ThemeRoles.wellInk(context)),
+          decoration: ShapeDecoration(color: ThemeRoles.wellFill(context), shape: context.style.shapeOf(BorderRadius.circular(compact ? 20 : 28))),
+          child: Icon(iconFor(props['icon']) ?? AppIcons.inbox, size: context.iconSize(compact ? 28 : 38), color: ThemeRoles.wellInk(context)),
         ),
         SizedBox(height: compact ? context.space(10) : context.space(16)),
         Text(asText(props['title'] ?? 'Nothing here yet'), textAlign: TextAlign.center, style: (compact ? theme.textTheme.titleMedium : theme.textTheme.titleLarge)?.copyWith(fontWeight: context.weight(700))),
@@ -355,7 +346,7 @@ class KitPagination extends StatelessWidget {
                     width: 40,
                     height: 40,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: n == page ? s.primary : Colors.transparent, borderRadius: BorderRadius.circular(n == page ? 14 : 20)),
+                    decoration: ShapeDecoration(color: n == page ? s.primary : Colors.transparent, shape: context.style.shapeOf(BorderRadius.circular(n == page ? 14 : 20))),
                     child: Text('$n', style: theme.textTheme.labelLarge?.copyWith(color: n == page ? s.onPrimary : s.onSurface, fontWeight: n == page ? context.weight(700) : context.weight(500))),
                   ),
                 ),
@@ -387,7 +378,7 @@ class KitBreadcrumbs extends StatelessWidget {
                 child: Text(asText(items[i]['label']), style: theme.textTheme.labelLarge?.copyWith(fontWeight: context.weight(700))),
               )
             : InkWell(
-                borderRadius: context.corners(12),
+                customBorder: context.style.shapeOf(context.corners(12)),
                 onTap: () => fire(on, 'select', {'index': i, 'label': asText(items[i]['label'])}),
                 child: Padding(
                   padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 4)),

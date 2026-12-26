@@ -18,6 +18,8 @@ import '../../../../shared/media/audio_bubble.dart';
 import '../../../../shared/media/media_players.dart';
 import '../../../../shared/media/video_bubble.dart';
 import 'animated_media.dart';
+import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/theme/shapes.dart';
 
 bool get _audioSupported {
   if (kIsWeb) return true;
@@ -147,8 +149,8 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             ]),
           );
         }
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(sticker ? 0 : (widget.radius ?? AppSpacing.sm)),
+        return CornerClip(
+          corners: BorderRadius.circular(sticker ? 0 : (widget.radius ?? context.corner(8))),
           child: SizedBox(width: size.width, height: size.height, child: child),
         );
       },
@@ -170,7 +172,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
           width: size.width,
           height: size.height,
           fit: sticker ? BoxFit.contain : BoxFit.cover,
-          radius: sticker ? 0 : AppSpacing.sm,
+          radius: sticker ? 0 : (widget.radius ?? context.corner(8)),
           fallback: _video(context, m),
           onTap: sticker ? null : () => _watch(context, snap.data!, m),
         );
@@ -226,7 +228,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
       future: _url,
       builder: (context, snap) {
         if (!snap.hasData) return SizedBox(width: size.width, height: size.height, child: const Center(child: CircularProgressIndicator(strokeWidth: 2)));
-        final player = VideoBubble(url: snap.data!, headers: const {}, mine: widget.message.sender.me, width: size.width, radius: round ? 999 : (widget.radius ?? AppSpacing.sm));
+        final player = VideoBubble(url: snap.data!, headers: const {}, mine: widget.message.sender.me, width: size.width, radius: round ? 999 : (widget.radius ?? context.corner(8)));
         return round ? ClipOval(child: SizedBox(width: size.width, height: size.width, child: player)) : player;
       },
     );
@@ -238,7 +240,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
     final ext = name.contains('.') ? name.split('.').last.toUpperCase() : '';
     return InkWell(
       key: ValueKey('file-${widget.message.id}'),
-      borderRadius: BorderRadius.circular(AppSpacing.sm),
+      customBorder: context.style.shape(AppSpacing.sm),
       onTap: () async {
         final url = await _url;
         final uri = Uri.tryParse(url);
@@ -252,7 +254,7 @@ class _MessageMediaViewState extends State<MessageMediaView> {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: fg.withValues(alpha: .12), borderRadius: BorderRadius.circular(AppSpacing.xs + 2)),
+              decoration: ShapeDecoration(color: fg.withValues(alpha: .12), shape: context.style.shape(AppSpacing.xs + 2)),
               alignment: Alignment.center,
               child: ext.isEmpty || ext.length > 4 ? Icon(AppIcons.file, color: fg, size: context.iconSize(22)) : Text(ext, style: TextStyle(color: fg, fontSize: context.text.small, fontWeight: context.weight(700))),
             ),
@@ -318,7 +320,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 6)),
-        decoration: BoxDecoration(color: Colors.black54, borderRadius: context.corners(999)),
+        decoration: ShapeDecoration(color: Colors.black54, shape: context.style.shapeOf(context.corners(999))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: context.iconSize(14), color: Colors.white),
           SizedBox(width: context.space(6)),

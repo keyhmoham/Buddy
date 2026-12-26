@@ -15,6 +15,7 @@ import 'admin_editors.dart';
 import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 Widget buildChatReportsPage(AdminPageContentState state) {
     final scheme = Theme.of(state.context).colorScheme;
@@ -104,12 +105,8 @@ Widget buildChatReportsPage(AdminPageContentState state) {
                   children: [
                     for (final r in reports)
                       ExpansionTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
-                        collapsedShape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
+                        shape: state.context.style.shape(AppShape.controlOf(state.context)),
+                        collapsedShape: state.context.style.shape(AppShape.controlOf(state.context)),
                         leading: AdminAvatar(
                           person(r['reported']),
                           icon: AppIcons.flag,
@@ -158,12 +155,11 @@ Widget buildChatReportsPage(AdminPageContentState state) {
                               width: double.infinity,
                               margin: state.context.insets(const EdgeInsets.only(bottom: 6)),
                               padding: state.context.insets(const EdgeInsets.all(10)),
-                              decoration: BoxDecoration(
+                              decoration: ShapeDecoration(
                                 color: '${m['id']}' == '${r['message_id']}'
                                     ? scheme.errorContainer
                                     : state.context.surfaceColor(SurfaceRole.inset),
-                                borderRadius: BorderRadius.circular(AppShape.innerOf(state.context),
-                                ),
+                                shape: state.context.style.shape(AppShape.innerOf(state.context)),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -329,12 +325,8 @@ Widget buildPostReportsPage(AdminPageContentState state) {
                   children: [
                     for (final r in reports)
                       ExpansionTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
-                        collapsedShape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
+                        shape: state.context.style.shape(AppShape.controlOf(state.context)),
+                        collapsedShape: state.context.style.shape(AppShape.controlOf(state.context)),
                         leading: AdminAvatar(
                           person(r['accused']),
                           icon: AppIcons.circleAlert,
@@ -375,10 +367,9 @@ Widget buildPostReportsPage(AdminPageContentState state) {
                           Container(
                             width: double.infinity,
                             padding: state.context.insets(const EdgeInsets.all(10)),
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color: scheme.errorContainer,
-                              borderRadius: BorderRadius.circular(AppShape.innerOf(state.context),
-                              ),
+                              shape: state.context.style.shape(AppShape.innerOf(state.context)),
                             ),
                             child: KeyedSubtree(
                               key: PageStorageKey<String>(

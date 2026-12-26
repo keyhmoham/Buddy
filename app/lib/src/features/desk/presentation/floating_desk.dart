@@ -705,7 +705,7 @@ class _FocusBanner extends StatelessWidget {
     final shadows = ThemeChrome.cardDecoration(
       context,
       elevated: true,
-    ).boxShadow;
+    ).shadows;
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: ThemeRoles.wellFill(context),
@@ -779,9 +779,9 @@ class _ScrollThumb extends StatelessWidget {
                     left: 0,
                     right: 0,
                     child: DecoratedBox(
-                      decoration: BoxDecoration(
+                      decoration: ShapeDecoration(
                         color: color,
-                        borderRadius: context.corners(2),
+                        shape: context.style.shapeOf(context.corners(2)),
                       ),
                     ),
                   ),
@@ -808,9 +808,9 @@ class _ScrollThumb extends StatelessWidget {
                   top: 0,
                   bottom: 0,
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: color,
-                      borderRadius: context.corners(2),
+                      shape: context.style.shapeOf(context.corners(2)),
                     ),
                   ),
                 ),

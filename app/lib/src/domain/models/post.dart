@@ -66,8 +66,6 @@ class SocialPost {
   final String forwardAuthorHandle;
   final String forwardAuthorAvatar;
 
-  bool get isComment => parentId.isNotEmpty;
-
   /// Whether it shares another post.
   bool get isForward => forwardOf.isNotEmpty;
 

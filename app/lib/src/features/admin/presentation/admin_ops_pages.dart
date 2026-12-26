@@ -16,6 +16,7 @@ import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
+import '../../../design/widgets/corner_clip.dart';
 
 Widget buildLiveChip(AdminPageContentState state, String period) => FilterChip(
     selected: state.live,
@@ -517,8 +518,8 @@ Widget buildLogsPage(AdminPageContentState state) {
           onChanged: (_) => state.update(() {}),
         ),
         SizedBox(height: state.context.space(14)),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(AppShape.innerOf(state.context)- 4),
+        CornerClip(
+          corners: BorderRadius.circular(AppShape.innerOf(state.context)- 4),
           child: Container(
             height: 520,
             color: const Color(0xFF07101C),

@@ -17,9 +17,16 @@ class Padded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = MediaQuery.sizeOf(context).width < 600 ? 16.0 : 28.0;
+    final gutter = context.space(
+      MediaQuery.sizeOf(context).width < 600 ? 16 : 28,
+    );
     return ListView(
-      padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
+      padding: EdgeInsets.fromLTRB(
+        gutter,
+        context.space(8),
+        gutter,
+        context.space(48),
+      ),
       children: [
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 820),
@@ -36,7 +43,8 @@ abstract class AdminSettingsForm extends StatefulWidget {
   final AppDependencies deps;
 }
 
-abstract class AdminSettingsFormState<T extends AdminSettingsForm> extends State<T> {
+abstract class AdminSettingsFormState<T extends AdminSettingsForm>
+    extends State<T> {
   Map<String, dynamic>? data;
   String error = '';
 
@@ -95,21 +103,22 @@ Widget adminField(
   String? help,
   bool secret = false,
   int lines = 1,
-}) =>
-    Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TextField(
-        controller: c,
-        obscureText: secret,
-        minLines: secret ? 1 : lines,
-        maxLines: secret ? 1 : lines,
-        decoration: InputDecoration(
-          labelText: label,
-          helperText: help,
-          alignLabelWithHint: lines > 1,
-        ),
+}) => Builder(
+  builder: (context) => Padding(
+    padding: context.insets(const EdgeInsets.only(bottom: 12)),
+    child: TextField(
+      controller: c,
+      obscureText: secret,
+      minLines: secret ? 1 : lines,
+      maxLines: secret ? 1 : lines,
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: help,
+        alignLabelWithHint: lines > 1,
       ),
-    );
+    ),
+  ),
+);
 
 Widget copyable(BuildContext context, String label, String value) {
   final scheme = Theme.of(context).colorScheme;
@@ -119,7 +128,9 @@ Widget copyable(BuildContext context, String label, String value) {
     child: GlassSurface(
       borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
       child: Padding(
-        padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10)),
+        padding: context.insetsDirectional(
+          const EdgeInsetsDirectional.fromSTEB(14, 10, 6, 10),
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

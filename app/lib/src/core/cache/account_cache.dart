@@ -92,10 +92,6 @@ class AccountCache {
     if (++_writes % 25 == 0) await _trimDocs();
   }
 
-  Future<void> removeDoc(String key) async {
-    if (!_closed) await _docs.record(key).delete(_db);
-  }
-
   /// Drops every doc of a family (`spaces.space_list` …) whose key starts with [prefix] (all, when empty).
   Future<void> dropDocs(String family, {String prefix = ''}) async {
     if (_closed) return;
@@ -119,9 +115,6 @@ class AccountCache {
   }
 
   // ── logs ──────────────────────────────────────────────────────────────────
-
-  /// Whether the conversation has ever been read into the cache.
-  Future<bool> hasLog(String chat) async => !_closed && await _meta.record(chat).exists(_db);
 
   /// Applies one page the node answered.
   ///

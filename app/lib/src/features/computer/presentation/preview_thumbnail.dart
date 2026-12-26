@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../../data/services/buddy_service.dart';
 import '../../../design/theme/style_context.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../desk/presentation/web/web_page_frame.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'preview_states.dart';
 import 'preview_view.dart';
 import 'space_computer.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A preview drawn as a small browser window: the page live (looked at,
 /// not used) while the computer is awake, a dark screen while it sleeps.
@@ -37,7 +37,7 @@ class PreviewThumbnail extends StatelessWidget {
     return Container(
       decoration: context.surfaceDecoration(
         SurfaceRole.inset,
-        borderRadius: AppShape.borderRadius(context, 12),
+        borderRadius: context.corners(12),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -58,9 +58,9 @@ class PreviewThumbnail extends StatelessWidget {
                     height: 12,
                     padding: context.insets(const EdgeInsets.symmetric(horizontal: 6)),
                     alignment: AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: context.surfaceColor(SurfaceRole.insetSoft),
-                      borderRadius: context.corners(6),
+                      shape: context.style.shapeOf(context.corners(6)),
                     ),
                     child: Text(
                       ':${preview.port}',

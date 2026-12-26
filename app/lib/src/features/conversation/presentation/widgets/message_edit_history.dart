@@ -10,6 +10,7 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Opens a sheet of the current body and every earlier wording of [message].
 Future<void> showMessageEditHistory(
@@ -182,16 +183,15 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
     return AnimatedContainer(
       duration: context.motion(180),
       padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 14, 12)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: current
             ? ThemeRoles.selectedFill(context)
             : context.surfaceColor(SurfaceRole.inset),
-        borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-        border: Border.all(
+        shape: context.style.shape(AppShape.innerOf(context), side: BorderSide(
           color: current
               ? scheme.primary.withValues(alpha: 0.28)
               : scheme.outlineVariant.withValues(alpha: 0.35),
-        ),
+        )),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,11 +201,11 @@ class _MessageEditHistorySheetState extends State<_MessageEditHistorySheet> {
               Container(
                 padding:
                     context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: current
                       ? scheme.primary.withValues(alpha: 0.14)
                       : scheme.onSurface.withValues(alpha: 0.06),
-                  borderRadius: context.corners(999),
+                  shape: context.style.shapeOf(context.corners(999)),
                 ),
                 child: Text(
                   label,

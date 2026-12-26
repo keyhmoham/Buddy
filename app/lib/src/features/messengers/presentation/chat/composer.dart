@@ -62,8 +62,7 @@ class ChatComposer extends StatelessWidget {
     return defaultTargetPlatform != TargetPlatform.android && defaultTargetPlatform != TargetPlatform.iOS;
   }
 
-  /// Same measures as the Decillion composer: a 56px one-line bar whose buttons are 40px.
-  static const double _barHeight = 56;
+  /// The buttons of the Decillion composer.
   static const double _buttonSize = 40;
 
   ButtonStyle _buttonStyle({Color? background, Color? foreground}) => IconButton.styleFrom(
@@ -92,7 +91,7 @@ class ChatComposer extends StatelessWidget {
           color: shell.color,
           elevation: shell.elevation,
           shadowColor: Colors.black.withValues(alpha: .25),
-          borderRadius: shell.radius,
+          shape: context.style.shapeOf(shell.radius),
           clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: math.max(6.0, shell.padding.left * 0.75), vertical: c != null ? context.space(6) : 0),
@@ -120,7 +119,7 @@ class ChatComposer extends StatelessWidget {
                   ]),
                 ),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: _barHeight),
+                constraints: BoxConstraints(minHeight: ThemeChrome.composerHeight(context)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.center, spacing: context.space(AppSpacing.xs), children: [
                   if (canAttach && !editing)
                     IconButton(key: const ValueKey('attach'), tooltip: context.l10n.attach, style: _buttonStyle(), onPressed: sending ? null : onAttach, icon: Icon(AppIcons.plus, size: context.iconSize(20))),

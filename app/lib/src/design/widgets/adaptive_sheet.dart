@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import '../theme/style_context.dart';
+import 'corner_clip.dart';
+import '../theme/shapes.dart';
 
 /// The share of the screen a bottom sheet settles at when it is not full
 /// screen: two thirds.
@@ -475,9 +477,9 @@ class AdaptiveSheetHandle extends StatelessWidget {
           child: Container(
             width: size.width,
             height: size.height,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: fill,
-              borderRadius: BorderRadius.circular(size.height / 2),
+              shape: context.style.shape(size.height / 2),
             ),
           ),
         ),
@@ -499,8 +501,8 @@ Future<T?> showOpaqueAdaptiveSheet<T>(
   dragFromContent: false,
   cornerRadius: 24,
   handle: const AdaptiveSheetHandle(),
-  surface: (context, radius, content) => ClipRRect(
-    borderRadius: radius,
+  surface: (context, radius, content) => CornerClip(
+    corners: radius,
     child: ColoredBox(color: color, child: content),
   ),
 );

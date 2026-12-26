@@ -59,8 +59,8 @@ class AdminKeyValue extends StatelessWidget {
                 margin: context.insetsDirectional(const EdgeInsetsDirectional.only(top: 4, end: 10)),
                 width: 10,
                 height: 10,
-                decoration: BoxDecoration(
-                    color: color, borderRadius: context.corners(3))),
+                decoration: ShapeDecoration(
+                    color: color, shape: context.style.shapeOf(context.corners(3)))),
           ],
           Expanded(
               child: Text(context.l10n.dataLoose(label),

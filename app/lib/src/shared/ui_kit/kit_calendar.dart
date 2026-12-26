@@ -5,12 +5,12 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'app_widgets.dart';
 import 'charts/viz_canvas.dart';
 import 'palette.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
 
 /// A month calendar: days with event dots, today ringed, the selected day
 /// filled, prev/next month; the selected day's events listed below.
@@ -108,10 +108,9 @@ class _KitCalendarState extends State<KitCalendar> {
                           curve: context.motionCurve,
                           width: cell - 6,
                           height: cell - 6,
-                          decoration: BoxDecoration(
+                          decoration: ShapeDecoration(
                             color: sel ? s.primary : Colors.transparent,
-                            borderRadius: BorderRadius.circular(sel ? (cell - 6) * 0.32 : cell),
-                            border: isToday && !sel ? Border.all(color: s.primary, width: 1.5) : null,
+                            shape: context.style.shapeOf(BorderRadius.circular(sel ? (cell - 6) * 0.32 : cell), side: isToday && !sel ? BorderSide(color: s.primary, width: 1.5) : BorderSide.none),
                           ),
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text('$day',
@@ -158,9 +157,9 @@ class _KitCalendarState extends State<KitCalendar> {
           Container(
             margin: context.insets(const EdgeInsets.only(bottom: 6)),
             padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 10)),
-            decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: AppShape.borderRadius(context, 16)),
+            decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shapeOf(context.corners(16))),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Container(width: 4, height: 32, decoration: BoxDecoration(color: colorOf(e), borderRadius: context.corners(2))),
+              Container(width: 4, height: 32, decoration: ShapeDecoration(color: colorOf(e), shape: context.style.shapeOf(context.corners(2)))),
               SizedBox(width: context.space(12)),
               Flexible(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

@@ -24,6 +24,7 @@ import 'developer_parts.dart';
 import 'developer_platform.dart';
 import 'developer_playground.dart';
 import 'developer_workflows.dart';
+import '../../../design/theme/shapes.dart';
 
 /// The developer console: the person's organizations and, for the one
 /// picked, its API keys, usage, request logs, models, team, computers,
@@ -436,11 +437,7 @@ class _DeveloperConsoleState extends State<DeveloperConsole> {
                 child: Material(
                   color: context.surfaceColor(SurfaceRole.card),
                   clipBehavior: Clip.antiAlias,
-                  shape: RoundedRectangleBorder(
-                    borderRadius:
-                        BorderRadius.circular(AppShape.innerOf(context) + 4),
-                    side: context.surfaceEdge(SurfaceRole.card),
-                  ),
+                  shape: context.style.shape(AppShape.innerOf(context) + 4, side: context.surfaceEdge(SurfaceRole.card)),
                   child: contentChrome(body),
                 ),
               ),
@@ -506,30 +503,3 @@ class _DevNavTile extends StatelessWidget {
     );
   }
 }
-
-// ── shared bits ──────────────────────────────────────────────────────────────
-
-// ── overview ─────────────────────────────────────────────────────────────────
-
-// ── keys ─────────────────────────────────────────────────────────────────────
-
-// ── usage ────────────────────────────────────────────────────────────────────
-
-// ── logs ─────────────────────────────────────────────────────────────────────
-
-// ── models ───────────────────────────────────────────────────────────────────
-
-// ── playground ───────────────────────────────────────────────────────────────
-
-// ── computers ────────────────────────────────────────────────────────────────
-
-// ── storage ──────────────────────────────────────────────────────────────────
-
-// ── team ─────────────────────────────────────────────────────────────────────
-
-// ── platforms: the organization's product environments ──────────────────────
-
-// ── platform API collection ──────────────────────────────────────────────────
-
-// ── the workflow installer ───────────────────────────────────────────────────
-

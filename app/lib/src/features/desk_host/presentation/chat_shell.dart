@@ -21,12 +21,9 @@ import 'deferred_desk_panel.dart';
 /// What a host can ask of the shell.
 class ChatShellController {
   void Function(String botId, String title)? _openApp;
-  VoidCallback? _closeLibrary;
 
   /// Shows an app of the chat's desk.
   void openApp(String botId, String title) => _openApp?.call(botId, title);
-
-  void closeLibrary() => _closeLibrary?.call();
 }
 
 /// The frame of a direct chat, for any conversation that has a room of its own on Decillion's
@@ -110,14 +107,10 @@ class _ChatShellState extends State<ChatShell> {
   void initState() {
     super.initState();
     widget.controller
-      ?.._openApp = (id, title) {
+      ?._openApp = (id, title) {
         _desk.open(id, title: title);
         if (_libraryOpen) setState(() => _libraryOpen = false);
         if (!_deskBeside && _surface != 0) setState(() => _surface = 0);
-      }
-      .._closeLibrary = () {
-        if (_libraryOpen) setState(() => _libraryOpen = false);
-        _scaffoldKey.currentState?.closeDrawer();
       };
     _desk.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_deskChanged);

@@ -4,12 +4,12 @@ import 'package:flutter/services.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_menu.dart';
 import 'markup_block_editors.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
+import '../../design/theme/shapes.dart';
 
 /// One block of the designer: its kind, its own editor and its actions.
 class BlockCard extends StatelessWidget {
@@ -51,15 +51,14 @@ class BlockCard extends StatelessWidget {
         },
         child: AnimatedContainer(
           duration: context.motion(160),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: context.surfaceColor(SurfaceRole.insetSoft),
-            borderRadius: AppShape.borderRadius(context, 16),
-            border: Border.all(
+            shape: context.style.shapeOf(context.corners(16), side: BorderSide(
               color: active
                   ? scheme.primary.withValues(alpha: .7)
                   : scheme.outlineVariant.withValues(alpha: .45),
               width: active ? 1.5 : 1,
-            ),
+            )),
           ),
           padding: context.insets(const EdgeInsets.fromLTRB(6, 4, 6, 10)),
           child: Column(
@@ -174,7 +173,7 @@ class BlockCard extends StatelessWidget {
                 : '',
             isDense: true,
             underline: const SizedBox.shrink(),
-            borderRadius: AppShape.borderRadius(context, 12),
+            borderRadius: context.corners(12),
             style: TextStyle(fontSize: context.text.small, color: scheme.onSurface),
             items: [
               for (final l in designCodeLanguages)
@@ -281,9 +280,9 @@ class BlockCard extends StatelessWidget {
       case DesignKind.code:
       case DesignKind.raw:
         return Container(
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: context.corners(12),
+            shape: context.style.shapeOf(context.corners(12)),
           ),
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
           child: Focus(

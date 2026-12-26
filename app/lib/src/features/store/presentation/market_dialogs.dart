@@ -20,6 +20,7 @@ import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/space.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/bot_avatar.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A workspace or a direct-chat space the caller can add a listing into.
 class _SpaceChoice {
@@ -322,16 +323,12 @@ class _PublishDialogState extends State<PublishDialog> {
                     color: _selected?.id == b.id
                         ? ThemeRoles.selectedFill(context)
                         : context.surfaceColor(SurfaceRole.card),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppShape.controlOf(context),
-                      ),
-                      side: _selected?.id == b.id
+                    shape: context.style.shape(
+                        AppShape.controlOf(context), side: _selected?.id == b.id
                           ? BorderSide(
                               color: scheme.primary.withValues(alpha: .35),
                             )
-                          : context.surfaceEdge(SurfaceRole.card),
-                    ),
+                          : context.surfaceEdge(SurfaceRole.card)),
                     clipBehavior: Clip.antiAlias,
                     child: ListTile(
                       onTap: () => setState(() => _selected = b),

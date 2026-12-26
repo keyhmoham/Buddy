@@ -12,6 +12,7 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../domain/models/tool_models.dart';
 import '../../../domain/models/tool_templates.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Opens the tool form and returns what was filled in, or null when
 /// cancelled. One form for every kind of tool: a backend (external,
@@ -412,9 +413,9 @@ class _ToolFormState extends State<_ToolForm> {
     return [
       Container(
         padding: context.insets(const EdgeInsets.all(12)),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: context.surfaceColor(SurfaceRole.inset),
-          borderRadius: AppShape.borderRadius(context, 12),
+          shape: context.style.shapeOf(context.corners(12)),
         ),
         child: Row(children: [
           Icon(AppIcons.server, size: context.iconSize(18), color: scheme.onSurfaceVariant),

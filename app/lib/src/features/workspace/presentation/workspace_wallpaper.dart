@@ -14,9 +14,9 @@ class WorkspacePanel extends StatelessWidget {
     }
     final radius = ThemeChrome.cardCorners(context);
     return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
+      decoration: ShapeDecoration(
+        shape: context.style.shapeOf(radius),
+        shadows: [
           BoxShadow(
             color: Colors.black.withValues(alpha: .12),
             blurRadius: 30,

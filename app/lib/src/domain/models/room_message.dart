@@ -126,9 +126,6 @@ class RoomMessage {
 
   bool get edited => editedAt != null;
 
-  /// Id to use with users.dm_* actions when available.
-  String get usersDirectId => directId.isNotEmpty ? directId : '';
-
   /// Message pages can rotate at the same length or enrich an existing
   /// attachment. Compare visible content rather than only the oldest ID.
   bool hasSameContentAs(RoomMessage other) =>

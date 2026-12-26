@@ -20,6 +20,7 @@ import '../../../../shared/media/media_players.dart';
 import '../../../computer/presentation/computer_view.dart' show computerSheetBreakpoint;
 import '../../../desk/presentation/desk_controller.dart';
 import '../../../files/presentation/file_viewer.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Opens a shared file (a video, a photo, a document) to play or read: as a
 /// card window on the desk when a desk is on screen beside it (wide
@@ -152,9 +153,9 @@ class SharedFileViewer extends StatelessWidget {
                   Container(
                     width: 34,
                     height: 34,
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: type.color.withValues(alpha: .16),
-                      borderRadius: context.corners(12),
+                      shape: context.style.shapeOf(context.corners(12)),
                     ),
                     child: Icon(
                       file.isVideo
@@ -243,7 +244,7 @@ class SharedFileViewer extends StatelessWidget {
           padding: context.insets(const EdgeInsets.fromLTRB(20, 24, 20, 20)),
           decoration: context.surfaceDecoration(
             SurfaceRole.card,
-            borderRadius: AppShape.borderRadius(context, AppShape.inner),
+            borderRadius: context.corners(AppShape.inner),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

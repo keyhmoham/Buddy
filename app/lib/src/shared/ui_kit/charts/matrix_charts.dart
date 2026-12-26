@@ -13,6 +13,7 @@ import '../palette.dart';
 import '../values.dart';
 import 'chart_frame.dart';
 import 'chart_spec.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A heatmap: one cell per (row, column), colored by value on the blue ramp
 /// (or blue ↔ red through gray when values change sign).
@@ -286,8 +287,8 @@ class _ScaleLegend extends StatelessWidget {
         Container(
           width: 120,
           height: 8,
-          decoration: BoxDecoration(
-            borderRadius: context.corners(4),
+          decoration: ShapeDecoration(
+            shape: context.style.shapeOf(context.corners(4)),
             gradient: LinearGradient(colors: [
               for (var i = 0; i <= 8; i++) colorOf(from + (to - from) * i / 8)
             ]),

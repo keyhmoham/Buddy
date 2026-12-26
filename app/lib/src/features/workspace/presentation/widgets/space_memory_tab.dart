@@ -198,14 +198,13 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
           SizedBox(height: context.space(10)),
           Expanded(
             child: Container(
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: ThemeChrome.cardFillColor(context),
-                borderRadius: ThemeChrome.cardCorners(context),
-                border: Border.all(
+                shape: context.style.shapeOf(ThemeChrome.cardCorners(context), side: BorderSide(
                   color: _dirty
                       ? scheme.primary.withValues(alpha: .55)
                       : scheme.outlineVariant.withValues(alpha: .5),
-                ),
+                )),
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(

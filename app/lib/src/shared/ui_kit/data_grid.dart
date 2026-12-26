@@ -15,6 +15,7 @@ import 'charts/polar_charts.dart';
 import 'data_widgets.dart';
 import 'palette.dart';
 import 'values.dart';
+import '../../design/widgets/corner_clip.dart';
 
 class GridColumn {
   GridColumn({
@@ -215,7 +216,7 @@ class _DataGridState extends State<DataGrid> {
     final header = TextStyle(
         fontSize: context.text.small, fontWeight: context.weight(600), color: p.textSecondary);
     final body = TextStyle(
-        fontSize: dense ? 12.5 : 13.5,
+        fontSize: dense ? context.text.small : context.text.label,
         color: p.textPrimary,
         fontFeatures: const [FontFeature.tabularFigures()]);
 
@@ -428,8 +429,8 @@ class _DataGridState extends State<DataGrid> {
         final max = c.max ?? (n <= 1 ? 1 : 100);
         return Row(children: [
           Expanded(
-            child: ClipRRect(
-              borderRadius: context.corners(3),
+            child: CornerClip(
+              corners: context.corners(3),
               child: LinearProgressIndicator(
                 value: (n / max).clamp(0, 1),
                 minHeight: 6,
@@ -451,8 +452,8 @@ class _DataGridState extends State<DataGrid> {
       case 'image':
         final url = asText(v);
         if (url.isEmpty) return const SizedBox.shrink();
-        return ClipRRect(
-          borderRadius: context.corners(4),
+        return CornerClip(
+          corners: context.corners(4),
           child: Image.network(url,
               width: 28,
               height: 28,

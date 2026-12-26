@@ -103,9 +103,9 @@ class ToolAvatar extends StatelessWidget {
       curve: Curves.easeOutBack,
       width: size,
       height: size,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: well,
-        borderRadius: corners,
+        shape: context.style.shapeOf(corners),
       ),
       child: Icon(iconFor(name), size: size * .54, color: ink),
     );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:buddy/src/core/network/node_address.dart';
 import 'package:buddy/src/shared/widgets/network_content_image.dart';
 
 void main() {
@@ -22,7 +23,19 @@ void main() {
 
   test('native loads of stored files keep the session bearer', () {
     // Tests run as IO, not web: the bearer is required (web uses ?token=).
+    NodeAddress.use('https://node.example');
     expect(mediaRequestHeaders(fileUrl, auth), auth);
+  });
+
+  test('an address that only looks like the node gets no session', () {
+    NodeAddress.use('https://node.example');
+    for (final url in [
+      fileUrl.replaceFirst('node.example', 'other.example'),
+      fileUrl.replaceFirst('https', 'http'),
+      fileUrl.replaceFirst('node.example', 'node.example:8443'),
+    ]) {
+      expect(mediaRequestHeaders(url, auth), isEmpty, reason: url);
+    }
   });
 
   testWidgets('public images render without auth headers', (tester) async {

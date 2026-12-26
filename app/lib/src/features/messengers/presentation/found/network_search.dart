@@ -404,15 +404,6 @@ class NetworkSearch extends ChangeNotifier {
   /// Whether an answer of one of [kinds] came back, on screen or not.
   bool anyOf(Set<String> kinds) => _slots.values.any((s) => kinds.contains(s.offer.kind) && s.hits.isNotEmpty);
 
-  /// How a source stands now: loading, failed, done or idle (not asked).
-  FindState stateOf(FindSource s) {
-    final mine = [for (final slot in slotsOf(_kinds)) if (slot.source.key == s.key) slot];
-    if (mine.isEmpty) return FindState.idle;
-    if (mine.any((x) => x.state == FindState.loading)) return FindState.loading;
-    if (mine.every((x) => x.state == FindState.failed)) return FindState.failed;
-    return FindState.done;
-  }
-
   bool get busy => slotsOf(_kinds).any((s) => s.state == FindState.loading);
 
   Set<String> get kinds => _kinds;

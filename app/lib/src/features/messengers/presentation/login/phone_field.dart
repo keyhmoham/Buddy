@@ -5,6 +5,7 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_menu.dart';
 import 'phone_countries.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// A phone number box with a country menu beside it (flag, name, calling code). The person types the national
 /// number; the code is added by [composePhone] when the form is sent, not here.
@@ -30,7 +31,7 @@ class PhoneNumberField extends StatelessWidget {
       Builder(
         builder: (anchor) => InkWell(
           key: const ValueKey('phone-country'),
-          borderRadius: context.corners(12),
+          customBorder: context.style.shapeOf(context.corners(12)),
           onTap: () async {
             final picked = await showAppPicker<PhoneCountry>(
               context: context,
@@ -44,9 +45,8 @@ class PhoneNumberField extends StatelessWidget {
           child: Container(
             height: 52,
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 10)),
-            decoration: BoxDecoration(
-              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-              borderRadius: context.corners(12),
+            decoration: ShapeDecoration(
+              shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant)),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(country.flag, style: TextStyle(fontSize: context.text.heading)),

@@ -7,10 +7,10 @@ import 'package:flutter/material.dart';
 
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import 'charts/polar_charts.dart';
 import 'palette.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
 
 /// A signed number with an arrow, colored by direction (green up, red
 /// down; [goodDown] inverts it). The arrow carries the direction too, so
@@ -99,12 +99,9 @@ class Pill extends StatelessWidget {
       duration: context.motion(220),
       curve: Curves.easeInOutCubicEmphasized,
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 4)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: bg,
-        borderRadius: context.corners(999),
-        border: outline
-            ? Border.all(color: color.withValues(alpha: 0.7))
-            : null,
+        shape: context.style.shapeOf(context.corners(999), side: outline ? BorderSide(color: color.withValues(alpha: 0.7)) : BorderSide.none),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -249,7 +246,7 @@ class StatTile extends StatelessWidget {
       maxLines: 1,
       style: p.font(
         TextStyle(
-          fontSize: compact ? 12 : 13,
+          fontSize: compact ? context.text.small : context.text.label,
           fontWeight: context.weight(500),
           letterSpacing: 0.1,
           color: p.textSecondary,
@@ -269,9 +266,9 @@ class StatTile extends StatelessWidget {
               Container(
                 width: iconBox,
                 height: iconBox,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: p.tonal(accent, 1.3),
-                  borderRadius: BorderRadius.circular(iconBox * 0.32),
+                  shape: context.style.shape(iconBox * 0.32),
                 ),
                 child: Icon(
                   icon,
@@ -370,9 +367,9 @@ class _DeltaChip extends StatelessWidget {
     final f = format ?? '+number';
     return Container(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(4, 2, 8, 2)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: p.tonal(color),
-        borderRadius: context.corners(999),
+        shape: context.style.shapeOf(context.corners(999)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -429,9 +426,9 @@ class Callout extends StatelessWidget {
     final ink = p.onTonal(color);
     return Container(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 14, 16, 14)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: p.tonal(color),
-        borderRadius: AppShape.borderRadius(context, 20),
+        shape: context.style.shapeOf(context.corners(20)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

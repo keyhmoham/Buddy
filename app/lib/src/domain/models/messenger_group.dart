@@ -267,8 +267,6 @@ class BridgedProfile {
 
   bool get isPerson => kind == 'dm';
   bool get isChannel => kind == 'channel';
-  bool get isGroup => kind == 'group';
-
   factory BridgedProfile.fromJson(Map<String, dynamic> j) {
     final p = j['profile'] is Map ? (j['profile'] as Map).cast<String, dynamic>() : j;
     final created = messengerInt(p['created']);

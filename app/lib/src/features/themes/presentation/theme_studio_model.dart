@@ -53,6 +53,7 @@ class ThemeStudioModel extends ChangeNotifier {
   StudioScope _scope = StudioScope.all;
   set scope(StudioScope value) {
     _scope = value;
+    _style = null;
     notifyListeners();
   }
 

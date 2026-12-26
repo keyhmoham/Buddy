@@ -137,9 +137,8 @@ mixin _FreeDeskSelection on _FreeDeskBase {
             rect: s.inflate(3),
             child: IgnorePointer(
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: scheme.primary, width: 1.5),
-                  borderRadius: context.corners(4),
+                decoration: ShapeDecoration(
+                  shape: context.style.shapeOf(context.corners(4), side: BorderSide(color: scheme.primary, width: 1.5)),
                 ),
               ),
             ),

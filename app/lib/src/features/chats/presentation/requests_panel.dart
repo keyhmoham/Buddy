@@ -18,6 +18,7 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Opens the questions people and agents asked the caller and are waiting on
 /// (the message namespace's asks), to answer them one by one.
@@ -170,12 +171,9 @@ class _PacketCard extends StatelessWidget {
       color: needsAnswer
           ? ThemeRoles.selectedFill(context)
           : context.surfaceColor(SurfaceRole.card),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
-        side: needsAnswer
+      shape: context.style.shape(AppShape.innerOf(context), side: needsAnswer
             ? BorderSide(color: scheme.primary.withValues(alpha: .22))
-            : context.surfaceEdge(SurfaceRole.card),
-      ),
+            : context.surfaceEdge(SurfaceRole.card)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onAnswer,
@@ -218,9 +216,9 @@ class _PacketCard extends StatelessWidget {
                       Container(
                         padding: context.insets(const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3)),
-                        decoration: BoxDecoration(
+                        decoration: ShapeDecoration(
                             color: color.withValues(alpha: .15),
-                            borderRadius: context.corners(999)),
+                            shape: context.style.shapeOf(context.corners(999))),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           Icon(icon, size: context.iconSize(12), color: color),
                           SizedBox(width: context.space(4)),

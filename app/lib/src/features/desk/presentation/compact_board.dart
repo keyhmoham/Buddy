@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../design/tokens/app_shape.dart';
+import '../../../design/theme/style_context.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A widget's cells on the board.
 class BoardSpan {
@@ -60,7 +63,7 @@ List<BoardSlot> packBoard(List<BoardSpan> spans, int columns) {
 }
 
 /// The outline of a widget of [shape].
-ShapeBorder boardShape(String shape) => switch (shape) {
+ShapeBorder boardShape(BuildContext context, String shape) => switch (shape) {
   'squircle' => const ContinuousRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(999)),
   ),
@@ -74,7 +77,5 @@ ShapeBorder boardShape(String shape) => switch (shape) {
       bottomStart: Radius.circular(12),
     ),
   ),
-  _ => const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(28)),
-  ),
+  _ => context.style.shapeOf(context.corners(AppShape.card)),
 };

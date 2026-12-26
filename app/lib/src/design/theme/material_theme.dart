@@ -408,7 +408,6 @@ class _MaterialTheme {
       extendedPadding: const EdgeInsetsDirectional.only(start: 12, end: 16),
       extendedTextStyle: label.copyWith(
         fontWeight: fontWeight(style(TextProps.titleWeight)),
-        fontSize: 14,
       ),
     );
   }
@@ -538,7 +537,7 @@ class _MaterialTheme {
         textStyle: label.copyWith(
           color: scheme.onInverseSurface,
           fontSize: style(TextProps.small),
-          fontWeight: FontWeight.w500,
+          fontWeight: fontWeight(style(TextProps.mediumWeight)),
         ),
       ),
     );
@@ -556,7 +555,7 @@ class _MaterialTheme {
     badgeTheme: BadgeThemeData(
       backgroundColor: p.unread,
       textColor: p.onUnread,
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+      padding: EdgeInsets.symmetric(horizontal: 5 * k),
       largeSize: 18,
       smallSize: 8,
       textStyle: label.copyWith(

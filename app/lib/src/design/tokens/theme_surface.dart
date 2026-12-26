@@ -101,8 +101,8 @@ abstract final class ThemeSurface {
     };
   }
 
-  /// A [BoxDecoration] for [role], where a `GlassSurface` cannot be used.
-  static BoxDecoration decoration(
+  /// The box of [role], where a `GlassSurface` cannot be used.
+  static ShapeDecoration decoration(
     BuildContext context,
     SurfaceRole role, {
     Color? accent,
@@ -121,12 +121,12 @@ abstract final class ThemeSurface {
       wash: wash,
     );
     if (role == SurfaceRole.page || role == SurfaceRole.pane) {
-      return BoxDecoration(color: fill);
+      return ShapeDecoration(color: fill, shape: const RoundedRectangleBorder());
     }
     final corners =
         borderRadius ?? context.corners(radiusOverride ?? AppShape.inner);
     if (role != SurfaceRole.card && role != SurfaceRole.overlay) {
-      return BoxDecoration(color: fill, borderRadius: corners);
+      return ShapeDecoration(color: fill, shape: style.shapeOf(corners));
     }
     final floats = role == SurfaceRole.overlay || elevated;
     final line = selected
@@ -135,11 +135,10 @@ abstract final class ThemeSurface {
             width: 1.5,
           )
         : edge(context, role);
-    return BoxDecoration(
+    return ShapeDecoration(
       color: fill,
-      borderRadius: corners,
-      border: line == BorderSide.none ? null : Border.fromBorderSide(line),
-      boxShadow: style.shadow(
+      shape: style.shapeOf(corners, side: line),
+      shadows: style.shadow(
         floats ? SurfaceProps.floatShadow : SurfaceProps.cardShadow,
       ),
     );
@@ -163,7 +162,7 @@ extension SurfaceRoleContext on BuildContext {
 
   BorderSide surfaceEdge(SurfaceRole role) => ThemeSurface.edge(this, role);
 
-  BoxDecoration surfaceDecoration(
+  ShapeDecoration surfaceDecoration(
     SurfaceRole role, {
     Color? accent,
     bool selected = false,

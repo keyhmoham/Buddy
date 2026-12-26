@@ -391,9 +391,9 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
     final ink = warn ? scheme.error : scheme.onSurfaceVariant;
     return Container(
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: (warn ? scheme.error : scheme.onSurface).withValues(alpha: .08),
-        borderRadius: context.corners(20),
+        shape: context.style.shapeOf(context.corners(20)),
       ),
       child: Text(text, style: TextStyle(fontSize: context.text.small, color: ink)),
     );
@@ -439,9 +439,7 @@ class _McpDirectoryViewState extends State<McpDirectoryView> {
       padding: context.insets(const EdgeInsets.only(bottom: 10)),
       child: Material(
         color: ThemeChrome.cardFillColor(context),
-        shape: RoundedRectangleBorder(
-          borderRadius: ThemeChrome.cardCorners(context),
-        ),
+        shape: context.style.shapeOf(ThemeChrome.cardCorners(context)),
         clipBehavior: Clip.antiAlias,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

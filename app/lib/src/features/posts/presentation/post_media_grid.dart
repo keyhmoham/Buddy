@@ -12,6 +12,8 @@ import '../../../shared/media/media_preview_screen.dart';
 import '../../../shared/media/play_badge.dart';
 import '../../../shared/widgets/network_content_image.dart';
 import '../../conversation/presentation/widgets/shared_file_viewer.dart';
+import '../../../design/widgets/corner_clip.dart';
+import '../../../design/theme/shapes.dart';
 
 /// A post's images, GIFs and videos: one fills the width, more sit in a
 /// two-column grid (at most four shown, the rest counted on the last tile).
@@ -45,8 +47,8 @@ class PostMediaGrid extends StatelessWidget {
     final more = files.length - shown.length;
     final radius = BorderRadius.circular(AppShape.innerOf(context));
     if (shown.length == 1) {
-      return ClipRRect(
-        borderRadius: radius,
+      return CornerClip(
+        corners: radius,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 420),
           child: AspectRatio(
@@ -54,8 +56,8 @@ class PostMediaGrid extends StatelessWidget {
         ),
       );
     }
-    return ClipRRect(
-      borderRadius: radius,
+    return CornerClip(
+      corners: radius,
       child: GridView.count(
         crossAxisCount: 2,
         mainAxisSpacing: 4,
@@ -131,8 +133,8 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-      decoration: BoxDecoration(
-          color: Colors.black54, borderRadius: context.corners(6)),
+      decoration: ShapeDecoration(
+          color: Colors.black54, shape: context.style.shapeOf(context.corners(6))),
       child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
           child: Text(text,

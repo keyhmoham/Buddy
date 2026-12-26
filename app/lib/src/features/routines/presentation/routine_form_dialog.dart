@@ -9,6 +9,7 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_time_fields.dart';
 import '../../../domain/models/bot.dart';
 import 'routine_time_text.dart';
+import '../../../design/theme/shapes.dart';
 
 class RoutineFormDialog extends StatefulWidget {
   const RoutineFormDialog({this.existing, required this.agents});
@@ -135,9 +136,9 @@ class _RoutineFormDialogState extends State<RoutineFormDialog> {
         Container(
           width: double.infinity,
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: ThemeRoles.wellFill(context),
-            borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+            shape: context.style.shape(AppShape.controlOf(context)),
           ),
           child: Row(children: [
             Icon(AppIcons.clock,

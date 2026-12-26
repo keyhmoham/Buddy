@@ -6,7 +6,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/avatar_face.dart';
@@ -14,6 +13,7 @@ import '../../../design/widgets/halo_avatar.dart';
 import '../../../shared/app_dependencies.dart';
 import 'call_service.dart';
 import 'rtc_session.dart';
+import '../../../design/widgets/corner_clip.dart';
 
 /// Full-screen call UI: ringing / active / ended with WebRTC media when
 /// [CallService.mediaSupported].
@@ -329,8 +329,8 @@ class _CallPageState extends State<CallPage> {
                             bottom: 16,
                             width: 112,
                             height: 160,
-                            child: ClipRRect(
-                              borderRadius: AppShape.borderRadius(context, 12),
+                            child: CornerClip(
+                              corners: context.corners(12),
                               child: ColoredBox(
                                 color: Colors.black87,
                                 child: local,

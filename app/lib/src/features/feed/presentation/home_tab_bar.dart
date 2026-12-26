@@ -112,9 +112,9 @@ class HomeTabBar extends StatelessWidget {
     }
     final corners = BorderRadius.circular(style(ShapeProps.bar));
     final pill = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: corners,
-        boxShadow: style.shadow(SurfaceProps.floatShadow),
+      decoration: ShapeDecoration(
+        shape: context.style.shapeOf(corners),
+        shadows: style.shadow(SurfaceProps.floatShadow),
       ),
       child: GlassSurface(
         borderRadius: corners,
@@ -245,9 +245,9 @@ class _AssistantFab extends StatelessWidget {
       button: true,
       label: appL10n.data('Assistant'),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: corners,
-          boxShadow: floats ? style.shadow(SurfaceProps.floatShadow) : null,
+        decoration: ShapeDecoration(
+          shape: context.style.shapeOf(corners),
+          shadows: floats ? style.shadow(SurfaceProps.floatShadow) : null,
         ),
         child: GlassSurface(
           key: const ValueKey('assistant-fab'),

@@ -9,6 +9,8 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/design_palette.dart';
 import '../../desk/presentation/web_page_view.dart';
 import 'space_computer.dart';
+import '../../../design/widgets/corner_clip.dart';
+import '../../../design/theme/shapes.dart';
 
 /// The colors of a screen: the same in light and dark themes, as a real one.
 abstract final class Screen {
@@ -121,11 +123,10 @@ class ComputerMonitor extends StatelessWidget {
             children: [
               Container(
                 padding: context.insets(const EdgeInsets.fromLTRB(6, 6, 6, 4)),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: Screen.bezel,
-                  borderRadius: context.corners(16),
-                  border: Border.all(color: Screen.bezelEdge),
-                  boxShadow: const [
+                  shape: context.style.shapeOf(context.corners(16), side: BorderSide(color: Screen.bezelEdge)),
+                  shadows: const [
                     BoxShadow(
                       color: Color(0x33000000),
                       blurRadius: 18,
@@ -135,8 +136,8 @@ class ComputerMonitor extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    ClipRRect(
-                      borderRadius: context.corners(12),
+                    CornerClip(
+                      corners: context.corners(12),
                       child: AspectRatio(
                         aspectRatio: 16 / 10,
                         child: AnimatedSwitcher(
@@ -165,9 +166,9 @@ class ComputerMonitor extends StatelessWidget {
               Container(
                 width: 72,
                 height: 4,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: Screen.bezelEdge,
-                  borderRadius: context.corners(3),
+                  shape: context.style.shapeOf(context.corners(3)),
                 ),
               ),
             ],
@@ -239,7 +240,7 @@ class OffScreen extends StatelessWidget {
                       state == ComputerState.failed
                           ? AppIcons.circleAlert
                           : AppIcons.power,
-                      size: big ? 40 : 22,
+                      size: context.iconSize(big ? 40 : 22),
                       color: state == ComputerState.failed
                           ? AppColors.dangerOf(context).withValues(alpha: .7)
                           : const Color(0x40FFFFFF),
@@ -249,7 +250,7 @@ class OffScreen extends StatelessWidget {
                       state.label,
                       style: TextStyle(
                         color: Screen.text,
-                        fontSize: big ? 15 : 10,
+                        fontSize: big ? context.text.body : context.text.small,
                         fontWeight: context.weight(600),
                         letterSpacing: .2,
                       ),
@@ -310,7 +311,7 @@ class BusyScreen extends StatelessWidget {
                 label,
                 style: TextStyle(
                   color: Screen.text,
-                  fontSize: big ? 14 : 10,
+                  fontSize: big ? context.text.label : context.text.small,
                   fontWeight: context.weight(600),
                 ),
               ),
@@ -420,7 +421,7 @@ class _DesktopTrouble extends StatelessWidget {
             children: [
               Icon(
                 AppIcons.monitorOff,
-                size: big ? 34 : 20,
+                size: context.iconSize(big ? 34 : 20),
                 color: const Color(0x66FFFFFF),
               ),
               SizedBox(height: big ? context.space(10) : context.space(5)),
@@ -431,7 +432,7 @@ class _DesktopTrouble extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Screen.text,
-                    fontSize: big ? 13 : 10,
+                    fontSize: big ? context.text.label : context.text.small,
                   ),
                 ),
               ),

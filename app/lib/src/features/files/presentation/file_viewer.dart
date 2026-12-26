@@ -20,6 +20,7 @@ import 'document_views.dart';
 import 'file_actions.dart';
 import 'file_views.dart';
 import 'html_preview/html_preview.dart';
+import '../../../design/theme/shapes.dart';
 
 /// "1.4 MB".
 String formatBytes(int bytes) {
@@ -305,9 +306,9 @@ class _WorkspaceFileViewerState extends State<WorkspaceFileViewer> {
             Container(
               width: 34,
               height: 34,
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: type.color.withValues(alpha: .16),
-                borderRadius: context.corners(12),
+                shape: context.style.shapeOf(context.corners(12)),
               ),
               child: Icon(type.icon, size: context.iconSize(19), color: type.color),
             ),

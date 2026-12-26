@@ -12,7 +12,6 @@ import '../../../../design/customization/props/text_props.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/theme/telegram_chat_style.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../design/widgets/page_parts.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/messenger.dart';
@@ -112,9 +111,9 @@ Widget bridgedBody(
         Padding(
           padding: context.insets(const EdgeInsets.only(bottom: 3)),
           child: Wrap(spacing: context.space(8), children: [
-            if (m.forwarded) _flag(AppIcons.forwardTo, context.l10n.forwardedLabel, fg),
-            if (m.viewOnce) _flag(AppIcons.filter, context.l10n.viewOnceLabel, fg),
-            if (m.pinned) _flag(AppIcons.pinFilled, context.l10n.pinnedLabel, fg),
+            if (m.forwarded) _flag(context, AppIcons.forwardTo, context.l10n.forwardedLabel, fg),
+            if (m.viewOnce) _flag(context, AppIcons.filter, context.l10n.viewOnceLabel, fg),
+            if (m.pinned) _flag(context, AppIcons.pinFilled, context.l10n.pinnedLabel, fg),
           ]),
         ),
       for (final n in slots?.above ?? const <Map<String, dynamic>>[]) node(n),
@@ -127,8 +126,8 @@ Widget bridgedBody(
             foreground: fg,
             hint: slots?.media,
             radius: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop
-                ? 14
-                : framing == BodyFraming.mediaTop ? 0 : null,
+                ? context.framedPictureCorner
+                : null,
             fillWidth: framing == BodyFraming.mediaOnly || framing == BodyFraming.mediaTop ? _framedMediaWidth(context, m, framing) : null,
           ),
         ),
@@ -158,10 +157,10 @@ Widget bridgedBody(
   );
 }
 
-Widget _flag(IconData icon, String text, Color fg) => Row(mainAxisSize: MainAxisSize.min, children: [
-      Icon(icon, size: 12, color: fg.withValues(alpha: .7)),
-      const SizedBox(width: 3),
-      Text(text, style: TextStyle(fontSize: AppText.small, fontStyle: FontStyle.italic, color: fg.withValues(alpha: .7))),
+Widget _flag(BuildContext context, IconData icon, String text, Color fg) => Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(icon, size: context.iconSize(12), color: fg.withValues(alpha: .7)),
+      SizedBox(width: context.space(3)),
+      Text(text, style: TextStyle(fontSize: context.text.small, fontStyle: FontStyle.italic, color: fg.withValues(alpha: .7))),
     ]);
 
 /// The Decillion chat screen's actions, answered by a connected network: what the network cannot

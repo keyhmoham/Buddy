@@ -7,12 +7,6 @@ import 'design_palette.dart';
 /// How solid the surfaces of the theme are, and what lies between a page and
 /// an open panel.
 abstract final class AppSurfaces {
-  static double cardAlphaOf(BuildContext context) =>
-      context.style(SurfaceProps.cardOpacity);
-
-  static double overlayAlphaOf(BuildContext context) =>
-      context.style(SurfaceProps.overlayOpacity);
-
   static double blurSigmaOf(BuildContext context) =>
       context.style(SurfaceProps.blur);
 

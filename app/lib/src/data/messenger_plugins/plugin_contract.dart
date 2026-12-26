@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import '../../domain/models/messenger.dart';
-import '../../domain/models/messenger_message.dart';
 
 /// What a messenger plugin may hand the app, and the checks every value passes before
 /// the app uses it. A plugin is a third party's code in a sandbox: what it returns is
@@ -194,42 +192,6 @@ List<ComposerEntry> parseComposerEntries(Object? raw) {
 }
 
 // ── what a plugin is told ───────────────────────────────────────────────────
-
-/// A message in the shape the gateway sends it (and the plugins are written against).
-Map<String, dynamic> messageForPlugin(BridgedMessage m) => {
-      'id': m.id,
-      'chat_id': m.chatId,
-      'sender': {'id': m.sender.id, 'name': m.sender.name, 'me': m.sender.me},
-      'kind': m.kind,
-      'body': m.body,
-      if (m.html.isNotEmpty) 'html': m.html,
-      'ts': m.ts,
-      if (m.replyTo.isNotEmpty) 'reply_to': m.replyTo,
-      if (m.edited) 'edited': true,
-      if (m.redacted) 'redacted': true,
-      if (m.location.isNotEmpty) 'location': m.location,
-      if (m.poll != null) 'poll': m.poll!.toJson(),
-      if (m.native.isNotEmpty) 'native': m.native,
-    };
-
-/// The chat a message is in, with what its bridge says it takes.
-Map<String, dynamic> chatForPlugin(BridgedChat c) => {
-      'id': c.id,
-      'title': c.title,
-      'kind': c.kind,
-      'network': c.platform,
-      'caps': {
-        'poll': c.caps.poll,
-        'location': c.caps.location,
-        'reaction': c.caps.reaction,
-        'reply': c.caps.reply,
-        'edit': c.caps.edit,
-        'delete': c.caps.delete,
-        'files': c.caps.files,
-        'poll_max_options': c.caps.pollMaxOptions,
-        'reaction_limit': c.caps.reactionLimit,
-      },
-    };
 
 /// A plugin's answer is JSON text. An engine's own error text (a thrown error is returned as
 /// a string) is not JSON and is not an answer.

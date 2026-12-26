@@ -13,6 +13,7 @@ import '../../../../domain/models/room_message.dart';
 import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../shared/widgets/chat_avatar.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Opens a picker of the caller's chats and project rooms to forward
 /// [message] into. Returns how many destinations received it.
@@ -485,7 +486,7 @@ class _ChatRow extends StatelessWidget {
       color: selected
           ? ThemeRoles.selectedFill(context)
           : Colors.transparent,
-      borderRadius: context.corners(16),
+      shape: context.style.shapeOf(context.corners(16)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,

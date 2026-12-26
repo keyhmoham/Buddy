@@ -95,7 +95,7 @@ class MessengerChrome extends StatelessWidget {
                 ? null
                 : RoundAction(
                     icon: AppIcons.close,
-                    iconSize: context.iconSize(20),
+                    iconSize: 20,
                     tooltip: context.l10n.clear,
                     onPressed: onClearSearch,
                   ),

@@ -66,6 +66,7 @@ import 'room_chat_working.dart';
 import 'room_threads.dart';
 import 'room_work_view.dart';
 import 'workspace_links.dart';
+import '../../../../design/widgets/corner_clip.dart';
 
 part 'room_chat/agent_work.dart';
 part 'room_chat/attaching.dart';
@@ -567,25 +568,3 @@ class RoomChatState extends _RoomChatBase
     );
   }
 }
-
-// proxyPathIn extracts a gateway proxy path (/v1/proxy/{id}/) from a message
-// body, if any.
-
-// proxyTitle pulls a short title out of a proxy message (the "🔗 **Title**"
-// lead), falling back to null.
-
-// ProxyOpenButton opens the proxied sandbox page. On web the page is opened in
-// a new browser tab (reliable); on native platforms it opens the in-app webview.
-
-// WorkingIndicator shows, below the last message, which agent is working:
-// a live sentence of what it is doing ("running in the sandbox…") or the
-// answer it is writing as it comes, with how many requests wait after it.
-
-// WorkingDots is the minimal animated part: three dots pulsing in sequence.
-
-// logTitle derives a short label for an agentic-flow log message so it can be
-// rendered as a collapsible section header.
-
-// LogSection renders an agentic-flow log as a collapsible/expandable section
-// between conversation messages.
-

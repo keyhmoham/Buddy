@@ -20,11 +20,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../extreme_packs.dart';
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 
-/// Renders the app's main screens under every built-in theme pack, in light
-/// and dark, at a phone and a desktop size. Fails on any layout error, and on
+/// Renders the app's main screens under every built-in theme pack and under
+/// the two themes that go as far as the standards let one, in light and dark, at a phone and a desktop size. Fails on any layout error, and on
 /// any bottom sheet at desktop width. Set UI_SHOTS to write screenshots;
 /// UI_PACKS (comma separated ids such as `sky,paper`) narrows the packs.
 final _shots = Platform.environment['UI_SHOTS'];
@@ -154,7 +155,7 @@ void main() {
     return errors;
   }
 
-  for (final pack in DefaultThemePacks.all) {
+  for (final pack in [...DefaultThemePacks.all, ...extremePacks]) {
     final short = pack.id.replaceFirst('builtin.', '');
     final only = _only;
     if (only != null && !only.contains(short)) continue;
@@ -197,6 +198,8 @@ void main() {
                   '"public_key":"",'
                   '"home_space_id":"00000000000000010000000000000002"}',
               ThemePackController.idKey: pack.id,
+              if (!pack.id.startsWith('builtin.'))
+                ThemePackController.storageKey: pack.encode(),
               AppSettingsController.storageKey: '{"mode":"$mode"}',
             });
             final errors = await run(
@@ -227,7 +230,14 @@ void main() {
           });
           if (!desktop) {
             await shell('shell_you', () async {
-              await tester.tap(find.text('You').last);
+              // A theme may show the tabs without their names.
+              await tester.tap(
+                find
+                    .byWidgetPredicate(
+                      (w) => w is Semantics && w.properties.label == 'You',
+                    )
+                    .last,
+              );
             });
           }
           expect(failures, isEmpty);

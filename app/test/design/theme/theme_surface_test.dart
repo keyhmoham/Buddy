@@ -89,21 +89,21 @@ void main() {
 
   testWidgets('a card has an edge and a shadow only where the theme draws '
       'them', (tester) async {
-    Future<BoxDecoration> card(ThemePack pack) => _read(
+    Future<ShapeDecoration> card(ThemePack pack) => _read(
       tester,
       pack,
       Brightness.light,
       (c) => c.surfaceDecoration(SurfaceRole.card),
     );
     final sky = await card(DefaultThemePacks.sky);
-    expect(sky.border, isNull);
-    expect(sky.borderRadius, BorderRadius.circular(20));
-    expect((await card(DefaultThemePacks.paper)).border, isNotNull);
+    OutlinedBorder shape(ShapeDecoration box) => box.shape as OutlinedBorder;
+    expect(sky.shape, RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)));
+    expect(shape(await card(DefaultThemePacks.paper)).side.width, 1);
     final brutal = await card(DefaultThemePacks.neoBrutal);
-    expect(brutal.border!.top.width, 2);
-    expect(brutal.borderRadius, BorderRadius.zero);
-    expect(brutal.boxShadow!.single.blurRadius, 0);
-    expect(brutal.boxShadow!.single.offset, const Offset(4, 4));
+    expect(shape(brutal).side.width, 2);
+    expect((brutal.shape as RoundedRectangleBorder).borderRadius, BorderRadius.zero);
+    expect(brutal.shadows!.single.blurRadius, 0);
+    expect(brutal.shadows!.single.offset, const Offset(4, 4));
   });
 
   testWidgets('numbers of the design follow the theme', (tester) async {

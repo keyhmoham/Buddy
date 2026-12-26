@@ -264,10 +264,9 @@ mixin _AccountHubContentOverview on _AccountHubContentBase {
           SizedBox(height: context.space(AppSpacing.md)),
           Container(
             padding: context.insets(const EdgeInsets.symmetric(vertical: AppSpacing.sm + 2)),
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: scheme.surface.withValues(alpha: .55),
-              borderRadius: context.corners(AppShape.inner),
-              border: Border.fromBorderSide(
+              shape: context.style.shapeOf(context.corners(AppShape.inner), side: 
                 context.style.line(ShapeProps.cardLine),
               ),
             ),

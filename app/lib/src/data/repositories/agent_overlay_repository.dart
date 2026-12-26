@@ -77,7 +77,6 @@ class AgentThread {
   final List<({String role, String text, DateTime at})> lines;
   final String spaceId;
   final String roomId;
-  bool get hasRoom => spaceId.isNotEmpty && roomId.isNotEmpty;
 }
 
 abstract class AgentApi {

@@ -27,6 +27,7 @@ import 'admin_reports_pages.dart';
 import 'admin_storage_pages.dart';
 import 'admin_talent_pages.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 typedef AdminAction =
     Future<void> Function(
@@ -191,7 +192,7 @@ class AdminPageContentState extends State<AdminPageContent> {
     final errors = widget.results.entries
         .where((entry) => asJsonMap(entry.value).containsKey('error'))
         .toList();
-    final gutter = MediaQuery.sizeOf(context).width < 600 ? 16.0 : 28.0;
+    final gutter = context.space(MediaQuery.sizeOf(context).width < 600 ? 16 : 28);
     return RefreshIndicator(
       onRefresh: widget.onRefresh,
       child: ListView(
@@ -202,9 +203,9 @@ class AdminPageContentState extends State<AdminPageContent> {
             Container(
               margin: context.insets(const EdgeInsets.only(bottom: 16)),
               padding: context.insets(const EdgeInsets.all(16)),
-              decoration: BoxDecoration(
+              decoration: ShapeDecoration(
                 color: Theme.of(context).colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(AppShape.innerOf(context)),
+                shape: context.style.shape(AppShape.innerOf(context)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -596,9 +597,7 @@ class AdminPageContentState extends State<AdminPageContent> {
       final wide = constraints.maxWidth >= 560;
       return ListTile(
         contentPadding: contentPadding,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
-        ),
+        shape: context.style.shape(AppShape.controlOf(context)),
         leading: leading,
         title: title,
         subtitle: wide || actions.isEmpty

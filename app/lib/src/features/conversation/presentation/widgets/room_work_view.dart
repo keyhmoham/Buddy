@@ -13,6 +13,7 @@ import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../domain/models/room_work.dart';
 import '../../../../shared/agui/agui.dart';
 import '../room_work_controller.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Above the composer, only when the room's agents need the person: the
 /// answers to the question an agent asked (AG-UI Question — same HITL widgets
@@ -63,7 +64,7 @@ class RoomWorkNeeds extends StatelessWidget {
     final options = q.options;
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
-      borderRadius: context.corners(16),
+      shape: context.style.shapeOf(context.corners(16)),
       child: Padding(
         padding: context.insets(const EdgeInsets.fromLTRB(12, 10, 12, 8)),
         child: Column(

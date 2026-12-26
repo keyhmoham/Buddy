@@ -3,15 +3,15 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
-import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../data/services/remote_browser.dart';
+import '../../../../data/services/remote_link.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/theme_surface.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_login.dart';
+import '../../../../design/widgets/corner_clip.dart';
 
 /// The node's sign-in browser as a live window: the person signs in on the network's own page,
 /// shown as a picture that each new frame replaces; a click, a scroll or a key goes to the
@@ -45,7 +45,7 @@ class RemoteWindow extends StatefulWidget {
   final VoidCallback? onPaste;
 
   /// Replaces the socket (tests).
-  final WebSocketChannel Function(Uri uri)? connect;
+  final RemoteLink Function(Uri uri)? connect;
 
   /// Replaces the plain HTTP request that tells a blocked WebSocket from an unreachable node (tests): the answer's status and start of body.
   final Future<String> Function(Uri uri)? probe;
@@ -55,7 +55,7 @@ class RemoteWindow extends StatefulWidget {
 }
 
 class _RemoteWindowState extends State<RemoteWindow> {
-  WebSocketChannel? _channel;
+  RemoteLink? _channel;
   StreamSubscription<Object?>? _sub;
   BrowserSession? _session;
   BrowserStatus? _status;
@@ -101,7 +101,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
       _h = session.status.height > 0 ? session.status.height : size.h;
       setState(() => _status = session.status);
       final uri = Uri.parse(session.url);
-      final ch = widget.connect?.call(uri) ?? WebSocketChannel.connect(uri);
+      final ch = widget.connect?.call(uri) ?? openRemoteLink(uri);
       _channel = ch;
       _sub = ch.stream.listen(
         _onData,
@@ -138,7 +138,7 @@ class _RemoteWindowState extends State<RemoteWindow> {
     final uri = ws.replace(scheme: ws.scheme == 'wss' ? 'https' : 'http', queryParameters: {'ticket': 'probe'});
     String answer;
     try {
-      answer = await (widget.probe ?? _get)(uri).timeout(const Duration(seconds: 10));
+      answer = await (widget.probe ?? askPlainly)(uri).timeout(const Duration(seconds: 10));
     } catch (e) {
       answer = 'no answer ($e)';
     }
@@ -148,15 +148,6 @@ class _RemoteWindowState extends State<RemoteWindow> {
         ? 'The node answers plain HTTP at this address, so only the WebSocket is stopped: a proxy, CDN or VPN that does not pass WebSocket upgrades, or the node refusing the page\'s Origin (its log says which).'
         : 'Not the node\'s own JSON answer: a CDN or firewall in front of the node often swaps a 403 for its own page, and often drops WebSockets too. If the server runs Buddy\'s docker compose, set DECILLION_WS_URL to the node\'s own address so this window skips it; otherwise turn WebSockets on in the CDN.';
     setState(() => _detail = '${_detail ?? ''}\n$verdict\nPlain HTTP answered: $answer');
-  }
-
-  static Future<String> _get(Uri uri) async {
-    final r = await http.get(uri);
-    // A page in front of the node (a CDN's or firewall's) is told apart by its title and the headers it adds.
-    final title = RegExp(r'<title[^>]*>([^<]{0,80})', caseSensitive: false).firstMatch(r.body)?.group(1)?.trim();
-    final body = title != null ? 'page "$title"' : (r.body.length > 120 ? r.body.substring(0, 120) : r.body).replaceAll(RegExp(r'\s+'), ' ');
-    final seen = [for (final h in const ['server', 'cf-ray', 'via', 'x-served-by']) if (r.headers[h] != null) '$h: ${r.headers[h]}'];
-    return '${r.statusCode} $body${seen.isEmpty ? '' : ' [${seen.join(', ')}]'}';
   }
 
   void _lost({String? why}) {
@@ -285,8 +276,8 @@ class _RemoteWindowState extends State<RemoteWindow> {
           Text(_status != null && _status!.host.isNotEmpty ? '🔒 ${_status!.host}' : context.l10n.signInTo(widget.networkName),
               style: text.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
           SizedBox(height: context.space(8)),
-          ClipRRect(
-            borderRadius: context.corners(12),
+          CornerClip(
+            corners: context.corners(12),
             child: SizedBox(
               width: _boxW,
               height: boxH,

@@ -23,7 +23,7 @@ class _Padded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = MediaQuery.sizeOf(context).width < 600 ? 16.0 : 28.0;
+    final gutter = context.space(MediaQuery.sizeOf(context).width < 600 ? 16 : 28);
     return ListView(
       padding: EdgeInsets.fromLTRB(gutter, context.space(8), gutter, context.space(48)),
       children: [

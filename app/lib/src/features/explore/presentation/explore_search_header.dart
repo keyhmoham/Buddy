@@ -185,7 +185,7 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
       trailing: c.query.isNotEmpty
           ? RoundAction(
               icon: AppIcons.close,
-              iconSize: context.iconSize(20),
+              iconSize: 20,
               tooltip: inlineText(context, 'Clear', 'پاک کردن'),
               onPressed: () {
                 c.setQuery('');

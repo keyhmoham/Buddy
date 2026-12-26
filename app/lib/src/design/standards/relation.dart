@@ -189,3 +189,56 @@ class FitsIn extends Relation {
     return {whole: p.toDouble() + margin};
   }
 }
+
+/// What stands beside a text leaves it its place in the narrowest window. Each
+/// may be wide alone; together they give up what is over their least, all by
+/// the same part.
+class LeavesRoom extends Relation {
+  const LeavesRoom(
+    this.takes, {
+    this.fixed = const [],
+    this.scale,
+    required this.most,
+    required super.why,
+    required super.source,
+  });
+
+  /// The spaces beside the text: how often each stands there and the least it
+  /// may be.
+  final Map<String, ({int times, double least})> takes;
+
+  /// What stands there too and keeps its size.
+  final List<String> fixed;
+
+  /// The value that all of [takes] are drawn times.
+  final String? scale;
+
+  /// The width all of it may take.
+  final double most;
+
+  @override
+  Iterable<String> get reads => [...takes.keys, ...fixed, ?scale];
+
+  @override
+  Map<String, Object?> repair(Map<String, Object?> values) {
+    double of(String? name, double or) => switch (values[name]) {
+      final num v => v.toDouble(),
+      _ => or,
+    };
+    final by = of(scale, 1);
+    var least = 0.0, over = 0.0;
+    for (final MapEntry(key: name, value: t) in takes.entries) {
+      least += t.least * t.times * by;
+      over += math.max(0, of(name, t.least) - t.least) * t.times * by;
+    }
+    final room =
+        most - least - fixed.fold<double>(0, (sum, f) => sum + of(f, 0));
+    if (over <= math.max(0, room) + 1e-6) return const {};
+    final part = math.max(0, room) / over;
+    return {
+      for (final MapEntry(key: name, value: t) in takes.entries)
+        if (of(name, t.least) > t.least)
+          name: t.least + (of(name, t.least) - t.least) * part,
+    };
+  }
+}

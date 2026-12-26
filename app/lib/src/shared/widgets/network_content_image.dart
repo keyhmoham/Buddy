@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../../core/network/node_address.dart';
+
 /// Whether [url] streams a stored file from this node (`/v1/files/{id}/content`).
 bool isStoredFileContentUrl(String url) {
   final path = Uri.tryParse(url)?.path ?? url;
@@ -19,7 +21,9 @@ Map<String, String> mediaRequestHeaders(
 ) {
   if (authHeaders.isEmpty || !isStoredFileContentUrl(url)) return const {};
   if (kIsWeb) return const {};
-  return authHeaders;
+  final uri = Uri.tryParse(url);
+  // Whoever wrote the post chose the address: only the node gets the session.
+  return uri == null ? const {} : NodeAddress.headersFor(uri, authHeaders);
 }
 
 /// How Flutter web should fetch [headers]: `<img>` when there are none (public

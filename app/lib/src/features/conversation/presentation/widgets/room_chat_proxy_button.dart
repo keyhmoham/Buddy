@@ -6,8 +6,8 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_shape.dart';
 import 'workspace_links.dart';
+import '../../../../design/theme/shapes.dart';
 
 String? proxyPathIn(String body) {
   final m = RegExp(r'/v1/proxy/[0-9a-fA-F]{32}/').firstMatch(body);
@@ -53,9 +53,9 @@ class ProxyOpenButton extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Material(
         color: scheme.primary,
-        borderRadius: AppShape.borderRadius(context, 12),
+        shape: context.style.shapeOf(context.corners(12)),
         child: InkWell(
-          borderRadius: AppShape.borderRadius(context, 12),
+          customBorder: context.style.shapeOf(context.corners(12)),
           onTap: () => _open(context),
           child: Padding(
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 12, vertical: 8)),

@@ -1,9 +1,5 @@
-import 'package:flutter/material.dart';
-
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/counts.dart';
-import '../../../design/tokens/app_colors.dart';
-import '../../../design/tokens/theme_roles.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
 
@@ -25,7 +21,6 @@ FeedPost feedPostFromServer(SocialPost p, {String? workspace}) => FeedPost(
       tag: p.tags.isEmpty ? 'POST' : p.tags.first.toUpperCase(),
       likes: compactCount(p.likes),
       comments: compactCount(p.comments),
-      color: feedColorFor(p.id),
       liked: p.likedByMe,
       serverId: p.id,
       workspace: workspace,
@@ -53,15 +48,6 @@ String _initialsOf(String id) {
 }
 
 String _upper(String s) => s.toUpperCase();
-
-/// The accent colour the feed gives [id] (a post or an account).
-///
-/// Prefer [feedColorForContext] so colours follow the active pack palette.
-Color feedColorFor(String id) => AppColors.primary;
-
-/// Pack-aware feed accent (use from widgets) — unified identity accent.
-Color feedColorForContext(BuildContext context, String id) =>
-    ThemeRoles.identity(context, id);
 
 String _timeAgo(DateTime t) =>
     appDigits(_timeAgoText(t));

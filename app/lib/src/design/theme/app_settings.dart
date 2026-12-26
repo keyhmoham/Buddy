@@ -125,15 +125,6 @@ class AppSettingsController extends ChangeNotifier {
     _scheduleSave();
   }
 
-  /// Legacy accent-only setter — prefer [setPalette] so the id stays in sync.
-  void setAccent(Color value) {
-    if (accent == value) return;
-    accent = value;
-    _epoch++;
-    notifyListeners();
-    _scheduleSave();
-  }
-
   /// When the theme pack changes, snap to a palette that pack actually offers.
   void syncPaletteToPack(ThemePack pack) {
     final resolved = pack.resolvePalette(paletteId: paletteId, accent: accent);

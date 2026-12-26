@@ -42,7 +42,7 @@ class CompactWidgetTile extends StatelessWidget {
       window.tool,
       Theme.of(context).brightness,
     );
-    final border = boardShape(shape);
+    final border = boardShape(context, shape);
     final round = shape == 'circle';
     final pill = shape == 'pill';
     final small = size == 'small' || round;
@@ -430,7 +430,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                             selected: selected,
                             label: context.l10n.data(_shapeLabels[s]!),
                             child: InkWell(
-                              customBorder: boardShape(s),
+                              customBorder: boardShape(context, s),
                               onTap: () => _set(shape: s),
                               child: AnimatedContainer(
                                 duration: context.motion(180),
@@ -453,7 +453,7 @@ class _WidgetMenuState extends State<WidgetMenu> {
                                             ? scheme.primary
                                             : scheme.onSurfaceVariant
                                                   .withValues(alpha: .35),
-                                        shape: boardShape(s),
+                                        shape: boardShape(context, s),
                                       ),
                                     ),
                                     SizedBox(height: context.space(6)),

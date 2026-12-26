@@ -102,16 +102,6 @@ class GadgetsController extends ChangeNotifier {
             p
       ];
 
-  /// Space-scoped gadgets for the attached space and [placement].
-  List<GadgetInfo> forPlacement(GadgetPlacement placement) => [
-        for (final p in _gadgets)
-          if (!p.appWide &&
-              !p.removed &&
-              p.spaceId == _spaceId &&
-              p.placement == placement)
-            p
-      ];
-
   GadgetState layoutOf(String gadgetId) =>
       _layout[gadgetId] ?? const GadgetState();
 

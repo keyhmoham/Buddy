@@ -4,12 +4,12 @@ import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/bot.dart';
 import '../../../shared/app_dependencies.dart';
 import 'agents_screen.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Chat sheet for talking to an agent (message.ask).
 class AgentChatSheet extends StatefulWidget {
@@ -99,11 +99,10 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                 Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: status.withValues(alpha: .14),
-                    borderRadius: AppShape.borderRadius(context, 12),
-                    border: Border.all(
-                        color: status.withValues(alpha: .28)),
+                    shape: context.style.shapeOf(context.corners(12), side: BorderSide(
+                        color: status.withValues(alpha: .28))),
                   ),
                   child: Icon(AppIcons.bot,
                       size: context.iconSize(20), color: status),
@@ -177,11 +176,11 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
                             padding: context.insets(const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 8)),
                             constraints: const BoxConstraints(maxWidth: 320),
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color: isUser
                                   ? ThemeRoles.bubbleFill(context)
                                   : context.surfaceColor(SurfaceRole.inset),
-                              borderRadius: context.corners(16),
+                              shape: context.style.shapeOf(context.corners(16)),
                             ),
                             child: Text(m['body'] ?? ''),
                           ),

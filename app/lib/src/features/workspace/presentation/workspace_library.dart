@@ -7,7 +7,6 @@ import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
@@ -192,9 +191,9 @@ class LibraryPanel extends StatelessWidget {
           width: 58,
           margin: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(8, 10, 6, 10)),
           padding: context.insets(const EdgeInsets.symmetric(vertical: 7)),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: context.surfaceColor(SurfaceRole.inset),
-            borderRadius: ThemeChrome.cardCorners(context),
+            shape: context.style.shapeOf(ThemeChrome.cardCorners(context)),
           ),
           // The library tabs, then (past a divider) the space's
           // facilities; the rail scrolls when the panel is short. The
@@ -227,17 +226,17 @@ class LibraryPanel extends StatelessWidget {
                                 color: Colors.transparent,
                                 child: InkWell(
                                   onTap: () => onTab(i),
-                                  borderRadius: AppShape.borderRadius(context, 16),
+                                  customBorder: context.style.shapeOf(context.corners(16)),
                                   child: AnimatedContainer(
                                     duration: context.motion(240),
                                     curve: context.motionCurve,
                                     width: 42,
                                     height: 42,
-                                    decoration: BoxDecoration(
+                                    decoration: ShapeDecoration(
                                       color: i == active
                                           ? ThemeRoles.selectedFill(context)
                                           : Colors.transparent,
-                                      borderRadius: AppShape.borderRadius(context, 16),
+                                      shape: context.style.shapeOf(context.corners(16)),
                                     ),
                                     child: Icon(
                                       icons[i],

@@ -16,6 +16,7 @@ import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 void buildSetPeriod(AdminPageContentState state, String value) {
     state.update(() => state.filter = value);
@@ -266,9 +267,9 @@ Widget buildFinancePage(AdminPageContentState state) {
                 Container(
                   margin: state.context.insets(const EdgeInsets.only(top: 10)),
                   padding: state.context.insets(const EdgeInsets.all(12)),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: AppColors.dangerOf(state.context).withValues(alpha: .1),
-                    borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
+                    shape: state.context.style.shape(AppShape.controlOf(state.context)),
                   ),
                   child: Row(
                     children: [
@@ -427,9 +428,9 @@ Widget buildPurchasesPage(AdminPageContentState state) {
               : Container(
                   margin: state.context.insets(const EdgeInsets.only(top: 12)),
                   padding: state.context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8)),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: ThemeRoles.selectedFill(state.context),
-                    borderRadius: state.context.corners(999),
+                    shape: state.context.style.shapeOf(state.context.corners(999)),
                   ),
                   child: Row(
                     children: [
@@ -601,12 +602,8 @@ Widget buildPayoutsPage(AdminPageContentState state) {
                   children: [
                     for (final p in ordered)
                       ExpansionTile(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
-                        collapsedShape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(state.context)),
-                        ),
+                        shape: state.context.style.shape(AppShape.controlOf(state.context)),
+                        collapsedShape: state.context.style.shape(AppShape.controlOf(state.context)),
                         initiallyExpanded:
                             '${p['status']}' == 'pending' &&
                             identical(p, ordered.first),

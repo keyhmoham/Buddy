@@ -185,9 +185,9 @@ mixin _RoomChatBubble on _RoomChatBase {
       if (!onPhoto) return row;
       return Container(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: Colors.black.withValues(alpha: .42),
-          borderRadius: context.corners(10),
+          shape: context.style.shapeOf(context.corners(10)),
         ),
         child: row,
       );
@@ -203,11 +203,7 @@ mixin _RoomChatBubble on _RoomChatBase {
               _actions?.mediaBytes(file) ?? Future.value(Uint8List(0)),
           mine: mine,
           compact: boxed && f.isImage,
-          radius: withPhoto
-              ? 14
-              : photoOnly
-              ? 14
-              : 0,
+          radius: withPhoto || photoOnly ? context.framedPictureCorner : 0,
           maxWidth: boxed && (f.isImage || f.isVideo) ? photoWidth : 240,
           overlay: overlay,
         );
@@ -419,7 +415,6 @@ mixin _RoomChatBubble on _RoomChatBase {
               ),
             ),
           ),
-          
         ],
       ),
     );

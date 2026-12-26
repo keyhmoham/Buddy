@@ -19,8 +19,6 @@ class AgUiSurface {
   final Map<String, dynamic>? root;
   final Map<String, dynamic> data;
 
-  bool get isChat => layout.isEmpty || layout == 'chat';
-
   factory AgUiSurface.fromJson(Map<String, dynamic> json) {
     final root = json['root'];
     return AgUiSurface(

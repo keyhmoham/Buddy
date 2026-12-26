@@ -19,6 +19,7 @@ import 'admin_page_content.dart';
 import 'admin_table.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 Widget buildModelsPage(AdminPageContentState state) {
     final response = asJsonMap(state.widget.results['llm.llm_providers_list']).isNotEmpty
@@ -887,9 +888,9 @@ Widget buildSettingStatus(AdminPageContentState state, Map<String, dynamic> sett
     return Container(
       width: double.infinity,
       padding: state.context.insets(const EdgeInsets.all(18)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(AppShape.innerOf(state.context)),
+        shape: state.context.style.shape(AppShape.innerOf(state.context)),
       ),
       child: Row(
         children: [

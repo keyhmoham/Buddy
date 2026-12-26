@@ -10,6 +10,7 @@ import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../domain/models/room_message.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// Opens the room's conversation threads and returns the one picked (the
 /// main thread, another thread, or a new one), or null when dismissed.
@@ -234,8 +235,7 @@ class _RoomThreadsPanelState extends State<RoomThreadsPanel> {
     return ListTile(
       selected: selected,
       selectedTileColor: ThemeRoles.selectedFill(context),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.innerOf(context))),
+      shape: context.style.shape(AppShape.innerOf(context)),
       leading: Icon(icon),
       title: Text(t.title,
           maxLines: 1,

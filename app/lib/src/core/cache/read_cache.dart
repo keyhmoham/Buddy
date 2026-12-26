@@ -36,9 +36,6 @@ class ReadCache {
   AccountCache? _open;
   Future<void> _chain = Future.value();
 
-  /// The account whose cache is in use (null: none).
-  String? get activeAccount => _active;
-
   /// Makes [accountId] the account the cache serves. Synchronous in effect: later reads and writes for any
   /// other account are refused straight away; the databases follow.
   void bind(String? accountId) {

@@ -10,6 +10,7 @@ import '../../design/tokens/theme_surface.dart';
 import 'pet.dart';
 import 'pet_labels.dart';
 import 'pet_look.dart';
+import '../../design/theme/shapes.dart';
 
 void _selectionHaptic() {
   if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) {
@@ -97,13 +98,12 @@ class _PetCreatorState extends State<PetCreator> {
                   vertical: 8,
                   horizontal: 10,
                 )),
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: on ? hex.withValues(alpha: .08) : null,
-                  borderRadius: context.corners(14),
-                  border: Border.all(
+                  shape: context.style.shapeOf(context.corners(14), side: BorderSide(
                     color: on ? hex : scheme.outlineVariant,
                     style: BorderStyle.solid,
-                  ),
+                  )),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -130,9 +130,9 @@ class _PetCreatorState extends State<PetCreator> {
                       horizontal: 6,
                       vertical: 2,
                     )),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: AppColors.warningOf(context),
-                      borderRadius: context.corners(999),
+                      shape: context.style.shapeOf(context.corners(999)),
                     ),
                     child: Text(
                       l.petAdmin,
@@ -167,10 +167,9 @@ class _PetCreatorState extends State<PetCreator> {
             top: AppSpacing.lg,
             bottom: AppSpacing.sm,
           )),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: hex.withValues(alpha: .12),
-            borderRadius: context.corners(20),
-            border: Border.all(color: hex.withValues(alpha: .25)),
+            shape: context.style.shapeOf(context.corners(20), side: BorderSide(color: hex.withValues(alpha: .25))),
           ),
           child: Column(
             children: [
@@ -202,10 +201,9 @@ class _PetCreatorState extends State<PetCreator> {
                       vertical: 8,
                       horizontal: AppSpacing.md,
                     )),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: context.surfaceColor(SurfaceRole.card),
-                      borderRadius: context.corners(999),
-                      border: Border.all(color: hex.withValues(alpha: .33)),
+                      shape: context.style.shapeOf(context.corners(999), side: BorderSide(color: hex.withValues(alpha: .33))),
                     ),
                     child: Text(
                       l.petSurprise,
@@ -241,12 +239,11 @@ class _PetCreatorState extends State<PetCreator> {
                       vertical: 5,
                       horizontal: 12,
                     )),
-                    decoration: BoxDecoration(
+                    decoration: ShapeDecoration(
                       color: _mood == id ? hex.withValues(alpha: .13) : null,
-                      borderRadius: context.corners(999),
-                      border: Border.all(
+                      shape: context.style.shapeOf(context.corners(999), side: BorderSide(
                         color: _mood == id ? hex : scheme.outlineVariant,
-                      ),
+                      )),
                     ),
                     child: Text(
                       text,

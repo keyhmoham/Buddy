@@ -5,7 +5,6 @@
 library;
 
 import 'dart:math' as math;
-import '../../design/tokens/app_shape.dart';
 
 import 'package:flutter/material.dart';
 
@@ -16,6 +15,7 @@ import '../css/css_properties.dart';
 import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
 import '../../design/widgets/halo_avatar.dart';
+import '../../design/theme/style_context.dart';
 
 Widget _styled(ElpianNode node, Widget w) =>
     node.style == null ? w : CSSProperties.applyStyle(w, node.style);
@@ -244,7 +244,7 @@ class ElpianListTile {
                 height: 40,
                 decoration: BoxDecoration(
                   color: scheme.secondaryContainer,
-                  borderRadius: AppShape.borderRadius(context, 12),
+                  borderRadius: context.corners(12),
                 ),
                 child: Icon(icon, size: 22, color: scheme.onSecondaryContainer),
               );
@@ -322,7 +322,7 @@ class ElpianListTile {
             selectedTileColor: scheme.secondaryContainer,
             selectedColor: scheme.onSecondaryContainer,
             shape: RoundedRectangleBorder(
-              borderRadius: AppShape.borderRadius(context, 16),
+              borderRadius: context.corners(16),
             ),
             titleTextStyle: theme.textTheme.bodyLarge?.copyWith(
               fontWeight: FontWeight.w500,

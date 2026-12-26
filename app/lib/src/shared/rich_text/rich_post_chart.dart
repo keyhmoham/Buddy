@@ -6,6 +6,7 @@ import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
+import '../../design/widgets/corner_clip.dart';
 
 /// A small chart rendered from a `:::chart {json}` directive. Supports
 /// `bar` and `line` charts with optional labels.
@@ -101,8 +102,8 @@ class ChartWidget extends StatelessWidget {
                           style: TextStyle(fontSize: context.text.small)),
                     ),
                     Expanded(
-                      child: ClipRRect(
-                        borderRadius: context.corners(4),
+                      child: CornerClip(
+                        corners: context.corners(4),
                         child: LinearProgressIndicator(
                           value: (values[i].abs() / max).clamp(0.02, 1),
                           minHeight: 8,

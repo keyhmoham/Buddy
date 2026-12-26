@@ -166,25 +166,4 @@ class DslAction {
         label: _looseStr(json['label']) ?? '',
         confirm: _looseStr(json['confirm']) ?? '',
       );
-
-  /// Renders a copy of this action with `{{placeholder}}` values substituted
-  /// from the supplied inline parameters (e.g. a text-field or toggle value).
-  DslAction withInlineArgs(Map<String, dynamic> inline) {
-    if (inline.isEmpty) return this;
-    return DslAction(
-      op: op,
-      args: args.map((key, value) =>
-          MapEntry(key, value is String ? _substitute(value, inline) : value)),
-      label: label,
-      confirm: confirm,
-    );
-  }
-
-  static String _substitute(String value, Map<String, dynamic> inline) {
-    var out = value;
-    inline.forEach((key, v) {
-      out = out.replaceAll('{{$key}}', '$v');
-    });
-    return out;
-  }
 }

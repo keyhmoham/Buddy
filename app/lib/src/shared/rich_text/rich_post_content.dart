@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/design_palette.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/code_highlight.dart';
@@ -18,6 +17,8 @@ import 'rich_post_cards.dart';
 import 'rich_post_chart.dart';
 import 'rich_post_inline.dart';
 import 'rich_post_parser.dart';
+import '../../design/widgets/corner_clip.dart';
+import '../../design/theme/shapes.dart';
 
 /// What a post links to inside the app. The app points [openAccount] at its
 /// profile panel once it has one, so a forwarded post's author opens from
@@ -48,9 +49,9 @@ class _BlockedMedia extends StatelessWidget {
     return Container(
       margin: context.insets(const EdgeInsets.only(bottom: 8)),
       padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 8)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: context.surfaceColor(SurfaceRole.inset),
-        borderRadius: context.corners(12),
+        shape: context.style.shapeOf(context.corners(12)),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(AppIcons.shield, size: context.iconSize(16), color: scheme.onSurfaceVariant),
@@ -267,10 +268,9 @@ class _BlockView extends StatelessWidget {
           width: double.infinity,
           margin: context.insets(const EdgeInsets.only(bottom: 6)),
           padding: context.insets(const EdgeInsets.all(10)),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: CodeHighlight.background(brightness),
-            borderRadius: context.corners(12),
-            border: Border.all(color: scheme.outlineVariant.withValues(alpha: .4)),
+            shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .4))),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (block.language.isNotEmpty)
@@ -312,7 +312,7 @@ class _BlockView extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: context.surfaceDecoration(
               SurfaceRole.card,
-              borderRadius: AppShape.borderRadius(context, 12)),
+              borderRadius: context.corners(12)),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Table(
@@ -363,8 +363,8 @@ class _BlockView extends StatelessWidget {
         if (url == blockedMediaUrl) return const _BlockedMedia();
         return Padding(
           padding: context.insets(const EdgeInsets.only(bottom: 8)),
-          child: ClipRRect(
-            borderRadius: AppShape.borderRadius(context, 12),
+          child: CornerClip(
+            corners: context.corners(12),
             child: NetworkContentImage(
                 url: url,
                 headers: headers,
@@ -401,9 +401,9 @@ class _BlockView extends StatelessWidget {
         return Container(
           margin: context.insets(const EdgeInsets.only(bottom: 8)),
           padding: context.insets(const EdgeInsets.all(10)),
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
               color: context.surfaceColor(SurfaceRole.inset),
-              borderRadius: AppShape.borderRadius(context, 12)),
+              shape: context.style.shapeOf(context.corners(12))),
           child: LayoutBuilder(
               builder: (context, box) => AudioBubble(
                   url: url,

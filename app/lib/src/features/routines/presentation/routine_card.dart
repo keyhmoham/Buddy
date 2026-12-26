@@ -11,6 +11,7 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import 'routine_time_text.dart';
+import '../../../design/theme/shapes.dart';
 
 String statusOf(Map<String, dynamic> r) => r['status'] as String? ?? 'active';
 
@@ -102,8 +103,7 @@ class RoutineCard extends StatelessWidget {
 
     return Material(
       color: context.surfaceColor(SurfaceRole.card),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.innerOf(context)+ 2)),
+      shape: context.style.shape(AppShape.innerOf(context)+ 2),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onEdit,
@@ -115,8 +115,7 @@ class RoutineCard extends StatelessWidget {
               height: 44,
               decoration: ShapeDecoration(
                   color: ThemeRoles.wellFill(context),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppShape.controlOf(context)))),
+                  shape: context.style.shape(AppShape.controlOf(context))),
               child: Icon(periodic ? AppIcons.repeat : AppIcons.timer,
                   size: context.iconSize(22), color: ThemeRoles.wellInk(context)),
             ),
@@ -182,11 +181,11 @@ class RoutineCard extends StatelessWidget {
                         width: double.infinity,
                         padding: context.insets(const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10)),
-                        decoration: BoxDecoration(
+                        decoration: ShapeDecoration(
                           color: status == 'failed'
                               ? AppColors.dangerOf(context).withValues(alpha: .12)
                               : context.surfaceColor(SurfaceRole.inset),
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+                          shape: context.style.shape(AppShape.controlOf(context)),
                         ),
                         child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,9 +273,9 @@ class _StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
             color: color.withValues(alpha: .15),
-            borderRadius: context.corners(999)),
+            shape: context.style.shapeOf(context.corners(999))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: context.iconSize(12), color: color),
           SizedBox(width: context.space(4)),

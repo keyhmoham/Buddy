@@ -11,6 +11,7 @@ import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import 'palette.dart';
 import 'values.dart';
+import '../../design/theme/shapes.dart';
 
 /// An expandable tree of `{label, children, value?, icon?}` nodes.
 class TreeView extends StatefulWidget {
@@ -184,9 +185,9 @@ class _JsonViewState extends State<JsonView> {
     walk(null, widget.value, '', 0);
     return Container(
       padding: context.insets(const EdgeInsets.all(8)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: p.hover,
-        borderRadius: context.corners(12),
+        shape: context.style.shapeOf(context.corners(12)),
       ),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -245,10 +246,9 @@ class CodeBlock extends StatelessWidget {
       );
     }
     return Container(
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: p.dark ? const Color(0xFF151514) : const Color(0xFFF5F4F1),
-        borderRadius: context.corners(12),
-        border: Border.all(color: p.grid),
+        shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: p.grid)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -87,7 +87,7 @@ VM library into `packages/elpian_vm_native`, the embedded Godot engine into
 An app's static frontend is a `{ manifest, source }` bundle in its bot's
 `frontend` field. The `AppFrontendScreen` runs the bundle inside an
 `ElpianVmWidget` (QuickJS runtime) with host handlers wired by
-`features/tools/elpian/app_bridge.dart`:
+`shared/elpian/app_bridge.dart`:
 
 | host API        | backend action                      |
 |-----------------|-------------------------------------|
@@ -131,46 +131,25 @@ with each window (`compact`, the desk's `arrange` op).
 
 ## Architecture
 
-```text
-lib/
-├── main.dart                       # Process entry point
-└── src/
-    ├── app.dart                    # Material application (auth-gated)
-    ├── app_dependencies.dart       # Composition root / dependency injection
-    ├── core/
-    │   ├── network/                # Signing, session store, API client
-    │   ├── settings/ theme/ utils/ # Theme, breakpoints, shared utilities
-    ├── data/
-    │   ├── models/                 # Server-aligned entities (space, bot, post...)
-    │   ├── services/               # BuddyService (real) + Mock (tests)
-    │   └── repositories/           # Sources of truth and caching
-    ├── shared/widgets/             # Reusable design-system components
-    └── features/
-        ├── auth/                   # Login / register + auth gate
-        ├── navigation/             # AppShell: Pulse feed root, push workspace
-        ├── search_feed/            # Pulse home (Assistant / Chats / Explore / You)
-        ├── home/                   # Workspace desk, rooms, bots, facilities
-        ├── messenger/              # DMs and chat surfaces
-        ├── desk/                   # Floating framed windows in a space
-        ├── gadgets/                # Compact frameless App UI widgets
-        ├── computer/               # Sandbox preview / computer host
-        ├── rooms/                  # Room chat, turns, orbit strip
-        ├── tools/                  # Apps, App UI, MCP, Elpian frontends
-        ├── agents/                 # Bot list, create, lifecycle
-        ├── market/                 # Publish / browse / install agents+apps+themes
-        ├── files/ admin/ developer/ explore/ settings/ …
-```
+The layers, what each may use and the rules that a test holds are in
+[`docs/architecture.md`](../docs/architecture.md). How the design is made and
+what a theme can change is in [`docs/theming.md`](../docs/theming.md).
 
-`AppShell` keeps Pulse (`SearchFeedScreen`) as the navigator root and **pushes**
-`WorkspaceScreen` for a project; it does not use a permanent side-rail of
-destinations. View models own mutable UI state and commands; repositories own
-data; the service isolates the remote (signed) infrastructure. Offline/mock
-mode falls back to bundled showcase data so the UI stays testable without a
-node.
+```text
+lib/src/
+├── app/        # start, shell, composition root, router
+├── features/   # one folder for each thing a person does
+├── shared/     # parts several features show
+├── elpian/     # the engine of apps' and themes' programs
+├── design/     # standards, themes, tokens, the parts of every page
+├── data/       # services and repositories
+├── domain/     # models
+└── core/       # network, cache, language, storage
+```
 
 ## Agent work in a room
 
-A room shows its agents' work in one place each (`features/rooms`, driven by
+A room shows its agents' work in one place each (`features/conversation`, driven by
 `RoomWorkController` over `spaces.turn_log`, the `spaces.live` long poll and
 `spaces.agent_questions`):
 

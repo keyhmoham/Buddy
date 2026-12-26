@@ -10,6 +10,10 @@ enum StandardSource {
     'WCAG 2.2, 1.4.11 Non-text Contrast',
     'https://www.w3.org/TR/WCAG22/#non-text-contrast',
   ),
+  wcagReflow(
+    'WCAG 2.2, 1.4.10 Reflow',
+    'https://www.w3.org/TR/WCAG22/#reflow',
+  ),
   wcagTextSpacing(
     'WCAG 2.2, 1.4.12 Text Spacing',
     'https://www.w3.org/TR/WCAG22/#text-spacing',

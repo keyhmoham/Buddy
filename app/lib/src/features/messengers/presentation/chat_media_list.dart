@@ -15,6 +15,7 @@ import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_message.dart';
 import 'chat/media_view.dart';
+import '../../../design/widgets/corner_clip.dart';
 
 /// One drawer tab's worth of what a chat has shared: the node's kinds that belong to the tab (for example audio then voice),
 /// read page by page in that order. Nothing is stored: the node reads the chat's history from its network each time.
@@ -191,7 +192,7 @@ class _ChatMediaListState extends State<ChatMediaList> {
             sliver: SliverGrid.builder(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 128, mainAxisSpacing: 6, crossAxisSpacing: 6),
               itemCount: _items.length,
-              itemBuilder: (c, i) => ClipRRect(borderRadius: context.corners(AppShape.control), child: LibraryTile(item: _items[i], api: widget.api, chat: widget.chat)),
+              itemBuilder: (c, i) => CornerClip(corners: context.corners(AppShape.control), child: LibraryTile(item: _items[i], api: widget.api, chat: widget.chat)),
             ),
           ),
           SliverToBoxAdapter(child: footer),

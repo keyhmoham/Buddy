@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../design/tokens/app_shape.dart';
 
 import '../core/elpian_services.dart';
 import '../core/event_dispatcher.dart';
@@ -8,6 +7,7 @@ import '../core/lenient.dart';
 import '../css/css_properties.dart';
 import '../models/elpian_node.dart';
 import 'elpian_expressive.dart';
+import '../../design/theme/style_context.dart';
 
 /// A text input.
 ///
@@ -184,7 +184,7 @@ class _ElpianTextFieldViewState extends State<_ElpianTextFieldView> {
         : iconWidget(_props['trailingIcon'] ?? _props['suffixIcon']);
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: AppShape.borderRadius(context, 16),
+          borderRadius: context.corners(16),
           borderSide: BorderSide(color: color, width: width),
         );
     return TextField(

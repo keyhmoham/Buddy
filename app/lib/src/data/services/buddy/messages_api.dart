@@ -311,27 +311,6 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
     });
   }
 
-  /// Admin: what people reported in chats (`users.admin_chat_reports`).
-  Future<({List<Map<String, dynamic>> reports, int open})> adminChatReports(
-      {String status = 'open'}) async {
-    final resp = await client
-        .call('users', 'admin_chat_reports', body: {'status': status});
-    final m = (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
-    return (
-      reports: (m['reports'] as List? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .toList(),
-      open: (m['open'] as num?)?.toInt() ?? 0,
-    );
-  }
-
-  /// Admin: resolve, dismiss or reopen a chat report
-  /// (`users.admin_chat_report_resolve`).
-  Future<void> adminResolveChatReport(String id, String status) async {
-    await client.call('users', 'admin_chat_report_resolve',
-        body: {'id': id, 'status': status});
-  }
-
   /// A room's newest messages, or the page older than [before] (a message's
   /// creation time). `spaces.message_list` pages with before/after cursors,
   /// not offsets; [hasMore] is true when older messages still exist.
@@ -525,7 +504,4 @@ mixin MessagesApi on BuddyApi, SpacesApi, FilesApi {
         'message': messageId,
         if (file.isNotEmpty) 'file': file,
       });
-
-  Future<Map<String, dynamic>> storageUsage() =>
-      actionMap('users', 'storage_usage');
 }

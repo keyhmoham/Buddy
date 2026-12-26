@@ -23,6 +23,7 @@ import 'found_post.dart';
 import 'found_sheets.dart';
 import 'network_results.dart';
 import 'network_search.dart';
+import '../../../../design/widgets/corner_clip.dart';
 
 /// What a network shows of a person, a post with its answers, a feed, a list, a server or an app, drawn by Buddy. Everything
 /// tapped on it opens another such page; the network itself is only a button in the bar.
@@ -377,7 +378,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
             separatorBuilder: (_, __) => SizedBox(width: context.space(8)),
             itemBuilder: (context, i) {
               final url = _api.mediaUrlNow(p.pictures[i].url) ?? '';
-              return GestureDetector(onTap: () => showImageViewer(context, url), child: ClipRRect(borderRadius: context.corners(16), child: SizedBox(width: 290, child: FoundPicture(url: url, cacheWidth: 900))));
+              return GestureDetector(onTap: () => showImageViewer(context, url), child: CornerClip(corners: context.corners(16), child: SizedBox(width: 290, child: FoundPicture(url: url, cacheWidth: 900))));
             },
           ),
         ),
@@ -403,7 +404,7 @@ class _FoundPageScreenState extends State<FoundPageScreen> {
         Padding(
           padding: context.insets(const EdgeInsets.only(top: 12)),
           child: Wrap(spacing: context.space(6), runSpacing: context.space(6), children: [
-            for (final t in p.tags) Container(padding: context.insets(const EdgeInsets.symmetric(horizontal: 11, vertical: 5)), decoration: BoxDecoration(color: context.surfaceColor(SurfaceRole.inset), borderRadius: context.corners(20)), child: Text(t, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
+            for (final t in p.tags) Container(padding: context.insets(const EdgeInsets.symmetric(horizontal: 11, vertical: 5)), decoration: ShapeDecoration(color: context.surfaceColor(SurfaceRole.inset), shape: context.style.shapeOf(context.corners(20))), child: Text(t, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant))),
           ]),
         ),
       if (p.links.isNotEmpty)

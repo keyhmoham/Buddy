@@ -22,6 +22,7 @@ import '../../design/widgets/sky_ui.dart';
 import '../../design/widgets/soft_search_field.dart';
 import '../../domain/models/space.dart';
 import '../app_dependencies.dart';
+import '../../design/widgets/corner_clip.dart';
 
 /// Workspace switcher dialog/sheet with a searchable grid of the user's real
 /// spaces. [dependencies] lists and creates spaces through the backend.
@@ -414,10 +415,10 @@ class _DockedHere extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: tileCorners,
+        customBorder: context.style.shapeOf(tileCorners),
         child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: tileCorners,
+          decoration: ShapeDecoration(
+            shape: context.style.shapeOf(tileCorners, side: BorderSide(color: accent.withValues(alpha: .35))),
             gradient: LinearGradient(
               begin: AlignmentDirectional.centerStart,
               end: AlignmentDirectional.centerEnd,
@@ -426,7 +427,6 @@ class _DockedHere extends StatelessWidget {
                 scheme.surfaceContainerHighest.withValues(alpha: .35),
               ],
             ),
-            border: Border.all(color: accent.withValues(alpha: .35)),
           ),
           child: Padding(
             padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(12, 12, 14, 12)),
@@ -441,21 +441,19 @@ class _DockedHere extends StatelessWidget {
                       Container(
                         width: 56,
                         height: 56,
-                        decoration: BoxDecoration(
-                          borderRadius: ringOuter,
-                          border: Border.all(
+                        decoration: ShapeDecoration(
+                          shape: context.style.shapeOf(ringOuter, side: BorderSide(
                             color: accent.withValues(alpha: .2),
                             width: 1.5,
-                          ),
+                          )),
                         ),
                       ),
                       Container(
                         width: 48,
                         height: 48,
-                        decoration: BoxDecoration(
-                          borderRadius: ringInner,
+                        decoration: ShapeDecoration(
+                          shape: context.style.shapeOf(ringInner, side: BorderSide.none),
                           color: null,
-                          border: null,
                           gradient: SweepGradient(
                                   colors: [
                                     accent,
@@ -468,8 +466,8 @@ class _DockedHere extends StatelessWidget {
                                 ),
                         ),
                         padding: context.insets(const EdgeInsets.all(2.5)),
-                        child: ClipRRect(
-                          borderRadius: faceCorners,
+                        child: CornerClip(
+                          corners: faceCorners,
                           child: ColoredBox(
                             color: scheme.surface,
                             child: avatarCore,
@@ -565,14 +563,19 @@ class _PortalTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: corners,
+        customBorder: context.style.shapeOf(corners),
         child: AnimatedContainer(
           duration: context.motion(220),
           curve: context.motionCurve,
           padding: context.insets(EdgeInsets.all(dense ? 12 : 16)),
           decoration: atmospheric
-              ? BoxDecoration(
-                  borderRadius: corners,
+              ? ShapeDecoration(
+                  shape: context.style.shapeOf(corners, side: BorderSide(
+                    color: selected
+                        ? accent.withValues(alpha: .85)
+                        : AppSurfaces.cardBorder(scheme),
+                    width: selected ? 1.6 : 1,
+                  )),
                   gradient: LinearGradient(
                     begin: AlignmentDirectional.topStart,
                     end: AlignmentDirectional.bottomEnd,
@@ -588,13 +591,7 @@ class _PortalTile extends StatelessWidget {
                             accent.withValues(alpha: .08),
                           ],
                   ),
-                  border: Border.all(
-                    color: selected
-                        ? accent.withValues(alpha: .85)
-                        : AppSurfaces.cardBorder(scheme),
-                    width: selected ? 1.6 : 1,
-                  ),
-                  boxShadow: selected
+                  shadows: selected
                       ? [
                           BoxShadow(
                             color: accent.withValues(alpha: .28),
@@ -610,14 +607,13 @@ class _PortalTile extends StatelessWidget {
                           ),
                         ],
                 )
-              : BoxDecoration(
-                  borderRadius: corners,
+              : ShapeDecoration(
+                  shape: context.style.shapeOf(corners, side: BorderSide(
+                    color: selected ? scheme.outline : scheme.outlineVariant,
+                  )),
                   color: selected
                       ? scheme.surfaceContainerHigh
                       : scheme.surfaceContainer,
-                  border: Border.all(
-                    color: selected ? scheme.outline : scheme.outlineVariant,
-                  ),
                 ),
           child: Stack(
             children: [
@@ -629,8 +625,8 @@ class _PortalTile extends StatelessWidget {
                     child: Container(
                       width: 72,
                       height: 72,
-                      decoration: BoxDecoration(
-                        borderRadius: glowCorners,
+                      decoration: ShapeDecoration(
+                        shape: context.style.shapeOf(glowCorners),
                         gradient: RadialGradient(
                           colors: [
                             accent.withValues(alpha: selected ? .28 : .12),
@@ -663,13 +659,13 @@ class _PortalTile extends StatelessWidget {
                                   ? Icon(
                                       icon,
                                       color: accent,
-                                      size: dense ? 18 : 22,
+                                      size: context.iconSize(dense ? 18 : 22),
                                     )
                                   : Text(
                                       initials ?? '?',
                                       style: TextStyle(
                                         fontWeight: context.weight(700),
-                                        fontSize: dense ? 11 : 13,
+                                        fontSize: dense ? context.text.small : context.text.label,
                                         color: accent,
                                       ),
                                     ),
@@ -681,7 +677,7 @@ class _PortalTile extends StatelessWidget {
                       if (selected)
                         Icon(
                           AppIcons.circleCheck,
-                          size: dense ? 16 : 18,
+                          size: context.iconSize(dense ? 16 : 18),
                           color: accent,
                         ),
                     ],
@@ -693,7 +689,7 @@ class _PortalTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontWeight: context.weight(700),
-                      fontSize: dense ? 12.5 : 14.5,
+                      fontSize: dense ? context.text.small : context.text.body,
                       letterSpacing: -.2,
                     ),
                   ),
@@ -703,7 +699,7 @@ class _PortalTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: dense ? 9.5 : 11,
+                      fontSize: dense ? context.text.small : context.text.small,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -719,7 +715,7 @@ class _PortalTile extends StatelessWidget {
                     onPressed: onSettings,
                     icon: Icon(
                       AppIcons.settings,
-                      size: dense ? 15 : 17,
+                      size: context.iconSize(dense ? 15 : 17),
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
@@ -748,7 +744,7 @@ class _NewPortalTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: corners,
+        customBorder: context.style.shapeOf(corners),
         child: CustomPaint(
           painter: _DashedRRectPainter(
             color: scheme.outlineVariant.withValues(alpha: .85),
@@ -761,14 +757,14 @@ class _NewPortalTile extends StatelessWidget {
                 Container(
                   width: iconSize,
                   height: iconSize,
-                  decoration: BoxDecoration(
-                    borderRadius: iconCorners,
+                  decoration: ShapeDecoration(
+                    shape: context.style.shapeOf(iconCorners),
                     color: scheme.primary.withValues(alpha: .12),
                   ),
                   child: Icon(
                     AppIcons.plus,
                     color: scheme.primary,
-                    size: dense ? 20 : 24,
+                    size: context.iconSize(dense ? 20 : 24),
                   ),
                 ),
                 SizedBox(height: dense ? context.space(8) : context.space(10)),
@@ -776,7 +772,7 @@ class _NewPortalTile extends StatelessWidget {
                   context.l10n.newWorkspace,
                   style: TextStyle(
                     fontWeight: context.weight(700),
-                    fontSize: dense ? 12 : 13.5,
+                    fontSize: dense ? context.text.small : context.text.label,
                     letterSpacing: -.15,
                   ),
                 ),
@@ -784,7 +780,7 @@ class _NewPortalTile extends StatelessWidget {
                 Text(
                   context.l10n.openAPortal,
                   style: TextStyle(
-                    fontSize: dense ? 9 : 10.5,
+                    fontSize: dense ? context.text.small : context.text.small,
                     color: scheme.onSurfaceVariant,
                   ),
                 ),

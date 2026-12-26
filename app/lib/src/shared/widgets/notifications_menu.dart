@@ -376,7 +376,7 @@ class _InviteRow extends StatelessWidget {
         children: [
           RoundAction(
             icon: AppIcons.close,
-            iconSize: context.iconSize(20),
+            iconSize: 20,
             tooltip: context.l10n.decline,
             onPressed: busy ? null : onDecline,
           ),

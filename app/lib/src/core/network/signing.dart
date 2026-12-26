@@ -91,14 +91,6 @@ class RequestSigner {
     };
   }
 
-  /// Derive the account's public key hex from the private key, used for
-  /// display/debug purposes.
-  Future<String> publicKeyHex() async {
-    final keyPair = await crypto.Ed25519().newKeyPairFromSeed(_seedBytes());
-    final bytes = await keyPair.extractPublicKey();
-    return _hex(bytes.bytes);
-  }
-
   /// The signing seed is the first 32 bytes of the 64-byte private key.
   List<int> _seedBytes() {
     final raw = _privateKeyHex.trim();

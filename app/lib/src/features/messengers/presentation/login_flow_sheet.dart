@@ -24,6 +24,7 @@ import 'login/phone_field.dart';
 import 'login/remote_window.dart';
 import 'login_flow_parts.dart';
 import 'platform_traits.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Connects an account of [platform]: the gateway hands over the bridge's own
 /// login, one step at a time, and this draws each step. It never knows what a
@@ -310,7 +311,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
           if (d != null && d.kind == 'qr')
             Center(
               child: DecoratedBox(
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppShape.innerOf(context))),
+                decoration: ShapeDecoration(color: Colors.white, shape: context.style.shape(AppShape.innerOf(context))),
                 child: Padding(padding: context.insets(const EdgeInsets.all(6)), child: QrView(data: d.data)),
               ),
             ),

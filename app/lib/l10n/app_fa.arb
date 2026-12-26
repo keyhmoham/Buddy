@@ -1,8 +1,6 @@
 {
   "@@locale": "fa",
   "languageTitle": "زبان",
-  "languageSystem": "پیش‌فرض سیستم",
-  "languageHint": "با انتخاب فارسی، کل برنامه راست‌به‌چپ می‌شود.",
   "accountId": "شناسه‌ی حساب",
   "userOrAdmin": "کاربر یا مدیر",
   "creditsShownToTheUser": "اعتباری که به کاربر نمایش داده می‌شود",
@@ -116,15 +114,11 @@
   "enterAWholeNumber": "یک عدد صحیح وارد کنید",
   "enterANumber": "یک عدد وارد کنید",
   "enterAValidEmailAddress": "یک نشانی ایمیل معتبر وارد کنید",
-  "noRecordsReturned": "رکوردی برنگشت.",
-  "noRecords": "رکوردی نیست",
   "item": "مورد {value}",
   "details": "جزئیات",
   "cancel": "لغو",
   "closeNotifications": "بستن اعلان‌ها",
   "notifications": "اعلان‌ها",
-  "mentionsRepliesAndUpdates": "اشاره‌ها، پاسخ‌ها و به‌روزرسانی‌ها",
-  "projectInvitationsWaitingOnYou": "دعوت‌نامه‌های پروژه که منتظر شما هستند",
   "couldNotLoad": "بارگیری نشد",
   "notificationsCouldNotBeLoadedTry": "اعلان‌ها بارگیری نشدند. کمی بعد دوباره تلاش کنید.",
   "youReAllCaughtUp": "همه‌چیز را دیده‌اید",
@@ -204,12 +198,8 @@
   "publishing": "در حال انتشار…",
   "publish": "انتشار",
   "yourPosts": "پست‌های شما",
-  "signalStream": "جریان سیگنال",
-  "yourPublishedPosts": "پست‌های منتشرشده‌ی شما",
-  "filterPosts": "فیلتر پست‌ها",
   "noPostsYet": "هنوز پستی نیست",
   "publishYourFirstSignalAbove": "نخستین سیگنال خود را در بالا منتشر کنید.",
-  "shareProfile": "اشتراک‌گذاری نمایه",
   "edit": "ویرایش",
   "posts": "پست‌ها",
   "bots": "ربات‌ها",
@@ -219,15 +209,9 @@
   "bio": "درباره من",
   "couldnTOpen": "باز نشد: {e}",
   "store": "فروشگاه",
-  "decillionStore": "فروشگاه Decillion",
-  "agentsAppsAndThemesInOne": "عامل‌ها، برنامه‌ها و پوسته‌ها در یک فروشگاه",
-  "myBots": "ربات‌های من",
   "market": "بازار",
   "themes": "پوسته‌ها",
   "wallet": "کیف پول",
-  "balanceUsage": "اعتبار · مصرف",
-  "creditsPurchasesAndWhatEachProject": "اعتبار، خریدها و آنچه هر پروژه خرج کرده است",
-  "topUp": "شارژ",
   "usage": "مصرف",
   "devices": "دستگاه‌ها",
   "developerApi": "API توسعه‌دهنده",
@@ -236,21 +220,12 @@
   "signedOut": "خارج شده",
   "settings": "تنظیمات",
   "creditsAvailable": "{available} اعتبار در دسترس",
-  "customizeAvatar": "سفارشی‌سازی آواتار",
-  "allowedAndAlwaysAllowedFromNow": "مجاز شد و از این پس همیشه مجاز است",
-  "allowedOnce": "یک‌بار مجاز شد",
   "refused": "پذیرفته نشد",
-  "noAnswerInTimeNotDone": "پاسخی در زمان مقرر نیامد: انجام نشد",
-  "canceled": "لغو شد",
   "allowed": "مجاز شد",
   "expired": "منقضی شد",
   "needsYou": "منتظر شماست",
   "waiting": "در انتظار",
   "to": "به ",
-  "askedByTheRule": "بر اساس قانون {rule} پرسیده شد",
-  "waitingOnThePersonThisAgent": "منتظر فردی است که این عامل برای او کار می‌کند.",
-  "allowOnce": "یک‌بار اجازه بده",
-  "alwaysAllow": "همیشه اجازه بده",
   "refuse": "نپذیرفتن",
   "forLabel": "برای {site}",
   "declined": "رد شد",
@@ -458,8 +433,6 @@
   "decisionsUseTheFastModelBelow": "تصمیم‌ها از مدل سریع زیر در کنار مدل خود هر عامل استفاده می‌کنند.",
   "pickAProviderAndModelBelow": "برای روشن کردن آن، پایین یک ارائه‌دهنده و مدل انتخاب کنید. تا آن زمان هر عامل با مدل خودش تصمیم می‌گیرد.",
   "everyAgentDecidesWithItsOwn": "هر عامل با مدل خودش تصمیم می‌گیرد.",
-  "autoApproveLowRiskCalls": "تأیید خودکار فراخوانی‌های کم‌خطر",
-  "everyOtherActionStillWaitsFor": "هر اقدام دیگری همچنان منتظر یک فرد می‌ماند؛ تأییدها در گزارش کار ثبت می‌شوند.",
   "agentsMakeImagesThroughThePlatform": "عامل‌ها تصویر را از طریق تابع تصویر پلتفرم می‌سازند، نه با مدل گفتگوی خودشان؛ پس هر عاملی می‌تواند تصویر بسازد. برای عرضه‌ی یک مدل اینجا، آن را در صفحه‌ی مدل‌ها «تصویر» علامت بزنید.",
   "imagesAreMadeWithTheModel": "تصاویر با مدل زیر ساخته می‌شوند و با قیمت‌های آن در صفحه‌ی مدل‌ها محاسبه می‌شوند.",
   "pickAProviderAndModelBelow2": "برای روشن کردن آن، پایین یک ارائه‌دهنده و مدل انتخاب کنید. تا آن زمان عامل‌ها نمی‌توانند تصویر بسازند.",
@@ -970,13 +943,7 @@
   "allProjects": "همه‌ی پروژه‌ها",
   "asleep": "خواب",
   "projectsTapARowForOverview": "{count} پروژه · برای نمای کلی، ماشین، هزینه، ذخیره‌سازی، گزارش‌ها و افراد روی یک ردیف بزنید",
-  "chooseProject": "انتخاب پروژه",
   "change": "تغییر",
-  "platformAdminsSpace": "فضای مدیران پلتفرم",
-  "everyPlatformAdminIsAddedTo": "هر مدیر پلتفرم به‌طور خودکار به این پروژه افزوده می‌شود، اکنون و هر زمان که کسی مدیر شود. عامل‌ها و برنامه‌های آن می‌توانند هنگام کار برای یک مدیر، پایگاه داده‌ی پلتفرم را بخوانند.",
-  "theChosenProjectWasDeletedChoose": "پروژه‌ی انتخاب‌شده حذف شده بود. پروژه‌ی دیگری انتخاب کنید.",
-  "noProjectChosenAdminsAreNot": "پروژه‌ای انتخاب نشده است. مدیران به هیچ‌جا افزوده نمی‌شوند.",
-  "stopUsingAnAdminsSpace": "استفاده از فضای مدیران متوقف شود؟",
   "stop": "توقف",
   "unknown": "نامشخص",
   "openReports": "گزارش‌های باز",
@@ -1262,20 +1229,13 @@
   "onlyTheAppSOwnerCan": "فقط مالک برنامه می‌تواند آن را ویرایش کند.",
   "openTheAppFromAWorkspace": "برنامه را از فضای کاری‌ای که به آن افزوده شده باز کنید.",
   "couldNotOpen": "باز نشد: {e}",
-  "anAssistantWithItsOwnModel": "دستیاری با مدل خودش",
   "app": "برنامه",
-  "aBackendAndTheFrontendIt": "یک بک‌اند و فرانت‌اندی که از طریق آن استفاده می‌شود",
-  "yourAgentsAndAppsCreateRun": "عامل‌ها و برنامه‌های شما — بسازید، اجرا کنید، بهبود دهید",
-  "noAgentsYet2": "هنوز عاملی نیست",
   "spinUpAnAssistantWithIts": "دستیاری با مدل و مهارت‌های خودش راه بیندازید.",
   "total": "مجموع",
   "running": "در حال اجرا",
-  "noAppsYet": "هنوز برنامه‌ای نیست",
-  "buildABackendAndTheFrontend": "یک بک‌اند و فرانت‌اندی که مردم از طریق آن استفاده می‌کنند بسازید.",
   "managed": "مدیریت‌شده",
   "installed": "نصب‌شده",
   "stopped": "متوقف‌شده",
-  "agentPicture": "تصویر عامل",
   "chat": "گفتگو",
   "appPicture": "تصویر برنامه",
   "itsNameAndWhatPeopleAnd": "نام آن و آنچه مردم و عامل‌ها درباره‌ی آن می‌خوانند.",
@@ -1369,9 +1329,7 @@
   "noted": "ثبت شد.",
   "voiceIsNotSetUpOn": "صدا روی این گره برپا نشده است. از یک مدیر بخواهید گفتار و رونویسی را در مدیر ← هوش مصنوعی ← صدا فعال کند.",
   "couldnTPlayTheSpokenAnswer": "پاسخ گفتاری پخش نشد. متنش روی صفحه است.",
-  "couldnTThatTryAgain": "{value} نشد. دوباره تلاش کنید.",
   "couldnTStartListening": "گوش دادن شروع نشد.",
-  "tapConfirmOnTheScreenTo": "برای ادامه روی صفحه «تأیید» را بزنید.",
   "couldnTSendThatTapTo": "ارسال نشد. برای تلاش دوباره بزنید.",
   "noAnswerCameTapToTry": "پاسخی نیامد. برای تلاش دوباره بزنید.",
   "balanceCapsAndHowToCall": "اعتبار، سقف‌ها و نحوه‌ی فراخوانی API",
@@ -1591,8 +1549,6 @@
   "couldnTFinish": "{botName} نتوانست کار را تمام کند",
   "couldnTFinish2": "{botName} نتوانست کار را تمام کند: {error}",
   "runAgain": "اجرای دوباره",
-  "yesGoAhead": "بله، ادامه بده",
-  "needsYourGoAhead": "{agent} منتظر تأیید شماست",
   "answer": "پاسخ به {agent}",
   "usePlaceholdersForNow": "فعلاً از جایگزین استفاده کن",
   "closeWork": "بستن کار",
@@ -1705,7 +1661,6 @@
   "couldNotReadThatFile": "آن فایل خوانده نشد.",
   "deleteMessages": "{count} پیام حذف شود؟",
   "itIsRemovedForEveryoneIn2": "برای همه‌ی افراد این گفتگو در {platformName} حذف می‌شود.",
-  "yourAgentsCanNoLongerRead": "عامل‌های شما دیگر نمی‌توانند این گفتگو را بخوانند.",
   "agentDesk": "میز عامل · {title}",
   "thisChatIsNotAvailable": "این گفتگو در دسترس نیست.",
   "latestMessages": "آخرین پیام‌ها",
@@ -1721,10 +1676,7 @@
   "closeSearch": "بستن جستجو",
   "searchThisChat": "جستجو در این گفتگو",
   "typing": "{value} {value2} در حال نوشتن…",
-  "yourAgentsMayReadThisChat": "عامل‌های شما می‌توانند این گفتگو را بخوانند",
-  "agentsHaveNoAccessToThis": "عامل‌ها به این گفتگو دسترسی ندارند",
   "agentDesk2": "میز عامل",
-  "stopAgentsReadingThisChat": "توقف خواندن این گفتگو توسط عامل‌ها",
   "clearWhatIAskedAgentsHere": "پاک کردن آنچه اینجا از عامل‌ها پرسیده‌ام",
   "sayHelloOn": "در {platformName} سلام کنید.",
   "typeToSearch": "برای جستجو بنویسید",
@@ -1762,7 +1714,6 @@
   "messengersAreNotAvailable": "پیام‌رسان‌ها در دسترس نیستند",
   "messengersAreOffOnThisNode": "در این گره دسیلیون پیام‌رسانی روشن نیست یا گره در دسترس نیست.",
   "yourAccounts": "حساب‌های شما",
-  "theirChatsAreInYourChats": "گفتگوهایشان در زبانه‌ی گفتگوهای شماست. قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.",
   "signInAgain": "دوباره وارد شوید",
   "addAMessenger": "افزودن پیام‌رسان",
   "onceConnectedAMessengerSChats": "پس از اتصال، گفتگوهای یک پیام‌رسان کنار عامل‌ها، افراد و اتاق‌هایتان در زبانه‌ی گفتگوها نمایش داده می‌شود.",
@@ -1772,7 +1723,6 @@
   "needs": " (نیازمند {value})",
   "notTurnedOnOnThisServer": "در این سرور روشن نیست{needs}.",
   "notAvailable": "در دسترس نیست.",
-  "connectYourAccountsTheirChatsJoin": "حساب‌هایتان را وصل کنید. گفتگوهایشان به زبانه‌ی گفتگوهای شما می‌پیوندد.",
   "messengersAreNotAvailableOnThis": "پیام‌رسان‌ها در این سرور در دسترس نیستند.",
   "followTheStepsToConnectYour": "مراحل را دنبال کنید تا حساب شما وصل شود.",
   "linkThisAppAsADevice": "این برنامه را به‌عنوان دستگاه پیوند دهید: در WhatsApp کد QR را اسکن کنید (تنظیمات ← دستگاه‌های پیوندشده) یا کد جفت‌سازی را روی تلفنتان وارد کنید.",
@@ -1814,7 +1764,6 @@
   "useAsDraft": "استفاده به‌عنوان پیش‌نویس",
   "sendAsMe": "ارسال به نام من…",
   "answer3": "پاسخ",
-  "noneOfYourConnectedMessengersCan": "هیچ‌یک از پیام‌رسان‌های متصل شما نمی‌تواند از اینجا گفتگو شروع کند.",
   "theChatWasMadeItWill": "گفتگو ساخته شد. چند لحظه‌ی دیگر نمایش داده می‌شود.",
   "newMessengerChat": "گفتگوی تازه‌ی پیام‌رسان",
   "messageSomeoneOnOneOfYour": "در یکی از پیام‌رسان‌های متصل خود به کسی پیام بدهید.",
@@ -1888,7 +1837,6 @@
   "youWillLeaveTheGroupOn": "شما گروه را در {network} ترک می‌کنید و دیگر پیام‌هایش را دریافت نخواهید کرد.",
   "sentHasNotConfirmedThatYou": "ارسال شد. {network} هنوز تأیید نکرده که شما گروه را ترک کرده‌اید.",
   "youLeft": "شما {name} را ترک کردید.",
-  "groupInfo": "اطلاعات گروه",
   "leaveGroup": "ترک گروه",
   "invited": "دعوت‌شده",
   "editGroup": "ویرایش گروه",
@@ -1924,7 +1872,6 @@
   "n1PersonVoted": "۱ نفر رأی داد",
   "peopleVoted": "{voters} نفر رأی دادند",
   "location": "مکان",
-  "theCodeDoesNotMatchIts": "کد با درهم‌ساز آن مطابقت ندارد",
   "identity": "هویت",
   "emailStatus": "وضعیت ایمیل",
   "verified": "تأییدشده",
@@ -2042,39 +1989,11 @@
   "solana": "سولانا",
   "bitcoin": "بیت‌کوین",
   "walletAddress": "نشانی کیف پول",
-  "closeTalentRequests": "بستن درخواست‌های استعداد",
   "development": "توسعه",
   "design": "طراحی",
   "marketing": "بازاریابی",
   "community": "جامعه",
   "research": "پژوهش",
-  "postedHiringPartnersCanNowSee": "ثبت شد. شرکای استخدام اکنون می‌توانند آن را ببینند.",
-  "deleteThisRequest": "این درخواست حذف شود؟",
-  "isRemovedForGood": "«{title}» برای همیشه حذف شد.",
-  "hireTalent": "استخدام استعداد",
-  "postAJobHiringPartnersRead": "یک آگهی کار ثبت کنید؛ شرکای استخدام آگهی‌های باز را می‌خوانند",
-  "newRequest": "درخواست تازه",
-  "couldNotLoadRequests": "درخواست‌ها بارگیری نشدند: {error}",
-  "noRequestsYet2": "هنوز درخواستی نیست",
-  "describeTheWorkYouNeedHiring": "کاری را که لازم دارید شرح دهید: شرکای استخدام آن را می‌بینند و با شما تماس می‌گیرند.",
-  "requestOptions": "گزینه‌های درخواست",
-  "takenDownByAdmins": "توسط مدیران برداشته شد",
-  "partnersNoLongerSeeThisRequest": "شرکا دیگر این درخواست را نمی‌بینند.",
-  "describeTheWorkIn50To": "کار را در ۵۰ تا ۵۰۰۰ نویسه شرح دهید ({description} تا اینجا).",
-  "enterABudgetInUsDollars": "بودجه را به دلار آمریکا وارد کنید، حداکثر $1,000,000.",
-  "nameTheCompanyOrProject2": "نام شرکت یا پروژه را بنویسید (۲ تا ۸۰ نویسه).",
-  "newRequestForTalent": "درخواست تازه برای استعداد",
-  "seniorFlutterDeveloperForASocial": "توسعه‌دهنده‌ی ارشد Flutter برای یک برنامه‌ی اجتماعی",
-  "whatYouNeed": "آنچه نیاز دارید",
-  "theWorkTheSkillsItTakes": "کار، مهارت‌های لازم و نحوه‌ی همکاری شما (دست‌کم ۵۰ نویسه).",
-  "inUsDollars": "به دلار آمریکا",
-  "companyOrProject": "شرکت یا پروژه",
-  "timelineOptional": "زمان‌بندی (اختیاری)",
-  "skillsOptional": "مهارت‌ها (اختیاری)",
-  "flutterGoPostgres": "Flutter، Go، Postgres",
-  "separatedByCommasUpTo10": "با ویرگول جدا شود، حداکثر ۱۰ مورد.",
-  "yourNameAndEmailAreShared": "نام و ایمیل شما با شرکای استخدام به اشتراک گذاشته می‌شود تا بتوانند با شما تماس بگیرند. پروژه‌ای که از آن ثبت می‌کنید به اشتراک گذاشته نمی‌شود.",
-  "postRequest": "ثبت درخواست",
   "thisVideoCannotBePlayedHere": "این ویدیو اینجا پخش نمی‌شود.",
   "thisAudioCannotBePlayedHere": "این صدا اینجا پخش نمی‌شود.",
   "discardYourChanges": "تغییرات شما کنار گذاشته شود؟",
@@ -2142,16 +2061,13 @@
   "dark": "تیره",
   "accountSignIn": "حساب و ورود",
   "emailPasswordAndIdentity": "ایمیل، رمز عبور و هویت",
-  "nameBioAndLinks": "نام، معرفی و پیوندها",
   "balanceAndPayments": "اعتبار و پرداخت‌ها",
   "personalise": "شخصی‌سازی",
   "appearance": "ظاهر",
   "quietHoursOff": "ساعت‌های آرام خاموش",
   "quiet": "آرام {quietHours}",
   "agentsActions": "عامل‌ها و کنش‌ها",
-  "confirmationsCurrencyLimits": "تأییدها، ارز، محدودیت‌ها",
   "approvals": "تأییدها",
-  "pendingPermissionRequests": "درخواست‌های مجوز در انتظار",
   "connections": "اتصال‌ها",
   "servicesAppsAndWallets": "سرویس‌ها، برنامه‌ها و کیف پول‌ها",
   "whatsappTelegramSignalAndMore": "WhatsApp، Telegram، Signal و بیشتر",
@@ -2168,22 +2084,14 @@
   "peopleRoomsMoneyAndTheNode": "افراد، اتاق‌ها، پول و گره",
   "signInToManageYourAccount": "برای مدیریت حساب خود وارد شوید.",
   "mode": "حالت",
-  "themePack": "بسته‌ی پوسته",
-  "browseThemesInStore": "مرور پوسته‌ها در فروشگاه",
   "textSize": "اندازه‌ی متن",
-  "theQuickBrownFoxJumpsOver2": "روباه قهوه‌ای چابک از روی سگ تنبل می‌پرد.",
-  "motionNumbers": "حرکت و اعداد",
   "reduceMotion": "کاهش حرکت",
-  "useSimplerInterfaceTransitions": "استفاده از انتقال‌های ساده‌تر رابط",
   "compactNumbers": "کوتاه کردن عددها",
-  "show12kInsteadOf1": "نمایش ۱٫۲K به‌جای ۱٬۲۰۰",
   "connectedApps": "برنامه‌های متصل",
   "safety": "ایمنی",
   "agentsAlwaysAskFirstWhenA": "وقتی یک قاعده‌ی اینجا بگوید، عامل‌ها همیشه ابتدا می‌پرسند.",
   "confirmSensitiveActions": "تأیید کنش‌های حساس",
   "askBeforeAnAgentTakesA": "پیش از اینکه عامل کنش حساسی انجام دهد بپرس",
-  "approveNewPermissions": "تأیید مجوزهای تازه",
-  "askBeforeAnAgentGetsA": "پیش از اینکه عامل قابلیت تازه‌ای بگیرد بپرس",
   "defaults": "پیش‌فرض‌ها",
   "currency": "ارز",
   "usd": "USD $",
@@ -2338,19 +2246,6 @@
   "allowTheMicrophoneForBuddyTo": "برای دیکته کردن، دسترسی میکروفون را برای بادی مجاز کنید.",
   "dictate": "دیکته",
   "stopAndWriteItDown": "توقف و نوشتن",
-  "todaySBrief": "خلاصه‌ی امروز",
-  "needYou": "{needsYou} مورد منتظر شماست",
-  "inMotion": "{working} در جریان",
-  "nothingWaitingTapForYourBoard": "چیزی منتظر نیست · برای دیدن تخته‌تان بزنید",
-  "waitingOnYou": "منتظر شما",
-  "agentsAskBeforeTheySendPay": "عامل‌ها پیش از ارسال، پرداخت، امضا یا حذف، یا طبق سیاست شما، می‌پرسند.",
-  "nothingIsWaiting": "چیزی منتظر نیست.",
-  "alwaysAllowed": "همیشه مجاز",
-  "whatYouLetAnAgentDo": "کارهایی که به عامل اجازه می‌دهید بدون پرسیدن دوباره انجام دهد، و محل آن.",
-  "noStandingGrants": "مجوز دائمی‌ای نیست.",
-  "nothingIsWaiting2": "چیزی منتظر نیست",
-  "youAreAllCaughtUp": "همه‌چیز را رسیدگی کرده‌اید.",
-  "noStandingGrants2": "مجوز دائمی‌ای نیست",
   "theSecretIsShownOnlyNow": "رمز فقط همین حالا نمایش داده می‌شود.",
   "everyMin": "هر {interval_minutes} دقیقه",
   "giveAnAgentAnAreaIt": "به یک عامل حوزه‌ای بدهید که مسئول آن است: وقتی یک سرویس، برنامه، API یا ساعت اعلام کند، طبق دستور شما و تحت سیاست پروژه عمل می‌کند و نتیجه در وظایف شما می‌نشیند.",
@@ -2414,23 +2309,14 @@
   "unknownTool": "ابزار ناشناخته {tool}",
   "closeTasks": "بستن وظایف",
   "tasks": "وظایف",
-  "needYouWorking": "{needsYou} مورد منتظر شماست · {working} در حال کار",
-  "inMotionSuggested": "{working} در جریان · {suggested} پیشنهادی",
-  "whatYourAgentsAreDoingAnd": "آنچه عامل‌هایتان انجام می‌دهند و آنچه به شما نیاز دارد",
   "look": "بررسی",
   "lookNow": "همین حالا بررسی کن",
-  "quietBoard": "تخته‌ی آرام",
-  "onTheBoard": "{total} مورد روی تخته",
   "working2": "در حال کار",
   "suggested": "پیشنهادی",
   "nothingInThisView": "چیزی در این نما نیست",
-  "aClearBoard": "تخته‌ای خالی",
-  "tryAnotherFilterOrLookFor": "پالایه‌ی دیگری امتحان کنید یا دنبال پیشنهادهای تازه بگردید.",
   "yourAgentsSuggestTasksHereAs": "عامل‌هایتان هنگام توجه به موارد، اینجا وظایفی پیشنهاد می‌دهند و هر وظیفه‌ای که شروع کنید پیشرفتش را نشان می‌دهد.",
-  "yourBrief": "خلاصه‌ی شما · {value}",
   "today": "امروز",
   "allDay": "تمام روز",
-  "aQuietDayNothingNeedsYou": "روزی آرام: چیزی به شما نیاز ندارد.",
   "resolve": "رسیدگی",
   "responsibilities": "مسئولیت‌ها",
   "demonstrations": "نمونه‌ها",
@@ -2452,43 +2338,11 @@
   "youOrATeammateHoldThe": "شما (یا یکی از هم‌تیمی‌ها) رایانه را در دست دارید: عامل‌ها منتظرند.",
   "anAgentAskedForAPerson": "یک عامل از یک فرد درخواست کرد: {value}",
   "theAgentsHoldTheComputer": "عامل‌ها رایانه را در دست دارند.",
-  "couldNotLoadPolicy": "سیاست بارگیری نشد",
-  "actionPolicy": "سیاست اقدام‌ها",
-  "theDefaultPolicyIsInEffect": "سیاست پیش‌فرض اجرا می‌شود: پیش از ارسال، پرداخت، امضا یا حذف می‌پرسد و کارهایی را که خودکار آغاز شده‌اند فقط به خواندن محدود می‌کند.",
-  "thisScopeHasItsOwnPolicy": "این حوزه سیاست خودش را دارد.",
-  "oneCelRulePerLineA": "هر خط یک قانون CEL. مطابقت یعنی اقدام رد می‌شود.",
-  "aMatchAsksThePersonAllow": "مطابقت یعنی از فرد پرسیده می‌شود (یک‌بار اجازه، همیشه اجازه، نپذیرفتن).",
-  "aMatchAllowsTheActionNothing": "مطابقت یعنی اقدام مجاز است. بدون مطابقت: رد می‌شود.",
-  "savePolicy": "ذخیره‌ی سیاست",
-  "startFromTheDefault": "شروع از پیش‌فرض",
-  "tryAnAction": "امتحان یک اقدام",
-  "dryRunASampleRequestAgainst": "یک درخواست نمونه را در برابر قوانین بالا آزمایشی اجرا کنید.",
   "tool": "ابزار",
   "effect": "اثر",
-  "startedBy": "آغازشده توسط",
-  "commandOptional": "فرمان (اختیاری)",
   "decide": "تصمیم‌گیری",
-  "theFirstRows": " ({cap} ردیف نخست)",
-  "exportedRows": "{rows} ردیف خروجی گرفته شد{note}",
-  "savedRowsTo": "{rows} ردیف{note} در {saved} ذخیره شد",
-  "auditTrail": "سابقه‌ی ممیزی",
-  "everyAgentActionWhoStartedIt2": "هر اقدام عامل، آغازگر آن و تصمیمی که گرفته شد.",
-  "exportCsv": "خروجی CSV",
   "decision": "تصمیم",
-  "anyDecision": "هر تصمیمی",
-  "initiator": "آغازگر",
-  "anyInitiator": "هر آغازگری",
-  "unattendedOnly": "فقط بدون حضور",
-  "nothingRecorded": "چیزی ثبت نشده است",
-  "nothingMatchesThisFilterYet": "هنوز چیزی با این پالایه مطابقت ندارد.",
-  "startedBy2": "آغازشده توسط {value}",
-  "ofLabel": "{value}–{count} از {total}",
-  "networkAccess": "دسترسی شبکه",
-  "whereThisProjectSComputerMay": "جایی که رایانه‌ی این پروژه می‌تواند به آن وصل شود.",
   "hosts": "میزبان‌ها",
-  "onePerLineApiExampleCom": "هر خط یکی: api.example.com، یا *.example.com برای زیردامنه‌های آن",
-  "alwaysReachable": "همیشه در دسترس: {value}",
-  "onlyTheProjectSOwnerChanges": "فقط مالک پروژه این را تغییر می‌دهد.",
   "eGStripeKey": "مثلاً stripe_key",
   "valueOf": "مقدار {name}",
   "savedCredentials": "اعتبارنامه‌های ذخیره‌شده",
@@ -2626,7 +2480,6 @@
   "deleteWorkspace": "حذف فضای کاری",
   "wasDeleted": "{name} حذف شد.",
   "workspacePicture": "تصویر فضای کاری",
-  "responsibilitiesDemonstrationsTheComputerIts": "مسئولیت‌ها، نمونه‌ها، رایانه، شبکه‌اش، اعتبارنامه‌ها، سیاست و ممیزی",
   "publicWorkspace": "فضای کاری عمومی",
   "anyoneCanDiscoverAndJoinPrivate": "هر کسی می‌تواند پیدا کند و بپیوندد. فضاهای خصوصی دعوت‌نامه می‌خواهند.",
   "onlyTheWorkspaceOwnerCanChange": "فقط مالک فضای کاری می‌تواند دیدپذیری را تغییر دهد.",
@@ -2749,7 +2602,6 @@
   "asleepWakesWhenOpened": "خواب · با باز کردن بیدار می‌شود",
   "linkCopied": "پیوند کپی شد",
   "createAProjectAddAgentsAnd": "یک پروژه بسازید، عامل‌ها و برنامه‌ها را اضافه کنید و در اتاق‌ها و گفتگوها کار کنید. دستیار شخصی Decillion شما گفتگوی مخصوص خودش را دارد. افراد را دعوت کنید، فایل‌ها را به اشتراک بگذارید و بگذارید عامل‌ها با تأیید شما پژوهش و کارهای روتین را انجام دهند.",
-  "confirmAction": "تأیید کنش",
   "thisApp2": "این برنامه",
   "connectYourAccount2": "حساب {account} خود را وصل کنید",
   "everyoneInThisSpaceUsesIt": "همه‌ی افراد این فضا با حساب خودشان از آن استفاده می‌کنند. حساب خودتان را برای استفاده اینجا وصل کنید.",
@@ -2863,7 +2715,6 @@
   "checkingTheServer": "در حال بررسی سرور…",
   "wasAddedSignInToIt": "{name} افزوده شد. برای استفاده، از برنامه‌های فضا وارد آن شوید.",
   "appsGiveThisSpaceSAgents": "برنامه‌ها به عامل‌ها و افراد این فضا توانایی‌های تازه می‌دهند. در فهرست جستجو کنید؛ برنامه‌ای که با حساب خودتان اجرا می‌شود یک بار از شما می‌خواهد در وب‌سایت خودش وارد شوید.",
-  "findAnApp": "یافتن یک برنامه",
   "onThisNode": "روی این گره",
   "everyAvailableAppIsAlreadyHere": "همه‌ی برنامه‌های موجود از قبل اینجا هستند.",
   "signInWithYourOwnAccount": "ورود با حساب خودتان",
@@ -2901,7 +2752,6 @@
   "thatAppAnsweredButNotAs": "آن برنامه پاسخ داد، اما نه به‌عنوان سرور MCP. شاید جابه‌جا شده باشد: دیگری را امتحان کنید.",
   "theMcpDirectoryCouldNotBe": "اکنون به فهرست MCP دسترسی پیدا نشد.",
   "theMcpDirectoryIsNotSet": "فهرست MCP هنوز روی این گره برپا نشده است. یک مدیر کلید API Glama را اضافه می‌کند. همچنان می‌توانید برنامه را با نشانی‌اش در پایین وصل کنید.",
-  "searchAppsGithubTicketsPayments": "جستجوی برنامه‌ها (GitHub، تیکت‌ها، پرداخت‌ها…)",
   "nothingIsListedForThisFilter": "برای این فیلتر چیزی فهرست نشده است.",
   "noMatchingAppsTryADifferent": "برنامه‌ی مطابقی نیست. واژه‌ی دیگری را امتحان کنید یا برنامه را با نشانی‌اش در پایین وصل کنید.",
   "showMore": "نمایش بیشتر",
@@ -2916,41 +2766,20 @@
   "itNeedsAUsernameAndPassword": "به نام کاربری و رمز عبور از برنامه نیاز دارد. یک بار وارد می‌کنید.",
   "noSignInItWorksAs": "بدون ورود: به‌محض افزودن کار می‌کند.",
   "notAnsweringLately": "اخیراً پاسخ نمی‌دهد",
-  "noSignIn": "بدون ورود",
   "theToolReportedAnError": "ابزار خطا گزارش کرد",
   "widget": "ابزارک",
-  "buddyBrainByAvatarSkin": "buddy.brain.by.{userId}.avatar.skin",
-  "buddyBrainByAvatarHair": "buddy.brain.by.{userId}.avatar.hair",
-  "buddyBrainByAvatarAccent": "buddy.brain.by.{userId}.avatar.accent",
   "crop": "برش",
   "waves": "موج",
   "fluff": "کرک",
   "sweep": "جاروب",
   "silver": "نقره‌ای",
-  "closeAvatar": "بستن آواتار",
-  "n3dCompanionLook": "ظاهر سه‌بعدی همراه",
-  "n3dAgentLook": "ظاهر سه‌بعدی عامل",
-  "softClayStyleKeptOnThis": "سبک گل نرم — روی همین دستگاه نگه داشته می‌شود.",
-  "personal3dLookOnlyYouSee": "ظاهر سه‌بعدی شخصی — فقط شما این را می‌بینید.",
-  "skin": "پوست",
   "hair": "مو",
   "accent": "رنگ تأکیدی",
-  "couldNotOpenDecillionAssistant": "دستیار Decillion باز نشد: {e}",
   "decillionAssistant": "دستیار Decillion",
   "couldNotLoadSpaces": "فضاها بارگیری نشدند",
-  "yourDesk": "میز کار شما",
-  "openTheToolboxAndPlaceA": "جعبه‌ابزار را باز کنید و پنجره‌ی سنجاق‌شده‌ای از هر فضا را قرار دهید. آن را هر جای این میز کار بکشید.",
   "toolbox": "جعبه‌ابزار",
-  "placedWindowsShowUpHere": "پنجره‌های قرارداده‌شده اینجا نمایش داده می‌شوند",
-  "pinnedWindowsFromEverySpaceAnd": "پنجره‌های سنجاق‌شده از هر فضا و اتاق",
-  "searchPinsAndSpaces": "جستجوی سنجاق‌ها و فضاها",
   "noSpacesYet": "هنوز فضایی نیست",
-  "lookingForPinnedWindows": "در جستجوی پنجره‌های سنجاق‌شده…",
-  "noPinnedWindows": "پنجره‌ی سنجاق‌شده‌ای نیست",
-  "open3": "باز کردن {name}",
-  "addWidget": "افزودن ابزارک",
   "place": "قرار دادن",
-  "onYourDesk": "روی میز کار شما",
   "openImage": "باز کردن تصویر",
   "shareYourAnalysis": "تحلیل خود را به اشتراک بگذارید…",
   "postPublished": "پست منتشر شد",
@@ -2959,7 +2788,6 @@
   "couldNotOpenDecillionAssistant2": "باز کردن دستیار Decillion ممکن نشد",
   "couldNotOpenDecillionAssistant3": "باز کردن دستیار Decillion ممکن نشد: {buddyError}",
   "nothingHereYetFollowPeopleOr": "هنوز اینجا چیزی نیست — افراد را دنبال کنید یا به فضاها بپیوندید تا فیدتان پر شود.",
-  "searchPeopleAgentsPosts": "جستجوی افراد، عامل‌ها، پست‌ها…",
   "peopleAgentsYourSpaces": "افراد، عامل‌ها و فضاهای شما",
   "tryADifferentSearchOrTab": "جستجو یا زبانه‌ی دیگری را امتحان کنید",
   "couldNotPostYourComment": "ثبت نظر شما ممکن نشد: {e}",
@@ -3092,16 +2920,8 @@
   "selectAChat": "یک گفتگو را انتخاب کنید",
   "yourPersonalSandbox": "جعبه‌شنی شخصی شما",
   "appResultsAndYourComputerOpen": "نتایج برنامه و رایانه‌ی شما اینجا باز می‌شود. این میز کار در این گفتگو مال شماست.",
-  "closeRoom": "بستن اتاق",
-  "couldNotAddAgent": "افزودن عامل ممکن نشد: {e}",
   "theOtherParticipantCannotBeRemoved": "شرکت‌کننده‌ی دیگر را نمی‌توان از این گفتگو حذف کرد.",
   "couldNotRemove2": "حذف ممکن نشد: {e}",
-  "noOtherAgentsAreAvailableCreate": "عامل دیگری در دسترس نیست. در «ربات‌های من» یکی بسازید یا از بازار نصب کنید.",
-  "agentsYouAddHereAreYours": "عامل‌هایی که اینجا اضافه می‌کنید در این گفتگو مال شما هستند و از جعبه‌شنی شخصی شما استفاده می‌کنند.",
-  "appsYouInstallHereAreScoped": "برنامه‌هایی که اینجا نصب می‌کنید به این گفتگو در جعبه‌شنی شخصی شما محدود هستند.",
-  "closeFile": "بستن فایل",
-  "nothingHereYet": "هنوز اینجا چیزی نیست",
-  "filesSharedInThisChatShow": "فایل‌هایی که در این گفتگو به اشتراک گذاشته می‌شوند در این زبانه‌ها نمایش داده می‌شوند.",
   "closeChat": "بستن گفتگو",
   "pinnedToTheTopOfYour": "به بالای گفتگوهایتان سنجاق شد",
   "unpinned": "سنجاق برداشته شد",
@@ -3127,12 +2947,8 @@
   "directChat2": "{handle} · گفتگوی مستقیم",
   "youBlockedThisChatUnblockIt": "این گفتگو را مسدود کرده‌اید. برای نوشتن، از منو رفع انسداد کنید.",
   "youCanTReplyToThis": "نمی‌توانید به این گفتگو پاسخ دهید.",
-  "messageDecillionAssistant": "پیام به دستیار Decillion…",
-  "message4": "پیام به {title}…",
   "yourPersonalAssistant": "دستیار شخصی شما",
   "backToChats": "بازگشت به گفتگوها",
-  "hideNavigation": "پنهان کردن ناوبری",
-  "showNavigation": "نمایش ناوبری",
   "endVoiceCall": "پایان تماس صوتی",
   "interrupt": "قطع کردن",
   "talk": "گفتگو",
@@ -3146,10 +2962,7 @@
   "markAsRead": "علامت‌گذاری به‌عنوان خوانده‌شده",
   "pinToTop": "سنجاق به بالا",
   "couldNotStartChat": "شروع گفتگو ممکن نشد: {e}",
-  "newMessengerGroup": "گروه تازه‌ی پیام‌رسان",
-  "newSpace": "فضای تازه",
   "newRoomOrGroup": "اتاق یا گروه جدید",
-  "onYourMessengers": "در پیام‌رسان‌های شما",
   "newChat": "گفتگوی تازه",
   "couldNotLoadChats": "گفتگوها بارگیری نشدند",
   "noMatchingChats": "گفتگوی مطابقی نیست",
@@ -3157,12 +2970,9 @@
   "noChatsYet": "هنوز گفتگویی نیست",
   "projectsYouBelongToShowUp": "پروژه‌هایی که عضو آن‌ها هستید اینجا نمایش داده می‌شوند.",
   "startOneWithAPersonOr": "یکی را با یک فرد یا عامل شروع کنید.",
-  "peopleAgentsYourRooms": "افراد، عامل‌ها و اتاق‌های شما",
   "personal": "شخصی",
   "hideRooms": "پنهان کردن اتاق‌ها",
   "showRooms": "نمایش اتاق‌ها",
-  "sayHi": "سلام کنید",
-  "agentIsWorking": "عامل در حال کار است…",
   "typing2": "در حال نوشتن…",
   "sayHello": "سلام کنید",
   "n1QuestionIsWaiting": "۱ پرسش در انتظار است",
@@ -3174,11 +2984,8 @@
   "yourAgents": "عامل‌های شما",
   "nobodyFoundFor": "کسی برای «{raw}» پیدا نشد.",
   "decillionAssistantIsThinking": "دستیار Decillion در حال فکر کردن است…",
-  "decillionAssistantProposes": "دستیار Decillion پیشنهاد می‌کند",
   "myTheme": "پوسته‌ی من",
-  "preview2": "پیش‌نمایش: {label} · {name}",
   "themeStudio": "استودیوی پوسته",
-  "designLanguagesControlRecipesShellLayout": "زبان‌های طراحی · دستورهای ساخت کنترل‌ها · چیدمان پوسته",
   "controls": "کنترل‌ها",
   "publishToStore": "انتشار در فروشگاه",
   "submitForMarketplaceReview": "ارسال برای بازبینی بازار",
@@ -3186,57 +2993,27 @@
   "saveTheme": "ذخیره‌ی پوسته",
   "startFromBuiltin": "شروع از پوسته‌ی داخلی",
   "designLanguage": "زبان طراحی",
-  "presetsReshapeButtonsChipsInputsCards": "پیش‌تنظیم‌ها شکل دکمه‌ها، چیپ‌ها، ورودی‌ها، کارت‌ها، برگه‌ها، FABها و منوها را تغییر می‌دهند. «سفارشی» را برگزینید تا دستورها بمانند و در «کنترل‌ها» ویرایش شوند.",
-  "partColours": "رنگ بخش‌ها",
-  "byDefaultOneSettingsAccentColours": "به‌طور پیش‌فرض یک رنگ تأکید در تنظیمات همه‌ی بخش‌های تزئینی رابط را رنگ می‌کند. «رنگ تأکید یکپارچه» را خاموش کنید تا ناوبری، فید، میز کار و بقیه رنگ تأکید خودشان را داشته باشند. رنگ‌های وضعیت (موفقیت / هشدار / خطر) در هر دو حالت معنایی می‌مانند.",
-  "unifiedAccent": "رنگ تأکید یکپارچه",
-  "allColouredPartsShareTheSelected": "همه‌ی بخش‌های رنگی از رنگ تأکید پالت انتخاب‌شده استفاده می‌کنند",
-  "perPartOverridesAreActive": "بازنویسی‌های هر بخش فعال است",
-  "uiComposition": "ترکیب رابط",
-  "disableBuiltInShellChromeSlots": "جایگاه‌های داخلی پوسته / قاب را غیرفعال کنید یا پنل‌های Elpian را متصل کنید (replace، before، after، wrap). برنامه‌های زنده از `code` / `program` با `Decillion.api(ns, action, body)` روی کلاینت اصلی استفاده می‌کنند. بخش‌های تازه در `ui.islands` قرار می‌گیرند (زبانه‌های خانه، نمایه، صفحه‌ها). درخت‌های wrap می‌توانند بخش داخلی را با `ThemeHostChild` جاسازی کنند.",
-  "disabledSlots": "جایگاه‌های غیرفعال",
-  "elpianPanelOnHomeYouExample": "پنل Elpian روی home.you (نمونه)",
   "livePreview2": "پیش‌نمایش زنده",
-  "buttonRecipe": "دستور ساخت دکمه",
-  "cardRecipe": "دستور ساخت کارت",
-  "toggleRecipe": "دستور ساخت کلید",
-  "fabRecipe": "دستور ساخت FAB",
-  "inputRecipe": "دستور ساخت ورودی",
-  "chatBubbleRecipe": "دستور ساخت حباب گفتگو",
-  "tipUseTheJsonTabFor": "نکته: برای امکانات کامل از زبانه‌ی JSON استفاده کنید — گرادیان‌ها، سبک‌های هر حالت (hovered/pressed/selected)، تایپوگرافی، آیکون‌ها، جایگاه‌های اضافی و گرافیک سراسری (grain/sheen/vignette).",
-  "decillionThemeV1Json": "decillion.theme/v1 JSON",
   "applyJsonToDraft": "اعمال JSON روی پیش‌نویس",
   "primary": "اصلی",
   "outline": "طرح کلی",
   "chip": "چیپ",
-  "inputField": "فیلد ورودی",
-  "typedInThisLanguage": "تایپ‌شده در این زبان",
-  "cardPanelChromeFollowsTheLanguage": "قاب کارت / پنل از پُرشدگی، گردی و حاشیه‌ی زبان طراحی پیروی می‌کند.",
   "hexColour": "رنگ هگز",
   "apply": "اعمال",
   "hex": "هگز",
-  "usingPaletteAccent": "استفاده از رنگ تأکید پالت",
   "radius": "گردی {value}",
   "border": "حاشیه {value}",
   "elevation": "ارتفاع {value}",
   "ink": "جوهر",
-  "motionPressMs": "حرکت · فشردن {value} · {durationMs} میلی‌ثانیه",
   "glow": "درخشش {value}",
   "sheen": "جلا {value}",
   "opacity": "شفافیت {value}",
   "addedTo": "{name} به {title} افزوده شد",
   "couldNotAdd2": "افزودن {name} ممکن نشد: {e}",
-  "searchDecillionStore": "جستجو در فروشگاه Decillion",
-  "discoverAgentsAndAppsOnDecillion": "عامل‌ها و برنامه‌ها را در Decillion کشف کنید",
   "nothingPublishedHereYet": "هنوز اینجا چیزی منتشر نشده",
   "appsAppearHereWhenCreatorsPublish": "وقتی سازندگان برنامه‌ها را منتشر کنند اینجا نمایش داده می‌شوند.",
   "browseAgentsThenAddOneTo": "در عامل‌ها بگردید، سپس یکی را به یک فضای کاری یا گفتگوی مستقیم اضافه کنید.",
-  "nothingInThisCategory": "در این دسته چیزی نیست.",
-  "topCharts": "برترین‌ها",
-  "moreToExplore": "بیشتر برای کاوش",
-  "all2": "همه‌ی {shelfNoun}",
   "couldnTLoadMoreTapTo": "بارگیری بیشتر ممکن نشد. برای تلاش دوباره بزنید",
-  "addTo": "افزودن به",
   "addToASpace": "افزودن به یک فضا",
   "chooseWhereShouldLiveAWorkspace": "انتخاب کنید {listingName} کجا باشد — یک فضای کاری یا یک گفتگوی مستقیم.",
   "createAWorkspaceOrOpenA": "یک فضای کاری بسازید یا یک گفتگوی مستقیم باز کنید، سپس از اینجا اضافه کنید.",
@@ -3252,15 +3029,7 @@
   "applied": "«{name}» اعمال شد",
   "themeApplied": "پوسته‌ی «{name}» اعمال شد",
   "couldNotInstallTheme": "نصب پوسته ممکن نشد: {e}",
-  "colorsGlassShapesAndShellLayout": "رنگ‌ها، شیشه، شکل‌ها و چیدمان پوسته",
-  "includedWithDecillion": "همراه Decillion",
-  "swipeTheShelfApplyingOneRestyles": "قفسه را بکشید. اعمال یکی ظاهر کل برنامه را تغییر می‌دهد.",
-  "fromTheStore": "از فروشگاه",
   "couldNotLoadThemes": "پوسته‌ها بارگیری نشدند",
-  "pullToRetry": "{error} — برای تلاش دوباره بکشید",
-  "noPublishedThemesYet": "هنوز پوسته‌ی منتشرشده‌ای نیست",
-  "createOneInThemeStudioOr": "یکی را در استودیوی پوسته بسازید یا از دستیار Decillion بخواهید طراحی کند.",
-  "restyleTheWholeApp": "تغییر ظاهر کل برنامه",
   "thePictureCouldNotBeStored": "تصویر ذخیره نشد",
   "downloadFailed2": "بارگیری ناموفق بود: {statusCode}",
   "messenger2": "messenger:{platform}:{chatId}",
@@ -3289,26 +3058,18 @@
   "theServerDidNotAnswerIn2": "سرور در زمان مقرر پاسخ نداد.",
   "theLoginWasStopped": "ورود متوقف شد.",
   "thisTookTooLongStartAgain": "این کار بیش از حد طول کشید. دوباره شروع کنید.",
-  "thePluginCouldNotBeLoaded": "افزونه‌ی {id} بارگیری نشد.",
-  "theStreamWasRefused": "جریان پذیرفته نشد.",
   "navigation": "پیمایش",
   "topBar": "نوار بالا",
   "auth": "احراز هویت",
   "selection": "انتخاب",
-  "identityMarks": "نشان‌های هویت",
-  "avatarHalos": "هاله‌ی آواتار",
-  "chatBubbles": "حباب‌های گفتگو",
   "themePackExceedsBytes": "بسته‌ی پوسته از {themePackMaxBytes} بایت بیشتر است",
   "materialExpressive": "Material Expressive",
-  "material3": "متریال ۳",
   "fluent": "فلوئنت",
   "cupertino": "کوپرتینو",
   "glass": "شیشه‌ای",
   "flat": "تخت",
-  "denseModern": "مدرن فشرده",
   "assistant": "دستیار",
   "advanced": "پیشرفته",
-  "defaultBuddyGlassAndMaterial3": "ظاهر پیش‌فرض بادی با شیشه و متریال ۳ اکسپرسیو.",
   "blue": "آبی",
   "violet": "بنفش روشن",
   "teal": "سبزآبی",
@@ -3382,8 +3143,6 @@
   "thisListing": "این آگهی",
   "updatedAtLive": "به‌روزرسانی {time} · زنده، هر ۳ ثانیه",
   "updatedAtPaused": "به‌روزرسانی {time} · متوقف",
-  "adminsAlreadyInStayMembers": "مدیرانی که از قبل در {project} هستند عضو می‌مانند؛ مدیران تازه دیگر افزوده نمی‌شوند.",
-  "theProject": "پروژه",
   "reasonOnAPost": "{reason} · یک پست",
   "reasonOnAPostRemoved": "{reason} · یک پست (حذف‌شده)",
   "lastLookResult": "آخرین بررسی: {result}\n",
@@ -3425,7 +3184,6 @@
   "justNow": "همین الان",
   "mAgo": "{inMinutes} دقیقه پیش",
   "hAgo": "{inHours} ساعت پیش",
-  "dAgo2": "{inDays} روز پیش",
   "theFileIsEmpty": "فایل خالی است",
   "addAtLeastOneModel": "دست‌کم یک مدل اضافه کنید.",
   "apiKeyRequired": "کلید API لازم است.",
@@ -3468,8 +3226,6 @@
   "theTopicCanHaveCharactersAt": "موضوع حداکثر می‌تواند {maxLength} نویسه باشد.",
   "thisKindOfGroupNeedsA2": "این نوع گروه به یک نام کاربری نیاز دارد.",
   "thisKindOfGroupNeedsA3": "این نوع گروه به یک تصویر نیاز دارد.",
-  "theTitleNeeds5To120": "عنوان به ۵ تا ۱۲۰ نویسه نیاز دارد.",
-  "addAtMost10Skills": "حداکثر ۱۰ مهارت اضافه کنید.",
   "hallRoom": "اتاق سالن",
   "addFailed": "افزودن ناموفق بود: {e}",
   "sAgo": "{inSeconds} ثانیه پیش",
@@ -3506,7 +3262,6 @@
   "paper": "کاغذ",
   "kashi": "کاشی",
   "vazirmatn": "Vazirmatn",
-  "packColour": "رنگ {pack}",
   "adminApi": "API مدیر",
   "deleteForEveryone": "حذف برای همه",
   "edited2": "ویرایش‌شده",
@@ -3569,17 +3324,12 @@
   "whoMayVideoCallYou": "چه کسی می‌تواند با شما تماس تصویری بگیرد",
   "whoMayVoiceCallYou": "چه کسی می‌تواند با شما تماس صوتی بگیرد",
   "credits2": "اعتبار",
-  "unreadAcrossYourChats": "{count, plural, =1{۱ خوانده‌نشده در گفتگوهای شما} other{{count} خوانده‌نشده در گفتگوهای شما}}",
   "roomsTag": "{count} اتاق",
-  "newCountChip": "{count} جدید",
-  "pendingCountChip": "{count} در انتظار",
   "pinned2": "سنجاق‌شده",
   "recent": "اخیر",
   "room3": "اتاق",
   "agent3": "عامل",
   "credit": "اعتبار",
-  "newRepliesCount": "{count, plural, =1{۱ پاسخ تازه} other{{count} پاسخ تازه}}",
-  "postsCountLabel": "{count, plural, =1{۱ پست} other{{count} پست}}",
   "youColonText": "شما: {text}",
   "working3": "در حال کار",
   "writing2": "در حال نوشتن",
@@ -3684,7 +3434,6 @@
   "muteChat": "بی‌صدا کردن",
   "unmuteChat": "فعال کردن صدا",
   "clearChatHere": "پاک کردن این گفتگو",
-  "clearChatHereMessage": "پیام‌های نمایش‌داده‌شده تا اینجا را پنهان می‌کند. آن‌ها در {platform} می‌مانند.",
   "clearAction": "پاک کردن",
   "clearChatEmpties": "این گفتگو را فقط برای شما در {platform} خالی می‌کند. بقیه نسخه‌ی خودشان را نگه می‌دارند. گفتگو خالی در فهرست شما می‌ماند.",
   "clearChatRemoves": "{platform} پاک‌کردن محتوا ندارد، فقط حذف دارد: این کار گفتگو را فقط برای شما از حساب {platform} حذف می‌کند. بقیه نسخه‌ی خودشان را نگه می‌دارند. از فهرست شما بیرون می‌رود و اگر کسی دوباره پیام بدهد برمی‌گردد.",
@@ -3692,7 +3441,6 @@
   "clearDoneEmptied": "گفتگو در {platform} خالی شد",
   "clearDoneRemoved": "گفتگو از {platform} حذف شد",
   "clearDoneHidden": "فقط همین‌جا پنهان شد: پیام‌ها هنوز در {platform} هستند",
-  "agentsOnDeviceNote": "عامل‌ها هرگز خودشان گفتگوی روی این دستگاه را نمی‌خوانند: با هر پرسش فقط پیام‌های نشان‌داده‌شده برایشان فرستاده می‌شود.",
   "petYourCreature": "موجود شما. رویش بزنید.",
   "petGiveTap": "یک ضربه به آن بزنید",
   "petSurprise": "غافلگیرم کن",
@@ -3707,7 +3455,6 @@
   "petEyes": "چشم‌ها",
   "petAdmin": "مدیر",
   "petAdminOnly": "{name}، فقط مدیر",
-  "petCreature": "موجود",
   "petColorMint": "نعنایی",
   "petColorSky": "آسمانی",
   "petColorGrape": "انگوری",
@@ -3757,8 +3504,6 @@
   "pinnedLabel": "سنجاق‌شده",
   "sendLocation": "مکان",
   "sendContact": "مخاطب",
-  "locationHint": "عرض و طول جغرافیایی، یا پیوند نقشه",
-  "locationInvalid": "مکانی از این متن خوانده نشد.",
   "placeName": "نام (اختیاری)",
   "contactName": "نام",
   "contactPhone": "شماره تلفن",
@@ -3767,7 +3512,6 @@
   "disappearWeek": "بعد از ۷ روز",
   "disappearMonth": "بعد از ۳۰ روز",
   "disappearQuarter": "بعد از ۹۰ روز",
-  "openInMaps": "باز کردن در نقشه",
   "moreEmoji": "ایموجی‌های بیشتر",
   "searchEmojiInEnglish": "جست‌وجوی ایموجی (به انگلیسی)",
   "reactionsAreOffHere": "واکنش در این گفتگو خاموش است.",
@@ -4261,14 +4005,6 @@
       }
     }
   },
-  "@describeTheWorkIn50To": {
-    "placeholders": {
-      "description": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "@uploadedFiles": {
     "placeholders": {
       "count": {
@@ -4333,97 +4069,9 @@
       }
     }
   },
-  "@needYou": {
-    "placeholders": {
-      "needsYou": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@inMotion": {
-    "placeholders": {
-      "working": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "@everyHoursLookForThingsWorth": {
     "placeholders": {
       "hours": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@needYouWorking": {
-    "placeholders": {
-      "needsYou": {
-        "type": "num",
-        "format": "decimalPattern"
-      },
-      "working": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@inMotionSuggested": {
-    "placeholders": {
-      "suggested": {
-        "type": "num",
-        "format": "decimalPattern"
-      },
-      "working": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@onTheBoard": {
-    "placeholders": {
-      "total": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@theFirstRows": {
-    "placeholders": {
-      "cap": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@exportedRows": {
-    "placeholders": {
-      "rows": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@savedRowsTo": {
-    "placeholders": {
-      "rows": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@ofLabel": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      },
-      "total": {
-        "type": "num",
-        "format": "decimalPattern"
-      },
-      "value": {
         "type": "num",
         "format": "decimalPattern"
       }
@@ -4597,14 +4245,6 @@
       }
     }
   },
-  "@dAgo2": {
-    "placeholders": {
-      "inDays": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "@minAgo": {
     "placeholders": {
       "inMinutes": {
@@ -4746,46 +4386,6 @@
     }
   },
   "@roomsTag": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@newCountChip": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@pendingCountChip": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@unreadAcrossYourChats": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@newRepliesCount": {
-    "placeholders": {
-      "count": {
-        "type": "num",
-        "format": "decimalPattern"
-      }
-    }
-  },
-  "@postsCountLabel": {
     "placeholders": {
       "count": {
         "type": "num",

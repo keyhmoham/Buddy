@@ -6,7 +6,6 @@ import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../design/widgets/app_dialog.dart';
 import '../../design/widgets/overlay_panels.dart';
@@ -16,6 +15,7 @@ import 'markup_blocks.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
 import 'rich_post_content.dart';
+import '../../design/theme/shapes.dart';
 
 /// The most a post's body may hold (the server's limit).
 const postMaxLength = 4000;
@@ -422,7 +422,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
     proxyDecorator: (child, _, animation) => Material(
       color: Colors.transparent,
       elevation: 6,
-      borderRadius: AppShape.borderRadius(context, 16),
+      shape: context.style.shapeOf(context.corners(16)),
       child: child,
     ),
     itemBuilder: (context, i) {
@@ -533,7 +533,7 @@ class _Preview extends StatelessWidget {
       width: double.infinity,
       decoration: context.surfaceDecoration(
         SurfaceRole.inset,
-        borderRadius: AppShape.borderRadius(context, 16),
+        borderRadius: context.corners(16),
       ),
       child: markup.isEmpty
           ? Center(

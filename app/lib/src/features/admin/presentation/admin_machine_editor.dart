@@ -15,6 +15,7 @@ import 'admin_cards.dart';
 import 'admin_charts.dart';
 import 'admin_model_editors.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 class MachineEditor extends StatefulWidget {
   const MachineEditor({
@@ -211,9 +212,9 @@ class _MachineEditorState extends State<MachineEditor> {
                           Container(
                             width: 10,
                             height: 10,
-                            decoration: BoxDecoration(
+                            decoration: ShapeDecoration(
                               color: color,
-                              borderRadius: context.corners(3),
+                              shape: context.style.shapeOf(context.corners(3)),
                             ),
                           ),
                           SizedBox(width: context.space(6)),

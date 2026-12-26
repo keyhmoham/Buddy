@@ -887,7 +887,7 @@ class _BridgedChatPageState extends State<BridgedChatPage> {
           color: shell.color,
           elevation: shell.elevation,
           shadowColor: Colors.black.withValues(alpha: .25),
-          borderRadius: shell.radius,
+          shape: context.style.shapeOf(shell.radius),
           clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: context.insets(const EdgeInsets.symmetric(horizontal: AppSpacing.sm)),

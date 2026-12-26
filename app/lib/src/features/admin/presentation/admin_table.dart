@@ -6,6 +6,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_inputs.dart';
+import '../../../design/theme/shapes.dart';
 
 class AdminSearchField extends StatelessWidget {
   const AdminSearchField({
@@ -115,11 +116,11 @@ class AdminFilterChips<T> extends StatelessWidget {
                 Container(
                   padding:
                       context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 1)),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                       color: option.value == selected
                           ? scheme.onSecondaryContainer.withValues(alpha: .14)
                           : context.surfaceColor(SurfaceRole.inset),
-                      borderRadius: context.corners(999)),
+                      shape: context.style.shapeOf(context.corners(999))),
                   child: Text('${option.count}',
                       style: TextStyle(
                           fontSize: context.text.small, fontWeight: context.weight(700))),
@@ -160,16 +161,19 @@ class AdminDataTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    // Rows have 16 px horizontal padding on both sides. Include it in the
-    // scroll extent so fixed-width cells never overflow the row itself.
-    final natural = columns.fold<double>(0, (sum, col) => sum + col.width) + 32;
+    // Rows have a horizontal padding on both sides. Include it in the scroll
+    // extent so fixed-width cells never overflow the row itself.
+    final sides = context.space(16) * 2;
+    final natural = columns.fold<double>(sides, (sum, col) => sum + col.width);
     // Column widths are minimums: on wide screens they grow proportionally so
     // the table fills the page; on narrow ones the table scrolls sideways.
     return LayoutBuilder(builder: (context, constraints) {
       final available =
           constraints.hasBoundedWidth ? constraints.maxWidth : natural;
       final scale =
-          available > natural ? (available - 33) / (natural - 32) : 1.0;
+          available > natural
+              ? (available - sides - 1) / (natural - sides)
+              : 1.0;
       final width = available > natural ? available : natural;
       return _table(context, scheme, width, scale);
     });
@@ -183,7 +187,7 @@ class AdminDataTable extends StatelessWidget {
           child: DefaultTextStyle.merge(
             style: TextStyle(
                 color: header ? scheme.onSurfaceVariant : scheme.onSurface,
-                fontSize: header ? 12 : 13,
+                fontSize: header ? context.text.small : context.text.label,
                 fontWeight: header ? context.weight(700) : context.weight(500)),
             textAlign: col.align,
             maxLines: 2,
@@ -203,8 +207,7 @@ class AdminDataTable extends StatelessWidget {
     return Material(
       color: context.surfaceColor(SurfaceRole.card),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppShape.innerOf(context)- 4)),
+      shape: context.style.shape(AppShape.innerOf(context)- 4),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SizedBox(

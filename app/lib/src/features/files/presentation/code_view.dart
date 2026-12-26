@@ -14,7 +14,6 @@ class CodeView extends StatelessWidget {
 
   /// Beyond this many characters the code is shown plain.
   static const highlightLimit = 400000;
-  static const _fontSize = 12.5;
   static const _lineHeight = 1.55;
 
   @override
@@ -24,13 +23,13 @@ class CodeView extends StatelessWidget {
     final lines = '\n'.allMatches(text).length + 1;
     final base = TextStyle(
       fontFamily: 'monospace',
-      fontSize: _fontSize,
+      fontSize: context.text.small,
       height: _lineHeight,
       color: palette['root'],
     );
-    const strut = StrutStyle(
+    final strut = StrutStyle(
       fontFamily: 'monospace',
-      fontSize: _fontSize,
+      fontSize: context.text.small,
       height: _lineHeight,
       forceStrutHeight: true,
     );

@@ -18,6 +18,7 @@ import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/bale_pay.dart';
 import '../../../domain/models/gateway_exception.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Opens the Bale checkout. [onCredited] runs once the credits are in the
 /// wallet, so the wallet behind it can reload.
@@ -413,10 +414,9 @@ class _Notice extends StatelessWidget {
     final color = error ? scheme.error : scheme.primary;
     return Container(
       padding: context.insets(const EdgeInsets.all(AppSpacing.sm + 2)),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: color.withValues(alpha: .08),
-        borderRadius: context.corners(12),
-        border: Border.all(color: color.withValues(alpha: .25)),
+        shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: color.withValues(alpha: .25))),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

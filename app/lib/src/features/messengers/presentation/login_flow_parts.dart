@@ -11,6 +11,7 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../domain/models/messenger_login.dart';
 import 'login/login_tutorials.dart';
+import '../../../design/theme/shapes.dart';
 
 /// How to do the step in front of the person, in numbered lines; folds away once it is known.
 class TutorialCard extends StatefulWidget {
@@ -31,11 +32,11 @@ class _TutorialCardState extends State<TutorialCard> {
     final scheme = Theme.of(context).colorScheme;
     final t = widget.tutorial;
     return Container(
-      decoration: BoxDecoration(color: scheme.surfaceContainerHigh, borderRadius: context.corners(16)),
+      decoration: ShapeDecoration(color: scheme.surfaceContainerHigh, shape: context.style.shapeOf(context.corners(16))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         InkWell(
           key: const ValueKey('tutorial-toggle'),
-          borderRadius: context.corners(16),
+          customBorder: context.style.shapeOf(context.corners(16)),
           onTap: () => setState(() => _open = !_open),
           child: Padding(
             padding: context.insets(const EdgeInsets.fromLTRB(14, 12, 10, 12)),

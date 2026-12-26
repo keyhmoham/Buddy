@@ -31,7 +31,7 @@ mixin _FreeDeskBars on _FreeDeskBase {
     final narrow = _narrow;
     final reset = InkWell(
       key: const ValueKey('board-zoom-reset'),
-      borderRadius: context.corners(12),
+      customBorder: context.style.shapeOf(context.corners(12)),
       onTap: () => _glideTo(Offset(0, widget.topInset), 1),
       child: Tooltip(
         message: context.l10n.resetZoom,

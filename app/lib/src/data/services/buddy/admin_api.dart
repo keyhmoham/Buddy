@@ -13,22 +13,6 @@ mixin AdminApi on BuddyApi {
     return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
   }
 
-  Future<Map<String, dynamic>> adminTelemetry() async {
-    final resp = await client.call('admin', 'telemetry');
-    return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
-  }
-
-  Future<List<Map<String, dynamic>>> adminPlugins() async {
-    final resp = await client.call('admin', 'plugins_list');
-    final list = (resp.body as Map?)?['plugins'] as List? ?? [];
-    return list.whereType<Map<String, dynamic>>().toList();
-  }
-
-  Future<Map<String, dynamic>> adminActions() async {
-    final resp = await client.call('admin', 'actions_list');
-    return (resp.body as Map?)?.cast<String, dynamic>() ?? const {};
-  }
-
   /// LLM providers configured by the node admin (keys masked). Admin only.
   Future<List<LlmProvider>> adminLlmProviders() async {
     final resp = await client.call('llm', 'llm_providers_list');

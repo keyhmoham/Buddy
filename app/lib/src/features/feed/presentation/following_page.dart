@@ -14,6 +14,7 @@ import '../../../domain/models/feed_post.dart';
 import '../../../shared/app_dependencies.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'search_feed_view_model.dart';
+import '../../../design/theme/shapes.dart';
 
 /// The Following feed as its own page: posts, load-more, and Post.
 class FollowingPage extends StatefulWidget {
@@ -131,9 +132,7 @@ class _EmptyFeed extends StatelessWidget {
             height: 72,
             decoration: ShapeDecoration(
               color: context.surfaceColor(SurfaceRole.inset),
-              shape: RoundedRectangleBorder(
-                borderRadius: AppShape.borderRadius(context, AppShape.inner),
-              ),
+              shape: context.style.shapeOf(context.corners(AppShape.inner)),
             ),
             child: Icon(
               icon,

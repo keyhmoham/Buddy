@@ -18,13 +18,13 @@ void main() {
       first.accent.toARGB32(),
       DefaultThemePacks.defaultPack.defaultPalette.accent.toARGB32(),
     );
-    expect(DefaultThemePacks.defaultPack.defaultPalette.id, 'taupe');
+    expect(DefaultThemePacks.defaultPack.defaultPalette.id, 'teal');
     // A fresh install (no palette id) lands on the default pack's first accent.
     expect(
       DefaultThemePacks.defaultPack
           .resolvePalette(paletteId: first.paletteId, accent: first.accent)
           .id,
-      'taupe',
+      'teal',
     );
 
     first.setThemeMode(ThemeMode.dark);

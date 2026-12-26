@@ -7,6 +7,7 @@ import '../customization/props/props.dart';
 import '../theme/style_context.dart';
 import 'adaptive_sheet.dart';
 import 'glass_surface.dart';
+import '../theme/shapes.dart';
 
 /// Marks the subtree as content of [showAppSheet]'s frosted chrome.
 ///
@@ -51,9 +52,9 @@ class _AppSheetDragHandle extends StatelessWidget {
           child: Container(
             width: size.width,
             height: size.height,
-            decoration: BoxDecoration(
+            decoration: ShapeDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(size.height / 2),
+              shape: context.style.shape(size.height / 2),
             ),
           ),
         ),

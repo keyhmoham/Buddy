@@ -118,11 +118,6 @@ mixin ToolsApi on BuddyApi, AgentsApi {
         requestTimeout: const Duration(seconds: 45));
   }
 
-  /// Forgets the caller's connection to a server.
-  Future<void> mcpDisconnect(String botId) async {
-    await client.call('tools', 'mcp_disconnect', body: {'bot': botId});
-  }
-
   /// Which servers of the directory a space already has, by their key: the
   /// space's apps that the node knows came from the directory.
   Future<Set<String>> directoryKeysIn(String spaceId) async {
@@ -200,27 +195,5 @@ mixin ToolsApi on BuddyApi, AgentsApi {
             avatar: '${t['avatar'] ?? ''}'
           ),
     ];
-  }
-
-  /// Registers a remote MCP server as a tool the caller owns. With [auth]
-  /// "user" each person connects their own account and the node does not
-  /// call the server now; otherwise it checks that the server answers.
-  /// Returns the new tool's bot id.
-  Future<String> mcpRegister(
-      {required String name,
-      required String url,
-      String auth = '',
-      String token = '',
-      Map<String, dynamic> descriptor = const {}}) async {
-    final resp = await client.call('tools', 'mcp_register',
-        body: {
-          'name': name,
-          'url': url,
-          if (auth.isNotEmpty) 'auth': auth,
-          if (token.isNotEmpty) 'token': token,
-          if (descriptor.isNotEmpty) 'descriptor': descriptor,
-        },
-        requestTimeout: const Duration(minutes: 1));
-    return '${(resp.body as Map?)?['bot_id'] ?? ''}';
   }
 }

@@ -191,7 +191,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: InkWell(
-        borderRadius: context.corners(12),
+        customBorder: context.style.shapeOf(context.corners(12)),
         onTap: current ? null : onTap,
         child: Padding(
           padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 6)),

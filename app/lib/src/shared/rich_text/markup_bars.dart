@@ -7,6 +7,7 @@ import '../../design/tokens/theme_roles.dart';
 import '../../design/tokens/theme_surface.dart';
 import 'markup_document.dart';
 import 'markup_text_controller.dart';
+import '../../design/theme/shapes.dart';
 
 /// The blocks a post can hold, as buttons that add one.
 class Palette extends StatelessWidget {
@@ -94,9 +95,9 @@ class FormatBar extends StatelessWidget {
     // focused, its selection and the phone's keyboard.
     return TextFieldTapRegion(
       child: Container(
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: ThemeRoles.wellFill(context),
-          borderRadius: context.corners(16),
+          shape: context.style.shapeOf(context.corners(16)),
         ),
         padding: context.insets(const EdgeInsets.symmetric(horizontal: 6, vertical: 2)),
         child: Wrap(

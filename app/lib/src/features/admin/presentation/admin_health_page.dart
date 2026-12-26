@@ -13,6 +13,7 @@ import 'admin_format.dart';
 import 'admin_page_content.dart';
 import 'admin_tone.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 Widget buildHealthPage(AdminPageContentState state) {
     final report = asJsonMap(state.widget.results['admin.health']);
@@ -135,11 +136,11 @@ Widget buildHealthPage(AdminPageContentState state) {
                       return Container(
                         margin: context.insets(const EdgeInsets.only(top: 6)),
                         padding: context.insets(const EdgeInsets.all(12)),
-                        decoration: BoxDecoration(
+                        decoration: ShapeDecoration(
                           color: tone == AdminTone.ok
                               ? Colors.transparent
                               : color.withValues(alpha: .08),
-                          borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+                          shape: context.style.shape(AppShape.controlOf(context)),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,9 +169,9 @@ Widget buildHealthPage(AdminPageContentState state) {
                                         horizontal: 10,
                                         vertical: 6,
                                       )),
-                                      decoration: BoxDecoration(
+                                      decoration: ShapeDecoration(
                                         color: ThemeRoles.selectedFill(context),
-                                        borderRadius: context.corners(12),
+                                        shape: context.style.shapeOf(context.corners(12)),
                                       ),
                                       child: Row(
                                         mainAxisSize: MainAxisSize.min,

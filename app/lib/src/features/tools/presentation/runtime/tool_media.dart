@@ -190,7 +190,4 @@ class ToolMedia {
     if (mime.isEmpty) mime = ElpianMedia.sniff(bytes);
     return ElpianMedia.memory(bytes, mime: mime);
   }
-
-  @visibleForTesting
-  int get cachedFiles => _files.length;
 }

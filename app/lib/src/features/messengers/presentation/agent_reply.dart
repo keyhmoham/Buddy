@@ -17,6 +17,7 @@ import '../../files/presentation/html_preview/html_preview.dart';
 import '../../tools/presentation/connect/mcp_login_card.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import 'reply_blocks.dart';
+import '../../../design/theme/shapes.dart';
 
 /// How an agent's reply reaches the node's own features: the signed actions behind an AG-UI
 /// approval, the sign-in of an app, the files and pages an agent delivered. Without it (a
@@ -224,9 +225,8 @@ class AgentElpianBlock extends StatelessWidget {
     }
     return Container(
       constraints: const BoxConstraints(minHeight: 120, maxHeight: 420),
-      decoration: BoxDecoration(
-        borderRadius: context.corners(12),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: .6)),
+      decoration: ShapeDecoration(
+        shape: context.style.shapeOf(context.corners(12), side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .6))),
       ),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(

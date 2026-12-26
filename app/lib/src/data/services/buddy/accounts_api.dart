@@ -13,12 +13,6 @@ mixin AccountsApi on BuddyApi {
     return Wallet.fromJson(resp.body as Map<String, dynamic>);
   }
 
-  /// Claim demo credits from the rate-limited faucet.
-  Future<int> claimFaucet() async {
-    final resp = await client.call('finance', 'faucet');
-    return ((resp.body as Map?)?['amount'] as num?)?.toInt() ?? 0;
-  }
-
   /// How the node takes new people and signs them in (`auth.config`).
   Future<AuthConfig> authConfig() async => AuthConfig.fromJson(
       await actionMap('auth', 'config', anonymous: true));
@@ -40,12 +34,6 @@ mixin AccountsApi on BuddyApi {
     });
     final list = (resp.body as Map?)?['entries'] as List? ?? [];
     return list.whereType<Map<String, dynamic>>().toList();
-  }
-
-  Future<AccountSummary> fetchAccount(String id) async {
-    final resp =
-        await client.call('users', 'account_get', body: {'account': id});
-    return AccountSummary.fromJson(resp.body as Map<String, dynamic>);
   }
 
   /// List files uploaded to a space/room.
@@ -238,18 +226,6 @@ mixin AccountsApi on BuddyApi {
     return actionMap('users', 'notify_mute',
         body: {'kind': kind, 'id': id, 'muted': muted});
   }
-
-  Future<Map<String, dynamic>> creditRequest({
-    required String reason,
-    double amountUsd = 0,
-  }) =>
-      actionMap('finance', 'credit_request', body: {
-        'reason': reason,
-        if (amountUsd > 0) 'amount_usd': amountUsd,
-      });
-
-  Future<Map<String, dynamic>> creditRequestsMine() =>
-      actionMap('finance', 'credit_requests_mine');
 
   Future<Map<String, dynamic>> adminAILog(
           {Map<String, dynamic> body = const {}}) =>

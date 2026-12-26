@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import 'uploaded_file.dart';
 
 /// A normalized signal/post shown in the search feed.
@@ -14,7 +12,6 @@ class FeedPost {
     required this.tag,
     required this.likes,
     required this.comments,
-    required this.color,
     this.coin,
     this.verified = false,
     this.chart = false,
@@ -46,7 +43,6 @@ class FeedPost {
   final String tag;
   final String likes;
   final String comments;
-  final Color color;
   final String? coin;
   final bool verified;
   final bool chart;
@@ -101,7 +97,6 @@ class FeedPost {
         tag: tag,
         likes: likes ?? this.likes,
         comments: comments,
-        color: color,
         coin: coin,
         verified: verified,
         chart: chart,

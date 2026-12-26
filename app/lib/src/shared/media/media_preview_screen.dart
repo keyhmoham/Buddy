@@ -7,7 +7,6 @@ import '../../core/l10n/l10n.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_colors.dart';
 import '../../design/tokens/app_icons.dart';
-import '../../design/tokens/app_shape.dart';
 import '../../design/tokens/theme_surface.dart';
 import '../../domain/models/uploaded_file.dart';
 import '../widgets/network_content_image.dart';
@@ -177,7 +176,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
         padding: context.insets(const EdgeInsets.all(20)),
         decoration: context.surfaceDecoration(
           SurfaceRole.card,
-          borderRadius: AppShape.borderRadius(context, 16),
+          borderRadius: context.corners(16),
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(file.isVoice ? AppIcons.mic : AppIcons.music,
@@ -200,7 +199,7 @@ class _MediaPreviewScreenState extends State<MediaPreviewScreen> {
       padding: context.insets(const EdgeInsets.all(20)),
       decoration: context.surfaceDecoration(
         SurfaceRole.card,
-        borderRadius: AppShape.borderRadius(context, 16),
+        borderRadius: context.corners(16),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(AppIcons.file,

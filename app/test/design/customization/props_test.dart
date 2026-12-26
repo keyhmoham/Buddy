@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:buddy/src/design/customization/props/props.dart';
 import 'package:buddy/src/design/customization/theme_resolver.dart';
@@ -62,6 +63,14 @@ void main() {
       expect(read.findings, isEmpty, reason: p.path);
       expect(p.read(read.values[p.path]!), value, reason: p.path);
     }
+  });
+
+  test('the docs list every prop', () {
+    final docs = File('../docs/theming.md').readAsStringSync();
+    expect([
+      for (final p in Props.all)
+        if (!docs.contains('| `${p.path}` | ${p.en} |')) p.path,
+    ], isEmpty);
   });
 
   test('every choice has a name for people', () {

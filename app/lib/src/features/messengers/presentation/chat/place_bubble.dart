@@ -14,6 +14,8 @@ import '../../../../shared/widgets/avatar.dart';
 import 'location_picker.dart' show debugTiles;
 import 'message_bubble.dart' show senderColor;
 import 'message_ops.dart' show parsePlace;
+import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// A shared place in a chat, the way Telegram shows it: a small map with a pin on it. Tap opens the full map.
 class PlaceBubble extends StatelessWidget {
@@ -34,9 +36,9 @@ class PlaceBubble extends StatelessWidget {
     return InkWell(
       key: const ValueKey('location-tile'),
       onTap: onOpen,
-      borderRadius: context.corners(12),
-      child: ClipRRect(
-        borderRadius: context.corners(12),
+      customBorder: context.style.shapeOf(context.corners(12)),
+      child: CornerClip(
+        corners: context.corners(12),
         child: SizedBox(
           width: width,
           height: height,
@@ -59,7 +61,7 @@ class PlaceBubble extends StatelessWidget {
               bottom: 3,
               child: Container(
                 padding: context.insets(const EdgeInsets.symmetric(horizontal: 5, vertical: 1)),
-                decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.8), borderRadius: context.corners(5)),
+                decoration: ShapeDecoration(color: scheme.surface.withValues(alpha: 0.8), shape: context.style.shapeOf(context.corners(5))),
                 child: Text(kMapAttribution, textDirection: TextDirection.ltr, style: TextStyle(fontSize: context.text.small, color: scheme.onSurfaceVariant)),
               ),
             ),
@@ -70,7 +72,7 @@ class PlaceBubble extends StatelessWidget {
                 top: 6,
                 child: Container(
                   padding: context.insets(const EdgeInsets.symmetric(horizontal: 8, vertical: 3)),
-                  decoration: BoxDecoration(color: scheme.surface.withValues(alpha: 0.88), borderRadius: context.corners(12)),
+                  decoration: ShapeDecoration(color: scheme.surface.withValues(alpha: 0.88), shape: context.style.shapeOf(context.corners(12))),
                   child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: context.text.small, fontWeight: context.weight(600), color: scheme.onSurface)),
                 ),
               ),

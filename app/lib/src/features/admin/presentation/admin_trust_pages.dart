@@ -29,13 +29,15 @@ Widget adminHostAccessPage(AppDependencies deps) =>
 /// a connector hub). Set up here, they are listed in the Apps catalog like
 /// any app, and people add and connect them from Apps.
 Widget adminConnectorAppsPage(AppDependencies deps) => Padded(
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _GoogleAdmin(deps),
-          const SizedBox(height: 16),
-          BrokersAdmin(deps),
-        ],
+      Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _GoogleAdmin(deps),
+            SizedBox(height: context.space(16)),
+            BrokersAdmin(deps),
+          ],
+        ),
       ),
     );
 

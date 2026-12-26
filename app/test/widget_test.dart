@@ -953,16 +953,16 @@ void main() {
     // cannot use pumpAndSettle.
     for (var i = 0; i < 15; i++) {
       await tester.pump(const Duration(milliseconds: 200));
-      if (find.text('dev').evaluate().isNotEmpty) break;
+      if (find.textContaining('dev').evaluate().isNotEmpty) break;
     }
 
-    expect(find.text('dev'), findsOneWidget);
-    expect(find.text('working'), findsOneWidget);
+    expect(find.textContaining('dev'), findsOneWidget);
+    expect(find.textContaining('working'), findsOneWidget);
 
     // When the agent finishes (backend clears the signal), the indicator goes.
     service.workingAgent = '';
     await tester.pump(const Duration(seconds: 4));
-    expect(find.text('working'), findsNothing);
+    expect(find.textContaining('working'), findsNothing);
   });
 
   testWidgets('proxy messages render an open-on-the-desk button', (

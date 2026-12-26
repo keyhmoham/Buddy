@@ -7,13 +7,13 @@ import '../../../../core/network/cached_image.dart';
 import '../../../../data/services/messenger_api.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
-import '../../../../design/tokens/app_text.dart';
 import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../chat/room_adapter.dart';
 import '../network_mark.dart';
 import '../row_avatar.dart';
 import 'network_search.dart';
+import '../../../../design/theme/shapes.dart';
 
 String _lang(BuildContext context) => Localizations.localeOf(context).languageCode;
 
@@ -97,7 +97,7 @@ class _SensitiveCoverState extends State<SensitiveCover> {
     if (widget.compact) return ColoredBox(color: scheme.surfaceContainerHighest, child: Center(child: Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant)));
     return Container(
       padding: context.insets(const EdgeInsets.symmetric(vertical: 28, horizontal: 16)),
-      decoration: BoxDecoration(color: scheme.surfaceContainerHighest, borderRadius: context.corners(16)),
+      decoration: ShapeDecoration(color: scheme.surfaceContainerHighest, shape: context.style.shapeOf(context.corners(16))),
       child: Column(children: [
         Icon(AppIcons.eyeOff, color: scheme.onSurfaceVariant),
         SizedBox(height: context.space(8)),
@@ -110,15 +110,16 @@ class _SensitiveCoverState extends State<SensitiveCover> {
 
 /// Likes, reposts, replies and views, only those the network told.
 class FoundCounts extends StatelessWidget {
-  const FoundCounts({super.key, required this.hit, this.size = AppText.small});
+  const FoundCounts({super.key, required this.hit, this.size});
   final Found hit;
-  final double size;
+  final double? size;
 
   static bool any(Found h) => h.views + h.likes + h.reposts + h.replies > 0;
 
   @override
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    final size = this.size ?? context.text.small;
     Widget one(IconData i, int n) => Row(mainAxisSize: MainAxisSize.min, children: [Icon(i, size: size + 2, color: color), SizedBox(width: context.space(3)), Text(shortCount(context, n), style: TextStyle(fontSize: size, color: color))]);
     return Wrap(spacing: context.space(12), children: [
       if (hit.likes > 0) one(AppIcons.heart, hit.likes),

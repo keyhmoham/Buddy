@@ -259,7 +259,7 @@ class WorkspaceHeader extends StatelessWidget {
                 onTap: () => onOpenProfile!(context),
                 customBorder: circular
                     ? const CircleBorder()
-                    : RoundedRectangleBorder(borderRadius: corners),
+                    : context.style.shapeOf(corners),
                 child: HaloRing(
                   pad: 1.8,
                   identity: HaloRingCache.person(accountId),
@@ -277,7 +277,7 @@ class WorkspaceHeader extends StatelessWidget {
           'BUDDY',
           maxLines: 1,
           style: TextStyle(
-            fontSize: compact ? 13.5 : 14.5,
+            fontSize: compact ? context.text.label : context.text.body,
             fontWeight: context.weight(700),
             letterSpacing: 1.4,
             color: Theme.of(context).colorScheme.onSurface,

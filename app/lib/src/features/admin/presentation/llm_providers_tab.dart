@@ -15,6 +15,7 @@ import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/llm_provider.dart';
 import 'admin_cards.dart';
 import 'admin_widgets.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Admin panel section managing the node's LLM providers: API keys (owned by
 /// the admin's account), the models agents can choose as their backbone and the
@@ -451,8 +452,7 @@ class _ProviderDialogState extends State<_ProviderDialog> {
                 height: 48,
                 decoration: ShapeDecoration(
                     color: ThemeRoles.wellFill(context),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: AppShape.borderRadius(context, 16))),
+                    shape: context.style.shapeOf(context.corners(16))),
                 child:
                     Icon(AppIcons.hub, color: ThemeRoles.selectedInk(context)),
               ),

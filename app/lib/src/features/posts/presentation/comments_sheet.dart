@@ -22,6 +22,7 @@ import 'comment_states.dart';
 import 'comment_tile.dart';
 import 'post_actions.dart';
 import 'share_post_parts.dart';
+import '../../../design/theme/shapes.dart';
 
 /// Opens the comments of [post]: a centered modal on wide screens and a
 /// bottom sheet on phones. Readers like, reply to and report comments, their
@@ -377,9 +378,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     horizontal: 8,
                     vertical: 2,
                   )),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: ThemeRoles.selectedFill(context),
-                    borderRadius: context.corners(99),
+                    shape: context.style.shapeOf(context.corners(99)),
                   ),
                   child: Text(
                     '${_comments.length}',

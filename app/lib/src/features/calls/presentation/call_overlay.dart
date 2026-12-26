@@ -8,7 +8,6 @@ import '../../../design/customization/theme_ui_spec.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/avatar_face.dart';
@@ -161,7 +160,7 @@ class _CallOverlayState extends State<CallOverlay> {
               slot: ThemeChromeSlots.callOverlay,
               child: Material(
                 elevation: 6,
-                borderRadius: AppShape.borderRadius(context, 16),
+                shape: context.style.shapeOf(context.corners(16)),
                 color: context.surfaceColor(SurfaceRole.overlay),
                 child: Padding(
                   padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 12, 10, 12)),

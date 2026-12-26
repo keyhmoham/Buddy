@@ -306,6 +306,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
       },
       onChosen: _model.useStyle,
     ),
+    SizedBox(height: context.space(16)),
     ListCard(
       children: [
         AppRow(

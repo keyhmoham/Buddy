@@ -6,6 +6,8 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import 'space_computer.dart';
+import '../../../design/widgets/corner_clip.dart';
+import '../../../design/theme/shapes.dart';
 
 class Preparing extends StatelessWidget {
   const Preparing({required this.step, required this.detail});
@@ -26,9 +28,9 @@ class Preparing extends StatelessWidget {
               Container(
                 width: 56,
                 height: 56,
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: ThemeRoles.wellFill(context),
-                  borderRadius: context.corners(20),
+                  shape: context.style.shapeOf(context.corners(20)),
                 ),
                 child: Icon(
                   AppIcons.rocket,
@@ -54,8 +56,8 @@ class Preparing extends StatelessWidget {
                 ),
               ),
               SizedBox(height: context.space(18)),
-              ClipRRect(
-                borderRadius: context.corners(4),
+              CornerClip(
+                corners: context.corners(4),
                 child: const LinearProgressIndicator(minHeight: 4),
               ),
             ],
@@ -118,9 +120,9 @@ class Problem extends StatelessWidget {
                   width: double.infinity,
                   constraints: const BoxConstraints(maxHeight: 160),
                   padding: context.insets(const EdgeInsets.all(10)),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: context.surfaceColor(SurfaceRole.inset),
-                    borderRadius: context.corners(12),
+                    shape: context.style.shapeOf(context.corners(12)),
                   ),
                   child: SingleChildScrollView(
                     child: SelectableText(

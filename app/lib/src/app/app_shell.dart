@@ -561,7 +561,7 @@ class _RailItem extends StatelessWidget {
       excludeSemantics: true,
       child: InkWell(
         onTap: onTap,
-        borderRadius: context.corners(16),
+        customBorder: context.style.shapeOf(context.corners(16)),
         child: SizedBox(
           width: 72,
           child: Column(

@@ -102,8 +102,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     // What the agent does is said once, below the messages, with the queue.
-    expect(find.text('searching'), findsOneWidget);
-    expect(find.text('+1 waiting'), findsOneWidget);
+    expect(find.textContaining('searching'), findsOneWidget);
+    expect(find.textContaining('+1 waiting'), findsOneWidget);
     expect(find.textContaining('is working'), findsNothing);
     // One Stop: the composer's.
     expect(find.byTooltip('Stop the work in progress'), findsOneWidget);
@@ -120,7 +120,7 @@ void main() {
     await tester.tap(find.byTooltip('Stop the work in progress'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(node.cancelled, unorderedEquals(['t1', 't2']));
-    expect(find.text('searching'), findsNothing);
+    expect(find.textContaining('searching'), findsNothing);
     // An empty composer offers the microphone, not Send; the point is that Stop is gone.
     expect(find.byTooltip('Stop the work in progress'), findsNothing);
     await _close(tester);
@@ -135,7 +135,7 @@ void main() {
     await _pumpChat(tester, node);
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Here is a first take on the post'), findsOneWidget);
-    expect(find.text('writing'), findsOneWidget);
+    expect(find.textContaining('writing'), findsOneWidget);
     await _close(tester);
   });
 

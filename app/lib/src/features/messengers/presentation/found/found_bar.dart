@@ -13,6 +13,7 @@ import '../network_mark.dart';
 import 'found_actions.dart';
 import 'found_sheets.dart';
 import 'network_search.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// What the person can do with a post, with its counts: answer, repost or quote, like, and delete one of their own.
 class FoundPostBar extends StatelessWidget {
@@ -48,7 +49,7 @@ class FoundPostBar extends StatelessWidget {
         label: label,
         child: InkWell(
           key: ValueKey('found-$act-${found.hit.id}'),
-          borderRadius: context.corners(20),
+          customBorder: context.style.shapeOf(context.corners(20)),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 40, minWidth: 48),

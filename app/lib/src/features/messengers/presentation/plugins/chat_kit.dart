@@ -6,13 +6,14 @@ import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_colors.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/tokens/app_shape.dart';
-import '../../../../design/tokens/app_spacing.dart';
 import '../../../../design/tokens/theme_roles.dart';
 import '../../../../domain/models/messenger_message.dart';
 import '../../../../elpian/core/elpian_engine.dart';
 import '../../../../elpian/core/elpian_services.dart';
 import '../../../../elpian/models/elpian_node.dart';
 import '../../../../shared/ui_kit/kit.dart';
+import '../../../../design/widgets/corner_clip.dart';
+import '../../../../design/theme/shapes.dart';
 
 /// The widgets a messenger plugin draws with. A plugin's answer is a tree of nodes
 /// `{type, props, events}`: the types here are the chat nodes (tags, polls, cards,
@@ -90,7 +91,7 @@ Widget _inner(BuildContext context, Widget child, {VoidCallback? onTap, EdgeInse
   final radius = BorderRadius.circular(AppShape.innerOf(context));
   return Material(
     color: ThemeRoles.wellFill(context).withValues(alpha: .55),
-    borderRadius: radius,
+    shape: context.style.shapeOf(radius),
     clipBehavior: Clip.antiAlias,
     child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
   );
@@ -213,15 +214,15 @@ class _ChatPollViewState extends State<ChatPollView> {
         excludeSemantics: true,
         child: Material(
           color: Colors.transparent,
-          borderRadius: radius,
+          shape: context.style.shapeOf(radius),
           child: InkWell(
             key: ValueKey('poll-option-${a.id}'),
-            borderRadius: radius,
+            customBorder: context.style.shapeOf(radius),
             onTap: _open ? () => _tap(a) : null,
             child: Stack(children: [
               Positioned.fill(
-                child: ClipRRect(
-                  borderRadius: radius,
+                child: CornerClip(
+                  corners: radius,
                   child: Stack(children: [
                     Container(color: scheme.onSurface.withValues(alpha: .06)),
                     FractionallySizedBox(widthFactor: fraction.clamp(0, 1), child: Container(color: scheme.primary.withValues(alpha: .18))),
@@ -229,7 +230,7 @@ class _ChatPollViewState extends State<ChatPollView> {
                 ),
               ),
               Container(
-                decoration: BoxDecoration(borderRadius: radius, border: Border.all(color: picked ? scheme.primary : Colors.transparent, width: 1.5)),
+                decoration: ShapeDecoration(shape: context.style.shapeOf(radius, side: BorderSide(color: picked ? scheme.primary : Colors.transparent, width: 1.5)), ),
                 padding: context.insets(const EdgeInsets.symmetric(horizontal: 10, vertical: 9)),
                 child: Row(children: [
                   Icon(
@@ -347,8 +348,8 @@ class ChatLinkPreviewView extends StatelessWidget {
           if (imageUrl != null)
             Padding(
               padding: context.insets(const EdgeInsets.only(bottom: 8)),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppShape.controlOf(context)),
+              child: CornerClip(
+                corners: BorderRadius.circular(AppShape.controlOf(context)),
                 child: Image.network(imageUrl!, height: 140, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
               ),
             ),
@@ -466,5 +467,3 @@ class _PluginNodeViewState extends State<PluginNodeView> {
   Widget build(BuildContext context) => _engine.renderFromJson(widget.node);
 }
 
-/// Spacing the kit's views leave between a message's pieces.
-const double chatKitGap = AppSpacing.xs;

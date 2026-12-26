@@ -40,6 +40,10 @@ extension StyleContext on BuildContext {
   /// [corner] on all four sides.
   BorderRadius corners(double radius) => BorderRadius.circular(corner(radius));
 
+  /// The corner of a picture in the frame of a message, 4 from its edge.
+  double get framedPictureCorner =>
+      (style(ShapeProps.bubble) - 4).clamp(0, 44).toDouble();
+
   /// Text as heavy as [weight] in the design: 700 is a title, 600 a name, 500
   /// a tab.
   FontWeight weight(int weight) => switch (weight) {

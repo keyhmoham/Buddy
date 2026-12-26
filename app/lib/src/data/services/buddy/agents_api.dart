@@ -416,17 +416,6 @@ mixin AgentsApi on BuddyApi, FilesApi {
     return list.whereType<Map<String, dynamic>>().toList();
   }
 
-  /// List the apps available to agents in a space (sandbox is sandbox_exec).
-  Future<List<Map<String, dynamic>>> fetchSpaceTools(String spaceId,
-      {String? roomId}) async {
-    final resp = await client.call('spaces', 'tools_list', body: {
-      'space': spaceId,
-      if (roomId != null && roomId.isNotEmpty) 'room': roomId,
-    });
-    final list = (resp.body as Map?)?['tools'] as List? ?? [];
-    return list.whereType<Map<String, dynamic>>().toList();
-  }
-
   /// Search agents and apps across the whole platform (paged). Sandbox
   /// instances are never returned as apps.
   Future<List<Map<String, dynamic>>> searchBots(String query,

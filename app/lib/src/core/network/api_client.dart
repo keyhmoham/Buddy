@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../cache/read_cache.dart';
 import '../l10n/l10n.dart';
+import 'node_address.dart';
 import 'session_store.dart';
 import 'signing.dart';
 
@@ -16,11 +17,6 @@ class ApiException implements Exception {
   final String code;
   final String message;
   final int status;
-
-  bool get isUnauthenticated => code == 'UNAUTHENTICATED' || status == 401;
-  bool get isPermission =>
-      code == 'PERMISSION_DENIED' || code == 'PERMISSION' || status == 403;
-  bool get isNotFound => code == 'NOT_FOUND' || status == 404;
 
   @override
   String toString() => appL10n.apiexception(status, code, message);
@@ -52,6 +48,7 @@ class BuddyApiClient {
     this.cache,
   })  : _http = httpClient ?? http.Client(),
         _session = session {
+    NodeAddress.use(baseUrl);
     cache?.bind(session?.accountId);
   }
 

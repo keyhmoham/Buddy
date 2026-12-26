@@ -20,12 +20,4 @@ abstract final class AppSpacing {
         compact ? md : lg + 4,
         0,
       );
-
-  /// Outer inset for full feature pages.
-  static EdgeInsets pagePadding(bool compact) => EdgeInsets.fromLTRB(
-        compact ? 18 : 30,
-        compact ? md : lg + 4,
-        compact ? 18 : 30,
-        0,
-      );
 }
