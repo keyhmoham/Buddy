@@ -42,7 +42,6 @@ enum _SettingsPane {
   appearance,
   wallet,
   assistant,
-  approvals,
   connections,
   messengers,
   agents,
@@ -110,7 +109,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool tradeConfirmations = true;
-  bool agentApprovals = true;
   bool priceAlerts = true;
   bool socialNotifications = false;
   bool biometrics = true;
@@ -193,7 +191,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           'tradeConfirmations',
           tradeConfirmations,
         );
-        agentApprovals = _readBool(prefs, 'agentApprovals', agentApprovals);
         priceAlerts = _readBool(prefs, 'priceAlerts', priceAlerts);
         socialNotifications = _readBool(
           prefs,
@@ -577,13 +574,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   if (signedIn)
                     row(
-                      _SettingsPane.approvals,
-                      context.l10n.approvals,
-                      Icons.verified_user_outlined,
-                      subtitle: context.l10n.pendingPermissionRequests,
-                    ),
-                  if (signedIn)
-                    row(
                       _SettingsPane.connections,
                       context.l10n.connections,
                       Icons.hub_outlined,
@@ -750,7 +740,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _SettingsPane.account,
     _SettingsPane.wallet,
     _SettingsPane.assistant,
-    _SettingsPane.approvals,
     _SettingsPane.connections,
     _SettingsPane.notifications,
     _SettingsPane.privacy,
@@ -984,10 +973,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (deps == null) return const [];
         return [SetupPanel(dependencies: deps, embedded: true)];
 
-      case _SettingsPane.approvals:
-        if (deps == null) return const [];
-        return [ApprovalsPanel(dependencies: deps, embedded: true)];
-
       case _SettingsPane.connections:
         if (deps == null) return const [];
         return [
@@ -1033,14 +1018,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   v,
                   'tradeConfirmations',
                 ),
-              ),
-              _SwitchTile(
-                icon: Icons.admin_panel_settings_outlined,
-                title: context.l10n.approveNewPermissions,
-                subtitle: context.l10n.askBeforeAnAgentGetsA,
-                value: agentApprovals,
-                onChanged: (v) =>
-                    _toggle((x) => agentApprovals = x, v, 'agentApprovals'),
               ),
             ],
           ),
@@ -1232,11 +1209,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         return [
           SettingsCard(
             caption: context.l10n.pricing,
-            child: Text(pricingBlurb, style: body),
+            child: Text(appL10n.data(pricingBlurb), style: body),
           ),
           SettingsCard(
             caption: context.l10n.howItWorks,
-            child: Text(howItWorksBlurb, style: body),
+            child: Text(appL10n.data(howItWorksBlurb), style: body),
           ),
         ];
 
@@ -1305,12 +1282,6 @@ class _SettingsNav extends StatelessWidget {
           pane: _SettingsPane.assistant,
           label: appL10n.data('Setup'),
           icon: Icons.checklist_rounded,
-          signedIn: true,
-        ),
-        (
-          pane: _SettingsPane.approvals,
-          label: appL10n.data('Approvals'),
-          icon: Icons.verified_user_outlined,
           signedIn: true,
         ),
         (

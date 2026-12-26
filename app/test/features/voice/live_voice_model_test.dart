@@ -52,15 +52,6 @@ void main() {
     expect(spokenText('See https://example.com/a?b=c ok'), 'See ok');
   });
 
-  test('a bare yes or no is never taken as a confirmation', () {
-    for (final said in ['yes', 'Yes.', 'okay!', 'go ahead', 'No', "don't", 'بله']) {
-      expect(isBareYesNo(said), isTrue, reason: said);
-    }
-    for (final said in ['yes please send it to Sam', 'what is yes', 'hello']) {
-      expect(isBareYesNo(said), isFalse, reason: said);
-    }
-  });
-
   test('worthSending needs a couple of real characters', () {
     expect(worthSending(''), isFalse);
     expect(worthSending('  . '), isFalse);
@@ -85,7 +76,6 @@ void main() {
         me: me,
       );
       expect(s.answer, isNull);
-      expect(s.proposal, isNull);
     });
 
     test('shows what is being written, but not a note still being decided on',
@@ -167,43 +157,6 @@ void main() {
       );
       expect(s.answer?.text, 'Noted.');
       expect(s.answer?.done, isTrue);
-    });
-
-    test('finds what the latest answer proposes and waits on', () {
-      final s = parseLiveSnapshot(
-        thread([
-          {
-            'id': 'a1',
-            'from_id': me,
-            'agent_id': 'bot',
-            'reply_to': 'n1',
-            'body': 'Shall I?',
-            'proposal': {'status': 'pending', 'steps': ['Send the email', 'Archive it']},
-          },
-        ]),
-        noteId: 'n1',
-        me: me,
-      );
-      expect(s.proposal?.id, 'a1');
-      expect(s.proposal?.steps, ['Send the email', 'Archive it']);
-    });
-
-    test('a proposal already settled is not offered again', () {
-      final s = parseLiveSnapshot(
-        thread([
-          {
-            'id': 'a1',
-            'from_id': me,
-            'agent_id': 'bot',
-            'reply_to': 'n1',
-            'body': 'Done.',
-            'proposal': {'status': 'approved', 'steps': ['x']},
-          },
-        ]),
-        noteId: 'n1',
-        me: me,
-      );
-      expect(s.proposal, isNull);
     });
   });
 }

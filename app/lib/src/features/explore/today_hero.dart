@@ -632,17 +632,6 @@ class _TaskCard extends StatelessWidget {
     if (out != null) await controller.load();
   }
 
-  Future<void> _approve(BuildContext context, Map<String, dynamic> a) async {
-    final out = await runAction(
-      context,
-      dependencies,
-      'governance',
-      'approval_answer',
-      {'id': a['id'], 'answer': 'once'},
-    );
-    if (out != null) await controller.load();
-  }
-
   Future<void> _answer(BuildContext context, Map<String, dynamic> task) async {
     final text = await askText(context, context.l10n.answer3, lines: 3);
     if (text == null || text.trim().isEmpty || !context.mounted) return;
@@ -663,20 +652,6 @@ class _TaskCard extends StatelessWidget {
     switch (f) {
       case TodayFilter.needsYou:
         return [
-          for (final a in controller.approvals)
-            _RowData(
-              tag: exploreText(context, 'APPROVAL', 'تأیید'),
-              color: warn,
-              title: '${a['summary'] ?? ''}',
-              subtitle: [
-                if ('${a['agent_name'] ?? ''}'.isNotEmpty) '${a['agent_name']}',
-                if (jsonStrings(a['recipients']).isNotEmpty)
-                  jsonStrings(a['recipients']).join(', '),
-              ].join(' · '),
-              action: exploreText(context, 'Approve', 'تأیید'),
-              filled: true,
-              onAction: () => _approve(context, a),
-            ),
           for (final t in controller.needsYouTasks)
             switch ('${t['status']}') {
               'needs_input' => _RowData(

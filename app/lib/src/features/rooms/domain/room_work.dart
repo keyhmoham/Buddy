@@ -91,7 +91,7 @@ class LiveActivity {
 }
 
 /// A question an agent is blocked on until someone answers it: asked with
-/// ask_user, or a step waiting for a person's go-ahead (`kind: approval`).
+/// ask_user.
 class AgentQuestion {
   const AgentQuestion({
     required this.id,
@@ -100,7 +100,6 @@ class AgentQuestion {
     required this.roomId,
     required this.question,
     this.options = const [],
-    this.kind = 'question',
   });
 
   factory AgentQuestion.fromJson(Map<String, dynamic> j) => AgentQuestion(
@@ -110,13 +109,10 @@ class AgentQuestion {
         roomId: '${j['room_id'] ?? ''}',
         question: '${j['question'] ?? ''}',
         options: [for (final o in (j['options'] as List? ?? const [])) '$o'],
-        kind: '${j['kind'] ?? 'question'}',
       );
 
-  final String id, botId, agent, roomId, question, kind;
+  final String id, botId, agent, roomId, question;
   final List<String> options;
-
-  bool get approval => kind == 'approval';
 }
 
 /// How a prompt runs, picked with a leading command the node reads.

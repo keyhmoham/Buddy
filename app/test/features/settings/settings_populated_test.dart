@@ -14,7 +14,7 @@ import '../admin/admin_fixtures.dart' show loadFonts;
 
 final _shots = Platform.environment['UI_SHOTS'];
 
-/// A service whose account, wallet, approvals, channels and sessions hold
+/// A service whose account, wallet, channels and sessions hold
 /// real-looking rows, so the settings pages render with content.
 class _RichService extends FakeBuddyService {
   @override
@@ -92,33 +92,6 @@ class _RichService extends FakeBuddyService {
               'agent_time': 300,
               'llm': 700,
               'spent': 1000,
-            },
-          ],
-        };
-      case 'governance.approval_list':
-        return {
-          'approvals': [
-            {
-              'id': 'a1',
-              'summary': 'Send the Q4 summary email to the board',
-              'agent_name': 'Researcher',
-              'tool': 'gmail.send',
-              'effect': 'sends email',
-              'recipients': ['board@example.com', 'cfo@example.com'],
-              'text': 'Hi all, attached is the Q4 summary. Highlights: …',
-            },
-          ],
-        };
-      case 'governance.grant_list':
-        return {
-          'grants': [
-            {
-              'id': 'g1',
-              'summary': 'Read calendar',
-              'agent_name': 'Scheduler',
-              'tool': 'calendar.read',
-              'effect': 'reads',
-              'target': 'primary',
             },
           ],
         };
@@ -242,7 +215,6 @@ void main() {
     for (final label in [
       'Account & sign-in',
       'Wallet',
-      'Approvals',
       'Connections',
       'Setup',
       'Devices',

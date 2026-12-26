@@ -29,10 +29,7 @@ class ProjectAgentsPanel extends StatelessWidget {
       'Responsibilities',
       'Demonstrations',
       'Computer',
-      'Network',
       'Credentials',
-      'Policy',
-      'Audit',
     ];
     Widget pad(Widget child) =>
         ListView(padding: const EdgeInsets.all(16), children: [child]);
@@ -51,10 +48,7 @@ class ProjectAgentsPanel extends StatelessWidget {
             pad(ResponsibilitiesView(dependencies: dependencies, space: space)),
             pad(DemonstrationsView(dependencies: dependencies, space: space)),
             pad(ComputerControlView(dependencies: dependencies, space: space)),
-            pad(EgressEditor(dependencies: dependencies, space: space)),
             pad(SecretsView(dependencies: dependencies, space: space)),
-            pad(PolicyEditor(dependencies: dependencies, space: space)),
-            pad(AuditView(dependencies: dependencies, space: space)),
           ],
         ),
       ),

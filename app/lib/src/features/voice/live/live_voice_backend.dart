@@ -33,11 +33,8 @@ abstract class LiveVoiceBackend {
   /// Send what was said as a note; resolves with its id.
   Future<String> sendNote(String text);
 
-  /// The note's answer so far, and any proposal waiting for a tap.
+  /// The note's answer so far.
   Future<LiveSnapshot> snapshot(String noteId);
-
-  /// Confirm or cancel what Decillion proposed.
-  Future<void> confirm(String proposalId, {required bool approve});
 }
 
 /// The live voice backend of one direct chat (your own Buddy, or an agent),
@@ -95,9 +92,4 @@ class ServiceLiveVoiceBackend implements LiveVoiceBackend {
         noteId: noteId,
         me: _me,
       );
-
-  @override
-  Future<void> confirm(String proposalId, {required bool approve}) async {
-    await service.brainConfirm(proposalId, approve: approve);
-  }
 }

@@ -8,9 +8,9 @@ import '../../../tools/connect/mcp_login_card.dart';
 import '../../../tools/domain/mcp_directory.dart';
 import '../../../../core/utils/active_timer.dart';
 
-/// Compact brain UX for the personal Decillion assistant chat: pending proposal cards + thinking.
-class BrainProposalsBar extends StatefulWidget {
-  const BrainProposalsBar({
+/// Compact brain UX for the personal Decillion assistant chat: the thinking line + sign-in cards.
+class BrainStatusBar extends StatefulWidget {
+  const BrainStatusBar({
     super.key,
     required this.dependencies,
     this.enabled = true,
@@ -20,16 +20,14 @@ class BrainProposalsBar extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<BrainProposalsBar> createState() => _BrainProposalsBarState();
+  State<BrainStatusBar> createState() => _BrainStatusBarState();
 }
 
-class _BrainProposalsBarState extends State<BrainProposalsBar> {
+class _BrainStatusBarState extends State<BrainStatusBar> {
   Timer? _poll;
   bool _thinking = false;
-  List<_Proposal> _pending = const [];
   // Apps the newest answer asks the person to sign in to (login cards).
   List<LoginCard> _logins = const [];
-  bool _busy = false;
 
   @override
   void initState() {
@@ -41,7 +39,7 @@ class _BrainProposalsBarState extends State<BrainProposalsBar> {
   }
 
   @override
-  void didUpdateWidget(covariant BrainProposalsBar oldWidget) {
+  void didUpdateWidget(covariant BrainStatusBar oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.enabled && !oldWidget.enabled) {
       _poll ??=
@@ -53,7 +51,6 @@ class _BrainProposalsBarState extends State<BrainProposalsBar> {
       _poll = null;
       setState(() {
         _thinking = false;
-        _pending = const [];
       });
     }
   }
@@ -72,7 +69,6 @@ class _BrainProposalsBarState extends State<BrainProposalsBar> {
       final working = res['agents_working'];
       final thinking = working is List && working.isNotEmpty;
       final messages = res['messages'];
-      final pending = <_Proposal>[];
       var logins = const <LoginCard>[];
       if (messages is List) {
         for (final raw in messages) {
@@ -82,46 +78,19 @@ class _BrainProposalsBarState extends State<BrainProposalsBar> {
           // The newest answer's login cards stay until the person has signed in.
           final cards = loginCardsOf(proposal['cards']);
           if (cards.isNotEmpty) logins = cards;
-          if ('${proposal['status']}' != 'pending') continue;
-          final steps = proposal['steps'];
-          pending.add(_Proposal(
-            id: '${raw['id'] ?? ''}',
-            steps: steps is List
-                ? [for (final s in steps) '$s']
-                : const <String>[],
-            body: '${raw['body'] ?? ''}',
-          ));
         }
       }
       setState(() {
         _thinking = thinking;
-        _pending = pending.where((p) => p.id.isNotEmpty).toList();
         _logins = logins;
       });
     } catch (_) {}
   }
 
-  Future<void> _confirm(_Proposal p, bool approve) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await widget.dependencies.service
-          .brainConfirm(p.id, approve: approve);
-      await _refresh();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$e')));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled ||
-        (!_thinking && _pending.isEmpty && _logins.isEmpty)) {
+        (!_thinking && _logins.isEmpty)) {
       return const SizedBox.shrink();
     }
     final scheme = Theme.of(context).colorScheme;
@@ -161,62 +130,7 @@ class _BrainProposalsBarState extends State<BrainProposalsBar> {
               ),
             ),
           ),
-        for (final p in _pending)
-          Card(
-            margin: const EdgeInsets.fromLTRB(12, 6, 12, 6),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(context.l10n.decillionAssistantProposes,
-                      style: const TextStyle(fontWeight: FontWeight.w800)),
-                  if (p.body.trim().isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text(p.body,
-                        maxLines: 3, overflow: TextOverflow.ellipsis),
-                  ],
-                  if (p.steps.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    for (final step in p.steps)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
-                        child: Text('· $step',
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: scheme.onSurfaceVariant)),
-                      ),
-                  ],
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      OutlinedButton(
-                        onPressed: _busy ? null : () => _confirm(p, false),
-                        child: Text(context.l10n.cancel),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton(
-                        onPressed: _busy ? null : () => _confirm(p, true),
-                        child: Text(context.l10n.confirm),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
       ],
     );
   }
-}
-
-class _Proposal {
-  const _Proposal({
-    required this.id,
-    required this.steps,
-    required this.body,
-  });
-  final String id;
-  final List<String> steps;
-  final String body;
 }

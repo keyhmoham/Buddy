@@ -44,7 +44,7 @@ import '../../voice/live/live_voice_controller.dart';
 import '../../voice/live/live_voice_model.dart';
 import 'dm_desk_panel.dart' deferred as dm_desk;
 import 'report_dialog.dart';
-import 'widgets/brain_proposals.dart';
+import 'widgets/brain_status.dart';
 import '../../../core/utils/active_timer.dart';
 
 /// The call screen and a direct chat's desk, each loaded on first use.
@@ -1297,7 +1297,7 @@ class _ChatPageState extends State<ChatPage> {
                     child: Column(
                       children: [
                         if (chat.isBuddy)
-                          BrainProposalsBar(dependencies: widget.dependencies),
+                          BrainStatusBar(dependencies: widget.dependencies),
                         Expanded(child: chatBody),
                       ],
                     ),
@@ -1365,7 +1365,7 @@ class _ChatPageState extends State<ChatPage> {
       final column = Column(
         children: [
           if (chat.isBuddy)
-            BrainProposalsBar(dependencies: widget.dependencies),
+            BrainStatusBar(dependencies: widget.dependencies),
           Expanded(child: chatBody),
         ],
       );
@@ -1435,7 +1435,7 @@ class _ChatPageState extends State<ChatPage> {
                 Column(
                   children: [
                     if (chat.isBuddy)
-                      BrainProposalsBar(dependencies: widget.dependencies),
+                      BrainStatusBar(dependencies: widget.dependencies),
                     Expanded(child: chatBody),
                   ],
                 ),
@@ -1610,7 +1610,6 @@ class _AgentVoiceSheet extends StatelessWidget {
       listenable: voice,
       builder: (context, _) {
         final state = voice.state;
-        final proposal = voice.proposal;
         final failed = state == LiveState.error || voice.setupNeeded;
         return Material(
           type: MaterialType.transparency,
@@ -1690,16 +1689,6 @@ class _AgentVoiceSheet extends StatelessWidget {
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600)),
                           ],
-                          if (proposal != null) ...[
-                            const SizedBox(height: 12),
-                            _VoiceProposal(
-                              title: title,
-                              proposal: proposal,
-                              busy: voice.confirming,
-                              onConfirm: (approve) =>
-                                  voice.confirm(approve: approve),
-                            ),
-                          ],
                         ],
                       ),
                     ),
@@ -1747,61 +1736,6 @@ class _AgentVoiceSheet extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// What the assistant proposed to do, waiting for a tap: a spoken "yes" never
-/// confirms it.
-class _VoiceProposal extends StatelessWidget {
-  const _VoiceProposal({
-    required this.title,
-    required this.proposal,
-    required this.busy,
-    required this.onConfirm,
-  });
-
-  final String title;
-  final LiveProposal proposal;
-  final bool busy;
-  final void Function(bool approve) onConfirm;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('$title proposes',
-                style: const TextStyle(fontWeight: FontWeight.w800)),
-            for (final step in proposal.steps)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('· $step',
-                    style: TextStyle(
-                        fontSize: 13, color: scheme.onSurfaceVariant)),
-              ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                OutlinedButton(
-                  onPressed: busy ? null : () => onConfirm(false),
-                  child: Text(context.l10n.cancel),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: busy ? null : () => onConfirm(true),
-                  child: Text(context.l10n.confirm),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

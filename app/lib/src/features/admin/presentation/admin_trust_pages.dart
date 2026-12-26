@@ -9,18 +9,11 @@ import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../assistant/assistant_common.dart';
-import '../../assistant/governance_views.dart';
 import 'admin_widgets.dart';
 
-/// The admin console's governance, connection and enterprise pages. Each is
+/// The admin console's host access, connection and enterprise pages. Each is
 /// self-contained: it loads its own settings and saves them with the node's
 /// admin actions.
-
-Widget adminPolicyPage(AppDependencies deps) =>
-    _Padded(PolicyEditor(dependencies: deps));
-
-Widget adminAuditPage(AppDependencies deps) =>
-    _Padded(AuditView(dependencies: deps));
 
 Widget adminHostAccessPage(AppDependencies deps) =>
     _Padded(_HostAccessAdmin(deps));

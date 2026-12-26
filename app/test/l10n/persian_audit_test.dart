@@ -440,7 +440,6 @@ void main() {
       'Appearance',
       'Wallet',
       'Setup',
-      'Approvals',
       'Connections',
       'Messengers',
       'Agents',

@@ -111,11 +111,4 @@ void main() {
     final call = node.calls.single;
     expect((call.action, call.body['peer']), ('dm_list', 'peer'));
   });
-
-  test('confirming goes through brain_confirm', () async {
-    await backend.confirm('a1', approve: true);
-    final call = node.calls.single;
-    expect(call.action, 'brain_confirm');
-    expect(call.body, {'message': 'a1', 'approve': true});
-  });
 }

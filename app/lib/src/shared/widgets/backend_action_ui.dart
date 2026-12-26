@@ -446,7 +446,6 @@ const _templates = <String, List<_FieldTemplate>>{
     _FieldTemplate('enabled', type: BackendFieldType.boolean, required: true),
     _FieldTemplate('provider_id'),
     _FieldTemplate('model_id'),
-    _FieldTemplate('auto_approve', type: BackendFieldType.boolean),
   ],
   'llm.llm_memory_set': [
     _FieldTemplate('chat_provider_id'),

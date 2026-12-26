@@ -10,7 +10,7 @@ import '../../core/utils/active_timer.dart';
 enum TodayFilter { needsYou, working, suggested, done }
 
 /// What the Today card shows: the day's brief, the person's tasks and the
-/// approvals waiting on them. Loaded once for the Explore page and shared by
+/// things waiting on them. Loaded once for the Explore page and shared by
 /// the hero card and the strip that replaces it on scroll.
 class TodayController extends ChangeNotifier {
   TodayController(this.dependencies, {this.refresh = const Duration(minutes: 1)});
@@ -20,7 +20,6 @@ class TodayController extends ChangeNotifier {
 
   Map<String, dynamic> brief = const {};
   List<Map<String, dynamic>> tasks = const [];
-  List<Map<String, dynamic>> approvals = const [];
 
   /// No proactive namespace on this node: nothing to show.
   bool available = false;
@@ -61,14 +60,12 @@ class TodayController extends ChangeNotifier {
     final results = await Future.wait([
       _try('proactive', 'tasks_list'),
       _try('proactive', 'brief_today'),
-      _try('governance', 'approval_list', {'status': 'pending'}),
     ]);
     if (_disposed) return;
     loaded = true;
     available = results[0] != null;
     tasks = jsonList(results[0]?['tasks']);
     brief = jsonMap(results[1]?['brief']);
-    approvals = jsonList(results[2]?['approvals']);
     notifyListeners();
   }
 
@@ -83,8 +80,7 @@ class TodayController extends ChangeNotifier {
   List<Map<String, dynamic>> get doneTasks =>
       [for (final t in tasks) if (t['status'] == 'resolved') t];
 
-  /// Approvals count as things that need the person, beside tasks.
-  int get needsYou => needsYouTasks.length + approvals.length;
+  int get needsYou => needsYouTasks.length;
   int get working => workingTasks.length;
   int get suggested => suggestedTasks.length;
   int get done => doneTasks.length;

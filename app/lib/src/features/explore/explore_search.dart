@@ -354,18 +354,6 @@ class ExploreSearchController extends ChangeNotifier {
             (a ?? '').toLowerCase().contains(needle) ||
             (b ?? '').toLowerCase().contains(needle);
         return [
-          for (final a in today.approvals)
-            if (hit('${a['summary']}', '${a['agent_name']}'))
-              ExploreHit(
-                scope: kind,
-                title: '${a['summary'] ?? ''}',
-                subtitle: _t(
-                  'Needs you · ${a['agent_name'] ?? ''}',
-                  'نیاز به شما · ${a['agent_name'] ?? ''}',
-                ),
-                id: '${a['id']}',
-                payload: {'approval': a},
-              ),
           for (final t in today.tasks)
             if (hit('${t['title']}', '${t['summary']}'))
               ExploreHit(
@@ -847,19 +835,7 @@ class _HitRow extends StatelessWidget {
         }
       case ExploreScope.tasks:
         final p = hit.payload;
-        if (p is Map && p['approval'] is Map) {
-          final out = await runAction(
-            context,
-            dependencies,
-            'governance',
-            'approval_answer',
-            {'id': hit.id, 'answer': 'once'},
-          );
-          if (out != null) {
-            await controller.today.load();
-            await controller.reload();
-          }
-        } else if (p is Map &&
+        if (p is Map &&
             p['task'] is Map &&
             p['task']['status'] == 'suggested') {
           final out = await runAction(
@@ -892,9 +868,6 @@ class _HitRow extends StatelessWidget {
         return exploreText(context, 'Apply', 'اعمال');
       case ExploreScope.tasks:
         final p = hit.payload;
-        if (p is Map && p['approval'] is Map) {
-          return exploreText(context, 'Approve', 'تأیید');
-        }
         if (p is Map &&
             p['task'] is Map &&
             p['task']['status'] == 'suggested') {
@@ -920,12 +893,8 @@ class _HitRow extends StatelessWidget {
           radius: size / 2,
         );
       case ExploreScope.tasks:
-        final approval =
-            hit.payload is Map && (hit.payload as Map)['approval'] is Map;
         return _Badge(
-          icon: approval
-              ? Icons.verified_user_outlined
-              : Icons.task_alt_rounded,
+          icon: Icons.task_alt_rounded,
           color: AppColors.warningOf(context),
         );
       case ExploreScope.themes:

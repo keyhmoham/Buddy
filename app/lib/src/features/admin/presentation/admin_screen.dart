@@ -325,20 +325,6 @@ class _AppScreenState extends State<AdminScreen> {
     ]),
     _Section('Governance', [
       _Page(
-        'Policy',
-        'What agents may do, ask about or never do',
-        Icons.policy_outlined,
-        Icons.policy_rounded,
-        custom: adminPolicyPage,
-      ),
-      _Page(
-        'Audit',
-        'Every agent action, who started it and why',
-        Icons.fact_check_outlined,
-        Icons.fact_check_rounded,
-        custom: adminAuditPage,
-      ),
-      _Page(
         'Host access',
         'Agents on people\'s own computers (off by default)',
         Icons.computer_outlined,

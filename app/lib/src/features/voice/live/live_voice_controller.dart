@@ -96,8 +96,6 @@ class LiveVoiceController extends ChangeNotifier {
   String _heard = '';
   String _said = '';
   String _notice = '';
-  LiveProposal? _proposal;
-  bool _confirming = false;
   LiveVoiceConfig? _config;
 
   /// Whether a live voice chat is running (it ends only on [end]).
@@ -127,12 +125,6 @@ class LiveVoiceController extends ChangeNotifier {
 
   /// Something for the person to know: a hint, or why it stopped.
   String get notice => _notice;
-
-  /// What Decillion proposed and waits on: it takes a tap, never a spoken yes.
-  LiveProposal? get proposal => _proposal;
-
-  /// A confirm or cancel is going to the node.
-  bool get confirming => _confirming;
 
   bool get active => _active;
 
@@ -225,23 +217,6 @@ class LiveVoiceController extends ChangeNotifier {
     }
   }
 
-  /// Confirm or cancel what Decillion proposed.
-  Future<void> confirm({required bool approve}) async {
-    final proposal = _proposal;
-    if (proposal == null || _confirming) return;
-    _notify(confirming: true);
-    try {
-      await backend.confirm(proposal.id, approve: approve);
-      _proposal = null;
-      _notify(confirming: false, notice: '');
-    } catch (_) {
-      _notify(
-        confirming: false,
-        notice: appL10n.couldnTThatTryAgain(approve ? 'confirm' : 'cancel'),
-      );
-    }
-  }
-
   Future<void> _listen() async {
     if (!_active || _disposed) return;
     final turn = ++_turn;
@@ -311,11 +286,6 @@ class LiveVoiceController extends ChangeNotifier {
   }
 
   Future<void> _handle(String text) async {
-    if (_proposal != null && isBareYesNo(text)) {
-      _notify(notice: appL10n.tapConfirmOnTheScreenTo);
-      await _listen();
-      return;
-    }
     final turn = _turn;
     _spoken = 0;
     _pieces = 0;
@@ -400,10 +370,6 @@ class LiveVoiceController extends ChangeNotifier {
         (_state != LiveState.thinking && _state != LiveState.speaking)) {
       return;
     }
-    if (snapshot.proposal?.id != _proposal?.id) {
-      _proposal = snapshot.proposal;
-      _notify();
-    }
     final answer = snapshot.answer;
     if (answer == null) {
       _giveUpIfLate();
@@ -457,13 +423,11 @@ class LiveVoiceController extends ChangeNotifier {
     String? heard,
     String? said,
     String? notice,
-    bool? confirming,
   }) {
     _state = state ?? _state;
     _heard = heard ?? _heard;
     _said = said ?? _said;
     _notice = notice ?? _notice;
-    _confirming = confirming ?? _confirming;
     if (!_disposed) notifyListeners();
   }
 

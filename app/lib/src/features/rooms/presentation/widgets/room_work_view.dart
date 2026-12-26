@@ -56,10 +56,7 @@ class RoomWorkNeeds extends StatelessWidget {
 
   Widget _answers(BuildContext context, AgentQuestion q) {
     final scheme = Theme.of(context).colorScheme;
-    final options = [
-      ...q.options,
-      if (q.options.isEmpty && q.approval) ...[context.l10n.yesGoAhead, context.l10n.no],
-    ];
+    final options = q.options;
     return Material(
       color: context.surfaceColor(SurfaceRole.inset),
       borderRadius: BorderRadius.circular(14),
@@ -70,18 +67,11 @@ class RoomWorkNeeds extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(children: [
-              Icon(
-                  q.approval
-                      ? Icons.verified_user_outlined
-                      : Icons.reply_rounded,
-                  size: 16,
-                  color: scheme.primary),
+              Icon(Icons.reply_rounded, size: 16, color: scheme.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                    q.approval
-                        ? context.l10n.needsYourGoAhead(q.agent)
-                        : context.l10n.answer(q.agent),
+                    context.l10n.answer(q.agent),
                     style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -97,8 +87,7 @@ class RoomWorkNeeds extends StatelessWidget {
                 options: options,
                 onSelect: (value) => onAnswer(q, value),
               ),
-            if (!q.approval)
-              Align(
+            Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
                   style: TextButton.styleFrom(

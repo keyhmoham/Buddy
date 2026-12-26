@@ -108,7 +108,6 @@ const _framed = {
   'Choices',
   'Confirm',
   'Form',
-  'Approval',
   'Secret',
   'Handover',
   'Suggestion',

@@ -2953,11 +2953,6 @@ class BuddyService implements BackendService {
 
   // ── brain (personal Buddy chat) ─────────────────────────────────────
 
-  Future<Map<String, dynamic>> brainConfirm(String message,
-          {required bool approve}) =>
-      actionMap('users', 'brain_confirm',
-          body: {'message': message, 'approve': approve});
-
   Future<Map<String, dynamic>> brainRetry(String message) =>
       actionMap('users', 'brain_retry', body: {'message': message});
 

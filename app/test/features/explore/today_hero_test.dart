@@ -6,12 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 
-/// A node with one approval waiting, a task that needs the person, a working
+/// A node with a task that needs the person, a working
 /// one, a suggestion, a finished one, and a brief with a meeting.
 class _Node extends FakeBuddyService {
   final calls = <String>[];
   final bodies = <String, Map<String, dynamic>>{};
-  bool answered = false;
 
   @override
   Future<dynamic> invokeAction(
@@ -62,24 +61,6 @@ class _Node extends FakeBuddyService {
             },
           },
         };
-      case 'governance.approval_list':
-        return {
-          'approvals': answered
-              ? <Map<String, dynamic>>[]
-              : [
-                  {
-                    'id': 'a1',
-                    'summary': 'Send an email to Marco',
-                    'agent_name': 'Ada',
-                    'recipients': ['marco@example.com'],
-                  },
-                ],
-        };
-      case 'governance.approval_answer':
-        answered = body['answer'] == 'once';
-        return {
-          'approval': {'status': 'approved'},
-        };
     }
     return super.invokeAction(
       namespace,
@@ -126,31 +107,22 @@ void main() {
     expect(find.textContaining('1 meeting'), findsOneWidget);
     expect(find.textContaining('Arvand invoice'), findsOneWidget);
     expect(find.textContaining('Weekly report is ready'), findsOneWidget);
-    // Counters: the approval and the input task need the person.
-    expect(controller.needsYou, 2);
+    // Counters: the input task needs the person.
+    expect(controller.needsYou, 1);
     expect(controller.working, 1);
     expect(controller.suggested, 1);
     expect(controller.done, 1);
     // The ring counts finished tasks of all of them.
-    expect(find.text('1/5'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('what needs the person is listed first, approved in place', (
+  testWidgets('what needs the person is listed first, answered in place', (
     tester,
   ) async {
-    final (node, _) = await pumpHero(tester);
-    expect(find.text('Send an email to Marco'), findsOneWidget);
+    await pumpHero(tester);
     expect(find.text('Reply to Priya'), findsOneWidget);
-    expect(find.text('Approve'), findsOneWidget);
     expect(find.text('Answer'), findsOneWidget);
-    await tester.tap(find.text('Approve'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 50));
-    expect(node.calls, contains('governance.approval_answer'));
-    expect(node.bodies['governance.approval_answer']!['answer'], 'once');
-    // The list reloads without the answered approval.
-    expect(find.text('Send an email to Marco'), findsNothing);
   });
 
   testWidgets('the counters filter the list: working, suggested, done', (
@@ -180,7 +152,7 @@ void main() {
     tester,
   ) async {
     await pumpHero(tester);
-    expect(find.text('All 5 tasks ›'), findsOneWidget);
+    expect(find.text('All 4 tasks ›'), findsOneWidget);
     expect(find.text('Full brief ›'), findsOneWidget);
   });
 
@@ -246,8 +218,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('2 need you · 1 working'), findsOneWidget);
-    expect(find.text('1/5'), findsOneWidget);
+    expect(find.text('1 need you · 1 working'), findsOneWidget);
+    expect(find.text('1/4'), findsOneWidget);
     await tester.tap(find.text('Open'));
     expect(opened, 1);
   });
@@ -268,16 +240,16 @@ void main() {
     );
     await tester.pump();
     // One strip, no card, no tasks.
-    expect(find.text('2 need you · 1 working'), findsOneWidget);
+    expect(find.text('1 need you · 1 working'), findsOneWidget);
     expect(find.text('Reply to Priya'), findsNothing);
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
     expect(find.text('Reply to Priya'), findsOneWidget);
-    expect(find.text('2 need you · 1 working'), findsNothing);
+    expect(find.text('1 need you · 1 working'), findsNothing);
     await tester.tap(find.byKey(const ValueKey('today-collapse')));
     await tester.pumpAndSettle();
     expect(find.text('Reply to Priya'), findsNothing);
-    expect(find.text('2 need you · 1 working'), findsOneWidget);
+    expect(find.text('1 need you · 1 working'), findsOneWidget);
   });
 }
 
@@ -294,7 +266,6 @@ class _Empty extends FakeBuddyService {
         'proactive.brief_today' => {
             'brief': {'day': 'Friday', 'content': {}},
           },
-        'governance.approval_list' => {'approvals': <Map<String, dynamic>>[]},
         _ => super.invokeAction(namespace, action, body: body),
       };
 }

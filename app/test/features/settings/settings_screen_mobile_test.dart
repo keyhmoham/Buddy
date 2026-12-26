@@ -135,7 +135,6 @@ void main() {
       'Appearance',
       'Notifications',
       'Agents & actions',
-      'Approvals',
       'Connections',
       'Setup',
       'Privacy & security',

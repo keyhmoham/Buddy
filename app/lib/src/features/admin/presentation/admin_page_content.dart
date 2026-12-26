@@ -615,9 +615,8 @@ class _AppPageContentState extends State<AdminPageContent> {
     bool? enabled,
     String? provider,
     String? model,
-    bool? autoApprove,
   }) =>
-      _buildDecisionBody(this, setting, enabled: enabled, provider: provider, model: model, autoApprove: autoApprove);
+      _buildDecisionBody(this, setting, enabled: enabled, provider: provider, model: model);
 
   Map<String, dynamic> _memoryBody(Map<String, dynamic> setting) => _buildMemoryBody(this, setting);
 

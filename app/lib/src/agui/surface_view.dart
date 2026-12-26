@@ -453,8 +453,6 @@ class AgUiSurfaceView extends StatelessWidget {
           onReply: onReply,
           stateKey: key,
         );
-      case 'Approval':
-        return AgUiApproval(props: props);
       case 'Secret':
         return AgUiSecret(props: props);
       case 'Handover':

@@ -1,10 +1,9 @@
 /// The assistant's screens: tasks and the morning brief, the setup
-/// checklist, approvals, connections, computers, and a project's agents
-/// settings (responsibilities, demonstrations, computer, network,
-/// credentials, policy, audit).
+/// checklist, connections, computers, and a project's agents
+/// settings (responsibilities, demonstrations, computer and
+/// credentials).
 library;
 
-export 'approvals_panel.dart';
 export 'assistant_common.dart' show openPanel;
 export 'connections_panel.dart';
 export 'dictation_button.dart';

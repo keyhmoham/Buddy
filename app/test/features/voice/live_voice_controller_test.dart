@@ -44,7 +44,6 @@ class _Backend implements LiveVoiceBackend {
   LiveVoiceConfig voice = const LiveVoiceConfig(speech: true, transcription: true);
   final heardNext = <String>[]; // what each transcribed chunk comes back as
   final notes = <String>[];
-  final confirmed = <(String, bool)>[];
   final spoken = <String>[];
   LiveSnapshot Function(String note, int look) answer =
       (note, look) => const LiveSnapshot();
@@ -72,10 +71,6 @@ class _Backend implements LiveVoiceBackend {
   @override
   Future<LiveSnapshot> snapshot(String noteId) async =>
       answer(noteId, ++looks);
-
-  @override
-  Future<void> confirm(String proposalId, {required bool approve}) async =>
-      confirmed.add((proposalId, approve));
 }
 
 const _fast = LiveVoiceTiming(
@@ -230,41 +225,6 @@ void main() {
     await _until(() => quiet.state == LiveState.paused, 'it to pause');
     expect(quiet.active, isTrue);
     expect(backend.notes, isEmpty);
-  });
-
-  test('a spoken yes never confirms what was proposed', () async {
-    backend.answer = (note, look) => const LiveSnapshot(
-          answer: LiveAnswer('I can send it. Shall I?', done: true),
-          proposal: LiveProposal(id: 'a1', steps: ['Send the email']),
-        );
-    await voice.start();
-    await _until(() => mics.length == 1);
-    await say('email Sam the report');
-    await _until(() => voice.proposal != null, 'the proposal');
-    await _until(() => mics.length == 2, 'listening again');
-
-    await say('yes');
-    await _until(() => voice.notice.contains('Tap Confirm'));
-    expect(backend.notes, ['email Sam the report'], reason: 'the yes was not sent');
-    expect(backend.confirmed, isEmpty);
-    expect(voice.proposal?.steps, ['Send the email']);
-  });
-
-  test('confirming is a tap, and it settles the proposal', () async {
-    backend.answer = (note, look) => const LiveSnapshot(
-          answer: LiveAnswer('Shall I?', done: true),
-          proposal: LiveProposal(id: 'a1', steps: ['Send']),
-        );
-    await voice.start();
-    await _until(() => mics.length == 1);
-    await say('send it');
-    await _until(() => voice.proposal != null);
-
-    await voice.confirm(approve: true);
-
-    expect(backend.confirmed, [('a1', true)]);
-    expect(voice.proposal, isNull);
-    expect(voice.confirming, isFalse);
   });
 
   test('tapping while it speaks cuts it off and listens', () async {

@@ -430,19 +430,6 @@ Widget _buildDecisionPage(_AppPageContentState state) {
               ],
             ),
           ),
-          const SizedBox(height: 16),
-          AppSwitchCard(
-            icon: Icons.verified_user_outlined,
-            title: state.context.l10n.autoApproveLowRiskCalls,
-            subtitle:
-                state.context.l10n.everyOtherActionStillWaitsFor,
-            value: setting['auto_approve'] == true,
-            onChanged: (value) => state.widget.onDirectAction(
-              'llm',
-              'llm_decision_set',
-              state._decisionBody(setting, autoApprove: value),
-            ),
-          ),
         ],
       ),
     );
@@ -930,12 +917,10 @@ Map<String, dynamic> _buildDecisionBody(
     bool? enabled,
     String? provider,
     String? model,
-    bool? autoApprove,
   }) => {
     'enabled': enabled ?? setting['enabled'] == true,
     'provider_id': provider ?? setting['provider_id'] ?? '',
     'model_id': model ?? setting['model_id'] ?? '',
-    'auto_approve': autoApprove ?? setting['auto_approve'] == true,
   };
 
 Map<String, dynamic> _buildMemoryBody(_AppPageContentState state, Map<String, dynamic> setting) => {

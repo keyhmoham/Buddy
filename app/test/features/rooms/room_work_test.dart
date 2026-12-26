@@ -172,26 +172,6 @@ void main() {
     await _close(tester);
   });
 
-  testWidgets('an approval offers go-ahead and refusal', (tester) async {
-    final node = _Node()
-      ..asked = const [
-        AgentQuestion(
-            id: 'q1',
-            botId: 'bot-a',
-            agent: 'Ada',
-            roomId: 'room-1',
-            question: 'Send the email to 40 people?',
-            kind: 'approval'),
-      ];
-    await _pumpChat(tester, node);
-    expect(find.text('Ada needs your go-ahead'), findsOneWidget);
-    expect(find.text('No'), findsOneWidget);
-    await tester.tap(find.text('Yes, go ahead'));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(node.answers, ['q1:Yes, go ahead']);
-    await _close(tester);
-  });
-
   testWidgets('a failed run can be sent to its agent again', (tester) async {
     final node = _Node()
       ..entries = [
