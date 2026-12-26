@@ -9,6 +9,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/app_inputs.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../domain/tool_models.dart';
 import '../domain/tool_templates.dart';
 
@@ -549,12 +550,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Row(children: [
-          Text(title.toUpperCase(),
-              style: TextStyle(
-                  fontSize: AppText.small,
-                  letterSpacing: 1.1,
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.primary)),
+          Text(title, style: SectionTitle.styleOf(context)),
           const SizedBox(width: 10),
           const Expanded(child: Divider()),
         ]),

@@ -2214,18 +2214,13 @@ class _ProjectDialogState extends State<_ProjectDialog> {
       padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
       child: AdminText(
         text,
-        style: TextStyle(
-          fontSize: AppText.small,
-          letterSpacing: 1,
-          fontWeight: FontWeight.w700,
-          color: scheme.onSurfaceVariant,
-        ),
+        style: SectionTitle.styleOf(context),
       ),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        heading('RUNS'),
+        heading(exploreText(context, 'Runs', 'اجراها')),
         if (runs.isEmpty)
           AdminEmptyState(
             context.l10n.noRuns,
@@ -2336,7 +2331,7 @@ class _ProjectDialogState extends State<_ProjectDialog> {
               ],
           ],
         ),
-        heading('MEMORY'),
+        heading(exploreText(context, 'Memory', 'حافظه')),
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
           child: AdminText(

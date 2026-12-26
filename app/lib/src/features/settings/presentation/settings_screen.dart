@@ -519,7 +519,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final signedIn = widget.dependencies != null;
     final packs = ThemePackScope.maybeOf(context);
     final settings = AppSettingsScope.maybeOf(context);
-    final packName = context.l10n.dataLoose((packs?.pack ?? DefaultThemePacks.defaultPack).meta.name);
+    final pack = packs?.pack ?? DefaultThemePacks.defaultPack;
+    // The pack in use may have been made before the language was known, and a
+    // built-in one is named in the language of its making.
+    final packName = DefaultThemePacks.all
+        .firstWhere((p) => p.id == pack.id, orElse: () => pack)
+        .meta
+        .name;
     final mode = switch (settings?.themeMode ?? ThemeMode.system) {
       ThemeMode.system => context.l10n.system,
       ThemeMode.light => context.l10n.light,

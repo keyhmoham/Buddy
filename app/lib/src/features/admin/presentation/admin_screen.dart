@@ -9,6 +9,7 @@ import '../../../core/theme/app_surfaces.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/sky_ui.dart';
 import '../../tools/connect/mcp_sign_in.dart';
@@ -818,13 +819,8 @@ class _AppScreenState extends State<AdminScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         AdminText(
-                          context.l10n.data(sections[section].label).toUpperCase(),
-                          style: TextStyle(
-                            fontSize: AppText.small,
-                            letterSpacing: 1.2,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.primary,
-                          ),
+                          context.l10n.data(sections[section].label),
+                          style: SectionTitle.styleOf(context),
                         ),
                         AdminText(
                           context.l10n.data(current.label),

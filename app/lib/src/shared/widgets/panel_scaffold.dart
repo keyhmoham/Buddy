@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_spacing.dart';
 import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_text.dart';
+import 'design/page_parts.dart';
 
 /// Shared body chrome for modal panels (My bots, Market, Requests, …).
 ///
@@ -49,7 +49,7 @@ class PanelScaffold extends StatelessWidget {
   }
 }
 
-/// Quiet uppercase section caption used above grids and lists.
+/// Quiet section caption used above grids and lists.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});
 
@@ -57,15 +57,6 @@ class SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Text(
-      text.toUpperCase(),
-      style: TextStyle(
-        fontSize: AppText.small,
-        letterSpacing: 1.1,
-        fontWeight: FontWeight.w700,
-        color: scheme.onSurfaceVariant,
-      ),
-    );
+    return Text(text, style: SectionTitle.styleOf(context));
   }
 }

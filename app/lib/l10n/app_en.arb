@@ -1240,7 +1240,7 @@
   },
   "error": "Error",
   "whereTheTimeWent": "Where the time went",
-  "meteredUsage": "METERED USAGE",
+  "meteredUsage": "Metered usage",
   "noMeteredUsage": "No metered usage.",
   "time": "Time",
   "cost": "Cost",
@@ -1607,7 +1607,7 @@
       "date": {}
     }
   },
-  "reportedPost": "REPORTED POST",
+  "reportedPost": "Reported post",
   "editedSince": "Edited since",
   "removePost": "Remove post",
   "aiLogEntry": "AI log entry",
@@ -4691,13 +4691,13 @@
   "publicWorkspace": "Public workspace",
   "anyoneCanDiscoverAndJoinPrivate": "Anyone can discover and join. Private spaces require an invite.",
   "onlyTheWorkspaceOwnerCanChange": "Only the workspace owner can change visibility.",
-  "owner2": "OWNER · {value}",
+  "owner2": "Owner · {value}",
   "@owner2": {
     "placeholders": {
       "value": {}
     }
   },
-  "yourRole": "YOUR ROLE · {toUpperCase}",
+  "yourRole": "Your role · {toUpperCase}",
   "@yourRole": {
     "placeholders": {
       "toUpperCase": {}
@@ -5402,7 +5402,7 @@
   "createAPost": "Create a post",
   "writeYourMessage": "Write your message…",
   "sendToChat": "Send to chat",
-  "livePreview": "LIVE PREVIEW",
+  "livePreview": "Live preview",
   "markdown": "Markdown",
   "markdownForThoseWhoPreferWriting": "Markdown, for those who prefer writing it…",
   "switchBackToDesignToEdit": "Switch back to Design to edit each element with its own controls.",
@@ -5724,7 +5724,7 @@
     }
   },
   "startAChatWithThisAccount": "Start a chat with this account id",
-  "yourAgents": "YOUR AGENTS",
+  "yourAgents": "Your agents",
   "nobodyFoundFor": "Nobody found for \"{raw}\".",
   "@nobodyFoundFor": {
     "placeholders": {
@@ -6683,7 +6683,7 @@
   "ethereum": "Ethereum",
   "incomingCallAlerts": "Incoming call alerts",
   "javascript": "JavaScript",
-  "member2": "MEMBER",
+  "member2": "Member",
   "messagesInProjectRooms": "Messages in project rooms",
   "paypal": "PayPal",
   "projectInvitations": "Project invitations",
@@ -6725,8 +6725,8 @@
       }
     }
   },
-  "pinned2": "PINNED",
-  "recent": "RECENT",
+  "pinned2": "Pinned",
+  "recent": "Recent",
   "room3": "ROOM",
   "agent3": "AGENT",
   "credit": "credit",

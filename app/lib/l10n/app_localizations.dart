@@ -4958,7 +4958,7 @@ abstract class AppLocalizations {
   /// No description provided for @meteredUsage.
   ///
   /// In en, this message translates to:
-  /// **'METERED USAGE'**
+  /// **'Metered usage'**
   String get meteredUsage;
 
   /// No description provided for @noMeteredUsage.
@@ -6110,7 +6110,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportedPost.
   ///
   /// In en, this message translates to:
-  /// **'REPORTED POST'**
+  /// **'Reported post'**
   String get reportedPost;
 
   /// No description provided for @editedSince.
@@ -15899,13 +15899,13 @@ abstract class AppLocalizations {
   /// No description provided for @owner2.
   ///
   /// In en, this message translates to:
-  /// **'OWNER · {value}'**
+  /// **'Owner · {value}'**
   String owner2(Object value);
 
   /// No description provided for @yourRole.
   ///
   /// In en, this message translates to:
-  /// **'YOUR ROLE · {toUpperCase}'**
+  /// **'Your role · {toUpperCase}'**
   String yourRole(Object toUpperCase);
 
   /// No description provided for @members.
@@ -18058,7 +18058,7 @@ abstract class AppLocalizations {
   /// No description provided for @livePreview.
   ///
   /// In en, this message translates to:
-  /// **'LIVE PREVIEW'**
+  /// **'Live preview'**
   String get livePreview;
 
   /// No description provided for @markdown.
@@ -19150,7 +19150,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourAgents.
   ///
   /// In en, this message translates to:
-  /// **'YOUR AGENTS'**
+  /// **'Your agents'**
   String get yourAgents;
 
   /// No description provided for @nobodyFoundFor.
@@ -21483,7 +21483,7 @@ abstract class AppLocalizations {
   /// No description provided for @member2.
   ///
   /// In en, this message translates to:
-  /// **'MEMBER'**
+  /// **'Member'**
   String get member2;
 
   /// No description provided for @messagesInProjectRooms.
@@ -21567,13 +21567,13 @@ abstract class AppLocalizations {
   /// No description provided for @pinned2.
   ///
   /// In en, this message translates to:
-  /// **'PINNED'**
+  /// **'Pinned'**
   String get pinned2;
 
   /// No description provided for @recent.
   ///
   /// In en, this message translates to:
-  /// **'RECENT'**
+  /// **'Recent'**
   String get recent;
 
   /// No description provided for @room3.

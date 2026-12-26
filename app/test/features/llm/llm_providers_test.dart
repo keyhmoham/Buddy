@@ -169,7 +169,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('OpenAI'), findsOneWidget);
-    expect(find.text('DEFAULT'), findsOneWidget);
+    expect(find.text('Default'), findsOneWidget);
     // The provider card lists how many models it serves.
     expect(
         find.descendant(

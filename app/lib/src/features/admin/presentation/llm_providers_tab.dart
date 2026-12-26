@@ -220,7 +220,7 @@ class _LlmProvidersTabState extends State<LlmProvidersTab> {
                             fontSize: AppText.small, color: scheme.onSurfaceVariant)),
                   ]),
             ),
-            if (p.isDefault) StatusTag('DEFAULT', AppColors.primaryOf(context)),
+            if (p.isDefault) StatusTag(context.l10n.defaultLabel, AppColors.primaryOf(context)),
             PackSwitch(
               value: p.enabled,
               onChanged: (v) => _quick(p, enabled: v),

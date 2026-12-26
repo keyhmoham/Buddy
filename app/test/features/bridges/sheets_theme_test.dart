@@ -29,7 +29,7 @@ void main() {
   );
 
   final prompts = <String, (String anchor, Future<void> Function(BuildContext, FakeMessengerApi) open)>{
-    'login': ('CONNECT', (c, api) => showLoginFlow(c, api, platform)),
+    'login': ('Connect', (c, api) => showLoginFlow(c, api, platform)),
     'agent consent': ('Let your agents read this chat?', (c, api) => showAgentConsent(c, platformName: 'WhatsApp', chatTitle: 'Dana')),
     'ask an agent': ('Ask an agent', (c, api) => showAskAgentSheet(c, platformName: 'WhatsApp', agents: [const AgentChoice(id: 'brain', name: 'Decillion', kind: 'brain')])),
   };

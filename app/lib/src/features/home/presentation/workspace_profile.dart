@@ -940,7 +940,7 @@ class _BotProfileDetail extends StatelessWidget {
             if (costPerMinute != null)
               row(
                 AppIcons.wallet,
-                exploreText(context, 'Cost per minute', 'هزینهٔ هر دقیقه'),
+                exploreText(context, 'Cost per minute', 'هزینه‌ی هر دقیقه'),
                 '$costPerMinute',
               ),
           ],

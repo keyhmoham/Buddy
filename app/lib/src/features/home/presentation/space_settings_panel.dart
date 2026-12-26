@@ -19,6 +19,7 @@ import '../../../shared/widgets/app_form.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../shared/widgets/backend_action_ui.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/glass_surface.dart';
 import '../../../shared/widgets/mini_tag.dart';
 import '../../../shared/widgets/overlay_panels.dart';
@@ -544,7 +545,7 @@ class _SpaceSettingsPanelState extends State<SpaceSettingsPanel> {
                 _public
                     ? AppColors.successOf(context)
                     : colors.onSurfaceVariant),
-            if (_space.home) MiniTag('HOME', AppColors.primaryOf(context)),
+            if (_space.home) MiniTag(context.l10n.home, AppColors.primaryOf(context)),
             MiniTag(context.l10n.owner2(_profile?.ownerHandle ?? ''),
                 _isOwner ? AppColors.cyanOf(context) : colors.onSurfaceVariant),
             if (_myRole.isNotEmpty)
@@ -807,12 +808,7 @@ class _Group extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
             padding: const EdgeInsetsDirectional.only(start: 6, bottom: 6),
-            child: Text(label.toUpperCase(),
-                style: TextStyle(
-                    fontSize: AppText.small,
-                    letterSpacing: .8,
-                    fontWeight: FontWeight.w700,
-                    color: colors.onSurfaceVariant))),
+            child: Text(label, style: SectionTitle.styleOf(context))),
         GlassSurface(
           borderRadius: BorderRadius.circular(AppShape.cardOf(context)),
           child: Column(children: [
@@ -983,10 +979,17 @@ class _MemberTile extends StatelessWidget {
       subtitle: null,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (isMe) ...[
-          MiniTag('YOU', AppColors.primaryOf(context)),
+          MiniTag(context.l10n.you, AppColors.primaryOf(context)),
           const SizedBox(width: 6),
         ],
-        MiniTag(_role.toUpperCase(), roleColor),
+        MiniTag(
+            switch (_role) {
+              'owner' => context.l10n.owner,
+              'admin' => context.l10n.admin,
+              'member' => context.l10n.member,
+              _ => _role,
+            },
+            roleColor),
         if (canManage && !isOwner && !isMe)
           AppPopupMenuButton<String>(
             tooltip: context.l10n.manageMember,

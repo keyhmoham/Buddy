@@ -228,8 +228,8 @@ void main() {
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('NOW'), findsOneWidget);
-    expect(find.text('EARLIER'), findsOneWidget);
+    expect(find.text('Now'), findsOneWidget);
+    expect(find.text('Earlier'), findsOneWidget);
     expect(find.textContaining('1 min 5 s'), findsOneWidget);
     // Running work is stopped from the composer; a waiting request is
     // dropped here.

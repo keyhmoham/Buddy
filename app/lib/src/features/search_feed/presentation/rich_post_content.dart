@@ -14,6 +14,7 @@ import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/code_highlight.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/network_content_image.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
@@ -849,12 +850,7 @@ class _InfoCard extends StatelessWidget {
         Expanded(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title.toUpperCase(),
-                style: TextStyle(
-                    fontSize: AppText.small,
-                    letterSpacing: 1.1,
-                    fontWeight: FontWeight.w700,
-                    color: color)),
+            Text(title, style: SectionTitle.styleOf(context, color: color)),
             const SizedBox(height: 2),
             Text(card.target,
                 maxLines: 1,

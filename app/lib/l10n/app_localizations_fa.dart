@@ -18,7 +18,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get languageHint => 'با انتخاب فارسی، کل برنامه راست‌به‌چپ می‌شود.';
 
   @override
-  String get accountId => 'شناسهٔ حساب';
+  String get accountId => 'شناسه‌ی حساب';
 
   @override
   String get userOrAdmin => 'کاربر یا مدیر';
@@ -30,10 +30,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get optionalRfc3339Timestamp => 'مهر زمانی RFC 3339 (اختیاری)';
 
   @override
-  String get projectId => 'شناسهٔ پروژه';
+  String get projectId => 'شناسه‌ی پروژه';
 
   @override
-  String get payoutId => 'شناسهٔ پرداخت';
+  String get payoutId => 'شناسه‌ی پرداخت';
 
   @override
   String get paidOrRejected => 'پرداخت‌شده یا ردشده';
@@ -47,7 +47,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'فهرست، خواندن، نوشتن، ساخت پوشه، حذف یا پیش‌نمایش';
 
   @override
-  String get previewProxyId => 'شناسهٔ پیش‌نمایش/پروکسی';
+  String get previewProxyId => 'شناسه‌ی پیش‌نمایش/پروکسی';
 
   @override
   String get agentOrToolAnApp => 'عامل یا ابزار (یک برنامه)';
@@ -60,27 +60,27 @@ class AppLocalizationsFa extends AppLocalizations {
   String get jsonListOfSkillObjects => 'فهرست JSON از اشیای مهارت';
 
   @override
-  String get agentId => 'شناسهٔ عامل';
+  String get agentId => 'شناسه‌ی عامل';
 
   @override
   String get partialDescriptorMergeAvatarDescription =>
       'ادغام جزئی توصیف‌گر (آواتار، توضیح، …)';
 
   @override
-  String get agentOrAppId => 'شناسهٔ عامل یا برنامه';
+  String get agentOrAppId => 'شناسه‌ی عامل یا برنامه';
 
   @override
-  String get listingIdOrSupplyBot => 'شناسهٔ فهرست (یا ربات عرضه)';
+  String get listingIdOrSupplyBot => 'شناسه‌ی فهرست (یا ربات عرضه)';
 
   @override
-  String get botIdOrSupplyListing => 'شناسهٔ ربات (یا فهرست عرضه)';
+  String get botIdOrSupplyListing => 'شناسه‌ی ربات (یا فهرست عرضه)';
 
   @override
   String get emptyForSharedCredentialsOrUser =>
       'برای اعتبارنامه‌های مشترک یا کاربر خالی بگذارید';
 
   @override
-  String get appId => 'شناسهٔ برنامه';
+  String get appId => 'شناسه‌ی برنامه';
 
   @override
   String get spaceOrCommaSeparatedScopes =>
@@ -97,7 +97,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get oauthExchangeState => 'وضعیت تبادل OAuth';
 
   @override
-  String get offerId => 'شناسهٔ پیشنهاد';
+  String get offerId => 'شناسه‌ی پیشنهاد';
 
   @override
   String get acceptedOrDeclined => 'پذیرفته یا ردشده';
@@ -110,16 +110,16 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get databaseCacheNetworkFilesystemOrVmm =>
-      'پایگاه داده، حافظهٔ نهان، شبکه، سامانهٔ فایل یا vmm';
+      'پایگاه داده، حافظه‌ی نهان، شبکه، سامانه‌ی فایل یا vmm';
 
   @override
   String get dailyTimeForExample0900 => 'زمان روزانه، مثلاً 09:00';
 
   @override
-  String get ianaTimezone => 'منطقهٔ زمانی IANA';
+  String get ianaTimezone => 'منطقه‌ی زمانی IANA';
 
   @override
-  String get accountOrAgentId => 'شناسهٔ حساب یا عامل';
+  String get accountOrAgentId => 'شناسه‌ی حساب یا عامل';
 
   @override
   String get developmentOrProduction => 'توسعه یا تولید';
@@ -131,7 +131,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get jsonListOfModelObjects => 'فهرست JSON از اشیای مدل';
 
   @override
-  String get providerId => 'شناسهٔ ارائه‌دهنده';
+  String get providerId => 'شناسه‌ی ارائه‌دهنده';
 
   @override
   String get editUser => 'ویرایش کاربر';
@@ -146,7 +146,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get grantCredits => 'اهدای اعتبار';
 
   @override
-  String get setProjectBudget => 'تعیین بودجهٔ پروژه';
+  String get setProjectBudget => 'تعیین بودجه‌ی پروژه';
 
   @override
   String get updatePurchaseEnvironment => 'به‌روزرسانی محیط خرید';
@@ -246,7 +246,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get setHowThisItemAppearsAnd =>
-      'نحوهٔ نمایش این مورد و هزینه‌اش را در بازار تعیین کنید.';
+      'نحوه‌ی نمایش این مورد و هزینه‌اش را در بازار تعیین کنید.';
 
   @override
   String get connectAnAppSMcpServer =>
@@ -281,16 +281,16 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get externalProviderConfirmationReference =>
-      'مرجع تأیید ارائه‌دهندهٔ بیرونی';
+      'مرجع تأیید ارائه‌دهنده‌ی بیرونی';
 
   @override
-  String get resolutionId => 'شناسهٔ حل‌وفصل';
+  String get resolutionId => 'شناسه‌ی حل‌وفصل';
 
   @override
   String get apiKey => 'کلید API';
 
   @override
-  String get clientId => 'شناسهٔ کلاینت';
+  String get clientId => 'شناسه‌ی کلاینت';
 
   @override
   String get clientSecret => 'رمز کلاینت';
@@ -305,10 +305,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get creditsPerMinute => 'اعتبار در دقیقه';
 
   @override
-  String get maximumTokens => 'بیشینهٔ توکن';
+  String get maximumTokens => 'بیشینه‌ی توکن';
 
   @override
-  String get maximumTurns => 'بیشینهٔ نوبت';
+  String get maximumTurns => 'بیشینه‌ی نوبت';
 
   @override
   String get allowedAppsAndFunctions => 'برنامه‌ها و تابع‌های مجاز';
@@ -438,7 +438,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get newProjectInvitationsWillAppearHere =>
-      'دعوت‌های تازهٔ پروژه اینجا نمایش داده می‌شوند.';
+      'دعوت‌های تازه‌ی پروژه اینجا نمایش داده می‌شوند.';
 
   @override
   String invitedBy(Object handle, Object date) {
@@ -575,7 +575,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get yourProfile => 'نمایهٔ شما';
+  String get yourProfile => 'نمایه‌ی شما';
 
   @override
   String get home => 'خانه';
@@ -584,7 +584,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get libraryLabel => 'کتابخانه';
 
   @override
-  String get workspaceHome => 'خانهٔ فضای کاری';
+  String get workspaceHome => 'خانه‌ی فضای کاری';
 
   @override
   String get spaceFeed => 'فید فضا';
@@ -653,7 +653,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get back => 'بازگشت';
 
   @override
-  String get accountIdCopied => 'شناسهٔ حساب کپی شد';
+  String get accountIdCopied => 'شناسه‌ی حساب کپی شد';
 
   @override
   String get profileUpdated => 'نمایه به‌روز شد';
@@ -697,7 +697,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get signalStream => 'جریان سیگنال';
 
   @override
-  String get yourPublishedPosts => 'پست‌های منتشرشدهٔ شما';
+  String get yourPublishedPosts => 'پست‌های منتشرشده‌ی شما';
 
   @override
   String get filterPosts => 'فیلتر پست‌ها';
@@ -869,7 +869,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'عامل هرگز آن را نمی‌بیند: در گاوصندوق همین گره مهر و موم شده است.';
 
   @override
-  String get yourTurnOnTheProjectComputer => 'نوبت شما روی رایانهٔ پروژه است';
+  String get yourTurnOnTheProjectComputer => 'نوبت شما روی رایانه‌ی پروژه است';
 
   @override
   String get youHaveIt => 'شما آن را در دست دارید';
@@ -974,7 +974,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onlyPeopleWhoCanWriteHere =>
-      'فقط کسانی که اجازهٔ نوشتن در اینجا را دارند می‌توانند پاسخ دهند.';
+      'فقط کسانی که اجازه‌ی نوشتن در اینجا را دارند می‌توانند پاسخ دهند.';
 
   @override
   String get chooseOne => 'یکی را انتخاب کنید';
@@ -1015,7 +1015,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get agentsUsingThisProviderFallBack =>
-      'عامل‌هایی که از این ارائه‌دهنده استفاده می‌کنند به ارائه‌دهندهٔ پیش‌فرض برمی‌گردند.';
+      'عامل‌هایی که از این ارائه‌دهنده استفاده می‌کنند به ارائه‌دهنده‌ی پیش‌فرض برمی‌گردند.';
 
   @override
   String get delete2 => 'حذف';
@@ -1050,11 +1050,11 @@ class AppLocalizationsFa extends AppLocalizations {
       'عامل‌ها نمی‌توانند از این‌ها استفاده کنند';
 
   @override
-  String get everyKeyIsSet => 'همهٔ کلیدها تنظیم شده‌اند';
+  String get everyKeyIsSet => 'همه‌ی کلیدها تنظیم شده‌اند';
 
   @override
   String get agentsRunOnTheseProvidersToken =>
-      'عامل‌ها روی این ارائه‌دهندگان اجرا می‌شوند. هزینهٔ توکن با قیمت هر مدل از کاربران عامل دریافت و به کیف پول شما پرداخت می‌شود.';
+      'عامل‌ها روی این ارائه‌دهندگان اجرا می‌شوند. هزینه‌ی توکن با قیمت هر مدل از کاربران عامل دریافت و به کیف پول شما پرداخت می‌شود.';
 
   @override
   String get addProvider => 'افزودن ارائه‌دهنده';
@@ -1064,10 +1064,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get agentsNeedAnEnabledProviderWith =>
-      'عامل‌ها به یک ارائه‌دهندهٔ فعال با کلید API نیاز دارند.';
+      'عامل‌ها به یک ارائه‌دهنده‌ی فعال با کلید API نیاز دارند.';
 
   @override
-  String get endpoint => 'نقطهٔ پایانی';
+  String get endpoint => 'نقطه‌ی پایانی';
 
   @override
   String get missing => 'موجود نیست';
@@ -1081,10 +1081,10 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get editLlmProvider => 'ویرایش ارائه‌دهندهٔ LLM';
+  String get editLlmProvider => 'ویرایش ارائه‌دهنده‌ی LLM';
 
   @override
-  String get addLlmProvider => 'افزودن ارائه‌دهندهٔ LLM';
+  String get addLlmProvider => 'افزودن ارائه‌دهنده‌ی LLM';
 
   @override
   String get provider => 'ارائه‌دهنده';
@@ -1108,18 +1108,18 @@ class AppLocalizationsFa extends AppLocalizations {
       'عامل‌ها می‌توانند روی این ارائه‌دهنده اجرا شوند.';
 
   @override
-  String get defaultProvider => 'ارائه‌دهندهٔ پیش‌فرض';
+  String get defaultProvider => 'ارائه‌دهنده‌ی پیش‌فرض';
 
   @override
   String get usedByAgentsCreatedWithoutAn =>
-      'برای عامل‌هایی که بدون ارائه‌دهندهٔ مشخص ساخته شده‌اند استفاده می‌شود.';
+      'برای عامل‌هایی که بدون ارائه‌دهنده‌ی مشخص ساخته شده‌اند استفاده می‌شود.';
 
   @override
   String get modelsAndTokenPricesCreditsPer =>
       'مدل‌ها و قیمت توکن‌ها (اعتبار به‌ازای هر ۱ میلیون توکن)';
 
   @override
-  String get modelId => 'شناسهٔ مدل';
+  String get modelId => 'شناسه‌ی مدل';
 
   @override
   String get eGGpt54 => 'مثلاً gpt-5.4';
@@ -1153,11 +1153,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get letAgentsUsePeopleSOwn =>
-      'به عامل‌ها اجازهٔ استفاده از رایانه‌های شخصی افراد داده شود؟';
+      'به عامل‌ها اجازه‌ی استفاده از رایانه‌های شخصی افراد داده شود؟';
 
   @override
   String get peopleCouldThenConnectTheirComputer =>
-      'آنگاه مردم می‌توانند رایانهٔ خود را از طریق برنامهٔ دسکتاپ وصل کنند و به عامل‌هایشان اجازه دهند در پوشه‌هایی که به اشتراک می‌گذارند فرمان اجرا و فایل تغییر دهند. هر فرمان و نوشتن همچنان با سیاست تعیین و روی رایانه تأیید می‌شود، اما این دسترسی از رایانه‌های پروژه فراتر می‌رود. فقط اگر سازمان شما این را می‌پذیرد روشنش کنید.';
+      'آنگاه مردم می‌توانند رایانه‌ی خود را از طریق برنامه‌ی دسکتاپ وصل کنند و به عامل‌هایشان اجازه دهند در پوشه‌هایی که به اشتراک می‌گذارند فرمان اجرا و فایل تغییر دهند. هر فرمان و نوشتن همچنان با سیاست تعیین و روی رایانه تأیید می‌شود، اما این دسترسی از رایانه‌های پروژه فراتر می‌رود. فقط اگر سازمان شما این را می‌پذیرد روشنش کنید.';
 
   @override
   String get turnOn => 'روشن کردن';
@@ -1167,7 +1167,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get byDefaultAgentsWorkOnlyOn =>
-      'به‌طور پیش‌فرض عامل‌ها فقط روی رایانه‌های پروژه کار می‌کنند. اجازه دادن به آن‌ها برای دسترسی به رایانه‌های شخصی افراد از طریق برنامهٔ دسکتاپ، بالاترین سطح دسترسی است که این گره می‌تواند بدهد.';
+      'به‌طور پیش‌فرض عامل‌ها فقط روی رایانه‌های پروژه کار می‌کنند. اجازه دادن به آن‌ها برای دسترسی به رایانه‌های شخصی افراد از طریق برنامه‌ی دسکتاپ، بالاترین سطح دسترسی است که این گره می‌تواند بدهد.';
 
   @override
   String get agentsMayUsePeopleSOwn =>
@@ -1184,7 +1184,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get peopleConnectTheirOwnGmailAnd =>
-      'مردم Gmail و تقویم خودشان را با این کلاینت OAuth وصل می‌کنند. عامل‌هایشان برای اولویت‌بندی و خلاصهٔ صبحگاهی می‌خوانند، پاسخ پیش‌نویس می‌کنند و پیش از ارسال می‌پرسند.';
+      'مردم Gmail و تقویم خودشان را با این کلاینت OAuth وصل می‌کنند. عامل‌هایشان برای اولویت‌بندی و خلاصه‌ی صبحگاهی می‌خوانند، پاسخ پیش‌نویس می‌کنند و پیش از ارسال می‌پرسند.';
 
   @override
   String get talkingToAFakeGoogleDecillion =>
@@ -1209,18 +1209,18 @@ class AppLocalizationsFa extends AppLocalizations {
       'تا زمانی که آن را روشن نکنید و یک کلاینت ذخیره نکنید، پنهان است.';
 
   @override
-  String get clientId2 => 'شناسهٔ کلاینت';
+  String get clientId2 => 'شناسه‌ی کلاینت';
 
   @override
   String get savedLeaveEmptyToKeepIt =>
       'ذخیره شد. برای نگه داشتن، خالی بگذارید.';
 
   @override
-  String get saveGoogle => 'ذخیرهٔ گوگل';
+  String get saveGoogle => 'ذخیره‌ی گوگل';
 
   @override
   String get peopleLinkTheirTelegramSlackTeams =>
-      'مردم تلگرام، اسلک، تیمز یا شمارهٔ تلفن خود را در «تنظیمات ← اتصال‌ها» وصل می‌کنند و سپس همان‌جا با عامل‌هایشان گفتگو می‌کنند، به تأییدها پاسخ می‌دهند و خلاصهٔ خود را می‌گیرند.';
+      'مردم تلگرام، اسلک، تیمز یا شماره‌ی تلفن خود را در «تنظیمات ← اتصال‌ها» وصل می‌کنند و سپس همان‌جا با عامل‌هایشان گفتگو می‌کنند، به تأییدها پاسخ می‌دهند و خلاصه‌ی خود را می‌گیرند.';
 
   @override
   String theBotIsSetUpIn(Object app_id) {
@@ -1229,7 +1229,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get setDecillionTelegramBotTokenDecillion =>
-      'برای ارائهٔ تلگرام، DECILLION_TELEGRAM_BOT_TOKEN، DECILLION_TELEGRAM_BOT_USERNAME و DECILLION_TELEGRAM_WEBHOOK_SECRET را روی گره تنظیم کنید.';
+      'برای ارائه‌ی تلگرام، DECILLION_TELEGRAM_BOT_TOKEN، DECILLION_TELEGRAM_BOT_USERNAME و DECILLION_TELEGRAM_WEBHOOK_SECRET را روی گره تنظیم کنید.';
 
   @override
   String get onLabel => 'روشن';
@@ -1249,14 +1249,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get interactivityUrl => 'نشانی تعامل';
 
   @override
-  String get messagingEndpoint => 'نقطهٔ پایانی پیام‌رسانی';
+  String get messagingEndpoint => 'نقطه‌ی پایانی پیام‌رسانی';
 
   @override
   String get incomingMessageWebhook => 'وب‌هوک پیام ورودی';
 
   @override
   String save2(Object value) {
-    return 'ذخیرهٔ $value';
+    return 'ذخیره‌ی $value';
   }
 
   @override
@@ -1268,7 +1268,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get connectorHubsBringHundredsOfApps =>
-      'مراکز اتصال با یک سرور MCP صدها برنامه را می‌آورند. کلید گره با هر فراخوانی، همراه با شناسهٔ هر فرد فرستاده می‌شود تا همه از حساب‌های متصل خودشان استفاده کنند.';
+      'مراکز اتصال با یک سرور MCP صدها برنامه را می‌آورند. کلید گره با هر فراخوانی، همراه با شناسه‌ی هر فرد فرستاده می‌شود تا همه از حساب‌های متصل خودشان استفاده کنند.';
 
   @override
   String get noConnectorHubs => 'هیچ مرکز اتصالی نیست';
@@ -1282,7 +1282,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get openidConnectProvidersOktaEntraId =>
-      'ارائه‌دهندگان OpenID Connect (Okta، Entra ID، Google Workspace، Keycloak…). افراد دامنه‌های ایمیل یک ارائه‌دهنده از طریق آن وارد می‌شوند؛ با گزینهٔ «الزامی»، فقط از طریق آن.';
+      'ارائه‌دهندگان OpenID Connect (Okta، Entra ID، Google Workspace، Keycloak…). افراد دامنه‌های ایمیل یک ارائه‌دهنده از طریق آن وارد می‌شوند؛ با گزینه‌ی «الزامی»، فقط از طریق آن.';
 
   @override
   String get redirectUriRegisterItWithThe =>
@@ -1290,7 +1290,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get addAnOpenidConnectProviderSo =>
-      'یک ارائه‌دهندهٔ OpenID Connect اضافه کنید تا مردم با دایرکتوری شما وارد شوند.';
+      'یک ارائه‌دهنده‌ی OpenID Connect اضافه کنید تا مردم با دایرکتوری شما وارد شوند.';
 
   @override
   String get addAProvider => 'افزودن ارائه‌دهنده';
@@ -1301,13 +1301,14 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get slug => 'شناسهٔ کوتاه';
+  String get slug => 'شناسه‌ی کوتاه';
 
   @override
-  String get shortIdEGOkta => 'شناسهٔ کوتاه، مثلاً okta';
+  String get shortIdEGOkta => 'شناسه‌ی کوتاه، مثلاً okta';
 
   @override
-  String get nameShownOnTheSignIn => 'نامی که روی دکمهٔ ورود نمایش داده می‌شود';
+  String get nameShownOnTheSignIn =>
+      'نامی که روی دکمه‌ی ورود نمایش داده می‌شود';
 
   @override
   String get issuerUrl => 'نشانی صادرکننده';
@@ -1342,7 +1343,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get offerThisProviderOnTheSign =>
-      'این ارائه‌دهنده را در صفحهٔ ورود پیشنهاد دهید.';
+      'این ارائه‌دهنده را در صفحه‌ی ورود پیشنهاد دهید.';
 
   @override
   String get scimToken => 'توکن SCIM';
@@ -1365,7 +1366,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get yourIdentityProviderCreatesUpdatesAnd =>
-      'ارائه‌دهندهٔ هویت شما افراد را اینجا می‌سازد، به‌روز می‌کند و خارج می‌کند. خارج کردن، حساب را غیرفعال می‌کند، نشست‌ها را پایان می‌دهد، اتصال‌ها را باطل و رایانه‌ها را متوقف می‌کند.';
+      'ارائه‌دهنده‌ی هویت شما افراد را اینجا می‌سازد، به‌روز می‌کند و خارج می‌کند. خارج کردن، حساب را غیرفعال می‌کند، نشست‌ها را پایان می‌دهد، اتصال‌ها را باطل و رایانه‌ها را متوقف می‌کند.';
 
   @override
   String get newToken => 'توکن تازه';
@@ -1382,14 +1383,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get peopleArePlacedInTheirOrganization =>
-      'افراد بر اساس دامنهٔ ایمیل در سازمان خود قرار می‌گیرند و پروژهٔ آن را به اشتراک می‌گذارند.';
+      'افراد بر اساس دامنه‌ی ایمیل در سازمان خود قرار می‌گیرند و پروژه‌ی آن را به اشتراک می‌گذارند.';
 
   @override
   String get noOrganizations => 'سازمانی نیست';
 
   @override
   String get addOneSoPeopleLandIn =>
-      'یکی اضافه کنید تا مردم بر اساس دامنهٔ ایمیل وارد یک پروژهٔ مشترک شوند.';
+      'یکی اضافه کنید تا مردم بر اساس دامنه‌ی ایمیل وارد یک پروژه‌ی مشترک شوند.';
 
   @override
   String get workloadIdentitySpiffe => 'هویت بار کاری (SPIFFE)';
@@ -1399,13 +1400,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'زمان اجرای عامل پیش از اجرای فراخوانی‌هایش با یک JWT-SVID هویت خود را ثابت می‌کند.';
 
   @override
-  String get trustDomain => 'دامنهٔ اعتماد';
+  String get trustDomain => 'دامنه‌ی اعتماد';
 
   @override
   String get eGBuddyInternal => 'مثلاً buddy.internal';
 
   @override
-  String get jwksBundleUrl => 'نشانی بستهٔ JWKS';
+  String get jwksBundleUrl => 'نشانی بسته‌ی JWKS';
 
   @override
   String get eGHttpSpireOidc8008 => 'مثلاً http://spire-oidc:8008/keys';
@@ -1424,7 +1425,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get optionalForNow => 'فعلاً اختیاری است.';
 
   @override
-  String get saveDirectorySettings => 'ذخیرهٔ تنظیمات دایرکتوری';
+  String get saveDirectorySettings => 'ذخیره‌ی تنظیمات دایرکتوری';
 
   @override
   String get peopleFromTheDirectory => 'افراد دایرکتوری';
@@ -1443,7 +1444,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get accountsAppearHereOnceYourIdentity =>
-      'وقتی ارائه‌دهندهٔ هویت شما حساب‌ها را همگام کند، اینجا نمایش داده می‌شوند.';
+      'وقتی ارائه‌دهنده‌ی هویت شما حساب‌ها را همگام کند، اینجا نمایش داده می‌شوند.';
 
   @override
   String offboard(Object user_name) {
@@ -1529,7 +1530,7 @@ class AppLocalizationsFa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String integer3String = integer3NumberFormat.format(integer3);
 
-    return '$integerString افزوده · $integer2String به‌روز · $integer3String بدون تغییر، با قیمت Vercel به‌علاوهٔ $compactDecimal٪.';
+    return '$integerString افزوده · $integer2String به‌روز · $integer3String بدون تغییر، با قیمت Vercel به‌علاوه‌ی $compactDecimal٪.';
   }
 
   @override
@@ -1595,11 +1596,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get agentsMakeImagesThroughThePlatform =>
-      'عامل‌ها تصویر را از طریق تابع تصویر پلتفرم می‌سازند، نه با مدل گفتگوی خودشان؛ پس هر عاملی می‌تواند تصویر بسازد. برای عرضهٔ یک مدل اینجا، آن را در صفحهٔ مدل‌ها «تصویر» علامت بزنید.';
+      'عامل‌ها تصویر را از طریق تابع تصویر پلتفرم می‌سازند، نه با مدل گفتگوی خودشان؛ پس هر عاملی می‌تواند تصویر بسازد. برای عرضه‌ی یک مدل اینجا، آن را در صفحه‌ی مدل‌ها «تصویر» علامت بزنید.';
 
   @override
   String get imagesAreMadeWithTheModel =>
-      'تصاویر با مدل زیر ساخته می‌شوند و با قیمت‌های آن در صفحهٔ مدل‌ها محاسبه می‌شوند.';
+      'تصاویر با مدل زیر ساخته می‌شوند و با قیمت‌های آن در صفحه‌ی مدل‌ها محاسبه می‌شوند.';
 
   @override
   String get pickAProviderAndModelBelow2 =>
@@ -1613,11 +1614,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get powersTalkOnTheHomeDecillion =>
-      'گفتگوی صوتی را در برگهٔ دستیار Decillion صفحهٔ اصلی راه می‌اندازد: میکروفون ← رونویسی ← دستیار Decillion ← گفتار. deploy/voice (Parakeet V3 + Kokoro) را به‌عنوان یک ارائه‌دهندهٔ سازگار با OpenAI اجرا کنید، مدل‌هایش را «گفتار» و «رونویسی» علامت بزنید و سپس نقش‌های زیر را فعال کنید.';
+      'گفتگوی صوتی را در برگه‌ی دستیار Decillion صفحه‌ی اصلی راه می‌اندازد: میکروفون ← رونویسی ← دستیار Decillion ← گفتار. deploy/voice (Parakeet V3 + Kokoro) را به‌عنوان یک ارائه‌دهنده‌ی سازگار با OpenAI اجرا کنید، مدل‌هایش را «گفتار» و «رونویسی» علامت بزنید و سپس نقش‌های زیر را فعال کنید.';
 
   @override
   String get noEnabledLlmProviderWithAn =>
-      'هنوز هیچ ارائه‌دهندهٔ LLM فعال با کلید API نیست. ابتدا یکی را در «هوش مصنوعی › ارائه‌دهندگان» اضافه کنید.';
+      'هنوز هیچ ارائه‌دهنده‌ی LLM فعال با کلید API نیست. ابتدا یکی را در «هوش مصنوعی › ارائه‌دهندگان» اضافه کنید.';
 
   @override
   String get eachRoleNeedsAModelMarked =>
@@ -1628,14 +1629,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get turnsThePersonSSpokenAudio =>
-      'صدای گفتاری فرد را پیش از پاسخ دستیار Decillion به متن تبدیل می‌کند. در صفحهٔ مدل‌ها یک مدل را «رونویسی» علامت بزنید (مثلاً parakeet-tdt-0.6b-v3).';
+      'صدای گفتاری فرد را پیش از پاسخ دستیار Decillion به متن تبدیل می‌کند. در صفحه‌ی مدل‌ها یک مدل را «رونویسی» علامت بزنید (مثلاً parakeet-tdt-0.6b-v3).';
 
   @override
   String get speechTts => 'گفتار (TTS)';
 
   @override
   String get speaksBuddySReplyAloudMark =>
-      'پاسخ بادی را با صدای بلند می‌خواند. در صفحهٔ مدل‌ها یک مدل را «گفتار» علامت بزنید (مثلاً kokoro). نام صدا (اختیاری) به ارائه‌دهنده ارسال می‌شود.';
+      'پاسخ بادی را با صدای بلند می‌خواند. در صفحه‌ی مدل‌ها یک مدل را «گفتار» علامت بزنید (مثلاً kokoro). نام صدا (اختیاری) به ارائه‌دهنده ارسال می‌شود.';
 
   @override
   String get liveRealtime => 'زنده (بلادرنگ)';
@@ -1667,7 +1668,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get thisProviderOffersNoModelFor =>
-      'این ارائه‌دهنده هنوز مدلی برای این منظور ندارد. در صفحهٔ مدل‌ها یکی را برای آن علامت بزنید.';
+      'این ارائه‌دهنده هنوز مدلی برای این منظور ندارد. در صفحه‌ی مدل‌ها یکی را برای آن علامت بزنید.';
 
   @override
   String get memoryChatModel => 'مدل گفتگوی حافظه';
@@ -1681,18 +1682,18 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get turnsMemoriesIntoVectorsSoAgents =>
-      'حافظه‌ها را به بردار تبدیل می‌کند تا عامل‌ها زمینهٔ مرتبط را از روی معنا پیدا کنند. تغییر آن، نمایهٔ همهٔ پروژه‌ها را دوباره می‌سازد.';
+      'حافظه‌ها را به بردار تبدیل می‌کند تا عامل‌ها زمینه‌ی مرتبط را از روی معنا پیدا کنند. تغییر آن، نمایه‌ی همه‌ی پروژه‌ها را دوباره می‌سازد.';
 
   @override
   String get projectsPayForMemoryTokenUse =>
-      'پروژه‌ها هزینهٔ توکن حافظه را با قیمت مدل‌های تنظیم‌شده در صفحهٔ مدل‌ها می‌پردازند و از بودجهٔ پروژه کسر می‌شود.';
+      'پروژه‌ها هزینه‌ی توکن حافظه را با قیمت مدل‌های تنظیم‌شده در صفحه‌ی مدل‌ها می‌پردازند و از بودجه‌ی پروژه کسر می‌شود.';
 
   @override
-  String get reIndexEveryProject => 'نمایهٔ همهٔ پروژه‌ها دوباره ساخته شود؟';
+  String get reIndexEveryProject => 'نمایه‌ی همه‌ی پروژه‌ها دوباره ساخته شود؟';
 
   @override
   String get changingTheEmbeddingModelRebuildsEvery =>
-      'تغییر مدل تعبیه، نمایهٔ حافظهٔ همهٔ پروژه‌ها را دوباره می‌سازد. تا پایان کار، بازیابی کندتر است.';
+      'تغییر مدل تعبیه، نمایه‌ی حافظه‌ی همه‌ی پروژه‌ها را دوباره می‌سازد. تا پایان کار، بازیابی کندتر است.';
 
   @override
   String get changeModel => 'تغییر مدل';
@@ -1823,10 +1824,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get list => 'فهرست';
 
   @override
-  String get authorizationEndpointOptional => 'نقطهٔ پایانی مجوز (اختیاری)';
+  String get authorizationEndpointOptional => 'نقطه‌ی پایانی مجوز (اختیاری)';
 
   @override
-  String get tokenEndpointOptional => 'نقطهٔ پایانی توکن (اختیاری)';
+  String get tokenEndpointOptional => 'نقطه‌ی پایانی توکن (اختیاری)';
 
   @override
   String get scopesOptional => 'دامنه‌ها (اختیاری)';
@@ -1983,7 +1984,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itIsShownOnlyThisOnce =>
-      'فقط همین یک‌بار نمایش داده می‌شود. آن را به شریک بدهید؛ فقط چهار نویسهٔ آخر آن نگه داشته می‌شود.';
+      'فقط همین یک‌بار نمایش داده می‌شود. آن را به شریک بدهید؛ فقط چهار نویسه‌ی آخر آن نگه داشته می‌شود.';
 
   @override
   String revoke2(Object name) {
@@ -2009,7 +2010,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get reCheckTheDeploymentToLoad =>
-      'برای بارگیری بررسی‌های زندهٔ پیکربندی، استقرار را دوباره بررسی کنید.';
+      'برای بارگیری بررسی‌های زنده‌ی پیکربندی، استقرار را دوباره بررسی کنید.';
 
   @override
   String checkedSecretsAreNeverShownOnly(Object date) {
@@ -2087,7 +2088,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get thisNodeIsNotFederatedWith =>
-      'این گره با گرهٔ دیگری فدره نشده است.';
+      'این گره با گره‌ی دیگری فدره نشده است.';
 
   @override
   String lastSeen(Object value, Object date) {
@@ -2210,7 +2211,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noProjectComputerIsRunningRight =>
-      'اکنون هیچ رایانهٔ پروژه‌ای در حال اجرا نیست.';
+      'اکنون هیچ رایانه‌ی پروژه‌ای در حال اجرا نیست.';
 
   @override
   String get terminateThisMachine => 'این ماشین خاتمه یابد؟';
@@ -2224,7 +2225,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get volumes => 'حجم‌ها';
 
   @override
-  String get holdingAProjectSFiles => 'نگه‌دارندهٔ فایل‌های یک پروژه';
+  String get holdingAProjectSFiles => 'نگه‌دارنده‌ی فایل‌های یک پروژه';
 
   @override
   String get withNoProject => 'بدون پروژه';
@@ -2268,7 +2269,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get tapACategoryBelowToTurn =>
-      'برای روشن یا خاموش کردن، روی یک دستهٔ زیر بزنید.';
+      'برای روشن یا خاموش کردن، روی یک دسته‌ی زیر بزنید.';
 
   @override
   String get custom => 'سفارشی';
@@ -2288,17 +2289,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noCustomCategoriesYetAddOne =>
-      'هنوز دستهٔ سفارشی نیست. برای حوزه‌ای که گره شما خدمت می‌دهد یکی اضافه کنید.';
+      'هنوز دسته‌ی سفارشی نیست. برای حوزه‌ای که گره شما خدمت می‌دهد یکی اضافه کنید.';
 
   @override
-  String get noCustomCategoryMatches => 'هیچ دستهٔ سفارشی مطابقت ندارد.';
+  String get noCustomCategoryMatches => 'هیچ دسته‌ی سفارشی مطابقت ندارد.';
 
   @override
   String get eGRealEstate => 'مثلاً املاک';
 
   @override
   String get enterTheProviderModelIdAnd =>
-      'شناسهٔ مدل ارائه‌دهنده و قیمت‌های دلاری معتبر (تا شش رقم اعشار) را وارد کنید.';
+      'شناسه‌ی مدل ارائه‌دهنده و قیمت‌های دلاری معتبر (تا شش رقم اعشار) را وارد کنید.';
 
   @override
   String aDollarAmountEG0(Object quoted) {
@@ -2329,7 +2330,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get makesImagesTheNodeSImage =>
-      'تصویر می‌سازد: مدل تصویر گره و API توسعه‌دهنده. قیمت‌گذاری به‌ازای هر تصویر، بر پایهٔ توکن‌ها یا هر دو.';
+      'تصویر می‌سازد: مدل تصویر گره و API توسعه‌دهنده. قیمت‌گذاری به‌ازای هر تصویر، بر پایه‌ی توکن‌ها یا هر دو.';
 
   @override
   String get makesVideosForTheDeveloperApi =>
@@ -2353,7 +2354,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String importedFromAtItsPriceTyping(Object source, Object compactDecimal) {
-    return 'واردشده از $source با قیمت آن به‌علاوهٔ $compactDecimal٪. نوشتن قیمت در اینجا آن را دستی تعیین می‌کند.';
+    return 'واردشده از $source با قیمت آن به‌علاوه‌ی $compactDecimal٪. نوشتن قیمت در اینجا آن را دستی تعیین می‌کند.';
   }
 
   @override
@@ -2396,17 +2397,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get enterAMarkupBetween0And =>
-      'حاشیهٔ سودی بین ۰ تا ۱۰۰۰ درصد وارد کنید، مثلاً ۲۰.';
+      'حاشیه‌ی سودی بین ۰ تا ۱۰۰۰ درصد وارد کنید، مثلاً ۲۰.';
 
   @override
   String get bringsVercelAiGatewaySModels =>
-      'مدل‌های Vercel AI Gateway را با قیمت Vercel به‌علاوهٔ حاشیهٔ سود شما وارد می‌کند. وارد کردن دوباره آن‌ها را سر جایشان به‌روز می‌کند؛ قیمت‌هایی که دستی نوشته‌اید می‌مانند.';
+      'مدل‌های Vercel AI Gateway را با قیمت Vercel به‌علاوه‌ی حاشیه‌ی سود شما وارد می‌کند. وارد کردن دوباره آن‌ها را سر جایشان به‌روز می‌کند؛ قیمت‌هایی که دستی نوشته‌اید می‌مانند.';
 
   @override
   String get into => 'در';
 
   @override
-  String get markup => 'حاشیهٔ سود';
+  String get markup => 'حاشیه‌ی سود';
 
   @override
   String get importLabel => 'وارد کردن';
@@ -2434,7 +2435,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get agentTime => 'زمان عامل';
 
   @override
-  String get projectComputer => 'رایانهٔ پروژه';
+  String get projectComputer => 'رایانه‌ی پروژه';
 
   @override
   String get anHourOfBusyWorkCosts => 'یک ساعت کار فشرده برای کاربر هزینه دارد';
@@ -2459,7 +2460,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get whileOneRuns => 'هنگام اجرای یکی';
 
   @override
-  String get developerStorage => 'فضای ذخیرهٔ توسعه‌دهنده';
+  String get developerStorage => 'فضای ذخیره‌ی توسعه‌دهنده';
 
   @override
   String get whatADeveloperApiOrganizationPays =>
@@ -2489,7 +2490,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get chargeExtraForEachVcpuGb =>
-      'برای هر vCPU، هر گیگابایت RAM و هر گیگابایت دیسک هزینهٔ بیشتری بگیرید. خاموش یعنی قیمت ثابت.';
+      'برای هر vCPU، هر گیگابایت RAM و هر گیگابایت دیسک هزینه‌ی بیشتری بگیرید. خاموش یعنی قیمت ثابت.';
 
   @override
   String get extraCreditsPerMinutePerUnit =>
@@ -2517,17 +2518,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get fromTheIdleReserveThroughThe =>
-      'از ذخیرهٔ بیکاری، تا اندازهٔ صورتحساب، تا سقف جهش.';
+      'از ذخیره‌ی بیکاری، تا اندازه‌ی صورتحساب، تا سقف جهش.';
 
   @override
-  String get billedSize => 'اندازهٔ صورتحساب';
+  String get billedSize => 'اندازه‌ی صورتحساب';
 
   @override
   String get whatAProjectSComputerIs =>
-      'قیمت فروش و پیکربندی ساخت رایانهٔ یک پروژه.';
+      'قیمت فروش و پیکربندی ساخت رایانه‌ی یک پروژه.';
 
   @override
-  String get idleReserve => 'ذخیرهٔ بیکاری';
+  String get idleReserve => 'ذخیره‌ی بیکاری';
 
   @override
   String get theShareGuaranteedAndBilledWhile =>
@@ -2538,14 +2539,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theMostABusyComputerCan =>
-      'بیشترین مقداری که یک رایانهٔ پرمشغله می‌تواند مصرف کند.';
+      'بیشترین مقداری که یک رایانه‌ی پرمشغله می‌تواند مصرف کند.';
 
   @override
   String get timeLimits => 'محدودیت‌های زمانی';
 
   @override
   String get whenAnIdleComputerIsStopped =>
-      'زمان توقف رایانهٔ بیکار نزد ارائه‌دهنده، بیشترین مدت اجرای هر رایانه و بیشترین زمان یک فرمان.';
+      'زمان توقف رایانه‌ی بیکار نزد ارائه‌دهنده، بیشترین مدت اجرای هر رایانه و بیشترین زمان یک فرمان.';
 
   @override
   String get stopWhenIdleFor => 'توقف پس از بیکاری به مدت';
@@ -2621,7 +2622,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get addedToEveryAgentSInstructions =>
-      'به دستورالعمل هر عامل افزوده می‌شود. کوتاه نگه دارید — هر نوبت هزینهٔ این توکن‌ها را می‌پردازد. خالی یعنی هیچ.';
+      'به دستورالعمل هر عامل افزوده می‌شود. کوتاه نگه دارید — هر نوبت هزینه‌ی این توکن‌ها را می‌پردازد. خالی یعنی هیچ.';
 
   @override
   String get quickAdd => 'افزودن سریع';
@@ -2714,10 +2715,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get joined => 'عضویت';
 
   @override
-  String get userId => 'شناسهٔ کاربر';
+  String get userId => 'شناسه‌ی کاربر';
 
   @override
-  String get allowSignIn => 'اجازهٔ ورود';
+  String get allowSignIn => 'اجازه‌ی ورود';
 
   @override
   String get blockSignIn => 'مسدود کردن ورود';
@@ -2764,13 +2765,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get updated2 => 'به‌روزشده';
 
   @override
-  String get projectId2 => 'شناسهٔ پروژه';
+  String get projectId2 => 'شناسه‌ی پروژه';
 
   @override
   String get computer => 'رایانه';
 
   @override
-  String get providerId2 => 'شناسهٔ ارائه‌دهنده';
+  String get providerId2 => 'شناسه‌ی ارائه‌دهنده';
 
   @override
   String get lastActive => 'آخرین فعالیت';
@@ -2842,10 +2843,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theAgentsMemoryIsChargedTo =>
-      'هزینهٔ حافظهٔ عامل‌ها به‌صورت دسته‌ای و جدا از هر اجرا از پروژه کسر می‌شود.';
+      'هزینه‌ی حافظه‌ی عامل‌ها به‌صورت دسته‌ای و جدا از هر اجرا از پروژه کسر می‌شود.';
 
   @override
-  String get noMemoryChargesYet => 'هنوز هزینهٔ حافظه‌ای نیست.';
+  String get noMemoryChargesYet => 'هنوز هزینه‌ی حافظه‌ای نیست.';
 
   @override
   String get tokens => 'توکن‌ها';
@@ -2889,7 +2890,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get chooseTheAdminsSpace => 'فضای مدیران را انتخاب کنید';
 
   @override
-  String get searchTitleIdOrOwnerHandle => 'جستجوی عنوان، شناسه یا شناسهٔ مالک';
+  String get searchTitleIdOrOwnerHandle =>
+      'جستجوی عنوان، شناسه یا شناسه‌ی مالک';
 
   @override
   String get noProjectsCreatedYet => 'هنوز پروژه‌ای ساخته نشده است.';
@@ -2927,7 +2929,7 @@ class AppLocalizationsFa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String integer2String = integer2NumberFormat.format(integer2);
 
-    return '$integerString کلید · $integer2String رایانهٔ در حال اجرا · $bytes ذخیره‌شده';
+    return '$integerString کلید · $integer2String رایانه‌ی در حال اجرا · $bytes ذخیره‌شده';
   }
 
   @override
@@ -3234,7 +3236,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get payCreatorsExternallyThenRecordThe =>
-      'سازندگان را بیرونی پرداخت کنید و سپس تأییدیهٔ ارائه‌دهنده را اینجا ثبت کنید.';
+      'سازندگان را بیرونی پرداخت کنید و سپس تأییدیه‌ی ارائه‌دهنده را اینجا ثبت کنید.';
 
   @override
   String get noPayouts => 'تسویه‌ای نیست';
@@ -3247,7 +3249,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get destination => 'مقصد';
 
   @override
-  String get requestId => 'شناسهٔ درخواست';
+  String get requestId => 'شناسه‌ی درخواست';
 
   @override
   String get rejectAndReturnFunds => 'رد کردن و بازگرداندن وجه';
@@ -3269,7 +3271,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get whatEveryAgentOnThisNode =>
-      'آنچه همهٔ عامل‌های این گره بر آن اجرا می‌شوند. حافظه، اتاق‌ها و کار آن‌ها دست‌نخورده می‌ماند؛ هر عامل در نوبت بعدی خود منتقل می‌شود.';
+      'آنچه همه‌ی عامل‌های این گره بر آن اجرا می‌شوند. حافظه، اتاق‌ها و کار آن‌ها دست‌نخورده می‌ماند؛ هر عامل در نوبت بعدی خود منتقل می‌شود.';
 
   @override
   String get nothingToShow2 => 'چیزی برای نمایش نیست.';
@@ -3313,7 +3315,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get agentRuns => 'اجرای عامل‌ها';
 
   @override
-  String get turnsAcrossAllProjects => 'نوبت‌ها در همهٔ پروژه‌ها';
+  String get turnsAcrossAllProjects => 'نوبت‌ها در همه‌ی پروژه‌ها';
 
   @override
   String get deploymentChecks => 'بررسی‌های استقرار';
@@ -3359,7 +3361,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get searchNameHandleEmailOrUser =>
-      'جستجوی نام، شناسه، ایمیل یا شناسهٔ کاربر';
+      'جستجوی نام، شناسه، ایمیل یا شناسه‌ی کاربر';
 
   @override
   String get everyone => 'همه';
@@ -3418,7 +3420,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String totalAcrossProjects(Object credits) {
-    return 'مجموع $credits در همهٔ پروژه‌ها';
+    return 'مجموع $credits در همه‌ی پروژه‌ها';
   }
 
   @override
@@ -3429,7 +3431,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get sortProjects => 'مرتب‌سازی پروژه‌ها';
 
   @override
-  String get allProjects => 'همهٔ پروژه‌ها';
+  String get allProjects => 'همه‌ی پروژه‌ها';
 
   @override
   String get asleep => 'خواب';
@@ -3454,11 +3456,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get everyPlatformAdminIsAddedTo =>
-      'هر مدیر پلتفرم به‌طور خودکار به این پروژه افزوده می‌شود، اکنون و هر زمان که کسی مدیر شود. عامل‌ها و برنامه‌های آن می‌توانند هنگام کار برای یک مدیر، پایگاه دادهٔ پلتفرم را بخوانند.';
+      'هر مدیر پلتفرم به‌طور خودکار به این پروژه افزوده می‌شود، اکنون و هر زمان که کسی مدیر شود. عامل‌ها و برنامه‌های آن می‌توانند هنگام کار برای یک مدیر، پایگاه داده‌ی پلتفرم را بخوانند.';
 
   @override
   String get theChosenProjectWasDeletedChoose =>
-      'پروژهٔ انتخاب‌شده حذف شده بود. پروژهٔ دیگری انتخاب کنید.';
+      'پروژه‌ی انتخاب‌شده حذف شده بود. پروژه‌ی دیگری انتخاب کنید.';
 
   @override
   String get noProjectChosenAdminsAreNot =>
@@ -3487,7 +3489,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get shown => 'نمایش‌داده‌شده';
 
   @override
-  String get everyReport => 'همهٔ گزارش‌ها';
+  String get everyReport => 'همه‌ی گزارش‌ها';
 
   @override
   String reports(Object status) {
@@ -3510,7 +3512,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String aboutBy(Object person, Object person2, Object date) {
-    return 'دربارهٔ $person · توسط $person2 · $date';
+    return 'درباره‌ی $person · توسط $person2 · $date';
   }
 
   @override
@@ -3617,11 +3619,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theAccountItsSignInAnd =>
-      'حساب، ورود و نمایهٔ آن حذف می‌شود. پروژه‌هایی که مالک آن است مالکشان را از دست می‌دهند. این کار بازگشت‌پذیر نیست.';
+      'حساب، ورود و نمایه‌ی آن حذف می‌شود. پروژه‌هایی که مالک آن است مالکشان را از دست می‌دهند. این کار بازگشت‌پذیر نیست.';
 
   @override
   String get itsRoomsFilesMachineAndVolume =>
-      'اتاق‌ها، فایل‌ها، ماشین و حجم آن برای همهٔ اعضا حذف می‌شود. این کار بازگشت‌پذیر نیست.';
+      'اتاق‌ها، فایل‌ها، ماشین و حجم آن برای همه‌ی اعضا حذف می‌شود. این کار بازگشت‌پذیر نیست.';
 
   @override
   String get projectsUsingItLoseItAnd =>
@@ -3754,7 +3756,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'هویت، نقش و دسترسی. فقط آنچه تغییر دهید ذخیره می‌شود.';
 
   @override
-  String get saveChanges => 'ذخیرهٔ تغییرات';
+  String get saveChanges => 'ذخیره‌ی تغییرات';
 
   @override
   String get firstName => 'نام';
@@ -3774,7 +3776,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get fullAccessToThisConsoleEvery =>
-      'دسترسی کامل به این کنسول، همهٔ پروژه‌ها و پول گره.';
+      'دسترسی کامل به این کنسول، همه‌ی پروژه‌ها و پول گره.';
 
   @override
   String get access => 'دسترسی';
@@ -3842,10 +3844,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get unusedGrantedCreditsDisappearAfterThis =>
-      'اعتبار اهداشدهٔ مصرف‌نشده پس از این تاریخ از بین می‌رود.';
+      'اعتبار اهداشده‌ی مصرف‌نشده پس از این تاریخ از بین می‌رود.';
 
   @override
-  String get projectBudget => 'بودجهٔ پروژه';
+  String get projectBudget => 'بودجه‌ی پروژه';
 
   @override
   String get workStopsWhenTheProjectHas =>
@@ -3855,7 +3857,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get removeLimit => 'برداشتن محدودیت';
 
   @override
-  String get saveBudget => 'ذخیرهٔ بودجه';
+  String get saveBudget => 'ذخیره‌ی بودجه';
 
   @override
   String get spendingLimit => 'سقف مصرف';
@@ -3901,11 +3903,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get rejected => 'ردشده';
 
   @override
-  String get transferReference => 'شمارهٔ ارجاع انتقال';
+  String get transferReference => 'شماره‌ی ارجاع انتقال';
 
   @override
   String get theConfirmationNumberFromYourBank =>
-      'شمارهٔ تأییدیه از بانک یا ارائه‌دهندهٔ پرداخت شما.';
+      'شماره‌ی تأییدیه از بانک یا ارائه‌دهنده‌ی پرداخت شما.';
 
   @override
   String get why => 'چرا';
@@ -3925,7 +3927,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itsNameHowItWorksThe =>
-      'نام آن، شیوهٔ کارکرد، مدلی که با آن فکر می‌کند و هزینهٔ هر دقیقه.';
+      'نام آن، شیوه‌ی کارکرد، مدلی که با آن فکر می‌کند و هزینه‌ی هر دقیقه.';
 
   @override
   String get itsNameAndWhatItCosts => 'نام آن و هزینه‌اش در هر دقیقه استفاده.';
@@ -3965,7 +3967,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noLlmProviderIsEnabledYet =>
-      'هنوز هیچ ارائه‌دهندهٔ LLM فعال نیست. یکی را در «هوش مصنوعی › ارائه‌دهندگان» اضافه کنید و سپس مدل را اینجا برگزینید.';
+      'هنوز هیچ ارائه‌دهنده‌ی LLM فعال نیست. یکی را در «هوش مصنوعی › ارائه‌دهندگان» اضافه کنید و سپس مدل را اینجا برگزینید.';
 
   @override
   String get pickAProviderFirstOrKeep =>
@@ -4000,7 +4002,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String howThisAppearsToPeopleBrowsing(Object type) {
-    return 'چگونگی نمایش این $type برای کسانی که مرور می‌کنند و هزینهٔ افزودن آن.';
+    return 'چگونگی نمایش این $type برای کسانی که مرور می‌کنند و هزینه‌ی افزودن آن.';
   }
 
   @override
@@ -4053,7 +4055,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get anAppServedByAnMcp =>
-      'برنامه‌ای که توسط یک سرور MCP ارائه می‌شود. با اعتبارنامهٔ مشترک، گره پیش از ذخیره بررسی می‌کند که پاسخ می‌دهد.';
+      'برنامه‌ای که توسط یک سرور MCP ارائه می‌شود. با اعتبارنامه‌ی مشترک، گره پیش از ذخیره بررسی می‌کند که پاسخ می‌دهد.';
 
   @override
   String get addApp => 'افزودن برنامه';
@@ -4148,7 +4150,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get appsMcpServersAndWhatThey =>
-      'برنامه‌ها، سرورهای MCP و هزینهٔ آن‌ها';
+      'برنامه‌ها، سرورهای MCP و هزینه‌ی آن‌ها';
 
   @override
   String get connectorApps => 'برنامه‌های اتصال‌دهنده';
@@ -4241,7 +4243,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get whatAgentsMayDoAskAbout =>
-      'آنچه عامل‌ها می‌توانند انجام دهند، دربارهٔ آن بپرسند یا هرگز انجام ندهند';
+      'آنچه عامل‌ها می‌توانند انجام دهند، درباره‌ی آن بپرسند یا هرگز انجام ندهند';
 
   @override
   String get audit => 'ممیزی';
@@ -4326,7 +4328,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get whatEveryAgentOnThisNode2 =>
-      'آنچه هر عامل روی این گره بر پایهٔ آن اجرا می‌شود';
+      'آنچه هر عامل روی این گره بر پایه‌ی آن اجرا می‌شود';
 
   @override
   String get settingsAgentInstructions => 'تنظیمات · دستورالعمل‌های عامل';
@@ -4350,7 +4352,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get changesApplyToItsNextConversation =>
-      'تغییرات در گفتگوی بعدی آن اعمال می‌شود؛ رایانهٔ آن با تغییرات دوباره ساخته می‌شود.';
+      'تغییرات در گفتگوی بعدی آن اعمال می‌شود؛ رایانه‌ی آن با تغییرات دوباره ساخته می‌شود.';
 
   @override
   String get anAssistantThatWorksInYour =>
@@ -4411,7 +4413,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noLlmProviderIsConfiguredOn =>
-      'هنوز ارائه‌دهندهٔ LLM در این گره پیکربندی نشده است. مدیر گره باید یکی را در «کنسول مدیریت ← LLM» اضافه کند.';
+      'هنوز ارائه‌دهنده‌ی LLM در این گره پیکربندی نشده است. مدیر گره باید یکی را در «کنسول مدیریت ← LLM» اضافه کند.';
 
   @override
   String inputOutputPer1mTokens(
@@ -4422,11 +4424,11 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get computerSize => 'اندازهٔ رایانه';
+  String get computerSize => 'اندازه‌ی رایانه';
 
   @override
   String get whatItsMachineIsCreatedWith =>
-      'ماشین آن با چه مشخصاتی ساخته می‌شود؛ بزرگ‌تر یعنی هزینهٔ بیشتر در دقیقه.';
+      'ماشین آن با چه مشخصاتی ساخته می‌شود؛ بزرگ‌تر یعنی هزینه‌ی بیشتر در دقیقه.';
 
   @override
   String couldNotLoad2(Object e) {
@@ -4500,7 +4502,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itsNameAndWhatPeopleAnd =>
-      'نام آن و آنچه مردم و عامل‌ها دربارهٔ آن می‌خوانند.';
+      'نام آن و آنچه مردم و عامل‌ها درباره‌ی آن می‌خوانند.';
 
   @override
   String get nameTheApp => 'برای برنامه نام بگذارید.';
@@ -4619,7 +4621,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get yourFederatedAgenticWorkspace =>
-      'فضای کاری عامل‌محور فدره‌شدهٔ شما';
+      'فضای کاری عامل‌محور فدره‌شده‌ی شما';
 
   @override
   String get handleOrEmail => 'شناسه یا ایمیل';
@@ -4701,7 +4703,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get askYourDecillionAssistantOrAn =>
-      'از دستیار Decillion خود یا یک عامل در فضای کاری بخواهید یکی برایتان بسازد — ردیاب، تخته یا داشبورد. اینجا نمایش داده می‌شود، آمادهٔ شناور شدن روی صفحه یا کنار رفتن.';
+      'از دستیار Decillion خود یا یک عامل در فضای کاری بخواهید یکی برایتان بسازد — ردیاب، تخته یا داشبورد. اینجا نمایش داده می‌شود، آماده‌ی شناور شدن روی صفحه یا کنار رفتن.';
 
   @override
   String nothing(Object toLowerCase) {
@@ -4710,7 +4712,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get tryAnotherFilterToSeeThe =>
-      'فیلتر دیگری را امتحان کنید تا بقیهٔ ابزارک‌هایتان را ببینید.';
+      'فیلتر دیگری را امتحان کنید تا بقیه‌ی ابزارک‌هایتان را ببینید.';
 
   @override
   String get universal => 'همگانی';
@@ -4750,7 +4752,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get minimised => 'کوچک‌شده';
 
   @override
-  String get ownPage => 'صفحهٔ مستقل';
+  String get ownPage => 'صفحه‌ی مستقل';
 
   @override
   String get floatsOnWorkspace => 'روی فضای کاری شناور است';
@@ -4837,7 +4839,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noAnswerCameTapToTry => 'پاسخی نیامد. برای تلاش دوباره بزنید.';
 
   @override
-  String get balanceCapsAndHowToCall => 'اعتبار، سقف‌ها و نحوهٔ فراخوانی API';
+  String get balanceCapsAndHowToCall => 'اعتبار، سقف‌ها و نحوه‌ی فراخوانی API';
 
   @override
   String get apiKeys => 'کلیدهای API';
@@ -4928,7 +4930,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get keysModelsAndThePlatformCollection =>
-      'کلیدها، مدل‌ها و مجموعهٔ پلتفرم';
+      'کلیدها، مدل‌ها و مجموعه‌ی پلتفرم';
 
   @override
   String get buildOnThisNode => 'ساخت روی این گره';
@@ -4958,7 +4960,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get thePlatformSPeopleWillOpen =>
-      'افراد پلتفرم آن را به‌عنوان رابط پلتفرم باز می‌کنند. استفادهٔ آن از عامل‌ها و برنامه‌های فضا به‌نام شما اجرا می‌شود، هزینه‌اش از شما کسر می‌شود و فقط به چیزهایی که برنامه به آن‌ها متصل است می‌رسد.';
+      'افراد پلتفرم آن را به‌عنوان رابط پلتفرم باز می‌کنند. استفاده‌ی آن از عامل‌ها و برنامه‌های فضا به‌نام شما اجرا می‌شود، هزینه‌اش از شما کسر می‌شود و فقط به چیزهایی که برنامه به آن‌ها متصل است می‌رسد.';
 
   @override
   String couldNotOpen2(Object base, Object url) {
@@ -4980,14 +4982,14 @@ class AppLocalizationsFa extends AppLocalizations {
       'برنامه‌ای را که عامل‌های یکی از فضاهایتان ساخته‌اند — Elpian یا وب، با بک‌اند خودش — به‌عنوان چیزی که افراد این پلتفرم باز می‌کنند منتشر کنید. سرور و صفحه‌اش همچنان از عامل‌ها و برنامه‌های همان فضا استفاده می‌کنند.';
 
   @override
-  String get publishAnotherApp => 'انتشار برنامهٔ دیگر';
+  String get publishAnotherApp => 'انتشار برنامه‌ی دیگر';
 
   @override
-  String get webApp => 'برنامهٔ وب';
+  String get webApp => 'برنامه‌ی وب';
 
   @override
   String get elpianAppRunsNativelyInBuddy =>
-      'برنامهٔ Elpian · به‌صورت بومی در کلاینت‌های بادی اجرا می‌شود';
+      'برنامه‌ی Elpian · به‌صورت بومی در کلاینت‌های بادی اجرا می‌شود';
 
   @override
   String get copyAddress => 'کپی نشانی';
@@ -5001,17 +5003,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get peopleOfThisPlatformReachOnly =>
-      'افراد این پلتفرم فقط به این‌ها دسترسی دارند. استفادهٔ آن‌ها به‌نام کسی که رابط را منتشر کرده اجرا می‌شود و هزینه‌اش از او کسر می‌شود.';
+      'افراد این پلتفرم فقط به این‌ها دسترسی دارند. استفاده‌ی آن‌ها به‌نام کسی که رابط را منتشر کرده اجرا می‌شود و هزینه‌اش از او کسر می‌شود.';
 
   @override
-  String get androidApp => 'برنامهٔ اندروید';
+  String get androidApp => 'برنامه‌ی اندروید';
 
   @override
   String get buildAgain => 'ساخت دوباره';
 
   @override
   String get aLightweightAppOfThisPlatform =>
-      'یک برنامهٔ سبک از این پلتفرم: موتور Elpian و رابط آن، و هیچ چیز دیگری از بادی. افراد با حساب‌های پلتفرم خود وارد می‌شوند و باز کردنش رایانهٔ پلتفرم را هر کجا که باشند بیدار می‌کند.';
+      'یک برنامه‌ی سبک از این پلتفرم: موتور Elpian و رابط آن، و هیچ چیز دیگری از بادی. افراد با حساب‌های پلتفرم خود وارد می‌شوند و باز کردنش رایانه‌ی پلتفرم را هر کجا که باشند بیدار می‌کند.';
 
   @override
   String get n3dScenesGodotEngine => 'صحنه‌های سه‌بعدی (موتور Godot)';
@@ -5058,7 +5060,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get next => 'بعدی';
 
   @override
-  String get urlSlug => 'شناسهٔ نشانی';
+  String get urlSlug => 'شناسه‌ی نشانی';
 
   @override
   String get eachPlatformIsAnIsolatedProduct =>
@@ -5069,7 +5071,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get createAnIsolatedProductEnvironmentFor =>
-      'یک محیط محصول مجزا برای این سازمان بسازید (می‌تواند چندتا داشته باشد). کاربران، فضاها و عامل‌هایش خصوصی می‌مانند، مگر اینکه مدیر گره آن را به بادی اصلی پل کند. احراز هویت (رمز عبور، Google، Apple) همان سامانه است — هنگام ثبت‌نام افراد، شناسهٔ پلتفرم را بدهید.';
+      'یک محیط محصول مجزا برای این سازمان بسازید (می‌تواند چندتا داشته باشد). کاربران، فضاها و عامل‌هایش خصوصی می‌مانند، مگر اینکه مدیر گره آن را به بادی اصلی پل کند. احراز هویت (رمز عبور، Google، Apple) همان سامانه است — هنگام ثبت‌نام افراد، شناسه‌ی پلتفرم را بدهید.';
 
   @override
   String get rename => 'تغییر نام';
@@ -5095,10 +5097,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noPlatformLocalAccountsYetThey =>
-      'هنوز حساب محلی پلتفرم نیست. وقتی افراد با شناسهٔ این پلتفرم ثبت‌نام کنند ظاهر می‌شوند.';
+      'هنوز حساب محلی پلتفرم نیست. وقتی افراد با شناسه‌ی این پلتفرم ثبت‌نام کنند ظاهر می‌شوند.';
 
   @override
-  String get platformCollection => 'مجموعهٔ پلتفرم';
+  String get platformCollection => 'مجموعه‌ی پلتفرم';
 
   @override
   String get everyNonAdminProductActionOn =>
@@ -5132,7 +5134,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get amountInDollars => 'مبلغ به دلار';
 
   @override
-  String get monthlySpendingCap => 'سقف هزینهٔ ماهانه';
+  String get monthlySpendingCap => 'سقف هزینه‌ی ماهانه';
 
   @override
   String get dollarsAMonth0NoCap => 'دلار در ماه (۰: بدون سقف)';
@@ -5155,7 +5157,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get platformPostV1PlatformNamespaceAction =>
-      'پلتفرم: POST /v1/platform/{namespace}/{action} با همین کلید برای کنترل فضاها، ربات‌ها، ابزارها، میز کار، پیام‌رسان، امور مالی، پوسته‌ها و بقیهٔ محصول (همه‌چیز به‌جز مدیریت گره). در بخش کلیدهای API به کلید دسترسی «پلتفرم» بدهید.';
+      'پلتفرم: POST /v1/platform/{namespace}/{action} با همین کلید برای کنترل فضاها، ربات‌ها، ابزارها، میز کار، پیام‌رسان، امور مالی، پوسته‌ها و بقیه‌ی محصول (همه‌چیز به‌جز مدیریت گره). در بخش کلیدهای API به کلید دسترسی «پلتفرم» بدهید.';
 
   @override
   String get yourOwnWallet => 'کیف پول خودتان';
@@ -5261,13 +5263,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get inOut => 'ورودی / خروجی';
 
   @override
-  String get byModel => 'بر پایهٔ مدل';
+  String get byModel => 'بر پایه‌ی مدل';
 
   @override
-  String get byKey => 'بر پایهٔ کلید';
+  String get byKey => 'بر پایه‌ی کلید';
 
   @override
-  String get byService => 'بر پایهٔ سرویس';
+  String get byService => 'بر پایه‌ی سرویس';
 
   @override
   String get searchPathModelOrKey => 'جستجوی مسیر، مدل یا کلید';
@@ -5284,7 +5286,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get searchModels => 'جستجوی مدل‌ها';
 
   @override
-  String get copyModelId => 'کپی شناسهٔ مدل';
+  String get copyModelId => 'کپی شناسه‌ی مدل';
 
   @override
   String get tryAModel => 'امتحان یک مدل';
@@ -5322,7 +5324,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get newComputer => 'رایانهٔ تازه';
+  String get newComputer => 'رایانه‌ی تازه';
 
   @override
   String linuxMachinesYourCodeDrivesThrough(Object value) {
@@ -5411,14 +5413,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get leave => 'ترک';
 
   @override
-  String get editHistory => 'تاریخچهٔ ویرایش';
+  String get editHistory => 'تاریخچه‌ی ویرایش';
 
   @override
   String get earlierWordingOfThisMessageNewest =>
       'عبارت‌های قبلی این پیام، تازه‌ترین تغییر در ابتدا.';
 
   @override
-  String get couldNotLoadEditHistory => 'تاریخچهٔ ویرایش بارگیری نشد';
+  String get couldNotLoadEditHistory => 'تاریخچه‌ی ویرایش بارگیری نشد';
 
   @override
   String get current => 'فعلی';
@@ -5616,7 +5618,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String couldNotSave(Object name) {
-    return 'ذخیرهٔ $name ممکن نشد';
+    return 'ذخیره‌ی $name ممکن نشد';
   }
 
   @override
@@ -5715,7 +5717,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itIsRemovedForEveryoneIn =>
-      'برای همهٔ افراد این گفتگو حذف می‌شود.';
+      'برای همه‌ی افراد این گفتگو حذف می‌شود.';
 
   @override
   String reacted(Object emoji) {
@@ -5736,7 +5738,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get keptInYourStorage => 'در فضای ذخیرهٔ شما نگه داشته شد';
+  String get keptInYourStorage => 'در فضای ذخیره‌ی شما نگه داشته شد';
 
   @override
   String couldNotKeepFiles(Object e) {
@@ -5782,7 +5784,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get document => 'سند';
 
   @override
-  String get projectFolder => 'پوشهٔ پروژه';
+  String get projectFolder => 'پوشه‌ی پروژه';
 
   @override
   String get designAMessage => 'طراحی یک پیام';
@@ -5822,7 +5824,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get readyToSend => 'آمادهٔ ارسال';
+  String get readyToSend => 'آماده‌ی ارسال';
 
   @override
   String get waitingToStart => 'در انتظار شروع';
@@ -5906,7 +5908,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'سلام کنید یا با @ یک عامل را صدا بزنید تا کار کند.';
 
   @override
-  String get viewEditHistory => 'مشاهدهٔ تاریخچهٔ ویرایش';
+  String get viewEditHistory => 'مشاهده‌ی تاریخچه‌ی ویرایش';
 
   @override
   String waiting2(num waiting) {
@@ -5949,17 +5951,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get eachThreadHasItsOwnHistory =>
-      'هر رشته تاریخچه و زمینهٔ عامل مخصوص خودش را دارد.';
+      'هر رشته تاریخچه و زمینه‌ی عامل مخصوص خودش را دارد.';
 
   @override
-  String get newThread => 'رشتهٔ تازه';
+  String get newThread => 'رشته‌ی تازه';
 
   @override
   String get theRoomSMainConversation => 'گفتگوی اصلی اتاق';
 
   @override
   String get noOtherThreadsYetOpenOne =>
-      'هنوز رشتهٔ دیگری نیست. یکی باز کنید تا گفتگویی جدا و بدون تاریخچهٔ اتاق شروع شود.';
+      'هنوز رشته‌ی دیگری نیست. یکی باز کنید تا گفتگویی جدا و بدون تاریخچه‌ی اتاق شروع شود.';
 
   @override
   String get threadOptions => 'گزینه‌های رشته';
@@ -5978,7 +5980,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get aQuickSideQuestionNoComputer =>
-      'یک پرسش جانبی سریع: بدون رایانه و بدون حافظهٔ اتاق.';
+      'یک پرسش جانبی سریع: بدون رایانه و بدون حافظه‌ی اتاق.';
 
   @override
   String get justAsk => 'فقط بپرسید';
@@ -5992,7 +5994,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get workWithoutTheRoomSMemory =>
-      'بدون حافظهٔ اتاق از گفتگوهای قبلی کار کن.';
+      'بدون حافظه‌ی اتاق از گفتگوهای قبلی کار کن.';
 
   @override
   String get connecting => 'در حال اتصال…';
@@ -6016,7 +6018,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get mediaRunsOnTheMobileDesktop =>
-      'رسانه در برنامهٔ موبایل/رایانه اجرا می‌شود.';
+      'رسانه در برنامه‌ی موبایل/رایانه اجرا می‌شود.';
 
   @override
   String get unmute => 'صدادار';
@@ -6070,7 +6072,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String itIsRemovedForEveryoneIn2(Object platformName) {
-    return 'برای همهٔ افراد این گفتگو در $platformName حذف می‌شود.';
+    return 'برای همه‌ی افراد این گفتگو در $platformName حذف می‌شود.';
   }
 
   @override
@@ -6118,7 +6120,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get clearSelection => 'پاک کردن انتخاب';
 
   @override
-  String get askAnAgentAboutThese => 'دربارهٔ این‌ها از یک عامل بپرسید';
+  String get askAnAgentAboutThese => 'درباره‌ی این‌ها از یک عامل بپرسید';
 
   @override
   String get closeSearch => 'بستن جستجو';
@@ -6157,10 +6159,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get typeToSearch => 'برای جستجو بنویسید';
 
   @override
-  String get olderMatch => 'نتیجهٔ قدیمی‌تر';
+  String get olderMatch => 'نتیجه‌ی قدیمی‌تر';
 
   @override
-  String get newerMatch => 'نتیجهٔ جدیدتر';
+  String get newerMatch => 'نتیجه‌ی جدیدتر';
 
   @override
   String get n1UnreadMessage => '۱ پیام خوانده‌نشده';
@@ -6193,7 +6195,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String thisKindOfSignInStep(Object type) {
-    return 'این نوع مرحلهٔ ورود ($type) در این نسخهٔ برنامه پشتیبانی نمی‌شود.';
+    return 'این نوع مرحله‌ی ورود ($type) در این نسخه‌ی برنامه پشتیبانی نمی‌شود.';
   }
 
   @override
@@ -6201,19 +6203,19 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theAddressWasCopiedOpenIt =>
-      'نشانی کپی شد: آن را در یک پنجرهٔ خصوصی باز کنید.';
+      'نشانی کپی شد: آن را در یک پنجره‌ی خصوصی باز کنید.';
 
   @override
   String get thisSignInStepDidNot =>
-      'این مرحلهٔ ورود نگفت چه چیزی لازم دارد. بعداً دوباره تلاش کنید.';
+      'این مرحله‌ی ورود نگفت چه چیزی لازم دارد. بعداً دوباره تلاش کنید.';
 
   @override
   String signsInOnItsOwnWeb(Object platformName) {
-    return '$platformName در صفحهٔ وب خودش وارد می‌شود و یک صفحهٔ وب نمی‌تواند کوکی‌های سایت دیگر را بخواند. پس این کار را روی یک رایانه انجام دهید و نتیجه را اینجا جایگذاری کنید:';
+    return '$platformName در صفحه‌ی وب خودش وارد می‌شود و یک صفحه‌ی وب نمی‌تواند کوکی‌های سایت دیگر را بخواند. پس این کار را روی یک رایانه انجام دهید و نتیجه را اینجا جایگذاری کنید:';
   }
 
   @override
-  String get openTheSignInPage => 'باز کردن صفحهٔ ورود';
+  String get openTheSignInPage => 'باز کردن صفحه‌ی ورود';
 
   @override
   String get copyTheAddress => 'کپی نشانی';
@@ -6239,7 +6241,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get googleVoice => 'Google Voice';
 
   @override
-  String get webPage => 'صفحهٔ وب';
+  String get webPage => 'صفحه‌ی وب';
 
   @override
   String get showCode => 'نمایش کد';
@@ -6282,7 +6284,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theirChatsAreInYourChats =>
-      'گفتگوهایشان در زبانهٔ گفتگوهای شماست. قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.';
+      'گفتگوهایشان در زبانه‌ی گفتگوهای شماست. قطع اتصال چیزی را از پیام‌رسان حذف نمی‌کند.';
 
   @override
   String get signInAgain => 'دوباره وارد شوید';
@@ -6292,7 +6294,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onceConnectedAMessengerSChats =>
-      'پس از اتصال، گفتگوهای یک پیام‌رسان کنار عامل‌ها، افراد و اتاق‌هایتان در زبانهٔ گفتگوها نمایش داده می‌شود.';
+      'پس از اتصال، گفتگوهای یک پیام‌رسان کنار عامل‌ها، افراد و اتاق‌هایتان در زبانه‌ی گفتگوها نمایش داده می‌شود.';
 
   @override
   String get nothingToConnectYet => 'هنوز چیزی برای اتصال نیست';
@@ -6318,7 +6320,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get connectYourAccountsTheirChatsJoin =>
-      'حساب‌هایتان را وصل کنید. گفتگوهایشان به زبانهٔ گفتگوهای شما می‌پیوندد.';
+      'حساب‌هایتان را وصل کنید. گفتگوهایشان به زبانه‌ی گفتگوهای شما می‌پیوندد.';
 
   @override
   String get messengersAreNotAvailableOnThis =>
@@ -6334,7 +6336,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get signInWithYourPhoneNumber =>
-      'با شمارهٔ تلفن و کدی که Telegram برایتان می‌فرستد وارد شوید، یا کد QR را از برنامهٔ Telegram اسکن کنید.';
+      'با شماره‌ی تلفن و کدی که Telegram برایتان می‌فرستد وارد شوید، یا کد QR را از برنامه‌ی Telegram اسکن کنید.';
 
   @override
   String get onYourPhoneOpenSignalSettings =>
@@ -6358,7 +6360,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get signInWithAnEmailLink =>
-      'با پیوند ایمیل، توکن مرورگرتان یا توکن‌های برنامهٔ Slack وارد شوید.';
+      'با پیوند ایمیل، توکن مرورگرتان یا توکن‌های برنامه‌ی Slack وارد شوید.';
 
   @override
   String get signInToXOnA =>
@@ -6373,7 +6375,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get useYourHandleAndAnApp =>
-      'از شناسه و رمز برنامهٔ خود استفاده کنید.';
+      'از شناسه و رمز برنامه‌ی خود استفاده کنید.';
 
   @override
   String get useYourZulipAddressAndAn =>
@@ -6396,11 +6398,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get letYourAgentsReadThisChat =>
-      'به عامل‌هایتان اجازهٔ خواندن این گفتگو داده شود؟';
+      'به عامل‌هایتان اجازه‌ی خواندن این گفتگو داده شود؟';
 
   @override
   String whenYouAskAnAgentAbout(Object chatTitle) {
-    return 'وقتی دربارهٔ «$chatTitle» از یک عامل می‌پرسید، پیام‌هایی که برمی‌گزینید برای Decillion شما فرستاده می‌شود تا خوانده و پاسخ داده شود.';
+    return 'وقتی درباره‌ی «$chatTitle» از یک عامل می‌پرسید، پیام‌هایی که برمی‌گزینید برای Decillion شما فرستاده می‌شود تا خوانده و پاسخ داده شود.';
   }
 
   @override
@@ -6434,17 +6436,17 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get askAnythingAboutThisConversation =>
-      'هر چیزی دربارهٔ این گفتگو بپرسید';
+      'هر چیزی درباره‌ی این گفتگو بپرسید';
 
   @override
   String get decillionYours => 'Decillion (مال شما)';
 
   @override
-  String get useMyComputer => 'استفاده از رایانهٔ من';
+  String get useMyComputer => 'استفاده از رایانه‌ی من';
 
   @override
   String get letsItRunCodeAndOpen =>
-      'به آن اجازه می‌دهد کد اجرا کند و فایل‌ها را روی رایانهٔ شخصی شما باز کند.';
+      'به آن اجازه می‌دهد کد اجرا کند و فایل‌ها را روی رایانه‌ی شخصی شما باز کند.';
 
   @override
   String sendToAsYou(Object platformName) {
@@ -6480,10 +6482,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theChatWasMadeItWill =>
-      'گفتگو ساخته شد. چند لحظهٔ دیگر نمایش داده می‌شود.';
+      'گفتگو ساخته شد. چند لحظه‌ی دیگر نمایش داده می‌شود.';
 
   @override
-  String get newMessengerChat => 'گفتگوی تازهٔ پیام‌رسان';
+  String get newMessengerChat => 'گفتگوی تازه‌ی پیام‌رسان';
 
   @override
   String get messageSomeoneOnOneOfYour =>
@@ -6508,7 +6510,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get peopleInTheChatCanVote =>
-      'افراد این گفتگو می‌توانند از برنامهٔ خودشان رأی بدهند.';
+      'افراد این گفتگو می‌توانند از برنامه‌ی خودشان رأی بدهند.';
 
   @override
   String get sendPoll => 'ارسال نظرسنجی';
@@ -6519,7 +6521,7 @@ class AppLocalizationsFa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String valueString = valueNumberFormat.format(value);
 
-    return 'گزینهٔ $valueString';
+    return 'گزینه‌ی $valueString';
   }
 
   @override
@@ -6528,7 +6530,7 @@ class AppLocalizationsFa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String valueString = valueNumberFormat.format(value);
 
-    return 'حذف گزینهٔ $valueString';
+    return 'حذف گزینه‌ی $valueString';
   }
 
   @override
@@ -6538,7 +6540,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get addOption => 'افزودن گزینه';
 
   @override
-  String get allowSeveralAnswers => 'اجازهٔ چند پاسخ';
+  String get allowSeveralAnswers => 'اجازه‌ی چند پاسخ';
 
   @override
   String get hideResultsUntilThePollEnds => 'پنهان کردن نتایج تا پایان نظرسنجی';
@@ -6620,7 +6622,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get saveEdit => 'ذخیرهٔ ویرایش';
+  String get saveEdit => 'ذخیره‌ی ویرایش';
 
   @override
   String get spoilerTapToShow => 'اسپویلر · برای نمایش بزنید';
@@ -6642,7 +6644,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get select => 'انتخاب';
 
   @override
-  String get askAnAgentAboutThis => 'دربارهٔ این از یک عامل بپرسید';
+  String get askAnAgentAboutThis => 'درباره‌ی این از یک عامل بپرسید';
 
   @override
   String get onlyYouSeeTheAnswer => 'فقط شما پاسخ را می‌بینید';
@@ -6782,7 +6784,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get namePhoneNumberOrUsername => 'نام، شمارهٔ تلفن یا نام کاربری';
+  String get namePhoneNumberOrUsername => 'نام، شماره‌ی تلفن یا نام کاربری';
 
   @override
   String get find => 'یافتن';
@@ -6808,7 +6810,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theGroupWasMadeItWill =>
-      'گروه ساخته شد. چند لحظهٔ دیگر نمایش داده می‌شود.';
+      'گروه ساخته شد. چند لحظه‌ی دیگر نمایش داده می‌شود.';
 
   @override
   String get newGroup => 'گروه تازه';
@@ -6933,7 +6935,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get disableOnThisDevice => 'غیرفعال کردن در این دستگاه';
 
   @override
-  String get dangerZone => 'منطقهٔ خطر';
+  String get dangerZone => 'منطقه‌ی خطر';
 
   @override
   String get permanentlyDeletesYourIdentityProjectsOwned =>
@@ -7032,14 +7034,14 @@ class AppLocalizationsFa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return '$countString بستهٔ اعتبار';
+    return '$countString بسته‌ی اعتبار';
   }
 
   @override
   String get lifetimeSpent => 'مجموع مصرف';
 
   @override
-  String get acrossProjects => 'در همهٔ پروژه‌ها';
+  String get acrossProjects => 'در همه‌ی پروژه‌ها';
 
   @override
   String get noWalletActivityYet2 => 'هنوز فعالیتی در کیف پول نیست.';
@@ -7111,7 +7113,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get projectSpendEventsAndModelToken =>
-      'هزینهٔ پروژه، رویدادها و حسابداری توکن مدل';
+      'هزینه‌ی پروژه، رویدادها و حسابداری توکن مدل';
 
   @override
   String get signInIdentityPasswordAndAccount =>
@@ -7123,7 +7125,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get notificationPermissionWasNotGranted => 'اجازهٔ اعلان داده نشد';
+  String get notificationPermissionWasNotGranted => 'اجازه‌ی اعلان داده نشد';
 
   @override
   String notificationUpdateFailed(Object error) {
@@ -7168,7 +7170,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get copyCode => 'کپی کد';
 
   @override
-  String get openBaleAgain => 'باز کردن دوبارهٔ بله';
+  String get openBaleAgain => 'باز کردن دوباره‌ی بله';
 
   @override
   String get openBale => 'باز کردن بله';
@@ -7191,13 +7193,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'چگونگی دیده شدن شما برای دیگران در بادی.';
 
   @override
-  String get saveProfile => 'ذخیرهٔ نمایه';
+  String get saveProfile => 'ذخیره‌ی نمایه';
 
   @override
   String get whatYouDoAndWhatYou => 'کار شما و آنچه در آن مهارت دارید';
 
   @override
-  String get availableForHire => 'آمادهٔ استخدام';
+  String get availableForHire => 'آماده‌ی استخدام';
 
   @override
   String get listYourselfInTheTalentDirectory =>
@@ -7224,7 +7226,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get yourUsernameIsYourPublicHandle =>
-      'نام کاربری شما همان شناسهٔ عمومی @ شماست. ایمیل جدید باید دوباره تأیید شود.';
+      'نام کاربری شما همان شناسه‌ی عمومی @ شماست. ایمیل جدید باید دوباره تأیید شود.';
 
   @override
   String get lettersNumbersDotsDashesAndUnderscores =>
@@ -7273,7 +7275,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get accountHolder => 'صاحب حساب';
 
   @override
-  String get enterAValidIban => 'یک شمارهٔ IBAN معتبر وارد کنید';
+  String get enterAValidIban => 'یک شماره‌ی IBAN معتبر وارد کنید';
 
   @override
   String get de89370400440532013000 => 'DE89 3704 0044 0532 0130 00';
@@ -7388,14 +7390,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get seniorFlutterDeveloperForASocial =>
-      'توسعه‌دهندهٔ ارشد Flutter برای یک برنامهٔ اجتماعی';
+      'توسعه‌دهنده‌ی ارشد Flutter برای یک برنامه‌ی اجتماعی';
 
   @override
   String get whatYouNeed => 'آنچه نیاز دارید';
 
   @override
   String get theWorkTheSkillsItTakes =>
-      'کار، مهارت‌های لازم و نحوهٔ همکاری شما (دست‌کم ۵۰ نویسه).';
+      'کار، مهارت‌های لازم و نحوه‌ی همکاری شما (دست‌کم ۵۰ نویسه).';
 
   @override
   String get inUsDollars => 'به دلار آمریکا';
@@ -7437,7 +7439,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get keepEditing => 'ادامهٔ ویرایش';
+  String get keepEditing => 'ادامه‌ی ویرایش';
 
   @override
   String get discard => 'دور انداختن';
@@ -7485,10 +7487,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get thisPdfCouldNotBeOpened => 'این PDF باز نشد';
 
   @override
-  String get previousPage => 'صفحهٔ قبل';
+  String get previousPage => 'صفحه‌ی قبل';
 
   @override
-  String get nextPage => 'صفحهٔ بعد';
+  String get nextPage => 'صفحه‌ی بعد';
 
   @override
   String get theQuickBrownFoxJumpsOver =>
@@ -7520,11 +7522,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theFolderAndEverythingInIt =>
-      'پوشه و هر چه در آن است برای همهٔ افراد این فضا حذف می‌شود.';
+      'پوشه و هر چه در آن است برای همه‌ی افراد این فضا حذف می‌شود.';
 
   @override
   String get theFileIsDeletedForEveryone =>
-      'فایل برای همهٔ افراد این فضا حذف می‌شود.';
+      'فایل برای همه‌ی افراد این فضا حذف می‌شود.';
 
   @override
   String get newFile => 'فایل تازه';
@@ -7535,7 +7537,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get newFolder => 'پوشهٔ تازه';
+  String get newFolder => 'پوشه‌ی تازه';
 
   @override
   String isTooLargeToUploadHere(Object name) {
@@ -7558,7 +7560,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get uploadFiles => 'بارگذاری فایل‌ها';
 
   @override
-  String get emptyFolder => 'پوشهٔ خالی';
+  String get emptyFolder => 'پوشه‌ی خالی';
 
   @override
   String get newLabel2 => 'تازه';
@@ -7639,17 +7641,17 @@ class AppLocalizationsFa extends AppLocalizations {
   String get global => 'سراسری';
 
   @override
-  String get localCacheCleared => 'حافظهٔ نهان محلی پاک شد';
+  String get localCacheCleared => 'حافظه‌ی نهان محلی پاک شد';
 
   @override
-  String get clearLocalCache => 'حافظهٔ نهان محلی پاک شود؟';
+  String get clearLocalCache => 'حافظه‌ی نهان محلی پاک شود؟';
 
   @override
   String get savedDraftsAndCachedDataOn =>
       'پیش‌نویس‌ها و داده‌های نهان ذخیره‌شده روی این دستگاه حذف می‌شوند. وارد حساب می‌مانید.';
 
   @override
-  String get clearCache => 'پاک کردن حافظهٔ نهان';
+  String get clearCache => 'پاک کردن حافظه‌ی نهان';
 
   @override
   String get small => 'کوچک';
@@ -7661,7 +7663,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get large => 'بزرگ';
 
   @override
-  String get largest => 'بزرگ‌ترین';
+  String get largest => 'بزرگ‌تر';
 
   @override
   String get light => 'روشن';
@@ -7740,14 +7742,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String cacheMedia(Object cacheSize, Object mediaQuality) {
-    return 'حافظهٔ نهان $cacheSize · رسانهٔ $mediaQuality';
+    return 'حافظه‌ی نهان $cacheSize · رسانه‌ی $mediaQuality';
   }
 
   @override
-  String get aboutBuddy => 'دربارهٔ بادی';
+  String get aboutBuddy => 'درباره‌ی بادی';
 
   @override
-  String get pricingAndHowItWorks => 'قیمت‌گذاری و نحوهٔ کار';
+  String get pricingAndHowItWorks => 'قیمت‌گذاری و نحوه‌ی کار';
 
   @override
   String get peopleRoomsMoneyAndTheNode => 'افراد، اتاق‌ها، پول و گره';
@@ -7759,13 +7761,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get mode => 'حالت';
 
   @override
-  String get themePack => 'بستهٔ پوسته';
+  String get themePack => 'بسته‌ی پوسته';
 
   @override
   String get browseThemesInStore => 'مرور پوسته‌ها در فروشگاه';
 
   @override
-  String get textSize => 'اندازهٔ متن';
+  String get textSize => 'اندازه‌ی متن';
 
   @override
   String get theQuickBrownFoxJumpsOver2 =>
@@ -7782,7 +7784,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'استفاده از انتقال‌های ساده‌تر رابط';
 
   @override
-  String get compactNumbers => 'اعداد فشرده';
+  String get compactNumbers => 'کوتاه کردن عددها';
 
   @override
   String get show12kInsteadOf1 => 'نمایش ۱٫۲K به‌جای ۱٬۲۰۰';
@@ -7795,7 +7797,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get agentsAlwaysAskFirstWhenA =>
-      'وقتی یک قاعدهٔ اینجا بگوید، عامل‌ها همیشه ابتدا می‌پرسند.';
+      'وقتی یک قاعده‌ی اینجا بگوید، عامل‌ها همیشه ابتدا می‌پرسند.';
 
   @override
   String get confirmSensitiveActions => 'تأیید کنش‌های حساس';
@@ -7915,7 +7917,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get balancesQualityAndDataUse => 'کیفیت و مصرف داده را متعادل می‌کند';
 
   @override
-  String get fullSizeUsesTheMostData => 'اندازهٔ کامل، بیشترین مصرف داده';
+  String get fullSizeUsesTheMostData => 'اندازه‌ی کامل، بیشترین مصرف داده';
 
   @override
   String get dataSaver => 'صرفه‌جویی داده';
@@ -7931,7 +7933,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'پیش‌نویس‌های ذخیره‌شده و داده‌های نهان را پاک می‌کند. وارد حساب می‌مانید.';
 
   @override
-  String get clearLocalCache2 => 'پاک کردن حافظهٔ نهان محلی';
+  String get clearLocalCache2 => 'پاک کردن حافظه‌ی نهان محلی';
 
   @override
   String uses(Object cacheSize) {
@@ -7967,7 +7969,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get thatDeviceWillNeedToSign => 'آن دستگاه باید دوباره وارد شود.';
 
   @override
-  String get signOutEveryOtherDevice => 'همهٔ دستگاه‌های دیگر خارج شوند؟';
+  String get signOutEveryOtherDevice => 'همه‌ی دستگاه‌های دیگر خارج شوند؟';
 
   @override
   String get thisDeviceStaysSignedInThe =>
@@ -8028,7 +8030,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get appliesToEveryoneWhoIsNot =>
-      'برای همهٔ کسانی که از قبل در مخاطبان شما نیستند اعمال می‌شود.';
+      'برای همه‌ی کسانی که از قبل در مخاطبان شما نیستند اعمال می‌شود.';
 
   @override
   String get privacy => 'حریم خصوصی';
@@ -8063,13 +8065,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get whatBuddyMayAlertYouAbout =>
-      'بادی دربارهٔ چه چیزهایی می‌تواند به شما هشدار دهد';
+      'بادی درباره‌ی چه چیزهایی می‌تواند به شما هشدار دهد';
 
   @override
   String get window => 'پنجره';
 
   @override
-  String get closeWidgetsLibrary => 'بستن کتابخانهٔ ابزارک‌ها';
+  String get closeWidgetsLibrary => 'بستن کتابخانه‌ی ابزارک‌ها';
 
   @override
   String get couldNotLoadWorkspaces => 'فضاهای کاری بارگیری نشدند';
@@ -8165,7 +8167,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get openAppsShowUpHere => 'برنامه‌های باز اینجا نمایش داده می‌شوند';
 
   @override
-  String get showAllWindows => 'نمایش همهٔ پنجره‌ها';
+  String get showAllWindows => 'نمایش همه‌ی پنجره‌ها';
 
   @override
   String get n1Window => '۱ پنجره';
@@ -8181,7 +8183,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get showAsWidgetGrid => 'نمایش به‌صورت شبکهٔ ابزارک';
+  String get showAsWidgetGrid => 'نمایش به‌صورت شبکه‌ی ابزارک';
 
   @override
   String get showAsWhiteboard => 'نمایش به‌صورت تخته‌سفید';
@@ -8251,7 +8253,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get windowsYouPinnedReadyToOpen =>
-      'پنجره‌هایی که سنجاق کرده‌اید، آمادهٔ باز شدن دوباره';
+      'پنجره‌هایی که سنجاق کرده‌اید، آماده‌ی باز شدن دوباره';
 
   @override
   String get pinAWindowFromItsTitle =>
@@ -8346,7 +8348,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get stopAndWriteItDown => 'توقف و نوشتن';
 
   @override
-  String get todaySBrief => 'خلاصهٔ امروز';
+  String get todaySBrief => 'خلاصه‌ی امروز';
 
   @override
   String needYou(num needsYou, Object value) {
@@ -8437,7 +8439,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get accountsAreAppsAddGoogleOr =>
-      'حساب‌ها همان برنامه‌ها هستند: گوگل (یا برنامهٔ دیگر) را از بخش برنامه‌های یک پروژه به آن اضافه کنید و همان‌جا حساب خودتان را وصل کنید. وصل کردن گوگل آن را به پروژهٔ خانهٔ شما می‌افزاید.';
+      'حساب‌ها همان برنامه‌ها هستند: گوگل (یا برنامه‌ی دیگر) را از بخش برنامه‌های یک پروژه به آن اضافه کنید و همان‌جا حساب خودتان را وصل کنید. وصل کردن گوگل آن را به پروژه‌ی خانه‌ی شما می‌افزاید.';
 
   @override
   String get telegramSlackTeamsAndSms => 'تلگرام، اسلک، تیمز و پیامک';
@@ -8478,7 +8480,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get onItsOwn => 'به‌صورت خودکار';
 
   @override
-  String get morningBrief => 'خلاصهٔ صبحگاهی';
+  String get morningBrief => 'خلاصه‌ی صبحگاهی';
 
   @override
   String get onceADayWhatNeedsYou =>
@@ -8489,7 +8491,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get lookForThingsWorthDoingAnd =>
-      'به‌دنبال کارهای شایستهٔ انجام بگرد و پیشنهاد بده';
+      'به‌دنبال کارهای شایسته‌ی انجام بگرد و پیشنهاد بده';
 
   @override
   String get lookEvery => 'بررسی هر';
@@ -8508,7 +8510,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String sendThisToTheBuddyApp(Object value, Object value2) {
-    return 'این را ظرف $value2 دقیقه به برنامهٔ بادی در $value بفرستید:';
+    return 'این را ظرف $value2 دقیقه به برنامه‌ی بادی در $value بفرستید:';
   }
 
   @override
@@ -8529,7 +8531,7 @@ class AppLocalizationsFa extends AppLocalizations {
         intl.NumberFormat.decimalPattern(localeName);
     final String hoursString = hoursNumberFormat.format(hours);
 
-    return 'هر $hoursString ساعت، به‌دنبال کارهای شایستهٔ انجام بگرد و پیشنهاد بده';
+    return 'هر $hoursString ساعت، به‌دنبال کارهای شایسته‌ی انجام بگرد و پیشنهاد بده';
   }
 
   @override
@@ -8557,7 +8559,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get shareAFolderOfAProject =>
-      'پوشه‌ای از رایانهٔ یک پروژه را با عامل‌هایتان در همهٔ پروژه‌ها به اشتراک بگذارید. روی همان رایانه می‌ماند؛ آن‌ها آن را می‌خوانند، یا اگر اجازهٔ نوشتن بدهید تغییرش می‌دهند.';
+      'پوشه‌ای از رایانه‌ی یک پروژه را با عامل‌هایتان در همه‌ی پروژه‌ها به اشتراک بگذارید. روی همان رایانه می‌ماند؛ آن‌ها آن را می‌خوانند، یا اگر اجازه‌ی نوشتن بدهید تغییرش می‌دهند.';
 
   @override
   String get nothingSharedYet => 'هنوز چیزی به اشتراک گذاشته نشده است.';
@@ -8583,11 +8585,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get yourAdministratorAllowsAgentsOnPeople =>
-      'مدیر شما به عامل‌ها اجازهٔ استفاده از رایانه‌های شخصی را داده است. آن‌ها فقط درون پوشه‌هایی که اینجا به اشتراک می‌گذارید کار می‌کنند و هر فرمان و نوشتن ابتدا همین‌جا پرسیده می‌شود.';
+      'مدیر شما به عامل‌ها اجازه‌ی استفاده از رایانه‌های شخصی را داده است. آن‌ها فقط درون پوشه‌هایی که اینجا به اشتراک می‌گذارید کار می‌کنند و هر فرمان و نوشتن ابتدا همین‌جا پرسیده می‌شود.';
 
   @override
   String get letAgentsUseThisComputer =>
-      'اجازهٔ استفادهٔ عامل‌ها از این رایانه';
+      'اجازه‌ی استفاده‌ی عامل‌ها از این رایانه';
 
   @override
   String get shareAFolderOfThisComputer => 'اشتراک یک پوشه از این رایانه';
@@ -8599,7 +8601,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noneConnected => 'هیچ‌کدام وصل نیست.';
 
   @override
-  String get attachAProjectFolder => 'پیوست یک پوشهٔ پروژه';
+  String get attachAProjectFolder => 'پیوست یک پوشه‌ی پروژه';
 
   @override
   String get manageSharedFolders => 'مدیریت پوشه‌های اشتراکی';
@@ -8663,7 +8665,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get lookNow => 'همین حالا بررسی کن';
 
   @override
-  String get quietBoard => 'تختهٔ آرام';
+  String get quietBoard => 'تخته‌ی آرام';
 
   @override
   String onTheBoard(num total) {
@@ -8688,7 +8690,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get tryAnotherFilterOrLookFor =>
-      'پالایهٔ دیگری امتحان کنید یا دنبال پیشنهادهای تازه بگردید.';
+      'پالایه‌ی دیگری امتحان کنید یا دنبال پیشنهادهای تازه بگردید.';
 
   @override
   String get yourAgentsSuggestTasksHereAs =>
@@ -8696,7 +8698,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String yourBrief(Object value) {
-    return 'خلاصهٔ شما · $value';
+    return 'خلاصه‌ی شما · $value';
   }
 
   @override
@@ -8742,11 +8744,11 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get doATaskOnceOnThe =>
-      'کاری را یک‌بار روی رایانهٔ پروژه انجام دهید تا دستیار Decillion آن را ضبط کند؛ یک عامل مهارتی را پیش‌نویس می‌کند که بررسی می‌کنید و سپس آن را برایتان انجام می‌دهد.';
+      'کاری را یک‌بار روی رایانه‌ی پروژه انجام دهید تا دستیار Decillion آن را ضبط کند؛ یک عامل مهارتی را پیش‌نویس می‌کند که بررسی می‌کنید و سپس آن را برایتان انجام می‌دهد.';
 
   @override
   String get recordingWorkOnTheProjectComputer =>
-      'در حال ضبط: روی رایانهٔ پروژه کار کنید، سپس اینجا متوقف کنید';
+      'در حال ضبط: روی رایانه‌ی پروژه کار کنید، سپس اینجا متوقف کنید';
 
   @override
   String get startRecording => 'شروع ضبط';
@@ -8804,7 +8806,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'مطابقت یعنی اقدام مجاز است. بدون مطابقت: رد می‌شود.';
 
   @override
-  String get savePolicy => 'ذخیرهٔ سیاست';
+  String get savePolicy => 'ذخیره‌ی سیاست';
 
   @override
   String get startFromTheDefault => 'شروع از پیش‌فرض';
@@ -8862,7 +8864,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get auditTrail => 'سابقهٔ ممیزی';
+  String get auditTrail => 'سابقه‌ی ممیزی';
 
   @override
   String get everyAgentActionWhoStartedIt2 =>
@@ -8918,7 +8920,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get whereThisProjectSComputerMay =>
-      'جایی که رایانهٔ این پروژه می‌تواند به آن وصل شود.';
+      'جایی که رایانه‌ی این پروژه می‌تواند به آن وصل شود.';
 
   @override
   String get hosts => 'میزبان‌ها';
@@ -8952,7 +8954,7 @@ class AppLocalizationsFa extends AppLocalizations {
       'فقط نام و طول — هرگز مقدار. عامل‌ها از آن‌ها به‌صورت {\'{secret:name}\'} استفاده می‌کنند.';
 
   @override
-  String get noSavedCredentials => 'اعتبارنامهٔ ذخیره‌شده‌ای نیست';
+  String get noSavedCredentials => 'اعتبارنامه‌ی ذخیره‌شده‌ای نیست';
 
   @override
   String get agentsAskForOneWithA =>
@@ -9053,7 +9055,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get roomProfile => 'نمایهٔ اتاق';
+  String get roomProfile => 'نمایه‌ی اتاق';
 
   @override
   String get removeFromWorkspace => 'حذف از فضای کاری';
@@ -9121,7 +9123,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get searchAllOfBuddy => 'جستجو در همهٔ بادی…';
+  String get searchAllOfBuddy => 'جستجو در همه‌ی بادی…';
 
   @override
   String inLabel(Object workspace) {
@@ -9171,7 +9173,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get noMatchingResults => 'نتیجهٔ مطابقی نیست';
+  String get noMatchingResults => 'نتیجه‌ی مطابقی نیست';
 
   @override
   String get tryAnotherQueryOrClearFilters =>
@@ -9238,7 +9240,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tapToOpen2 => 'برای باز کردن بزنید';
 
   @override
-  String get anInteractivePageOfTheSpace => 'یک صفحهٔ تعاملی از فضا';
+  String get anInteractivePageOfTheSpace => 'یک صفحه‌ی تعاملی از فضا';
 
   @override
   String get thisApp => 'این برنامه';
@@ -9522,7 +9524,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get deleteThisWorkspaceForeverAllRooms =>
-      'این فضای کاری را برای همیشه حذف کنید. همهٔ اتاق‌ها، فایل‌ها، پست‌ها و عامل‌ها حذف می‌شوند. این کار قابل بازگشت نیست.';
+      'این فضای کاری را برای همیشه حذف کنید. همه‌ی اتاق‌ها، فایل‌ها، پست‌ها و عامل‌ها حذف می‌شوند. این کار قابل بازگشت نیست.';
 
   @override
   String get leaveThisWorkspaceYouWillLose =>
@@ -9556,7 +9558,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itStopsFiringAndItsRun =>
-      'دیگر اجرا نمی‌شود و تاریخچهٔ اجرایش حذف می‌شود.';
+      'دیگر اجرا نمی‌شود و تاریخچه‌ی اجرایش حذف می‌شود.';
 
   @override
   String scheduledTask(Object roomName, num count, Object value) {
@@ -9664,7 +9666,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get repeating => 'تکرارشونده';
 
   @override
-  String get runsAgainAndAgainOnA => 'با فاصلهٔ ثابت بارها اجرا می‌شود.';
+  String get runsAgainAndAgainOnA => 'با فاصله‌ی ثابت بارها اجرا می‌شود.';
 
   @override
   String get runAfter => 'اجرا پس از';
@@ -9731,7 +9733,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itIsRebuiltFromTheLatest =>
-      'از آخرین تصویر دوباره ساخته می‌شود. همهٔ فایل‌هایش نگه داشته می‌شود؛ برنامه‌های در حال اجرا روی آن متوقف می‌شوند.';
+      'از آخرین تصویر دوباره ساخته می‌شود. همه‌ی فایل‌هایش نگه داشته می‌شود؛ برنامه‌های در حال اجرا روی آن متوقف می‌شوند.';
 
   @override
   String get replace => 'جایگزینی';
@@ -9746,7 +9748,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get wakeItToStartTheProject =>
-      'برای راه‌اندازی رایانهٔ پروژه آن را بیدار کنید.';
+      'برای راه‌اندازی رایانه‌ی پروژه آن را بیدار کنید.';
 
   @override
   String get itsFilesAreKeptWhileIt =>
@@ -9832,7 +9834,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get port2 => 'درگاه';
 
   @override
-  String get myApp => 'برنامهٔ من';
+  String get myApp => 'برنامه‌ی من';
 
   @override
   String get notStartedYet => 'هنوز راه‌اندازی نشده';
@@ -9854,7 +9856,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String computerScreen(Object label) {
-    return 'صفحهٔ رایانه، $label';
+    return 'صفحه‌ی رایانه، $label';
   }
 
   @override
@@ -9929,7 +9931,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String computer2(Object toLowerCase) {
-    return 'رایانهٔ $toLowerCase';
+    return 'رایانه‌ی $toLowerCase';
   }
 
   @override
@@ -9958,7 +9960,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get everyoneInThisSpaceUsesIt =>
-      'همهٔ افراد این فضا با حساب خودشان از آن استفاده می‌کنند. حساب خودتان را برای استفاده اینجا وصل کنید.';
+      'همه‌ی افراد این فضا با حساب خودشان از آن استفاده می‌کنند. حساب خودتان را برای استفاده اینجا وصل کنید.';
 
   @override
   String tool2(Object botId, Object identityHashCode) {
@@ -9979,21 +9981,21 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get uploadOrWriteTheBackendProgram =>
-      'برنامهٔ بک‌اند را بارگذاری یا بنویسید.';
+      'برنامه‌ی بک‌اند را بارگذاری یا بنویسید.';
 
   @override
   String get enterTheMcpServerUrl => 'نشانی سرور MCP را وارد کنید.';
 
   @override
   String get uploadOrWriteTheFrontendProgram =>
-      'برنامهٔ رابط را بارگذاری یا بنویسید.';
+      'برنامه‌ی رابط را بارگذاری یا بنویسید.';
 
   @override
   String get createApp => 'ساخت برنامه';
 
   @override
   String get changeItsNameDescriptionBackendProgram =>
-      'نام، توضیح، برنامهٔ بک‌اند یا رابط آن را تغییر دهید. محل اجرا همان می‌ماند.';
+      'نام، توضیح، برنامه‌ی بک‌اند یا رابط آن را تغییر دهید. محل اجرا همان می‌ماند.';
 
   @override
   String get aBackendWhoseMicrotoolsAgentsAnd =>
@@ -10039,7 +10041,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get yourProgramOnTheElpianVm =>
-      'برنامهٔ شما روی ماشین مجازی Elpian یا QuickJS. ریزابزارها را با askHost(\'tool.call\', [name, args]) فرا می‌خواند.';
+      'برنامه‌ی شما روی ماشین مجازی Elpian یا QuickJS. ریزابزارها را با askHost(\'tool.call\', [name, args]) فرا می‌خواند.';
 
   @override
   String get mcpServerUrl => 'نشانی سرور MCP';
@@ -10049,7 +10051,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get otherwiseEveryoneUsesTheCredentialBelow =>
-      'در غیر این صورت همه از اعتبارنامهٔ زیر استفاده می‌کنند.';
+      'در غیر این صورت همه از اعتبارنامه‌ی زیر استفاده می‌کنند.';
 
   @override
   String get accessTokenOptional => 'توکن دسترسی (اختیاری)';
@@ -10059,7 +10061,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get dartOrTheElpianJsSubset =>
-      'Dart یا زیرمجموعهٔ JS الپیان، کامپایل‌شده به بایت‌کد Elpian.';
+      'Dart یا زیرمجموعه‌ی JS الپیان، کامپایل‌شده به بایت‌کد Elpian.';
 
   @override
   String get plainJavascript => 'JavaScript ساده.';
@@ -10081,7 +10083,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get mcpPath => 'مسیر MCP';
 
   @override
-  String get backendProgram => 'برنامهٔ بک‌اند';
+  String get backendProgram => 'برنامه‌ی بک‌اند';
 
   @override
   String get whatItsServiceIsGivenBigger =>
@@ -10116,12 +10118,12 @@ class AppLocalizationsFa extends AppLocalizations {
     Object port,
     Object path,
   ) {
-    return '$where — $image:$port$path. برای اجرا در جای دیگر یا از تصویر دیگر، یک برنامهٔ تازه بسازید.';
+    return '$where — $image:$port$path. برای اجرا در جای دیگر یا از تصویر دیگر، یک برنامه‌ی تازه بسازید.';
   }
 
   @override
   String toRunItElsewhereCreateA(Object where) {
-    return '$where. برای اجرا در جای دیگر، یک برنامهٔ تازه بسازید.';
+    return '$where. برای اجرا در جای دیگر، یک برنامه‌ی تازه بسازید.';
   }
 
   @override
@@ -10140,11 +10142,11 @@ class AppLocalizationsFa extends AppLocalizations {
       'بارگذاری بایت‌کد کامپایل‌شده (‎.bc، اختیاری)';
 
   @override
-  String get frontendProgram => 'برنامهٔ رابط';
+  String get frontendProgram => 'برنامه‌ی رابط';
 
   @override
   String get useTheDashboardExampleChartsA =>
-      'از نمونهٔ داشبورد استفاده کنید (نمودارها، یک جدول)';
+      'از نمونه‌ی داشبورد استفاده کنید (نمودارها، یک جدول)';
 
   @override
   String get upload => 'بارگذاری';
@@ -10302,7 +10304,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theBrowserBlockedTheSignIn =>
-      'مرورگر پنجرهٔ ورود را مسدود کرد. پنجره‌های بازشو را برای این سایت مجاز کنید و دوباره تلاش کنید.';
+      'مرورگر پنجره‌ی ورود را مسدود کرد. پنجره‌های بازشو را برای این سایت مجاز کنید و دوباره تلاش کنید.';
 
   @override
   String get signInWasCancelled => 'ورود لغو شد.';
@@ -10334,7 +10336,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get thatAddressAnsweredButNotAs =>
-      'آن نشانی پاسخ داد، اما نه به‌عنوان سرور MCP. بررسی کنید که نشانی نقطهٔ پایانی MCP سرور باشد.';
+      'آن نشانی پاسخ داد، اما نه به‌عنوان سرور MCP. بررسی کنید که نشانی نقطه‌ی پایانی MCP سرور باشد.';
 
   @override
   String get theServerCouldNotBeReached =>
@@ -10365,13 +10367,13 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get everyAvailableAppIsAlreadyHere =>
-      'همهٔ برنامه‌های موجود از قبل اینجا هستند.';
+      'همه‌ی برنامه‌های موجود از قبل اینجا هستند.';
 
   @override
   String get signInWithYourOwnAccount => 'ورود با حساب خودتان';
 
   @override
-  String get readyToUse => 'آمادهٔ استفاده';
+  String get readyToUse => 'آماده‌ی استفاده';
 
   @override
   String get orConnectAnMcpServerBy => 'یا با نشانی یک سرور MCP وصل کنید';
@@ -10394,7 +10396,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String reconnect2(Object name) {
-    return 'اتصال دوبارهٔ $name';
+    return 'اتصال دوباره‌ی $name';
   }
 
   @override
@@ -10409,7 +10411,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get thisProviderNeedsAnOauthClient =>
-      'این ارائه‌دهنده به یک کلاینت OAuth نیاز دارد که خودتان می‌سازید. این نشانی تغییر مسیر را به آن بدهید، سپس شناسهٔ کلاینت را جایگذاری کنید.';
+      'این ارائه‌دهنده به یک کلاینت OAuth نیاز دارد که خودتان می‌سازید. این نشانی تغییر مسیر را به آن بدهید، سپس شناسه‌ی کلاینت را جایگذاری کنید.';
 
   @override
   String get copyRedirectAddress => 'کپی نشانی تغییر مسیر';
@@ -10432,7 +10434,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get thisAppHasNoSignIn =>
-      'این برنامه صفحهٔ ورود ندارد: کلید را از تنظیماتش می‌گیرد.';
+      'این برنامه صفحه‌ی ورود ندارد: کلید را از تنظیماتش می‌گیرد.';
 
   @override
   String get itIsCheckedWithTheApp =>
@@ -10510,7 +10512,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get noMatchingAppsTryADifferent =>
-      'برنامهٔ مطابقی نیست. واژهٔ دیگری را امتحان کنید یا برنامه را با نشانی‌اش در پایین وصل کنید.';
+      'برنامه‌ی مطابقی نیست. واژه‌ی دیگری را امتحان کنید یا برنامه را با نشانی‌اش در پایین وصل کنید.';
 
   @override
   String get showMore => 'نمایش بیشتر';
@@ -10641,7 +10643,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get openTheToolboxAndPlaceA =>
-      'جعبه‌ابزار را باز کنید و پنجرهٔ سنجاق‌شده‌ای از هر فضا را قرار دهید. آن را هر جای این میز کار بکشید.';
+      'جعبه‌ابزار را باز کنید و پنجره‌ی سنجاق‌شده‌ای از هر فضا را قرار دهید. آن را هر جای این میز کار بکشید.';
 
   @override
   String get toolbox => 'جعبه‌ابزار';
@@ -10664,7 +10666,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get lookingForPinnedWindows => 'در جستجوی پنجره‌های سنجاق‌شده…';
 
   @override
-  String get noPinnedWindows => 'پنجرهٔ سنجاق‌شده‌ای نیست';
+  String get noPinnedWindows => 'پنجره‌ی سنجاق‌شده‌ای نیست';
 
   @override
   String open3(Object name) {
@@ -10715,7 +10717,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get peopleAgentsYourSpaces => 'افراد، عامل‌ها و فضاهای شما';
 
   @override
-  String get tryADifferentSearchOrTab => 'جستجو یا زبانهٔ دیگری را امتحان کنید';
+  String get tryADifferentSearchOrTab =>
+      'جستجو یا زبانه‌ی دیگری را امتحان کنید';
 
   @override
   String couldNotPostYourComment(Object e) {
@@ -10933,7 +10936,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appName => 'نام برنامه';
 
   @override
-  String get about2 => 'دربارهٔ';
+  String get about2 => 'درباره‌ی';
 
   @override
   String get yourDesignShowsHereAsYou =>
@@ -11027,7 +11030,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get itDisappearsFromEveryFeedIt =>
-      'از هر فیدی که در آن است ناپدید می‌شود. پست‌هایی که دیگران از آن به اشتراک گذاشته‌اند نسخهٔ خودشان را نگه می‌دارند.';
+      'از هر فیدی که در آن است ناپدید می‌شود. پست‌هایی که دیگران از آن به اشتراک گذاشته‌اند نسخه‌ی خودشان را نگه می‌دارند.';
 
   @override
   String get reportPost => 'گزارش پست';
@@ -11174,7 +11177,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get appResultsAndYourComputerOpen =>
-      'نتایج برنامه و رایانهٔ شما اینجا باز می‌شود. این میز کار در این گفتگو مال شماست.';
+      'نتایج برنامه و رایانه‌ی شما اینجا باز می‌شود. این میز کار در این گفتگو مال شماست.';
 
   @override
   String get closeRoom => 'بستن اتاق';
@@ -11186,7 +11189,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get theOtherParticipantCannotBeRemoved =>
-      'شرکت‌کنندهٔ دیگر را نمی‌توان از این گفتگو حذف کرد.';
+      'شرکت‌کننده‌ی دیگر را نمی‌توان از این گفتگو حذف کرد.';
 
   @override
   String couldNotRemove2(Object e) {
@@ -11238,7 +11241,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String itIsDeletedForYouOnly(Object title) {
-    return 'فقط برای شما حذف می‌شود؛ $title نسخهٔ خودش را نگه می‌دارد. اگر پیام تازه‌ای برسد برمی‌گردد.';
+    return 'فقط برای شما حذف می‌شود؛ $title نسخه‌ی خودش را نگه می‌دارد. اگر پیام تازه‌ای برسد برمی‌گردد.';
   }
 
   @override
@@ -11371,7 +11374,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get newMessengerGroup => 'گروه تازهٔ پیام‌رسان';
+  String get newMessengerGroup => 'گروه تازه‌ی پیام‌رسان';
 
   @override
   String get newSpace => 'فضای تازه';
@@ -11453,7 +11456,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get startAChatWithThisAccount => 'شروع گفتگو با این شناسهٔ حساب';
+  String get startAChatWithThisAccount => 'شروع گفتگو با این شناسه‌ی حساب';
 
   @override
   String get yourAgents => 'عامل‌های شما';
@@ -11471,7 +11474,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get decillionAssistantProposes => 'دستیار Decillion پیشنهاد می‌کند';
 
   @override
-  String get myTheme => 'پوستهٔ من';
+  String get myTheme => 'پوسته‌ی من';
 
   @override
   String preview2(Object label, Object name) {
@@ -11498,10 +11501,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get previewOnDevice => 'پیش‌نمایش روی دستگاه';
 
   @override
-  String get saveTheme => 'ذخیرهٔ پوسته';
+  String get saveTheme => 'ذخیره‌ی پوسته';
 
   @override
-  String get startFromBuiltin => 'شروع از پوستهٔ داخلی';
+  String get startFromBuiltin => 'شروع از پوسته‌ی داخلی';
 
   @override
   String get designLanguage => 'زبان طراحی';
@@ -11515,14 +11518,14 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get byDefaultOneSettingsAccentColours =>
-      'به‌طور پیش‌فرض یک رنگ تأکید در تنظیمات همهٔ بخش‌های تزئینی رابط را رنگ می‌کند. «رنگ تأکید یکپارچه» را خاموش کنید تا ناوبری، فید، میز کار و بقیه رنگ تأکید خودشان را داشته باشند. رنگ‌های وضعیت (موفقیت / هشدار / خطر) در هر دو حالت معنایی می‌مانند.';
+      'به‌طور پیش‌فرض یک رنگ تأکید در تنظیمات همه‌ی بخش‌های تزئینی رابط را رنگ می‌کند. «رنگ تأکید یکپارچه» را خاموش کنید تا ناوبری، فید، میز کار و بقیه رنگ تأکید خودشان را داشته باشند. رنگ‌های وضعیت (موفقیت / هشدار / خطر) در هر دو حالت معنایی می‌مانند.';
 
   @override
   String get unifiedAccent => 'رنگ تأکید یکپارچه';
 
   @override
   String get allColouredPartsShareTheSelected =>
-      'همهٔ بخش‌های رنگی از رنگ تأکید پالت انتخاب‌شده استفاده می‌کنند';
+      'همه‌ی بخش‌های رنگی از رنگ تأکید پالت انتخاب‌شده استفاده می‌کنند';
 
   @override
   String get perPartOverridesAreActive => 'بازنویسی‌های هر بخش فعال است';
@@ -11563,7 +11566,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get tipUseTheJsonTabFor =>
-      'نکته: برای امکانات کامل از زبانهٔ JSON استفاده کنید — گرادیان‌ها، سبک‌های هر حالت (hovered/pressed/selected)، تایپوگرافی، آیکون‌ها، جایگاه‌های اضافی و گرافیک سراسری (grain/sheen/vignette).';
+      'نکته: برای امکانات کامل از زبانه‌ی JSON استفاده کنید — گرادیان‌ها، سبک‌های هر حالت (hovered/pressed/selected)، تایپوگرافی، آیکون‌ها، جایگاه‌های اضافی و گرافیک سراسری (grain/sheen/vignette).';
 
   @override
   String get decillionThemeV1Json => 'decillion.theme/v1 JSON';
@@ -11588,7 +11591,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get cardPanelChromeFollowsTheLanguage =>
-      'قاب کارت / پنل از پُرشدگی، گردی و حاشیهٔ زبان طراحی پیروی می‌کند.';
+      'قاب کارت / پنل از پُرشدگی، گردی و حاشیه‌ی زبان طراحی پیروی می‌کند.';
 
   @override
   String get hexColour => 'رنگ هگز';
@@ -11679,7 +11682,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String all2(Object shelfNoun) {
-    return 'همهٔ $shelfNoun';
+    return 'همه‌ی $shelfNoun';
   }
 
   @override
@@ -11709,7 +11712,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get pickOneOfYourBotsAnd =>
-      'یکی از ربات‌هایتان را برگزینید و نحوهٔ فهرست شدنش را تعیین کنید.';
+      'یکی از ربات‌هایتان را برگزینید و نحوه‌ی فهرست شدنش را تعیین کنید.';
 
   @override
   String get youHaveNoBotsYetCreate =>
@@ -11738,7 +11741,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String themeApplied(Object name) {
-    return 'پوستهٔ «$name» اعمال شد';
+    return 'پوسته‌ی «$name» اعمال شد';
   }
 
   @override
@@ -11769,7 +11772,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get noPublishedThemesYet => 'هنوز پوستهٔ منتشرشده‌ای نیست';
+  String get noPublishedThemesYet => 'هنوز پوسته‌ی منتشرشده‌ای نیست';
 
   @override
   String get createOneInThemeStudioOr =>
@@ -11877,7 +11880,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String thePluginCouldNotBeLoaded(Object id) {
-    return 'افزونهٔ $id بارگیری نشد.';
+    return 'افزونه‌ی $id بارگیری نشد.';
   }
 
   @override
@@ -11899,14 +11902,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get identityMarks => 'نشان‌های هویت';
 
   @override
-  String get avatarHalos => 'هالهٔ آواتار';
+  String get avatarHalos => 'هاله‌ی آواتار';
 
   @override
   String get chatBubbles => 'حباب‌های گفتگو';
 
   @override
   String themePackExceedsBytes(Object themePackMaxBytes) {
-    return 'بستهٔ پوسته از $themePackMaxBytes بایت بیشتر است';
+    return 'بسته‌ی پوسته از $themePackMaxBytes بایت بیشتر است';
   }
 
   @override
@@ -11954,7 +11957,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get strongerBordersDenserInkReducedGlass =>
-      'حاشیه‌های پررنگ‌تر، جوهر غلیظ‌تر و تاری شیشهٔ کمتر.';
+      'حاشیه‌های پررنگ‌تر، جوهر غلیظ‌تر و تاری شیشه‌ی کمتر.';
 
   @override
   String get forest => 'جنگلی';
@@ -12003,7 +12006,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get iosLikeContinuousCornersAndHighlight =>
-      'گوشه‌های پیوستهٔ شبیه iOS و حالت پررنگ‌شدن هنگام لمس.';
+      'گوشه‌های پیوسته‌ی شبیه iOS و حالت پررنگ‌شدن هنگام لمس.';
 
   @override
   String get pink => 'صورتی';
@@ -12022,13 +12025,13 @@ class AppLocalizationsFa extends AppLocalizations {
   String get cyan => 'فیروزه‌ای';
 
   @override
-  String get blueVariant => 'آبی (گونهٔ دیگر)';
+  String get blueVariant => 'آبی (گونه‌ی دیگر)';
 
   @override
   String get baseline => 'پایه';
 
   @override
-  String get greyVariant => 'خاکستری (گونهٔ دیگر)';
+  String get greyVariant => 'خاکستری (گونه‌ی دیگر)';
 
   @override
   String get taupe => 'طوسی گرم';
@@ -12069,7 +12072,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String resize(Object label) {
-    return 'تغییر اندازهٔ $label';
+    return 'تغییر اندازه‌ی $label';
   }
 
   @override
@@ -12255,11 +12258,11 @@ class AppLocalizationsFa extends AppLocalizations {
   String get aProject => 'یک پروژه';
 
   @override
-  String get aboutTheMessageYouChose => 'دربارهٔ پیامی که برگزیدید';
+  String get aboutTheMessageYouChose => 'درباره‌ی پیامی که برگزیدید';
 
   @override
   String aboutCountMessages(Object count) {
-    return 'دربارهٔ $count پیام';
+    return 'درباره‌ی $count پیام';
   }
 
   @override
@@ -12273,7 +12276,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get pinnedApp => 'برنامهٔ سنجاق‌شده';
+  String get pinnedApp => 'برنامه‌ی سنجاق‌شده';
 
   @override
   String modelsOpenAiCompatibleCalls(Object host) {
@@ -12281,7 +12284,7 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get onYourNodesDeveloperHost => ' روی میزبان توسعه‌دهندهٔ گره شما';
+  String get onYourNodesDeveloperHost => ' روی میزبان توسعه‌دهنده‌ی گره شما';
 
   @override
   String logStatusLine(Object status, Object latency, Object cost) {
@@ -12316,12 +12319,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String versionNumber(Object version) {
-    return 'نسخهٔ $version';
+    return 'نسخه‌ی $version';
   }
 
   @override
   String versionNumberWithGodot(Object version) {
-    return 'نسخهٔ $version · با Godot';
+    return 'نسخه‌ی $version · با Godot';
   }
 
   @override
@@ -12379,7 +12382,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String everyOneIsBilledByProvider(Object provider) {
-    return 'همهٔ آن‌ها توسط $provider صورتحساب می‌شوند.';
+    return 'همه‌ی آن‌ها توسط $provider صورتحساب می‌شوند.';
   }
 
   @override
@@ -12444,10 +12447,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get finishSigningInInYourBrowser =>
-      'ورود را در مرورگر خود کامل کنید؛ برنامهٔ وب با ورود شما باز می‌شود.';
+      'ورود را در مرورگر خود کامل کنید؛ برنامه‌ی وب با ورود شما باز می‌شود.';
 
   @override
-  String get floatsOverHome => 'روی صفحهٔ خانه شناور است';
+  String get floatsOverHome => 'روی صفحه‌ی خانه شناور است';
 
   @override
   String get aDeletedPlatform => 'یک پلتفرم حذف‌شده';
@@ -12666,7 +12669,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get buddyIsFreeToStartBuy =>
-      'بادی برای شروع رایگان است. برای کار عامل‌ها، مدل‌ها و محاسبات اعتبار بخرید. اعتبار اهدایی و خریداری‌شده در کیف پول شما نمایش داده می‌شود؛ پروژه‌ها از اعتبار کسی که هزینهٔ کار را می‌پردازد برداشت می‌کنند.';
+      'بادی برای شروع رایگان است. برای کار عامل‌ها، مدل‌ها و محاسبات اعتبار بخرید. اعتبار اهدایی و خریداری‌شده در کیف پول شما نمایش داده می‌شود؛ پروژه‌ها از اعتبار کسی که هزینه‌ی کار را می‌پردازد برداشت می‌کنند.';
 
   @override
   String get enterTheDockerImage => 'تصویر Docker را وارد کنید.';
@@ -12681,7 +12684,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get theAppSentNothingToShow => 'برنامه چیزی برای نمایش نفرستاد';
 
   @override
-  String get thatAppDidNotOfferA => 'آن برنامه صفحهٔ ورود ارائه نکرد.';
+  String get thatAppDidNotOfferA => 'آن برنامه صفحه‌ی ورود ارائه نکرد.';
 
   @override
   String get theProviderDidNotReturnAn => 'ارائه‌دهنده کد مجوز برنگرداند.';
@@ -12709,10 +12712,10 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get useTheGoogleProvidedSignIn =>
-      'در این پلتفرم از دکمهٔ ورود خودِ گوگل استفاده کنید';
+      'در این پلتفرم از دکمه‌ی ورود خودِ گوگل استفاده کنید';
 
   @override
-  String get appleDidNotReturnAnIdentity => 'اپل نشانهٔ هویت را برنگرداند';
+  String get appleDidNotReturnAnIdentity => 'اپل نشانه‌ی هویت را برنگرداند';
 
   @override
   String n1Credit(Object sign) {
@@ -13109,10 +13112,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get agentRunsFailedRecently => 'اجرای عامل اخیراً ناموفق بوده‌اند';
 
   @override
-  String get deploymentChecksAreWorthALook => 'بررسی استقرار شایستهٔ نگاه‌اند';
+  String get deploymentChecksAreWorthALook => 'بررسی استقرار شایسته‌ی نگاه‌اند';
 
   @override
-  String get deploymentCheckIsWorthALook => 'بررسی استقرار شایستهٔ نگاه است';
+  String get deploymentCheckIsWorthALook => 'بررسی استقرار شایسته‌ی نگاه است';
 
   @override
   String get finance => 'مالی';
@@ -13157,7 +13160,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get spent3 => 'مصرف‌شده';
 
   @override
-  String get margin => 'حاشیهٔ سود';
+  String get margin => 'حاشیه‌ی سود';
 
   @override
   String get balanceMismatch => 'ناهمخوانی موجودی';
@@ -13292,7 +13295,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get appResultsOpenHereAsWidgets =>
-      'نتیجهٔ برنامه‌ها اینجا به‌صورت ابزارک باز می‌شود. از یک عامل بخواهید یا برنامه‌ای را از کتابخانه باز کنید.';
+      'نتیجه‌ی برنامه‌ها اینجا به‌صورت ابزارک باز می‌شود. از یک عامل بخواهید یا برنامه‌ای را از کتابخانه باز کنید.';
 
   @override
   String get moderator => 'ناظر';
@@ -13340,7 +13343,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String signInOnItsOwnPage(Object name) {
-    return 'مثل همیشه در صفحهٔ خود $name وارد شوید. دسیلیون نشستی را که ساخته می‌شود می‌خواند و رمز عبور شما را هرگز نمی‌بیند.';
+    return 'مثل همیشه در صفحه‌ی خود $name وارد شوید. دسیلیون نشستی را که ساخته می‌شود می‌خواند و رمز عبور شما را هرگز نمی‌بیند.';
   }
 
   @override
@@ -13386,7 +13389,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String remoteDefaultNote(Object name) {
-    return 'مثل همیشه وارد شوید. این صفحهٔ خود $name است که از سرور دسیلیون شما نمایش داده می‌شود.';
+    return 'مثل همیشه وارد شوید. این صفحه‌ی خود $name است که از سرور دسیلیون شما نمایش داده می‌شود.';
   }
 
   @override
@@ -13404,7 +13407,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get onDeviceFooter =>
-      'ورود در حافظهٔ امن همین دستگاه می‌ماند و پیام‌ها مستقیم بین این دستگاه و شبکه می‌روند، نه از سرور دسیلیون شما. تا وقتی برنامه بسته است چیزی دریافت نمی‌شود و عامل‌های دسیلیون فقط وقتی درباره یک گفتگو از آن‌ها بپرسید آن را می‌بینند.';
+      'ورود در حافظه‌ی امن همین دستگاه می‌ماند و پیام‌ها مستقیم بین این دستگاه و شبکه می‌روند، نه از سرور دسیلیون شما. تا وقتی برنامه بسته است چیزی دریافت نمی‌شود و عامل‌های دسیلیون فقط وقتی درباره یک گفتگو از آن‌ها بپرسید آن را می‌بینند.';
 
   @override
   String get muteChat => 'بی‌صدا کردن';
@@ -13425,12 +13428,12 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String clearChatEmpties(Object platform) {
-    return 'این گفتگو را فقط برای شما در $platform خالی می‌کند. بقیه نسخهٔ خودشان را نگه می‌دارند. گفتگو خالی در فهرست شما می‌ماند.';
+    return 'این گفتگو را فقط برای شما در $platform خالی می‌کند. بقیه نسخه‌ی خودشان را نگه می‌دارند. گفتگو خالی در فهرست شما می‌ماند.';
   }
 
   @override
   String clearChatRemoves(Object platform) {
-    return '$platform پاک‌کردن محتوا ندارد، فقط حذف دارد: این کار گفتگو را فقط برای شما از حساب $platform حذف می‌کند. بقیه نسخهٔ خودشان را نگه می‌دارند. از فهرست شما بیرون می‌رود و اگر کسی دوباره پیام بدهد برمی‌گردد.';
+    return '$platform پاک‌کردن محتوا ندارد، فقط حذف دارد: این کار گفتگو را فقط برای شما از حساب $platform حذف می‌کند. بقیه نسخه‌ی خودشان را نگه می‌دارند. از فهرست شما بیرون می‌رود و اگر کسی دوباره پیام بدهد برمی‌گردد.';
   }
 
   @override
@@ -13814,7 +13817,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get miniAppNotStarting =>
-      'این مینی‌اپ اینجا اجرا نشد. شاید اجازهٔ نمایش درون برنامهٔ دیگر را نمی‌دهد.';
+      'این مینی‌اپ اینجا اجرا نشد. شاید اجازه‌ی نمایش درون برنامه‌ی دیگر را نمی‌دهد.';
 
   @override
   String get hideDesk => 'پنهان کردن میز کار';

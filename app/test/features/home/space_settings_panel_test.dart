@@ -59,11 +59,10 @@ void main() {
     );
 
     expect(find.text('Workspace settings'), findsOneWidget);
-    expect(find.text('OVERVIEW'), findsOneWidget);
+    expect(find.text('Overview'), findsOneWidget);
     expect(find.text('Members'), findsWidgets);
-    expect(find.text('ROOMS'), findsOneWidget);
-    expect(find.text('MEMBERS'), findsOneWidget);
-    expect(find.text('LLM USAGE'), findsOneWidget);
+    expect(find.text('Rooms'), findsWidgets);
+    expect(find.text('LLM usage'), findsOneWidget);
     expect(find.text('Danger zone'), findsOneWidget);
     // The one settings panel: the budget is set here, and nothing opens a
     // second panel for the space's facilities.
@@ -77,12 +76,12 @@ void main() {
     expect(find.text('buddy'), findsOneWidget);
 
     final dangerTop = tester.getTopLeft(find.text('Danger zone')).dy;
-    final overviewTop = tester.getTopLeft(find.text('OVERVIEW')).dy;
-    final glanceTop = tester.getTopLeft(find.text('MEMBERS')).dy;
+    final overviewTop = tester.getTopLeft(find.text('Overview').last).dy;
+    final glanceTop = tester.getTopLeft(find.text('Members').last).dy;
     expect(dangerTop, greaterThan(overviewTop));
     expect(dangerTop, greaterThan(glanceTop));
     expect(
-        dangerTop, greaterThan(tester.getTopLeft(find.text('LLM USAGE')).dy));
+        dangerTop, greaterThan(tester.getTopLeft(find.text('LLM usage')).dy));
 
     expect(find.text('general'), findsWidgets);
     expect(find.text('Build Lab'), findsWidgets);

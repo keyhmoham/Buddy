@@ -149,14 +149,16 @@ class SectionTitle extends StatelessWidget {
   final String? more;
   final VoidCallback? onMore;
 
+  /// How a section is named wherever it stands: never in capitals.
+  static TextStyle styleOf(BuildContext context, {Color? color}) => TextStyle(
+    fontSize: AppText.label,
+    fontWeight: FontWeight.w600,
+    height: 1.55,
+    color: color ?? context.palette.secondary,
+  );
+
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    const style = TextStyle(
-      fontSize: AppText.label,
-      fontWeight: FontWeight.w600,
-      height: 1.55,
-    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
       child: Row(
@@ -164,7 +166,7 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(text, style: style.copyWith(color: p.secondary)),
+              child: Text(text, style: styleOf(context)),
             ),
           ),
           if (onMore != null)
@@ -178,7 +180,7 @@ class SectionTitle extends StatelessWidget {
                   padding: const EdgeInsetsDirectional.only(start: 24),
                   child: Text(
                     more ?? '',
-                    style: style.copyWith(color: p.accentText),
+                    style: styleOf(context, color: context.palette.accentText),
                   ),
                 ),
               ),

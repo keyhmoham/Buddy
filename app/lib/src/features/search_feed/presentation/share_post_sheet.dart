@@ -11,6 +11,7 @@ import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../data/models/space.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/skeleton.dart';
 import '../../../shared/widgets/sky_ui.dart';
@@ -618,15 +619,8 @@ class _SectionLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text.toUpperCase(),
-    style: TextStyle(
-      fontSize: AppText.small,
-      letterSpacing: 1,
-      fontWeight: FontWeight.w700,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    ),
-  );
+  Widget build(BuildContext context) =>
+      Text(text, style: SectionTitle.styleOf(context));
 }
 
 /// A feed to repost to: its picture with a check when picked, and its name.

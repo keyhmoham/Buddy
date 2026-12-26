@@ -20,7 +20,9 @@ import '../../core/theme/theme_roles.dart';
 import '../../core/theme/theme_surface.dart';
 import '../../core/theme/theme_ui_spec.dart';
 import '../../data/models/space.dart';
+import '../../features/explore/explore_text.dart';
 import 'avatar_face.dart';
+import 'design/page_parts.dart';
 import 'glass_surface.dart';
 import 'overlay_panels.dart';
 import 'skeleton.dart';
@@ -1161,13 +1163,8 @@ class _DockedHere extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'NOW',
-                        style: TextStyle(
-                          fontSize: AppText.small,
-                          letterSpacing: 1.4,
-                          fontWeight: FontWeight.w700,
-                          color: accent,
-                        ),
+                        exploreText(context, 'Now', 'اکنون'),
+                        style: SectionTitle.styleOf(context, color: accent),
                       ),
                       const SizedBox(height: 2),
                       Text(

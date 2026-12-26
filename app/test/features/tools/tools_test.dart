@@ -236,8 +236,8 @@ void main() {
     ));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('Backend'.toUpperCase()), findsOneWidget);
-    expect(find.text('Frontend'.toUpperCase()), findsOneWidget);
+    expect(find.text('Backend'), findsOneWidget);
+    expect(find.text('Frontend'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Greeter');
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();

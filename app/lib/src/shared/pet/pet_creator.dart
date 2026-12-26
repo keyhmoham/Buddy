@@ -135,7 +135,7 @@ class _PetCreatorState extends State<PetCreator> {
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
-                      l.petAdmin.toUpperCase(),
+                      l.petAdmin,
                       style: TextStyle(
                         fontSize: AppText.small,
                         fontWeight: FontWeight.w700,

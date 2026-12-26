@@ -26,7 +26,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('italic.', findRichText: true), findsOneWidget);
-    expect(find.text('AGENT'), findsOneWidget);
+    expect(find.text('Agent'), findsOneWidget);
     expect(find.text('AssistBot'), findsOneWidget);
     expect(find.text('A', findRichText: true), findsOneWidget);
   });
@@ -69,7 +69,7 @@ void main() {
     expect(find.byTooltip('Add chart'), findsOneWidget);
     expect(find.byTooltip('Add info card'), findsOneWidget);
     // A wide screen shows the live preview beside the design.
-    expect(find.text('LIVE PREVIEW'), findsOneWidget);
+    expect(find.text('Live preview'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, '**hello** world');
     await tester.pumpAndSettle();

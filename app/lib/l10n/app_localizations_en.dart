@@ -2737,7 +2737,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whereTheTimeWent => 'Where the time went';
 
   @override
-  String get meteredUsage => 'METERED USAGE';
+  String get meteredUsage => 'Metered usage';
 
   @override
   String get noMeteredUsage => 'No metered usage.';
@@ -3387,7 +3387,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reportedPost => 'REPORTED POST';
+  String get reportedPost => 'Reported post';
 
   @override
   String get editedSince => 'Edited since';
@@ -9101,12 +9101,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String owner2(Object value) {
-    return 'OWNER · $value';
+    return 'Owner · $value';
   }
 
   @override
   String yourRole(Object toUpperCase) {
-    return 'YOUR ROLE · $toUpperCase';
+    return 'Your role · $toUpperCase';
   }
 
   @override
@@ -10376,7 +10376,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendToChat => 'Send to chat';
 
   @override
-  String get livePreview => 'LIVE PREVIEW';
+  String get livePreview => 'Live preview';
 
   @override
   String get markdown => 'Markdown';
@@ -10998,7 +10998,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startAChatWithThisAccount => 'Start a chat with this account id';
 
   @override
-  String get yourAgents => 'YOUR AGENTS';
+  String get yourAgents => 'Your agents';
 
   @override
   String nobodyFoundFor(Object raw) {
@@ -12404,7 +12404,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get javascript => 'JavaScript';
 
   @override
-  String get member2 => 'MEMBER';
+  String get member2 => 'Member';
 
   @override
   String get messagesInProjectRooms => 'Messages in project rooms';
@@ -12460,10 +12460,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pinned2 => 'PINNED';
+  String get pinned2 => 'Pinned';
 
   @override
-  String get recent => 'RECENT';
+  String get recent => 'Recent';
 
   @override
   String get room3 => 'ROOM';

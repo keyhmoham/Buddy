@@ -31,7 +31,7 @@ String presenceText(BuildContext context, BridgedPresence? p, {DateTime? now}) {
   }
   return switch (p.approx) {
     'recently' => exploreText(context, 'last seen recently', 'آخرین بازدید: به‌تازگی'),
-    'last_week' => exploreText(context, 'last seen within a week', 'آخرین بازدید: در هفتهٔ گذشته'),
+    'last_week' => exploreText(context, 'last seen within a week', 'آخرین بازدید: در هفته‌ی گذشته'),
     'last_month' => exploreText(context, 'last seen within a month', 'آخرین بازدید: در ماه گذشته'),
     _ => '',
   };

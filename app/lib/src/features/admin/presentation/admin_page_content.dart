@@ -14,9 +14,11 @@ import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
 import '../../../shared/widgets/app_inputs.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/segmented_tab_bar.dart';
 import '../../../shared/widgets/skeleton.dart';
+import '../../explore/explore_text.dart';
 import 'admin_widgets.dart';
 
 part 'admin_ai_pages.dart';

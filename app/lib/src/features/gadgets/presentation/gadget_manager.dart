@@ -12,6 +12,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_chrome.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/workspace_header.dart';
 import '../data/gadgets_api.dart';
@@ -440,12 +441,7 @@ class _SectionLabel extends StatelessWidget {
       child: Row(children: [
         Icon(icon, size: 14, color: scheme.primary),
         const SizedBox(width: 6),
-        Text(label.toUpperCase(),
-            style: TextStyle(
-                fontSize: AppText.small,
-                fontWeight: FontWeight.w700,
-                letterSpacing: .8,
-                color: scheme.primary)),
+        Text(label, style: SectionTitle.styleOf(context)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(hint,

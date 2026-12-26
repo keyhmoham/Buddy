@@ -197,7 +197,7 @@ class _LoginFlowSheetState extends State<LoginFlowSheet> {
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const EyebrowLabel('CONNECT'),
+                      EyebrowLabel(context.l10n.connect),
                       Text(widget.platform.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppText.title, height: 1.15, letterSpacing: -.4, fontWeight: FontWeight.w700)),
                     ]),
                   ),

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:buddy/src/core/theme/app_shape.dart';
@@ -107,6 +108,35 @@ void main() {
       ),
       isEmpty,
       reason: 'use AppIcons',
+    );
+  });
+
+  test('names of sections and tags are not shouted', () {
+    expect(
+      find(
+        RegExp(r'\b(?:text|title|label)\.toUpperCase\(\)'),
+        (_) => true,
+        // The Kashi theme writes the kind of a post in capitals.
+        except: const ['search_feed/presentation/feed_post_card.dart'],
+      ),
+      isEmpty,
+      reason: 'use SectionTitle, or its style',
+    );
+    final words =
+        jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
+            as Map<String, dynamic>;
+    expect(
+      [
+        for (final MapEntry(:key, :value) in words.entries)
+          if (!key.startsWith('@') &&
+              value is String &&
+              // The Kashi theme's tags.
+              !const {'agent3', 'room3', 'roomsTag'}.contains(key) &&
+              RegExp(r'^[A-Z]{4,}( [A-Z]+)*$').hasMatch(value))
+            key,
+      ],
+      isEmpty,
+      reason: 'write it as a sentence',
     );
   });
 

@@ -9,6 +9,7 @@ import '../../../core/theme/app_shape.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../core/theme/theme_roles.dart';
 import '../../../core/theme/theme_surface.dart';
+import '../../../shared/widgets/design/page_parts.dart';
 import '../../../shared/widgets/overlay_panels.dart';
 import 'markup_document.dart';
 import 'rich_post_content.dart';
@@ -333,12 +334,7 @@ class _MarkupDesignerState extends State<MarkupDesigner> {
                                     ),
                                     child: Text(
                                       context.l10n.livePreview,
-                                      style: TextStyle(
-                                        fontSize: AppText.small,
-                                        letterSpacing: 1,
-                                        fontWeight: FontWeight.w700,
-                                        color: scheme.onSurfaceVariant,
-                                      ),
+                                      style: SectionTitle.styleOf(context),
                                     ),
                                   ),
                                   Expanded(child: _Preview(markup: _markup)),

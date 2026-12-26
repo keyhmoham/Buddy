@@ -311,7 +311,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                       if (!kashi && !flat) SoftMetaChip(label: post.tag),
                       if (post.workspace != null)
                         SoftMetaChip(
-                          label: post.workspace!.toUpperCase(),
+                          label: post.workspace!,
                         ),
                     ],
                   ),

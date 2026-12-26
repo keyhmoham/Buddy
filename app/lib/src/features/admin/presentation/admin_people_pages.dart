@@ -851,13 +851,8 @@ Widget _buildChatReportsPage(_AppPageContentState state) {
                           Align(
                             alignment: AlignmentDirectional.centerStart,
                             child: AdminText(
-                              'MESSAGES',
-                              style: TextStyle(
-                                fontSize: AppText.small,
-                                letterSpacing: 1,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurfaceVariant,
-                              ),
+                              'Messages',
+                              style: SectionTitle.styleOf(state.context),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -1076,12 +1071,7 @@ Widget _buildPostReportsPage(_AppPageContentState state) {
                             alignment: AlignmentDirectional.centerStart,
                             child: AdminText(
                               state.context.l10n.reportedPost,
-                              style: TextStyle(
-                                fontSize: AppText.small,
-                                letterSpacing: 1,
-                                fontWeight: FontWeight.w700,
-                                color: scheme.onSurfaceVariant,
-                              ),
+                              style: SectionTitle.styleOf(state.context),
                             ),
                           ),
                           const SizedBox(height: 6),

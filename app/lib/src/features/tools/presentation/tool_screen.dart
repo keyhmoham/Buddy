@@ -89,11 +89,11 @@ class _ToolScreenState extends State<ToolScreen> {
             : widget.bot.name),
         actions: [
           if (info != null) ...[
-            StatusTag(info.mode.label.toUpperCase(),
+            StatusTag(info.mode.label,
                 Theme.of(context).colorScheme.primary),
             const SizedBox(width: 6),
             if (info.hasFrontend)
-              StatusTag(info.frontendMode.label.toUpperCase(),
+              StatusTag(info.frontendMode.label,
                   Theme.of(context).colorScheme.tertiary),
           ],
           if (_connected != null)

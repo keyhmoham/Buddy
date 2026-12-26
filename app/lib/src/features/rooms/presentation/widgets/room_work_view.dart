@@ -6,9 +6,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_text.dart';
 import '../../../../core/theme/theme_surface.dart';
+import '../../../../shared/widgets/design/page_parts.dart';
 import '../../../../shared/widgets/overlay_panels.dart';
 import '../../../../shared/widgets/panel_header.dart';
 import '../../../../shared/widgets/panel_scaffold.dart';
+import '../../../explore/explore_text.dart';
 import '../../domain/room_work.dart';
 import '../room_work_controller.dart';
 
@@ -169,11 +171,7 @@ class RoomWorkPanel extends StatelessWidget {
           ];
           Widget heading(String text) => Padding(
               padding: const EdgeInsets.fromLTRB(8, 16, 8, 4),
-              child: Text(text,
-                  style: TextStyle(
-                      fontSize: AppText.small,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSurfaceVariant)));
+              child: Text(text, style: SectionTitle.styleOf(context)));
           return PanelScaffold(
             header: PanelHeader(
               icon: AppIcons.history,
@@ -204,9 +202,9 @@ class RoomWorkPanel extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                     color: scheme.onSurfaceVariant)))),
-                  if (now.isNotEmpty) heading('NOW'),
+                  if (now.isNotEmpty) heading(exploreText(context, 'Now', 'اکنون')),
                   for (final r in now) _run(context, r),
-                  if (done.isNotEmpty) heading('EARLIER'),
+                  if (done.isNotEmpty) heading(exploreText(context, 'Earlier', 'پیش از این')),
                   for (final e in done) _entry(context, e),
                 ]),
           );
