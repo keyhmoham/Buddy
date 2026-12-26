@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -10,6 +11,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../data/models/messenger.dart';
 import '../../../data/repositories/messenger_repository.dart';
 import '../../../shared/widgets/design/page_parts.dart';
+import '../../../shared/widgets/overlay_panels.dart';
 import '../../../shared/widgets/page_app_bar.dart';
 import '../../explore/explore_text.dart';
 import '../groups/group_info_page.dart';
@@ -135,12 +137,46 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
+  Future<void> _pin(BridgedChat chat) async {
+    try {
+      await widget.repo.setChatPrefs(chat.id, pinned: !chat.pinned);
+    } on GatewayException catch (e) {
+      _snack(e.message);
+    }
+  }
+
+  /// What can be done besides the three actions under the name; none hides the button.
+  Widget? _menu(BuildContext context, BridgedProfile? p) {
+    final chat = widget.userId.isEmpty ? _chat : null;
+    final handle = p?.username ?? '';
+    if (chat == null && handle.isEmpty) return null;
+    return Builder(
+      builder: (context) => RoundAction(
+        key: const ValueKey('profile-menu'),
+        icon: AppIcons.more,
+        tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+        onPressed: () async {
+          final picked = await showButtonMenu<String>(context, [
+            if (chat != null) menuItem('pin', chat.pinned ? AppIcons.pinFilled : AppIcons.pin, chat.pinned ? context.l10n.unpinChat : context.l10n.pinChat),
+            if (handle.isNotEmpty) menuItem('copy', AppIcons.copy, exploreText(context, 'Copy username', 'کپی نام کاربری')),
+          ]);
+          if (!mounted) return;
+          if (picked == 'pin') await _pin(chat!);
+          if (picked == 'copy') {
+            await Clipboard.setData(ClipboardData(text: '@$handle'));
+            if (context.mounted) _snack(context.l10n.copied);
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = _profile;
     return Scaffold(
       // The name under the picture is the page's title.
-      appBar: PageAppBar(title: const SizedBox.shrink()),
+      appBar: PageAppBar(title: const SizedBox.shrink(), actions: [?_menu(context, p)]),
       body: SafeArea(
         child: p == null
             ? Center(

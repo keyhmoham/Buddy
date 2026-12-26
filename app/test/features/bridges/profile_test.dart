@@ -5,6 +5,7 @@ import 'package:buddy/src/features/bridges/groups/group_info_page.dart';
 import 'package:buddy/src/features/bridges/profile/profile_page.dart';
 import 'package:buddy/src/features/bridges/profile/profile_widgets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes.dart';
@@ -98,6 +99,30 @@ void main() {
       await setUpRepo(tester, [chatOf()]);
       await show(tester);
       expect(find.text('Mute'), findsOneWidget);
+    });
+
+    testWidgets('the menu of the profile pins the chat and copies the username', (tester) async {
+      await setUpRepo(tester, [chatOf()]);
+      api.profiles['chat1|'] = const BridgedProfile(chatId: 'chat1', platform: 'telegram', name: 'Dana', username: 'dana');
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      await show(tester);
+      await tester.tap(find.byKey(const ValueKey('profile-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Copy username'));
+      await tester.pumpAndSettle();
+      expect(copied, '@dana');
+      await tester.tap(find.byKey(const ValueKey('profile-menu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Pin chat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('profile-menu')));
+      await tester.pumpAndSettle();
+      expect(find.text('Unpin chat'), findsOneWidget);
     });
 
     testWidgets('a failed read says why and can be tried again', (tester) async {
