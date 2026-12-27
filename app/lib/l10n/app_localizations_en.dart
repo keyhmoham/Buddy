@@ -33,12 +33,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paidOrRejected => 'paid or rejected';
 
   @override
-  String get statusProvisionKeepaliveSleepReplaceOr =>
-      'status, provision, keepalive, sleep, replace or forget_logins';
+  String get statusProvisionKeepaliveSleepReplaceOr => 'status, provision, keepalive, sleep, replace or forget_logins';
 
   @override
-  String get listReadWriteMkdirDeleteOr =>
-      'list, read, write, mkdir, delete, or preview';
+  String get listReadWriteMkdirDeleteOr => 'list, read, write, mkdir, delete, or preview';
 
   @override
   String get previewProxyId => 'Preview/proxy ID';
@@ -47,8 +45,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentOrToolAnApp => 'agent or tool (an app)';
 
   @override
-  String get agentsRunOnTheAgentRuntime =>
-      'Agents run on the agent runtime (harness)';
+  String get agentsRunOnTheAgentRuntime => 'Agents run on the agent runtime (harness)';
 
   @override
   String get jsonListOfSkillObjects => 'JSON list of skill objects';
@@ -57,8 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentId => 'Agent ID';
 
   @override
-  String get partialDescriptorMergeAvatarDescription =>
-      'Partial descriptor merge (avatar, description, …)';
+  String get partialDescriptorMergeAvatarDescription => 'Partial descriptor merge (avatar, description, …)';
 
   @override
   String get agentOrAppId => 'Agent or app ID';
@@ -70,8 +66,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get botIdOrSupplyListing => 'Bot ID (or supply listing)';
 
   @override
-  String get emptyForSharedCredentialsOrUser =>
-      'Empty for shared credentials or user';
+  String get emptyForSharedCredentialsOrUser => 'Empty for shared credentials or user';
 
   @override
   String get appId => 'App ID';
@@ -80,8 +75,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceOrCommaSeparatedScopes => 'Space- or comma-separated scopes';
 
   @override
-  String get mcpServerAddressWhenTheApp =>
-      'MCP server address when the app is omitted';
+  String get mcpServerAddressWhenTheApp => 'MCP server address when the app is omitted';
 
   @override
   String get rfc3339Timestamp => 'RFC 3339 timestamp';
@@ -102,8 +96,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orANativeModulePath => 'Or a native module path';
 
   @override
-  String get databaseCacheNetworkFilesystemOrVmm =>
-      'database, cache, network, filesystem, or vmm';
+  String get databaseCacheNetworkFilesystemOrVmm => 'database, cache, network, filesystem, or vmm';
 
   @override
   String get dailyTimeForExample0900 => 'Daily time, for example 09:00';
@@ -214,48 +207,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editRoutine => 'Edit routine';
 
   @override
-  String get updateThisPersonSIdentityRole =>
-      'Update this person’s identity, role, and access.';
+  String get updateThisPersonSIdentityRole => 'Update this person’s identity, role, and access.';
 
   @override
-  String get addExpiringOrPermanentCreditsTo =>
-      'Add expiring or permanent credits to this wallet.';
+  String get addExpiringOrPermanentCreditsTo => 'Add expiring or permanent credits to this wallet.';
 
   @override
-  String get setTheMaximumCreditsThisProject =>
-      'Set the maximum credits this project may spend.';
+  String get setTheMaximumCreditsThisProject => 'Set the maximum credits this project may spend.';
 
   @override
   String get recordTheExternalPaymentConfirmationOr =>
       'Record the external payment confirmation or return the reserved funds.';
 
   @override
-  String get chooseTheModelPublicDetailsPrice =>
-      'Choose the model, public details, price, and working instructions.';
+  String get chooseTheModelPublicDetailsPrice => 'Choose the model, public details, price, and working instructions.';
 
   @override
-  String get updateTheAgentSModelPrice =>
-      'Update the agent’s model, price, and instructions.';
+  String get updateTheAgentSModelPrice => 'Update the agent’s model, price, and instructions.';
 
   @override
-  String get setHowThisItemAppearsAnd =>
-      'Set how this item appears and what it costs in the market.';
+  String get setHowThisItemAppearsAnd => 'Set how this item appears and what it costs in the market.';
 
   @override
-  String get connectAnAppSMcpServer =>
-      'Connect an app\'s MCP server and its shared credentials.';
+  String get connectAnAppSMcpServer => 'Connect an app\'s MCP server and its shared credentials.';
 
   @override
-  String get publishASandboxPortBehindA =>
-      'Publish a sandbox port behind a secure project preview link.';
+  String get publishASandboxPortBehindA => 'Publish a sandbox port behind a secure project preview link.';
 
   @override
-  String get theRequestedAmountIsReservedUntil =>
-      'The requested amount is reserved until an operator resolves it.';
+  String get theRequestedAmountIsReservedUntil => 'The requested amount is reserved until an operator resolves it.';
 
   @override
-  String get thisPermanentlyRemovesYourAccountAnd =>
-      'This permanently removes your account and access.';
+  String get thisPermanentlyRemovesYourAccountAnd => 'This permanently removes your account and access.';
 
   @override
   String get user => 'User';
@@ -273,8 +256,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payout => 'Payout';
 
   @override
-  String get externalProviderConfirmationReference =>
-      'External provider confirmation reference';
+  String get externalProviderConfirmationReference => 'External provider confirmation reference';
 
   @override
   String get resolutionId => 'Resolution id';
@@ -338,8 +320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get save => 'Save';
 
   @override
-  String get iUnderstandThisCannotBeUndone =>
-      'I understand this cannot be undone';
+  String get iUnderstandThisCannotBeUndone => 'I understand this cannot be undone';
 
   @override
   String get runsEveryDayAtThisTime => 'Runs every day at this time.';
@@ -395,26 +376,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoad => 'Could not load';
 
   @override
-  String get notificationsCouldNotBeLoadedTry =>
-      'Notifications could not be loaded. Try again shortly.';
+  String get notificationsCouldNotBeLoadedTry => 'Notifications could not be loaded. Try again shortly.';
 
   @override
   String get youReAllCaughtUp => 'You\'re all caught up';
 
   @override
-  String get newMentionsInvitesAndRepliesWill =>
-      'New mentions, invites, and replies will show up here.';
+  String get newMentionsInvitesAndRepliesWill => 'New mentions, invites, and replies will show up here.';
 
   @override
-  String get invitationsCouldNotBeLoadedTry =>
-      'Invitations could not be loaded. Try again shortly.';
+  String get invitationsCouldNotBeLoadedTry => 'Invitations could not be loaded. Try again shortly.';
 
   @override
   String get noInvitations => 'No invitations';
 
   @override
-  String get newProjectInvitationsWillAppearHere =>
-      'New project invitations will appear here.';
+  String get newProjectInvitationsWillAppearHere => 'New project invitations will appear here.';
 
   @override
   String invitedBy(Object handle, Object date) {
@@ -737,16 +714,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get declined => 'Declined';
 
   @override
-  String get openThisConversationInTheApp =>
-      'Open this conversation in the app to answer.';
+  String get openThisConversationInTheApp => 'Open this conversation in the app to answer.';
 
   @override
-  String get theAgentNeverSeesItIt =>
-      'The agent never sees it: it is sealed in this node\'s vault.';
+  String get theAgentNeverSeesItIt => 'The agent never sees it: it is sealed in this node\'s vault.';
 
   @override
-  String get yourTurnOnTheProjectComputer =>
-      'Your turn on the project computer';
+  String get yourTurnOnTheProjectComputer => 'Your turn on the project computer';
 
   @override
   String get youHaveIt => 'You have it';
@@ -755,8 +729,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get handedBack => 'Handed back';
 
   @override
-  String get openThisProjectInTheApp =>
-      'Open this project in the app to take over.';
+  String get openThisProjectInTheApp => 'Open this project in the app to take over.';
 
   @override
   String get whatYouDidOptional => 'What you did (optional)';
@@ -783,8 +756,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get start => 'Start';
 
   @override
-  String get openThisConversationInTheApp2 =>
-      'Open this conversation in the app to sign in.';
+  String get openThisConversationInTheApp2 => 'Open this conversation in the app to sign in.';
 
   @override
   String get nothingToShow => 'Nothing to show';
@@ -850,8 +822,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendAnswer => 'Send answer';
 
   @override
-  String get onlyPeopleWhoCanWriteHere =>
-      'Only people who can write here can answer.';
+  String get onlyPeopleWhoCanWriteHere => 'Only people who can write here can answer.';
 
   @override
   String get chooseOne => 'Choose one';
@@ -891,8 +862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get agentsUsingThisProviderFallBack =>
-      'Agents using this provider fall back to the default provider.';
+  String get agentsUsingThisProviderFallBack => 'Agents using this provider fall back to the default provider.';
 
   @override
   String get delete2 => 'Delete';
@@ -939,8 +909,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProvidersYet => 'No providers yet';
 
   @override
-  String get agentsNeedAnEnabledProviderWith =>
-      'Agents need an enabled provider with an API key.';
+  String get agentsNeedAnEnabledProviderWith => 'Agents need an enabled provider with an API key.';
 
   @override
   String get endpoint => 'Endpoint';
@@ -986,12 +955,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultProvider => 'Default provider';
 
   @override
-  String get usedByAgentsCreatedWithoutAn =>
-      'Used by agents created without an explicit provider.';
+  String get usedByAgentsCreatedWithoutAn => 'Used by agents created without an explicit provider.';
 
   @override
-  String get modelsAndTokenPricesCreditsPer =>
-      'Models and token prices (credits per 1M tokens)';
+  String get modelsAndTokenPricesCreditsPer => 'Models and token prices (credits per 1M tokens)';
 
   @override
   String get modelId => 'Model id';
@@ -1027,8 +994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copied => 'Copied';
 
   @override
-  String get letAgentsUsePeopleSOwn =>
-      'Let agents use people\'s own computers?';
+  String get letAgentsUsePeopleSOwn => 'Let agents use people\'s own computers?';
 
   @override
   String get peopleCouldThenConnectTheirComputer =>
@@ -1053,8 +1019,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get offTheDefaultAgentsStayOn =>
-      'Off (the default). Agents stay on project computers only.';
+  String get offTheDefaultAgentsStayOn => 'Off (the default). Agents stay on project computers only.';
 
   @override
   String get peopleConnectTheirOwnGmailAnd =>
@@ -1065,8 +1030,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Talking to a fake Google (DECILLION_FAKE_GOOGLE_URL): for development only.';
 
   @override
-  String get authorizedRedirectUriAddItTo =>
-      'Authorized redirect URI (add it to the OAuth client)';
+  String get authorizedRedirectUriAddItTo => 'Authorized redirect URI (add it to the OAuth client)';
 
   @override
   String get scopes => 'Scopes';
@@ -1075,12 +1039,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerGoogleToPeople => 'Offer Google to people';
 
   @override
-  String get shownInAppsSoPeopleCan =>
-      'Shown in Apps so people can connect their account.';
+  String get shownInAppsSoPeopleCan => 'Shown in Apps so people can connect their account.';
 
   @override
-  String get hiddenUntilYouTurnItOn =>
-      'Hidden until you turn it on and save a client.';
+  String get hiddenUntilYouTurnItOn => 'Hidden until you turn it on and save a client.';
 
   @override
   String get clientId2 => 'Client ID';
@@ -1111,8 +1073,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleCanLinkThisChannel => 'People can link this channel.';
 
   @override
-  String get notOfferedUntilYouTurnIt =>
-      'Not offered until you turn it on and save.';
+  String get notOfferedUntilYouTurnIt => 'Not offered until you turn it on and save.';
 
   @override
   String get eventSubscriptionsUrl => 'Event subscriptions URL';
@@ -1142,8 +1103,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noConnectorHubs => 'No connector hubs';
 
   @override
-  String get presetsFromTheNodeAppearHere =>
-      'Presets from the node appear here when available.';
+  String get presetsFromTheNodeAppearHere => 'Presets from the node appear here when available.';
 
   @override
   String get singleSignOn => 'Single sign-on';
@@ -1153,8 +1113,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'OpenID Connect providers (Okta, Entra ID, Google Workspace, Keycloak…). People of a provider’s email domains sign in through it; with “Required”, only through it.';
 
   @override
-  String get redirectUriRegisterItWithThe =>
-      'Redirect URI (register it with the provider)';
+  String get redirectUriRegisterItWithThe => 'Redirect URI (register it with the provider)';
 
   @override
   String get addAnOpenidConnectProviderSo =>
@@ -1205,19 +1164,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requiredForTheseDomains => 'Required for these domains';
 
   @override
-  String get peopleOnTheseDomainsCanOnly =>
-      'People on these domains can only sign in this way.';
+  String get peopleOnTheseDomainsCanOnly => 'People on these domains can only sign in this way.';
 
   @override
-  String get offerThisProviderOnTheSign =>
-      'Offer this provider on the sign-in screen.';
+  String get offerThisProviderOnTheSign => 'Offer this provider on the sign-in screen.';
 
   @override
   String get scimToken => 'SCIM token';
 
   @override
-  String get bearerTokenShownOnceTheOld =>
-      'Bearer token (shown once; the old one stops working)';
+  String get bearerTokenShownOnceTheOld => 'Bearer token (shown once; the old one stops working)';
 
   @override
   String get done => 'Done';
@@ -1242,8 +1198,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsSetup => 'needs setup';
 
   @override
-  String get directoryGroupsWhoseMembersAreAdministrators =>
-      'Directory groups whose members are administrators';
+  String get directoryGroupsWhoseMembersAreAdministrators => 'Directory groups whose members are administrators';
 
   @override
   String get organizations => 'Organizations';
@@ -1256,8 +1211,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noOrganizations => 'No organizations';
 
   @override
-  String get addOneSoPeopleLandIn =>
-      'Add one so people land in a shared project by email domain.';
+  String get addOneSoPeopleLandIn => 'Add one so people land in a shared project by email domain.';
 
   @override
   String get workloadIdentitySpiffe => 'Workload identity (SPIFFE)';
@@ -1285,8 +1239,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requireIt => 'Require it';
 
   @override
-  String get callsWithoutAValidSvidAre =>
-      'Calls without a valid SVID are refused.';
+  String get callsWithoutAValidSvidAre => 'Calls without a valid SVID are refused.';
 
   @override
   String get optionalForNow => 'Optional for now.';
@@ -1306,8 +1259,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDirectoryPeopleYet => 'No directory people yet';
 
   @override
-  String get accountsAppearHereOnceYourIdentity =>
-      'Accounts appear here once your identity provider syncs them.';
+  String get accountsAppearHereOnceYourIdentity => 'Accounts appear here once your identity provider syncs them.';
 
   @override
   String offboard(Object user_name) {
@@ -1346,8 +1298,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get disabled => 'Disabled';
 
   @override
-  String get addAProviderFirstThenAdd =>
-      'Add a provider first, then add its models here.';
+  String get addAProviderFirstThenAdd => 'Add a provider first, then add its models here.';
 
   @override
   String get noModelsMatch => 'No models match.';
@@ -1377,12 +1328,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vercelModelsImported => 'Vercel models imported';
 
   @override
-  String addedUpdatedUnchangedAtVercelS(
-    num integer,
-    num integer2,
-    num integer3,
-    Object compactDecimal,
-  ) {
+  String addedUpdatedUnchangedAtVercelS(num integer, num integer2, num integer3, Object compactDecimal) {
     return '$integer added · $integer2 updated · $integer3 unchanged, at Vercel\'s price +$compactDecimal%.';
   }
 
@@ -1392,11 +1338,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String importedBeforeAreNoLongerListed(
-    num count,
-    Object value,
-    Object value2,
-  ) {
+  String importedBeforeAreNoLongerListed(num count, Object value, Object value2) {
     return '$count imported before are no longer listed by Vercel (kept, remove them if unused): $value$value2';
   }
 
@@ -1414,8 +1356,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fastDecisionModel => 'Fast decision model';
 
   @override
-  String get appSelectionRoutingProgressAndCompletion =>
-      'App selection, routing, progress and completion checks.';
+  String get appSelectionRoutingProgressAndCompletion => 'App selection, routing, progress and completion checks.';
 
   @override
   String get off => 'Off';
@@ -1429,8 +1370,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick a provider and model below to turn it on. Until then every agent decides with its own model.';
 
   @override
-  String get everyAgentDecidesWithItsOwn =>
-      'Every agent decides with its own model.';
+  String get everyAgentDecidesWithItsOwn => 'Every agent decides with its own model.';
 
   @override
   String get agentsMakeImagesThroughThePlatform =>
@@ -1459,8 +1399,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No enabled LLM provider with an API key yet. Add one under AI › Providers first.';
 
   @override
-  String get eachRoleNeedsAModelMarked =>
-      'Each role needs a model marked for that purpose on AI › Models.';
+  String get eachRoleNeedsAModelMarked => 'Each role needs a model marked for that purpose on AI › Models.';
 
   @override
   String get transcriptionStt => 'Transcription (STT)';
@@ -1484,8 +1423,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional end-to-end realtime model. Leave off when using separate transcription + speech (recommended for the local sidecar).';
 
   @override
-  String get pickAProviderAndModelBelow3 =>
-      'Pick a provider and model below to turn it on.';
+  String get pickAProviderAndModelBelow3 => 'Pick a provider and model below to turn it on.';
 
   @override
   String get roleIsOffTalkWillNot => 'Role is off; Talk will not use it.';
@@ -1497,8 +1435,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get afHeartAlloyPuck => 'af_heart, alloy, Puck…';
 
   @override
-  String get pressEnterToSaveLeaveBlank =>
-      'Press Enter to save. Leave blank for the model default.';
+  String get pressEnterToSaveLeaveBlank => 'Press Enter to save. Leave blank for the model default.';
 
   @override
   String get noneNotUsed => 'None — not used';
@@ -1577,19 +1514,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAgentsYet => 'No agents yet.';
 
   @override
-  String get searchAgentNameHandleOwnerModel =>
-      'Search agent name, @handle, owner, model, or fallbacks…';
+  String get searchAgentNameHandleOwnerModel => 'Search agent name, @handle, owner, model, or fallbacks…';
 
   @override
   String get review => 'Review';
 
   @override
-  String get noAgentsHaveBeenCreatedOn =>
-      'No agents have been created on this node yet.';
+  String get noAgentsHaveBeenCreatedOn => 'No agents have been created on this node yet.';
 
   @override
-  String get noAgentsMatchThisSearchOr =>
-      'No agents match this search or filter.';
+  String get noAgentsMatchThisSearchOr => 'No agents match this search or filter.';
 
   @override
   String get agent => 'Agent';
@@ -1652,8 +1586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get list => 'List';
 
   @override
-  String get authorizationEndpointOptional =>
-      'Authorization endpoint (optional)';
+  String get authorizationEndpointOptional => 'Authorization endpoint (optional)';
 
   @override
   String get tokenEndpointOptional => 'Token endpoint (optional)';
@@ -1662,8 +1595,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scopesOptional => 'Scopes (optional)';
 
   @override
-  String get extraSignInParametersOptionalName =>
-      'Extra sign-in parameters (optional, name=value&…)';
+  String get extraSignInParametersOptionalName => 'Extra sign-in parameters (optional, name=value&…)';
 
   @override
   String signInClientFor(Object name) {
@@ -1702,8 +1634,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchNameUsernameOrSkills => 'Search name, username, or skills';
 
   @override
-  String get noHireableTalentMatchesThisStatus =>
-      'No hireable talent matches this status.';
+  String get noHireableTalentMatchesThisStatus => 'No hireable talent matches this status.';
 
   @override
   String get noPeopleMatchYourSearch => 'No people match your search.';
@@ -1754,8 +1685,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get partnerKeys => 'Partner keys';
 
   @override
-  String get searchTitleCategoryCompanyOrPoster =>
-      'Search title, category, company or poster';
+  String get searchTitleCategoryCompanyOrPoster => 'Search title, category, company or poster';
 
   @override
   String get open => 'Open';
@@ -1773,8 +1703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRequests => 'No requests';
 
   @override
-  String get jobsPeoplePostForTalentShow =>
-      'Jobs people post for talent show up here.';
+  String get jobsPeoplePostForTalentShow => 'Jobs people post for talent show up here.';
 
   @override
   String get company => 'Company';
@@ -1820,8 +1749,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thePartnerCanNoLongerRead =>
-      'The partner can no longer read requests with it. This cannot be undone.';
+  String get thePartnerCanNoLongerRead => 'The partner can no longer read requests with it. This cannot be undone.';
 
   @override
   String workingWithToReview(num warn) {
@@ -1832,8 +1760,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthyDeployment => 'Healthy deployment';
 
   @override
-  String get reCheckTheDeploymentToLoad =>
-      'Re-check the deployment to load live configuration checks.';
+  String get reCheckTheDeploymentToLoad => 'Re-check the deployment to load live configuration checks.';
 
   @override
   String checkedSecretsAreNeverShownOnly(Object date) {
@@ -1910,8 +1837,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mesh => 'Mesh';
 
   @override
-  String get thisNodeIsNotFederatedWith =>
-      'This node is not federated with any other.';
+  String get thisNodeIsNotFederatedWith => 'This node is not federated with any other.';
 
   @override
   String lastSeen(Object value, Object date) {
@@ -1959,8 +1885,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get itsActionsStopAnsweringUntilIt =>
-      'Its actions stop answering until it is loaded again.';
+  String get itsActionsStopAnsweringUntilIt => 'Its actions stop answering until it is loaded again.';
 
   @override
   String get unload2 => 'Unload';
@@ -1969,8 +1894,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noModulesMatch => 'No modules match';
 
   @override
-  String get tryADifferentNamespaceOrAdapter =>
-      'Try a different namespace or adapter name.';
+  String get tryADifferentNamespaceOrAdapter => 'Try a different namespace or adapter name.';
 
   @override
   String get info => 'Info';
@@ -1991,8 +1915,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterByText => 'Filter by text…';
 
   @override
-  String get noLinesYetForThisFilter =>
-      'No lines yet for this filter. Reproduce the problem, then refresh.';
+  String get noLinesYetForThisFilter => 'No lines yet for this filter. Reproduce the problem, then refresh.';
 
   @override
   String started2(Object id, Object date) {
@@ -2018,23 +1941,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notUsedByAProject => 'Not used by a project';
 
   @override
-  String get everyRunningMachineBelongsToA =>
-      'Every running machine belongs to a project.';
+  String get everyRunningMachineBelongsToA => 'Every running machine belongs to a project.';
 
   @override
-  String get runningWithoutAProjectCheckThese =>
-      'Running without a project: check these';
+  String get runningWithoutAProjectCheckThese => 'Running without a project: check these';
 
   @override
-  String get theseRunAtTheProviderBut =>
-      'These run at the provider but no project on this node uses them.';
+  String get theseRunAtTheProviderBut => 'These run at the provider but no project on this node uses them.';
 
   @override
   String get none => 'None';
 
   @override
-  String get noProjectComputerIsRunningRight =>
-      'No project computer is running right now.';
+  String get noProjectComputerIsRunningRight => 'No project computer is running right now.';
 
   @override
   String get terminateThisMachine => 'Terminate this machine?';
@@ -2054,12 +1973,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get withNoProject => 'With no project';
 
   @override
-  String get leftFromDeletedProjectsOrNot =>
-      'Left from deleted projects, or not this node\'s';
+  String get leftFromDeletedProjectsOrNot => 'Left from deleted projects, or not this node\'s';
 
   @override
-  String get searchByProjectVolumeNameOr =>
-      'Search by project, volume name or id';
+  String get searchByProjectVolumeNameOr => 'Search by project, volume name or id';
 
   @override
   String projects(num count) {
@@ -2082,8 +1999,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shownInTheMarket => 'Shown in the market';
 
   @override
-  String get tapACategoryBelowToTurn =>
-      'Tap a category below to turn it on or off.';
+  String get tapACategoryBelowToTurn => 'Tap a category below to turn it on or off.';
 
   @override
   String get custom => 'Custom';
@@ -2098,12 +2014,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCategory => 'Add category';
 
   @override
-  String get selectedCategoriesAreOfferedWhenListing =>
-      'Selected categories are offered when listing an agent.';
+  String get selectedCategoriesAreOfferedWhenListing => 'Selected categories are offered when listing an agent.';
 
   @override
-  String get noCustomCategoriesYetAddOne =>
-      'No custom categories yet. Add one for a niche your node serves.';
+  String get noCustomCategoriesYetAddOne => 'No custom categories yet. Add one for a niche your node serves.';
 
   @override
   String get noCustomCategoryMatches => 'No custom category matches.';
@@ -2112,8 +2026,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eGRealEstate => 'e.g. Real estate';
 
   @override
-  String get enterTheProviderModelIdAnd =>
-      'Enter the provider model id and valid dollar prices (up to six decimals).';
+  String get enterTheProviderModelIdAnd => 'Enter the provider model id and valid dollar prices (up to six decimals).';
 
   @override
   String aDollarAmountEG0(Object quoted) {
@@ -2131,8 +2044,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get agentsCanUseThisAsTheir =>
-      'Agents can use this as their main reasoning model.';
+  String get agentsCanUseThisAsTheir => 'Agents can use this as their main reasoning model.';
 
   @override
   String get usedForAppSelectionRoutingProgress =>
@@ -2147,8 +2059,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Makes images: the node\'s image model and the developer API. Priced per image, by its tokens, or both.';
 
   @override
-  String get makesVideosForTheDeveloperApi =>
-      'Makes videos for the developer API, priced per second.';
+  String get makesVideosForTheDeveloperApi => 'Makes videos for the developer API, priced per second.';
 
   @override
   String get turnsTextIntoSpeechForTalk =>
@@ -2163,8 +2074,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Optional realtime speech-to-speech model for Talk. Prefer separate Speech + Transcription for the local sidecar.';
 
   @override
-  String get reranksSearchResultsForTheDeveloper =>
-      'Reranks search results for the developer API, priced per search.';
+  String get reranksSearchResultsForTheDeveloper => 'Reranks search results for the developer API, priced per search.';
 
   @override
   String importedFromAtItsPriceTyping(Object source, Object compactDecimal) {
@@ -2202,15 +2112,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Hidden from new agents, the pickers and the developer API. Agents already on it keep running.';
 
   @override
-  String get offeredForNewAgentsThePickers =>
-      'Offered for new agents, the pickers and the developer API.';
+  String get offeredForNewAgentsThePickers => 'Offered for new agents, the pickers and the developer API.';
 
   @override
   String get saving => 'Saving…';
 
   @override
-  String get enterAMarkupBetween0And =>
-      'Enter a markup between 0 and 1000 percent, e.g. 20.';
+  String get enterAMarkupBetween0And => 'Enter a markup between 0 and 1000 percent, e.g. 20.';
 
   @override
   String get bringsVercelAiGatewaySModels =>
@@ -2292,8 +2200,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modelTokens => 'Model tokens';
 
   @override
-  String get inputAndOutputPricesAreSet =>
-      'Input and output prices are set per model.';
+  String get inputAndOutputPricesAreSet => 'Input and output prices are set per model.';
 
   @override
   String get editModelPrices => 'Edit model prices';
@@ -2306,8 +2213,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Charge extra for each vCPU, GB of RAM and GB of disk. Off means flat pricing.';
 
   @override
-  String get extraCreditsPerMinutePerUnit =>
-      'Extra credits per minute, per unit.';
+  String get extraCreditsPerMinutePerUnit => 'Extra credits per minute, per unit.';
 
   @override
   String get automatic => 'Automatic';
@@ -2330,22 +2236,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get atAGlance => 'At a glance';
 
   @override
-  String get fromTheIdleReserveThroughThe =>
-      'From the idle reserve, through the billed size, up to the burst ceiling.';
+  String get fromTheIdleReserveThroughThe => 'From the idle reserve, through the billed size, up to the burst ceiling.';
 
   @override
   String get billedSize => 'Billed size';
 
   @override
-  String get whatAProjectSComputerIs =>
-      'What a project\'s computer is sold at and created with.';
+  String get whatAProjectSComputerIs => 'What a project\'s computer is sold at and created with.';
 
   @override
   String get idleReserve => 'Idle reserve';
 
   @override
-  String get theShareGuaranteedAndBilledWhile =>
-      'The share guaranteed and billed while a computer is awake and quiet.';
+  String get theShareGuaranteedAndBilledWhile => 'The share guaranteed and billed while a computer is awake and quiet.';
 
   @override
   String get ceiling => 'Ceiling';
@@ -2378,16 +2281,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alwaysAnswerInTheUserS => 'Always answer in the user’s language.';
 
   @override
-  String get citeTheSourceOfEveryFigure =>
-      'Cite the source of every figure you use.';
+  String get citeTheSourceOfEveryFigure => 'Cite the source of every figure you use.';
 
   @override
-  String get askBeforeAnyActionThatSpends =>
-      'Ask before any action that spends more than 100 credits.';
+  String get askBeforeAnyActionThatSpends => 'Ask before any action that spends more than 100 credits.';
 
   @override
-  String get keepAnswersShortAndLeadWith =>
-      'Keep answers short and lead with the conclusion.';
+  String get keepAnswersShortAndLeadWith => 'Keep answers short and lead with the conclusion.';
 
   @override
   String tooLongShortenToCharactersTo(num limit) {
@@ -2425,8 +2325,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickAdd => 'Quick add';
 
   @override
-  String get alwaysAnswerInTheUserS2 =>
-      'Always answer in the user\'s language. Never invent delivery dates.';
+  String get alwaysAnswerInTheUserS2 => 'Always answer in the user\'s language. Never invent delivery dates.';
 
   @override
   String overTheCharacterLimit(num limit) {
@@ -2600,8 +2499,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRuns => 'No runs';
 
   @override
-  String get agentWorkInThisProjectShows =>
-      'Agent work in this project shows up here.';
+  String get agentWorkInThisProjectShows => 'Agent work in this project shows up here.';
 
   @override
   String get run => 'Run';
@@ -2648,8 +2546,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ofWhichInput => 'Of which input';
 
   @override
-  String get noPeopleAttachedToThisProject =>
-      'No people attached to this project.';
+  String get noPeopleAttachedToThisProject => 'No people attached to this project.';
 
   @override
   String get member => 'Member';
@@ -2696,8 +2593,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchOrganizationOrOwner => 'Search organization or owner';
 
   @override
-  String get noOrganizationUsesTheDeveloperApi =>
-      'No organization uses the developer API yet.';
+  String get noOrganizationUsesTheDeveloperApi => 'No organization uses the developer API yet.';
 
   @override
   String get organization => 'Organization';
@@ -2842,8 +2738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netRevenue => 'Net revenue';
 
   @override
-  String get keptByThePlatformBeforeProvider =>
-      'Kept by the platform, before provider bills';
+  String get keptByThePlatformBeforeProvider => 'Kept by the platform, before provider bills';
 
   @override
   String get whatCustomersSpentItOn => 'What customers spent it on';
@@ -2864,8 +2759,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unspentCreditsUsersHold => 'Unspent credits users hold';
 
   @override
-  String get computersProviderBillVsWhatYou =>
-      'Computers: provider bill vs what you charged';
+  String get computersProviderBillVsWhatYou => 'Computers: provider bill vs what you charged';
 
   @override
   String get customersCharged => 'Customers charged';
@@ -2931,8 +2825,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get creditPackSalesWillAppearHere =>
-      'Credit pack sales will appear here after the first top-up.';
+  String get creditPackSalesWillAppearHere => 'Credit pack sales will appear here after the first top-up.';
 
   @override
   String get noPurchasesMatch => 'No purchases match.';
@@ -2947,8 +2840,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markedPaid => 'Marked paid';
 
   @override
-  String get thisQueueOnlyAlreadyResolved =>
-      'This queue only — already resolved';
+  String get thisQueueOnlyAlreadyResolved => 'This queue only — already resolved';
 
   @override
   String get returned => 'Returned';
@@ -2964,8 +2856,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPayouts => 'No payouts';
 
   @override
-  String get creatorWithdrawalRequestsWillAppearHere =>
-      'Creator withdrawal requests will appear here.';
+  String get creatorWithdrawalRequestsWillAppearHere => 'Creator withdrawal requests will appear here.';
 
   @override
   String get destination => 'Destination';
@@ -2983,8 +2874,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pageUnavailable => 'Page unavailable';
 
   @override
-  String get thisAdminRouteHasNoVisual =>
-      'This admin route has no visual definition.';
+  String get thisAdminRouteHasNoVisual => 'This admin route has no visual definition.';
 
   @override
   String get deepAgents => 'Deep agents';
@@ -3012,12 +2902,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allClear => 'All clear';
 
   @override
-  String get noReviewsPayoutsOrFailingChecks =>
-      'No reviews, payouts or failing checks are waiting.';
+  String get noReviewsPayoutsOrFailingChecks => 'No reviews, payouts or failing checks are waiting.';
 
   @override
-  String get startWithTheMostUrgentBelow =>
-      'Start with the most urgent below; everything else is running.';
+  String get startWithTheMostUrgentBelow => 'Start with the most urgent below; everything else is running.';
 
   @override
   String get users => 'Users';
@@ -3083,8 +2971,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWalletHoldsCreditsYet => 'No wallet holds credits yet.';
 
   @override
-  String get searchNameHandleEmailOrUser =>
-      'Search name, handle, email, or user id';
+  String get searchNameHandleEmailOrUser => 'Search name, handle, email, or user id';
 
   @override
   String get everyone => 'Everyone';
@@ -3122,8 +3009,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get awakeComputersAreBilledByThe =>
-      'Awake computers are billed by the minute.';
+  String get awakeComputersAreBilledByThe => 'Awake computers are billed by the minute.';
 
   @override
   String get awake => 'Awake';
@@ -3140,8 +3026,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noProjectHasSpentAnythingYet =>
-      'No project has spent anything yet.';
+  String get noProjectHasSpentAnythingYet => 'No project has spent anything yet.';
 
   @override
   String get sortProjects => 'Sort projects';
@@ -3173,8 +3058,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingWaitsForADecision => 'Nothing waits for a decision.';
 
   @override
-  String get readTheCopiedMessagesThenResolve =>
-      'Read the copied messages, then resolve or dismiss.';
+  String get readTheCopiedMessagesThenResolve => 'Read the copied messages, then resolve or dismiss.';
 
   @override
   String get shown => 'Shown';
@@ -3191,15 +3075,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reports2 => 'Reports';
 
   @override
-  String get eachReportCarriesACopyOf =>
-      'Each report carries a copy of the messages as they were when it was filed.';
+  String get eachReportCarriesACopyOf => 'Each report carries a copy of the messages as they were when it was filed.';
 
   @override
   String get noReports => 'No reports';
 
   @override
-  String get whatPeopleReportInTheirChats =>
-      'What people report in their chats shows up here.';
+  String get whatPeopleReportInTheirChats => 'What people report in their chats shows up here.';
 
   @override
   String aboutBy(Object person, Object person2, Object date) {
@@ -3227,16 +3109,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reopen => 'Reopen';
 
   @override
-  String get readTheReportedPostThenRemove =>
-      'Read the reported post, then remove it, resolve or dismiss.';
+  String get readTheReportedPostThenRemove => 'Read the reported post, then remove it, resolve or dismiss.';
 
   @override
-  String get eachReportCarriesACopyOf2 =>
-      'Each report carries a copy of the post as it was when it was filed.';
+  String get eachReportCarriesACopyOf2 => 'Each report carries a copy of the post as it was when it was filed.';
 
   @override
-  String get postsPeopleReportInTheFeed =>
-      'Posts people report in the feed show up here.';
+  String get postsPeopleReportInTheFeed => 'Posts people report in the feed show up here.';
 
   @override
   String byReportedBy(Object person, Object person2, Object date) {
@@ -3273,8 +3152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAiLogRows => 'No AI log rows';
 
   @override
-  String get questionsPeopleAskTheirBuddyAppear =>
-      'Questions people ask their Buddy appear here.';
+  String get questionsPeopleAskTheirBuddyAppear => 'Questions people ask their Buddy appear here.';
 
   @override
   String get recentAiActivity => 'Recent AI activity';
@@ -3291,15 +3169,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailTemplates => 'Email templates';
 
   @override
-  String get siteEmailsTheNodeMaySend =>
-      'Site emails the node may send. Preview with sample values.';
+  String get siteEmailsTheNodeMaySend => 'Site emails the node may send. Preview with sample values.';
 
   @override
   String get noTemplatesConfigured => 'No templates configured';
 
   @override
-  String get whenTheNodeRegistersSiteEmails =>
-      'When the node registers site emails they appear here.';
+  String get whenTheNodeRegistersSiteEmails => 'When the node registers site emails they appear here.';
 
   @override
   String get preview => 'Preview';
@@ -3317,8 +3193,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Projects using it lose it and its marketplace listing is removed. This cannot be undone.';
 
   @override
-  String get projectsThatAddedItCanNo =>
-      'Projects that added it can no longer call it. This cannot be undone.';
+  String get projectsThatAddedItCanNo => 'Projects that added it can no longer call it. This cannot be undone.';
 
   @override
   String get importAgencyAgents => 'Import agency agents?';
@@ -3439,8 +3314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueLabel2 => 'Continue';
 
   @override
-  String get identityRoleAndAccessOnlyWhat =>
-      'Identity, role and access. Only what you change is saved.';
+  String get identityRoleAndAccessOnlyWhat => 'Identity, role and access. Only what you change is saved.';
 
   @override
   String get saveChanges => 'Save changes';
@@ -3455,15 +3329,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aUsernameIsRequired => 'A username is required';
 
   @override
-  String get usesThePlatformNoAccessTo =>
-      'Uses the platform; no access to this console.';
+  String get usesThePlatformNoAccessTo => 'Uses the platform; no access to this console.';
 
   @override
   String get administrator => 'Administrator';
 
   @override
-  String get fullAccessToThisConsoleEvery =>
-      'Full access to this console, every project and the node’s money.';
+  String get fullAccessToThisConsoleEvery => 'Full access to this console, every project and the node’s money.';
 
   @override
   String get access => 'Access';
@@ -3472,15 +3344,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get canSignIn => 'Can sign in';
 
   @override
-  String get signInIsRefusedTheirData =>
-      'Sign-in is refused; their data and wallet are kept.';
+  String get signInIsRefusedTheirData => 'Sign-in is refused; their data and wallet are kept.';
 
   @override
   String get listedForHire => 'Listed for hire';
 
   @override
-  String get shownInTheTalentDirectoryOnce =>
-      'Shown in the talent directory once approved.';
+  String get shownInTheTalentDirectoryOnce => 'Shown in the talent directory once approved.';
 
   @override
   String get talentReview => 'Talent review';
@@ -3529,8 +3399,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get expires => 'Expires';
 
   @override
-  String get unusedGrantedCreditsDisappearAfterThis =>
-      'Unused granted credits disappear after this date.';
+  String get unusedGrantedCreditsDisappearAfterThis => 'Unused granted credits disappear after this date.';
 
   @override
   String get projectBudget => 'Project budget';
@@ -3572,12 +3441,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get suspicious => 'Suspicious';
 
   @override
-  String get payTheCreatorOutsideBuddyFirst =>
-      'Pay the creator outside Buddy first, then record the transfer here.';
+  String get payTheCreatorOutsideBuddyFirst => 'Pay the creator outside Buddy first, then record the transfer here.';
 
   @override
-  String get theReservedAmountGoesBackTo =>
-      'The reserved amount goes back to the creator’s wallet.';
+  String get theReservedAmountGoesBackTo => 'The reserved amount goes back to the creator’s wallet.';
 
   @override
   String get outcome => 'Outcome';
@@ -3592,8 +3459,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferReference => 'Transfer reference';
 
   @override
-  String get theConfirmationNumberFromYourBank =>
-      'The confirmation number from your bank or payment provider.';
+  String get theConfirmationNumberFromYourBank => 'The confirmation number from your bank or payment provider.';
 
   @override
   String get why => 'Why';
@@ -3612,12 +3478,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get itsNameHowItWorksThe =>
-      'Its name, how it works, the model it thinks with and what it costs per minute.';
+  String get itsNameHowItWorksThe => 'Its name, how it works, the model it thinks with and what it costs per minute.';
 
   @override
-  String get itsNameAndWhatItCosts =>
-      'Its name and what it costs per minute of use.';
+  String get itsNameAndWhatItCosts => 'Its name and what it costs per minute of use.';
 
   @override
   String create2(Object noun) {
@@ -3640,8 +3504,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instructions => 'Instructions';
 
   @override
-  String get youAreACarefulResearchAnalyst =>
-      'You are a careful research analyst. Cite every source…';
+  String get youAreACarefulResearchAnalyst => 'You are a careful research analyst. Cite every source…';
 
   @override
   String charactersItsSystemPrompt(num count) {
@@ -3653,8 +3516,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No LLM provider is enabled yet. Add one under AI › Providers, then pick the model here.';
 
   @override
-  String get pickAProviderFirstOrKeep =>
-      'Pick a provider first, or keep the platform default.';
+  String get pickAProviderFirstOrKeep => 'Pick a provider first, or keep the platform default.';
 
   @override
   String get platformDefault => 'Platform default';
@@ -3698,8 +3560,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get category => 'Category';
 
   @override
-  String get freeToAddUsageIsStill =>
-      'Free to add; usage is still billed per minute.';
+  String get freeToAddUsageIsStill => 'Free to add; usage is still billed per minute.';
 
   @override
   String paidOnceWhenAdded(Object formatLedgerUsd) {
@@ -3710,8 +3571,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descriptionIsUnclear => 'Description is unclear';
 
   @override
-  String get theOwnerSeesWhyAndCan =>
-      'The owner sees why and can fix it and submit again.';
+  String get theOwnerSeesWhyAndCan => 'The owner sees why and can fix it and submit again.';
 
   @override
   String get unclearDescription => 'Unclear description';
@@ -3756,15 +3616,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedKey => 'Shared key';
 
   @override
-  String get everyoneUsesTheCredentialsYouEnter =>
-      'Everyone uses the credentials you enter here.';
+  String get everyoneUsesTheCredentialsYouEnter => 'Everyone uses the credentials you enter here.';
 
   @override
   String get eachPerson => 'Each person';
 
   @override
-  String get peopleConnectTheirOwnAccountThe =>
-      'People connect their own account the first time they use it.';
+  String get peopleConnectTheirOwnAccountThe => 'People connect their own account the first time they use it.';
 
   @override
   String get newAccessToken => 'New access token';
@@ -3773,19 +3631,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessToken => 'Access token';
 
   @override
-  String get leaveEmptyToKeepTheCurrent =>
-      'Leave empty to keep the current one.';
+  String get leaveEmptyToKeepTheCurrent => 'Leave empty to keep the current one.';
 
   @override
-  String get sentAsABearerTokenOptional =>
-      'Sent as a bearer token. Optional for open servers.';
+  String get sentAsABearerTokenOptional => 'Sent as a bearer token. Optional for open servers.';
 
   @override
   String get extraHeaders => 'Extra headers';
 
   @override
-  String get forServersThatExpectTheirOwn =>
-      'For servers that expect their own key header.';
+  String get forServersThatExpectTheirOwn => 'For servers that expect their own key header.';
 
   @override
   String get header => 'Header';
@@ -3794,8 +3649,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get listInTheCatalog => 'List in the catalog';
 
   @override
-  String get everyProjectOnThisNodeCan =>
-      'Every project on this node can add it.';
+  String get everyProjectOnThisNodeCan => 'Every project on this node can add it.';
 
   @override
   String get operate => 'Operate';
@@ -3816,8 +3670,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatReports => 'Chat reports';
 
   @override
-  String get messagesAndChatsPeopleReported =>
-      'Messages and chats people reported';
+  String get messagesAndChatsPeopleReported => 'Messages and chats people reported';
 
   @override
   String get postReports => 'Post reports';
@@ -3832,15 +3685,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createPriceAndApproveAgents => 'Create, price and approve agents';
 
   @override
-  String get appsMcpServersAndWhatThey =>
-      'Apps, MCP servers and what they cost';
+  String get appsMcpServersAndWhatThey => 'Apps, MCP servers and what they cost';
 
   @override
   String get connectorApps => 'Connector apps';
 
   @override
-  String get googleComposioAndArcadeInThe =>
-      'Google, Composio and Arcade, in the Apps catalog';
+  String get googleComposioAndArcadeInThe => 'Google, Composio and Arcade, in the Apps catalog';
 
   @override
   String get talent => 'Talent';
@@ -3852,8 +3703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get talentRequests => 'Talent requests';
 
   @override
-  String get jobsPeoplePostAndPartnerKeys =>
-      'Jobs people post and partner keys';
+  String get jobsPeoplePostAndPartnerKeys => 'Jobs people post and partner keys';
 
   @override
   String get money => 'Money';
@@ -3862,26 +3712,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get financeOverview => 'Finance · Overview';
 
   @override
-  String get revenueCostsAndReconciliation =>
-      'Revenue, costs and reconciliation';
+  String get revenueCostsAndReconciliation => 'Revenue, costs and reconciliation';
 
   @override
   String get financePurchases => 'Finance · Purchases';
 
   @override
-  String get storeTransactionsAndEnvironments =>
-      'Store transactions and environments';
+  String get storeTransactionsAndEnvironments => 'Store transactions and environments';
 
   @override
   String get financePayouts => 'Finance · Payouts';
 
   @override
-  String get reviewAndResolvePayoutRequests =>
-      'Review and resolve payout requests';
+  String get reviewAndResolvePayoutRequests => 'Review and resolve payout requests';
 
   @override
-  String get organizationsPlatformsAndRequests =>
-      'Organizations, platforms and requests';
+  String get organizationsPlatformsAndRequests => 'Organizations, platforms and requests';
 
   @override
   String get endpointsAndApiKeys => 'Endpoints and API keys';
@@ -3902,8 +3748,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voice => 'Voice';
 
   @override
-  String get speechAndTranscriptionForTalk =>
-      'Speech and transcription for Talk';
+  String get speechAndTranscriptionForTalk => 'Speech and transcription for Talk';
 
   @override
   String get memoryModels => 'Memory models';
@@ -3915,8 +3760,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiLog => 'AI log';
 
   @override
-  String get whatPeopleAskedTheirDecillionAssistant =>
-      'What people asked their Decillion assistant';
+  String get whatPeopleAskedTheirDecillionAssistant => 'What people asked their Decillion assistant';
 
   @override
   String get siteEmailsAndWording => 'Site emails and wording';
@@ -3928,19 +3772,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get policy => 'Policy';
 
   @override
-  String get whatAgentsMayDoAskAbout =>
-      'What agents may do, ask about or never do';
+  String get whatAgentsMayDoAskAbout => 'What agents may do, ask about or never do';
 
   @override
   String get audit => 'Audit';
 
   @override
-  String get everyAgentActionWhoStartedIt =>
-      'Every agent action, who started it and why';
+  String get everyAgentActionWhoStartedIt => 'Every agent action, who started it and why';
 
   @override
-  String get agentsOnPeopleSOwnComputers =>
-      'Agents on people\'s own computers (off by default)';
+  String get agentsOnPeopleSOwnComputers => 'Agents on people\'s own computers (off by default)';
 
   @override
   String get channels => 'Channels';
@@ -3961,8 +3802,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directory => 'Directory';
 
   @override
-  String get scimOrganizationsAndWorkloadIdentity =>
-      'SCIM, organizations and workload identity';
+  String get scimOrganizationsAndWorkloadIdentity => 'SCIM, organizations and workload identity';
 
   @override
   String get system => 'System';
@@ -3977,8 +3817,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nodeModules => 'Node · Modules';
 
   @override
-  String get runtimeModulesAndActiveAdapters =>
-      'Runtime modules and active adapters';
+  String get runtimeModulesAndActiveAdapters => 'Runtime modules and active adapters';
 
   @override
   String get nodeLogs => 'Node · Logs';
@@ -4005,15 +3844,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMachine => 'Settings · Machine';
 
   @override
-  String get computerSizeReserveAndCeiling =>
-      'Computer size, reserve and ceiling';
+  String get computerSizeReserveAndCeiling => 'Computer size, reserve and ceiling';
 
   @override
   String get settingsAgenticEngine => 'Settings · Agentic engine';
 
   @override
-  String get whatEveryAgentOnThisNode2 =>
-      'What every agent on this node runs on';
+  String get whatEveryAgentOnThisNode2 => 'What every agent on this node runs on';
 
   @override
   String get settingsAgentInstructions => 'Settings · Agent instructions';
@@ -4040,12 +3877,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Changes apply to its next conversation; its computer is recreated with them.';
 
   @override
-  String get anAssistantThatWorksInYour =>
-      'An assistant that works in your rooms with its own model and instructions.';
+  String get anAssistantThatWorksInYour => 'An assistant that works in your rooms with its own model and instructions.';
 
   @override
-  String get pleaseCompleteTheRequiredFields =>
-      'Please complete the required fields.';
+  String get pleaseCompleteTheRequiredFields => 'Please complete the required fields.';
 
   @override
   String get eGNovaHelper => 'e.g. Nova Helper';
@@ -4054,15 +3889,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatDoesItDo => 'What does it do?';
 
   @override
-  String get describeTheAgentSRoleGoals =>
-      'Describe the agent’s role, goals and constraints…';
+  String get describeTheAgentSRoleGoals => 'Describe the agent’s role, goals and constraints…';
 
   @override
   String get stepsPerTask => 'Steps per task';
 
   @override
-  String get howManyToolCallsAndReplies =>
-      'How many tool calls and replies it may take before stopping.';
+  String get howManyToolCallsAndReplies => 'How many tool calls and replies it may take before stopping.';
 
   @override
   String get replyLength => 'Reply length';
@@ -4100,10 +3933,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'No LLM provider is configured on this node yet. The node admin must add one in Admin console → LLM.';
 
   @override
-  String inputOutputPer1mTokens(
-    Object formatLedgerUsdPerMillion,
-    Object formatLedgerUsdPerMillion2,
-  ) {
+  String inputOutputPer1mTokens(Object formatLedgerUsdPerMillion, Object formatLedgerUsdPerMillion2) {
     return '$formatLedgerUsdPerMillion input · $formatLedgerUsdPerMillion2 output per 1M tokens';
   }
 
@@ -4111,8 +3941,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get computerSize => 'Computer size';
 
   @override
-  String get whatItsMachineIsCreatedWith =>
-      'What its machine is created with; bigger costs more per minute.';
+  String get whatItsMachineIsCreatedWith => 'What its machine is created with; bigger costs more per minute.';
 
   @override
   String couldNotLoad2(Object e) {
@@ -4123,8 +3952,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onlyTheAppSOwnerCan => 'Only the app’s owner can edit it.';
 
   @override
-  String get openTheAppFromAWorkspace =>
-      'Open the app from a workspace it was added to.';
+  String get openTheAppFromAWorkspace => 'Open the app from a workspace it was added to.';
 
   @override
   String couldNotOpen(Object e) {
@@ -4135,8 +3963,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get app => 'App';
 
   @override
-  String get spinUpAnAssistantWithIts =>
-      'Spin up an assistant with its own model and skills.';
+  String get spinUpAnAssistantWithIts => 'Spin up an assistant with its own model and skills.';
 
   @override
   String get total => 'Total';
@@ -4160,8 +3987,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appPicture => 'app picture';
 
   @override
-  String get itsNameAndWhatPeopleAnd =>
-      'Its name and what people and agents read about it.';
+  String get itsNameAndWhatPeopleAnd => 'Its name and what people and agents read about it.';
 
   @override
   String get nameTheApp => 'Name the app.';
@@ -4192,15 +4018,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wakingUpThisTakesAMoment =>
-      'Waking up… this takes a moment the first time.';
+  String get wakingUpThisTakesAMoment => 'Waking up… this takes a moment the first time.';
 
   @override
   String get tryAgain => 'Try again';
 
   @override
-  String get thisPlatformCouldNotBeReached =>
-      'This platform could not be reached';
+  String get thisPlatformCouldNotBeReached => 'This platform could not be reached';
 
   @override
   String get continueWithGoogle => 'Continue with Google';
@@ -4217,8 +4041,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workEmail => 'Work email';
 
   @override
-  String get enterYourInviteCodeToCreate =>
-      'Enter your invite code to create an account.';
+  String get enterYourInviteCodeToCreate => 'Enter your invite code to create an account.';
 
   @override
   String get authenticationFailed => 'Authentication failed';
@@ -4249,8 +4072,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseANewPassword => 'Choose a new password';
 
   @override
-  String get passwordUpdatedYouCanSignIn =>
-      'Password updated. You can sign in now.';
+  String get passwordUpdatedYouCanSignIn => 'Password updated. You can sign in now.';
 
   @override
   String passwordResetFailed(Object error) {
@@ -4261,8 +4083,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verifyEmail => 'Verify email';
 
   @override
-  String get n6DigitCodeAskTheNode =>
-      '6-digit code (ask the node\'s administrator)';
+  String get n6DigitCodeAskTheNode => '6-digit code (ask the node\'s administrator)';
 
   @override
   String n6DigitCodeSentTo(Object email) {
@@ -4281,8 +4102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInOrCreateYourAccount => 'Sign in or create your account';
 
   @override
-  String get yourFederatedAgenticWorkspace =>
-      'Your federated agentic workspace';
+  String get yourFederatedAgenticWorkspace => 'Your federated agentic workspace';
 
   @override
   String get handleOrEmail => 'Handle or email';
@@ -4294,8 +4114,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inviteCode => 'Invite code';
 
   @override
-  String get thisNodeTakesNewPeopleBy =>
-      'This node takes new people by invitation';
+  String get thisNodeTakesNewPeopleBy => 'This node takes new people by invitation';
 
   @override
   String get password => 'Password';
@@ -4372,8 +4191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tryAnotherFilterToSeeThe =>
-      'Try another filter to see the rest of your gadgets.';
+  String get tryAnotherFilterToSeeThe => 'Try another filter to see the rest of your gadgets.';
 
   @override
   String get universal => 'Universal';
@@ -4417,8 +4235,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get web => 'Web';
 
   @override
-  String get allowMicrophoneAccessToRecordA =>
-      'Allow microphone access to record a voice message.';
+  String get allowMicrophoneAccessToRecordA => 'Allow microphone access to record a voice message.';
 
   @override
   String get nothingWasRecorded => 'Nothing was recorded.';
@@ -4470,8 +4287,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Voice is not set up on this node. Ask an admin to enable speech and transcription under Admin → AI → Voice.';
 
   @override
-  String get couldnTPlayTheSpokenAnswer =>
-      'Couldn’t play the spoken answer. Its text is on screen.';
+  String get couldnTPlayTheSpokenAnswer => 'Couldn’t play the spoken answer. Its text is on screen.';
 
   @override
   String get couldnTStartListening => 'Couldn’t start listening.';
@@ -4489,8 +4305,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apiKeys => 'API keys';
 
   @override
-  String get secretsThatCallTheDeveloperHost =>
-      'Secrets that call the developer host';
+  String get secretsThatCallTheDeveloperHost => 'Secrets that call the developer host';
 
   @override
   String get team => 'Team';
@@ -4508,8 +4323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logs => 'Logs';
 
   @override
-  String get recentRequestsForThisOrganization =>
-      'Recent requests for this organization';
+  String get recentRequestsForThisOrganization => 'Recent requests for this organization';
 
   @override
   String get modelsThisNodeOffers => 'Models this node offers';
@@ -4518,15 +4332,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playground => 'Playground';
 
   @override
-  String get tryAModelAgainstThisOrganization =>
-      'Try a model against this organization';
+  String get tryAModelAgainstThisOrganization => 'Try a model against this organization';
 
   @override
   String get compute => 'Compute';
 
   @override
-  String get linuxMachinesDrivenThroughTheApi =>
-      'Linux machines driven through the API';
+  String get linuxMachinesDrivenThroughTheApi => 'Linux machines driven through the API';
 
   @override
   String get filesUploadedThroughTheApi => 'Files uploaded through the API';
@@ -4535,22 +4347,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get build => 'Build';
 
   @override
-  String get yourIsolatedProductEnvironmentsAndTheir =>
-      'Your isolated product environments and their users';
+  String get yourIsolatedProductEnvironmentsAndTheir => 'Your isolated product environments and their users';
 
   @override
   String get platformApi => 'Platform API';
 
   @override
-  String get everyNonAdminActionForA =>
-      'Every non-admin action for a full Buddy client';
+  String get everyNonAdminActionForA => 'Every non-admin action for a full Buddy client';
 
   @override
   String get workflows => 'Workflows';
 
   @override
-  String get installAWholeProductFromOne =>
-      'Install a whole product from one JSON document';
+  String get installAWholeProductFromOne => 'Install a whole product from one JSON document';
 
   @override
   String get newOrganization => 'New organization';
@@ -4575,8 +4384,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get keysModelsAndThePlatformCollection =>
-      'Keys, models and the platform collection';
+  String get keysModelsAndThePlatformCollection => 'Keys, models and the platform collection';
 
   @override
   String get buildOnThisNode => 'Build on this node';
@@ -4617,8 +4425,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get takeTheFrontendDown => 'Take the frontend down?';
 
   @override
-  String get thePlatformSPeopleWillNo =>
-      'The platform\'s people will no longer be able to open it.';
+  String get thePlatformSPeopleWillNo => 'The platform\'s people will no longer be able to open it.';
 
   @override
   String get frontend => 'Frontend';
@@ -4634,8 +4441,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webApp => 'Web app';
 
   @override
-  String get elpianAppRunsNativelyInBuddy =>
-      'Elpian app · runs natively in Buddy clients';
+  String get elpianAppRunsNativelyInBuddy => 'Elpian app · runs natively in Buddy clients';
 
   @override
   String get copyAddress => 'Copy address';
@@ -4644,8 +4450,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inTheLoop => 'In the loop';
 
   @override
-  String get thisAppUsesNoAgentsOr =>
-      'This app uses no agents or apps of its space.';
+  String get thisAppUsesNoAgentsOr => 'This app uses no agents or apps of its space.';
 
   @override
   String get peopleOfThisPlatformReachOnly =>
@@ -4669,8 +4474,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The next build carries the Godot engine: Scene3D runs live. The app is much larger (arm64 only).';
 
   @override
-  String get offAScene3dShowsItsPlaceholder =>
-      'Off: a Scene3D shows its placeholder and the app stays small.';
+  String get offAScene3dShowsItsPlaceholder => 'Off: a Scene3D shows its placeholder and the app stays small.';
 
   @override
   String mb(Object value, Object appId) {
@@ -4726,12 +4530,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentsApps => 'Agents & apps';
 
   @override
-  String get bridgedToMainBuddyYourUsers =>
-      'Bridged to main Buddy: your users and Buddy users can see each other.';
+  String get bridgedToMainBuddyYourUsers => 'Bridged to main Buddy: your users and Buddy users can see each other.';
 
   @override
-  String get isolatedOnlyThisPlatformSAccounts =>
-      'Isolated: only this platform’s accounts see its spaces and agents.';
+  String get isolatedOnlyThisPlatformSAccounts => 'Isolated: only this platform’s accounts see its spaces and agents.';
 
   @override
   String authRegisterLoginOauthWithPlatform(Object slug) {
@@ -4753,10 +4555,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every non-admin product action on this node — the same surface the Buddy client uses — callable with a developer key that has Platform access.';
 
   @override
-  String actionsAcrossNamespacesNodeAdministrationAdm(
-    Object count,
-    num count2,
-  ) {
+  String actionsAcrossNamespacesNodeAdministrationAdm(Object count, num count2) {
     return '$count actions across $count2 namespaces. Node administration (admin.*, admin_*, and the developer console namespace) stays off this door.';
   }
 
@@ -4788,8 +4587,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteThisOrganization => 'Delete this organization?';
 
   @override
-  String get itsKeysStopWorkingAndIts =>
-      'Its keys stop working and its balance returns to you.';
+  String get itsKeysStopWorkingAndIts => 'Its keys stop working and its balance returns to you.';
 
   @override
   String get callingTheApi => 'Calling the API';
@@ -4933,8 +4731,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get message2 => 'Message';
 
   @override
-  String get chargedToThisOrganizationLikeAny =>
-      'Charged to this organization like any API call.';
+  String get chargedToThisOrganizationLikeAny => 'Charged to this organization like any API call.';
 
   @override
   String inOutMs(Object count, Object count2, Object usd, Object latencyMs) {
@@ -4969,13 +4766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noComputersYet => 'No computers yet.';
 
   @override
-  String vcpuGbMin(
-    Object status,
-    Object compactDecimal,
-    Object value,
-    Object image,
-    Object compactDecimal2,
-  ) {
+  String vcpuGbMin(Object status, Object compactDecimal, Object value, Object image, Object compactDecimal2) {
     return '$status · $compactDecimal vCPU · $value GB · $image · $compactDecimal2 min';
   }
 
@@ -4983,8 +4774,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get runACommand => 'Run a command';
 
   @override
-  String get theComputerAndItsFilesAre =>
-      'The computer and its files are removed.';
+  String get theComputerAndItsFilesAre => 'The computer and its files are removed.';
 
   @override
   String gbMemory(Object value) {
@@ -5009,8 +4799,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get largestFile => 'Largest file';
 
   @override
-  String get filesYourCodeUploadsThroughThe =>
-      'Files your code uploads through the API (/v1/files) show up here.';
+  String get filesYourCodeUploadsThroughThe => 'Files your code uploads through the API (/v1/files) show up here.';
 
   @override
   String get deleteFile => 'Delete file';
@@ -5051,8 +4840,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editHistory => 'Edit history';
 
   @override
-  String get earlierWordingOfThisMessageNewest =>
-      'Earlier wording of this message, newest change first.';
+  String get earlierWordingOfThisMessageNewest => 'Earlier wording of this message, newest change first.';
 
   @override
   String get couldNotLoadEditHistory => 'Could not load edit history';
@@ -5067,8 +4855,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earlier => 'Earlier';
 
   @override
-  String get noEarlierWordingIsKeptFor =>
-      'No earlier wording is kept for this message yet.';
+  String get noEarlierWordingIsKeptFor => 'No earlier wording is kept for this message yet.';
 
   @override
   String get playVideo => 'Play video';
@@ -5089,8 +4876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotOpenLink => 'Could not open link';
 
   @override
-  String get couldNotOpenThisLinkThe =>
-      'Could not open this link. The file or preview may no longer be available.';
+  String get couldNotOpenThisLinkThe => 'Could not open this link. The file or preview may no longer be available.';
 
   @override
   String get couldNotOpenPreview => 'Could not open preview';
@@ -5159,8 +4945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forwardTo => 'Forward to…';
 
   @override
-  String get directChatsAndProjectRoomsYou =>
-      'Direct chats and project rooms you can write in.';
+  String get directChatsAndProjectRoomsYou => 'Direct chats and project rooms you can write in.';
 
   @override
   String get searchChats => 'Search chats';
@@ -5279,8 +5064,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get work => 'Work';
 
   @override
-  String get whatTheRoomSAgentsAre =>
-      'What the room’s agents are doing, and what they did.';
+  String get whatTheRoomSAgentsAre => 'What the room’s agents are doing, and what they did.';
 
   @override
   String get noAgentHasWorkedInThis => 'No agent has worked in this room yet.';
@@ -5308,8 +5092,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noAgentsInThisWorkspaceTo =>
-      'No agents in this workspace to mention.';
+  String get noAgentsInThisWorkspaceTo => 'No agents in this workspace to mention.';
 
   @override
   String get mentionAnAgent => 'Mention an agent';
@@ -5318,8 +5101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteThisMessage => 'Delete this message?';
 
   @override
-  String get itIsRemovedForEveryoneIn =>
-      'It is removed for everyone in the chat.';
+  String get itIsRemovedForEveryoneIn => 'It is removed for everyone in the chat.';
 
   @override
   String reacted(Object emoji) {
@@ -5409,8 +5191,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thatWasTooShortTapThe =>
-      'That was too short. Tap the mic and speak, then send.';
+  String get thatWasTooShortTapThe => 'That was too short. Tap the mic and speak, then send.';
 
   @override
   String recordFailed(Object e) {
@@ -5487,8 +5268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seen => 'Seen';
 
   @override
-  String get couldNotOpenPreviewTryAgain =>
-      'Could not open preview. Try again or download the delivered files.';
+  String get couldNotOpenPreviewTryAgain => 'Could not open preview. Try again or download the delivered files.';
 
   @override
   String get openOnTheDesk => 'Open on the desk';
@@ -5506,8 +5286,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMessagesYet => 'No messages yet';
 
   @override
-  String get sayHelloOrMentionAnAgent =>
-      'Say hello, or mention an agent with @ to put it to work.';
+  String get sayHelloOrMentionAnAgent => 'Say hello, or mention an agent with @ to put it to work.';
 
   @override
   String get viewEditHistory => 'View edit history';
@@ -5548,8 +5327,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its messages are deleted for everyone, and the agents forget this conversation. The room and its other threads stay.';
 
   @override
-  String get eachThreadHasItsOwnHistory =>
-      'Each thread has its own history and agent context.';
+  String get eachThreadHasItsOwnHistory => 'Each thread has its own history and agent context.';
 
   @override
   String get newThread => 'New thread';
@@ -5577,22 +5355,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get byTheWay => 'By the way';
 
   @override
-  String get aQuickSideQuestionNoComputer =>
-      'A quick side question: no computer, and the room’s memory is left out.';
+  String get aQuickSideQuestionNoComputer => 'A quick side question: no computer, and the room’s memory is left out.';
 
   @override
   String get justAsk => 'Just ask';
 
   @override
-  String get answerFromWhatItKnowsNo =>
-      'Answer from what it knows: no computer, memory kept.';
+  String get answerFromWhatItKnowsNo => 'Answer from what it knows: no computer, memory kept.';
 
   @override
   String get freshStart => 'Fresh start';
 
   @override
-  String get workWithoutTheRoomSMemory =>
-      'Work without the room’s memory of earlier conversations.';
+  String get workWithoutTheRoomSMemory => 'Work without the room’s memory of earlier conversations.';
 
   @override
   String get connecting => 'Connecting…';
@@ -5611,12 +5386,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get connectedSignalingOnlyOnThisPlatform =>
-      'Connected (signaling only on this platform)';
+  String get connectedSignalingOnlyOnThisPlatform => 'Connected (signaling only on this platform)';
 
   @override
-  String get mediaRunsOnTheMobileDesktop =>
-      'Media runs on the mobile/desktop app.';
+  String get mediaRunsOnTheMobileDesktop => 'Media runs on the mobile/desktop app.';
 
   @override
   String get unmute => 'Unmute';
@@ -5660,8 +5433,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisChatIsNotAvailable => 'This chat is not available.';
 
   @override
-  String get thisIsAMessageRequestNothing =>
-      'This is a message request. Nothing is sent until you reply.';
+  String get thisIsAMessageRequestNothing => 'This is a message request. Nothing is sent until you reply.';
 
   @override
   String get youBlockedThisChat => 'You blocked this chat.';
@@ -5670,12 +5442,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onlyAdminsCanPostHere => 'Only admins can send messages here.';
 
   @override
-  String get onlyModeratorsCanPostHere =>
-      'Only moderators and admins can send messages here.';
+  String get onlyModeratorsCanPostHere => 'Only moderators and admins can send messages here.';
 
   @override
-  String get youCanTSendMessagesHere =>
-      'You can\'t send messages in this chat.';
+  String get youCanTSendMessagesHere => 'You can\'t send messages in this chat.';
 
   @override
   String get joinToSendMessages => 'Join this chat to send messages.';
@@ -5717,12 +5487,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingForYou => 'Waiting for you…';
 
   @override
-  String get theAddressWasCopiedOpenIt =>
-      'The address was copied: open it in a private window.';
+  String get theAddressWasCopiedOpenIt => 'The address was copied: open it in a private window.';
 
   @override
-  String get thisSignInStepDidNot =>
-      'This sign-in step did not say what it needs. Try again later.';
+  String get thisSignInStepDidNot => 'This sign-in step did not say what it needs. Try again later.';
 
   @override
   String signsInOnItsOwnWeb(Object platformName) {
@@ -5765,8 +5533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get runPage => 'Run page';
 
   @override
-  String get runsWithNoNetworkLinksOpen =>
-      'Runs with no network. Links open only when you tap them.';
+  String get runsWithNoNetworkLinksOpen => 'Runs with no network. Links open only when you tap them.';
 
   @override
   String disconnect(Object label) {
@@ -5808,8 +5575,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingToConnectYet => 'Nothing to connect yet';
 
   @override
-  String get noMessengerIsTurnedOnOn =>
-      'No messenger is turned on on this server.';
+  String get noMessengerIsTurnedOnOn => 'No messenger is turned on on this server.';
 
   @override
   String get notAvailableHere => 'Not available here';
@@ -5828,12 +5594,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notAvailable => 'Not available.';
 
   @override
-  String get messengersAreNotAvailableOnThis =>
-      'Messengers are not available on this server.';
+  String get messengersAreNotAvailableOnThis => 'Messengers are not available on this server.';
 
   @override
-  String get followTheStepsToConnectYour =>
-      'Follow the steps to connect your account.';
+  String get followTheStepsToConnectYour => 'Follow the steps to connect your account.';
 
   @override
   String get linkThisAppAsADevice =>
@@ -5852,8 +5616,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in to Messenger on a computer and paste the request here, or use your email and password with Messenger Lite.';
 
   @override
-  String get signInToInstagramOnA =>
-      'Sign in to Instagram on a computer and paste the request here.';
+  String get signInToInstagramOnA => 'Sign in to Instagram on a computer and paste the request here.';
 
   @override
   String get signInWithYourGoogleAccount =>
@@ -5868,23 +5631,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Sign in with an email link, a token from your browser, or your Slack app tokens.';
 
   @override
-  String get signInToXOnA =>
-      'Sign in to X on a computer and paste the request here, or use your password.';
+  String get signInToXOnA => 'Sign in to X on a computer and paste the request here, or use your password.';
 
   @override
   String get signInToLinkedinOnA =>
       'Sign in to LinkedIn on a computer and paste the request here, or use your password.';
 
   @override
-  String get youWillSignInWithYour =>
-      'You will sign in with your Google account.';
+  String get youWillSignInWithYour => 'You will sign in with your Google account.';
 
   @override
   String get useYourHandleAndAnApp => 'Use your handle and an app password.';
 
   @override
-  String get useYourZulipAddressAndAn =>
-      'Use your Zulip address and an API key.';
+  String get useYourZulipAddressAndAn => 'Use your Zulip address and an API key.';
 
   @override
   String get chooseANetworkAndANickname => 'Choose a network and a nickname.';
@@ -5910,8 +5670,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatShouldItDo => 'What should it do?';
 
   @override
-  String get askAnythingAboutThisConversation =>
-      'Ask anything about this conversation';
+  String get askAnythingAboutThisConversation => 'Ask anything about this conversation';
 
   @override
   String get decillionYours => 'Decillion (yours)';
@@ -5920,8 +5679,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useMyComputer => 'Use my computer';
 
   @override
-  String get letsItRunCodeAndOpen =>
-      'Lets it run code and open files on your personal computer.';
+  String get letsItRunCodeAndOpen => 'Lets it run code and open files on your personal computer.';
 
   @override
   String sendToAsYou(Object platformName) {
@@ -5952,8 +5710,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answer3 => 'Answer';
 
   @override
-  String get theChatWasMadeItWill =>
-      'The chat was made. It will appear in a moment.';
+  String get theChatWasMadeItWill => 'The chat was made. It will appear in a moment.';
 
   @override
   String get startChat => 'Start chat';
@@ -5965,8 +5722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newPoll => 'New poll';
 
   @override
-  String get peopleInTheChatCanVote =>
-      'People in the chat can vote from their own app.';
+  String get peopleInTheChatCanVote => 'People in the chat can vote from their own app.';
 
   @override
   String get sendPoll => 'Send poll';
@@ -6206,8 +5962,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeWhoToAddAndPress => 'Type who to add and press Find.';
 
   @override
-  String get noneOfYourConnectedMessengersCan2 =>
-      'None of your connected messengers can make a group from here.';
+  String get noneOfYourConnectedMessengersCan2 => 'None of your connected messengers can make a group from here.';
 
   @override
   String theGroupWasMadeButNot(Object value) {
@@ -6215,8 +5970,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get theGroupWasMadeItWill =>
-      'The group was made. It will appear in a moment.';
+  String get theGroupWasMadeItWill => 'The group was made. It will appear in a moment.';
 
   @override
   String get newGroup => 'New group';
@@ -6240,8 +5994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noOneYet => 'No one yet.';
 
   @override
-  String get thisKindOfGroupStartsWith =>
-      'This kind of group starts with just you.';
+  String get thisKindOfGroupStartsWith => 'This kind of group starts with just you.';
 
   @override
   String createGroupOn(Object name) {
@@ -6260,8 +6013,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalResults => 'Final results';
 
   @override
-  String get resultsAreHiddenUntilThePoll =>
-      'Results are hidden until the poll ends';
+  String get resultsAreHiddenUntilThePoll => 'Results are hidden until the poll ends';
 
   @override
   String get selectOne => 'Select one';
@@ -6351,8 +6103,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsThatExpire => 'Credits that expire';
 
   @override
-  String get grantedCreditsAreUsedFirstAnd =>
-      'Granted credits are used first and lapse on their date if any are left.';
+  String get grantedCreditsAreUsedFirstAnd => 'Granted credits are used first and lapse on their date if any are left.';
 
   @override
   String expires2(Object date) {
@@ -6366,8 +6117,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askTheNodeAdminForFree => 'Ask the node admin for free credits';
 
   @override
-  String get yourRequestIsWaitingForReview =>
-      'Your request is waiting for review';
+  String get yourRequestIsWaitingForReview => 'Your request is waiting for review';
 
   @override
   String get activity => 'Activity';
@@ -6381,8 +6131,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWalletActivityYet => 'No wallet activity yet';
 
   @override
-  String get topUpsGrantsAndSpendingWill =>
-      'Top-ups, grants and spending will appear here.';
+  String get topUpsGrantsAndSpendingWill => 'Top-ups, grants and spending will appear here.';
 
   @override
   String get walletEntry => 'Wallet entry';
@@ -6445,12 +6194,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noProjectUsageYet2 => 'No project usage yet.';
 
   @override
-  String get askTheNodeAdminForFree2 =>
-      'Ask the node admin for free credits when you need them.';
+  String get askTheNodeAdminForFree2 => 'Ask the node admin for free credits when you need them.';
 
   @override
-  String get youHaveARequestWaitingFor =>
-      'You have a request waiting for review.';
+  String get youHaveARequestWaitingFor => 'You have a request waiting for review.';
 
   @override
   String get requestPending => 'Request pending';
@@ -6485,20 +6232,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invitations => 'Invitations';
 
   @override
-  String get projectInvitationsWaitingForYou =>
-      'Project invitations waiting for you';
+  String get projectInvitationsWaitingForYou => 'Project invitations waiting for you';
 
   @override
-  String get balanceActivityTopUpsAndProject =>
-      'Balance, activity, top-ups and project usage';
+  String get balanceActivityTopUpsAndProject => 'Balance, activity, top-ups and project usage';
 
   @override
-  String get projectSpendEventsAndModelToken =>
-      'Project spend, events and model token accounting';
+  String get projectSpendEventsAndModelToken => 'Project spend, events and model token accounting';
 
   @override
-  String get signInIdentityPasswordAndAccount =>
-      'Sign-in identity, password and account controls';
+  String get signInIdentityPasswordAndAccount => 'Sign-in identity, password and account controls';
 
   @override
   String notifications2(Object value) {
@@ -6506,8 +6249,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationPermissionWasNotGranted =>
-      'Notification permission was not granted';
+  String get notificationPermissionWasNotGranted => 'Notification permission was not granted';
 
   @override
   String notificationUpdateFailed(Object error) {
@@ -6515,27 +6257,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tooManyAttemptsWaitAMinute =>
-      'Too many attempts. Wait a minute and try again.';
+  String get tooManyAttemptsWaitAMinute => 'Too many attempts. Wait a minute and try again.';
 
   @override
-  String get balePaymentsAreTurnedOffOn =>
-      'Bale payments are turned off on this server.';
+  String get balePaymentsAreTurnedOffOn => 'Bale payments are turned off on this server.';
 
   @override
-  String get couldNotStartThePaymentCheck =>
-      'Could not start the payment. Check your connection and try again.';
+  String get couldNotStartThePaymentCheck => 'Could not start the payment. Check your connection and try again.';
 
   @override
-  String get couldNotOpenBaleCopyThe =>
-      'Could not open Bale. Copy the code and send it to the bot.';
+  String get couldNotOpenBaleCopyThe => 'Could not open Bale. Copy the code and send it to the bot.';
 
   @override
   String get buyCreditsWithBale => 'Buy credits with Bale';
 
   @override
-  String get payInBaleAndTheCredits =>
-      'Pay in Bale and the credits land in your wallet';
+  String get payInBaleAndTheCredits => 'Pay in Bale and the credits land in your wallet';
 
   @override
   String get chooseAPack => 'Choose a pack';
@@ -6583,8 +6320,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get availableForHire => 'Available for hire';
 
   @override
-  String get listYourselfInTheTalentDirectory =>
-      'List yourself in the talent directory once an operator approves you.';
+  String get listYourselfInTheTalentDirectory => 'List yourself in the talent directory once an operator approves you.';
 
   @override
   String get hourlyRate => 'Hourly rate';
@@ -6610,12 +6346,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your username is your public @handle. A new email needs verifying again.';
 
   @override
-  String get lettersNumbersDotsDashesAndUnderscores =>
-      'Letters, numbers, dots, dashes and underscores';
+  String get lettersNumbersDotsDashesAndUnderscores => 'Letters, numbers, dots, dashes and underscores';
 
   @override
-  String get otherDevicesStaySignedInUntil =>
-      'Other devices stay signed in until their session expires.';
+  String get otherDevicesStaySignedInUntil => 'Other devices stay signed in until their session expires.';
 
   @override
   String get currentPassword => 'Current password';
@@ -6769,8 +6503,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextPage => 'Next page';
 
   @override
-  String get theQuickBrownFoxJumpsOver =>
-      'The quick brown fox jumps over the lazy dog 0123456789';
+  String get theQuickBrownFoxJumpsOver => 'The quick brown fox jumps over the lazy dog 0123456789';
 
   @override
   String get abcdefghijklmnopqrstuvwxyzAbcdefghijklmnopqr =>
@@ -6797,12 +6530,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thatNameIsReserved => 'That name is reserved.';
 
   @override
-  String get theFolderAndEverythingInIt =>
-      'The folder and everything in it are deleted for everyone in this space.';
+  String get theFolderAndEverythingInIt => 'The folder and everything in it are deleted for everyone in this space.';
 
   @override
-  String get theFileIsDeletedForEveryone =>
-      'The file is deleted for everyone in this space.';
+  String get theFileIsDeletedForEveryone => 'The file is deleted for everyone in this space.';
 
   @override
   String get newFile => 'New file';
@@ -6844,8 +6575,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshFiles => 'Refresh files';
 
   @override
-  String get noFilesYetFilesAgentsAnd =>
-      'No files yet. Files agents and people make in the workspace show up here.';
+  String get noFilesYetFilesAgentsAnd => 'No files yet. Files agents and people make in the workspace show up here.';
 
   @override
   String get thisDocumentIsEmpty => 'This document is empty.';
@@ -6888,8 +6618,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thisArchiveCannotBeListedHere =>
-      'This archive cannot be listed here.';
+  String get thisArchiveCannotBeListedHere => 'This archive cannot be listed here.';
 
   @override
   String get thisArchiveCouldNotBeRead => 'This archive could not be read.';
@@ -6964,8 +6693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get servicesAppsAndWallets => 'Services, apps and wallets';
 
   @override
-  String get whatsappTelegramSignalAndMore =>
-      'WhatsApp, Telegram, Signal and more';
+  String get whatsappTelegramSignalAndMore => 'WhatsApp, Telegram, Signal and more';
 
   @override
   String get setup => 'Setup';
@@ -6980,8 +6708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacySecurity => 'Privacy & security';
 
   @override
-  String get visibilityBiometricsAnalytics =>
-      'Visibility, biometrics, analytics';
+  String get visibilityBiometricsAnalytics => 'Visibility, biometrics, analytics';
 
   @override
   String get whereYouAreSignedIn => 'Where you are signed in';
@@ -7022,15 +6749,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get safety => 'Safety';
 
   @override
-  String get agentsAlwaysAskFirstWhenA =>
-      'Agents always ask first when a rule here says so.';
+  String get agentsAlwaysAskFirstWhenA => 'Agents always ask first when a rule here says so.';
 
   @override
   String get confirmSensitiveActions => 'Confirm sensitive actions';
 
   @override
-  String get askBeforeAnAgentTakesA =>
-      'Ask before an agent takes a sensitive action';
+  String get askBeforeAnAgentTakesA => 'Ask before an agent takes a sensitive action';
 
   @override
   String get defaults => 'Defaults';
@@ -7069,8 +6794,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentLimits => 'Agent limits';
 
   @override
-  String get spendingCapsAndAllowedActionDefaults =>
-      'Spending caps and allowed action defaults';
+  String get spendingCapsAndAllowedActionDefaults => 'Spending caps and allowed action defaults';
 
   @override
   String get alerts => 'Alerts';
@@ -7079,22 +6803,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentAndWorkspaceAlerts => 'Agent and workspace alerts';
 
   @override
-  String get updatesFromAgentsAndSharedWorkspaces =>
-      'Updates from agents and shared workspaces';
+  String get updatesFromAgentsAndSharedWorkspaces => 'Updates from agents and shared workspaces';
 
   @override
   String get socialAndRoomActivity => 'Social and room activity';
 
   @override
-  String get repliesMentionsAndRoomMessages =>
-      'Replies, mentions and room messages';
+  String get repliesMentionsAndRoomMessages => 'Replies, mentions and room messages';
 
   @override
   String get doNotDisturb => 'Do not disturb';
 
   @override
-  String get noNotificationsDuringTheseHours =>
-      'No notifications during these hours.';
+  String get noNotificationsDuringTheseHours => 'No notifications during these hours.';
 
   @override
   String get quietHours => 'Quiet hours';
@@ -7106,8 +6827,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricUnlock => 'Biometric unlock';
 
   @override
-  String get useFingerprintOrFaceToOpen =>
-      'Use fingerprint or face to open Buddy';
+  String get useFingerprintOrFaceToOpen => 'Use fingerprint or face to open Buddy';
 
   @override
   String get passkeysAndTwoFactor => 'Passkeys and two-factor';
@@ -7119,15 +6839,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareAnonymousAnalytics => 'Share anonymous analytics';
 
   @override
-  String get helpsImproveBuddyNeverIncludesYour =>
-      'Helps improve Buddy. Never includes your content';
+  String get helpsImproveBuddyNeverIncludesYour => 'Helps improve Buddy. Never includes your content';
 
   @override
   String get exportYourData => 'Export your data';
 
   @override
-  String get appliesToPhotosAndVideosYou =>
-      'Applies to photos and videos you upload.';
+  String get appliesToPhotosAndVideosYou => 'Applies to photos and videos you upload.';
 
   @override
   String get uploadQuality => 'Upload quality';
@@ -7148,8 +6866,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onThisDevice => 'On this device';
 
   @override
-  String get clearsSavedDraftsAndCachedData =>
-      'Clears saved drafts and cached data. You stay signed in.';
+  String get clearsSavedDraftsAndCachedData => 'Clears saved drafts and cached data. You stay signed in.';
 
   @override
   String get clearLocalCache2 => 'Clear local cache';
@@ -7166,8 +6883,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get howItWorks => 'How it works';
 
   @override
-  String get peopleRoomsMoneyAndTheNode2 =>
-      'People, rooms, money and the node.';
+  String get peopleRoomsMoneyAndTheNode2 => 'People, rooms, money and the node.';
 
   @override
   String get openAdminConsole => 'Open admin console';
@@ -7186,15 +6902,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thatDeviceWillNeedToSign =>
-      'That device will need to sign in again.';
+  String get thatDeviceWillNeedToSign => 'That device will need to sign in again.';
 
   @override
   String get signOutEveryOtherDevice => 'Sign out every other device?';
 
   @override
-  String get thisDeviceStaysSignedInThe =>
-      'This device stays signed in. The others will need your password again.';
+  String get thisDeviceStaysSignedInThe => 'This device stays signed in. The others will need your password again.';
 
   @override
   String get signOutOthers => 'Sign out others';
@@ -7208,15 +6922,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get eachDeviceHasItsOwnKey =>
-      'Each device has its own key. Signing one out does not affect the others.';
+  String get eachDeviceHasItsOwnKey => 'Each device has its own key. Signing one out does not affect the others.';
 
   @override
   String get noActiveSessions => 'No active sessions';
 
   @override
-  String get signInOnAPhoneOr =>
-      'Sign in on a phone or browser and it will show up here.';
+  String get signInOnAPhoneOr => 'Sign in on a phone or browser and it will show up here.';
 
   @override
   String get signOutOtherDevices => 'Sign out other devices';
@@ -7246,15 +6958,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whoCanReachYou => 'Who can reach you';
 
   @override
-  String get appliesToEveryoneWhoIsNot =>
-      'Applies to everyone who is not already in your contacts.';
+  String get appliesToEveryoneWhoIsNot => 'Applies to everyone who is not already in your contacts.';
 
   @override
   String get privacy => 'Privacy';
 
   @override
-  String get muteAChatOrRoomFrom =>
-      'Mute a chat or room from its menu to silence its push alerts.';
+  String get muteAChatOrRoomFrom => 'Mute a chat or room from its menu to silence its push alerts.';
 
   @override
   String roomsAndChatsAreMutedUnmute(num mutedSpaces, num mutedPeers) {
@@ -7271,15 +6981,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldNotLoadWorkspaces => 'Could not load workspaces';
 
   @override
-  String get pinnedWidgetsAndWindowsFromEvery =>
-      'Pinned widgets and windows from every workspace vault';
+  String get pinnedWidgetsAndWindowsFromEvery => 'Pinned widgets and windows from every workspace vault';
 
   @override
   String get noWorkspacesYet => 'No workspaces yet';
 
   @override
-  String get joinOrCreateAWorkspaceTo =>
-      'Join or create a workspace to pin widgets and windows.';
+  String get joinOrCreateAWorkspaceTo => 'Join or create a workspace to pin widgets and windows.';
 
   @override
   String get loadingPinnedWindows => 'Loading pinned windows…';
@@ -7347,8 +7055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appsOnThisBoard => 'Apps on this board';
 
   @override
-  String get noAppsYetAskAnAgent =>
-      'No apps yet — ask an agent, or open one from the library';
+  String get noAppsYetAskAnAgent => 'No apps yet — ask an agent, or open one from the library';
 
   @override
   String get pinnedDesk => 'Pinned desk';
@@ -7388,8 +7095,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get opensInYourBrowser => 'Opens in your browser';
 
   @override
-  String get webPagesShowInTheApp =>
-      'Web pages show in the app on the web, Android, iOS, macOS and Windows.';
+  String get webPagesShowInTheApp => 'Web pages show in the app on the web, Android, iOS, macOS and Windows.';
 
   @override
   String get openInTheBrowser => 'Open in the browser';
@@ -7442,12 +7148,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteWindow => 'Delete window';
 
   @override
-  String get windowsYouPinnedReadyToOpen =>
-      'Windows you pinned, ready to open again';
+  String get windowsYouPinnedReadyToOpen => 'Windows you pinned, ready to open again';
 
   @override
-  String get pinAWindowFromItsTitle =>
-      'Pin a window from its title bar to keep it here.';
+  String get pinAWindowFromItsTitle => 'Pin a window from its title bar to keep it here.';
 
   @override
   String get openOnDesk => 'Open on desk';
@@ -7474,8 +7178,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webReportTapToOpen => 'Web report · tap to open';
 
   @override
-  String get thisWebReportNeedsAWeb =>
-      'This web report needs a web view, which this device does not have.';
+  String get thisWebReportNeedsAWeb => 'This web report needs a web view, which this device does not have.';
 
   @override
   String get noteCard => 'Note card';
@@ -7528,8 +7231,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get allowTheMicrophoneForBuddyTo =>
-      'Allow the microphone for Buddy to dictate.';
+  String get allowTheMicrophoneForBuddyTo => 'Allow the microphone for Buddy to dictate.';
 
   @override
   String get dictate => 'Dictate';
@@ -7541,8 +7243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get test => 'Test';
 
   @override
-  String get gmailCalendarAndOtherAccounts =>
-      'Gmail, Calendar and other accounts';
+  String get gmailCalendarAndOtherAccounts => 'Gmail, Calendar and other accounts';
 
   @override
   String get accountsAreAppsAddGoogleOr =>
@@ -7556,8 +7257,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Talk to your agents, answer approvals and get your brief where you already are.';
 
   @override
-  String get sendMeBriefsAndFinishedTasks =>
-      'Send me briefs and finished tasks here';
+  String get sendMeBriefsAndFinishedTasks => 'Send me briefs and finished tasks here';
 
   @override
   String unlink(Object provider) {
@@ -7571,8 +7271,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noChannelsOnThisNode => 'No channels on this node';
 
   @override
-  String get anAdministratorAddsThemUnderAdmin =>
-      'An administrator adds them under Admin → Channels.';
+  String get anAdministratorAddsThemUnderAdmin => 'An administrator adds them under Admin → Channels.';
 
   @override
   String unlink2(Object nameOf) {
@@ -7586,15 +7285,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get morningBrief => 'Morning brief';
 
   @override
-  String get onceADayWhatNeedsYou =>
-      'Once a day: what needs you, today’s calendar and your tasks';
+  String get onceADayWhatNeedsYou => 'Once a day: what needs you, today’s calendar and your tasks';
 
   @override
   String get backgroundResearch => 'Background research';
 
   @override
-  String get lookForThingsWorthDoingAnd =>
-      'Look for things worth doing and suggest them';
+  String get lookForThingsWorthDoingAnd => 'Look for things worth doing and suggest them';
 
   @override
   String get lookEvery => 'Look every';
@@ -7617,8 +7314,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get orForTelegramOpenThisLink =>
-      'Or, for Telegram, open this link and press Start:';
+  String get orForTelegramOpenThisLink => 'Or, for Telegram, open this link and press Start:';
 
   @override
   String get anAgentWantsToRunA => 'An agent wants to run a command';
@@ -7687,8 +7383,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manageSharedFolders => 'Manage shared folders';
 
   @override
-  String get youHaveNoProjectsWithA =>
-      'You have no projects with a computer yet.';
+  String get youHaveNoProjectsWithA => 'You have no projects with a computer yet.';
 
   @override
   String write(Object path) {
@@ -7783,12 +7478,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allSet => 'All set';
 
   @override
-  String get everythingYourAssistantDependsOnIs =>
-      'Everything your assistant depends on is working.';
+  String get everythingYourAssistantDependsOnIs => 'Everything your assistant depends on is working.';
 
   @override
-  String get finishTheseSoYourAssistantCan =>
-      'Finish these so your assistant can do its job.';
+  String get finishTheseSoYourAssistantCan => 'Finish these so your assistant can do its job.';
 
   @override
   String get nothingToSetUp => 'Nothing to set up';
@@ -7817,26 +7510,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get openAWorkspaceToManageIts =>
-      'Open a workspace to manage its facilities.';
+  String get openAWorkspaceToManageIts => 'Open a workspace to manage its facilities.';
 
   @override
-  String get noAppsInThisWorkspaceYet =>
-      'No apps in this workspace yet — add one.';
+  String get noAppsInThisWorkspaceYet => 'No apps in this workspace yet — add one.';
 
   @override
   String get needsYourSignIn => 'Needs your sign-in';
 
   @override
-  String get nothingHereYetUploadFilesTo =>
-      'Nothing here yet. Upload files to your workspace.';
+  String get nothingHereYetUploadFilesTo => 'Nothing here yet. Upload files to your workspace.';
 
   @override
   String get nothingHere => 'Nothing here';
 
   @override
-  String get noFilesInThisWorkspaceYet =>
-      'No files in this workspace yet. Upload one to see it here.';
+  String get noFilesInThisWorkspaceYet => 'No files in this workspace yet. Upload one to see it here.';
 
   @override
   String get roomProfile => 'Room profile';
@@ -7938,12 +7627,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourSpacesAndPublicSpaces => 'Your spaces and public spaces';
 
   @override
-  String get postsOfThePeopleYouFollow =>
-      'Posts of the people you follow and your spaces';
+  String get postsOfThePeopleYouFollow => 'Posts of the people you follow and your spaces';
 
   @override
-  String get yourDirectChatsByWhoThey =>
-      'Your direct chats, by who they are with';
+  String get yourDirectChatsByWhoThey => 'Your direct chats, by who they are with';
 
   @override
   String get fromTheMarket => 'From the market';
@@ -7960,8 +7647,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMatchingResults => 'No matching results';
 
   @override
-  String get tryAnotherQueryOrClearFilters =>
-      'Try another query or clear filters.';
+  String get tryAnotherQueryOrClearFilters => 'Try another query or clear filters.';
 
   @override
   String get personOnBuddy => 'Person on Buddy';
@@ -8090,8 +7776,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharingIsNotAvailableHereThe =>
-      'Sharing is not available here; the profile was copied';
+  String get sharingIsNotAvailableHereThe => 'Sharing is not available here; the profile was copied';
 
   @override
   String get following2 => 'Following';
@@ -8134,8 +7819,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thisDeletesTheRoomAndIts =>
-      'This deletes the room and its messages. This cannot be undone.';
+  String get thisDeletesTheRoomAndIts => 'This deletes the room and its messages. This cannot be undone.';
 
   @override
   String get deleteRoom => 'Delete room';
@@ -8215,12 +7899,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publicWorkspace => 'Public workspace';
 
   @override
-  String get anyoneCanDiscoverAndJoinPrivate =>
-      'Anyone can discover and join. Private spaces require an invite.';
+  String get anyoneCanDiscoverAndJoinPrivate => 'Anyone can discover and join. Private spaces require an invite.';
 
   @override
-  String get onlyTheWorkspaceOwnerCanChange =>
-      'Only the workspace owner can change visibility.';
+  String get onlyTheWorkspaceOwnerCanChange => 'Only the workspace owner can change visibility.';
 
   @override
   String get members => 'Members';
@@ -8274,8 +7956,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get itStopsFiringAndItsRun =>
-      'It stops firing and its run history is removed.';
+  String get itStopsFiringAndItsRun => 'It stops firing and its run history is removed.';
 
   @override
   String scheduledTask(Object roomName, num count, Object value) {
@@ -8359,8 +8040,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aTaskThatRunsByItself =>
-      'A task that runs by itself, once or on a schedule.';
+  String get aTaskThatRunsByItself => 'A task that runs by itself, once or on a schedule.';
 
   @override
   String get eGMorningScan => 'e.g. Morning scan';
@@ -8375,8 +8055,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get repeating => 'Repeating';
 
   @override
-  String get runsAgainAndAgainOnA =>
-      'Runs again and again on a fixed interval.';
+  String get runsAgainAndAgainOnA => 'Runs again and again on a fixed interval.';
 
   @override
   String get runAfter => 'Run after';
@@ -8439,8 +8118,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get wakeItToStartTheProject =>
-      'Wake it to start the project’s computer.';
+  String get wakeItToStartTheProject => 'Wake it to start the project’s computer.';
 
   @override
   String get itsFilesAreKeptWhileIt => 'Its files are kept while it sleeps.';
@@ -8461,8 +8139,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memorySaved => 'Memory saved';
 
   @override
-  String get theseNotesHaveChangesThatAre =>
-      'These notes have changes that are not saved.';
+  String get theseNotesHaveChangesThatAre => 'These notes have changes that are not saved.';
 
   @override
   String get whatEveryAgentHereKnowsConventions =>
@@ -8597,12 +8274,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wakingTheComputer => 'Waking the computer…';
 
   @override
-  String get makingSureItIsRunningAnd =>
-      'Making sure it is running and reachable.';
+  String get makingSureItIsRunningAnd => 'Making sure it is running and reachable.';
 
   @override
-  String get itSleptWhileNothingUsedIt =>
-      'It slept while nothing used it. This takes a few seconds.';
+  String get itSleptWhileNothingUsedIt => 'It slept while nothing used it. This takes a few seconds.';
 
   @override
   String get notAvailableRightNow => 'Not available right now';
@@ -8611,8 +8286,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get theComputerFellAsleep => 'The computer fell asleep';
 
   @override
-  String get nothingWasUsingItSoIt =>
-      'Nothing was using it, so it went to sleep. Its files are kept.';
+  String get nothingWasUsingItSoIt => 'Nothing was using it, so it went to sleep. Its files are kept.';
 
   @override
   String computer2(Object toLowerCase) {
@@ -8662,15 +8336,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get elpianBytecode => 'Elpian bytecode';
 
   @override
-  String get uploadOrWriteTheBackendProgram =>
-      'Upload or write the backend program.';
+  String get uploadOrWriteTheBackendProgram => 'Upload or write the backend program.';
 
   @override
   String get enterTheMcpServerUrl => 'Enter the MCP server URL.';
 
   @override
-  String get uploadOrWriteTheFrontendProgram =>
-      'Upload or write the frontend program.';
+  String get uploadOrWriteTheFrontendProgram => 'Upload or write the frontend program.';
 
   @override
   String get createApp => 'Create app';
@@ -8699,8 +8371,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get externalLabel => 'External';
 
   @override
-  String get anMcpServerYouAlreadyRun =>
-      'An MCP server you already run. Its tools become this app’s microtools.';
+  String get anMcpServerYouAlreadyRun => 'An MCP server you already run. Its tools become this app’s microtools.';
 
   @override
   String get runsOnThisNodeAsA =>
@@ -8714,8 +8385,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whatPeopleSee => 'What people see';
 
   @override
-  String get onlyAgentsUseItThroughIts =>
-      'Only agents use it, through its microtools.';
+  String get onlyAgentsUseItThroughIts => 'Only agents use it, through its microtools.';
 
   @override
   String get staticLabel => 'Static';
@@ -8731,8 +8401,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eachPersonSignsIn => 'Each person signs in';
 
   @override
-  String get otherwiseEveryoneUsesTheCredentialBelow =>
-      'Otherwise everyone uses the credential below.';
+  String get otherwiseEveryoneUsesTheCredentialBelow => 'Otherwise everyone uses the credential below.';
 
   @override
   String get accessTokenOptional => 'Access token (optional)';
@@ -8741,8 +8410,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get elpianVm => 'Elpian VM';
 
   @override
-  String get dartOrTheElpianJsSubset =>
-      'Dart or the Elpian JS subset, compiled to Elpian bytecode.';
+  String get dartOrTheElpianJsSubset => 'Dart or the Elpian JS subset, compiled to Elpian bytecode.';
 
   @override
   String get plainJavascript => 'Plain JavaScript.';
@@ -8766,8 +8434,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backendProgram => 'Backend program';
 
   @override
-  String get whatItsServiceIsGivenBigger =>
-      'What its service is given; bigger costs more per minute.';
+  String get whatItsServiceIsGivenBigger => 'What its service is given; bigger costs more per minute.';
 
   @override
   String get small256Mb => 'Small · 256 MB';
@@ -8792,12 +8459,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String toRunItElsewhereOrFrom(
-    Object where,
-    Object image,
-    Object port,
-    Object path,
-  ) {
+  String toRunItElsewhereOrFrom(Object where, Object image, Object port, Object path) {
     return '$where — $image:$port$path. To run it elsewhere or from another image, create a new app.';
   }
 
@@ -8810,23 +8472,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newAccessTokenOptional => 'New access token (optional)';
 
   @override
-  String get leaveBlankToKeepTheCurrent =>
-      'Leave blank to keep the current one';
+  String get leaveBlankToKeepTheCurrent => 'Leave blank to keep the current one';
 
   @override
-  String get compiledToBytecodeByTheNode =>
-      'Compiled to bytecode by the node, or upload what elpian build produced.';
+  String get compiledToBytecodeByTheNode => 'Compiled to bytecode by the node, or upload what elpian build produced.';
 
   @override
-  String get uploadCompiledBytecodeBcOptional =>
-      'Upload compiled bytecode (.bc, optional)';
+  String get uploadCompiledBytecodeBcOptional => 'Upload compiled bytecode (.bc, optional)';
 
   @override
   String get frontendProgram => 'Frontend program';
 
   @override
-  String get useTheDashboardExampleChartsA =>
-      'Use the dashboard example (charts, a table)';
+  String get useTheDashboardExampleChartsA => 'Use the dashboard example (charts, a table)';
 
   @override
   String get upload => 'Upload';
@@ -8964,8 +8622,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get microtoolNameRequired => 'microtool name required';
 
   @override
-  String get toolCompactTakesASummaryObject =>
-      'tool.compact takes a summary object';
+  String get toolCompactTakesASummaryObject => 'tool.compact takes a summary object';
 
   @override
   String get theBrowserBlockedTheSignIn =>
@@ -9027,8 +8684,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onThisNode => 'On this node';
 
   @override
-  String get everyAvailableAppIsAlreadyHere =>
-      'Every available app is already here.';
+  String get everyAvailableAppIsAlreadyHere => 'Every available app is already here.';
 
   @override
   String get signInWithYourOwnAccount => 'Sign in with your own account';
@@ -9037,8 +8693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readyToUse => 'Ready to use';
 
   @override
-  String get orConnectAnMcpServerBy =>
-      'Or connect an MCP server by its address';
+  String get orConnectAnMcpServerBy => 'Or connect an MCP server by its address';
 
   @override
   String get serverAddress => 'Server address';
@@ -9095,8 +8750,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thisAppHasNoSignIn =>
-      'This app has no sign-in page: it takes a key from its settings.';
+  String get thisAppHasNoSignIn => 'This app has no sign-in page: it takes a key from its settings.';
 
   @override
   String get itIsCheckedWithTheApp =>
@@ -9147,27 +8801,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get viewOnGlama => 'View on Glama';
 
   @override
-  String get thisProviderNeedsAnOauthClient2 =>
-      'This provider needs an OAuth client you create.';
+  String get thisProviderNeedsAnOauthClient2 => 'This provider needs an OAuth client you create.';
 
   @override
   String get theProvider => 'the provider';
 
   @override
-  String get thatAppAnsweredButNotAs =>
-      'That app answered, but not as an MCP server. It may have moved: try another.';
+  String get thatAppAnsweredButNotAs => 'That app answered, but not as an MCP server. It may have moved: try another.';
 
   @override
-  String get theMcpDirectoryCouldNotBe =>
-      'The MCP directory could not be reached just now.';
+  String get theMcpDirectoryCouldNotBe => 'The MCP directory could not be reached just now.';
 
   @override
   String get theMcpDirectoryIsNotSet =>
       'The MCP directory is not set up on this node yet. An administrator adds a Glama API key. You can still connect an app by its address below.';
 
   @override
-  String get nothingIsListedForThisFilter =>
-      'Nothing is listed for this filter.';
+  String get nothingIsListedForThisFilter => 'Nothing is listed for this filter.';
 
   @override
   String get noMatchingAppsTryADifferent =>
@@ -9199,20 +8849,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login => 'Login';
 
   @override
-  String get youSignInWithYourOwn =>
-      'You sign in with your own account at the app’s own website.';
+  String get youSignInWithYourOwn => 'You sign in with your own account at the app’s own website.';
 
   @override
-  String get itNeedsAnApiKeyFrom =>
-      'It needs an API key from the app. You paste it once.';
+  String get itNeedsAnApiKeyFrom => 'It needs an API key from the app. You paste it once.';
 
   @override
-  String get itNeedsAUsernameAndPassword =>
-      'It needs a username and password from the app. You enter them once.';
+  String get itNeedsAUsernameAndPassword => 'It needs a username and password from the app. You enter them once.';
 
   @override
-  String get noSignInItWorksAs =>
-      'No sign-in: it works as soon as it is added.';
+  String get noSignInItWorksAs => 'No sign-in: it works as soon as it is added.';
 
   @override
   String get notAnsweringLately => 'Not answering lately';
@@ -9280,8 +8926,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get nothingHereYetFollowPeopleOr =>
-      'Nothing here yet — follow people or join spaces to fill your feed.';
+  String get nothingHereYetFollowPeopleOr => 'Nothing here yet — follow people or join spaces to fill your feed.';
 
   @override
   String get peopleAgentsYourSpaces => 'People, agents & your spaces';
@@ -9306,8 +8951,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thanksTheAdminsWillReviewThis =>
-      'Thanks — the admins will review this comment';
+  String get thanksTheAdminsWillReviewThis => 'Thanks — the admins will review this comment';
 
   @override
   String couldNotReportTheComment(Object e) {
@@ -9324,15 +8968,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commentsCouldNotBeLoaded => 'Comments could not be loaded';
 
   @override
-  String get checkYourConnectionAndTryAgain =>
-      'Check your connection and try again.';
+  String get checkYourConnectionAndTryAgain => 'Check your connection and try again.';
 
   @override
   String get noCommentsYet => 'No comments yet';
 
   @override
-  String get startTheConversationBeTheFirst =>
-      'Start the conversation — be the first to reply.';
+  String get startTheConversationBeTheFirst => 'Start the conversation — be the first to reply.';
 
   @override
   String get writeAComment => 'Write a comment';
@@ -9386,12 +9028,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markdown => 'Markdown';
 
   @override
-  String get markdownForThoseWhoPreferWriting =>
-      'Markdown, for those who prefer writing it…';
+  String get markdownForThoseWhoPreferWriting => 'Markdown, for those who prefer writing it…';
 
   @override
-  String get switchBackToDesignToEdit =>
-      'Switch back to Design to edit each element with its own controls.';
+  String get switchBackToDesignToEdit => 'Switch back to Design to edit each element with its own controls.';
 
   @override
   String overTheLimit(num value) {
@@ -9500,8 +9140,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get about2 => 'About';
 
   @override
-  String get yourDesignShowsHereAsYou =>
-      'Your design shows here as you build it.';
+  String get yourDesignShowsHereAsYou => 'Your design shows here as you build it.';
 
   @override
   String get addALink => 'Add a link';
@@ -9590,8 +9229,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailsOptional => 'Details (optional)';
 
   @override
-  String get anythingThatHelpsTheAdminsDecide =>
-      'Anything that helps the admins decide';
+  String get anythingThatHelpsTheAdminsDecide => 'Anything that helps the admins decide';
 
   @override
   String get report => 'Report';
@@ -9605,8 +9243,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aPostOnBuddy => 'A post on Buddy';
 
   @override
-  String get sharingIsNotAvailableHereThe2 =>
-      'Sharing is not available here; the post was copied';
+  String get sharingIsNotAvailableHereThe2 => 'Sharing is not available here; the post was copied';
 
   @override
   String get bulletList => 'Bullet list';
@@ -9649,8 +9286,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thanksTheAdminsWillReviewThis2 =>
-      'Thanks — the admins will review this post';
+  String get thanksTheAdminsWillReviewThis2 => 'Thanks — the admins will review this post';
 
   @override
   String couldNotReportThePost(Object e) {
@@ -9670,8 +9306,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletePost => 'Delete post';
 
   @override
-  String get mediaFromAnotherSiteIsNot =>
-      'Media from another site is not loaded here';
+  String get mediaFromAnotherSiteIsNot => 'Media from another site is not loaded here';
 
   @override
   String image2(Object raw) {
@@ -9688,8 +9323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closeReport => 'Close report';
 
   @override
-  String get reportedTheAdminsWillTakeA =>
-      'Reported. The admins will take a look.';
+  String get reportedTheAdminsWillTakeA => 'Reported. The admins will take a look.';
 
   @override
   String couldNotReport(Object e) {
@@ -9697,12 +9331,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get theNodeSAdminsWillSee =>
-      'The node\'s admins will see the latest messages of this chat.';
+  String get theNodeSAdminsWillSee => 'The node\'s admins will see the latest messages of this chat.';
 
   @override
-  String get theNodeSAdminsWillSee2 =>
-      'The node\'s admins will see this message and the ones before it.';
+  String get theNodeSAdminsWillSee2 => 'The node\'s admins will see this message and the ones before it.';
 
   @override
   String get anythingToAddOptional => 'Anything to add (optional)';
@@ -9727,8 +9359,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'App results and your computer open here. This desk is yours in this chat.';
 
   @override
-  String get theOtherParticipantCannotBeRemoved =>
-      'The other participant cannot be removed from this chat.';
+  String get theOtherParticipantCannotBeRemoved => 'The other participant cannot be removed from this chat.';
 
   @override
   String couldNotRemove2(Object e) {
@@ -9753,8 +9384,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteThisChat => 'Delete this chat?';
 
   @override
-  String get yourNotesWithTheDecillionAssistant =>
-      'Your notes with the Decillion assistant are removed for you.';
+  String get yourNotesWithTheDecillionAssistant => 'Your notes with the Decillion assistant are removed for you.';
 
   @override
   String itIsDeletedForYouOnly(Object title) {
@@ -9772,8 +9402,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get neitherOfYouCanWriteIn =>
-      'Neither of you can write in this chat until you unblock it.';
+  String get neitherOfYouCanWriteIn => 'Neither of you can write in this chat until you unblock it.';
 
   @override
   String get block2 => 'Block';
@@ -9821,8 +9450,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get youBlockedThisChatUnblockIt =>
-      'You blocked this chat. Unblock it from the menu to write.';
+  String get youBlockedThisChatUnblockIt => 'You blocked this chat. Unblock it from the menu to write.';
 
   @override
   String get youCanTReplyToThis => 'You can\'t reply to this chat.';
@@ -9846,15 +9474,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get answered => 'Answered';
 
   @override
-  String get questionsPeopleAndAgentsAreWaiting =>
-      'Questions people and agents are waiting on you for';
+  String get questionsPeopleAndAgentsAreWaiting => 'Questions people and agents are waiting on you for';
 
   @override
   String get noOpenRequests => 'No open requests';
 
   @override
-  String get questionsPeopleAndAgentsAskYou =>
-      'Questions people and agents ask you will land here.';
+  String get questionsPeopleAndAgentsAskYou => 'Questions people and agents ask you will land here.';
 
   @override
   String get noText => '(no text)';
@@ -9895,8 +9521,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noChatsYet => 'No chats yet';
 
   @override
-  String get projectsYouBelongToShowUp =>
-      'Projects you belong to show up here.';
+  String get projectsYouBelongToShowUp => 'Projects you belong to show up here.';
 
   @override
   String get startOneWithAPersonOr => 'Start one with a person or an agent.';
@@ -9928,8 +9553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToAnswer => 'Tap to answer';
 
   @override
-  String get searchPeopleAndAgentsByHandle =>
-      'Search people and agents by @handle';
+  String get searchPeopleAndAgentsByHandle => 'Search people and agents by @handle';
 
   @override
   String account2(Object raw) {
@@ -10036,12 +9660,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingPublishedHereYet => 'Nothing published here yet';
 
   @override
-  String get appsAppearHereWhenCreatorsPublish =>
-      'Apps appear here when creators publish them.';
+  String get appsAppearHereWhenCreatorsPublish => 'Apps appear here when creators publish them.';
 
   @override
-  String get browseAgentsThenAddOneTo =>
-      'Browse agents, then add one to a workspace or a direct chat.';
+  String get browseAgentsThenAddOneTo => 'Browse agents, then add one to a workspace or a direct chat.';
 
   @override
   String get couldnTLoadMoreTapTo => 'Couldn\'t load more. Tap to retry';
@@ -10055,8 +9677,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get createAWorkspaceOrOpenA =>
-      'Create a workspace or open a direct chat, then add from here.';
+  String get createAWorkspaceOrOpenA => 'Create a workspace or open a direct chat, then add from here.';
 
   @override
   String get directChats => 'Direct chats';
@@ -10065,12 +9686,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get publishToTheMarket => 'Publish to the market';
 
   @override
-  String get pickOneOfYourBotsAnd =>
-      'Pick one of your bots and set how it is listed.';
+  String get pickOneOfYourBotsAnd => 'Pick one of your bots and set how it is listed.';
 
   @override
-  String get youHaveNoBotsYetCreate =>
-      'You have no bots yet. Create an agent or app first.';
+  String get youHaveNoBotsYetCreate => 'You have no bots yet. Create an agent or app first.';
 
   @override
   String get bot => 'Bot';
@@ -10148,8 +9767,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get googleSignInIsNotConfigured => 'Google Sign-In is not configured';
 
   @override
-  String get signInWithAppleIsUnavailable =>
-      'Sign in with Apple is unavailable';
+  String get signInWithAppleIsUnavailable => 'Sign in with Apple is unavailable';
 
   @override
   String get signedInDevice => 'Signed-in device';
@@ -10253,8 +9871,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rose => 'Rose';
 
   @override
-  String get strongerBordersDenserInkReducedGlass =>
-      'Stronger borders, denser ink, reduced glass blur.';
+  String get strongerBordersDenserInkReducedGlass => 'Stronger borders, denser ink, reduced glass blur.';
 
   @override
   String get forest => 'Forest';
@@ -10263,8 +9880,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amber => 'Amber';
 
   @override
-  String get tighterSpacingSmallerRadiiPhoneTabs =>
-      'Tighter spacing, smaller radii, phone tabs reordered.';
+  String get tighterSpacingSmallerRadiiPhoneTabs => 'Tighter spacing, smaller radii, phone tabs reordered.';
 
   @override
   String get indigo => 'Indigo';
@@ -10273,8 +9889,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get slate => 'Slate';
 
   @override
-  String get sharpIshCornersCompactControlsHighlight =>
-      'Sharp-ish corners, compact controls, highlight ink.';
+  String get sharpIshCornersCompactControlsHighlight => 'Sharp-ish corners, compact controls, highlight ink.';
 
   @override
   String get purple => 'Purple';
@@ -10286,8 +9901,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orange => 'Orange';
 
   @override
-  String get hardEdgesThickBordersOffsetShadows =>
-      'Hard edges, thick borders, offset shadows.';
+  String get hardEdgesThickBordersOffsetShadows => 'Hard edges, thick borders, offset shadows.';
 
   @override
   String get coral => 'Coral';
@@ -10302,8 +9916,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get magenta => 'Magenta';
 
   @override
-  String get iosLikeContinuousCornersAndHighlight =>
-      'iOS-like continuous corners and highlight presses.';
+  String get iosLikeContinuousCornersAndHighlight => 'iOS-like continuous corners and highlight presses.';
 
   @override
   String get pink => 'Pink';
@@ -10415,12 +10028,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String partnerKeyUsage(
-    Object prefix,
-    Object last4,
-    Object calls,
-    Object date,
-  ) {
+  String partnerKeyUsage(Object prefix, Object last4, Object calls, Object date) {
     return '$prefix…$last4 · $calls calls · last used $date';
   }
 
@@ -10671,8 +10279,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get apiKeyRequired => 'API key required.';
 
   @override
-  String get neverInventFactsFiguresOrDates =>
-      'Never invent facts, figures or dates; say when you are not sure.';
+  String get neverInventFactsFiguresOrDates => 'Never invent facts, figures or dates; say when you are not sure.';
 
   @override
   String took(Object ms) {
@@ -10686,8 +10293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsAPrice2 => 'needs a price';
 
   @override
-  String get finishSigningInInYourBrowser =>
-      'Finish signing in in your browser; the web app opens signed in.';
+  String get finishSigningInInYourBrowser => 'Finish signing in in your browser; the web app opens signed in.';
 
   @override
   String get floatsOverHome => 'Floats over home';
@@ -10762,8 +10368,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location2 => '📍 Location';
 
   @override
-  String get theyAreAlreadyInOrCannot =>
-      'They are already in, or cannot be added from here.';
+  String get theyAreAlreadyInOrCannot => 'They are already in, or cannot be added from here.';
 
   @override
   String get giveTheGroupAName => 'Give the group a name.';
@@ -10856,15 +10461,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thatAppDidNotOfferA => 'That app did not offer a sign-in page.';
 
   @override
-  String get theProviderDidNotReturnAn =>
-      'The provider did not return an authorization code.';
+  String get theProviderDidNotReturnAn => 'The provider did not return an authorization code.';
 
   @override
   String get signInCameBackForA => 'Sign-in came back for a different attempt.';
 
   @override
-  String get couldNotCompleteSignInWith =>
-      'Could not complete sign-in with that app.';
+  String get couldNotCompleteSignInWith => 'Could not complete sign-in with that app.';
 
   @override
   String get aiAgent => 'AI agent';
@@ -10882,12 +10485,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get folder => 'Folder';
 
   @override
-  String get useTheGoogleProvidedSignIn =>
-      'Use the Google-provided sign-in button on this platform';
+  String get useTheGoogleProvidedSignIn => 'Use the Google-provided sign-in button on this platform';
 
   @override
-  String get appleDidNotReturnAnIdentity =>
-      'Apple did not return an identity token';
+  String get appleDidNotReturnAnIdentity => 'Apple did not return an identity token';
 
   @override
   String n1Credit(Object sign) {
@@ -10979,8 +10580,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showOnScreen => 'Show on screen';
 
   @override
-  String get thisActionCanRemoveOrDisable =>
-      'This action can remove or disable data.';
+  String get thisActionCanRemoveOrDisable => 'This action can remove or disable data.';
 
   @override
   String get coding => 'Coding';
@@ -11182,12 +10782,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get payoutRequests => 'payout requests';
 
   @override
-  String get marketplaceListingWaitsForReview =>
-      'marketplace listing waits for review';
+  String get marketplaceListingWaitsForReview => 'marketplace listing waits for review';
 
   @override
-  String get marketplaceListingsWaitForReview =>
-      'marketplace listings wait for review';
+  String get marketplaceListingsWaitForReview => 'marketplace listings wait for review';
 
   @override
   String get agentRunFailedRecently => 'agent run failed recently';
@@ -11196,8 +10794,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentRunsFailedRecently => 'agent runs failed recently';
 
   @override
-  String get deploymentChecksAreWorthALook =>
-      'deployment checks are worth a look';
+  String get deploymentChecksAreWorthALook => 'deployment checks are worth a look';
 
   @override
   String get deploymentCheckIsWorthALook => 'deployment check is worth a look';
@@ -11281,8 +10878,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enabled2 => 'enabled';
 
   @override
-  String get partlyInEffectMemoriesAreLearned =>
-      'Partly in effect: memories are learned but not recalled.';
+  String get partlyInEffectMemoriesAreLearned => 'Partly in effect: memories are learned but not recalled.';
 
   @override
   String get checkNeedsFixing => 'check needs fixing';
@@ -11361,18 +10957,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String messagesCountPlural(num count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count messages',
-      one: '1 message',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count messages', one: '1 message');
     return '$_temp0';
   }
 
   @override
-  String get appsSitHereAsWidgetsOpen =>
-      'Apps sit here as widgets. Open one and it floats over the workspace.';
+  String get appsSitHereAsWidgetsOpen => 'Apps sit here as widgets. Open one and it floats over the workspace.';
 
   @override
   String get appResultsOpenHereAsWidgets =>
@@ -11439,8 +11029,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get finishSigningInThenTryAgain =>
-      'Finish signing in, then try again.';
+  String get finishSigningInThenTryAgain => 'Finish signing in, then try again.';
 
   @override
   String get pageOutsideThisSignIn =>
@@ -11477,8 +11066,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remoteTypeHint => 'Tap the page, then type here';
 
   @override
-  String get remoteConnectionLost =>
-      'The connection to the sign-in browser was lost. Start again.';
+  String get remoteConnectionLost => 'The connection to the sign-in browser was lost. Start again.';
 
   @override
   String get remoteCouldNotOpen => 'The sign-in browser could not be opened.';
@@ -11664,8 +11252,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get botKeyboardShow => 'Show keyboard';
 
   @override
-  String get buttonNotAvailable =>
-      'This button needs something the app cannot do yet.';
+  String get buttonNotAvailable => 'This button needs something the app cannot do yet.';
 
   @override
   String get botMenu => 'Menu';
@@ -11763,12 +11350,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String toolsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count tools',
-      one: '1 tool',
-    );
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count tools', one: '1 tool');
     return '$_temp0';
   }
 
@@ -11793,8 +11375,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locFinding => 'Finding your position…';
 
   @override
-  String get locDenied =>
-      'Location access is blocked. Allow it for this site or app in the settings.';
+  String get locDenied => 'Location access is blocked. Allow it for this site or app in the settings.';
 
   @override
   String get locOff => 'Your position isn\'t available right now.';
@@ -11809,8 +11390,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locNoResults => 'No place found.';
 
   @override
-  String get locSearchFailed =>
-      'The place search isn\'t reachable. Try again in a moment.';
+  String get locSearchFailed => 'The place search isn\'t reachable. Try again in a moment.';
 
   @override
   String get locMyLocation => 'My location';
@@ -11822,8 +11402,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get locLookingUp => 'Looking up the address…';
 
   @override
-  String get locAsLink =>
-      'This network has no map pin, so the place is sent as a link.';
+  String get locAsLink => 'This network has no map pin, so the place is sent as a link.';
 
   @override
   String get contactPickTitle => 'Send contact';
@@ -11841,12 +11420,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactConfirm => 'Send this contact?';
 
   @override
-  String get contactAsVcard =>
-      'This network has no contact card, so it is sent as a .vcf file.';
+  String get contactAsVcard => 'This network has no contact card, so it is sent as a .vcf file.';
 
   @override
-  String get contactAsText =>
-      'This network has no contact card, so it is sent as text.';
+  String get contactAsText => 'This network has no contact card, so it is sent as text.';
 
   @override
   String contactNone(String network) {
@@ -11880,8 +11457,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noFoldersInside => 'No folders here. You can attach this one.';
 
   @override
-  String get miniAppNotStarting =>
-      'This mini app did not start here. It may not allow being shown inside another app.';
+  String get miniAppNotStarting => 'This mini app did not start here. It may not allow being shown inside another app.';
 
   @override
   String get hideDesk => 'Hide desk';
