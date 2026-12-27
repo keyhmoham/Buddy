@@ -86,6 +86,15 @@ const _tutorials = <String, LoginTutorial>{
     ],
     'You can revoke this app password in Bluesky at any time without changing your main password.',
   ),
+  'bale:login': LoginTutorial(
+    'Connect a Bale bot',
+    [
+      'Open Bale and start a chat with @botfather, then send /start and create a new bot.',
+      'Copy the bot token it gives you (it looks like 123456:ABC-DEF...).',
+      'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
+    ],
+    'This connects the bot, not your own Bale chats: Bale has no API for reading a personal account. You can revoke the token in @botfather at any time.',
+  ),
   'zulip:login': LoginTutorial('Connect Zulip', [
     'Server is your organization\'s address, for example https://yourorg.zulipchat.com.',
     'Email is the one you sign in with.',

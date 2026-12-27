@@ -121,6 +121,11 @@ class PlatformTraits {
       connectHint: 'Use your Zulip address and an API key.',
     ),
     'irc': PlatformTraits(color: Color(0xFF607D8B), short: 'IR', connectHint: 'Choose a network and a nickname.'),
+    'bale': PlatformTraits(
+      color: Color(0xFF00B2A9),
+      short: 'BA',
+      connectHint: 'Use a bot token from @botfather in Bale. Your own Bale chats cannot be connected.',
+    ),
     'imessage': PlatformTraits(color: Color(0xFF34C759), short: 'iM', connectHint: ''),
     'googlechat': PlatformTraits(color: Color(0xFF00AC47), short: 'GC', connectHint: ''),
   };

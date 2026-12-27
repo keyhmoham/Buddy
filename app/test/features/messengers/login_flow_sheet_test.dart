@@ -361,7 +361,7 @@ void main() {
   group('PlatformTraits', () {
     // Every network the gateway's registry can list (gateway/internal/platform/*.go).
     const gatewayIds = [
-      'bluesky', 'discord', 'facebook', 'gmessages', 'googlechat', 'gvoice', 'imessage', 'instagram', //
+      'bale', 'bluesky', 'discord', 'facebook', 'gmessages', 'googlechat', 'gvoice', 'imessage', 'instagram', //
       'irc', 'linkedin', 'signal', 'slack', 'telegram', 'twitter', 'whatsapp', 'zulip',
     ];
     test('the client knows every network the gateway can list', () {

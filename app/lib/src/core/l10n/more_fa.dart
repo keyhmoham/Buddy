@@ -88,6 +88,15 @@ const moreFa = <String, String>{
       'نامش را «Decillion» بگذارید، دسترسی به پیام‌های مستقیم را روشن بگذارید و رمز ساخته‌شده (xxxx-xxxx-xxxx-xxxx) را کپی کنید.',
   'You can revoke this app password in Bluesky at any time without changing your main password.':
       'هر وقت بخواهید می‌توانید این رمز را در Bluesky باطل کنید، بی‌آنکه رمز اصلی عوض شود.',
+  'Connect a Bale bot': 'اتصال ربات بله',
+  'Open Bale and start a chat with @botfather, then send /start and create a new bot.':
+      'بله را باز کنید، با @botfather گفت‌وگو را شروع کنید، /start بفرستید و یک ربات تازه بسازید.',
+  'Copy the bot token it gives you (it looks like 123456:ABC-DEF...).':
+      'توکنی که می‌دهد را کپی کنید (شبیه 123456:ABC-DEF... است).',
+  'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.':
+      'اینجا بچسبانید و ادامه را بزنید. گفت‌وگوهایی که مردم با آن ربات دارند در Decillion دیده می‌شود.',
+  'This connects the bot, not your own Bale chats: Bale has no API for reading a personal account. You can revoke the token in @botfather at any time.':
+      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در بله: بله راهی برای خواندن حساب شخصی ندارد. هر زمان بخواهید توکن را در @botfather باطل کنید.',
   'Connect Zulip': 'اتصال Zulip',
   'Server is your organization\'s address, for example https://yourorg.zulipchat.com.':
       'Server نشانی سازمان شماست، مانند https://yourorg.zulipchat.com.',
