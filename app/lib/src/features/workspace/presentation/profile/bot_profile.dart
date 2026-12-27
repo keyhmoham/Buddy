@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -23,7 +24,7 @@ import 'bot_profile_model.dart';
 import 'direct_chat.dart';
 
 /// An agent or an app.
-class BotProfilePage extends StatelessWidget {
+class BotProfilePage extends ConsumerWidget {
   const BotProfilePage({super.key, required this.isAgent, this.botId = '', this.name = '', this.spaceId = ''});
   final bool isAgent;
   final String botId;
@@ -33,9 +34,9 @@ class BotProfilePage extends StatelessWidget {
   final String spaceId;
 
   @override
-  Widget build(BuildContext context) => ProfilePage<BotProfileModel>(
+  Widget build(BuildContext context, WidgetRef ref) => ProfilePage<BotProfileModel>(
     create: () => BotProfileModel(
-      service: context.read(buddyServiceProvider),
+      service: ref.read(buddyServiceProvider),
       isAgent: isAgent,
       botId: botId,
       name: name,

@@ -43,6 +43,7 @@ import '../../desk_host/presentation/chat_shell.dart';
 import '../../tools/presentation/connect/add_app.dart';
 import '../../tools/presentation/connect/mcp_connect_dialog.dart';
 import '../../workspace/presentation/workspace_library.dart';
+import '../data/drafts.dart';
 import 'agent_reply.dart';
 import 'agent_widgets.dart';
 import 'bridged_summary.dart';
@@ -553,9 +554,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     },
   );
 }
-
-/// What was typed and not sent, per chat, until the app closes.
-final Map<String, String> _drafts = {};
 
 /// Which of the node's kinds each drawer tab (3 Docs, 4 Links, 5 GIFs, 6 Media, 7 Audio) lists.
 const _mediaKinds = <int, List<String>>{

@@ -57,60 +57,27 @@ abstract class Chats with _$Chats {
 /// Keeps the chat list as it is on the node: each part is read again only
 /// when the node says that it changed.
 class ChatsNotifier extends Notifier<Chats> {
-  final List<LiveReader> _readers = [];
+  late LiveReader _direct, _projects;
   Timer? _typingEnds;
+
+  /// The parts that were read at least once, well or not, and why the last
+  /// read of one failed.
+  final Set<String> _ended = {};
+  final Map<String, Object> _failed = {};
 
   BuddyService get _service => ref.read(buddyServiceProvider);
 
   @override
   Chats build() {
     final me = ref.watch(accountIdProvider);
-    final live = ref.watch(liveProvider);
-    LiveReader reader(LiveInterest interest, Future<void> Function() read) => LiveReader(
-      live,
-      interest,
-      () async {
-        try {
-          await read();
-        } catch (e) {
-          if (ref.mounted) _failed(e);
-        }
-      },
-      unheard: const Duration(seconds: 8),
-      rest: const Duration(seconds: 1),
-    );
-    final projects = reader(const LiveInterest({'room', 'rooms', 'space', 'members', 'work'}), _readProjects);
-    _readers
-      ..clear()
-      ..addAll([
-        projects,
-        reader(const LiveInterest({'direct'}), _readDirect),
-      ]);
-    final typing = live.listen(const LiveInterest({'direct_typing'}), (e) {
-      if (!e.isEverything) _typing(e.id, e.data['typing'] == true);
-    });
-    final answers = live.listen(const LiveInterest({'answers'}), (e) {
-      if (!e.isEverything) {
-        _patchDirect(
-          (c) => e.people.contains(c.peer?.id),
-          (c) => c.copyWith(working: (e.data['writers'] as List? ?? const []).isNotEmpty),
-        );
-      }
-    });
-    // Which projects are pinned is kept with the person.
-    final pins = live.listen(LiveInterest(const {'metadata'}, among: {me}), (e) {
-      if (!e.isEverything) unawaited(projects.refresh());
-    });
+    _direct = _keep('direct', _readDirect, const LiveInterest({'direct'}));
+    _projects = _keep('projects', _readProjects, const LiveInterest({'room', 'rooms', 'space', 'members', 'work'}));
     ref
-      ..onDispose(pins.cancel)
-      ..onDispose(typing.cancel)
-      ..onDispose(answers.cancel)
-      ..onDispose(() {
-        _typingEnds?.cancel();
-        for (final r in _readers) {
-          r.close();
-        }
-      });
+      ..hear(const LiveInterest({'direct_typing'}), (e) => _typing(e.id, e.data['typing'] == true))
+      ..hear(const LiveInterest({'answers'}), (e) => _working(me, e))
+      // Which projects are pinned is kept with the person.
+      ..hear(LiveInterest(const {'metadata'}, among: {me}), (_) => unawaited(_projects.refresh()))
+      ..onDispose(() => _typingEnds?.cancel());
     ref
       ..listen(myBotsProvider, (_, mine) {
         if (mine.value case final bots?) state = state.copyWith(agents: _agentsOf(bots));
@@ -118,12 +85,7 @@ class ChatsNotifier extends Notifier<Chats> {
       ..listen(notifyPrefsProvider, (_, prefs) {
         if (prefs.value case final p?) state = state.copyWith(mutedPeers: p.mutedPeers, mutedSpaces: p.mutedSpaces);
       });
-    unawaited(
-      Future.microtask(() {
-        unawaited(_showLastVisit());
-        unawaited(refresh());
-      }),
-    );
+    unawaited(Future.microtask(_showLastVisit));
     final prefs = ref.read(notifyPrefsProvider).value ?? const NotifyPrefs();
     return Chats(
       agents: _agentsOf(ref.read(myBotsProvider).value ?? const []),
@@ -132,19 +94,37 @@ class ChatsNotifier extends Notifier<Chats> {
     );
   }
 
-  /// Reads the lists again.
-  Future<void> refresh() => Future.wait([for (final r in _readers) r.refresh()]);
+  /// Reads one part now and whenever it changes, and shows it.
+  LiveReader _keep(String part, Future<Chats Function(Chats)> Function() read, LiveInterest interest) => ref.keepRead(
+    () async {
+      Chats Function(Chats)? change;
+      try {
+        change = await read();
+        _failed.remove(part);
+      } catch (e) {
+        _failed[part] = e;
+      }
+      if (!ref.mounted) return;
+      _ended.add(part);
+      _show(change?.call(state) ?? state);
+    },
+    interest,
+    unheard: const Duration(seconds: 8),
+    rest: const Duration(seconds: 1),
+  );
 
-  Future<void> _readDirect() async {
+  /// Reads the lists again.
+  Future<void> refresh() => Future.wait([_direct.refresh(), _projects.refresh()]);
+
+  Future<Chats Function(Chats)> _readDirect() async {
     final direct = await _service.fetchChats();
-    if (!ref.mounted) return;
-    _show(state.copyWith(direct: _same(state.direct, direct)));
-    if (direct.any((c) => c.typing)) _typingLasts();
+    if (ref.mounted && direct.any((c) => c.typing)) _typingLasts();
+    return (Chats now) => now.copyWith(direct: _same(now.direct, direct));
   }
 
-  Future<void> _readProjects() async {
+  Future<Chats Function(Chats)> _readProjects() async {
     final projects = await _service.fetchProjectChats();
-    if (ref.mounted) _show(state.copyWith(projects: _same(state.projects, projects)));
+    return (Chats now) => now.copyWith(projects: _same(now.projects, projects));
   }
 
   /// The lists as they were on the last visit (offline cache), until the node
@@ -164,12 +144,13 @@ class ChatsNotifier extends Notifier<Chats> {
     }
   }
 
-  void _show(Chats chats) => state = chats.copyWith(loading: false, error: null);
-
-  /// What was read before stays; only an empty list says what went wrong.
-  void _failed(Object e) {
-    final empty = state.direct.isEmpty && state.projects.isEmpty;
-    state = state.copyWith(loading: false, error: empty ? '$e' : null);
+  /// Shows [chats]. The list is empty only once both parts said so, and only
+  /// an empty one says what went wrong.
+  void _show(Chats chats) {
+    final empty = chats.direct.isEmpty && chats.projects.isEmpty;
+    final loading = empty && _ended.length < 2;
+    final trouble = empty && !loading ? _failed.values.firstOrNull : null;
+    state = chats.copyWith(loading: loading, error: trouble == null ? null : '$trouble');
   }
 
   /// [before] when nothing a row shows differs, so no row is built again.
@@ -183,6 +164,15 @@ class ChatsNotifier extends Notifier<Chats> {
 
   void _patchDirect(bool Function(ChatSummary c) which, ChatSummary Function(ChatSummary c) change) {
     state = state.copyWith(direct: _same(state.direct, [for (final c in state.direct) which(c) ? change(c) : c]));
+  }
+
+  /// An agent is at work in the conversation of [e], or no longer.
+  void _working(String me, LiveEvent e) {
+    final on = e.writers.isNotEmpty;
+    bool changes(ChatSummary c) => e.isBetween(me, c.peer?.id ?? '') && c.working != on;
+    if (!state.direct.any(changes)) return;
+    _patchDirect(changes, (c) => c.copyWith(working: on));
+    _direct.overtaken();
   }
 
   void _typing(String peer, bool on) {

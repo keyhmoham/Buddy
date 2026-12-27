@@ -6,7 +6,6 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/live/live_connection.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
-import '../../../core/live/live_writers.dart';
 import '../../../data/services/buddy_service.dart';
 import 'live_speaker.dart';
 import 'live_voice_model.dart';
@@ -102,10 +101,7 @@ class ServiceLiveVoiceBackend implements LiveVoiceBackend {
 
     // What is being written comes with the event itself.
     bool take(LiveEvent event) {
-      final writer = (event.data['writers'] as List? ?? const [])
-          .whereType<LiveWriter>()
-          .where((w) => w.key == noteId)
-          .firstOrNull;
+      final writer = event.writers.where((w) => w.key == noteId).firstOrNull;
       if (writer == null) return false;
       if (writer.extra['deciding'] != true) out.add(LiveSnapshot(answer: LiveAnswer(writer.text, done: false)));
       return true;

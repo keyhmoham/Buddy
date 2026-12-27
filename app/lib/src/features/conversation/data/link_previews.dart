@@ -29,9 +29,12 @@ class LinkPreviewData {
 }
 
 /// The card of a page, read once by the node; null when the page says nothing.
-final linkPreviewProvider = FutureProvider.family<LinkPreviewData?, String>((ref, url) async {
+/// One that could not be read is asked for again when its message is next seen.
+final linkPreviewProvider = FutureProvider.autoDispose.family<LinkPreviewData?, String>((ref, url) async {
+  ref.watch(accountIdProvider);
   try {
     final answer = await ref.watch(buddyServiceProvider).actionMap('users', 'link_preview', body: {'url': url});
+    ref.keepAlive();
     return LinkPreviewData.fromJson(asJsonMap(answer['preview']));
   } catch (_) {
     return null;

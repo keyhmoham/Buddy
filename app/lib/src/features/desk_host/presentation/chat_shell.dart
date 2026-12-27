@@ -86,10 +86,7 @@ class ChatShell extends ConsumerStatefulWidget {
 
 class _ChatShellState extends ConsumerState<ChatShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  late final DeskController _desk = DeskController(
-    DeskApi.of(ref.read(buddyServiceProvider)),
-    live: ref.read(liveProvider),
-  );
+  late final DeskController _desk = DeskController(ref.read(deskApiProvider), live: ref.read(liveProvider));
 
   /// 0 = Desk, 1 = Chat.
   int _surface = 1;

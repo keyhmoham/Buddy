@@ -123,10 +123,7 @@ Future<Future<bool>> _open(WidgetTester tester, _Service service) async {
 }
 
 void main() {
-  test('sign-in failures are told apart from other failures', () {
-    expect(mcpNeedsSignIn(Exception('MCP provider returned HTTP 401')), isTrue);
-    expect(mcpNeedsSignIn(Exception('MCP provider returned HTTP 403')), isTrue);
-    expect(mcpNeedsSignIn(Exception('MCP provider returned HTTP 404')), isFalse);
+  test('says why a server could not be added', () {
     expect(mcpAddFailure(Exception('MCP provider returned HTTP 404')), contains('/mcp'));
     expect(
       mcpAddFailure(Exception('that address answered, but not as an MCP server')),

@@ -158,17 +158,6 @@ abstract final class ThemeChrome {
   /// One line of the field a message is written in, with what is round it.
   static double composerHeight(BuildContext context) => context.style(SizeProps.field) + 8;
 
-  /// The box round the field a message is written in.
-  static ({Color color, double elevation, BorderRadius radius, EdgeInsets padding}) inputShell(
-    BuildContext context, {
-    bool elevated = false,
-  }) => (
-    color: context.surfaceColor(SurfaceRole.overlay),
-    elevation: elevated ? 3 : 0,
-    radius: BorderRadius.circular(context.style(ShapeProps.field)),
-    padding: context.insets(const EdgeInsets.all(11)),
-  );
-
   // -- Messages -------------------------------------------------------------
 
   /// A message: one flat colour, the corner on the sender's side tight, and a

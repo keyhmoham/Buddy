@@ -6,7 +6,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
-import '../../../core/live/live_writers.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/room_work.dart';
@@ -79,21 +78,14 @@ class RoomWorkNotifier extends Notifier<RoomWork> {
   @override
   RoomWork build() {
     final (:space, :room) = _place;
-    final live = ref.watch(liveProvider);
-    _reader = LiveReader(
-      live,
-      LiveInterest(const {'work', 'asks'}, space: space, room: room),
+    _reader = ref.keepRead(
       _read,
+      LiveInterest(const {'work', 'asks'}, space: space, room: room),
       unheard: const Duration(seconds: 3),
     );
-    final writing = live.listen(LiveInterest(const {'activity'}, room: room), (e) {
-      if (!e.isEverything) _write((e.data['writers'] as List? ?? const []).whereType<LiveWriter>());
-    });
     ref
-      ..onDispose(live.watch(room))
-      ..onDispose(writing.cancel)
-      ..onDispose(_reader.close);
-    unawaited(Future.microtask(_reader.refresh));
+      ..onDispose(ref.watch(liveProvider).watch(room))
+      ..hear(LiveInterest(const {'activity'}, room: room), (e) => _write(e.writers));
     return const RoomWork();
   }
 
@@ -171,38 +163,11 @@ final roomWorkProvider = NotifierProvider.autoDispose.family<RoomWorkNotifier, R
   RoomWorkNotifier.new,
 );
 
-/// How many routines a room has.
-class RoomRoutines extends Notifier<int> {
-  RoomRoutines(this._place);
-
-  final RoomPlace _place;
-
-  /// What each room had last, so that a chat opened again starts right.
-  static final Map<RoomPlace, int> _seen = {};
-
-  @override
-  int build() {
-    final (:space, :room) = _place;
-    final reader = LiveReader(
-      ref.watch(liveProvider),
-      LiveInterest(const {'routines'}, space: space, room: room),
-      _read,
-      unheard: const Duration(minutes: 1),
-    );
-    ref.onDispose(reader.close);
-    unawaited(Future.microtask(reader.refresh));
-    return _seen[_place] ?? 0;
-  }
-
-  Future<void> _read() async {
-    try {
-      final all = await ref.read(buddyServiceProvider).fetchRoutines(_place.space, roomId: _place.room);
-      _seen[_place] = all.length;
-      if (ref.mounted) state = all.length;
-    } catch (_) {
-      // It keeps what it knew: a failed read must not make the entry vanish.
-    }
-  }
-}
-
-final roomRoutinesProvider = NotifierProvider.autoDispose.family<RoomRoutines, int, RoomPlace>(RoomRoutines.new);
+/// How many routines a room has. What it had last is kept, so that a chat
+/// opened again starts right.
+final roomRoutinesProvider = FutureProvider.family<int, RoomPlace>((ref, at) async {
+  ref
+    ..watch(accountIdProvider)
+    ..follow(const {'routines'}, space: at.space, room: at.room);
+  return (await ref.watch(buddyServiceProvider).fetchRoutines(at.space, roomId: at.room)).length;
+});

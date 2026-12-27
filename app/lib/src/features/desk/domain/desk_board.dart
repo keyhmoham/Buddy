@@ -34,7 +34,6 @@ abstract final class DeskBoardVocabulary {
     'black',
     'white',
   ];
-  static const heads = ['none', 'arrow', 'dot', 'bar'];
   static const dashes = ['solid', 'dashed', 'dotted'];
   static const paths = ['straight', 'curved', 'elbow'];
 }

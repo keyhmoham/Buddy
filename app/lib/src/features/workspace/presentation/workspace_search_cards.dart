@@ -129,7 +129,7 @@ class SearchMediaCard extends ConsumerWidget {
               SizedBox(height: context.space(10)),
               AttachmentBubble(
                 file: file,
-                headers: ref.read(buddyServiceProvider).authHeaders(),
+                headers: ref.watch(buddyServiceProvider).authHeaders(),
                 resolveUrl: (f) => ref.read(buddyServiceProvider).fileContentUrl(f.id),
                 fetchBytes: (f) => ref.read(buddyServiceProvider).downloadFile(f.id),
                 maxWidth: math.min(box.maxWidth, 520),
@@ -246,11 +246,11 @@ class SearchResultCard extends StatelessWidget {
 }
 
 /// A post found by the feed's search, rendered in full.
-class PostPreview extends StatelessWidget {
+class PostPreview extends ConsumerWidget {
   const PostPreview({super.key, required this.post});
   final SocialPost post;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,8 +282,8 @@ class PostPreview extends StatelessWidget {
               style: TextStyle(fontSize: context.text.body, height: 1.45),
               child: RichPostContent(
                 post.body,
-                headers: context.read(buddyServiceProvider).authHeaders(),
-                resolveUrl: context.read(buddyServiceProvider).resolveContentUrl,
+                headers: ref.watch(buddyServiceProvider).authHeaders(),
+                resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
               ),
             ),
           ),

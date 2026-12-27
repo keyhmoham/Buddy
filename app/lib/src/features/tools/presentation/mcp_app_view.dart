@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/l10n.dart';
@@ -24,10 +25,9 @@ typedef McpAppFrameBuilder =
 /// HTML app its microtool declares, run sandboxed on this device, given the
 /// call's arguments and its result, its own calls going to its server
 /// through the node as this person.
-class McpAppView extends StatefulWidget {
+class McpAppView extends ConsumerStatefulWidget {
   const McpAppView({
     super.key,
-    required this.api,
     required this.botId,
     required this.spaceId,
     required this.microtool,
@@ -36,7 +36,6 @@ class McpAppView extends StatefulWidget {
     this.frame,
   });
 
-  final ToolsApi api;
   final String botId;
   final String spaceId;
   final String roomId;
@@ -45,10 +44,10 @@ class McpAppView extends StatefulWidget {
   final McpAppFrameBuilder? frame;
 
   @override
-  State<McpAppView> createState() => _McpAppViewState();
+  ConsumerState<McpAppView> createState() => _McpAppViewState();
 }
 
-class _McpAppViewState extends State<McpAppView> {
+class _McpAppViewState extends ConsumerState<McpAppView> {
   String? _html;
   Object? _error;
   McpAppHost? _host;
@@ -76,8 +75,9 @@ class _McpAppViewState extends State<McpAppView> {
     super.dispose();
   }
 
-  Future<Map<String, dynamic>> _rpc(String method, Map<String, dynamic> params) =>
-      widget.api.appRpc(widget.botId, method, spaceId: widget.spaceId, roomId: widget.roomId, params: params);
+  Future<Map<String, dynamic>> _rpc(String method, Map<String, dynamic> params) => ref
+      .read(toolsApiProvider)
+      .appRpc(widget.botId, method, spaceId: widget.spaceId, roomId: widget.roomId, params: params);
 
   /// The app's HTML from a resources/read result.
   static String? htmlOf(Map<String, dynamic> resource) {

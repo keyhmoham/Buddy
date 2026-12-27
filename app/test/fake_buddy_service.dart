@@ -719,10 +719,6 @@ class FakeBuddyService extends BuddyService {
   }
 
   @override
-  Future<List<UploadedFile>> fetchSpaceFiles(String spaceId, {String? roomId, int limit = 100, int offset = 0}) async =>
-      List<UploadedFile>.of(_files[spaceId] ?? const <UploadedFile>[]);
-
-  @override
   Future<void> deleteFile(String fileId) async {
     _files.updateAll((_, list) => list.where((f) => f.id != fileId).toList());
   }

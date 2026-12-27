@@ -17,9 +17,18 @@ final spaceBotsProvider = FutureProvider.autoDispose.family<List<Bot>, String>((
 });
 ```
 
-`follow` reads the provider again whenever the topic is announced. Something
-that does more than read a list again (a conversation, a call) uses a
-`LiveReader` (`core/live/live_reader.dart`) or listens to `liveProvider` itself.
+There is one way for each case, and a test names every file that builds a
+reader of its own:
+
+| What it is | Use |
+| --- | --- |
+| Something read from the node and shown as it is | `ref.follow`: reads it again when the topic is announced, at most twice a second |
+| A `Notifier` that puts what it reads together with more | `ref.keepRead` in `build`: reads now and after each change, never twice at once |
+| An event that carries the change itself (who types, an answer being written) | `ref.hear`: nothing is read |
+| What is followed changes while the notifier lives (another thread, another space) | a `LiveReader` (`core/live/live_reader.dart`) it closes and opens again |
+
+When an event carries something a running read will also bring, call
+`LiveReader.overtaken()`: the read began earlier and would put back what was.
 What is new on the node needs a topic there first.
 
 ## When it does not connect
@@ -33,6 +42,12 @@ What is new on the node needs a topic there first.
 
 After a break the node sends what was missed; when it no longer knows, it sends
 `reset` and what is on screen is read again.
+
+A change is announced once. If the read it leads to does not reach the node (a
+dropped connection, the proxy's error page), the API client says so
+(`BuddyApiClient.onUnreached`) and the connection has everything on screen read
+again after 2 s, 4 s and so on, five times at most. A read that the offline cache
+answered counts too. An answer of the node itself, also a refusal, does not.
 
 It is a signed `POST` whose answer stays open, not a WebSocket: it passes every
 proxy a request passes, is signed like any request, and nothing has to be sent

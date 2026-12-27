@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 /// What of a local chat the Decillion node may know — and only this. No message, no sender, no preview, no avatar:
 ///
@@ -61,6 +62,7 @@ Future<String> sealTitle(Uint8List deviceKey, String id, String title, Uint8List
   return base64Encode([...nonce, ...box.cipherText, ...box.mac.bytes]);
 }
 
+@visibleForTesting
 Future<String?> openTitle(Uint8List deviceKey, String id, String sealed) async {
   try {
     final all = base64Decode(sealed);

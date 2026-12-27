@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart' as crypto;
+import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import '../../core/l10n/l10n.dart';
 import '../../core/storage/secure_kv_store.dart';
@@ -650,6 +651,7 @@ class LocalMessengerEngine {
   }
 
   /// The room of agents the node linked to this chat, or why there is none yet.
+  @visibleForTesting
   RoomLink agentRoom(String chat) {
     final l = _links[chat];
     if (l == null) {

@@ -1,5 +1,6 @@
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/core/live/live_event.dart';
+import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
 import 'package:buddy/src/features/assistant/presentation/today.dart';
@@ -14,6 +15,7 @@ import '../../support/test_app.dart';
 /// one, a suggestion, a finished one, and a brief with a meeting.
 class _Node extends FakeBuddyService {
   final calls = <String>[];
+  bool away = false;
   final bodies = <String, Map<String, dynamic>>{};
 
   @override
@@ -26,6 +28,7 @@ class _Node extends FakeBuddyService {
   }) async {
     final key = '$namespace.$action';
     calls.add(key);
+    if (away) throw const ApiException('NETWORK', 'away');
     bodies[key] = body;
     switch (key) {
       case 'proactive.tasks_list':
@@ -103,6 +106,19 @@ Finder tab(String name) =>
     find.descendant(of: find.byType(SegmentedTabBar), matching: find.textContaining(name, findRichText: true));
 
 void main() {
+  test('the day outlives a read that fails', () async {
+    final node = _Node(), app = TestApp(node)..signIn();
+    app.container.listen(todayProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(app.read(todayProvider).tasks, hasLength(4));
+    node.away = true;
+    app.live.deliver(const LiveEvent('today'));
+    await pumpEventQueue();
+    expect(app.read(todayProvider).available, isTrue);
+    expect(app.read(todayProvider).tasks, hasLength(4));
+    expect(app.read(todayProvider).briefContent, isNotEmpty);
+  });
+
   testWidgets('the card says how much waits, and opens the day', (tester) async {
     final app = await pumpCard(tester, _Node());
     final day = app.read(todayProvider);

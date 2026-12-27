@@ -122,17 +122,17 @@ void main() {
     expect(utf8.decode(bytes), 'hello world');
   });
 
-  test('fetchSpaceFiles lists uploaded files and deleteFile removes them', () async {
+  test('fetchFiles lists uploaded files and deleteFile removes them', () async {
     final client = _FileStubClient();
     final service = BuddyService(client);
     await service.uploadFile('space-1', name: 'a.png', mime: 'image/png', bytes: Uint8List.fromList([1]));
     await service.uploadFile('space-1', name: 'b.mp4', mime: 'video/mp4', bytes: Uint8List.fromList([2]));
 
-    final list = await service.fetchSpaceFiles('space-1');
+    final list = await service.fetchFiles('space-1');
     expect(list, hasLength(2));
 
-    await service.deleteFile(list[0].id);
-    final after = await service.fetchSpaceFiles('space-1');
+    await service.deleteFile('${list[0]['id']}');
+    final after = await service.fetchFiles('space-1');
     expect(after, hasLength(1));
   });
 

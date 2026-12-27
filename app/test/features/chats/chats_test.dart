@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:buddy/src/core/live/live_event.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
@@ -52,7 +54,28 @@ class _Service extends FakeBuddyService {
   }
 }
 
+/// Tells the projects later than the direct chats.
+class _Slow extends _Service {
+  final projects = Completer<List<ChatSummary>>();
+  @override
+  Future<T> fromCache<T>(Future<T> Function() read) => throw StateError('nothing kept');
+  @override
+  Future<List<ChatSummary>> fetchProjectChats() => projects.future;
+}
+
 void main() {
+  test('the list is not called empty while a part of it is still being read', () async {
+    final service = _Slow()..direct = [];
+    final app = TestApp(service)..signIn();
+    app.container.listen(chatsProvider, (_, _) {});
+    await pumpEventQueue();
+    expect(app.read(chatsProvider).loading, isTrue);
+    service.projects.complete(const [ChatSummary(spaceId: 's1', roomId: 'r1', spaceName: 'Atlas')]);
+    await pumpEventQueue();
+    expect(app.read(chatsProvider).loading, isFalse);
+    expect(app.read(chatsProvider).all, hasLength(1));
+  });
+
   late _Service service;
   late TestApp app;
 
@@ -93,7 +116,7 @@ void main() {
         'answers',
         people: ['me', 'dana'],
         data: {
-          'writers': ['x'],
+          'writers': [LiveWriter(key: 'x')],
         },
       ),
     );
@@ -104,10 +127,10 @@ void main() {
   });
 
   test('the same answer changes nothing, so no row is built again', () async {
-    final before = chats().direct;
+    final before = chats().direct.single;
     app.live.deliver(const LiveEvent('direct'));
     await pumpEventQueue();
-    expect(chats().direct, same(before));
+    expect(chats().direct.single, same(before));
   });
 
   test('a mute shows at once and goes back when the node refuses it', () async {
@@ -128,5 +151,28 @@ void main() {
     await pumpEventQueue();
     expect(chats().all, hasLength(2));
     expect(chats().error, isNull);
+  });
+
+  test('an agent at work shows on its chat only', () async {
+    service.direct = [
+      ...service.direct,
+      const ChatSummary(
+        spaceId: 'n',
+        roomId: 'me',
+        direct: true,
+        peer: ChatPeer(id: 'me', name: 'Notes'),
+      ),
+    ];
+    await app.read(chatsProvider.notifier).refresh();
+    app.live.deliver(
+      const LiveEvent(
+        'answers',
+        people: ['dana', 'me'],
+        data: {
+          'writers': [LiveWriter(key: 'n')],
+        },
+      ),
+    );
+    expect({for (final c in chats().direct) c.roomId: c.working}, {'dana': true, 'me': false});
   });
 }

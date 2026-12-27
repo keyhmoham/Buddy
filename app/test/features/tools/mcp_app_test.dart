@@ -7,6 +7,9 @@ import 'package:buddy/src/features/tools/presentation/mcp_app_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
+
 void main() {
   group('McpAppHost', () {
     late List<Map<String, dynamic>> sent;
@@ -135,24 +138,25 @@ void main() {
     void Function(Object?)? toHost;
     final toApp = <Map<String, dynamic>>[];
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: McpAppView(
-            api: api,
-            botId: 'bot1',
-            spaceId: 'space1',
-            microtool: 'create_view',
-            args: const {'elements': '[1]'},
-            frame: ({key, required html, required onMessage, required onReady}) {
-              return _Frame(
-                key: key,
-                onCreated: () {
-                  toHost = onMessage;
-                  onReady(toApp.add);
-                },
-                child: Text(html),
-              );
-            },
+      TestApp(FakeBuddyService(), overrides: [toolsApiProvider.overrideWithValue(api)]).wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: McpAppView(
+              botId: 'bot1',
+              spaceId: 'space1',
+              microtool: 'create_view',
+              args: const {'elements': '[1]'},
+              frame: ({key, required html, required onMessage, required onReady}) {
+                return _Frame(
+                  key: key,
+                  onCreated: () {
+                    toHost = onMessage;
+                    onReady(toApp.add);
+                  },
+                  child: Text(html),
+                );
+              },
+            ),
           ),
         ),
       ),

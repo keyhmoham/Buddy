@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -144,7 +145,7 @@ String logTitle(String body) {
   return first.length > 48 ? '${first.substring(0, 48)}…' : first;
 }
 
-class LogSection extends StatelessWidget {
+class LogSection extends ConsumerWidget {
   const LogSection({
     super.key,
     required this.title,
@@ -159,7 +160,7 @@ class LogSection extends StatelessWidget {
   final VoidCallback onToggle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
       margin: context.insets(const EdgeInsets.only(top: 10)),
@@ -219,8 +220,8 @@ class LogSection extends StatelessWidget {
                     )
                   : RichPostContent(
                       body,
-                      headers: context.read(buddyServiceProvider).authHeaders(),
-                      resolveUrl: context.read(buddyServiceProvider).resolveContentUrl,
+                      headers: ref.watch(buddyServiceProvider).authHeaders(),
+                      resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
                     ),
             ),
         ],

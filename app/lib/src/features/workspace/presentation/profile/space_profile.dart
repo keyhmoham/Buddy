@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -35,7 +36,7 @@ const leftSpace = 'left';
 
 /// A space: the same page for whoever looks at it, with what they may change.
 /// It is also the space's settings.
-class SpaceProfilePage extends StatelessWidget {
+class SpaceProfilePage extends ConsumerWidget {
   const SpaceProfilePage({super.key, this.spaceId = '', this.name = '', this.onSearch, this.onChanged});
   final String spaceId;
   final String name;
@@ -47,10 +48,10 @@ class SpaceProfilePage extends StatelessWidget {
   final ValueChanged<SpaceProfile>? onChanged;
 
   @override
-  Widget build(BuildContext context) => ProfilePage<SpaceProfileModel>(
+  Widget build(BuildContext context, WidgetRef ref) => ProfilePage<SpaceProfileModel>(
     create: () => SpaceProfileModel(
-      service: context.read(buddyServiceProvider),
-      me: context.read(sessionProvider).session?.accountId ?? '',
+      service: ref.read(buddyServiceProvider),
+      me: ref.read(sessionProvider).session?.accountId ?? '',
       spaceId: spaceId,
       name: name,
     ),

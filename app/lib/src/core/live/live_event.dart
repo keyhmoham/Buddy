@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show setEquals;
+
 /// Something changed on the node (its `docs/live.md`): what kind of thing, and
 /// where. It does not say what the thing now is, except in [data] for what is
 /// never stored (who is typing) or too frequent to ask for (a messenger's
@@ -33,6 +35,13 @@ class LiveEvent {
 
   bool get isEverything => topic == '*';
 
+  /// Whether it belongs to the conversation of these two (one person twice:
+  /// their own notes), and not to another one of either.
+  bool isBetween(String a, String b) => setEquals(people.toSet(), {a, b});
+
+  /// Who writes an answer now, for the topics that say so.
+  List<LiveWriter> get writers => [...(data['writers'] as List? ?? const []).whereType<LiveWriter>()];
+
   LiveEvent withData(Map<String, dynamic> data) =>
       LiveEvent(topic, space: space, room: room, id: id, people: people, data: data);
 }
@@ -56,4 +65,15 @@ class LiveInterest {
           (room.isEmpty || e.room.isEmpty || e.room == room) &&
           (id.isEmpty || e.id == id) &&
           (among.isEmpty || among.containsAll(e.people));
+}
+
+/// An agent at work: what it is doing and the answer it is writing.
+class LiveWriter {
+  const LiveWriter({required this.key, this.agent = '', this.detail = '', this.text = '', this.extra = const {}});
+
+  final String key;
+  final String agent;
+  final String detail;
+  final String text;
+  final Map<String, dynamic> extra;
 }

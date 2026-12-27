@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import '../core/live/live_connection.dart';
 import '../core/live/live_event.dart';
+import '../core/live/live_reader.dart';
 import '../core/network/node_config.dart';
 import '../core/platform/platform_mode.dart';
 import 'local_messenger/composite_messenger_api.dart';
@@ -21,7 +22,7 @@ import 'services/node_messenger_api.dart';
 import 'services/session.dart';
 
 export 'services/node.dart' show apiClientProvider, buddyServiceProvider;
-export 'services/session.dart' show accountIdProvider, sessionProvider;
+export 'services/session.dart' show accountIdProvider, pushNotificationsProvider, sessionProvider;
 
 // What the whole app is built on, each made once, when it is first needed.
 // Anything else reads them with `ref`; nothing is handed from page to page.
@@ -30,32 +31,62 @@ export 'services/session.dart' show accountIdProvider, sessionProvider;
 extension FollowsTheNode on Ref {
   /// Reads this provider again whenever the node says that [topics] changed;
   /// every [unheard] while the node announces nothing. Nothing is read while
-  /// nobody looks at it.
+  /// nobody looks at it, and many changes in a row are read together.
   void follow(
     Set<String> topics, {
     String space = '',
     String room = '',
     Duration unheard = const Duration(minutes: 1),
   }) {
-    final heard = watch(liveProvider).listen(
-      LiveInterest(topics, space: space, room: room),
-      (_) => invalidateSelf(),
-      unheard: unheard,
-    );
-    onDispose(heard.cancel);
+    final since = Stopwatch()..start();
+    Timer? soon;
+    final heard = watch(liveProvider).listen(LiveInterest(topics, space: space, room: room), (_) {
+      final early = _rest - since.elapsed;
+      if (early <= Duration.zero) return invalidateSelf();
+      soon ??= Timer(early, invalidateSelf);
+    }, unheard: unheard);
+    this
+      ..onDispose(heard.cancel)
+      ..onDispose(() => soon?.cancel());
   }
+
+  /// The least time between two reads of what [follow] keeps.
+  static const _rest = Duration(milliseconds: 500);
+
+  /// Has a notifier's [read] keep its state as the node has it: now, and
+  /// whenever something of [interest] changes. For a notifier that puts what
+  /// it reads together with more; a plain list or record uses [follow].
+  LiveReader keepRead(
+    Future<void> Function() read,
+    LiveInterest interest, {
+    required Duration unheard,
+    Duration rest = const Duration(milliseconds: 250),
+  }) {
+    final reader = LiveReader(watch(liveProvider), interest, read, unheard: unheard, rest: rest);
+    onDispose(reader.close);
+    unawaited(Future.microtask(reader.refresh));
+    return reader;
+  }
+
+  /// Calls [onEvent] with every event of [interest] that carries the change
+  /// itself, for as long as this provider lives.
+  void hear(LiveInterest interest, void Function(LiveEvent event) onEvent) =>
+      onDispose(watch(liveProvider).hear(interest, onEvent).cancel);
 }
 
 /// The line on which the node tells what changed: open while someone is
 /// signed in and the app is on screen.
 final liveProvider = Provider<LiveConnection>((ref) {
-  final live = LiveConnection(ref.watch(apiClientProvider).open);
+  final node = ref.watch(apiClientProvider);
+  final live = LiveConnection(node.open);
+  node.onUnreached = live.missed;
   final app = AppLifecycleListener(onHide: live.pause, onShow: live.resume);
   ref
     ..listen(accountIdProvider, fireImmediately: true, (_, account) {
       live.stop();
       if (account.isNotEmpty) live.start();
     })
+    ..onDispose(() => node.onUnreached = null)
     ..onDispose(app.dispose)
     ..onDispose(live.dispose);
   return live;

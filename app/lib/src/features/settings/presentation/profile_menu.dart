@@ -257,14 +257,14 @@ Future<void> dispatchProfileAction(BuildContext context, AccountAction action) a
 }
 
 /// The menu's body on a phone: the account, then its places, then log out.
-class ProfileMenuBody extends StatelessWidget {
+class ProfileMenuBody extends ConsumerWidget {
   const ProfileMenuBody({super.key, required this.showAdmin, required this.onSelect});
   final bool showAdmin;
   final ValueChanged<AccountAction> onSelect;
 
   @override
-  Widget build(BuildContext context) {
-    final session = context.read(sessionProvider).session;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.read(sessionProvider).session;
     final handle = session?.handle ?? 'guest';
     Widget? entry(String id) => switch (id) {
       FeatureSlots.profileWallet => QuietTile(
@@ -312,13 +312,13 @@ class ProfileMenuBody extends StatelessWidget {
             children: [
               AppRow(
                 leading: AvatarEditor(
-                  avatar: context.read(sessionProvider).avatar,
+                  avatar: ref.read(sessionProvider).avatar,
                   name: handle,
                   size: context.metrics.avatar,
                   subject: context.l10n.profilePicture,
                   enabled: session?.isLoggedIn ?? false,
                   identity: HaloRingCache.person(session?.accountId ?? ''),
-                  onChanged: context.read(sessionProvider.notifier).setAvatar,
+                  onChanged: ref.read(sessionProvider.notifier).setAvatar,
                 ),
                 title: '@$handle',
                 titleDirection: TextDirection.ltr,

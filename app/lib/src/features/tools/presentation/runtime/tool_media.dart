@@ -1,13 +1,37 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../data/providers.dart';
 import '../../../../data/services/buddy_service.dart';
 import '../../../../elpian/core/media.dart';
 
 /// Reads a file of the space's project computer (`/workspace/...`) as bytes.
 typedef SandboxRead = Future<Uint8List> Function(String path);
+
+/// The media of a space, for as long as something of it is on screen: the
+/// frontends shown there share the files that were read.
+final toolMediaProvider = Provider.autoDispose.family<ToolMedia, String>((ref, space) {
+  ref.watch(accountIdProvider);
+  return ToolMedia.of(ref.watch(buddyServiceProvider), space);
+});
+
+/// Has every image, video and sound under [child] load from the space's
+/// project files, its stored files and the node, as this person.
+class SpaceMedia extends ConsumerWidget {
+  const SpaceMedia({super.key, required this.spaceId, required this.child});
+
+  /// "" for a place without files of its own.
+  final String spaceId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      spaceId.isEmpty ? child : ElpianMediaScope(resolver: ref.watch(toolMediaProvider(spaceId)).call, child: child);
+}
 
 /// Where the media a tool's frontend shows comes from, in a space:
 ///
@@ -28,20 +52,6 @@ class ToolMedia {
     required this.readSandbox,
     this.proxyUrl,
   });
-
-  /// The space's media resolver, one per space (its file cache shared by the
-  /// frontends shown there).
-  static ToolMedia forSpace(BuddyService service, String spaceId) {
-    final key = '${identityHashCode(service)}/$spaceId';
-    final media = _spaces.remove(key) ?? ToolMedia.of(service, spaceId);
-    _spaces[key] = media;
-    while (_spaces.length > 8) {
-      _spaces.remove(_spaces.keys.first);
-    }
-    return media;
-  }
-
-  static final Map<String, ToolMedia> _spaces = {};
 
   factory ToolMedia.of(BuddyService service, String spaceId) => ToolMedia(
     baseUrl: service.client.baseUrl,

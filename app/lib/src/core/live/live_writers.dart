@@ -1,16 +1,5 @@
 import 'live_event.dart';
 
-/// An agent at work: what it is doing and the answer it is writing.
-class LiveWriter {
-  const LiveWriter({required this.key, this.agent = '', this.detail = '', this.text = '', this.extra = const {}});
-
-  final String key;
-  final String agent;
-  final String detail;
-  final String text;
-  final Map<String, dynamic> extra;
-}
-
 /// Puts together the answers being written. The node sends an answer whole
 /// once and then only what was added to it; this holds the text so far for as
 /// long as the connection lasts.

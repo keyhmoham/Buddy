@@ -26,10 +26,6 @@ import 'mcp_sign_in.dart';
 Future<bool> showAddApp(BuildContext context, {required String spaceId}) async =>
     await showAppForm<bool>(context, AddAppDialog(spaceId: spaceId)) == true;
 
-/// Whether a server refused because it wants a sign-in.
-bool mcpNeedsSignIn(Object error) =>
-    RegExp(r'HTTP 40[13]\b|unauthor|forbidden', caseSensitive: false).hasMatch('$error');
-
 /// Why a server could not be added, in words a person can act on.
 String mcpAddFailure(Object error) {
   final text = '$error';

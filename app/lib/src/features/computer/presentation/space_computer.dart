@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/live/live_event.dart';
-import '../../../core/live/live_reader.dart';
+import '../../../core/platform/on_screen.dart';
 import '../../../data/providers.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/computer.dart';
@@ -49,19 +49,15 @@ class SpaceComputerNotifier extends Notifier<SpaceComputer> {
 
   @override
   SpaceComputer build() {
-    final reader = LiveReader(
-      ref.watch(liveProvider),
-      LiveInterest(const {'computer'}, space: space),
+    final reader = ref.keepRead(
       _read,
+      LiveInterest(const {'computer'}, space: space),
       unheard: const Duration(seconds: 15),
     );
     final again = Timer.periodic(_lookAgain, (_) {
-      if (state.awake) unawaited(reader.refresh());
+      if (state.awake && appOnScreen) unawaited(reader.refresh());
     });
-    ref
-      ..onDispose(again.cancel)
-      ..onDispose(reader.close);
-    unawaited(Future.microtask(reader.refresh));
+    ref.onDispose(again.cancel);
     return const SpaceComputer();
   }
 
@@ -111,10 +107,10 @@ final spaceComputerProvider = NotifierProvider.autoDispose.family<SpaceComputerN
 
 /// The desktop of an awake computer, started when it is first shown and kept
 /// until the computer sleeps. Invalidate it to connect again.
-final computerDesktopProvider = FutureProvider.family<ComputerDesktop, String>(
-  (ref, space) => ref.watch(buddyServiceProvider).startDesktop(space),
-  retry: (_, _) => null,
-);
+final computerDesktopProvider = FutureProvider.family<ComputerDesktop, String>((ref, space) {
+  ref.watch(accountIdProvider);
+  return ref.watch(buddyServiceProvider).startDesktop(space);
+}, retry: (_, _) => null);
 
 /// The pages published from a space's computer, read again when it changes:
 /// an agent may have published one as it worked.

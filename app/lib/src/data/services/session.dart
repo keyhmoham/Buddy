@@ -40,10 +40,15 @@ abstract class SessionState with _$SessionState {
   String get accountId => isLoggedIn ? session!.accountId : '';
 }
 
+/// Tells the node where to reach this device while the app is closed.
+final pushNotificationsProvider = Provider<PushNotificationService>(
+  (ref) => PushNotificationService(ref.watch(buddyServiceProvider)),
+);
+
 /// Signs people in and out.
 class SessionNotifier extends Notifier<SessionState> {
   late BuddyService _service;
-  late final notifications = PushNotificationService(_service);
+  PushNotificationService get _notifications => ref.read(pushNotificationsProvider);
 
   @override
   SessionState build() {
@@ -60,7 +65,7 @@ class SessionNotifier extends Notifier<SessionState> {
       state = state.copyWith(session: state.session ?? _service.session);
       if (state.isLoggedIn) {
         await refreshRole();
-        await _quietly(notifications.sync);
+        await _quietly(_notifications.sync);
       }
     } catch (_) {}
     if (ref.mounted) state = state.copyWith(ready: true);
@@ -109,12 +114,13 @@ class SessionNotifier extends Notifier<SessionState> {
     state = state.copyWith(session: session);
     await refreshRole();
     // Being signed in does not depend on notifications.
-    await _quietly(notifications.enable);
+    await _quietly(_notifications.enable);
   }
 
   /// Reads the account's role from the server so admin-only surfaces stay
   /// hidden unless the backend says this account is an admin, and its avatar.
   Future<void> refreshRole() async {
+    final account = state.accountId;
     var isAdmin = false, avatar = '';
     try {
       isAdmin = await _service.fetchIsAdmin();
@@ -122,7 +128,8 @@ class SessionNotifier extends Notifier<SessionState> {
     try {
       avatar = await _service.fetchMyAvatar();
     } catch (_) {}
-    if (ref.mounted) state = state.copyWith(isAdmin: isAdmin, avatar: avatar);
+    // Someone else, or nobody, may be signed in by now.
+    if (ref.mounted && state.accountId == account) state = state.copyWith(isAdmin: isAdmin, avatar: avatar);
   }
 
   /// Sets (a stored picture's id) or clears ("") the account's avatar.
@@ -132,7 +139,7 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   Future<void> logout() async {
-    await _quietly(notifications.disable);
+    await _quietly(_notifications.disable);
     await _quietly(FederatedSignIn.instance.signOutGoogle);
     await _service.logout();
     state = const SessionState(ready: true);

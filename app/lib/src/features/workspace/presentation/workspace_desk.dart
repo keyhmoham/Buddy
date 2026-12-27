@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/providers.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../domain/models/tool_models.dart';
-import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
 import '../../desk/domain/desk_models.dart';
@@ -16,7 +15,6 @@ import '../../desk/presentation/desk_layout_switch.dart';
 import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/presentation/floating_desk.dart';
 import '../../desk/presentation/free_desk.dart';
-import '../../tools/data/tools_api.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
 import 'workspace_desk_windows.dart';
@@ -29,7 +27,7 @@ import 'workspace_wallpaper.dart';
 /// one floats a card over the whole screen. Elsewhere on a wide surface the
 /// windows themselves are the floating cards. On that desktop, [underlay]
 /// holds the left/right panels under the windows so cards can float over them.
-class CenterDesk extends StatelessWidget {
+class CenterDesk extends ConsumerWidget {
   const CenterDesk({
     super.key,
     required this.workspace,
@@ -56,11 +54,9 @@ class CenterDesk extends StatelessWidget {
 
   Widget _frontend(BuildContext context, String tool, ShownResult? shown) => ToolFrontendView(
     key: ValueKey('$tool/${shown?.microtool}/${shown?.args}'),
-    api: ToolsApi.of(context.read(buddyServiceProvider)),
     botId: tool,
     spaceId: spaceId,
     roomId: roomId,
-    userId: context.read(accountIdProvider),
     shown: shown,
   );
 
@@ -120,7 +116,7 @@ class CenterDesk extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Material(
       type: MaterialType.transparency,
       child: Stack(
@@ -132,8 +128,8 @@ class CenterDesk extends StatelessWidget {
           Positioned.fill(
             // Every window's images, videos and audio load from the space's
             // project files, stored files and the node, as this person.
-            child: ElpianMediaScope(
-              resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
+            child: SpaceMedia(
+              spaceId: spaceId,
               // Phones: the windows as compact widgets on a grid, each opened
               // in a bottom sheet, or (by the person's switch) the free
               // whiteboard; wider screens: floating card windows.

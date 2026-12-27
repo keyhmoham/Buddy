@@ -38,14 +38,7 @@ class IncomingCall extends Notifier<DirectCall?> {
   @override
   DirectCall? build() {
     ref.watch(accountIdProvider);
-    final reader = LiveReader(
-      ref.watch(liveProvider),
-      const LiveInterest({'call'}),
-      _read,
-      unheard: const Duration(seconds: 3),
-    );
-    ref.onDispose(reader.close);
-    unawaited(Future.microtask(reader.refresh));
+    ref.keepRead(_read, const LiveInterest({'call'}), unheard: const Duration(seconds: 3));
     return null;
   }
 
@@ -123,19 +116,16 @@ class CallNotifier extends Notifier<OpenCall> {
 
   @override
   OpenCall build() {
-    final reader = _reader = LiveReader(
-      ref.watch(liveProvider),
-      LiveInterest(const {'call'}, id: _id),
+    final reader = _reader = ref.keepRead(
       _read,
+      LiveInterest(const {'call'}, id: _id),
       unheard: const Duration(seconds: 1),
       rest: Duration.zero,
     );
     final stillHere = Timer.periodic(_stillHere, (_) => reader.refresh());
     ref
       ..onDispose(stillHere.cancel)
-      ..onDispose(reader.close)
       ..onDispose(() => unawaited(_session?.dispose()));
-    unawaited(Future.microtask(reader.refresh));
     return OpenCall(call: _opened.call);
   }
 

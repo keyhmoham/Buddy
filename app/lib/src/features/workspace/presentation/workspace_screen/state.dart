@@ -30,7 +30,7 @@ abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen> with 
   WorkspaceNotifier get _does => ref.read(_provider.notifier);
 
   /// The desk of the room on screen (the space's own on the feed).
-  late final deskController = DeskController(DeskApi.of(ref.read(buddyServiceProvider)), live: ref.read(liveProvider));
+  late final deskController = DeskController(ref.read(deskApiProvider), live: ref.read(liveProvider));
 
   int _libraryTab = 0;
 

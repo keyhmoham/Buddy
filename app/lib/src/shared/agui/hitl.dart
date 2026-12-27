@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/l10n.dart';
+import '../../data/providers.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
 import '../../design/tokens/theme_surface.dart';
@@ -11,14 +13,24 @@ import 'card_frame.dart';
 
 typedef AgUiReply = void Function(String value, {Map<String, dynamic>? meta});
 
-/// What people answered in this session, by message and place in the card: a
-/// list that redraws (a message scrolled away and back) keeps its answers, so
-/// a question is not asked twice.
-abstract final class AgUiAnswers {
-  static final Map<String, String> _store = {};
-  static String? read(String key) => key.isEmpty ? null : _store[key];
-  static void write(String key, String value) {
-    if (key.isNotEmpty) _store[key] = value;
+/// What the person answered since the app opened, by message and place in the
+/// card: a list that redraws (a message scrolled away and back) keeps its
+/// answers, so a question is not asked twice. They go with a sign-out: a form
+/// can hold a password.
+final _answersProvider = Provider<Map<String, String>>((ref) {
+  ref.watch(accountIdProvider);
+  return {};
+});
+
+/// A card that is answered once.
+mixin _AnsweredOnce<W extends ConsumerStatefulWidget> on ConsumerState<W> {
+  /// Where the card is (message + place), "" when that is not known.
+  String get stateKey;
+  late String? answer = ref.read(_answersProvider)[stateKey];
+
+  void keepAnswer(String value) {
+    if (stateKey.isNotEmpty) ref.read(_answersProvider)[stateKey] = value;
+    setState(() => answer = value);
   }
 }
 
@@ -169,7 +181,7 @@ InputDecoration _fieldLook(BuildContext context, {String hint = '', String? labe
 }
 
 /// Question with optional choices and a free-text field.
-class AgUiQuestion extends StatefulWidget {
+class AgUiQuestion extends ConsumerStatefulWidget {
   const AgUiQuestion({
     super.key,
     required this.question,
@@ -190,18 +202,14 @@ class AgUiQuestion extends StatefulWidget {
   final String stateKey;
 
   @override
-  State<AgUiQuestion> createState() => _AgUiQuestionState();
+  ConsumerState<AgUiQuestion> createState() => _AgUiQuestionState();
 }
 
-class _AgUiQuestionState extends State<AgUiQuestion> {
-  final _ctrl = TextEditingController();
-  String? _answer;
-
+class _AgUiQuestionState extends ConsumerState<AgUiQuestion> with _AnsweredOnce {
   @override
-  void initState() {
-    super.initState();
-    _answer = AgUiAnswers.read(widget.stateKey);
-  }
+  String get stateKey => widget.stateKey;
+
+  final _ctrl = TextEditingController();
 
   @override
   void dispose() {
@@ -211,15 +219,14 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
 
   void _send(String value) {
     final v = value.trim();
-    if (_answer != null || v.isEmpty || widget.onReply == null) return;
-    AgUiAnswers.write(widget.stateKey, v);
-    setState(() => _answer = v);
+    if (answer != null || v.isEmpty || widget.onReply == null) return;
+    keepAnswer(v);
     widget.onReply!(v, meta: {'kind': 'question'});
   }
 
   @override
   Widget build(BuildContext context) {
-    final answered = _answer != null;
+    final answered = answer != null;
     return AgUiCard(
       icon: AppIcons.circleQuestionMark,
       title: widget.question.isEmpty ? context.l10n.aQuestion : widget.question,
@@ -227,7 +234,7 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
         if (widget.options.isNotEmpty)
           AgUiChoices(
             options: widget.options,
-            selected: _answer,
+            selected: answer,
             enabled: !answered && widget.onReply != null,
             onSelect: _send,
           ),
@@ -258,14 +265,14 @@ class _AgUiQuestionState extends State<AgUiQuestion> {
             ],
           ),
         if (widget.onReply == null && !answered) AgUiNote(context.l10n.onlyPeopleWhoCanWriteHere),
-        if (answered) AgUiAnswered(text: _answer!),
+        if (answered) AgUiAnswered(text: answer!),
       ],
     );
   }
 }
 
 /// A set of options as a card of its own (the `Choices` part).
-class AgUiChoicesCard extends StatefulWidget {
+class AgUiChoicesCard extends ConsumerStatefulWidget {
   const AgUiChoicesCard({super.key, required this.label, required this.options, this.onReply, this.stateKey = ''});
 
   final String label;
@@ -274,17 +281,12 @@ class AgUiChoicesCard extends StatefulWidget {
   final String stateKey;
 
   @override
-  State<AgUiChoicesCard> createState() => _AgUiChoicesCardState();
+  ConsumerState<AgUiChoicesCard> createState() => _AgUiChoicesCardState();
 }
 
-class _AgUiChoicesCardState extends State<AgUiChoicesCard> {
-  String? _answer;
-
+class _AgUiChoicesCardState extends ConsumerState<AgUiChoicesCard> with _AnsweredOnce {
   @override
-  void initState() {
-    super.initState();
-    _answer = AgUiAnswers.read(widget.stateKey);
-  }
+  String get stateKey => widget.stateKey;
 
   @override
   Widget build(BuildContext context) {
@@ -294,23 +296,22 @@ class _AgUiChoicesCardState extends State<AgUiChoicesCard> {
       children: [
         AgUiChoices(
           options: widget.options,
-          selected: _answer,
-          enabled: _answer == null && widget.onReply != null,
+          selected: answer,
+          enabled: answer == null && widget.onReply != null,
           onSelect: (v) {
-            if (_answer != null || widget.onReply == null) return;
-            AgUiAnswers.write(widget.stateKey, v);
-            setState(() => _answer = v);
+            if (answer != null || widget.onReply == null) return;
+            keepAnswer(v);
             widget.onReply!(v, meta: {'kind': 'choices'});
           },
         ),
-        if (_answer != null) AgUiAnswered(text: _answer!),
+        if (answer != null) AgUiAnswered(text: answer!),
       ],
     );
   }
 }
 
 /// Yes / No confirm card.
-class AgUiConfirm extends StatefulWidget {
+class AgUiConfirm extends ConsumerStatefulWidget {
   const AgUiConfirm({
     super.key,
     this.label = 'Continue?',
@@ -329,22 +330,16 @@ class AgUiConfirm extends StatefulWidget {
   final String stateKey;
 
   @override
-  State<AgUiConfirm> createState() => _AgUiConfirmState();
+  ConsumerState<AgUiConfirm> createState() => _AgUiConfirmState();
 }
 
-class _AgUiConfirmState extends State<AgUiConfirm> {
-  String? _picked;
-
+class _AgUiConfirmState extends ConsumerState<AgUiConfirm> with _AnsweredOnce {
   @override
-  void initState() {
-    super.initState();
-    _picked = AgUiAnswers.read(widget.stateKey);
-  }
+  String get stateKey => widget.stateKey;
 
   void _say(String value, bool ok) {
-    if (_picked != null || widget.onReply == null) return;
-    AgUiAnswers.write(widget.stateKey, value);
-    setState(() => _picked = value);
+    if (answer != null || widget.onReply == null) return;
+    keepAnswer(value);
     widget.onReply!(value, meta: {'kind': 'confirm', 'ok': ok});
   }
 
@@ -355,8 +350,8 @@ class _AgUiConfirmState extends State<AgUiConfirm> {
       title: context.l10n.data(widget.label),
       subtitle: widget.detail,
       children: [
-        if (_picked != null)
-          AgUiAnswered(text: _picked!)
+        if (answer != null)
+          AgUiAnswered(text: answer!)
         else
           Wrap(
             spacing: context.space(8),
@@ -461,7 +456,7 @@ bool agUiFormReady(List<AgUiField> fields, Map<String, String> values) =>
     fields.any((f) => (values[f.key] ?? '').trim().isNotEmpty);
 
 /// Field group + submit (HITL form).
-class AgUiForm extends StatefulWidget {
+class AgUiForm extends ConsumerStatefulWidget {
   const AgUiForm({
     super.key,
     required this.fields,
@@ -479,10 +474,13 @@ class AgUiForm extends StatefulWidget {
   final String stateKey;
 
   @override
-  State<AgUiForm> createState() => _AgUiFormState();
+  ConsumerState<AgUiForm> createState() => _AgUiFormState();
 }
 
-class _AgUiFormState extends State<AgUiForm> {
+class _AgUiFormState extends ConsumerState<AgUiForm> with _AnsweredOnce {
+  @override
+  String get stateKey => widget.stateKey;
+
   late final List<AgUiField> _fields = agUiFormFields(widget.fields);
   late final Map<String, TextEditingController> _ctrls = {
     for (final f in _fields) f.key: TextEditingController(text: f.value),
@@ -491,13 +489,6 @@ class _AgUiFormState extends State<AgUiForm> {
     for (final f in _fields)
       if (f.type == 'select' || f.type == 'checkbox') f.key: f.value,
   };
-  String? _sent;
-
-  @override
-  void initState() {
-    super.initState();
-    _sent = AgUiAnswers.read(widget.stateKey);
-  }
 
   @override
   void dispose() {
@@ -515,19 +506,18 @@ class _AgUiFormState extends State<AgUiForm> {
   };
 
   void _submit() {
-    if (_sent != null || widget.onReply == null) return;
+    if (answer != null || widget.onReply == null) return;
     final values = _values;
     if (!agUiFormReady(_fields, values)) return;
     final reply = agUiFormReply(_fields, values);
-    AgUiAnswers.write(widget.stateKey, reply);
-    setState(() => _sent = reply);
+    keepAnswer(reply);
     widget.onReply!(reply, meta: {'kind': 'form', 'values': values});
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final locked = _sent != null || widget.onReply == null;
+    final locked = answer != null || widget.onReply == null;
     return AgUiCard(
       icon: AppIcons.notebookPen,
       title: widget.title.isEmpty ? context.l10n.aFewDetails : widget.title,
@@ -565,7 +555,7 @@ class _AgUiFormState extends State<AgUiForm> {
                         label: o,
                         state: _picked[f.key] == o
                             ? AgUiOptionState.picked
-                            : _sent != null
+                            : answer != null
                             ? AgUiOptionState.off
                             : AgUiOptionState.idle,
                         onTap: locked ? null : () => setState(() => _picked[f.key] = o),
@@ -601,7 +591,7 @@ class _AgUiFormState extends State<AgUiForm> {
                 ),
             ],
           ),
-        if (_sent != null)
+        if (answer != null)
           AgUiAnswered(prefix: context.l10n.sent)
         else
           Align(

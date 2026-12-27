@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:buddy/src/core/live/live_connection.dart';
 import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/live/live_writers.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/data/services/backend_capabilities.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';

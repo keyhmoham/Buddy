@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/inline_text.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -20,16 +21,16 @@ import '../workspace_format.dart';
 import 'room_profile_model.dart';
 
 /// A room of a space.
-class RoomProfilePage extends StatelessWidget {
+class RoomProfilePage extends ConsumerWidget {
   const RoomProfilePage({super.key, this.roomId = '', this.name = '', this.spaceId = ''});
   final String roomId;
   final String name;
   final String spaceId;
 
   @override
-  Widget build(BuildContext context) => ProfilePage<RoomProfileModel>(
+  Widget build(BuildContext context, WidgetRef ref) => ProfilePage<RoomProfileModel>(
     create: () =>
-        RoomProfileModel(service: context.read(buddyServiceProvider), roomId: roomId, name: name, spaceId: spaceId),
+        RoomProfileModel(service: ref.read(buddyServiceProvider), roomId: roomId, name: name, spaceId: spaceId),
     view: _view,
   );
 

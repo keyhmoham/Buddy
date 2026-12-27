@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:buddy/src/core/live/live_connection.dart';
 import 'package:buddy/src/core/live/live_event.dart';
 import 'package:buddy/src/core/live/live_reader.dart';
-import 'package:buddy/src/core/live/live_writers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
@@ -251,6 +250,86 @@ void main() {
     await _soon();
     expect(heard.last.topic, 'room');
     expect(heard.last.room, 'r1');
+  });
+
+  group('a request that did not reach the node', () {
+    setUp(() {
+      live.dispose();
+      live = LiveConnection(
+        node.open,
+        timing: const LiveTiming(
+          firstRetry: Duration(milliseconds: 2),
+          longestRetry: Duration(milliseconds: 4),
+          firstAgain: Duration(milliseconds: 5),
+        ),
+      );
+    });
+
+    test('has everything read again a little later, once for many of them', () async {
+      hear({'direct'});
+      live.start();
+      await _soon();
+      node.last.say({'stream': 'x', 'cursor': 'e:1', 'reset': true});
+      await _soon();
+      heard.clear();
+      live
+        ..missed()
+        ..missed();
+      expect(heard, isEmpty);
+      await _soon(20);
+      expect(heard.single.isEverything, isTrue);
+    });
+
+    test('is made up for when the line is back, though nothing else was missed', () async {
+      hear({'direct'});
+      live.start();
+      await _soon();
+      node.last.say({'stream': 'x', 'cursor': 'e:1', 'reset': true});
+      await _soon();
+      heard.clear();
+      live.missed();
+      await node.last.out.close();
+      await _soon();
+      live.missed();
+      expect(heard, isEmpty);
+      node.last.say({'stream': 'y', 'cursor': 'e:1'});
+      await _soon();
+      expect(heard, hasLength(1));
+    });
+
+    test('that never gets through is not made up for forever', () async {
+      live.start();
+      await _soon();
+      node.last.say({'stream': 'x', 'cursor': 'e:1', 'reset': true});
+      await _soon();
+      live.listen(const LiveInterest({'direct'}), (e) {
+        heard.add(e);
+        live.missed();
+      });
+      live.missed();
+      await _soon(400);
+      expect(heard, hasLength(5));
+    });
+
+    test('is nothing to someone who signed out', () async {
+      hear({'direct'});
+      live
+        ..start()
+        ..missed()
+        ..stop()
+        ..missed();
+      await _soon(20);
+      expect(heard, isEmpty);
+    });
+  });
+
+  test('what carries the change itself is not told that something was missed', () {
+    final still = LiveConnection.still();
+    still.hear(const LiveInterest({'direct_typing'}), heard.add);
+    still
+      ..deliver(LiveEvent.everything)
+      ..deliver(const LiveEvent('direct_typing', id: 'ada'));
+    expect(heard.single.id, 'ada');
   });
 
   test('a reader reads once for many changes, and once more for the ones meanwhile', () async {

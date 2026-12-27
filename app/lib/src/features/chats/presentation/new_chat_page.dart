@@ -148,7 +148,7 @@ class _NewChatPageState extends ConsumerState<NewChatPage> {
         _PickRow(
           leading: RowAvatar(
             name: n.who.label,
-            url: ref.read(messengerApiProvider)?.mediaUrl(n.who.avatar),
+            url: ref.watch(messengerApiProvider)?.mediaUrl(n.who.avatar),
             network: n.platform.id,
           ),
           title: n.who.label,

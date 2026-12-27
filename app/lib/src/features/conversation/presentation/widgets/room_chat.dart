@@ -331,7 +331,7 @@ class RoomChatState extends _RoomChatBase
   RoomChatActions? get _actions {
     final given = widget.actions;
     if (given != null) return given;
-    final service = context.read(buddyServiceProvider);
+    final service = ref.read(buddyServiceProvider);
     return ServiceChatActions(
       service,
       direct: widget.direct,

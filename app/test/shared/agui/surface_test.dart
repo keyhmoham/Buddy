@@ -1,7 +1,16 @@
+import 'package:buddy/src/data/services/session.dart';
 import 'package:buddy/src/shared/agui/agui.dart';
 import 'package:buddy/src/shared/ui_kit/data_grid.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
+
+extension on WidgetTester {
+  Future<void> pumpCard(Widget page) => pumpWidget(TestApp(FakeBuddyService()).wrap(page));
+}
 
 void main() {
   test('parseAgUiBody extracts fence and caption', () {
@@ -44,7 +53,7 @@ Here is a snapshot
   });
 
   testWidgets('AgUiSurfaceView renders Stat via ui_kit', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpCard(
       MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
@@ -77,7 +86,7 @@ Here is a snapshot
   });
 
   testWidgets('a chart sent as points draws, and markdown is not a raw fence', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpCard(
       const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
@@ -121,7 +130,7 @@ Here is a snapshot
   });
 
   testWidgets('a forecast table shows its cells, and a card shows its fields', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpCard(
       MaterialApp(
         home: Scaffold(
           body: ListView(
@@ -174,7 +183,7 @@ Here is a snapshot
   });
 
   testWidgets('a conditions card shows its fields instead of an empty body', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpCard(
       const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
@@ -216,7 +225,7 @@ Here is a snapshot
   });
 
   testWidgets('a facts card shows each label and value', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpCard(
       const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
@@ -308,7 +317,7 @@ Here is a snapshot
 
   testWidgets('a question is answered once and keeps its answer', (tester) async {
     final sent = <String>[];
-    await tester.pumpWidget(
+    await tester.pumpCard(
       MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
@@ -331,9 +340,37 @@ Here is a snapshot
     expect(find.textContaining('You answered'), findsOneWidget);
   });
 
+  testWidgets('an answer survives a redraw of the list and goes with the sign-out', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final app = TestApp(FakeBuddyService())..signIn();
+    Widget page({required bool shown}) => app.wrap(
+      MaterialApp(
+        home: Scaffold(
+          body: shown
+              ? AgUiSurfaceView(
+                  messageId: 'm2',
+                  surface: AgUiSurface.question('Which one?', options: ['A', 'B']),
+                  onReply: (_, {meta}) {},
+                )
+              : null,
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(shown: true));
+    await tester.tap(find.text('A'));
+    await tester.pumpWidget(page(shown: false));
+    await tester.pumpWidget(page(shown: true));
+    expect(find.textContaining('You answered'), findsOneWidget);
+
+    await tester.pumpWidget(page(shown: false));
+    await tester.runAsync(app.read(sessionProvider.notifier).logout);
+    await tester.pumpWidget(page(shown: true));
+    expect(find.textContaining('You answered'), findsNothing);
+  });
+
   testWidgets('choices send once, not on every tap', (tester) async {
     final sent = <String>[];
-    await tester.pumpWidget(
+    await tester.pumpCard(
       MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
@@ -361,7 +398,7 @@ Here is a snapshot
   });
 
   testWidgets('an unknown part shows its words, not an error', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpCard(
       const MaterialApp(
         home: Scaffold(
           body: AgUiSurfaceView(
@@ -386,7 +423,7 @@ Here is a snapshot
   });
 
   testWidgets('a row of stats shares the width', (tester) async {
-    await tester.pumpWidget(
+    await tester.pumpCard(
       const MaterialApp(
         home: Scaffold(
           body: SizedBox(

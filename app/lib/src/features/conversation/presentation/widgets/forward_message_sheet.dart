@@ -181,8 +181,8 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
             child: _Preview(
               message: message,
               fromName: widget.fromName,
-              headers: ref.read(buddyServiceProvider).authHeaders(),
-              resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
+              headers: ref.watch(buddyServiceProvider).authHeaders(),
+              resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
             ),
           ),
           Padding(

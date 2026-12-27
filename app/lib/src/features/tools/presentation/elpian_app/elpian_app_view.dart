@@ -274,12 +274,7 @@ class _ElpianAppViewState extends ConsumerState<ElpianAppView> {
           ? Center(child: Icon(AppIcons.circleAlert, color: Theme.of(context).colorScheme.error))
           : _AppError(error: e, onRetry: _load),
     );
-    if (widget.spaceId.isEmpty) return program;
-    // Images and media load from the space's files as this person.
-    return ElpianMediaScope(
-      resolver: ToolMedia.forSpace(ref.read(buddyServiceProvider), widget.spaceId).call,
-      child: program,
-    );
+    return SpaceMedia(spaceId: widget.spaceId, child: program);
   }
 }
 

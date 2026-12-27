@@ -45,7 +45,7 @@ typedef RoomLibrary = ({String space, String room, bool whole, String agents});
 final roomLibraryProvider = FutureProvider.family<Set<int>, RoomLibrary>((ref, of) async {
   ref
     ..watch(accountIdProvider)
-    ..follow({'files', if (of.whole) 'computer'}, space: of.space);
+    ..follow({'files', if (of.whole) 'computer'}, space: of.space, room: of.room);
   final service = ref.watch(buddyServiceProvider);
   final (files, previews, notes) = await (
     _kindsOfFiles(service, of.space, of.room),

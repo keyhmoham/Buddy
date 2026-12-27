@@ -213,6 +213,80 @@ void main() {
     }, reason: 'follow the topic with ref.follow; see docs/architecture.md');
   });
 
+  test('the node is followed in one way', () {
+    expect(filesWith(RegExp(r'\bLiveReader\(')), {
+      'core/live/live_reader.dart',
+      // `follow` and `keepRead`, which every other provider uses.
+      'data/providers.dart',
+      // What it follows changes while it lives: another thread, space or run.
+      'features/conversation/presentation/conversation.dart',
+      'features/gadgets/presentation/gadgets.dart',
+      'features/workspace/presentation/workspace.dart',
+      // No provider: a stream, or what a page or a window made and ends.
+      'data/repositories/agent_overlay_repository.dart',
+      'data/services/node_messenger_api.dart',
+      'features/desk/presentation/desk_controller.dart',
+      'features/developer/presentation/developer_run_dialog.dart',
+      'features/voice/live/live_voice_backend.dart',
+    }, reason: 'ref.follow, or ref.keepRead in a Notifier; see docs/live.md');
+  });
+
+  // A provider that is kept outlives the page, and the person.
+  test('what is kept of a person goes with their account', () {
+    final kept = RegExp(
+      r'^final (\w+Provider) = (?:Async)?(?:Notifier|Future|Stream)?Provider(?!\w*\.autoDispose)[\s\S]*?(?=\n[^\s})\]]|$(?![\s\S]))',
+      multiLine: true,
+    );
+    final without = <String>{};
+    for (final lines in sources.values) {
+      final text = lines.join('\n');
+      for (final m in kept.allMatches(text)) {
+        final notifier = RegExp(r'\((\w+)\.new').firstMatch(m[0]!)?[1];
+        final body = notifier == null ? m[0]! : RegExp('class $notifier\\b[\\s\\S]*?\\n}').firstMatch(text)?[0] ?? '';
+        if (!body.contains('accountIdProvider')) without.add(m[1]!);
+      }
+    }
+    expect(without, {
+      // The ways to the node themselves: they carry who is signed in.
+      'apiClientProvider', 'buddyServiceProvider', 'sessionProvider', 'pushNotificationsProvider',
+      'nodeMessengerApiProvider', 'agentApiProvider', 'toolsApiProvider', 'deskApiProvider', 'gadgetsApiProvider',
+      // Made again with what they are built on.
+      'messengerPluginsProvider', 'pictureProvider', 'decillionLookProvider',
+      // Of the device, or the same for everyone.
+      'callMediaProvider', 'hostAgentProvider',
+    }, reason: 'ref.watch(accountIdProvider), or autoDispose');
+  });
+
+  test('nothing of a person is kept outside the providers', () {
+    expect(
+      filesWith(RegExp(r'^(  static final|final) [^=]*\b\w+ = (<.*>)?(\{\}|\[\]);')),
+      {
+        // Sizes, places and downloads: no words of anyone.
+        'core/cache/blob_cache_io.dart',
+        'core/network/cached_image_io.dart',
+        'core/network/fetch_retry.dart',
+        'design/theme/halo_ring_cache.dart',
+        'features/conversation/presentation/room_chat_scroll.dart',
+        'features/conversation/presentation/widgets/attachment_bubble.dart',
+        'features/tools/presentation/connect/mcp_sign_in.dart',
+        // The look before a theme was tried.
+        'shared/agui/theme_card.dart',
+      },
+      reason: 'a Provider that watches accountIdProvider',
+    );
+  });
+
+  test('widgets read providers with their ref', () {
+    final widget = RegExp(
+      r'^class \w+(?:<.*?>)? extends (?:\w*Widget|\w*State<.*?>|_\w+Base)\b[\s\S]*?^}',
+      multiLine: true,
+    );
+    expect({
+      for (final MapEntry(key: path, value: lines) in sources.entries)
+        if (widget.allMatches(lines.join('\n')).any((m) => m[0]!.contains('context.read('))) path,
+    }, isEmpty);
+  });
+
   test('what is shared is in a provider', () {
     expect(
       filesWith(RegExp(r'\b(extends|with|implements) ChangeNotifier\b')),

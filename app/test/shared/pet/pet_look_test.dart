@@ -37,8 +37,8 @@ void main() {
 
   test('encodes to the text the Expo client writes', () {
     const look = PetLook(color: 'grape', topper: 'ears', eyes: 'round', accessory: 'headphones', pattern: 'none');
-    expect(encodePetLook(look), 'pet:v1:grape.ears.round.headphones.none');
-    expect(parsePetLook(encodePetLook(look)), look);
+    expect(look.encoded, 'pet:v1:grape.ears.round.headphones.none');
+    expect(parsePetLook(look.encoded), look);
   });
 
   test('a surprise differs from the look it replaces', () {

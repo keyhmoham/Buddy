@@ -119,7 +119,12 @@ class ConversationNotifier extends Notifier<Conversation> {
       _read,
       unheard: const Duration(seconds: 3),
     );
-    void show(RoomChatPage Function(RoomChatPage page) change) => state = state.copyWith(page: change(state.page));
+    void show(RoomChatPage Function(RoomChatPage page) change) {
+      final before = state.page, now = change(before);
+      state = state.copyWith(page: now);
+      if (now.working.isEmpty != before.working.isEmpty) _reader?.overtaken();
+    }
+
     _presence = chat.direct
         ? RoomPresence.direct(_live, me: me, peer: peerId, show: show)
         : RoomPresence.room(_live, me: me, room: roomId, show: show);
@@ -142,7 +147,7 @@ class ConversationNotifier extends Notifier<Conversation> {
       : _service.fetchRoomChat(state.chat.spaceId, state.roomId, before: before);
 
   /// Reads the chat again.
-  Future<void> load() => _reader?.refresh() ?? _read();
+  Future<void> load() async => ref.mounted ? await (_reader?.refresh() ?? _read()) : null;
 
   Future<void> _read() async {
     final room = state.roomId;
@@ -157,6 +162,7 @@ class ConversationNotifier extends Notifier<Conversation> {
           waiting: false,
         );
       }
+      _presence?.typingWas(page.typing);
       _markSeen(page.messages);
     } catch (_) {
       if (ref.mounted && state.waiting) state = state.copyWith(waiting: false);
@@ -252,9 +258,12 @@ class ConversationNotifier extends Notifier<Conversation> {
 
   /// An agent or an app came, went or was connected here: the node says so
   /// too, a moment later.
-  void helpersChanged() => ref
-    ..invalidate(spaceBotsProvider(state.chat.spaceId))
-    ..invalidate(spaceConnectionsProvider(state.chat.spaceId));
+  void helpersChanged() {
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(spaceBotsProvider(state.chat.spaceId))
+      ..invalidate(spaceConnectionsProvider(state.chat.spaceId));
+  }
 
   void typing() => unawaited(
     (state.chat.direct

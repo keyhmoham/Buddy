@@ -24,11 +24,11 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     if (chrome == null) return;
     final routines = _routinesHeard = ref.listenManual(
       roomRoutinesProvider(place),
-      (_, count) => chrome.setPresence(routines: count),
+      (_, count) => chrome.setPresence(routines: count.value ?? 0),
     );
     chrome
       ..roomKey = '${place.space}/${place.room}'
-      ..setPresence(routines: routines.read(), quiet: true);
+      ..setPresence(routines: routines.read().value ?? 0, quiet: true);
   }
 
   void _workChanged(RoomWork now) {

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/page_app_bar.dart';
@@ -10,7 +9,6 @@ import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
 import '../data/tool_reads.dart';
-import '../data/tools_api.dart';
 import 'connect/mcp_connect_dialog.dart';
 import 'tool_frontend_view.dart';
 
@@ -26,13 +24,10 @@ class ToolScreen extends ConsumerStatefulWidget {
 }
 
 class _ToolScreenState extends ConsumerState<ToolScreen> {
-  late final ToolsApi _api = ToolsApi.of(ref.read(buddyServiceProvider));
   ToolFrontendPayload? _payload;
 
   /// Bumped to reload the frontend (e.g. after connecting an account).
   int _generations = 0;
-
-  String get _me => ref.read(sessionProvider).session?.accountId ?? '';
 
   void _askAgain() => ref.invalidate(toolConnectionProvider((bot: widget.bot.id, space: widget.spaceId)));
 
@@ -80,11 +75,9 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
       ),
       body: ToolFrontendView(
         key: ValueKey('${widget.bot.id}/$_generations'),
-        api: _api,
         botId: widget.bot.id,
         spaceId: widget.spaceId,
         roomId: widget.roomId,
-        userId: _me,
         onConnected: () {
           if (mounted) _askAgain();
         },

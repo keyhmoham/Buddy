@@ -86,6 +86,10 @@ singletons.
 * **What can change on the server** follows its topic:
   `ref.follow({'members'}, space: id)`. No page asks again on a clock; see
   [live.md](live.md).
+* **What belongs to a person goes with them.** A provider that is not
+  `.autoDispose` watches `accountIdProvider`, so that it starts empty for the
+  next one. What a person typed or was shown is never in a `static` or a
+  top-level variable: `draftsProvider` keeps what is not sent yet.
 * **`setState` is for what only one widget knows**: what is typed, open, selected
   or on its way ([Flutter's line between the two](https://docs.flutter.dev/data-and-backend/state-mgmt/ephemeral-vs-app)).
   A widget that runs a program (a player, a web page, an app's frame) also owns
@@ -100,7 +104,7 @@ singletons.
   that is played.
 
 `context.read(provider)` is for functions that open something and have only a
-context. A widget uses `ref`.
+context. A widget uses `ref`: `watch` while it builds, `read` in what a tap does.
 
 ## One place for each thing
 
@@ -115,6 +119,7 @@ Look here before writing a new one:
 | A size of a file, "5 minutes ago", 12.4K | `core/utils/format_bytes.dart`, `agoOf`, `shortCount` |
 | Telling the person something | `say(…)` in a page, `context.showMessage(…)` elsewhere |
 | The next page of a list | `PagedNotifier`, `NearEnd` |
+| Media in an app's or an agent's frontend | `SpaceMedia` (`features/tools/presentation/runtime/tool_media.dart`) |
 | Digits of the language | `localDigits(context, …)`, `appDigits(…)` |
 | Text in both languages | the `.arb` files; `inlineText` and `inLanguage` for one that is said once |
 

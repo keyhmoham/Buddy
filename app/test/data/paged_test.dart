@@ -59,6 +59,26 @@ void main() {
     expect(now().hasMore, isFalse);
   });
 
+  test('a list read again keeps as much as was there', () async {
+    _Numbers.pages = [
+      [1, 2],
+      [3, 4],
+      [5],
+    ];
+    await c.read(_numbers.future);
+    await c.read(_numbers.notifier).more();
+    expect(now().items, [1, 2, 3, 4]);
+    _Numbers.pages = [
+      [0, 1],
+      [2, 3],
+      [4, 5],
+    ];
+    c.invalidate(_numbers);
+    await c.read(_numbers.future);
+    expect(now().items, [0, 1, 2, 3], reason: 'whoever scrolled down stays there');
+    expect(now().hasMore, isTrue);
+  });
+
   test('two asks at once read one page', () async {
     _Numbers.pages = [
       [1],

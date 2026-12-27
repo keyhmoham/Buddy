@@ -12,7 +12,7 @@ typedef LibraryPin = ({String room, DeskPin pin});
 /// is looked at. A room that does not answer is left out.
 final libraryPinsProvider = FutureProvider.autoDispose.family<List<LibraryPin>, String>((ref, space) async {
   final service = ref.watch(buddyServiceProvider);
-  final desks = DeskApi.of(service);
+  final desks = ref.watch(deskApiProvider);
   final rooms = await service.fetchRoomsForSpace(space).catchError((_) => const <Never>[]);
   Future<List<LibraryPin>> read(String id, String name) async {
     try {

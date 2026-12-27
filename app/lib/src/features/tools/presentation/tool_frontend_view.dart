@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/providers.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/skeleton.dart';
@@ -18,25 +20,21 @@ import 'runtime/tool_media.dart';
 /// A tool's frontend, in a space: a static frontend runs its program on the
 /// Elpian VM (bytecode) or QuickJS (source) with [ToolFrontendHost] as its
 /// host.
-class ToolFrontendView extends StatefulWidget {
+class ToolFrontendView extends ConsumerStatefulWidget {
   const ToolFrontendView({
     super.key,
-    required this.api,
     required this.botId,
     required this.spaceId,
     this.roomId = '',
-    this.userId = '',
     this.shown,
     this.onLoaded,
     this.onConnected,
     this.extraHandlers = const {},
   });
 
-  final ToolsApi api;
   final String botId;
   final String spaceId;
   final String roomId;
-  final String userId;
 
   /// The result a static frontend opens on (microtool + args).
   final ShownResult? shown;
@@ -49,10 +47,12 @@ class ToolFrontendView extends StatefulWidget {
   final Map<String, HostCallHandler> extraHandlers;
 
   @override
-  State<ToolFrontendView> createState() => _ToolFrontendViewState();
+  ConsumerState<ToolFrontendView> createState() => _ToolFrontendViewState();
 }
 
-class _ToolFrontendViewState extends State<ToolFrontendView> {
+class _ToolFrontendViewState extends ConsumerState<ToolFrontendView> {
+  ToolsApi get _api => ref.read(toolsApiProvider);
+
   /// Renders static frontends: every Elpian node plus the UI kit's charts,
   /// tables and data views.
   final ElpianEngine _engine = kitEngine();
@@ -87,7 +87,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
     try {
       // Anyone in the space uses a per-person tool with their own account:
       // until they connect it, its frontend would only have nothing to show.
-      final service = widget.api.service;
+      final service = _api.service;
       if (service != null && widget.spaceId.isNotEmpty) {
         try {
           final state = await service.toolConnection(widget.botId, widget.spaceId);
@@ -103,7 +103,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
           // Not an MCP tool, or the node could not say: open it as usual.
         }
       }
-      final payload = await widget.api.frontend(
+      final payload = await _api.frontend(
         widget.botId,
         spaceId: widget.spaceId,
         roomId: widget.roomId,
@@ -125,7 +125,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
   }
 
   Future<void> _connect() async {
-    final service = widget.api.service;
+    final service = _api.service;
     if (service == null) return;
     final ok = await connectMcpTool(
       context,
@@ -140,12 +140,7 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
 
   @override
   Widget build(BuildContext context) {
-    final service = widget.api.service;
-    final content = _content(context);
-    if (service == null || widget.spaceId.isEmpty) return content;
-    // Images, videos and audio load from the space's project files, the
-    // node's stored files and the node itself as this person.
-    return ElpianMediaScope(resolver: ToolMedia.forSpace(service, widget.spaceId).call, child: content);
+    return SpaceMedia(spaceId: widget.spaceId, child: _content(context));
   }
 
   /// What a static program published for its compact widget.
@@ -224,11 +219,11 @@ class _ToolFrontendViewState extends State<ToolFrontendView> {
     switch (payload.mode) {
       case FrontendMode.static:
         final host = ToolFrontendHost(
-          widget.api,
+          _api,
           botId: widget.botId,
           spaceId: widget.spaceId,
           roomId: widget.roomId,
-          userId: widget.userId,
+          userId: ref.watch(accountIdProvider),
           display: display.name,
           onCompact: _onCompact,
           onExpand: FrontendPresentation.maybeOf(context)?.onExpand,

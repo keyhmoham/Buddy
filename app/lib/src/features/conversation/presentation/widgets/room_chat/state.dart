@@ -66,7 +66,7 @@ abstract class _RoomChatBase extends ConsumerState<RoomChat> implements ChatScro
   RoomWork? _work;
   RoomPlace? _workPlace;
   ProviderSubscription<RoomWork>? _workHeard;
-  ProviderSubscription<int>? _routinesHeard;
+  ProviderSubscription<AsyncValue<int>>? _routinesHeard;
 
   /// The message the next one answers, and the message being changed.
   RoomMessage? _replyTo;

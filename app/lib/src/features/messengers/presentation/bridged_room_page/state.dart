@@ -4,6 +4,7 @@ part of '../bridged_room_page.dart';
 /// for another.
 abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
   final _input = TextEditingController();
+  late final _drafts = ref.read(draftsProvider);
 
   final _chrome = RoomChatChrome();
 

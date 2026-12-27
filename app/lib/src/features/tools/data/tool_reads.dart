@@ -27,5 +27,5 @@ final toolConnectionProvider = FutureProvider.autoDispose
 
 /// What an app is made of: its backend and its frontend.
 final toolInfoProvider = FutureProvider.autoDispose.family<ToolInfo, String>(
-  (ref, bot) => ToolsApi.of(ref.watch(buddyServiceProvider)).get(bot),
+  (ref, bot) => ref.watch(toolsApiProvider).get(bot),
 );

@@ -245,8 +245,8 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                       TextStyle(fontSize: context.text.body, height: 1.55),
                   child: RichPostContent(
                     post.body,
-                    headers: ref.read(buddyServiceProvider).authHeaders(),
-                    resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
+                    headers: ref.watch(buddyServiceProvider).authHeaders(),
+                    resolveUrl: ref.watch(buddyServiceProvider).resolveContentUrl,
                   ),
                 ),
               ),
@@ -255,7 +255,7 @@ class _FeedPostCardState extends ConsumerState<FeedPostCard> {
                 PostMediaGrid(
                   media: post.media,
                   resolveUrl: (f) => ref.read(buddyServiceProvider).fileContentUrl(f.id),
-                  headers: ref.read(buddyServiceProvider).authHeaders(),
+                  headers: ref.watch(buddyServiceProvider).authHeaders(),
                   download: (f) => ref.read(buddyServiceProvider).downloadFile(f.id),
                 ),
               ],

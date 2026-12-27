@@ -43,6 +43,8 @@ class LiveTiming {
     this.firstRetry = const Duration(seconds: 1),
     this.longestRetry = const Duration(seconds: 30),
     this.oldNode = const Duration(minutes: 10),
+    this.firstAgain = const Duration(seconds: 2),
+    this.calm = const Duration(minutes: 1),
   });
 
   /// A stream whose first event has not arrived by then is held back.
@@ -59,6 +61,13 @@ class LiveTiming {
   /// How often a node without a live connection is tried again: it may have
   /// been updated.
   final Duration oldNode;
+
+  /// How long after a request that did not reach the node everything is read
+  /// again; twice as long each time that fails too.
+  final Duration firstAgain;
+
+  /// After this long without such a failure the next one is a new trouble.
+  final Duration calm;
 }
 
 /// The one open request on which the node tells the app what changed
@@ -114,6 +123,8 @@ class LiveConnection {
     _cursor = '';
     _writers.clear();
     _disconnect();
+    _owed = false;
+    _agains = 0;
   }
 
   /// The app went to the background.
@@ -170,6 +181,45 @@ class LiveConnection {
     };
   }
 
+  /// Like [listen], for events that carry the change itself ([LiveEvent.data]):
+  /// that something may have been missed is nothing to them.
+  LiveSubscription hear(LiveInterest interest, void Function(LiveEvent event) onEvent) => listen(interest, (e) {
+    if (!e.isEverything) onEvent(e);
+  });
+
+  /// A request of the app did not reach the node. Whatever it was to read is
+  /// not announced a second time, so everything on screen is read again a
+  /// little later, or once the line is back. A few times only: a request that
+  /// never gets through must not have the app ask forever.
+  void missed() {
+    if (!_wanted || _again != null) return;
+    if (!_connected) {
+      _owed = true;
+      return;
+    }
+    if (_sinceAgain.elapsed > timing.calm) _agains = 0;
+    if (_agains == _mostAgains) return;
+    _again = Timer(timing.firstAgain * math.pow(2, _agains++).toInt(), () {
+      _again = null;
+      _sinceAgain
+        ..reset()
+        ..start();
+      _connected ? deliver(LiveEvent.everything) : _owed = true;
+    });
+  }
+
+  bool get _connected => _mode.value == LiveMode.streaming || _mode.value == LiveMode.asking;
+
+  /// The next time everything is read again after [missed], how often that was
+  /// in a row, and when last.
+  Timer? _again;
+  int _agains = 0;
+  final _sinceAgain = Stopwatch();
+  static const _mostAgains = 5;
+
+  /// Something was missed while there was no connection.
+  bool _owed = false;
+
   /// Hands an event to everyone interested in it.
   @visibleForTesting
   void deliver(LiveEvent event) {
@@ -182,8 +232,7 @@ class LiveConnection {
 
   void _connect() {
     if (!_wanted || _paused) return;
-    _abort?.complete();
-    _abort = null;
+    _giveUp();
     _failures = 0;
     _setMode(LiveMode.connecting);
     unawaited(_run(++_turn));
@@ -192,8 +241,10 @@ class LiveConnection {
   void _disconnect() {
     _turn++;
     _stream = '';
-    _abort?.complete();
-    _abort = null;
+    if (_again != null) _owed = true;
+    _again?.cancel();
+    _again = null;
+    _giveUp();
     _setMode(LiveMode.off);
   }
 
@@ -242,6 +293,13 @@ class LiveConnection {
       }),
     );
     return done.future;
+  }
+
+  /// Ends the request or the wait that is running, which may have ended by
+  /// itself.
+  void _giveUp() {
+    if (_abort?.isCompleted == false) _abort!.complete();
+    _abort = null;
   }
 
   Completer<void> _newAbort() => _abort = Completer<void>();
@@ -340,8 +398,9 @@ class LiveConnection {
 
   void _take(Map<String, dynamic> frame) {
     _cursor = '${frame['cursor'] ?? _cursor}';
-    if (frame['reset'] == true) {
-      _writers.clear();
+    if (frame['reset'] == true) _writers.clear();
+    if (frame['reset'] == true || _owed) {
+      _owed = false;
       deliver(LiveEvent.everything);
     }
     for (final raw in frame['events'] as List? ?? const []) {
@@ -369,7 +428,7 @@ class LiveConnection {
     // What was written in a room before it was opened comes whole.
     _writers.clear();
     if (_mode.value == LiveMode.asking) {
-      if (_abort?.isCompleted == false) _abort!.complete();
+      _giveUp();
       return;
     }
     final stream = _stream;

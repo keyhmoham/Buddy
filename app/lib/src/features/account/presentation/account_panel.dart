@@ -83,7 +83,7 @@ class _AccountPanelState extends ConsumerState<AccountPanel> {
 
   Future<void> setNotifications(bool enabled) async {
     try {
-      final notifications = ref.read(sessionProvider.notifier).notifications;
+      final notifications = ref.read(pushNotificationsProvider);
       final bool changed;
       if (enabled) {
         changed = await notifications.enable();

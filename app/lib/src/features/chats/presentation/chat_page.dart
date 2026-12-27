@@ -162,7 +162,7 @@ class ChatPage extends ConsumerStatefulWidget {
 
 class _ChatPageState extends _ChatPageBase
     with _ChatPageConversation, _ChatPageLibrary, _ChatPageDesk, _ChatPageHeader {
-  String get _me => context.read(sessionProvider).session?.accountId ?? '';
+  String get _me => ref.read(sessionProvider).session?.accountId ?? '';
 
   @override
   void _hint(String text) => context.showMessage(text);

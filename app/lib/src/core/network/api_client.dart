@@ -66,6 +66,10 @@ class BuddyApiClient {
 
   final Duration timeout;
 
+  /// Told of every request the node did not answer: the network, or the proxy
+  /// in front of it, failed. A read answered from the [cache] instead is one.
+  void Function()? onUnreached;
+
   /// How many times a cached read is asked in all when the edge fails it, and the pause that grows between them.
   static const readAttempts = 3;
   static const readRetryPause = Duration(milliseconds: 350);
@@ -118,6 +122,7 @@ class BuddyApiClient {
             )
             .timeout(requestTimeout ?? timeout);
       } on TimeoutException {
+        onUnreached?.call();
         final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
         if (kept != null) return ApiResponse(200, kept, stale: true);
         throw ApiException('TIMEOUT', appL10n.theServerDidNotAnswerIn, status: 504);
@@ -127,6 +132,7 @@ class BuddyApiClient {
           await Future<void>.delayed(readRetryPause);
           continue;
         }
+        onUnreached?.call();
         final kept = cached ? await cache!.recall(account, namespace, action, body, network: true) : null;
         if (kept != null) return ApiResponse(200, kept, stale: true);
         throw ApiException('NETWORK', appL10n.networkError(e.message), status: 0);
@@ -139,6 +145,7 @@ class BuddyApiClient {
     }
     final decodedBody = resp.body.isEmpty ? null : _tryDecode(resp.body);
     final apiResp = ApiResponse(resp.statusCode, decodedBody);
+    if (decodedBody is! Map && isEdgeFailure(resp.statusCode, resp.body)) onUnreached?.call();
     // The node (or the proxy before it) is down: the cache answers a read it can.
     if (cached && isEdgeFailure(apiResp.status, resp.body)) {
       final kept = await cache!.recall(account, namespace, action, body, network: true);

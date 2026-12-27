@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:buddy/src/core/live/live_event.dart';
-import 'package:buddy/src/core/live/live_writers.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
@@ -21,6 +22,9 @@ class _Node extends FakeBuddyService {
   );
 
   int reads = 0;
+  List<String> typing = const [];
+  String working = '';
+  Completer<void>? slow;
   List<RoomMessage> messages = [_message('1')];
 
   @override
@@ -29,7 +33,9 @@ class _Node extends FakeBuddyService {
   @override
   Future<RoomChatPage> fetchRoomChat(String spaceId, String roomId, {DateTime? before, int limit = 60}) async {
     reads++;
-    return RoomChatPage(messages: messages);
+    final page = RoomChatPage(messages: messages, typing: typing, working: working);
+    await slow?.future;
+    return page;
   }
 
   @override
@@ -149,6 +155,7 @@ void main() {
     expect(node.reads, 1);
     expect(talk().page.typing, isEmpty);
     // The person's own notes are "me" alone, and are not this chat.
+    expect(talk().page.working, isEmpty);
     app.live
       ..deliver(const LiveEvent('direct', people: ['me', 'ada']))
       ..deliver(const LiveEvent('direct_typing', id: 'ada', people: ['me'], data: {'typing': true}))
@@ -166,6 +173,49 @@ void main() {
     await tester.pump();
     expect(node.reads, 2);
     await tester.pump(const Duration(seconds: 7));
+  });
+
+  testWidgets('someone who typed when the chat was opened stops typing', (tester) async {
+    final (:node, :app, :talk) = await open(tester, _ada);
+    node.typing = ['…'];
+    app.live.deliver(const LiveEvent('direct', people: ['me', 'ada']));
+    await tester.pump();
+    expect(talk().page.typing, hasLength(1));
+    await tester.pump(const Duration(seconds: 7));
+    expect(talk().page.typing, isEmpty);
+  });
+
+  testWidgets('an answer that ends while the chat is being read does not stay at work', (tester) async {
+    final (:node, :app, :talk) = await open(tester, _ada);
+    void answers(List<LiveWriter> writers) =>
+        app.live.deliver(LiveEvent('answers', people: const ['ada', 'me'], data: {'writers': writers}));
+    answers(const [LiveWriter(key: 'n')]);
+
+    // The read begins while the answer is written and arrives after its end.
+    node
+      ..working = 'working'
+      ..slow = Completer<void>();
+    app.live.deliver(const LiveEvent('direct', people: ['me', 'ada']));
+    answers(const []);
+    node.working = '';
+    node.slow!.complete();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(talk().page.working, isEmpty);
+    expect(node.reads, 3);
+  });
+
+  testWidgets('an agent added as the page closes is no error', (tester) async {
+    final node = _Node(), app = TestApp(node)..signIn();
+    final provider = conversationProvider((chat: _room, thread: null));
+    final page = app.container.listen(provider, (_, _) {});
+    await tester.pump(Duration.zero);
+    final adding = app
+        .read(provider.notifier)
+        .addBot(const Bot(id: 'b', name: 'Scout', kind: 'agent', ownerId: '', status: '', vmType: '', accountId: 'a'));
+    page.close();
+    await tester.pump(Duration.zero);
+    await expectLater(adding, completes);
   });
 
   testWidgets('opening a thread listens to the thread', (tester) async {

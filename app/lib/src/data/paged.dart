@@ -24,8 +24,17 @@ abstract class PagedNotifier<T> extends AsyncNotifier<Paged<T>> {
   /// What makes two items the same: a page that repeats one adds it once.
   Object idOf(T item) => item as Object;
 
+  /// The first page, or, when the list is read again, as much of it as was
+  /// there: whoever scrolled down stays where they are.
   @override
-  Future<Paged<T>> build() async => _after(const [], await read(const []));
+  Future<Paged<T>> build() async {
+    final had = state.value?.items.length ?? 0;
+    var list = _after(const [], await read(const []));
+    while (list.hasMore && list.items.length < had && ref.mounted) {
+      list = _after(list.items, await read(list.items));
+    }
+    return list;
+  }
 
   Paged<T> _after(List<T> before, ({List<T> items, bool more}) page) {
     final known = {for (final item in before) idOf(item)};

@@ -103,8 +103,6 @@ Color petColorOf(String id) => (petColors.where((c) => c.id == id).firstOrNull ?
 
 bool isPetAvatar(String? value) => value != null && value.startsWith(_prefix);
 
-String encodePetLook(PetLook look) => look.encoded;
-
 /// A look from an avatar string, or null when it is not one (a photo's id,
 /// nothing).
 PetLook? parsePetLook(String? value) {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../../../core/live/live_connection.dart';
 import '../../../core/live/live_event.dart';
-import '../../../core/live/live_writers.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/room_message.dart';
 
@@ -20,7 +19,9 @@ class RoomPresence {
   RoomPresence.direct(LiveConnection live, {required this.me, required String peer, required this.show}) {
     _hear(live, LiveInterest(const {'direct_typing'}, id: peer), (e) => _typing([if (e.data['typing'] == true) '…']));
     // The page knows whom it talks to; the name is not repeated.
-    _hear(live, LiveInterest(const {'answers'}, among: {me, peer}), (e) => _working(e, (_) => 'working'));
+    _hear(live, LiveInterest(const {'answers'}, among: {me, peer}), (e) {
+      if (e.isBetween(me, peer)) _working(e, (_) => 'working');
+    });
   }
 
   final String me;
@@ -35,11 +36,8 @@ class RoomPresence {
   final List<void Function()> _endings = [];
   Timer? _stopped;
 
-  void _hear(LiveConnection live, LiveInterest interest, void Function(LiveEvent e) then) => _endings.add(
-    live.listen(interest, (e) {
-      if (!e.isEverything) then(e);
-    }).cancel,
-  );
+  void _hear(LiveConnection live, LiveInterest interest, void Function(LiveEvent e) then) =>
+      _endings.add(live.hear(interest, then).cancel);
 
   List<String> _others(dynamic accounts) => [
     for (final a in accounts as List? ?? const [])
@@ -47,13 +45,19 @@ class RoomPresence {
   ];
 
   void _typing(List<String> names) {
+    show((page) => page.copyWith(typing: names));
+    typingWas(names);
+  }
+
+  /// The page shows [names] as typing, as heard or as read from the node: they
+  /// stop unless they are heard of again.
+  void typingWas(List<String> names) {
     _stopped?.cancel();
     if (names.isNotEmpty) _stopped = Timer(_typingLasts, () => _typing(const []));
-    show((page) => page.copyWith(typing: names));
   }
 
   void _working(LiveEvent e, String Function(LiveWriter w) nameOf) {
-    final writer = (e.data['writers'] as List? ?? const []).whereType<LiveWriter>().firstOrNull;
+    final writer = e.writers.firstOrNull;
     show((page) => page.copyWith(working: writer == null ? '' : nameOf(writer), workingDetail: writer?.detail ?? ''));
   }
 

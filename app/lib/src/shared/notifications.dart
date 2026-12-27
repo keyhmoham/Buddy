@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/live/live_event.dart';
-import '../core/live/live_reader.dart';
 import '../data/providers.dart';
 import '../domain/models/app_notification.dart';
 import '../domain/models/invitation.dart';
@@ -15,14 +14,7 @@ class UnreadNotifications extends Notifier<int> {
   @override
   int build() {
     ref.watch(accountIdProvider);
-    final reader = LiveReader(
-      ref.watch(liveProvider),
-      const LiveInterest({'notifications'}),
-      _read,
-      unheard: const Duration(seconds: 10),
-    );
-    ref.onDispose(reader.close);
-    unawaited(Future.microtask(reader.refresh));
+    ref.keepRead(_read, const LiveInterest({'notifications'}), unheard: const Duration(seconds: 10));
     return 0;
   }
 

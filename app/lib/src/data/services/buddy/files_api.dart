@@ -211,22 +211,6 @@ mixin FilesApi on BuddyApi, SpacesApi, AccountsApi {
     await client.call('spaces', 'file_delete', body: {'file': fileId});
   }
 
-  /// List the files uploaded to a space/room (metadata only).
-  Future<List<UploadedFile>> fetchSpaceFiles(String spaceId, {String? roomId, int limit = 100, int offset = 0}) async {
-    final resp = await client.call(
-      'spaces',
-      'file_list',
-      body: {
-        'space': spaceId,
-        if (roomId != null && roomId.isNotEmpty) 'room': roomId,
-        'limit': limit,
-        if (offset > 0) 'offset': offset,
-      },
-    );
-    final list = (resp.body as Map?)?['files'] as List? ?? [];
-    return list.whereType<Map<String, dynamic>>().map(fileFrom).toList();
-  }
-
   UploadedFile fileFrom(Map<String, dynamic> m) {
     final raw = m['data'] as String? ?? '';
     Uint8List? bytes;

@@ -215,10 +215,10 @@ void main() {
       return <String, dynamic>{};
     }, service: service);
     await tester.pumpWidget(
-      TestApp(service).wrap(
-        MaterialApp(
+      TestApp(service, overrides: [toolsApiProvider.overrideWithValue(api)]).wrap(
+        const MaterialApp(
           home: Scaffold(
-            body: ToolFrontendView(api: api, botId: 'gh', spaceId: 'space-1'),
+            body: ToolFrontendView(botId: 'gh', spaceId: 'space-1'),
           ),
         ),
       ),

@@ -20,7 +20,7 @@ class SpaceFiles extends PagedNotifier<Map<String, dynamic>> {
 
   @override
   Future<Paged<Map<String, dynamic>>> build() {
-    ref.follow(const {'files'}, space: of.space);
+    ref.follow(const {'files'}, space: of.space, room: of.room);
     return super.build();
   }
 

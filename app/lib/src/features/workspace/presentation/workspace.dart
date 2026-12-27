@@ -152,8 +152,8 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
   /// Reads something of the space on screen and puts it there, unless another
   /// space was opened meanwhile.
   Future<void> _put<T>(Future<T> Function(String space) read, OpenWorkspace Function(T value) change) async {
+    if (!ref.mounted || state.spaceId.isEmpty) return;
     final space = state.spaceId;
-    if (space.isEmpty) return;
     try {
       final value = await read(space);
       if (ref.mounted && space == state.spaceId) state = change(value);
@@ -168,9 +168,12 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
 
   /// An agent or an app came, went or was connected here: the node says so
   /// too, a moment later.
-  void helpersChanged() => ref
-    ..invalidate(spaceBotsProvider(state.spaceId))
-    ..invalidate(spaceConnectionsProvider(state.spaceId));
+  void helpersChanged() {
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(spaceBotsProvider(state.spaceId))
+      ..invalidate(spaceConnectionsProvider(state.spaceId));
+  }
 
   // ---- what the person does ----
 

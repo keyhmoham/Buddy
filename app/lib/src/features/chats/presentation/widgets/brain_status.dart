@@ -1,11 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/live/live_event.dart';
-import '../../../../core/live/live_reader.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../domain/models/mcp_directory.dart';
@@ -21,22 +18,18 @@ final brainStatusProvider = NotifierProvider.autoDispose<BrainStatusNotifier, Br
 class BrainStatusNotifier extends Notifier<BrainStatus> {
   @override
   BrainStatus build() {
-    final me = ref.watch(accountIdProvider), live = ref.watch(liveProvider);
-    final reader = LiveReader(
-      live,
-      LiveInterest(const {'direct'}, among: {me}),
+    final me = ref.watch(accountIdProvider);
+    final reader = ref.keepRead(
       _read,
+      LiveInterest(const {'direct'}, among: {me}),
       unheard: const Duration(seconds: 4),
     );
-    final answers = live.listen(LiveInterest(const {'answers'}, among: {me}), (e) {
-      if (!e.isEverything) {
-        state = (thinking: (e.data['writers'] as List? ?? const []).isNotEmpty, logins: state.logins);
-      }
+    ref.hear(LiveInterest(const {'answers'}, among: {me}), (e) {
+      final thinking = e.writers.isNotEmpty;
+      if (thinking == state.thinking) return;
+      state = (thinking: thinking, logins: state.logins);
+      reader.overtaken();
     });
-    ref
-      ..onDispose(reader.close)
-      ..onDispose(answers.cancel);
-    unawaited(Future.microtask(reader.refresh));
     return (thinking: false, logins: const []);
   }
 

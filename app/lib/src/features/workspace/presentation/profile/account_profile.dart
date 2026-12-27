@@ -25,16 +25,16 @@ import 'account_profile_model.dart';
 import 'direct_chat.dart';
 
 /// A person of Decillion.
-class AccountProfilePage extends StatelessWidget {
+class AccountProfilePage extends ConsumerWidget {
   const AccountProfilePage({super.key, this.accountId = '', this.handle = ''});
   final String accountId;
   final String handle;
 
   @override
-  Widget build(BuildContext context) => ProfilePage<AccountProfileModel>(
+  Widget build(BuildContext context, WidgetRef ref) => ProfilePage<AccountProfileModel>(
     create: () => AccountProfileModel(
-      service: context.read(buddyServiceProvider),
-      me: context.read(sessionProvider).session?.accountId ?? '',
+      service: ref.read(buddyServiceProvider),
+      me: ref.read(sessionProvider).session?.accountId ?? '',
       accountId: accountId,
       handle: handle,
     ),

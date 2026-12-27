@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/providers.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
 import '../../computer/presentation/computer_session.dart';
@@ -20,14 +19,13 @@ import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/presentation/floating_desk.dart';
 import '../../desk/presentation/free_desk.dart';
 import '../../files/presentation/file_viewer.dart';
-import '../../tools/data/tools_api.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../tools/presentation/mcp_app_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
 
 /// Desk surface for a direct chat (per-participant layout from the node).
-class DmDeskPanel extends StatelessWidget {
+class DmDeskPanel extends ConsumerWidget {
   const DmDeskPanel({
     super.key,
     required this.controller,
@@ -115,7 +113,7 @@ class DmDeskPanel extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // Surface stays full-bleed; bottomInset clears the floating home tab bar.
     final desk = ListenableBuilder(
       listenable: Listenable.merge([DeskBoardMode.listenable, controller]),
@@ -174,8 +172,8 @@ class DmDeskPanel extends StatelessWidget {
         },
       ),
     );
-    final surface = ElpianMediaScope(
-      resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
+    final surface = SpaceMedia(
+      spaceId: spaceId,
       child: bottomInset <= 0
           ? desk
           : Padding(
@@ -188,8 +186,8 @@ class DmDeskPanel extends StatelessWidget {
     if (!board) return surface;
     final pad = MediaQuery.paddingOf(context);
     return _DmWindowPortal(
-      layer: ElpianMediaScope(
-        resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
+      layer: SpaceMedia(
+        spaceId: spaceId,
         child: PlaceAccent(
           ColorProps.desk,
           child: FloatingDesk(
@@ -244,14 +242,14 @@ class _DmWindowPortalState extends State<_DmWindowPortal> {
   }
 }
 
-class _DmWindowContent extends StatelessWidget {
+class _DmWindowContent extends ConsumerWidget {
   const _DmWindowContent({required this.spaceId, required this.roomId, required this.window});
   final String spaceId;
   final String roomId;
   final DeskWindow window;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final w = window;
     if (w.isComputer) {
       if (FrontendPresentation.isCompact(context)) {
@@ -317,7 +315,6 @@ class _DmWindowContent extends StatelessWidget {
       }
       return McpAppView(
         key: ValueKey('app-${w.id}'),
-        api: ToolsApi.of(context.read(buddyServiceProvider)),
         botId: w.tool,
         spaceId: spaceId,
         roomId: roomId,
@@ -327,11 +324,9 @@ class _DmWindowContent extends StatelessWidget {
     }
     return ToolFrontendView(
       key: ValueKey('${w.tool}/${w.microtool}/${w.args}'),
-      api: ToolsApi.of(context.read(buddyServiceProvider)),
       botId: w.tool,
       spaceId: spaceId,
       roomId: roomId,
-      userId: context.read(sessionProvider).session?.accountId ?? '',
       shown: w.shown,
     );
   }

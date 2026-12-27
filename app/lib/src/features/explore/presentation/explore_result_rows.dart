@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../data/providers.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -174,7 +174,7 @@ class KeptRow extends StatelessWidget {
 }
 
 /// One of Buddy's own answers.
-class HitRow extends StatefulWidget {
+class HitRow extends ConsumerStatefulWidget {
   const HitRow({super.key, required this.hit, required this.query, required this.controller, this.onOpenSpace});
 
   final ExploreHit hit;
@@ -183,10 +183,10 @@ class HitRow extends StatefulWidget {
   final ValueChanged<String>? onOpenSpace;
 
   @override
-  State<HitRow> createState() => _HitRowState();
+  ConsumerState<HitRow> createState() => _HitRowState();
 }
 
-class _HitRowState extends State<HitRow> {
+class _HitRowState extends ConsumerState<HitRow> {
   ExploreHit get hit => widget.hit;
   ExploreSearchController get controller => widget.controller;
   bool _acting = false;
@@ -230,7 +230,7 @@ class _HitRowState extends State<HitRow> {
       case HitKind.tasks:
         await showTasksPanel(context);
         if (!mounted) return;
-        await context.read(todayProvider.notifier).load();
+        await ref.read(todayProvider.notifier).load();
     }
   }
 
@@ -250,7 +250,7 @@ class _HitRowState extends State<HitRow> {
         case HitKind.tasks:
           final out = await runAction(context, 'proactive', 'task_start', {'id': hit.id});
           if (out != null && mounted) {
-            await context.read(todayProvider.notifier).load();
+            await ref.read(todayProvider.notifier).load();
             await controller.reload();
           }
         default:

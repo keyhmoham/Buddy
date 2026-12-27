@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../data/providers.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../domain/models/tool_models.dart';
-import '../../../elpian/core/media.dart' show ElpianMediaScope;
 import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/files/file_types.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
@@ -19,7 +18,6 @@ import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/presentation/floating_desk.dart';
 import '../../files/presentation/file_viewer.dart';
-import '../../tools/data/tools_api.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../tools/presentation/mcp_app_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
@@ -158,7 +156,7 @@ class MachineFace extends StatelessWidget {
 /// move over the library, the chat, the room desk and the rest of the window.
 /// Empty space does not take taps. Only windows opened from the widget grid,
 /// the library, or an agent are shown; the grid itself stays in the desk pane.
-class DeskFloatLayer extends StatelessWidget {
+class DeskFloatLayer extends ConsumerWidget {
   const DeskFloatLayer({super.key, required this.controller, required this.spaceId, required this.roomId});
 
   final DeskController controller;
@@ -166,10 +164,10 @@ class DeskFloatLayer extends StatelessWidget {
   final String roomId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final pad = MediaQuery.paddingOf(context);
-    return ElpianMediaScope(
-      resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
+    return SpaceMedia(
+      spaceId: spaceId,
       child: PlaceAccent(
         ColorProps.desk,
         child: FloatingDesk(
@@ -227,7 +225,7 @@ class _DeskWindowPortalState extends State<DeskWindowPortal> {
 
 /// A desk window's frontend, in full or as the compact widget the enclosing
 /// [FrontendPresentation] asks for. Shared by a room desk and the feed canvas.
-class DeskSurfaceContent extends StatelessWidget {
+class DeskSurfaceContent extends ConsumerWidget {
   const DeskSurfaceContent({super.key, required this.spaceId, required this.roomId, required this.window});
   final String spaceId;
   final String roomId;
@@ -235,11 +233,9 @@ class DeskSurfaceContent extends StatelessWidget {
 
   Widget _frontend(BuildContext context, String tool, ShownResult? shown) => ToolFrontendView(
     key: ValueKey('$tool/${shown?.microtool}/${shown?.args}'),
-    api: ToolsApi.of(context.read(buddyServiceProvider)),
     botId: tool,
     spaceId: spaceId,
     roomId: roomId,
-    userId: context.read(accountIdProvider),
     shown: shown,
   );
 
@@ -291,7 +287,7 @@ class DeskSurfaceContent extends StatelessWidget {
         );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final w = window;
     return w.isAgui
         ? DeskAgUiView(window: w)
@@ -331,7 +327,6 @@ class DeskSurfaceContent extends StatelessWidget {
                 )
               : McpAppView(
                   key: ValueKey('app-${w.id}'),
-                  api: ToolsApi.of(context.read(buddyServiceProvider)),
                   botId: w.tool,
                   spaceId: spaceId,
                   roomId: roomId,

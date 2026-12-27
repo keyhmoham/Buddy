@@ -313,7 +313,7 @@ class LibraryPanel extends ConsumerWidget {
                     OrbitStrip(
                       agents: spaceBots.where((b) => b.isAgent).toList(),
                       tools: spaceBots.where((b) => b.isTool && !b.isSandbox).toList(),
-                      userId: context.read(accountIdProvider),
+                      userId: ref.watch(accountIdProvider),
                     ),
                   ],
                   SizedBox(height: context.space(12)),

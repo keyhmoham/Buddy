@@ -37,6 +37,12 @@ class LiveReader {
   bool _again = false;
   bool _closed = false;
 
+  /// What was just heard is newer than what a running read will bring: reads
+  /// once more after it.
+  void overtaken() {
+    if (_running != null) _again = true;
+  }
+
   /// Reads now, or once more after the read that is running.
   Future<void> refresh() {
     if (_closed) return Future.value();

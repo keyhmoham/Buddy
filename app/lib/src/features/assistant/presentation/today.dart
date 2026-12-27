@@ -1,10 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/live/live_event.dart';
-import '../../../core/live/live_reader.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
 import 'assistant_common.dart';
@@ -62,14 +59,7 @@ class TodayNotifier extends Notifier<Today> {
   @override
   Today build() {
     ref.watch(accountIdProvider);
-    final reader = LiveReader(
-      ref.watch(liveProvider),
-      const LiveInterest({'today'}),
-      load,
-      unheard: const Duration(minutes: 1),
-    );
-    ref.onDispose(reader.close);
-    unawaited(Future.microtask(reader.refresh));
+    ref.keepRead(load, const LiveInterest({'today'}), unheard: const Duration(minutes: 1));
     return const Today();
   }
 
@@ -80,9 +70,10 @@ class TodayNotifier extends Notifier<Today> {
     if (!ref.mounted) return;
     state = state.copyWith(
       loaded: true,
-      available: tasks != null,
-      tasks: jsonList(tasks?['tasks']),
-      brief: asJsonMap(brief?['brief']),
+      // What was read before outlives a read that fails.
+      available: state.available || tasks != null,
+      tasks: tasks == null ? state.tasks : jsonList(tasks['tasks']),
+      brief: brief == null ? state.brief : asJsonMap(brief['brief']),
     );
   }
 

@@ -278,7 +278,7 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
     final listBottom = pageScroll ? 90 + MediaQuery.viewPaddingOf(context).bottom : 24.0;
     // A brand new account: nothing to list, so the messengers to connect take the place of the list,
     // and the search, badges and filter tabs (which have nothing to work on) go.
-    final repo = context.read(messengersProvider);
+    final repo = ref.watch(messengersProvider);
     final connectHome =
         !dense &&
         !chats.loading &&
@@ -288,14 +288,14 @@ class _ChatListState extends _ChatListBase with _ChatListLoading, _ChatListActio
         _query.isEmpty &&
         repo != null &&
         repo.available == true &&
-        context.read(messengerApiProvider) != null;
+        ref.watch(messengerApiProvider) != null;
     final connectPanel = connectHome
         ? KeyedSubtree(
             key: const ValueKey('connect-home'),
             child: MessengersPanel(
               repo: repo,
-              api: context.read(messengerApiProvider)!,
-              agents: context.read(agentApiProvider),
+              api: ref.watch(messengerApiProvider)!,
+              agents: ref.watch(agentApiProvider),
             ),
           )
         : null;
