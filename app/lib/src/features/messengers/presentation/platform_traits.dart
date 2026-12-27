@@ -126,6 +126,11 @@ class PlatformTraits {
       short: 'BA',
       connectHint: 'Use a bot token from @botfather in Bale. Your own Bale chats cannot be connected.',
     ),
+    'igap': PlatformTraits(
+      color: Color(0xFFE53935),
+      short: 'IG',
+      connectHint: 'Use your phone number and the SMS code. Experimental: not yet tried against iGap\'s servers.',
+    ),
     'imessage': PlatformTraits(color: Color(0xFF34C759), short: 'iM', connectHint: ''),
     'googlechat': PlatformTraits(color: Color(0xFF00AC47), short: 'GC', connectHint: ''),
   };

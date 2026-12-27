@@ -95,6 +95,14 @@ const _tutorials = <String, LoginTutorial>{
     ],
     'This connects the bot, not your own Bale chats: Bale has no API for reading a personal account. You can revoke the token in @botfather at any time.',
   ),
+  'igap:phone': LoginTutorial(
+    'Connect iGap',
+    [
+      'Type the country letters (IR for Iran) and your iGap phone number with its country code, for example 98912…',
+      'iGap sends you a code by SMS. Type it on the next screen.',
+    ],
+    'This uses iGap\'s public developer protocol from 2018 and has not been tried against iGap\'s servers: it may be refused.',
+  ),
   'zulip:login': LoginTutorial('Connect Zulip', [
     'Server is your organization\'s address, for example https://yourorg.zulipchat.com.',
     'Email is the one you sign in with.',

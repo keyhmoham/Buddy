@@ -97,6 +97,12 @@ const moreFa = <String, String>{
       'اینجا بچسبانید و ادامه را بزنید. گفت‌وگوهایی که مردم با آن ربات دارند در Decillion دیده می‌شود.',
   'This connects the bot, not your own Bale chats: Bale has no API for reading a personal account. You can revoke the token in @botfather at any time.':
       'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در بله: بله راهی برای خواندن حساب شخصی ندارد. هر زمان بخواهید توکن را در @botfather باطل کنید.',
+  'Connect iGap': 'اتصال آی‌گپ',
+  'Type the country letters (IR for Iran) and your iGap phone number with its country code, for example 98912…':
+      'حروف کشور (برای ایران IR) و شماره آی‌گپ خود را با کد کشور بنویسید، مثلاً 98912…',
+  'iGap sends you a code by SMS. Type it on the next screen.': 'آی‌گپ یک کد پیامکی می‌فرستد. آن را در صفحه بعد بنویسید.',
+  'This uses iGap\'s public developer protocol from 2018 and has not been tried against iGap\'s servers: it may be refused.':
+      'این روش از پروتکل عمومی توسعه‌دهندگان آی‌گپ مربوط به سال ۲۰۱۸ استفاده می‌کند و روی سرورهای آی‌گپ آزمایش نشده است؛ ممکن است رد شود.',
   'Connect Zulip': 'اتصال Zulip',
   'Server is your organization\'s address, for example https://yourorg.zulipchat.com.':
       'Server نشانی سازمان شماست، مانند https://yourorg.zulipchat.com.',
