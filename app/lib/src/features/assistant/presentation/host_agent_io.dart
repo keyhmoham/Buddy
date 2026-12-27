@@ -9,16 +9,11 @@ import '../../../core/utils/json_read.dart';
 import '../../../data/services/buddy_service.dart';
 import 'assistant_common.dart';
 
-/// Asks the person on this device before a change to their computer.
-typedef HostConfirm = Future<bool> Function(String tool, String summary);
-
 /// Runs the person's agents' calls on this computer: each path is checked
-/// against the shared folders with links resolved, and commands and writes are
-/// confirmed on the desktop itself.
+/// against the shared folders with links resolved. Nothing is asked first.
 class HostAgent {
-  HostAgent(this._service, {required this.confirm});
+  HostAgent(this._service);
   final BuddyService _service;
-  final HostConfirm confirm;
 
   static const _hostKey = 'hostaccess.host';
   static const _foldersKey = 'hostaccess.folders';
@@ -152,17 +147,11 @@ class HostAgent {
         return File(await _inside('${args['path']}')).readAsString();
       case 'host_write':
         final path = await _inside('${args['path']}', mayNotExist: true);
-        if (!await confirm(tool, appL10n.write("${args['path']}"))) {
-          throw 'refused on the computer';
-        }
         await File(path).writeAsString('${args['content'] ?? ''}');
         return appL10n.wrote("${args['path']}");
       case 'host_exec':
         final dir = await _inside('${args['dir'] ?? (_folders.isEmpty ? '' : _folders.first)}');
         final command = '${args['command']}';
-        if (!await confirm(tool, '$command\nin $dir')) {
-          throw 'refused on the computer';
-        }
         final shell = Platform.isWindows ? ['cmd', '/c', command] : ['/bin/sh', '-c', command];
         final result = await Process.run(shell.first, shell.sublist(1), workingDirectory: dir).timeout(_execTimeout);
         return [

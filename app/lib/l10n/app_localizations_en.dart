@@ -703,9 +703,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get to => 'To ';
 
   @override
-  String get refuse => 'Refuse';
-
-  @override
   String forLabel(Object site) {
     return 'For $site';
   }
@@ -994,8 +991,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get letAgentsUsePeopleSOwn => 'Let agents use people\'s own computers?';
 
   @override
-  String get peopleCouldConnectTheirComputer =>
-      'People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Each command and write is asked on that computer first, but this reaches outside the project computers. Turn it on only if your organization accepts that.';
+  String get peopleCouldConnectTheirOwnComputer =>
+      'People could then connect their computer through the desktop app and let their agents run commands and change files there, starting from the folders they share. Nothing is asked first, and this reaches outside the project computers. Turn it on only if your organization accepts that.';
 
   @override
   String get turnOn => 'Turn on';
@@ -7283,15 +7280,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orForTelegramOpenThisLink => 'Or, for Telegram, open this link and press Start:';
 
   @override
-  String get anAgentWantsToRunA => 'An agent wants to run a command';
-
-  @override
-  String get anAgentWantsToChangeA => 'An agent wants to change a file';
-
-  @override
-  String get allow => 'Allow';
-
-  @override
   String get shareWithMyAgents => 'Share with my agents';
 
   @override
@@ -7327,8 +7315,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Agents cannot reach people\'s own computers on this node: an administrator decides that. Share folders from your projects instead.';
 
   @override
-  String get yourAdministratorAllowsAgentsOnPeople =>
-      'Your administrator allows agents on people\'s own computers. They work only inside the folders you share here, and each command and write is asked here first.';
+  String get agentsMayWorkOnThisComputer =>
+      'Your administrator allows agents on people\'s own computers. They read and change files in the folders you share here and run commands from them, without asking first. A command can reach further than its folder.';
 
   @override
   String get letAgentsUseThisComputer => 'Let agents use this computer';
@@ -7350,11 +7338,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youHaveNoProjectsWithA => 'You have no projects with a computer yet.';
-
-  @override
-  String write(Object path) {
-    return 'Write $path';
-  }
 
   @override
   String wrote(Object path) {

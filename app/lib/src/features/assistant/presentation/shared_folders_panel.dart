@@ -9,40 +9,17 @@ import '../../../data/providers.dart';
 import '../../../design/theme/pack_switch.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
-import '../../../shared/navigation/app_routes.dart';
 import '../data/assistant_reads.dart';
 import 'assistant_common.dart';
 import 'host_agent.dart';
 import 'project_folder_picker.dart';
 
 /// This app's host agent for the signed-in person (one per app).
-final hostAgentProvider = Provider<HostAgent>(
-  (ref) => HostAgent(ref.watch(buddyServiceProvider), confirm: _confirmOnDesktop),
-);
-
-/// Every command and write is confirmed on the desktop itself.
-Future<bool> _confirmOnDesktop(String tool, String summary) async {
-  final context = appNavigatorKey.currentContext;
-  if (context == null) return false;
-  final ok = await showAppDialog<bool>(
-    context: context,
-    barrierDismissible: false,
-    builder: (context) => AlertDialog(
-      title: Text(tool == 'host_exec' ? context.l10n.anAgentWantsToRunA : context.l10n.anAgentWantsToChangeA),
-      content: SelectableText(summary, style: const TextStyle(fontFamily: 'monospace')),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.refuse)),
-        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.allow)),
-      ],
-    ),
-  );
-  return ok ?? false;
-}
+final hostAgentProvider = Provider<HostAgent>((ref) => HostAgent(ref.watch(buddyServiceProvider)));
 
 /// The folders a person shares with their own agents. They come from the
 /// person's project computers: a folder of one project's workspace, which
@@ -233,7 +210,7 @@ class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
 
   Widget _thisComputer(Future<void> Function() reload) => PanelSection(
     title: context.l10n.thisComputer,
-    subtitle: context.l10n.yourAdministratorAllowsAgentsOnPeople,
+    subtitle: context.l10n.agentsMayWorkOnThisComputer,
     children: [
       AppSwitchTile(
         contentPadding: EdgeInsets.zero,

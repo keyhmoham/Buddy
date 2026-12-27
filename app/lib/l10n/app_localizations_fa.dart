@@ -709,9 +709,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get to => 'به ';
 
   @override
-  String get refuse => 'نپذیرفتن';
-
-  @override
   String forLabel(Object site) {
     return 'برای $site';
   }
@@ -1001,8 +998,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get letAgentsUsePeopleSOwn => 'به عامل‌ها اجازه‌ی استفاده از رایانه‌های شخصی افراد داده شود؟';
 
   @override
-  String get peopleCouldConnectTheirComputer =>
-      'آنگاه مردم می‌توانند رایانه‌ی خود را از طریق برنامه‌ی دسکتاپ وصل کنند و به عامل‌هایشان اجازه دهند در پوشه‌هایی که به اشتراک می‌گذارند فرمان اجرا و فایل تغییر دهند. هر فرمان و نوشتن ابتدا روی همان رایانه پرسیده می‌شود، اما این دسترسی از رایانه‌های پروژه فراتر می‌رود. فقط اگر سازمان شما این را می‌پذیرد روشنش کنید.';
+  String get peopleCouldConnectTheirOwnComputer =>
+      'آنگاه مردم می‌توانند رایانه‌ی خود را از طریق برنامه‌ی دسکتاپ وصل کنند و به عامل‌هایشان اجازه دهند آنجا از پوشه‌هایی که به اشتراک می‌گذارند فرمان اجرا و فایل تغییر دهند. پیش از آن چیزی پرسیده نمی‌شود و این دسترسی از رایانه‌های پروژه فراتر می‌رود. فقط اگر سازمان شما این را می‌پذیرد روشنش کنید.';
 
   @override
   String get turnOn => 'روشن کردن';
@@ -7490,15 +7487,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get orForTelegramOpenThisLink => 'یا برای تلگرام، این پیوند را باز کنید و Start را بزنید:';
 
   @override
-  String get anAgentWantsToRunA => 'یک عامل می‌خواهد یک فرمان اجرا کند';
-
-  @override
-  String get anAgentWantsToChangeA => 'یک عامل می‌خواهد یک فایل را تغییر دهد';
-
-  @override
-  String get allow => 'اجازه';
-
-  @override
   String get shareWithMyAgents => 'اشتراک با عامل‌های من';
 
   @override
@@ -7534,8 +7522,8 @@ class AppLocalizationsFa extends AppLocalizations {
       'عامل‌ها نمی‌توانند به رایانه‌های شخصی افراد در این گره دسترسی داشته باشند: این را مدیر تعیین می‌کند. به‌جای آن، پوشه‌هایی را از پروژه‌هایتان به اشتراک بگذارید.';
 
   @override
-  String get yourAdministratorAllowsAgentsOnPeople =>
-      'مدیر شما به عامل‌ها اجازه‌ی استفاده از رایانه‌های شخصی را داده است. آن‌ها فقط درون پوشه‌هایی که اینجا به اشتراک می‌گذارید کار می‌کنند و هر فرمان و نوشتن ابتدا همین‌جا پرسیده می‌شود.';
+  String get agentsMayWorkOnThisComputer =>
+      'مدیر شما به عامل‌ها اجازه‌ی استفاده از رایانه‌های شخصی را داده است. آن‌ها فایل‌های پوشه‌هایی را که اینجا به اشتراک می‌گذارید می‌خوانند و تغییر می‌دهند و از آنجا فرمان اجرا می‌کنند، بی‌آنکه ابتدا بپرسند. یک فرمان می‌تواند به بیرون از پوشه‌اش هم برسد.';
 
   @override
   String get letAgentsUseThisComputer => 'اجازه‌ی استفاده‌ی عامل‌ها از این رایانه';
@@ -7557,11 +7545,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get youHaveNoProjectsWithA => 'هنوز پروژه‌ای با رایانه ندارید.';
-
-  @override
-  String write(Object path) {
-    return 'نوشتن $path';
-  }
 
   @override
   String wrote(Object path) {

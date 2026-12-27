@@ -65,7 +65,7 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
         context: context,
         builder: (context) => AlertDialog(
           title: AdminText(context.l10n.letAgentsUsePeopleSOwn),
-          content: AdminText(context.l10n.peopleCouldConnectTheirComputer),
+          content: AdminText(context.l10n.peopleCouldConnectTheirOwnComputer),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(context.l10n.turnOn)),

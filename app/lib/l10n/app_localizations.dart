@@ -1406,12 +1406,6 @@ abstract class AppLocalizations {
   /// **'To '**
   String get to;
 
-  /// No description provided for @refuse.
-  ///
-  /// In en, this message translates to:
-  /// **'Refuse'**
-  String get refuse;
-
   /// No description provided for @forLabel.
   ///
   /// In en, this message translates to:
@@ -1958,11 +1952,11 @@ abstract class AppLocalizations {
   /// **'Let agents use people\'\'s own computers?'**
   String get letAgentsUsePeopleSOwn;
 
-  /// No description provided for @peopleCouldConnectTheirComputer.
+  /// No description provided for @peopleCouldConnectTheirOwnComputer.
   ///
   /// In en, this message translates to:
-  /// **'People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Each command and write is asked on that computer first, but this reaches outside the project computers. Turn it on only if your organization accepts that.'**
-  String get peopleCouldConnectTheirComputer;
+  /// **'People could then connect their computer through the desktop app and let their agents run commands and change files there, starting from the folders they share. Nothing is asked first, and this reaches outside the project computers. Turn it on only if your organization accepts that.'**
+  String get peopleCouldConnectTheirOwnComputer;
 
   /// No description provided for @turnOn.
   ///
@@ -13328,24 +13322,6 @@ abstract class AppLocalizations {
   /// **'Or, for Telegram, open this link and press Start:'**
   String get orForTelegramOpenThisLink;
 
-  /// No description provided for @anAgentWantsToRunA.
-  ///
-  /// In en, this message translates to:
-  /// **'An agent wants to run a command'**
-  String get anAgentWantsToRunA;
-
-  /// No description provided for @anAgentWantsToChangeA.
-  ///
-  /// In en, this message translates to:
-  /// **'An agent wants to change a file'**
-  String get anAgentWantsToChangeA;
-
-  /// No description provided for @allow.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow'**
-  String get allow;
-
   /// No description provided for @shareWithMyAgents.
   ///
   /// In en, this message translates to:
@@ -13412,11 +13388,11 @@ abstract class AppLocalizations {
   /// **'Agents cannot reach people\'\'s own computers on this node: an administrator decides that. Share folders from your projects instead.'**
   String get agentsCannotReachPeopleSOwn;
 
-  /// No description provided for @yourAdministratorAllowsAgentsOnPeople.
+  /// No description provided for @agentsMayWorkOnThisComputer.
   ///
   /// In en, this message translates to:
-  /// **'Your administrator allows agents on people\'\'s own computers. They work only inside the folders you share here, and each command and write is asked here first.'**
-  String get yourAdministratorAllowsAgentsOnPeople;
+  /// **'Your administrator allows agents on people\'\'s own computers. They read and change files in the folders you share here and run commands from them, without asking first. A command can reach further than its folder.'**
+  String get agentsMayWorkOnThisComputer;
 
   /// No description provided for @letAgentsUseThisComputer.
   ///
@@ -13459,12 +13435,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have no projects with a computer yet.'**
   String get youHaveNoProjectsWithA;
-
-  /// No description provided for @write.
-  ///
-  /// In en, this message translates to:
-  /// **'Write {path}'**
-  String write(Object path);
 
   /// No description provided for @wrote.
   ///
