@@ -3,7 +3,7 @@
 # set of native libraries (Flutter engine, Elpian VM, Godot, PDFium) instead of all
 # three, which is most of the size of a universal APK. Install the arm64-v8a one on
 # any recent phone; armeabi-v7a is for old 32-bit devices, x86_64 for emulators. The app reaches the server set by API_BASE_URL, compiled in with
-# --dart-define (see app/lib/src/shared/app_dependencies.dart).
+# --dart-define (see app/lib/src/core/network/node_config.dart).
 #
 # Build-time settings, each overridable without editing this file:
 #   API_BASE_URL         the run's input → repository variable API_BASE_URL → https://preview.decillionai.com

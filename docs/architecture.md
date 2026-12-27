@@ -5,7 +5,18 @@ a data side of services and repositories, a UI side of views and view models,
 and data that flows one way, from the data side to the screen. The UI side is
 split by feature, because there are many of them.
 
-The rules below are read from the imports by `app/test/architecture_test.dart`.
+It is made of Flutter's usual parts, one for each job:
+
+| Job | Library | Where to look |
+| --- | --- | --- |
+| State, and who needs what | [Riverpod 3](https://riverpod.dev) | [State](#state) |
+| States with several fields | [freezed](https://pub.dev/packages/freezed) | the same |
+| Changes on the server | one live connection to the node | [live.md](live.md) |
+| Requests | `http`, in `BuddyApiClient` | `core/network` |
+| What is kept for offline | `sembast` | [offline-cache.md](offline-cache.md) |
+| Rules for the code | `flutter_lints`, strict types, `dart format` | `app/analysis_options.yaml` |
+
+The rules below are read from the code by `app/test/architecture_test.dart`.
 A change that breaks one fails the tests with the line to look at.
 
 ## Layers
@@ -35,13 +46,11 @@ features/<name>/
 
 Only the folders a feature needs exist.
 
-* **A page shows and passes on.** What it knows and what it does belongs in a
-  view model, a `ChangeNotifier` in `<page>_model.dart` that can be tested
-  without a screen (`features/conversation/presentation/conversation.dart`,
-  `features/themes/presentation/studio/theme_studio_model.dart`). The page
-  listens to it, asks it to do things, and tells the person how it went.
-* **A model holds no widget** and no `BuildContext`; a page holds no answer of
-  the server.
+* **A page shows and passes on.** What it knows is in a provider, what it does is
+  a method of that provider's notifier. The page watches the one, calls the
+  other and tells the person how it went.
+* **A provider holds no widget** and no `BuildContext`, so it is tested without a
+  screen; a page holds no answer of the server.
 * **A feature uses only features before it** in the list of the architecture
   test, and no file needs one that needs it, so there are no circles. To open a
   page of a later feature it asks `AppRoutes`
@@ -54,6 +63,45 @@ Only the folders a feature needs exist.
 * **No file is longer than a thousand lines.** The engine and the list of all
   emoji are the exceptions.
 
+## State
+
+Everything that more than one widget needs, and everything that comes from the
+node, is in a provider. Nothing is handed from page to page, and there are no
+singletons.
+
+* **To read something**, write a `FutureProvider` in `features/<name>/data`
+  (`features/files/data/file_reads.dart`), or in `data/repositories` when several
+  features need it (`my_places.dart`). `.family` for one of many, `.autoDispose`
+  unless the app needs it all the time. Two pages that watch it share one request.
+* **To change something**, an `AsyncNotifier` with a method for each thing a
+  person can do (`features/posts/presentation/comments.dart`,
+  `data/repositories/notify_prefs.dart`). It shows the change at once, puts back
+  what was there when the node refuses, and throws, so that the page can say so.
+* **A page with several fields that change together** has a freezed state
+  (`features/conversation/presentation/conversation.dart`). Run
+  `dart run build_runner build` after changing one; the generated files are
+  committed.
+* **A list read page by page** is a `PagedNotifier` (`data/paged.dart`), and
+  `NearEnd` (`design/widgets/near_end.dart`) asks for the next page.
+* **What can change on the server** follows its topic:
+  `ref.follow({'members'}, space: id)`. No page asks again on a clock; see
+  [live.md](live.md).
+* **`setState` is for what only one widget knows**: what is typed, open, selected
+  or on its way ([Flutter's line between the two](https://docs.flutter.dev/data-and-backend/state-mgmt/ephemeral-vs-app)).
+  A widget that runs a program (a player, a web page, an app's frame) also owns
+  the program it loads.
+* **A `ChangeNotifier`** stays where one page or window makes it, owns it and ends
+  it (the board of a desk, a live call), and for the messengers, whose thousands
+  of chats are changed in place. The architecture test names them all.
+* **After an `await`**, a widget or a provider may be gone. Check `mounted` or
+  `ref.mounted` before `ref`, and take what must still be done (signing out,
+  taking an app back) from `ref` before the `await`.
+* **In a test**, `TestApp` (`test/support/test_app.dart`) is the app with a node
+  that is played.
+
+`context.read(provider)` is for functions that open something and have only a
+context. A widget uses `ref`.
+
 ## One place for each thing
 
 Look here before writing a new one:
@@ -65,6 +113,8 @@ Look here before writing a new one:
 | A row, card, section, empty page | `design/widgets/page_parts.dart`, `row_parts.dart` |
 | A sheet, a dialog, a menu | `showAppSheet`, `showAppDialog`, `showAppMenu` |
 | A size of a file, "5 minutes ago", 12.4K | `core/utils/format_bytes.dart`, `agoOf`, `shortCount` |
+| Telling the person something | `say(…)` in a page, `context.showMessage(…)` elsewhere |
+| The next page of a list | `PagedNotifier`, `NearEnd` |
 | Digits of the language | `localDigits(context, …)`, `appDigits(…)` |
 | Text in both languages | the `.arb` files; `inlineText` and `inLanguage` for one that is said once |
 
@@ -78,10 +128,16 @@ Look here before writing a new one:
   replaced. No `new_`, `v2`, `helper` or `manager`.
 * A comment says why. What the code does, the code says.
 * No made-up data outside the tests: what the server does not tell is not shown.
+* `dart format` with the width of `app/analysis_options.yaml`, and an analyzer
+  that says nothing. `.git-blame-ignore-revs` names the commit that only formatted.
 * A rule worth having is a test. These docs say why it is there.
 
 ## Not there yet
 
-About 229 places in the pages still call a service themselves instead of
-through a view model. They work and are tested as they are. The architecture test
-holds their number: it may only go down, so move one when you change its page.
+* 222 places in the pages still call a service themselves, nearly all of them
+  the answer to a button. They work and are tested as they are. The architecture
+  test holds their number: it may only go down, so move one when you change its
+  page.
+* Pages are opened with `Navigator` through `AppRoutes`, not with go_router: the
+  app opens most pages beside or above others, which a list of addresses does
+  not describe.

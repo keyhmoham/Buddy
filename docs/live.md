@@ -1,0 +1,49 @@
+# The live connection
+
+One open request carries everything that changes on the node
+(`LiveConnection`, `core/live/live_connection.dart`). The node says *that*
+something changed; the app reads it again if someone is looking at it. The
+protocol and the list of topics are in `docs/live.md` of DecillionAIOS.
+
+A page in the background, a provider nobody watches and an app that is not on
+screen ask for nothing.
+
+## Following something
+
+```dart
+final spaceBotsProvider = FutureProvider.autoDispose.family<List<Bot>, String>((ref, space) {
+  ref.follow(const {'members'}, space: space);
+  return ref.watch(buddyServiceProvider).fetchSpaceBots(space);
+});
+```
+
+`follow` reads the provider again whenever the topic is announced. Something
+that does more than read a list again (a conversation, a call) uses a
+`LiveReader` (`core/live/live_reader.dart`) or listens to `liveProvider` itself.
+What is new on the node needs a topic there first.
+
+## When it does not connect
+
+| `LiveMode` | What happened | What the app does |
+| --- | --- | --- |
+| `streaming` | The node writes into one open answer | Nothing is asked |
+| `asking` | A proxy holds streams back: no first event within 8 s | One request at a time waits up to 25 s for the next change |
+| `unheard` | An older node, or no way through | Each follower reads again at the pace it names (`unheard:`, a minute unless it says so), and the connection is tried again |
+| `off` | Signed out, or in the background | Nothing |
+
+After a break the node sends what was missed; when it no longer knows, it sends
+`reset` and what is on screen is read again.
+
+It is a signed `POST` whose answer stays open, not a WebSocket: it passes every
+proxy a request passes, is signed like any request, and nothing has to be sent
+the other way.
+
+## What still asks on a clock
+
+A test lists them all (`app/test/architecture_test.dart`), with the reason:
+
+* "still here": a call, a computer someone is looking at;
+* the numbers and logs of the machine, while an admin has that page open;
+* other servers that announce nothing: a payment through Bale, a sign-in window
+  of another site;
+* clocks on the screen, which ask nothing.

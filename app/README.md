@@ -16,7 +16,7 @@ kind `tool`, served by the `tools` namespace.
 flutter pub get
 # point the app at your Buddy node:
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080
-# android emulator default: http://10.0.2.2:8080 (set in app_dependencies.dart)
+# android emulator default: http://10.0.2.2:8080 (set in core/network/node_config.dart)
 # optional: where the developer API answers, shown in Profile → Developer API
 flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8080 \
   --dart-define=DEVELOPER_API_BASE=https://api.example.com/v1
@@ -143,8 +143,8 @@ lib/src/
 ## Agent work in a room
 
 A room shows its agents' work in one place each (`features/conversation`, driven by
-`RoomWorkController` over `spaces.turn_log`, the `spaces.live` long poll and
-`spaces.agent_questions`):
+`roomWorkProvider` over `spaces.turn_log` and `spaces.agent_questions`, read again
+when the node says that the room's work changed: [`docs/live.md`](../docs/live.md)):
 
 * **in the thread** — below the last message, who is working and on what, or
   the answer being written as it comes, and how many requests wait;
@@ -160,7 +160,8 @@ A room shows its agents' work in one place each (`features/conversation`, driven
 ## Checks
 
 ```bash
-flutter analyze lib test
+dart format lib test e2e
+flutter analyze lib test e2e
 flutter test
 flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=same-origin
 ```
