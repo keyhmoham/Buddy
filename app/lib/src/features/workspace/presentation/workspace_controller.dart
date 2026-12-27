@@ -8,16 +8,18 @@ import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../domain/models/space.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/tool_avatar.dart';
+import '../../../core/live/live_connection.dart';
 
 /// Owns workspace session data and async loaders (spaces, rooms, bots,
 /// messages). UI (animations, dialogs, BuildContext) stays on the screen.
 class WorkspaceController extends ChangeNotifier {
-  WorkspaceController({
-    required this.dependencies,
+  WorkspaceController(
+    this._service, {
+    required this.live,
+    required this.accountId,
     required String initialWorkspace,
     this.initialSpaceId,
     this.initialRoom,
@@ -27,12 +29,11 @@ class WorkspaceController extends ChangeNotifier {
   }) : workspace = initialWorkspace,
        activeSpaceId = initialSpaceId ?? '',
        deskController = DeskController(
-         DeskApi.of(dependencies.service),
+         DeskApi.of(_service),
        );
 
   static const hallRoom = 'Hall room';
 
-  final AppDependencies dependencies;
 
   /// Preferred id when opening a space (chats list). Wins over name lookup.
   final String? initialSpaceId;
@@ -41,10 +42,12 @@ class WorkspaceController extends ChangeNotifier {
   final ValueChanged<String>? onWorkspaceChanged;
 
   /// Called when the gadgets edge manager should point at this workspace.
-  /// The screen supplies this so it can read [GadgetsScope] from context.
+  /// The screen supplies this which has the gadgets.
   final VoidCallback? onAttachGadgets;
 
-  BuddyService get _service => dependencies.service;
+  final BuddyService _service;
+  final LiveConnection live;
+  final String accountId;
 
   String workspace;
 
@@ -129,10 +132,9 @@ class WorkspaceController extends ChangeNotifier {
 
   bool get canManageTasks {
     final space = spaceFor(workspace);
-    final account = dependencies.sessionController.session?.accountId;
     return space != null &&
-        account != null &&
-        (space.isOwner || space.role == 'admin' || space.ownerId == account);
+        accountId.isNotEmpty &&
+        (space.isOwner || space.role == 'admin' || space.ownerId == accountId);
   }
 
   Workspace? spaceFor(String name) {

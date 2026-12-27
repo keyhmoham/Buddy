@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_facility_tabs.dart';
 
@@ -11,6 +9,7 @@ import '../../fake_buddy_service.dart';
 import '../../navigation.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_previews_tab.dart';
 import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_tab.dart';
+import '../../support/test_app.dart';
 
 /// Answers the facility tabs' actions and records what they sent.
 class _Service extends FakeBuddyService {
@@ -110,11 +109,13 @@ void main() {
         .clearAllTestValues(),
   );
 
-  Future<void> pumpTab(WidgetTester tester, Widget tab) async {
+  Future<void> pumpTab(WidgetTester tester, TestApp app, Widget tab) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Center(child: SizedBox(width: 210, height: 600, child: tab)),
+      app.wrap(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(child: SizedBox(width: 210, height: 600, child: tab)),
+          ),
         ),
       ),
     );
@@ -127,8 +128,8 @@ void main() {
     final service = _Service()..state = 'asleep';
     await pumpTab(
       tester,
+      TestApp(service),
       SpaceComputerTab(
-        dependencies: AppDependencies.withService(service),
         spaceId: FakeBuddyService.atlasId,
       ),
     );
@@ -164,8 +165,8 @@ void main() {
     final service = _Service()..state = 'asleep';
     await pumpTab(
       tester,
+      TestApp(service),
       SpaceComputerTab(
-        dependencies: AppDependencies.withService(service),
         spaceId: FakeBuddyService.atlasId,
       ),
     );
@@ -187,8 +188,8 @@ void main() {
     final service = _Service()..state = 'asleep';
     await pumpTab(
       tester,
+      TestApp(service),
       SpaceComputerTab(
-        dependencies: AppDependencies.withService(service),
         spaceId: FakeBuddyService.atlasId,
       ),
     );
@@ -217,9 +218,9 @@ void main() {
     final service = _Service();
     await pumpTab(
       tester,
+      TestApp(service),
       SpaceMemoryTab(
-        dependencies: AppDependencies.withService(service),
-        spaceId: FakeBuddyService.atlasId,
+                spaceId: FakeBuddyService.atlasId,
         agents: await service
             .fetchSpaceBots(FakeBuddyService.atlasId)
             .then((b) => b.where((x) => x.isAgent).toList()),
@@ -249,9 +250,9 @@ void main() {
   ) async {
     await pumpTab(
       tester,
+      TestApp(_Service()..state = 'asleep'),
       SpacePreviewsTab(
-        dependencies: AppDependencies.withService(_Service()..state = 'asleep'),
-        spaceId: FakeBuddyService.atlasId,
+                spaceId: FakeBuddyService.atlasId,
       ),
     );
     expect(find.text('Publish a port'), findsOneWidget);
@@ -275,7 +276,7 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(_Service())),
+      TestApp(_Service()).app,
     );
     await tester.pumpAndSettle();
     await openSpaceRoom(tester);

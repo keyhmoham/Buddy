@@ -9,7 +9,6 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/messenger_find.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import '../../messengers/presentation/found/network_search.dart';
@@ -24,13 +23,11 @@ class ExploreResults extends StatefulWidget {
   const ExploreResults({
     super.key,
     required this.controller,
-    required this.dependencies,
     required this.onAsk,
     this.onOpenSpace,
   });
 
   final ExploreSearchController controller;
-  final AppDependencies dependencies;
   final ValueChanged<String> onAsk;
   final ValueChanged<String>? onOpenSpace;
 
@@ -48,7 +45,7 @@ class _ExploreResultsState extends State<ExploreResults> {
   NetworkSearch? get net => c.network;
   FoundActions? _found;
   FoundActions get _actions =>
-      _found ??= foundActions(widget.dependencies, net!);
+      _found ??= foundActions(net!);
 
   bool get _all => c.scope == ExploreScope.all;
 
@@ -331,7 +328,6 @@ class _ExploreResultsState extends State<ExploreResults> {
           child: SearchNetworksRow(
             query: q,
             search: net!,
-            dependencies: widget.dependencies,
           ),
         ),
       );
@@ -523,7 +519,6 @@ class _ExploreResultsState extends State<ExploreResults> {
     _ => HitRow(
       hit: a as ExploreHit,
       query: q,
-      dependencies: widget.dependencies,
       controller: c,
       onOpenSpace: widget.onOpenSpace,
     ),

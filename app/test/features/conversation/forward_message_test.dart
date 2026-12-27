@@ -1,4 +1,3 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/uploaded_file.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/forward_message_sheet.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
@@ -7,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import '../../support/test_app.dart';
 
 class _Service extends FakeBuddyService {
   final sent = <({String space, String room, String body, List<String> files})>[];
@@ -70,19 +70,17 @@ void main() {
       ],
     );
 
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
       home: Scaffold(
         body: RoomChat(
           room: 'general',
           messages: [message],
-          me: '00000000000000010000000000000001',
-          dependencies: AppDependencies.withService(service),
-          spaceId: FakeBuddyService.atlasId,
+          me: '00000000000000010000000000000001', spaceId: FakeBuddyService.atlasId,
           roomId: 'a1',
           bare: true,
         ),
       ),
-    ));
+    )));
     await tester.pumpAndSettle();
 
     await tester.longPress(find.text('Ship the charts'));
@@ -112,13 +110,11 @@ void main() {
 
   testWidgets('forward sheet can target a project room', (tester) async {
     final service = _Service();
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
-            onPressed: () => showForwardMessageSheet(context,
-                dependencies: AppDependencies.withService(service),
-                message: _msg(),
+            onPressed: () => showForwardMessageSheet(context, message: _msg(),
                 fromName: 'Sam',
                 excludeSpaceId: FakeBuddyService.directId,
                 excludeRoomId: 'd1'),
@@ -126,7 +122,7 @@ void main() {
           ),
         ),
       ),
-    ));
+    )));
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 

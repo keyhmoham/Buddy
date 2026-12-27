@@ -2,7 +2,7 @@ part of '../workspace_screen.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _WorkspaceScreenBase extends State<WorkspaceScreen>
+abstract class _WorkspaceScreenBase extends ConsumerState<WorkspaceScreen>
     with SingleTickerProviderStateMixin {
   final scaffoldKey = GlobalKey<ScaffoldState>();
 

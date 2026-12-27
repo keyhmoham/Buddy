@@ -33,14 +33,13 @@ mixin _RoomChatPeople on _RoomChatBase {
 
   /// What a tap on a face does: what the host says, or in Decillion's own chats the profile of who wrote.
   void Function(RoomMessage m)? get _avatarTap {
-    final deps = widget.dependencies;
     // A host that brings its own message actions has other people than Decillion's in its chat.
-    if (widget.onAvatarTap != null || widget.actions != null || deps == null) return widget.onAvatarTap;
+    if (widget.onAvatarTap != null || widget.actions != null) return widget.onAvatarTap;
     return (m) {
       final agent = _agentBotOf(m);
       unawaited(agent != null
-          ? AppRoutes.current.openEntityProfile(context, deps, section: 'Agents', title: agent.name, id: agent.id)
-          : AppRoutes.current.openAccountProfile(context, deps, accountId: m.senderId, handle: _senderOf(m).name));
+          ? AppRoutes.current.openEntityProfile(context, section: 'Agents', title: agent.name, id: agent.id)
+          : AppRoutes.current.openAccountProfile(context, accountId: m.senderId, handle: _senderOf(m).name));
     };
   }
 

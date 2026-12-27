@@ -1,4 +1,4 @@
-import '../../../data/services/session_controller.dart';
+import '../../../data/services/session.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../shared/profile/profile_model.dart';
 import 'author_posts.dart';
@@ -6,11 +6,11 @@ import 'author_posts.dart';
 /// The signed-in person's own profile: who they say they are, what they have
 /// and what they wrote.
 class MyProfileModel extends ProfileModel with AuthorPosts {
-  MyProfileModel({required this.service, required this.session});
+  MyProfileModel({required this.service, required this.session, required this.accountId, required this.handle});
 
   @override
   final BuddyService service;
-  final SessionController session;
+  final SessionNotifier session;
 
   String displayName = '';
   String bio = '';
@@ -20,8 +20,8 @@ class MyProfileModel extends ProfileModel with AuthorPosts {
 
   bool _read = false;
 
-  String get accountId => session.session?.accountId ?? '';
-  String get handle => session.session?.handle ?? 'guest';
+  final String accountId;
+  final String handle;
   String get name => displayName.isEmpty ? handle : displayName;
 
   @override

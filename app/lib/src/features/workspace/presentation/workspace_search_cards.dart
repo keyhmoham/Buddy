@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/buddy_service.dart';
@@ -11,7 +12,6 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/files/file_types.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
 import '../../../shared/widgets/avatar.dart';
@@ -21,23 +21,22 @@ import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'profile/entity_profile.dart';
 import '../../../core/l10n/when.dart';
+import '../../../data/providers.dart';
 
 /// A post found by search, in full as the feed shows it; liking it here
 /// likes it.
-class SearchPostCard extends StatefulWidget {
+class SearchPostCard extends ConsumerStatefulWidget {
   const SearchPostCard({
     super.key,
     required this.post,
-    required this.dependencies,
   });
   final SocialPost post;
-  final AppDependencies dependencies;
 
   @override
-  State<SearchPostCard> createState() => _SearchPostCardState();
+  ConsumerState<SearchPostCard> createState() => _SearchPostCardState();
 }
 
-class _SearchPostCardState extends State<SearchPostCard> {
+class _SearchPostCardState extends ConsumerState<SearchPostCard> {
   late SocialPost _post = widget.post;
   bool _deleted = false;
 
@@ -52,9 +51,9 @@ class _SearchPostCardState extends State<SearchPostCard> {
     );
     try {
       if (liked) {
-        await widget.dependencies.service.likePost(was.id);
+        await ref.read(buddyServiceProvider).likePost(was.id);
       } else {
-        await widget.dependencies.service.unlikePost(was.id);
+        await ref.read(buddyServiceProvider).unlikePost(was.id);
       }
     } catch (_) {
       if (!mounted) return;
@@ -67,7 +66,6 @@ class _SearchPostCardState extends State<SearchPostCard> {
       ? const SizedBox.shrink()
       : FeedPostCard(
           post: feedPostFromServer(_post),
-          dependencies: widget.dependencies,
           onToggleLike: _toggleLike,
           onEdited: (body) => setState(
             () => _post = _post.copyWith(body: body, editedAt: DateTime.now()),
@@ -175,7 +173,6 @@ class SearchResultCard extends StatelessWidget {
     this.onOpen,
     this.spaceId = '',
     this.avatar = '',
-    this.dependencies,
   });
   final String section, title;
 
@@ -190,14 +187,12 @@ class SearchResultCard extends StatelessWidget {
   final VoidCallback? onOpen;
   final int index;
   final String spaceId;
-  final AppDependencies? dependencies;
 
   VoidCallback? _open(BuildContext context) => feed
       ? onOpen
       : _hasProfile
       ? () => openEntityProfile(
           context,
-          dependencies,
           section: section,
           title: title,
           spaceId: spaceId,
@@ -292,9 +287,8 @@ class SearchResultCard extends StatelessWidget {
 
 /// A post found by the feed's search, rendered in full.
 class PostPreview extends StatelessWidget {
-  const PostPreview({required this.post, this.dependencies});
+  const PostPreview({required this.post});
   final SocialPost post;
-  final AppDependencies? dependencies;
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -328,8 +322,8 @@ class PostPreview extends StatelessWidget {
               style: TextStyle(fontSize: context.text.body, height: 1.45),
               child: RichPostContent(
                 post.body,
-                headers: dependencies?.service.authHeaders() ?? const {},
-                resolveUrl: dependencies?.service.resolveContentUrl,
+                headers: context.read(buddyServiceProvider).authHeaders(),
+                resolveUrl: context.read(buddyServiceProvider).resolveContentUrl,
               ),
             ),
           ),

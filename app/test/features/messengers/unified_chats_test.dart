@@ -27,7 +27,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final d = fakeDeps(messenger: api);
-    await tester.pumpWidget(themedHost(themePacks.first, dark, MessengerPanel(dependencies: d, embedded: true)));
+    await tester.pumpWidget(d.wrap(themedHost(themePacks.first, dark, MessengerPanel(embedded: true))));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
   }
@@ -100,11 +100,11 @@ void main() {
     addTearDown(tester.view.reset);
     final d = fakeDeps(messenger: api);
     // The Chats tab has a navigator of its own (the home shell's tabs do); the app's root is outside it.
-    await tester.pumpWidget(themedHost(
+    await tester.pumpWidget(d.wrap(themedHost(
       themePacks.first,
       false,
-      Scaffold(body: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => MessengerPanel(dependencies: d, embedded: true)))),
-    ));
+      Scaffold(body: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => MessengerPanel(embedded: true)))),
+    )));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Dana Whitfield'));
@@ -125,11 +125,11 @@ void main() {
     addTearDown(tester.view.reset);
     final d = fakeDeps(messenger: api);
     final workspaces = <String>[];
-    await tester.pumpWidget(themedHost(
+    await tester.pumpWidget(d.wrap(themedHost(
       themePacks.first,
       false,
-      ChatsPage(dependencies: d, onOpenSpaceRoom: (id, name, room, roomId) => workspaces.add(id), onOpenWorkspace: workspaces.add),
-    ));
+      ChatsPage(onOpenSpaceRoom: (id, name, room, roomId) => workspaces.add(id), onOpenWorkspace: workspaces.add),
+    )));
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Select a chat'), findsOneWidget);

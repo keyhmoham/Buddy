@@ -15,8 +15,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     _routinesFirst?.cancel();
     _routinesFirst = null;
     final chrome = widget.chrome;
-    final service = widget.dependencies?.service;
-    if (chrome == null || service == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
+    if (chrome == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
     chrome.roomKey = _roomKey;
     chrome.setPresence(routines: _routinesSeen[_roomKey] ?? 0, quiet: true);
     _routinesFirst = Timer(const Duration(seconds: 2), () {
@@ -27,8 +26,8 @@ mixin _RoomChatAgentWork on _RoomChatBase {
 
   Future<void> _checkRoutines() async {
     final chrome = widget.chrome;
-    final service = widget.dependencies?.service;
-    if (chrome == null || service == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
+    final service = ref.read(buddyServiceProvider);
+    if (chrome == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) return;
     final key = _roomKey;
     try {
       final list = await service.fetchRoutines(widget.spaceId, roomId: widget.roomId);
@@ -45,9 +44,9 @@ mixin _RoomChatAgentWork on _RoomChatBase {
     _work = null;
     _wasBusy = false;
     widget.chrome?.setPresence(work: false, workStamp: 0, quiet: true);
-    final service = widget.dependencies?.service;
+    final service = ref.read(buddyServiceProvider);
     _followRoutines();
-    if (service == null || widget.spaceId.isEmpty || widget.roomId.isEmpty) {
+    if (widget.spaceId.isEmpty || widget.roomId.isEmpty) {
       return;
     }
     _work =
@@ -191,12 +190,11 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   /// room tools as buttons and the host's actions; when not, the tools fold
   /// into one menu.
   @override
-  bool _roomToolsFit(AppDependencies? deps, double width) {
+  bool _roomToolsFit(double width) {
     const avatar = 42 + 12, title = 110, tool = 44.0, action = 40.0;
     final threads =
         widget.threadRoomId.isNotEmpty &&
-        widget.onThread != null &&
-        deps != null;
+        widget.onThread != null;
     final needed =
         avatar +
         title +
@@ -210,18 +208,17 @@ mixin _RoomChatAgentWork on _RoomChatBase {
   /// routines. A narrow header (a phone) folds them into one menu, so the
   /// title keeps its room and nothing runs past the edge.
   @override
-  List<Widget> _roomTools(AppDependencies? deps, {required bool compact}) {
+  List<Widget> _roomTools({required bool compact}) {
     final threads =
         widget.threadRoomId.isNotEmpty &&
-        widget.onThread != null &&
-        deps != null;
+        widget.onThread != null;
     final threadsLabel = widget.threadTitle.isEmpty
         ? context.l10n.threads
         : context.l10n.threadsIn(widget.threadTitle);
     Future<void> openThreads() async {
       final picked = await showRoomThreads(
         context,
-        service: deps!.service,
+        service: ref.read(buddyServiceProvider),
         spaceId: widget.spaceId,
         roomId: widget.threadRoomId,
         currentId: widget.roomId,
@@ -236,15 +233,9 @@ mixin _RoomChatAgentWork on _RoomChatBase {
             _work!,
             onRunAgain: widget.onSend == null ? null : _runAgain,
           );
-    final openRoutines = deps == null
-        ? null
-        : () => showRoutinesSheet(
-            context,
-            deps,
-            widget.spaceId,
-            widget.roomId,
-            widget.room,
-          );
+    void openRoutines() => unawaited(
+      showRoutinesSheet(context, widget.spaceId, widget.roomId, widget.room),
+    );
 
     if (compact) {
       return [
@@ -274,8 +265,7 @@ mixin _RoomChatAgentWork on _RoomChatBase {
               ),
             ),
             PopupMenuItem(
-              value: openRoutines ?? () {},
-              enabled: openRoutines != null,
+              value: openRoutines,
               child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,

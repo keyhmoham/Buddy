@@ -13,7 +13,6 @@ import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_find.dart';
 import '../../../../domain/models/messenger_message.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../bridged_summary.dart';
 import '../mini_app/mini_app_page.dart';
@@ -26,8 +25,7 @@ import '../../../../domain/models/found_at.dart';
 /// What a tap on something found does: a post opens on its own, a chat of the person opens, a public chat is looked at
 /// first, a mini app starts, and everything else a network shows is drawn on a page of Buddy's own.
 class FoundActions {
-  const FoundActions(this.dependencies, this.search, {required this.page});
-  final AppDependencies dependencies;
+  const FoundActions(this.search, {required this.page});
   final NetworkSearch search;
 
   /// Draws the page of something found. Pages use these actions themselves,
@@ -179,14 +177,14 @@ class FoundActions {
     final net = networkName(f.source.platform);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(inlineText(context, 'Connect your $net account to do that.', 'برای این کار حساب $net خود را وصل کنید.')),
-      action: SnackBarAction(label: inlineText(context, 'Connect', 'اتصال'), onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context, dependencies)) : null),
+      action: SnackBarAction(label: inlineText(context, 'Connect', 'اتصال'), onPressed: () => context.mounted ? unawaited(AppRoutes.current.openMessengerSettings(context)) : null),
     ));
     return false;
   }
 
   /// A chat with the person of a page. Without an account on their network, connecting one comes first.
   Future<void> write(BuildContext context, FoundAt f) async {
-    if (f.source.login.isEmpty) return AppRoutes.current.openMessengerSettings(context, dependencies);
+    if (f.source.login.isEmpty) return AppRoutes.current.openMessengerSettings(context);
     try {
       final id = await _finder.startFound(f.source.platform, f.source.login, f.hit.id);
       if (context.mounted) await _openChat(context, id);
@@ -240,7 +238,7 @@ class FoundActions {
     await _show(context, chat);
   }
 
-  Future<void> _show(BuildContext context, BridgedChat chat) => AppRoutes.current.openChat(context, dependencies, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrlNow(chat.avatar) ?? ''));
+  Future<void> _show(BuildContext context, BridgedChat chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: _repo.api.mediaUrlNow(chat.avatar) ?? ''));
 
   /// Shows a public chat with a Join button where the composer goes.
   Future<void> _look(BuildContext context, FoundAt f, {String message = ''}) async {

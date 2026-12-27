@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/app_dependencies.dart';
 import 'admin_cards.dart';
 import 'admin_table.dart';
 import 'admin_widgets.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../data/providers.dart';
 
 /// Admin: what people asked their Buddy / chat assistant.
-Widget adminAILogPage(AppDependencies deps) => _Padded(_AILogPage(deps));
+Widget adminAILogPage() => _Padded(_AILogPage());
 
 /// Admin: site email templates + preview.
-Widget adminEmailTemplatesPage(AppDependencies deps) =>
-    _Padded(_EmailTemplatesPage(deps));
+Widget adminEmailTemplatesPage() =>
+    _Padded(_EmailTemplatesPage());
 
 class _Padded extends StatelessWidget {
   const _Padded(this.child);
@@ -37,14 +38,13 @@ class _Padded extends StatelessWidget {
   }
 }
 
-class _AILogPage extends StatefulWidget {
-  const _AILogPage(this.deps);
-  final AppDependencies deps;
+class _AILogPage extends ConsumerStatefulWidget {
+  const _AILogPage();
   @override
-  State<_AILogPage> createState() => _AILogPageState();
+  ConsumerState<_AILogPage> createState() => _AILogPageState();
 }
 
-class _AILogPageState extends State<_AILogPage> {
+class _AILogPageState extends ConsumerState<_AILogPage> {
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _rows = const [];
@@ -68,7 +68,7 @@ class _AILogPageState extends State<_AILogPage> {
       _error = null;
     });
     try {
-      final res = await widget.deps.service.adminAILog(body: {
+      final res = await ref.read(buddyServiceProvider).adminAILog(body: {
         if (_q.text.trim().isNotEmpty) 'q': _q.text.trim(),
         'limit': 50,
       });
@@ -189,14 +189,13 @@ class _AILogPageState extends State<_AILogPage> {
   }
 }
 
-class _EmailTemplatesPage extends StatefulWidget {
-  const _EmailTemplatesPage(this.deps);
-  final AppDependencies deps;
+class _EmailTemplatesPage extends ConsumerStatefulWidget {
+  const _EmailTemplatesPage();
   @override
-  State<_EmailTemplatesPage> createState() => _EmailTemplatesPageState();
+  ConsumerState<_EmailTemplatesPage> createState() => _EmailTemplatesPageState();
 }
 
-class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
+class _EmailTemplatesPageState extends ConsumerState<_EmailTemplatesPage> {
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _templates = const [];
@@ -213,7 +212,7 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
       _error = null;
     });
     try {
-      final res = await widget.deps.service.emailTemplates();
+      final res = await ref.read(buddyServiceProvider).emailTemplates();
       if (!mounted) return;
       final t = res['templates'];
       setState(() {
@@ -236,7 +235,7 @@ class _EmailTemplatesPageState extends State<_EmailTemplatesPage> {
 
   Future<void> _previewTemplate(String key, String title) async {
     try {
-      final res = await widget.deps.service.emailPreview(key);
+      final res = await ref.read(buddyServiceProvider).emailPreview(key);
       if (!mounted) return;
       final body =
           '${res['subject'] ?? key}\n\n${res['html'] ?? res['text'] ?? res['body'] ?? res}';

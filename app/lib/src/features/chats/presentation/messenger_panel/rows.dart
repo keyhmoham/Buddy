@@ -119,7 +119,7 @@ mixin _ChatListRows on _ChatListBase {
   /// A slim line under the header while a connected messenger's chats are still being read in:
   /// "Syncing WhatsApp · 34 chats". Gone as soon as every list has settled.
   Widget? _syncNotice() {
-    final repo = widget.dependencies.messengers;
+    final repo = ref.read(messengersProvider);
     if (repo == null || repo.available != true || !repo.anySyncing) return null;
     final names = <String>[];
     var chats = 0;

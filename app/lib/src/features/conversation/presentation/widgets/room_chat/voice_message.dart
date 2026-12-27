@@ -91,8 +91,7 @@ mixin _RoomChatVoiceMessage on _RoomChatBase {
 
   @override
   Future<void> _sendVoiceMessage() async {
-    final deps = widget.dependencies;
-    if (deps == null || _sending) return;
+    if (_sending) return;
     var file = _voiceFile;
     final recorder = _voiceRecorder;
     if (file == null && recorder != null && _voicePhase == 'recording') {

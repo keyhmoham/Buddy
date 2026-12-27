@@ -1,10 +1,10 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/features/gadgets/data/gadgets_api.dart';
-import 'package:buddy/src/features/gadgets/presentation/gadgets_controller.dart';
+import 'package:buddy/src/features/gadgets/presentation/gadgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 /// A node whose gadget list the test edits between refreshes.
 class _Node {
@@ -41,13 +41,13 @@ Map<String, dynamic> _gadget(
 
 void main() {
   late _Node node;
-  late AppDependencies deps;
-  late GadgetsController controller;
+  late TestApp deps;
+  late GadgetsNotifier gadgets;
 
   setUp(() {
     node = _Node();
-    deps = AppDependencies.withService(FakeBuddyService());
-    deps.sessionController.setSession(
+    deps = TestApp(FakeBuddyService(), overrides: [gadgetsApiProvider.overrideWithValue(node.api)]);
+    deps.signIn(
       const Session(
         accountId: 'me',
         handle: 'test',
@@ -56,17 +56,16 @@ void main() {
         publicKey: '',
       ),
     );
-    controller = GadgetsController(deps, api: node.api);
-    addTearDown(controller.dispose);
+    gadgets = deps.read(gadgetsProvider.notifier);
   });
 
-  GadgetMode modeOf(String id) => controller.layoutOf(id).mode;
+  GadgetMode modeOf(String id) => deps.read(gadgetsProvider).layoutOf(id).mode;
 
   test(
     'what already exists is restored docked, not thrown onto the screen',
     () async {
       node.gadgets.addAll([_gadget('old-universal'), _gadget('old-board')]);
-      await controller.refresh(force: true);
+      await gadgets.refresh(force: true);
 
       expect(modeOf('old-universal'), GadgetMode.docked);
       expect(modeOf('old-board'), GadgetMode.docked);
@@ -75,11 +74,11 @@ void main() {
 
   test('a gadget made while the person is here floats open', () async {
     node.gadgets.add(_gadget('old'));
-    await controller.refresh(force: true);
+    await gadgets.refresh(force: true);
 
     // The assistant makes one; the next poll finds it.
     node.gadgets.add(_gadget('tracker'));
-    await controller.refresh();
+    await gadgets.refresh();
 
     expect(modeOf('tracker'), GadgetMode.open);
     expect(modeOf('old'), GadgetMode.docked);
@@ -88,14 +87,14 @@ void main() {
   test(
     'a person who minimised a gadget keeps it minimised across polls',
     () async {
-      await controller.refresh(force: true);
+      await gadgets.refresh(force: true);
       node.gadgets.add(_gadget('tracker'));
-      await controller.refresh();
+      await gadgets.refresh();
       expect(modeOf('tracker'), GadgetMode.open);
 
-      controller.dock('tracker');
-      await controller.refresh();
-      await controller.refresh();
+      gadgets.dock('tracker');
+      await gadgets.refresh();
+      await gadgets.refresh();
 
       expect(modeOf('tracker'), GadgetMode.docked);
     },
@@ -105,27 +104,27 @@ void main() {
     'the first look at a space restores it; later gadgets of it float',
     () async {
       node.gadgets.add(_gadget('board', scope: 'space', space: 'atlas'));
-      await controller.refresh(force: true); // account only: space not asked
-      expect(controller.gadgets, isEmpty);
+      await gadgets.refresh(force: true); // account only: space not asked
+      expect(deps.read(gadgetsProvider).listed, isEmpty);
 
-      controller.attach(spaceId: 'atlas');
-      await controller.refresh(force: true);
+      gadgets.attach(spaceId: 'atlas');
+      await gadgets.refresh(force: true);
       expect(modeOf('board'), GadgetMode.docked);
 
       node.gadgets.add(_gadget('chart', scope: 'space', space: 'atlas'));
-      await controller.refresh();
+      await gadgets.refresh();
       expect(modeOf('chart'), GadgetMode.open);
     },
   );
 
   test('a space gadget that is its own page never floats', () async {
-    controller.attach(spaceId: 'atlas');
-    await controller.refresh(force: true);
+    gadgets.attach(spaceId: 'atlas');
+    await gadgets.refresh(force: true);
 
     node.gadgets.add(
       _gadget('report', scope: 'space', space: 'atlas', placement: 'page'),
     );
-    await controller.refresh();
+    await gadgets.refresh();
 
     expect(modeOf('report'), GadgetMode.docked);
   });
@@ -133,10 +132,10 @@ void main() {
   test(
     'a person signing in finds their gadgets restored, not newly arrived',
     () async {
-      await controller.refresh(force: true);
+      await gadgets.refresh(force: true);
       node.gadgets.add(_gadget('mine'));
 
-      deps.sessionController.setSession(
+      deps.signIn(
         const Session(
           accountId: 'someone-else',
           handle: 'other',
@@ -145,7 +144,7 @@ void main() {
           publicKey: '',
         ),
       );
-      await controller.refresh(force: true);
+      await gadgets.refresh(force: true);
 
       expect(modeOf('mine'), GadgetMode.docked);
     },

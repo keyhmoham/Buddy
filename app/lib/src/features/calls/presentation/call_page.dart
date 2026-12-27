@@ -1,293 +1,70 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
-import '../../../design/tokens/app_colors.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
-import '../../../shared/app_dependencies.dart';
-import 'call_service.dart';
-import 'rtc_session.dart';
+import '../domain/direct_call.dart';
+import 'call.dart';
 import '../../../design/widgets/corner_clip.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../data/providers.dart';
 
-/// Full-screen call UI: ringing / active / ended with WebRTC media when
-/// [CallService.mediaSupported].
-class CallPage extends StatefulWidget {
-  const CallPage({
-    super.key,
-    required this.dependencies,
-    required this.callId,
-    required this.peerLabel,
-    this.video = false,
-    this.incoming = false,
-    this.initialCall,
-    this.iceServers = const [],
-    this.alreadyAccepted = false,
-  });
+/// A call on the whole screen: ringing, talking, ended.
+class CallPage extends ConsumerWidget {
+  const CallPage({super.key, required this.call, this.incoming = false});
 
-  final AppDependencies dependencies;
-  final String callId;
-  final String peerLabel;
-  final bool video;
+  /// The call as it was started or answered.
+  final DirectCall call;
+
+  /// The other side called.
   final bool incoming;
-  final Map<String, dynamic>? initialCall;
-  final List<Map<String, dynamic>> iceServers;
 
-  /// True when Accept already ran (e.g. from [CallOverlay]).
-  final bool alreadyAccepted;
-
-  static Future<void> open(
-    BuildContext context, {
-    required AppDependencies dependencies,
-    required String callId,
-    required String peerLabel,
-    bool video = false,
-    bool incoming = false,
-    Map<String, dynamic>? initialCall,
-    List<Map<String, dynamic>> iceServers = const [],
-    bool alreadyAccepted = false,
-  }) {
-    return Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => CallPage(
-          dependencies: dependencies,
-          callId: callId,
-          peerLabel: peerLabel,
-          video: video,
-          incoming: incoming,
-          initialCall: initialCall,
-          iceServers: iceServers,
-          alreadyAccepted: alreadyAccepted,
+  static Future<void> open(BuildContext context, DirectCall call, {bool incoming = false}) =>
+      Navigator.of(context, rootNavigator: true).push(
+        MaterialPageRoute<void>(
+          fullscreenDialog: true,
+          builder: (_) => CallPage(call: call, incoming: incoming),
         ),
-      ),
-    );
-  }
+      );
+
+  static String _statusOf(BuildContext context, OpenCall open, {required bool media}) => switch (open.call.phase) {
+    CallPhase.ended =>
+      open.call.endReason.isEmpty ? context.l10n.callEnded : context.l10n.callEnded2(open.call.endReason),
+    CallPhase.ringing => context.l10n.calling,
+    CallPhase.active when !media => context.l10n.connectedSignalingOnlyOnThisPlatform,
+    CallPhase.active => switch (open.media) {
+      CallMedia.none || CallMedia.connecting =>
+        context.l10n.data(open.call.video ? 'Video connecting…' : 'Voice connecting…'),
+      CallMedia.connected => context.l10n.data(open.call.video ? 'Video connected' : 'Voice connected'),
+      CallMedia.unavailable => context.l10n.mediaUnavailable(open.trouble),
+      CallMedia.offerFailed =>
+        inlineText(context, 'Offer failed: ${open.trouble}', 'تماس برقرار نشد: ${open.trouble}'),
+      CallMedia.signalFailed => inlineText(context, 'Signal error: ${open.trouble}', 'خطای تماس: ${open.trouble}'),
+    },
+  };
 
   @override
-  State<CallPage> createState() => _CallPageState();
-}
-
-class _CallPageState extends State<CallPage> {
-  late final CallService _calls =
-      CallService(widget.dependencies.service);
-  Timer? _poll;
-  String _state = 'ringing';
-  String _status = 'Connecting…';
-  String _after = '';
-  bool _busy = false;
-  bool _mediaStarted = false;
-  bool _offerSent = false;
-  bool _answerSet = false;
-  final _seenSignals = <String>{};
-  List<Map<String, dynamic>> _iceServers = const [];
-  RtcSession? _rtc;
-  bool _muted = false;
-  bool _cameraOff = false;
-
-  bool get _isCaller => !widget.incoming;
-
-  @override
-  void initState() {
-    super.initState();
-    _iceServers = widget.iceServers;
-    final call = widget.initialCall;
-    if (call != null) {
-      _state = '${call['state'] ?? 'ringing'}';
-    }
-    if (widget.alreadyAccepted) {
-      _state = 'active';
-    }
-    _status = widget.incoming
-        ? (widget.video ? appL10n.data('Incoming video call') : appL10n.data('Incoming voice call'))
-        : context.l10n.calling;
-    final every = CallService.mediaSupported
-        ? const Duration(seconds: 1)
-        : const Duration(seconds: 2);
-    _poll = Timer.periodic(every, (_) => _tick());
-    unawaited(_tick());
-    if (widget.alreadyAccepted && CallService.mediaSupported) {
-      unawaited(_ensureMedia());
-    }
-  }
-
-  @override
-  void dispose() {
-    _poll?.cancel();
-    unawaited(_rtc?.dispose() ?? Future<void>.value());
-    _calls.dispose();
-    super.dispose();
-  }
-
-  Future<void> _ensureMedia() async {
-    if (_mediaStarted || !CallService.mediaSupported) return;
-    _mediaStarted = true;
-    final session = RtcSession(video: widget.video, iceServers: _iceServers);
-    session.onLocalSignal = (kind, payload) {
-      unawaited(_calls
-          .signal(widget.callId, kind: kind, payload: payload)
-          .then((_) {}, onError: (_) {}));
-    };
-    try {
-      await session.startLocal();
-      if (!mounted) {
-        await session.dispose();
-        return;
-      }
-      setState(() => _rtc = session);
-      if (_isCaller && _state == 'active') {
-        await _sendOffer();
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _status = context.l10n.mediaUnavailable(e);
-        });
-      }
-      await session.dispose();
-    }
-  }
-
-  Future<void> _sendOffer() async {
-    final rtc = _rtc;
-    if (rtc == null || _offerSent || !_isCaller) return;
-    _offerSent = true;
-    try {
-      final sdp = await rtc.createOffer();
-      await _calls.signal(widget.callId, kind: 'offer', payload: sdp);
-      if (mounted) setState(() => _status = appL10n.data('Connecting…'));
-    } catch (e) {
-      _offerSent = false;
-      if (mounted) setState(() => _status = inLanguage('Offer failed: $e', 'تماس برقرار نشد: $e'));
-    }
-  }
-
-  Future<void> _handleSignal(Map<dynamic, dynamic> signal) async {
-    final id = '${signal['id'] ?? ''}';
-    if (id.isNotEmpty) {
-      if (_seenSignals.contains(id)) return;
-      _seenSignals.add(id);
-      _after = id;
-    }
-    final kind = '${signal['kind'] ?? ''}';
-    final payload = '${signal['payload'] ?? ''}';
-    if (payload.isEmpty) return;
-    final rtc = _rtc;
-    if (rtc == null) return;
-    try {
-      switch (kind) {
-        case 'offer':
-          if (_isCaller) return;
-          final answer = await rtc.acceptOffer(payload);
-          await _calls.signal(widget.callId,
-              kind: 'answer', payload: answer);
-          if (mounted) {
-            setState(() => _status =
-                widget.video ? appL10n.data('Video connected') : appL10n.data('Voice connected'));
-          }
-        case 'answer':
-          if (!_isCaller || _answerSet) return;
-          _answerSet = true;
-          await rtc.setAnswer(payload);
-          if (mounted) {
-            setState(() => _status =
-                widget.video ? appL10n.data('Video connected') : appL10n.data('Voice connected'));
-          }
-        case 'ice':
-          await rtc.addIce(payload);
-      }
-    } catch (e) {
-      if (mounted) setState(() => _status = inLanguage('Signal error: $e', 'خطای تماس: $e'));
-    }
-  }
-
-  Future<void> _tick() async {
-    try {
-      final res = await _calls.poll(widget.callId, after: _after);
-      if (!mounted) return;
-      final servers = CallService.iceServersOf(res);
-      if (servers.isNotEmpty && _iceServers.isEmpty) {
-        _iceServers = servers;
-      }
-      final call = res['call'];
-      if (call is Map) {
-        final state = '${call['state'] ?? ''}';
-        if (state.isNotEmpty) _state = state;
-        if (state == 'ended') {
-          _status = call['end_reason'] == null
-              ? context.l10n.callEnded
-              : context.l10n.callEnded2("${call['end_reason']}");
-          _poll?.cancel();
-          await _rtc?.dispose();
-          _rtc = null;
-        } else if (state == 'active') {
-          if (CallService.mediaSupported) {
-            await _ensureMedia();
-            if (_isCaller) await _sendOffer();
-            final mediaStatuses = {
-              appL10n.data('Video connecting…'),
-              appL10n.data('Voice connecting…'),
-              appL10n.data('Video connected'),
-              appL10n.data('Voice connected'),
-            };
-            _status = mediaStatuses.contains(_status)
-                ? _status
-                : (widget.video ? appL10n.data('Video connecting…') : appL10n.data('Voice connecting…'));
-          } else {
-            _status = context.l10n.connectedSignalingOnlyOnThisPlatform;
-          }
-        }
-      }
-      final signals = res['signals'];
-      if (signals is List) {
-        for (final s in signals) {
-          if (s is Map) await _handleSignal(s);
-        }
-      }
-      setState(() {});
-    } catch (_) {}
-  }
-
-  Future<void> _run(Future<void> Function() action) async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      await action();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$e')));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _hangUp({required bool decline}) async {
-    try {
-      if (decline) {
-        await _calls.decline(widget.callId);
-      } else {
-        await _calls.end(widget.callId);
-      }
-    } finally {
-      await _rtc?.dispose();
-      _rtc = null;
-      if (mounted) Navigator.of(context).maybePop();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = callProvider((call: call, incoming: incoming));
+    final open = ref.watch(provider), does = ref.watch(provider.notifier);
+    final media = ref.watch(callMediaProvider) != null;
     final scheme = Theme.of(context).colorScheme;
-    final ended = _state == 'ended';
-    final ringing = _state == 'ringing';
-    final rtc = _rtc;
-    final remote = rtc?.remoteView;
-    final local = rtc?.localView;
+    final ended = open.call.phase == CallPhase.ended, talking = media && open.call.phase == CallPhase.active;
+    final status = _statusOf(context, open, media: media);
+    final remote = open.session?.remoteView, local = open.session?.localView;
+    Future<void> hangUp() async {
+      try {
+        await does.hangUp();
+      } catch (e) {
+        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+      }
+      if (context.mounted) await Navigator.of(context).maybePop();
+    }
+
+
     return Scaffold(
       backgroundColor: context.surfaceColor(SurfaceRole.page),
       body: SafeArea(
@@ -299,14 +76,12 @@ class _CallPageState extends State<CallPage> {
                 tooltip: context.l10n.close,
                 onPressed: ended
                     ? () => Navigator.of(context).maybePop()
-                    : () => _run(() => _hangUp(decline: false)),
+                    : hangUp,
                 icon: const Icon(AppIcons.close),
               ),
             ),
             Expanded(
-              child: widget.video &&
-                      CallService.mediaSupported &&
-                      _state == 'active'
+              child: call.video && talking
                   ? Stack(
                       fit: StackFit.expand,
                       children: [
@@ -315,7 +90,7 @@ class _CallPageState extends State<CallPage> {
                               ColoredBox(
                                 color: context.surfaceColor(SurfaceRole.inset),
                                 child: Center(
-                                  child: Text(_status,
+                                  child: Text(status,
                                       style: TextStyle(
                                           color: scheme.onSurfaceVariant)),
                                 ),
@@ -340,16 +115,16 @@ class _CallPageState extends State<CallPage> {
                   : Column(
                       children: [
                         const Spacer(),
-                        AppAvatar(widget.peerLabel, size: 96),
+                        AppAvatar(call.peerName, size: 96),
                         SizedBox(height: context.space(20)),
-                        Text(widget.peerLabel,
+                        Text(call.peerName,
                             style: TextStyle(
                                 fontSize: context.text.title, fontWeight: context.weight(700))),
                         SizedBox(height: context.space(8)),
-                        Text(_status,
+                        Text(status,
                             style: TextStyle(
                                 color: scheme.onSurfaceVariant)),
-                        if (!CallService.mediaSupported) ...[
+                        if (!media) ...[
                           SizedBox(height: context.space(12)),
                           Text(context.l10n.mediaRunsOnTheMobileDesktop,
                               style: TextStyle(
@@ -360,41 +135,33 @@ class _CallPageState extends State<CallPage> {
                       ],
                     ),
             ),
-            if (_state == 'active' && CallService.mediaSupported)
+            if (talking)
               Padding(
                 padding: context.insets(const EdgeInsets.only(bottom: 12)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _RoundAction(
-                      color: _muted
+                      color: open.muted
                           ? scheme.secondary
                           : context.surfaceColor(SurfaceRole.inset),
-                      icon: _muted
+                      icon: open.muted
                           ? AppIcons.micOff
                           : AppIcons.mic,
-                      label: _muted ? context.l10n.unmute : context.l10n.mute,
-                      onPressed: () async {
-                        final next = !_muted;
-                        await _rtc?.setMuted(next);
-                        setState(() => _muted = next);
-                      },
+                      label: open.muted ? context.l10n.unmute : context.l10n.mute,
+                      onPressed: () => does.mute(!open.muted),
                     ),
-                    if (widget.video) ...[
+                    if (call.video) ...[
                       SizedBox(width: context.space(24)),
                       _RoundAction(
-                        color: _cameraOff
+                        color: open.cameraOff
                             ? scheme.secondary
                             : context.surfaceColor(SurfaceRole.inset),
-                        icon: _cameraOff
+                        icon: open.cameraOff
                             ? AppIcons.videoOff
                             : AppIcons.video,
-                        label: _cameraOff ? context.l10n.camera : context.l10n.cameraOff,
-                        onPressed: () async {
-                          final next = !_cameraOff;
-                          await _rtc?.setCameraOff(next);
-                          setState(() => _cameraOff = next);
-                        },
+                        label: open.cameraOff ? context.l10n.camera : context.l10n.cameraOff,
+                        onPressed: () => does.cameraOff(!open.cameraOff),
                       ),
                     ],
                   ],
@@ -406,53 +173,11 @@ class _CallPageState extends State<CallPage> {
                   ? FilledButton(
                       onPressed: () => Navigator.of(context).maybePop(),
                       child: Text(context.l10n.done))
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (widget.incoming &&
-                            ringing &&
-                            !widget.alreadyAccepted) ...[
-                          _RoundAction(
-                            color: scheme.error,
-                            icon: AppIcons.phoneOff,
-                            label: context.l10n.decline,
-                            onPressed: _busy
-                                ? null
-                                : () => _run(() => _hangUp(decline: true)),
-                          ),
-                          SizedBox(width: context.space(36)),
-                          _RoundAction(
-                            color: AppColors.successOf(context),
-                            icon: AppIcons.phone,
-                            label: context.l10n.accept,
-                            onPressed: _busy
-                                ? null
-                                : () => _run(() async {
-                                      final res = await _calls
-                                          .accept(widget.callId);
-                                      final ice =
-                                          CallService.iceServersOf(res);
-                                      if (ice.isNotEmpty) {
-                                        _iceServers = ice;
-                                      }
-                                      setState(() {
-                                        _state = 'active';
-                                        _status = context.l10n.connected;
-                                      });
-                                      await _ensureMedia();
-                                    }),
-                          ),
-                        ] else
-                          _RoundAction(
-                            color: scheme.error,
-                            icon: AppIcons.phoneOff,
-                            label: context.l10n.end,
-                            onPressed: _busy
-                                ? null
-                                : () =>
-                                    _run(() => _hangUp(decline: false)),
-                          ),
-                      ],
+                  : _RoundAction(
+                      color: scheme.error,
+                      icon: AppIcons.phoneOff,
+                      label: context.l10n.end,
+                      onPressed: hangUp,
                     ),
             ),
           ],
@@ -498,34 +223,19 @@ class _RoundAction extends StatelessWidget {
   }
 }
 
-/// Starts a call to [peerId] and opens [CallPage].
+/// Calls [peerId] and shows the call.
 Future<void> startDirectCall(
-  BuildContext context,
-  AppDependencies dependencies, {
+  BuildContext context, {
   required String peerId,
   required String peerLabel,
   bool video = false,
 }) async {
   try {
-    final res =
-        await CallService(dependencies.service).start(peerId, video: video);
-    final call = res['call'];
-    if (call is! Map || !context.mounted) return;
-    final id = '${call['id'] ?? ''}';
-    if (id.isEmpty) return;
-    await CallPage.open(
-      context,
-      dependencies: dependencies,
-      callId: id,
-      peerLabel: peerLabel,
-      video: video,
-      initialCall: call.cast<String, dynamic>(),
-      iceServers: CallService.iceServersOf(res),
-    );
+    final call = DirectCall.read(await context.read(buddyServiceProvider).callStart(peerId, video: video));
+    if (call != null && context.mounted) await CallPage.open(context, call.calling(peerLabel));
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.callFailed(e))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.callFailed(e))));
     }
   }
 }

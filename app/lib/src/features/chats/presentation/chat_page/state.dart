@@ -2,15 +2,18 @@ part of '../chat_page.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _ChatPageBase extends State<ChatPage> {
+abstract class _ChatPageBase extends ConsumerState<ChatPage> {
   late final TextEditingController? _draft = widget.initialDraft.isEmpty
       ? null
       : TextEditingController(text: widget.initialDraft);
 
-  late final _model = ChatModel(widget.dependencies.service, widget.chat);
+  /// The chat as it is shown, and what the person can do in it.
+  late final _provider = conversationProvider(widget.chat);
+  Conversation get _talk => ref.read(_provider);
+  ConversationNotifier get _does => ref.read(_provider.notifier);
 
   late final DeskController _desk = DeskController(
-    DeskApi.of(widget.dependencies.service),
+    DeskApi.of(ref.read(buddyServiceProvider)),
   );
 
   /// 0 = Desk, 1 = Chat (same order as space mobile tabs).
@@ -39,7 +42,7 @@ abstract class _ChatPageBase extends State<ChatPage> {
   /// The chat keeps its state (scroll, draft) when the desk appears and it moves into a split pane or a tab.
   final _chatKey = GlobalKey(debugLabel: 'direct-chat-body');
 
-  ChatSummary get chat => _model.chat;
+  ChatSummary get chat => _talk.chat;
 
   bool get _showDualTabs;
   void _hideDesk();

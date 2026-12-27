@@ -11,7 +11,6 @@ import '../../../../design/widgets/page_parts.dart';
 import '../../../../design/widgets/page_tiles.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/messenger_find.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../chat/media_view.dart' show durationLabel;
 import '../network_mark.dart';
@@ -83,9 +82,8 @@ Future<bool> _agreeToRisk(BuildContext context, FindSource s) async =>
 
 /// Which networks are searched and for what, with the risky searches apart.
 class SourcesSheet extends StatelessWidget {
-  const SourcesSheet({super.key, required this.search, required this.dependencies});
+  const SourcesSheet({super.key, required this.search});
   final NetworkSearch search;
-  final AppDependencies dependencies;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -133,7 +131,7 @@ class SourcesSheet extends StatelessWidget {
                 onPressed: () {
                   final root = Navigator.of(context, rootNavigator: true).context;
                   Navigator.of(context).pop();
-                  unawaited(AppRoutes.current.openMessengerSettings(root, dependencies));
+                  unawaited(AppRoutes.current.openMessengerSettings(root));
                 },
               ),
             ]),

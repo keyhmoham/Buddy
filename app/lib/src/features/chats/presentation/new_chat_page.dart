@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
@@ -14,25 +15,24 @@ import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/messenger_group.dart';
 import '../../../domain/models/messenger_login.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../messengers/presentation/network_mark.dart';
 import '../../messengers/presentation/new_messenger_chat.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../../design/widgets/page_metrics.dart';
+import '../../../data/providers.dart';
 
 /// Picks who to start a direct chat with: a person or agent found by @handle,
 /// or one of the account's own agents. Pops with the chosen account id.
-class NewChatPage extends StatefulWidget {
-  const NewChatPage({required this.dependencies});
-  final AppDependencies dependencies;
+class NewChatPage extends ConsumerStatefulWidget {
+  const NewChatPage();
 
   @override
-  State<NewChatPage> createState() => _NewChatPageState();
+  ConsumerState<NewChatPage> createState() => _NewChatPageState();
 }
 
-class _NewChatPageState extends State<NewChatPage> {
+class _NewChatPageState extends ConsumerState<NewChatPage> {
   final _query = TextEditingController();
   List<AccountSummary> _results = const [];
   List<Bot> _foundAgents = const [];
@@ -45,7 +45,7 @@ class _NewChatPageState extends State<NewChatPage> {
   @override
   void initState() {
     super.initState();
-    widget.dependencies.service
+    ref.read(buddyServiceProvider)
         .fetchBots()
         .then((bots) {
           if (mounted)
@@ -83,12 +83,12 @@ class _NewChatPageState extends State<NewChatPage> {
       try {
         // People and agents are searched apart: users.search only ever
         // returns people, and apps are not chat partners.
-        final service = widget.dependencies.service;
+        final service = ref.read(buddyServiceProvider);
         final found = await service.searchUsers(q, limit: 12);
         final bots = await service
             .searchBots(q, kind: 'agent', limit: 12)
             .catchError((_) => <Map<String, dynamic>>[]);
-        final me = widget.dependencies.sessionController.session?.accountId;
+        final me = ref.read(sessionProvider).session?.accountId;
         final mine = {for (final b in _agents) b.id};
         final onNetworks = await _searchNetworks(q);
         if (mounted) {
@@ -117,7 +117,7 @@ class _NewChatPageState extends State<NewChatPage> {
   /// The networks the person can start a chat on.
   List<MessengerPlatform> get _networks => [
     for (final p
-        in widget.dependencies.messengers?.platforms ??
+        in ref.read(messengersProvider)?.platforms ??
             const <MessengerPlatform>[])
       if (p.startChat.supported && p.logins.isNotEmpty) p,
   ];
@@ -125,7 +125,7 @@ class _NewChatPageState extends State<NewChatPage> {
   Future<List<({MessengerPlatform platform, PersonRef who})>> _searchNetworks(
     String q,
   ) async {
-    final api = widget.dependencies.messengerApi;
+    final api = ref.read(messengerApiProvider);
     if (api == null || q.length < 2) return const [];
     final all = await Future.wait([
       for (final p in _networks)
@@ -173,7 +173,7 @@ class _NewChatPageState extends State<NewChatPage> {
         _PickRow(
           leading: RowAvatar(
             name: n.who.label,
-            url: widget.dependencies.messengerApi?.mediaUrlNow(n.who.avatar),
+            url: ref.read(messengerApiProvider)?.mediaUrlNow(n.who.avatar),
             network: n.platform.id,
           ),
           title: n.who.label,

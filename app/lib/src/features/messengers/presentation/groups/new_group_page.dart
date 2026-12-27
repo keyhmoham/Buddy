@@ -17,11 +17,11 @@ import '../../../../domain/models/gateway_exception.dart';
 import '../../../../domain/models/messenger.dart';
 import '../../../../domain/models/messenger_group.dart';
 import '../../../../domain/models/messenger_login.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../bridged_summary.dart';
 import '../chat/attachments.dart';
 import 'people_picker.dart';
 import '../../../../design/widgets/picture_pick.dart';
+import '../../../../data/providers.dart';
 
 /// Reads a picture for a group: from the system dialog; a test gives its own.
 typedef AvatarPicker = Future<PickedAttachment?> Function();
@@ -41,9 +41,9 @@ Future<PickedAttachment?> pickGroupPicture() async {
 ///
 /// With [onCreateSpace] the page is also where a Decillion room is made (the first choice of "where"): one form for a room
 /// and for a group on a network. The callback gets the name and does the creating; the page then closes with no chat.
-Future<ChatSummary?> promptNewGroup(BuildContext context, AppDependencies deps, {AvatarPicker? pickPicture, Future<bool> Function(String name)? onCreateSpace}) async {
-  final repo = deps.messengers;
-  final api = deps.messengerApi;
+Future<ChatSummary?> promptNewGroup(BuildContext context, {AvatarPicker? pickPicture, Future<bool> Function(String name)? onCreateSpace}) async {
+  final repo = context.read(messengersProvider);
+  final api = context.read(messengerApiProvider);
   if (repo == null || api == null) return null;
   await repo.refreshPlatforms();
   if (!context.mounted) return null;

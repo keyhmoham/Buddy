@@ -1,5 +1,3 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
-import 'package:buddy/src/data/services/session_controller.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
@@ -11,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../fake_buddy_service.dart';
 import 'fakes.dart';
+import '../../support/test_app.dart';
 
 /// The app's real theme around [child], as `theme_matrix_audit_test` builds it:
 /// a plain MaterialApp has a transparent bottom-sheet theme the app never uses
@@ -36,18 +35,17 @@ Widget themedHost(ThemePack pack, bool dark, Widget child) {
 
 List<ThemePack> get themePacks => DefaultThemePacks.all;
 
-/// The app's dependencies with a fake Decillion service and a fake messenger gateway.
-AppDependencies fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeBuddyService? svc}) {
+/// The app with a fake Decillion service and a fake messenger gateway.
+TestApp fakeDeps({FakeMessengerApi? messenger, FakeAgentApi? agents, FakeBuddyService? svc}) {
   final service = svc ?? FakeBuddyService();
   final api = messenger ?? FakeMessengerApi();
-  final d = AppDependencies(
-    sessionController: SessionController(service),
-    service: service,
+  final d = TestApp(
+    service,
     messengerApi: api,
     messengers: MessengerRepository(api, pollEvery: const Duration(hours: 1), messagePollEvery: const Duration(hours: 1)),
-    agentApi: agents ?? FakeAgentApi(),
+    agents: agents ?? FakeAgentApi(),
   );
-  d.sessionController.setSession(const Session(
+  d.signIn(const Session(
     accountId: '00000000000000010000000000000001',
     handle: 'test',
     token: 'x',

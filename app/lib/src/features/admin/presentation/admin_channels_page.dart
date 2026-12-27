@@ -12,9 +12,10 @@ import '../../assistant/presentation/assistant_common.dart';
 import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
+import '../../../data/providers.dart';
 
 class ChannelsAdmin extends AdminSettingsForm {
-  const ChannelsAdmin(super.deps);
+  const ChannelsAdmin();
   @override
   State<ChannelsAdmin> createState() => _ChannelsAdminState();
 }
@@ -60,7 +61,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
   @override
   Future<Map<String, dynamic>> fetch() async {
     final out = asJsonMap(
-      await widget.deps.service.invokeAction('channels', 'admin_get'),
+      await context.read(buddyServiceProvider).invokeAction('channels', 'admin_get'),
     );
     for (final p in _providers.keys) {
       final st = asJsonMap(out[p]);
@@ -83,7 +84,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
   @override
   Widget body(Map<String, dynamic> d) {
     final endpoints = asJsonMap(d['endpoints']);
-    final base = widget.deps.service.client.baseUrl;
+    final base = context.read(buddyServiceProvider).client.baseUrl;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -194,7 +195,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
 }
 
 class BrokersAdmin extends AdminSettingsForm {
-  const BrokersAdmin(super.deps);
+  const BrokersAdmin();
   @override
   State<BrokersAdmin> createState() => _BrokersAdminState();
 }

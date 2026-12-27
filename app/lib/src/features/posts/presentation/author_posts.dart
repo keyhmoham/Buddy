@@ -8,7 +8,6 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/post.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/profile/profile_model.dart';
 import '../domain/feed_post_mapper.dart';
 import 'feed_post_card.dart';
@@ -79,14 +78,12 @@ class AuthorPostList extends StatelessWidget {
   const AuthorPostList({
     super.key,
     required this.model,
-    required this.dependencies,
     required this.title,
     required this.none,
     this.hint = '',
     this.above,
   });
   final AuthorPosts model;
-  final AppDependencies dependencies;
   final String title;
 
   /// What it says when nothing was written, and [hint] what to do about it.
@@ -118,7 +115,6 @@ class AuthorPostList extends StatelessWidget {
           FeedPostCard(
             key: ValueKey('profile-post-${p.id}'),
             post: feedPostFromServer(p),
-            dependencies: dependencies,
             onToggleLike: () => model.toggleLike(p),
             onEdited: (body) => model.postEdited(p.id, body),
             onDeleted: () => model.postDeleted(p.id),

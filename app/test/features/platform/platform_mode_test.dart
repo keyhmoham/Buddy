@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/session_controller.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/core/platform/platform_mode.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
@@ -11,6 +9,7 @@ import 'package:buddy/src/features/tools/presentation/elpian_app/elpian_app_view
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 /// Records what each auth call sent and answers like the node.
 class _AuthClient extends BuddyApiClient {
@@ -134,11 +133,7 @@ void main() {
         {List<Map<String, dynamic>>? wakes}) async {
       final service = _PlatformService(info);
       if (wakes != null) service.wakes = wakes;
-      final deps = AppDependencies(
-        sessionController: SessionController(service),
-        service: service,
-      );
-      await tester.pumpWidget(MaterialApp(home: PlatformHome(dependencies: deps)));
+      await tester.pumpWidget(TestApp(service).wrap(MaterialApp(home: PlatformHome())));
       await tester.pump();
       return service;
     }

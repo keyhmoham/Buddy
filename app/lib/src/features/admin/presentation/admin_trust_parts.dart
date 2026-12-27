@@ -7,7 +7,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import 'admin_widgets.dart';
 
@@ -39,8 +38,7 @@ class Padded extends StatelessWidget {
 
 /// A settings form that loads once and saves with one action.
 abstract class AdminSettingsForm extends StatefulWidget {
-  const AdminSettingsForm(this.deps);
-  final AppDependencies deps;
+  const AdminSettingsForm();
 }
 
 abstract class AdminSettingsFormState<T extends AdminSettingsForm>
@@ -76,7 +74,7 @@ abstract class AdminSettingsFormState<T extends AdminSettingsForm>
     Map<String, dynamic> body, [
     String? done,
   ]) async {
-    final out = await runAction(context, widget.deps, ns, action, body, done);
+    final out = await runAction(context, ns, action, body, done);
     if (out != null) await reload();
     return out;
   }

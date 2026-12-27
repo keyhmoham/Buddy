@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -15,7 +16,6 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/profile.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'comment_states.dart';
@@ -24,6 +24,7 @@ import 'post_actions.dart';
 import 'share_post_parts.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/halo_ring_cache.dart';
+import '../../../data/providers.dart';
 
 /// Opens the comments of [post]: a centered modal on wide screens and a
 /// bottom sheet on phones. Readers like, reply to and report comments, their
@@ -32,13 +33,11 @@ import '../../../design/theme/halo_ring_cache.dart';
 /// changes.
 Future<void> showCommentsSheet(
   BuildContext context,
-  AppDependencies dependencies,
   FeedPost post, {
   ValueChanged<int>? onCount,
 }) => showAdaptivePanel<void>(
   context,
   CommentsSheet(
-    dependencies: dependencies,
     post: post,
     onCount: onCount,
     inBottomSheet: MediaQuery.sizeOf(context).width < Breakpoints.compact,
@@ -49,15 +48,13 @@ Future<void> showCommentsSheet(
   heightFactor: .92,
 );
 
-class CommentsSheet extends StatefulWidget {
+class CommentsSheet extends ConsumerStatefulWidget {
   const CommentsSheet({
     super.key,
-    required this.dependencies,
     required this.post,
     this.onCount,
     this.inBottomSheet = false,
   });
-  final AppDependencies dependencies;
   final FeedPost post;
   final ValueChanged<int>? onCount;
 
@@ -65,10 +62,10 @@ class CommentsSheet extends StatefulWidget {
   final bool inBottomSheet;
 
   @override
-  State<CommentsSheet> createState() => _CommentsSheetState();
+  ConsumerState<CommentsSheet> createState() => _CommentsSheetState();
 }
 
-class _CommentsSheetState extends State<CommentsSheet> {
+class _CommentsSheetState extends ConsumerState<CommentsSheet> {
   final _input = TextEditingController();
   final _focus = FocusNode();
   final _scroll = ScrollController();
@@ -86,9 +83,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
   UserProfile? _myProfile;
 
   String get _me =>
-      widget.dependencies.sessionController.session?.accountId ?? '';
+      ref.read(sessionProvider).session?.accountId ?? '';
   String get _myHandle =>
-      widget.dependencies.sessionController.session?.handle ?? '';
+      ref.read(sessionProvider).session?.handle ?? '';
   String get _postId => widget.post.serverId ?? '';
 
   @override
@@ -113,7 +110,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
       _error = null;
     });
     try {
-      final list = await widget.dependencies.service.fetchComments(_postId);
+      final list = await ref.read(buddyServiceProvider).fetchComments(_postId);
       if (!mounted) return;
       setState(() {
         _comments = list;
@@ -133,7 +130,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
   Future<void> _loadMe() async {
     if (_me.isEmpty) return;
     try {
-      final me = await widget.dependencies.service.fetchUserProfile(_me);
+      final me = await ref.read(buddyServiceProvider).fetchUserProfile(_me);
       if (!mounted) return;
       setState(() => _myProfile = me);
       unawaited(_resolveAuthors());
@@ -155,7 +152,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           c.authorId,
     }..remove('');
     if (missing.isEmpty) return;
-    final service = widget.dependencies.service;
+    final service = ref.read(buddyServiceProvider);
     final found = <String, UserProfile>{};
     await Future.wait([
       for (final id in missing)
@@ -204,7 +201,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     if (body.isEmpty || _sending || _postId.isEmpty) return;
     setState(() => _sending = true);
     try {
-      final id = await widget.dependencies.service.commentPost(_postId, body);
+      final id = await ref.read(buddyServiceProvider).commentPost(_postId, body);
       if (!mounted) return;
       _input.clear();
       setState(() {
@@ -269,9 +266,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
     );
     try {
       if (liked) {
-        await widget.dependencies.service.unlikePost(c.id);
+        await ref.read(buddyServiceProvider).unlikePost(c.id);
       } else {
-        await widget.dependencies.service.likePost(c.id);
+        await ref.read(buddyServiceProvider).likePost(c.id);
       }
     } catch (_) {
       if (mounted) _replace(c.id, (_) => c);
@@ -306,7 +303,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     if (ok != true || !mounted) return;
     setState(() => _deleting.add(c.id));
     try {
-      await widget.dependencies.service.deletePost(c.id);
+      await ref.read(buddyServiceProvider).deletePost(c.id);
       if (!mounted) return;
       setState(() {
         _deleting.remove(c.id);
@@ -324,7 +321,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final report = await showReportPostDialog(context);
     if (report == null) return;
     try {
-      await widget.dependencies.service.reportPost(
+      await ref.read(buddyServiceProvider).reportPost(
         c.id,
         reason: report.reason,
         note: report.note,
@@ -466,8 +463,8 @@ class _CommentsSheetState extends State<CommentsSheet> {
             mine: _me.isNotEmpty && c.authorId == _me,
             byPostAuthor: c.authorId == widget.post.authorId,
             busy: _deleting.contains(c.id),
-            headers: widget.dependencies.service.authHeaders(),
-            resolveUrl: widget.dependencies.service.resolveContentUrl,
+            headers: ref.read(buddyServiceProvider).authHeaders(),
+            resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
             onLike: () => _toggleLike(c),
             onReply: () => _replyTo(c),
             onCopy: () => _copy(c),
@@ -498,7 +495,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
           children: [
             Padding(
               padding: context.insets(const EdgeInsets.only(bottom: 4)),
-              child: AppAvatar(_myProfile?.name ?? _myHandle, size: 36, avatar: widget.dependencies.sessionController.avatar, identity: HaloRingCache.person(_me)),
+              child: AppAvatar(_myProfile?.name ?? _myHandle, size: 36, avatar: ref.read(sessionProvider).avatar, identity: HaloRingCache.person(_me)),
             ),
             SizedBox(width: context.space(10)),
             Expanded(

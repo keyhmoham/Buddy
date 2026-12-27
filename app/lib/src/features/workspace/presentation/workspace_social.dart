@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
@@ -9,32 +10,30 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/post.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/post_editor.dart';
 import '../../posts/domain/feed_post_mapper.dart';
 import '../../posts/presentation/feed_post_card.dart';
 import 'workspace_wallpaper.dart';
 import '../../../design/customization/app_style.dart';
+import '../../../data/providers.dart';
 
-class SocialFeed extends StatefulWidget {
+class SocialFeed extends ConsumerStatefulWidget {
   const SocialFeed({
     super.key,
     required this.workspace,
-    this.dependencies,
     this.spaceId = '',
     this.flat = false,
     this.topContentInset = 0,
   });
   final String workspace;
-  final AppDependencies? dependencies;
   final String spaceId;
   final bool flat;
   final double topContentInset;
   @override
-  State<SocialFeed> createState() => _SocialFeedState();
+  ConsumerState<SocialFeed> createState() => _SocialFeedState();
 }
 
-class _SocialFeedState extends State<SocialFeed> {
+class _SocialFeedState extends ConsumerState<SocialFeed> {
   static const _pageSize = 20;
   List<SocialPost> posts = [];
   bool loading = true;
@@ -79,16 +78,14 @@ class _SocialFeedState extends State<SocialFeed> {
 
   Future<void> _publish([String body = '']) async {
     final md = (body.isEmpty ? null : body) ?? '';
-    final deps = widget.dependencies;
     if (md.trim().isEmpty ||
         _publishing ||
-        deps == null ||
         widget.spaceId.isEmpty) {
       return;
     }
     setState(() => _publishing = true);
     try {
-      await deps.service.createPost(md.trim(), spaceId: widget.spaceId);
+      await ref.read(buddyServiceProvider).createPost(md.trim(), spaceId: widget.spaceId);
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -114,11 +111,6 @@ class _SocialFeedState extends State<SocialFeed> {
   }
 
   Future<void> _load({bool more = false}) async {
-    final deps = widget.dependencies;
-    if (deps == null) {
-      setState(() => loading = false);
-      return;
-    }
     // Spaces list is still resolving; keep the skeleton up.
     if (widget.spaceId.isEmpty) {
       if (!more && mounted) setState(() => loading = true);
@@ -134,7 +126,7 @@ class _SocialFeedState extends State<SocialFeed> {
     final spaceId = widget.spaceId;
     try {
       final offset = more ? _offset : 0;
-      final feed = await deps.service.fetchFeed(
+      final feed = await ref.read(buddyServiceProvider).fetchFeed(
         spaceId: spaceId,
         limit: _pageSize,
         offset: offset,
@@ -167,8 +159,7 @@ class _SocialFeedState extends State<SocialFeed> {
   }
 
   Future<void> _toggleLike(SocialPost post) async {
-    final deps = widget.dependencies;
-    if (deps == null || post.id.isEmpty) return;
+    if (post.id.isEmpty) return;
     final index = posts.indexWhere((p) => p.id == post.id);
     if (index < 0) return;
     final liked = !post.likedByMe;
@@ -180,9 +171,9 @@ class _SocialFeedState extends State<SocialFeed> {
     });
     try {
       if (liked) {
-        await deps.service.likePost(post.id);
+        await ref.read(buddyServiceProvider).likePost(post.id);
       } else {
-        await deps.service.unlikePost(post.id);
+        await ref.read(buddyServiceProvider).unlikePost(post.id);
       }
     } catch (_) {
       if (!mounted) return;
@@ -241,15 +232,11 @@ class _SocialFeedState extends State<SocialFeed> {
         ),
       );
     } else {
-      final deps = widget.dependencies;
       postWidgets.addAll(
         posts.map(
-          (p) => deps == null
-              ? const SizedBox.shrink()
-              : FeedPostCard(
+          (p) => FeedPostCard(
                   key: ValueKey('space-post-${p.id}'),
                   post: feedPostFromServer(p),
-                  dependencies: deps,
                   onToggleLike: () => _toggleLike(p),
                   onEdited: (body) => _replace(
                     p.id,

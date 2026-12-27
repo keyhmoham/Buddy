@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/device_meta.dart';
@@ -15,34 +16,31 @@ import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_card.dart';
-import '../../../../shared/app_dependencies.dart';
+import '../../../../data/providers.dart';
 
 /// Settings → Active sessions: every place this account is signed in.
 Future<void> showDevicesPanel(
   BuildContext context,
-  AppDependencies dependencies,
 ) => showFloatingPanel(
   context,
-  DevicesPanel(dependencies: dependencies),
+  DevicesPanel(),
   maxWidth: 560,
 );
 
-class DevicesPanel extends StatefulWidget {
+class DevicesPanel extends ConsumerStatefulWidget {
   const DevicesPanel({
     super.key,
-    required this.dependencies,
     this.embedded = false,
   });
-  final AppDependencies dependencies;
 
   /// Draw the sessions in the settings page instead of a floating panel.
   final bool embedded;
 
   @override
-  State<DevicesPanel> createState() => _DevicesPanelState();
+  ConsumerState<DevicesPanel> createState() => _DevicesPanelState();
 }
 
-class _DevicesPanelState extends State<DevicesPanel> {
+class _DevicesPanelState extends ConsumerState<DevicesPanel> {
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -56,7 +54,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
 
   Future<void> _bootstrap() async {
     try {
-      await widget.dependencies.service.sessionUpdate(meta: thisDeviceMeta());
+      await ref.read(buddyServiceProvider).sessionUpdate(meta: thisDeviceMeta());
     } catch (_) {}
     await _load();
   }
@@ -67,7 +65,7 @@ class _DevicesPanelState extends State<DevicesPanel> {
       _error = null;
     });
     try {
-      final result = await widget.dependencies.service.sessionsList();
+      final result = await ref.read(buddyServiceProvider).sessionsList();
       if (!mounted) return;
       setState(() {
         _sessions = result.sessions;
@@ -85,14 +83,14 @@ class _DevicesPanelState extends State<DevicesPanel> {
   Future<void> _revoke({String? session, bool others = false}) async {
     setState(() => _busy = true);
     try {
-      await widget.dependencies.service.sessionRevoke(
+      await ref.read(buddyServiceProvider).sessionRevoke(
         session: session,
         others: others,
       );
       final revokedSelf =
           session != null && _sessions.any((s) => s.id == session && s.current);
       if (revokedSelf) {
-        await widget.dependencies.sessionController.logout();
+        await ref.read(sessionProvider.notifier).logout();
         if (mounted) Navigator.of(context).maybePop();
         return;
       }

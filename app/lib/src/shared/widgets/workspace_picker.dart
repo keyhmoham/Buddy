@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/inline_text.dart';
 import '../../core/l10n/l10n.dart';
@@ -18,8 +19,8 @@ import '../../design/widgets/sky_backdrop.dart';
 import '../../design/widgets/sky_ui.dart';
 import '../../design/widgets/soft_search_field.dart';
 import '../../domain/models/space.dart';
-import '../app_dependencies.dart';
 import 'avatar.dart';
+import '../../data/providers.dart';
 
 /// Workspace switcher dialog/sheet with a searchable grid of the user's real
 /// spaces. [dependencies] lists and creates spaces through the backend.
@@ -31,14 +32,13 @@ import 'avatar.dart';
 ///
 /// Visual language: celestial "sky portals" — soft atmospheric glow, a docked
 /// current workspace, and luminous portal tiles with name-hashed accents.
-class WorkspacePicker extends StatefulWidget {
+class WorkspacePicker extends ConsumerStatefulWidget {
   const WorkspacePicker({
     super.key,
     required this.current,
     required this.onPick,
     this.onOpenFeed,
     this.feedSelected = false,
-    this.dependencies,
     this.onSettings,
     this.embedded = false,
     this.inBottomSheet = false,
@@ -52,7 +52,6 @@ class WorkspacePicker extends StatefulWidget {
 
   /// The feed is open now: its tile is the selected one.
   final bool feedSelected;
-  final AppDependencies? dependencies;
   final void Function(Workspace space)? onSettings;
 
   /// Home-shell tab: no close, fills its parent.
@@ -64,10 +63,10 @@ class WorkspacePicker extends StatefulWidget {
   /// Compact chrome for a desktop side rail; leave false on mobile.
   final bool dense;
   @override
-  State<WorkspacePicker> createState() => _WorkspacePickerState();
+  ConsumerState<WorkspacePicker> createState() => _WorkspacePickerState();
 }
 
-class _WorkspacePickerState extends State<WorkspacePicker> {
+class _WorkspacePickerState extends ConsumerState<WorkspacePicker> {
   String query = '';
   List<Workspace> spaces = [];
   final Map<String, int> _roomCounts = {};
@@ -80,15 +79,13 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
   }
 
   Future<void> _load() async {
-    final deps = widget.dependencies;
-    if (deps == null) return;
     setState(() => loading = true);
     try {
-      final list = await deps.service.fetchSpaces();
+      final list = await ref.read(buddyServiceProvider).fetchSpaces();
       final counts = <String, int>{};
       for (final sp in list) {
         try {
-          final rooms = await deps.service.fetchRoomsForSpace(sp.id);
+          final rooms = await ref.read(buddyServiceProvider).fetchRoomsForSpace(sp.id);
           counts[sp.name] = rooms.length;
         } catch (_) {}
       }
@@ -106,10 +103,8 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
 
   /// The picture of the workspace called [name], if it has one.
   ImageProvider? _avatarOf(String name) {
-    final deps = widget.dependencies;
-    if (deps == null) return null;
     for (final sp in spaces) {
-      if (sp.name == name) return deps.service.avatarImage(sp.avatar);
+      if (sp.name == name) return ref.read(buddyServiceProvider).avatarImage(sp.avatar);
     }
     return null;
   }
@@ -123,9 +118,7 @@ class _WorkspacePickerState extends State<WorkspacePicker> {
   }
 
   Future<void> _create() async {
-    final deps = widget.dependencies;
-    if (deps == null) return;
-    final created = await promptCreateWorkspace(context, deps);
+    final created = await promptCreateWorkspace(context);
     if (created == null || !mounted) return;
     setState(() => spaces = [...spaces, created]);
     widget.onPick(created.name, spaceId: created.id);
@@ -720,7 +713,6 @@ class _DashedRRectPainter extends CustomPainter {
 /// failed (failure shows a snackbar).
 Future<Workspace?> promptCreateWorkspace(
   BuildContext context,
-  AppDependencies dependencies,
 ) async {
   final name = await showAppDialog<String>(
     context: context,
@@ -728,7 +720,7 @@ Future<Workspace?> promptCreateWorkspace(
   );
   if (name == null || name.trim().isEmpty || !context.mounted) return null;
   try {
-    return await dependencies.service.createSpace(name.trim(), '');
+    return await context.read(buddyServiceProvider).createSpace(name.trim(), '');
   } catch (e) {
     if (!context.mounted) return null;
     ScaffoldMessenger.of(

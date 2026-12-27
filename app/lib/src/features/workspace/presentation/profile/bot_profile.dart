@@ -10,7 +10,6 @@ import '../../../../design/widgets/page_metrics.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/sky_ui.dart';
 import '../../../../domain/models/profile.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
@@ -21,18 +20,17 @@ import '../workspace_format.dart';
 import 'bot_profile_model.dart';
 import 'direct_chat.dart';
 import '../../../../core/utils/capitalized.dart';
+import '../../../../data/providers.dart';
 
 /// An agent or an app.
 class BotProfilePage extends StatelessWidget {
   const BotProfilePage({
     super.key,
-    required this.dependencies,
     required this.isAgent,
     this.botId = '',
     this.name = '',
     this.spaceId = '',
   });
-  final AppDependencies dependencies;
   final bool isAgent;
   final String botId;
   final String name;
@@ -43,7 +41,7 @@ class BotProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ProfilePage<BotProfileModel>(
     create: () => BotProfileModel(
-      service: dependencies.service,
+      service: context.read(buddyServiceProvider),
       isAgent: isAgent,
       botId: botId,
       name: name,
@@ -74,7 +72,7 @@ class BotProfilePage extends StatelessWidget {
         ProfileCommands.message(
           context,
           idle
-              ? () => messageFromProfile(context, model, dependencies, b.id)
+              ? () => messageFromProfile(context, model, b.id)
               : null,
         ),
         if (model.canAdd)
@@ -139,7 +137,6 @@ class BotProfilePage extends StatelessWidget {
               : () => unawaited(
                   AppRoutes.current.openAccountProfile(
                     context,
-                    dependencies,
                     accountId: b.ownerId,
                     handle: b.ownerHandle,
                   ),
@@ -237,7 +234,7 @@ class BotProfilePage extends StatelessWidget {
     if (!added || b.kind != 'tool' || !context.mounted) return;
     await connectMcpToolIfNeeded(
       context,
-      dependencies.service,
+      context.read(buddyServiceProvider),
       botId: b.id,
       spaceId: spaceId,
       name: b.name,

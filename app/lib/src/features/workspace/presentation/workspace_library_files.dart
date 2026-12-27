@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/format_bytes.dart';
@@ -8,9 +9,9 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/panel_empty.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/library_presence.dart';
 import 'workspace_library_cards.dart';
+import '../../../data/providers.dart';
 
 class LibraryEmpty extends StatelessWidget {
   const LibraryEmpty({required this.icon, required this.message});
@@ -26,24 +27,22 @@ class LibraryEmpty extends StatelessWidget {
 }
 
 /// File-backed library content for the Docs/Links/GIFs/Media/Audio tabs.
-class LibraryFilesList extends StatefulWidget {
+class LibraryFilesList extends ConsumerStatefulWidget {
   const LibraryFilesList({
     required this.spaceId,
     required this.roomId,
     required this.kind,
     this.fileRevision = 0,
-    this.dependencies,
   });
   final String spaceId;
   final String roomId;
   final int kind;
   final int fileRevision;
-  final AppDependencies? dependencies;
   @override
-  State<LibraryFilesList> createState() => _LibraryFilesListState();
+  ConsumerState<LibraryFilesList> createState() => _LibraryFilesListState();
 }
 
-class _LibraryFilesListState extends State<LibraryFilesList> {
+class _LibraryFilesListState extends ConsumerState<LibraryFilesList> {
   static const _pageSize = 50;
   List<Map<String, dynamic>> _files = const [];
   bool _loading = true;
@@ -69,8 +68,7 @@ class _LibraryFilesListState extends State<LibraryFilesList> {
   }
 
   Future<void> _load({bool more = false}) async {
-    final deps = widget.dependencies;
-    if (deps == null || widget.spaceId.isEmpty) {
+    if (widget.spaceId.isEmpty) {
       setState(() {
         _files = const [];
         _loading = false;
@@ -85,7 +83,7 @@ class _LibraryFilesListState extends State<LibraryFilesList> {
     }
     try {
       final offset = more ? _offset : 0;
-      final all = await deps.service.fetchFiles(
+      final all = await ref.read(buddyServiceProvider).fetchFiles(
         widget.spaceId,
         roomId: widget.roomId,
         limit: _pageSize,

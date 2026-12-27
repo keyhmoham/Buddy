@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
 
+import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
+
 RoomMessage _msg(String id, String body) => RoomMessage(
       id: id,
       spaceId: 'space-1',
@@ -24,7 +27,7 @@ Future<ScrollController?> _controllerOf(WidgetTester tester) async {
 }
 
 Future<void> _open(WidgetTester tester, List<RoomMessage> messages) async {
-  await tester.pumpWidget(MaterialApp(
+  await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
     home: Scaffold(
       body: SizedBox(
         height: 400,
@@ -37,7 +40,7 @@ Future<void> _open(WidgetTester tester, List<RoomMessage> messages) async {
         ),
       ),
     ),
-  ));
+  )));
   await tester.pump();
 }
 
@@ -90,7 +93,7 @@ void main() {
 
   testWidgets('messages are already at the bottom on the first frame',
       (tester) async {
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
       home: Scaffold(
         body: SizedBox(
           height: 400,
@@ -103,7 +106,7 @@ void main() {
           ),
         ),
       ),
-    ));
+    )));
     final scroll = await _controllerOf(tester);
     expect(scroll, isNotNull);
     expect(scroll!.offset, closeTo(scroll.position.maxScrollExtent, 1));

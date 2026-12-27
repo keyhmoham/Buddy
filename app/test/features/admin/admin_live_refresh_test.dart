@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 import 'package:buddy/src/design/widgets/skeleton.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 /// Serves admin calls from [responses] and lets a test hold one action's
 /// reply open to observe the page while that panel is still refreshing.
@@ -50,8 +50,8 @@ void main() {
     final service = _LiveService()
       ..responses['admin.node_stats'] = _nodeStats(3)
       ..responses['admin.telemetry'] = _telemetry('first reading');
-    await tester.pumpWidget(MaterialApp(
-        home: AdminScreen(dependencies: AppDependencies.withService(service))));
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
+        home: AdminScreen())));
     await tester.pump();
     (tester.state(find.byType(AdminScreen)) as dynamic)
         .navigateToLabel('Node · Host');
@@ -89,8 +89,8 @@ void main() {
 
     final service = _FailingService()
       ..responses['admin.node_stats'] = _nodeStats(3);
-    await tester.pumpWidget(MaterialApp(
-        home: AdminScreen(dependencies: AppDependencies.withService(service))));
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
+        home: AdminScreen())));
     await tester.pump();
     (tester.state(find.byType(AdminScreen)) as dynamic)
         .navigateToLabel('Node · Host');

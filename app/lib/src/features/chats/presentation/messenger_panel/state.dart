@@ -2,7 +2,7 @@ part of '../messenger_panel.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _ChatListBase extends State<_ChatList> {
+abstract class _ChatListBase extends ConsumerState<_ChatList> {
   final _search = TextEditingController();
 
   /// Decillion's own chats and projects.
@@ -36,6 +36,7 @@ abstract class _ChatListBase extends State<_ChatList> {
   final _openSpaces = <String>{};
 
   bool _liveRetained = false;
+  MessengerRepository? _messengers;
 
   int _nativeSig = 0;
 

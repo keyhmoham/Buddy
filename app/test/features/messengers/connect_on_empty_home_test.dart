@@ -47,13 +47,11 @@ void main() {
       messenger: api,
       svc: noChats ? _NewAccountService() : FakeBuddyService(),
     );
-    await tester.pumpWidget(
-      themedHost(
+    await tester.pumpWidget(deps.wrap(themedHost(
         themePacks.first,
         false,
-        MessengerPanel(dependencies: deps, embedded: true),
-      ),
-    );
+        MessengerPanel(embedded: true),
+      )));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 300));
     }

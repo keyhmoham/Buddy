@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
@@ -15,12 +16,12 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../agents/presentation/agents_screen.dart';
 import 'market_dialogs.dart';
 import 'market_listing_row.dart';
 import '../../../design/widgets/page_metrics.dart';
+import '../../../data/providers.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
@@ -32,20 +33,17 @@ enum MarketTab { all, agents, apps, bots }
 /// Agents and apps: what others published, to add to a space, and the bots of
 /// the person's own. Publishing one of those, or making a new one, is behind
 /// the plus.
-class MarketScreen extends StatefulWidget {
+class MarketScreen extends ConsumerStatefulWidget {
   const MarketScreen({
     super.key,
-    required this.dependencies,
     this.tab = MarketTab.all,
   });
-
-  final AppDependencies dependencies;
 
   /// The tab it opens on.
   final MarketTab tab;
 
   @override
-  State<MarketScreen> createState() => _MarketScreenState();
+  ConsumerState<MarketScreen> createState() => _MarketScreenState();
 }
 
 /// Pagination state for one kind. Agents and apps page independently: one can
@@ -59,7 +57,7 @@ class _Feed {
   bool loadMoreFailed = false;
 }
 
-class _MarketScreenState extends State<MarketScreen> {
+class _MarketScreenState extends ConsumerState<MarketScreen> {
   static const _pageSize = 20;
 
   /// How many of a kind stand on the first tab.
@@ -99,7 +97,7 @@ class _MarketScreenState extends State<MarketScreen> {
   }
 
   Future<List<MarketListing>> _fetch(String type, String query, int offset) =>
-      widget.dependencies.service.fetchMarket(
+      ref.read(buddyServiceProvider).fetchMarket(
         type: type,
         query: query,
         limit: _pageSize,
@@ -108,7 +106,7 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Future<void> _loadMine() async {
     try {
-      final bots = await widget.dependencies.service.fetchBots();
+      final bots = await ref.read(buddyServiceProvider).fetchBots();
       if (mounted) setState(() => _mine = AgentsScreen.shownOf(bots));
     } catch (_) {
       // The Store stands without them; the Bots tab says what went wrong.
@@ -222,7 +220,7 @@ class _MarketScreenState extends State<MarketScreen> {
   Future<void> _publish() async {
     final published = await showAppForm<bool>(
       context,
-      PublishDialog(dependencies: widget.dependencies),
+      PublishDialog(),
     );
     if (published == true) await _load();
   }
@@ -324,7 +322,6 @@ class _MarketScreenState extends State<MarketScreen> {
     if (_tab == MarketTab.bots) {
       return AgentsScreen(
         key: _mineKey,
-        dependencies: widget.dependencies,
         query: search.text.trim(),
         padding: padding,
         onChanged: _loadMine,
@@ -384,7 +381,7 @@ class _MarketScreenState extends State<MarketScreen> {
         ListingRow(
           listing: item,
           onGet: () =>
-              addMarketListingToSpace(context, widget.dependencies, item),
+              addMarketListingToSpace(context, item),
         ),
     ],
   );

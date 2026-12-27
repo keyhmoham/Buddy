@@ -1,13 +1,13 @@
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/features/themes/presentation/themes_store_screen.dart';
 import 'package:buddy/src/features/store/presentation/market_screen.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 /// A tab of the Store by its name (a category chip can have the same one).
 Finder _tab(String name) => find.descendant(
@@ -17,15 +17,11 @@ Finder _tab(String name) => find.descendant(
 
 void main() {
   testWidgets('agents and apps can both be got', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
+    await tester.pumpWidget(TestApp(FakeBuddyService()).wrap(MaterialApp(
         home: Scaffold(
-          body: MarketScreen(
-            dependencies: AppDependencies.withService(FakeBuddyService()),
-          ),
+          body: MarketScreen(),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'a');
@@ -52,17 +48,15 @@ void main() {
 
   testWidgets('browse layout fits phone and desktop', (tester) async {
     final service = _CatalogService();
-    final deps = AppDependencies.withService(service);
+    final deps = TestApp(service);
     for (final size in [const Size(390, 844), const Size(1200, 900)]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
-      await tester.pumpWidget(
-        MaterialApp(
+      await tester.pumpWidget(deps.wrap(MaterialApp(
           home: Scaffold(
-            body: MarketScreen(dependencies: deps, tab: MarketTab.agents),
+            body: MarketScreen(tab: MarketTab.agents),
           ),
-        ),
-      );
+        )));
       await tester.pumpAndSettle();
       // One list of one kind of row: no banner, no charts, no refresh button.
       expect(find.byIcon(AppIcons.refreshCw), findsNothing);
@@ -70,13 +64,11 @@ void main() {
       expect(find.text('Studio 0'), findsNothing);
       expect(find.text('Get'), findsWidgets);
       expect(tester.takeException(), isNull);
-      await tester.pumpWidget(
-        MaterialApp(
+      await tester.pumpWidget(deps.wrap(MaterialApp(
           home: Scaffold(
-            body: ThemesStoreScreen(dependencies: deps),
+            body: ThemesStoreScreen(),
           ),
-        ),
-      );
+        )));
       await tester.pumpAndSettle();
       // One unified list: no "Included with Decillion" / "From the Store" split.
       expect(find.text('Included with Decillion'), findsNothing);
@@ -99,15 +91,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpWidget(
-      MaterialApp(
+    await tester.pumpWidget(TestApp(_CatalogService()).wrap(MaterialApp(
         home: Scaffold(
-          body: MarketScreen(
-            dependencies: AppDependencies.withService(_CatalogService()),
-          ),
+          body: MarketScreen(),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
     await tester.drag(
       find.byWidgetPredicate(
@@ -128,15 +116,11 @@ void main() {
     tester,
   ) async {
     final service = _CatalogService();
-    await tester.pumpWidget(
-      MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
         home: Scaffold(
-          body: MarketScreen(
-            dependencies: AppDependencies.withService(service),
-          ),
+          body: MarketScreen(),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Get').first);

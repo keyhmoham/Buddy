@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
@@ -13,6 +12,7 @@ import '../../fake_buddy_service.dart';
 import '../admin/admin_fixtures.dart' show loadFonts;
 import 'package:buddy/src/design/widgets/quiet_list.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import '../../support/test_app.dart';
 
 final _shots = Platform.environment['UI_SHOTS'];
 
@@ -191,8 +191,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final d = AppDependencies.withService(_RichService());
-    d.sessionController.setSession(
+    final d = TestApp(_RichService());
+    d.signIn(
       const Session(
         accountId: '00000000000000010000000000000001',
         handle: 'test',
@@ -202,16 +202,14 @@ void main() {
         homeSpaceId: FakeBuddyService.homeId,
       ),
     );
-    await tester.pumpWidget(
-      AppSettingsScope(
+    await tester.pumpWidget(d.wrap(AppSettingsScope(
         controller: AppSettingsController(),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
-          home: SettingsScreen(dependencies: d),
+          home: SettingsScreen(),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
 
     for (final label in [
@@ -253,8 +251,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final d = AppDependencies.withService(_RichService());
-    d.sessionController.setSession(
+    final d = TestApp(_RichService());
+    d.signIn(
       const Session(
         accountId: '00000000000000010000000000000001',
         handle: 'test',
@@ -264,16 +262,14 @@ void main() {
         homeSpaceId: FakeBuddyService.homeId,
       ),
     );
-    await tester.pumpWidget(
-      AppSettingsScope(
+    await tester.pumpWidget(d.wrap(AppSettingsScope(
         controller: AppSettingsController(),
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF6750A4)),
-          home: SettingsScreen(dependencies: d),
+          home: SettingsScreen(),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
   }
 

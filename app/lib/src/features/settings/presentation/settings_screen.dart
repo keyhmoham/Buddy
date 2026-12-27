@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/l10n/inline_text.dart';
@@ -27,7 +28,6 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
@@ -46,6 +46,7 @@ import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../account/presentation/account_area.dart';
 import '../../../design/widgets/accent_choices.dart';
+import '../../../data/providers.dart';
 
 part 'settings_screen/hub.dart';
 part 'settings_screen/panes.dart';
@@ -69,10 +70,9 @@ enum _SettingsPane {
   admin,
 }
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({
     super.key,
-    this.dependencies,
     this.openMessengers = false,
     this.embedded = false,
     this.topInset = 0,
@@ -86,9 +86,7 @@ class SettingsScreen extends StatefulWidget {
   /// One settings page on its own (Back leaves it): what a row of the
   /// embedded hub opens.
   const SettingsScreen._page(
-    this._only, {
-    this.dependencies,
-  }) : openMessengers = false,
+    this._only) : openMessengers = false,
        embedded = false,
        topInset = 0,
        bottomInset = 0,
@@ -97,7 +95,6 @@ class SettingsScreen extends StatefulWidget {
        paneTop = null,
        profileItems = const [];
 
-  final AppDependencies? dependencies;
 
   /// The phone You tab: the settings hub (account card + sectioned rows,
   /// plus Developer API and Log out) with no app bar of its own. Rows open
@@ -126,7 +123,7 @@ class SettingsScreen extends StatefulWidget {
   /// Opens straight on the Messengers page (connect / manage accounts).
   final bool openMessengers;
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends _SettingsScreenBase
@@ -157,7 +154,7 @@ class _SettingsScreenState extends _SettingsScreenBase
     final side = split
         ? AppLayout.gutterWidth
         : math.max(windowClass.margin, (width - 840) / 2);
-    final isAdmin = widget.dependencies?.sessionController.isAdmin ?? false;
+    final isAdmin = ref.watch(sessionProvider.select((s) => s.isAdmin));
 
     // Opened from a shortcut (the Connect messengers button) it is one page with a Back that leaves it, at any width:
     // the phone's page, not the whole Settings with its section list.

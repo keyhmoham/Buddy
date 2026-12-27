@@ -12,7 +12,7 @@ mixin _ChatListActions on _ChatListBase {
       if (pick != null) {
         pick(chat);
       } else {
-        await showChat(context, widget.dependencies, chat);
+        await showChat(context, chat);
       }
       return;
     }
@@ -30,7 +30,7 @@ mixin _ChatListActions on _ChatListBase {
       openRoom(chat.spaceId, chat.spaceName, chat.roomName, chat.roomId);
       return;
     }
-    await showChat(context, widget.dependencies, chat);
+    await showChat(context, chat);
     if (mounted) unawaited(_load());
   }
 
@@ -49,7 +49,7 @@ mixin _ChatListActions on _ChatListBase {
     Offset? at,
     BuildContext? anchor,
   }) async {
-    final repo = widget.dependencies.messengers;
+    final repo = ref.read(messengersProvider);
     final picked = await showAppPicker<String>(
       context: context,
       anchor: anchor,
@@ -144,13 +144,13 @@ mixin _ChatListActions on _ChatListBase {
   Future<void> _newChat() async {
     final picked = await Navigator.of(context).push<Object>(
       MaterialPageRoute<Object>(
-        builder: (_) => NewChatPage(dependencies: widget.dependencies),
+        builder: (_) => NewChatPage(),
       ),
     );
     if (picked == null || !mounted) return;
     // Someone on a connected messenger: the same list, a different way to start the chat.
     if (picked is NewChatPick) {
-      final chat = await startNetworkChat(context, widget.dependencies, picked);
+      final chat = await startNetworkChat(context, picked);
       if (chat != null && mounted) await _open(chat);
       return;
     }
@@ -174,7 +174,7 @@ mixin _ChatListActions on _ChatListBase {
     void Function(Workspace) made,
   ) async {
     try {
-      made(await widget.dependencies.service.createSpace(name, ''));
+      made(await ref.read(buddyServiceProvider).createSpace(name, ''));
       return true;
     } catch (e) {
       if (mounted)
@@ -240,15 +240,14 @@ mixin _ChatListActions on _ChatListBase {
       // One page for both: Decillion room first, then a group on each connected messenger that can make them.
       Workspace? room;
       // Without messengers there is nothing to choose: the room is made as before.
-      if (widget.dependencies.messengers == null ||
-          widget.dependencies.messengerApi == null) {
-        room = await promptCreateWorkspace(context, widget.dependencies);
+      if (ref.read(messengersProvider) == null ||
+          ref.read(messengerApiProvider) == null) {
+        room = await promptCreateWorkspace(context);
         if (room != null && mounted) await _openCreatedSpace(room);
         return;
       }
       final chat = await promptNewGroup(
         context,
-        widget.dependencies,
         onCreateSpace: (name) => _newSpaceNamed(name, (w) => room = w),
       );
       if (!mounted) return;

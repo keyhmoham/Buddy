@@ -2,21 +2,20 @@ import 'package:flutter/material.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import 'shared_folders_panel.dart';
 import 'project_folder_picker.dart';
+import '../../../data/providers.dart';
 
 /// Lets the person pick a folder of the current project's computer to attach
 /// to a message: it is shared with their own agents (read and write) and
 /// returned for the message to carry as "folder:<id>". Returns null when
 /// cancelled.
 Future<Map<String, dynamic>?> attachProjectFolder(
-    BuildContext context, AppDependencies deps,
-    {String initialSpace = ''}) async {
+    BuildContext context, {String initialSpace = ''}) async {
   var space = initialSpace;
   if (space.isEmpty) {
-    final spaces = await deps.service.fetchSpaces();
+    final spaces = await context.read(buddyServiceProvider).fetchSpaces();
     if (!context.mounted) return null;
     if (spaces.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -30,14 +29,13 @@ Future<Map<String, dynamic>?> attachProjectFolder(
     maxWidth: 480,
     maxHeight: 620,
     builder: (_) => ProjectFolderPicker(
-      dependencies: deps,
       space: space,
       onManage: (context) =>
-          openPanel(context, SharedFoldersPanel(dependencies: deps)),
+          openPanel(context, SharedFoldersPanel()),
     ),
   );
   if (picked == null || !context.mounted) return null;
-  final out = await runAction(context, deps, 'hostaccess', 'folder_share', picked);
+  final out = await runAction(context, 'hostaccess', 'folder_share', picked);
   final folder = asJsonMap(out?['folder']);
   return folder.isEmpty ? null : folder;
 }

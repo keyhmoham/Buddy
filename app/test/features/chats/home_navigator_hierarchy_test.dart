@@ -42,11 +42,11 @@ void main() {
     addTearDown(tester.view.reset);
     final deps = fakeDeps(messenger: api());
     // These flows start in the Chats tab; the home opens on the Assistant.
-    await tester.pumpWidget(themedHost(
+    await tester.pumpWidget(deps.wrap(themedHost(
       themePacks.first,
       false,
-      SearchFeedScreen(dependencies: deps, initialMobileTab: HomeMobileTab.chats),
-    ));
+      SearchFeedScreen(initialMobileTab: HomeMobileTab.chats),
+    )));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../../../domain/models/app_notification.dart';
+import '../../../domain/models/invitation.dart';
 import '../../../domain/models/space.dart';
 import 'auth_api.dart';
 import 'buddy_api.dart';
@@ -100,6 +101,18 @@ mixin SpacesApi on BuddyApi, AuthApi {
   Future<void> leaveSpace(String spaceId) async {
     await client.call('spaces', 'leave', body: {'space': spaceId});
   }
+
+  /// The spaces the person is asked into.
+  Future<List<Invitation>> fetchInvitations() async {
+    final answer = await actionMap('spaces', 'invitations_list');
+    return [
+      for (final j in answer['invitations'] as List? ?? const [])
+        if (j is Map) Invitation.fromJson(j.cast<String, dynamic>()),
+    ];
+  }
+
+  Future<void> answerInvitation(String id, {required bool accept}) =>
+      actionMap('spaces', accept ? 'invitation_accept' : 'invitation_decline', body: {'invitation': id});
 
   /// Invite an account to a space (`spaces.invite`); returns the invitation id.
   Future<String> inviteToSpace(String spaceId, String inviteeId,

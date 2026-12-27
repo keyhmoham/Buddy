@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
 import 'package:buddy/src/features/conversation/presentation/room_work_controller.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 WorkRun _run(String turn, String status,
         {String room = 'room-1', String bot = 'bot-a', String name = 'Ada'}) =>
@@ -67,19 +67,17 @@ class _Node extends FakeBuddyService {
 
 Future<List<String>> _pumpChat(WidgetTester tester, _Node node) async {
   final sent = <String>[];
-  await tester.pumpWidget(MaterialApp(
+  await tester.pumpWidget(TestApp(node).wrap(MaterialApp(
     home: Scaffold(
       body: RoomChat(
         room: 'Launch',
-        messages: const [],
-        dependencies: AppDependencies.withService(node),
-        spaceId: 'space-1',
+        messages: const [], spaceId: 'space-1',
         roomId: 'room-1',
         onSend: (body, mentions, attachments, {replyTo = ''}) async =>
             sent.add('$body|${mentions.join(',')}'),
       ),
     ),
-  ));
+  )));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
   return sent;

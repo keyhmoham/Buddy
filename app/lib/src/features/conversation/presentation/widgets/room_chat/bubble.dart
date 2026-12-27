@@ -81,7 +81,6 @@ mixin _RoomChatBubble on _RoomChatBase {
         body: m.body,
         expanded: _expandedLogs.contains(m.id),
         onToggle: () => _toggleLog(m.id),
-        dependencies: widget.dependencies,
       );
     }
     final scheme = Theme.of(context).colorScheme;
@@ -98,7 +97,6 @@ mixin _RoomChatBubble on _RoomChatBase {
     final continued = sameRun(previous);
     final joinedBelow = sameRun(next);
     final time = localDigits(context, _msgTime(m.createdAt));
-    final deps = widget.dependencies;
     final sender = _senderOf(m);
     final seen =
         mine &&
@@ -148,12 +146,12 @@ mixin _RoomChatBubble on _RoomChatBase {
           ? EditedLabel(
               time: time,
               color: ink,
-              onTap: deps == null || !(_actions?.canViewEditHistory ?? true)
+              onTap: !(_actions?.canViewEditHistory ?? true)
                   ? null
                   : () {
                       final api = _actions;
                       if (api is ServiceChatActions) {
-                        showMessageEditHistory(context, service: deps.service, message: m);
+                        showMessageEditHistory(context, service: ref.read(buddyServiceProvider), message: m);
                       } else {
                         api?.showEditHistory(context, m);
                       }
@@ -281,25 +279,25 @@ mixin _RoomChatBubble on _RoomChatBase {
                   child: attachment(m, m.attachments[i]),
                 ),
               if (hasText)
-                for (final w in _agUiBody(context, m, deps, fg))
+                for (final w in _agUiBody(context, m, fg))
                   pad(AutoDirection(text: m.body, child: w)),
             ],
             // A gateway proxy message gets an "open in webview" button
             // so the room's users can view the page served from the
             // sandbox behind it.
-            if (deps != null && proxyPathIn(m.body) != null)
+            if (proxyPathIn(m.body) != null)
               pad(
                 Padding(
                   padding: context.insets(const EdgeInsets.only(top: 6)),
                   child: ProxyOpenButton(
                     title: proxyTitle(m.body) ?? context.l10n.sandboxService,
-                    service: deps.service,
+                    service: ref.read(buddyServiceProvider),
                     page: proxyPathIn(m.body) ?? '',
                   ),
                 ),
               ),
             if (hasText && widget.linkPreviews)
-              pad(LinkPreviewCard(service: widget.dependencies?.service, text: m.body, color: fg)),
+              pad(LinkPreviewCard(service: ref.read(buddyServiceProvider), text: m.body, color: fg)),
             pad(_reactionChips(m, fg)),
             // The time sits on a line of its own under the content, drawn over this space: the bubble is as wide as its
             // content (at least wide enough for the time), never as wide as the room allows.
@@ -417,7 +415,6 @@ mixin _RoomChatBubble on _RoomChatBase {
   List<Widget> _agUiBody(
     BuildContext context,
     RoomMessage m,
-    AppDependencies? deps,
     Color fg,
   ) {
     try {
@@ -432,7 +429,6 @@ mixin _RoomChatBubble on _RoomChatBase {
               bottom: parsed.caption.trim().isNotEmpty ? 8 : 0,
             )),
             child: _withActions(
-              deps,
               AgUiSurfaceView(
                 surface: surface,
                 messageId: m.id,
@@ -462,11 +458,9 @@ mixin _RoomChatBubble on _RoomChatBase {
         out.add(
           RichPostContent(
             parsed.caption,
-            headers: deps?.service.authHeaders() ?? const {},
-            resolveUrl: deps?.service.resolveContentUrl,
-            onLinkTap: deps == null
-                ? null
-                : (link) => openWorkspaceLink(context, deps.service, link),
+            headers: ref.read(buddyServiceProvider).authHeaders(),
+            resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
+            onLinkTap: (link) => openWorkspaceLink(context, ref.read(buddyServiceProvider), link),
           ),
         );
       }
@@ -502,14 +496,13 @@ mixin _RoomChatBubble on _RoomChatBase {
 
   /// Gives governance cards (approvals, secrets, take-over, suggestions)
   /// the node and this conversation's project.
-  Widget _withActions(AppDependencies? deps, Widget child) {
-    if (deps == null) return child;
+  Widget _withActions(Widget child) {
     return AgUiActions(
       invoke: (namespace, action, body) =>
-          deps.service.invokeAction(namespace, action, body: body),
+          ref.read(buddyServiceProvider).invokeAction(namespace, action, body: body),
       spaceId: widget.spaceId,
       roomId: widget.roomId,
-      onOpenTasks: () => showTasksPanel(context, deps),
+      onOpenTasks: () => showTasksPanel(context),
       // A login card: an app a person needs asks them to sign in, here.
       connectBuilder: (context, props) {
         final card = LoginCard.fromProps({
@@ -518,7 +511,7 @@ mixin _RoomChatBubble on _RoomChatBase {
         });
         return card == null
             ? const SizedBox.shrink()
-            : McpLoginCardView(service: deps.service, card: card);
+            : McpLoginCardView(service: ref.read(buddyServiceProvider), card: card);
       },
       child: child,
     );

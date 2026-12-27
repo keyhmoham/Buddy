@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/domain/models/llm_provider.dart';
 import 'package:buddy/src/features/agents/presentation/agents_screen.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 const _provider = LlmProvider(
   id: 'p-openai',
@@ -93,11 +93,11 @@ void main() {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
       home: Scaffold(
           body:
-              AgentsScreen(dependencies: AppDependencies.withService(service))),
-    ));
+              AgentsScreen()),
+    )));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More'));
     await tester.pumpAndSettle();

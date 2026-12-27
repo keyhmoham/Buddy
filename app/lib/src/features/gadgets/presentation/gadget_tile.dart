@@ -10,7 +10,7 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../data/gadgets_api.dart';
-import 'gadgets_controller.dart';
+import 'gadgets.dart';
 
 class GadgetSectionLabel extends StatelessWidget {
   const GadgetSectionLabel(

@@ -4,13 +4,13 @@ import '../../../core/l10n/l10n.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/gateway_exception.dart';
 import '../../../domain/models/messenger_login.dart';
-import '../../../shared/app_dependencies.dart';
 import 'bridged_summary.dart';
+import '../../../data/providers.dart';
 
 /// Starts (or finds) the chat with [pick] on its network and gives it as a row of the Chats list.
-Future<ChatSummary?> startNetworkChat(BuildContext context, AppDependencies deps, NewChatPick pick) async {
-  final repo = deps.messengers;
-  final api = deps.messengerApi;
+Future<ChatSummary?> startNetworkChat(BuildContext context, NewChatPick pick) async {
+  final repo = context.read(messengersProvider);
+  final api = context.read(messengerApiProvider);
   if (repo == null || api == null) return null;
   try {
     final id = await api.startDm(pick.platform.id, pick.login, pick.who);

@@ -2,11 +2,11 @@ import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/domain/models/profile.dart';
 import 'package:buddy/src/features/workspace/presentation/profile/space_profile.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
 
 /// Remembers what was asked of it.
 class _Service extends FakeBuddyService {
@@ -80,8 +80,8 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final deps = AppDependencies.withService(service);
-    deps.sessionController.setSession(
+    final deps = TestApp(service);
+    deps.signIn(
       const Session(
         accountId: 'me',
         handle: 'test',
@@ -92,23 +92,21 @@ void main() {
       ),
     );
     final closed = <String?>[];
-    await tester.pumpWidget(
-      MaterialApp(
+    await tester.pumpWidget(deps.wrap(MaterialApp(
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async => closed.add(
               await Navigator.of(context).push<String>(
                 MaterialPageRoute(
                   builder: (_) =>
-                      SpaceProfilePage(dependencies: deps, spaceId: spaceId),
+                      SpaceProfilePage(spaceId: spaceId),
                 ),
               ),
             ),
             child: const Text('open'),
           ),
         ),
-      ),
-    );
+      )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     return closed;

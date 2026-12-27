@@ -7,7 +7,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (!mounted) return;
     final id = session.spaceFor(session.workspace)?.id ?? '';
     if (id.isEmpty) return;
-    GadgetsScope.maybeOf(context)?.attach(spaceId: id);
+    ref.read(gadgetsProvider.notifier).attach(spaceId: id);
   }
 
   /// Connects (or reconnects) the caller's own account to an app of the
@@ -18,7 +18,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (sp == null) return;
     final connected = await connectMcpTool(
       context,
-      widget.dependencies.service,
+      ref.read(buddyServiceProvider),
       botId: bot.id,
       spaceId: sp.id,
       name: bot.name,
@@ -42,7 +42,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (bot.kind == 'tool' && mounted) {
       await connectMcpToolIfNeeded(
         context,
-        widget.dependencies.service,
+        ref.read(buddyServiceProvider),
         botId: bot.id,
         spaceId: sp.id,
         name: bot.name,
@@ -56,7 +56,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (sp == null) return;
     final added = await showAddApp(
       context,
-      widget.dependencies.service,
+      ref.read(buddyServiceProvider),
       spaceId: sp.id,
     );
     if (added && mounted) await session.loadSpaceBots();
@@ -128,7 +128,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
   Future<void> _reportRoomMessage(RoomMessage m) async {
     await reportToAdmins(
       context,
-      widget.dependencies.service,
+      ref.read(buddyServiceProvider),
       spaceId: m.spaceId,
       roomId: m.roomId,
       messageId: m.id,
@@ -180,12 +180,10 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
         builder: (_) => bot.isUnifiedTool
             // A tool, through its static or generated frontend, in this space.
             ? ToolScreen(
-                dependencies: widget.dependencies,
                 bot: bot,
                 spaceId: spaceId,
               )
             : AppFrontendScreen(
-                dependencies: widget.dependencies,
                 bot: bot,
                 spaceId: spaceId,
               ),
@@ -203,7 +201,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
     if (_compact) {
       showWorkspaceFileSheet(
         context,
-        service: widget.dependencies.service,
+        service: ref.read(buddyServiceProvider),
         spaceId: spaceId,
         path: path,
       );
@@ -224,7 +222,6 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       context,
       SocialFeed(
         workspace: workspace,
-        dependencies: widget.dependencies,
         spaceId: spaceId,
         flat: true,
       ),

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../../core/l10n/inline_text.dart';
@@ -32,7 +33,6 @@ import '../../../../domain/models/room_message.dart';
 import '../../../../domain/models/room_work.dart';
 import '../../../../domain/models/uploaded_file.dart';
 import '../../../../shared/agui/agui.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/rich_text/post_editor.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
@@ -68,6 +68,7 @@ import '../../../../design/widgets/surface_box.dart';
 import '../../../../design/customization/app_style.dart';
 import '../../../../design/widgets/page_metrics.dart';
 import '../../../assistant/presentation/attach_project_folder.dart';
+import '../../../../data/providers.dart';
 
 part 'room_chat/agent_work.dart';
 part 'room_chat/attaching.dart';
@@ -85,7 +86,7 @@ part 'room_chat/writing.dart';
 /// sandbox previews), the live "agent is working" status and the composer
 /// (attachments, agent mentions, the message designer). Used by the workspace
 /// for project rooms and by the messenger for every chat, direct ones included.
-class RoomChat extends StatefulWidget {
+class RoomChat extends ConsumerStatefulWidget {
   const RoomChat({
     super.key,
     required this.room,
@@ -93,7 +94,6 @@ class RoomChat extends StatefulWidget {
     this.working = '',
     this.workingDetail = '',
     this.me = '',
-    this.dependencies,
     this.spaceId = '',
     this.roomId = '',
     this.suggestions = false,
@@ -153,7 +153,6 @@ class RoomChat extends StatefulWidget {
   final String working;
   final String workingDetail;
   final String me;
-  final AppDependencies? dependencies;
   final String spaceId;
   final String roomId;
 
@@ -279,7 +278,7 @@ class RoomChat extends StatefulWidget {
   final RoomChatChrome? chrome;
 
   /// What the chat does with a message (react, hide, keep, uploads, showing files). Null: the
-  /// Decillion service does it, from [dependencies], as rooms and direct chats always have.
+  /// Decillion service does it, as rooms and direct chats always have.
   final RoomChatActions? actions;
 
   /// Draws a message's content (files and text) in place of the screen's own, for a host whose
@@ -318,7 +317,7 @@ class RoomChat extends StatefulWidget {
   final List<PromptCommand> botCommands;
 
   @override
-  State<RoomChat> createState() => RoomChatState();
+  ConsumerState<RoomChat> createState() => RoomChatState();
 }
 
 class RoomChatState extends _RoomChatBase
@@ -338,8 +337,7 @@ class RoomChatState extends _RoomChatBase
   RoomChatActions? get _actions {
     final given = widget.actions;
     if (given != null) return given;
-    final service = widget.dependencies?.service;
-    if (service == null) return null;
+    final service = context.read(buddyServiceProvider);
     return ServiceChatActions(
       service,
       direct: widget.direct,
@@ -380,8 +378,7 @@ class RoomChatState extends _RoomChatBase
       _pinToBottom = _restore?.nearBottom ?? _revealed.isEmpty;
     }
     if (oldWidget.spaceId != widget.spaceId ||
-        oldWidget.roomId != widget.roomId ||
-        oldWidget.dependencies != widget.dependencies) {
+        oldWidget.roomId != widget.roomId) {
       _followWork();
     }
     final oldOldest = _oldestId(oldWidget.messages);
@@ -419,7 +416,6 @@ class RoomChatState extends _RoomChatBase
     final chrome = widget.chrome;
     if (chrome != null) {
       chrome.reveal = _reveal;
-      final deps = widget.dependencies;
       final work = _work;
       chrome.openWork = work == null
           ? null
@@ -429,19 +425,15 @@ class RoomChatState extends _RoomChatBase
               onRunAgain: widget.onSend == null ? null : _runAgain,
               onHide: chrome.hideWork,
             );
-      chrome.openRoutines = deps == null
-          ? null
-          : () => showRoutinesSheet(
+      chrome.openRoutines = () => showRoutinesSheet(
               context,
-              deps,
               widget.spaceId,
               widget.roomId,
               widget.room,
               onHide: chrome.hideRoutines,
             );
       final hasThreads = widget.threadRoomId.isNotEmpty &&
-          widget.onThread != null &&
-          deps != null;
+          widget.onThread != null;
       chrome.threadsLabel = widget.threadTitle.isEmpty
           ? context.l10n.threads
           : context.l10n.threadsIn(widget.threadTitle);
@@ -450,7 +442,7 @@ class RoomChatState extends _RoomChatBase
           : () async {
               final picked = await showRoomThreads(
                 context,
-                service: deps.service,
+                service: context.read(buddyServiceProvider),
                 spaceId: widget.spaceId,
                 roomId: widget.threadRoomId,
                 currentId: widget.roomId,

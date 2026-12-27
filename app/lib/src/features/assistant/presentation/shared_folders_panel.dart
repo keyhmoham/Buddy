@@ -1,5 +1,6 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
@@ -11,17 +12,16 @@ import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
 import 'assistant_common.dart';
 import 'host_agent.dart';
 import 'project_folder_picker.dart';
-
-final _agents = Expando<HostAgent>();
+import '../../../data/providers.dart';
 
 /// This app's host agent for the signed-in person (one per app).
-HostAgent hostAgentFor(AppDependencies deps) =>
-    _agents[deps] ??= HostAgent(deps, confirm: _confirmOnDesktop);
+final hostAgentProvider = Provider<HostAgent>(
+  (ref) => HostAgent(ref.watch(buddyServiceProvider), confirm: _confirmOnDesktop),
+);
 
 /// Every command and write is confirmed on the desktop itself, on top of
 /// the node's own policy.
@@ -61,24 +61,20 @@ Future<bool> _confirmOnDesktop(String tool, String summary) async {
 /// their agents in every project then read (or, with write access, change).
 /// Only where an administrator allowed agents on people's own computers does
 /// a desktop app also offer "This computer", limited to folders shared there.
-class SharedFoldersPanel extends StatefulWidget {
-  const SharedFoldersPanel({super.key, required this.dependencies});
-  final AppDependencies dependencies;
+class SharedFoldersPanel extends ConsumerStatefulWidget {
+  const SharedFoldersPanel({super.key});
 
   @override
-  State<SharedFoldersPanel> createState() => _SharedFoldersPanelState();
+  ConsumerState<SharedFoldersPanel> createState() => _SharedFoldersPanelState();
 }
 
-class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
-  late final agent = hostAgentFor(widget.dependencies);
+class _SharedFoldersPanelState extends ConsumerState<SharedFoldersPanel> {
+  late final agent = ref.read(hostAgentProvider);
   late List<String> hostFolders = [...agent.folders];
   Map<String, String> projectNames = const {};
   bool busy = false;
-
-  AppDependencies get deps => widget.dependencies;
-
   Future<Map<String, dynamic>> _load() async {
-    final service = deps.service;
+    final service = ref.read(buddyServiceProvider);
     final status = asJsonMap(await service.invokeAction('hostaccess', 'status'));
     final hostOn = status['host_enabled'] == true;
     final spaces = await service.fetchSpaces();
@@ -124,12 +120,11 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
     if (space.isEmpty) return;
     final picked = await showAppPicker<Map<String, dynamic>>(
       context: context,
-      builder: (_) => ProjectFolderPicker(dependencies: deps, space: space),
+      builder: (_) => ProjectFolderPicker(space: space),
     );
     if (picked == null || !mounted) return;
     final out = await runAction(
       context,
-      deps,
       'hostaccess',
       'folder_share',
       picked,
@@ -208,10 +203,8 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                               onChanged: (v) async {
                                 final out = await runAction(
                                   context,
-                                  deps,
                                   'hostaccess',
-                                  'folder_set',
-                                  {
+                                  'folder_set', {
                                     'id': f['id'],
                                     'access': f['access'],
                                     'enabled': v,
@@ -237,10 +230,8 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                               onChanged: (v) async {
                                 final out = await runAction(
                                   context,
-                                  deps,
                                   'hostaccess',
-                                  'folder_set',
-                                  {
+                                  'folder_set', {
                                     'id': f['id'],
                                     'access': v,
                                     'enabled': f['enabled'] == true,
@@ -254,7 +245,6 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
                               onPressed: () async {
                                 final out = await runAction(
                                   context,
-                                  deps,
                                   'hostaccess',
                                   'folder_unshare',
                                   {'id': f['id']},
@@ -362,7 +352,6 @@ class _SharedFoldersPanelState extends State<SharedFoldersPanel> {
           onChanged: (v) async {
             final out = await runAction(
               context,
-              deps,
               'hostaccess',
               'set_enabled',
               {'host': h['id'], 'enabled': v},

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
@@ -10,16 +11,15 @@ import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/chat_summary.dart';
 import '../../../../domain/models/room_message.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../shared/widgets/chat_avatar.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../data/providers.dart';
 
 /// Opens a picker of the caller's chats and project rooms to forward
 /// [message] into. Returns how many destinations received it.
 Future<int?> showForwardMessageSheet(
   BuildContext context, {
-  required AppDependencies dependencies,
   required RoomMessage message,
   String fromName = '',
   String excludeSpaceId = '',
@@ -28,7 +28,6 @@ Future<int?> showForwardMessageSheet(
     showAdaptivePanel<int>(
       context,
       ForwardMessageSheet(
-        dependencies: dependencies,
         message: message,
         fromName: fromName,
         excludeSpaceId: excludeSpaceId,
@@ -60,27 +59,24 @@ String forwardedMessageBody(
 String _escapeMd(String text) =>
     text.replaceAll(r'\', r'\\').replaceAll('*', r'\*').replaceAll('_', r'\_');
 
-class ForwardMessageSheet extends StatefulWidget {
+class ForwardMessageSheet extends ConsumerStatefulWidget {
   const ForwardMessageSheet({
     super.key,
-    required this.dependencies,
     required this.message,
     this.fromName = '',
     this.excludeSpaceId = '',
     this.excludeRoomId = '',
   });
-
-  final AppDependencies dependencies;
   final RoomMessage message;
   final String fromName;
   final String excludeSpaceId;
   final String excludeRoomId;
 
   @override
-  State<ForwardMessageSheet> createState() => _ForwardMessageSheetState();
+  ConsumerState<ForwardMessageSheet> createState() => _ForwardMessageSheetState();
 }
 
-class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
+class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
   List<ChatSummary> _chats = const [];
   bool _loading = true;
   String? _loadError;
@@ -106,7 +102,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
 
   Future<void> _load() async {
     try {
-      final chats = await widget.dependencies.service.fetchChats();
+      final chats = await ref.read(buddyServiceProvider).fetchChats();
       if (!mounted) return;
       setState(() {
         _chats = [
@@ -140,7 +136,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
   Future<void> _send() async {
     if (_selected.isEmpty || _sending) return;
     setState(() => _sending = true);
-    final service = widget.dependencies.service;
+    final service = ref.read(buddyServiceProvider);
     final body = forwardedMessageBody(message,
         fromName: widget.fromName, note: _note.text);
     final attachments = [
@@ -229,8 +225,8 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
             child: _Preview(
               message: message,
               fromName: widget.fromName,
-              headers: widget.dependencies.service.authHeaders(),
-              resolveUrl: widget.dependencies.service.resolveContentUrl,
+              headers: ref.read(buddyServiceProvider).authHeaders(),
+              resolveUrl: ref.read(buddyServiceProvider).resolveContentUrl,
             ),
           ),
           Padding(
@@ -313,7 +309,7 @@ class _ForwardMessageSheetState extends State<ForwardMessageSheet> {
                               return _ChatRow(
                                 chat: c,
                                 selected: on,
-                                userId: widget.dependencies.sessionController
+                                userId: ref.read(sessionProvider)
                                         .session?.accountId ??
                                     '',
                                 onTap: () => setState(() {

@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
@@ -25,6 +23,7 @@ import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import 'package:buddy/src/design/customization/theme_pack_codec.dart';
 import 'package:buddy/src/features/account/presentation/account_area.dart';
+import '../support/test_app.dart';
 
 /// Renders the app's main screens under every built-in theme pack and under
 /// the two themes that go as far as the standards let one, in light and dark, at a phone and a desktop size. Fails on any layout error, and on
@@ -50,9 +49,9 @@ void main() {
         .clearAllTestValues();
   });
 
-  AppDependencies deps() {
-    final d = AppDependencies.withService(FakeBuddyService());
-    d.sessionController.setSession(
+  TestApp deps() {
+    final d = TestApp(FakeBuddyService());
+    d.signIn(
       const Session(
         accountId: '00000000000000010000000000000001',
         handle: 'test',
@@ -85,29 +84,27 @@ void main() {
     );
   }
 
-  final screens = <String, Widget Function(AppDependencies)>{
-    'settings': (d) => SettingsScreen(dependencies: d),
-    'messenger': (d) => MessengerPanel(dependencies: d),
+  final screens = <String, Widget Function()>{
+    'settings': () => SettingsScreen(),
+    'messenger': () => MessengerPanel(),
     // The phone Chats tab: pinned / recent rows grouped into cards.
-    'chats_tab': (d) => MessengerPanel(dependencies: d, embedded: true),
-    'chat_direct': (d) => ChatPage(
-      dependencies: d,
+    'chats_tab': () => MessengerPanel(embedded: true),
+    'chat_direct': () => ChatPage(
       chat: FakeBuddyService().chats.firstWhere(
         (c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false),
       ),
     ),
-    'chat_agent': (d) => ChatPage(
-      dependencies: d,
+    'chat_agent': () => ChatPage(
       chat: FakeBuddyService().chats.firstWhere(
         (c) => c.peer?.isAgent ?? false,
       ),
     ),
-    'market': (d) => MarketScreen(dependencies: d),
-    'my_bots': (d) => AgentsScreen(dependencies: d),
-    'market_agents': (d) => MarketScreen(dependencies: d, tab: MarketTab.agents),
-    'themes_store': (d) => ThemesStoreScreen(dependencies: d),
-    'wallet': (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),
-    'account': (d) => AccountPanel(dependencies: d, area: AccountArea.account),
+    'market': () => MarketScreen(),
+    'my_bots': () => AgentsScreen(),
+    'market_agents': () => MarketScreen(tab: MarketTab.agents),
+    'themes_store': () => ThemesStoreScreen(),
+    'wallet': () => AccountPanel(area: AccountArea.wallet),
+    'account': () => AccountPanel(area: AccountArea.account),
   };
 
   Future<List<String>> run(
@@ -177,7 +174,7 @@ void main() {
               '${short}_${mode}_${size.key}_${screen.key}',
               () async {
                 await tester.pumpWidget(
-                  host(pack, dark, screen.value(deps())),
+                  deps().wrap(host(pack, dark, screen.value())),
                 );
               },
               desktop: desktop,
@@ -210,11 +207,9 @@ void main() {
               '${short}_${mode}_${size.key}_$name',
               () async {
                 await tester.pumpWidget(
-                  BuddyApp(
-                    dependencies: AppDependencies.withService(
+                  TestApp(
                       FakeBuddyService(),
-                    ),
-                  ),
+                    ).app,
                 );
                 await tester.pumpAndSettle();
                 await interact?.call();

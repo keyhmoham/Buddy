@@ -15,7 +15,7 @@ above it.
 
 | Folder | What is in it | May use |
 | --- | --- | --- |
-| `app` | Start of the app: the material app, the shell, `composition.dart` (makes every service once) and `router.dart` (opens the pages) | everything |
+| `app` | Start of the app: the material app, the shell, `router.dart` (opens the pages) | everything |
 | `features` | What a person does with the app, one folder each | all but `app` |
 | `shared` | Parts that several features show: profiles, rich text, media, agent cards, avatars, the UI kit | `elpian` and below |
 | `elpian` | The engine that runs the programs of apps and themes | `design`, `core` |
@@ -37,7 +37,7 @@ Only the folders a feature needs exist.
 
 * **A page shows and passes on.** What it knows and what it does belongs in a
   view model, a `ChangeNotifier` in `<page>_model.dart` that can be tested
-  without a screen (`features/chats/presentation/chat_model.dart`,
+  without a screen (`features/chats/presentation/conversation.dart`,
   `features/themes/presentation/studio/theme_studio_model.dart`). The page
   listens to it, asks it to do things, and tells the person how it went.
 * **A model holds no widget** and no `BuildContext`; a page holds no answer of

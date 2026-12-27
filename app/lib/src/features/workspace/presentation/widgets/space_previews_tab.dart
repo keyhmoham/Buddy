@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
@@ -13,30 +14,28 @@ import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/app_menu.dart';
 import '../../../../design/widgets/panel_empty.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../computer/presentation/preview_thumbnail.dart';
 import '../../../computer/presentation/preview_view.dart';
 import '../../../computer/presentation/space_computer.dart';
+import '../../../../data/providers.dart';
 
 /// The pages the space's computer serves through the node's gateway, each
 /// shown as a small browser window: live while the computer is awake, dark
 /// while it sleeps. Opening one wakes the computer and starts its app when
 /// needed, then shows it on the desk or in a sheet.
-class SpacePreviewsTab extends StatefulWidget {
+class SpacePreviewsTab extends ConsumerStatefulWidget {
   const SpacePreviewsTab({
     super.key,
-    required this.dependencies,
     required this.spaceId,
   });
-  final AppDependencies dependencies;
   final String spaceId;
   @override
-  State<SpacePreviewsTab> createState() => _SpacePreviewsTabState();
+  ConsumerState<SpacePreviewsTab> createState() => _SpacePreviewsTabState();
 }
 
-class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
+class _SpacePreviewsTabState extends ConsumerState<SpacePreviewsTab> {
   late final SpaceComputer _computer = SpaceComputer.of(
-    widget.dependencies.service,
+    ref.read(buddyServiceProvider),
     widget.spaceId,
   );
   List<PublishedPreview> _previews = const [];
@@ -72,7 +71,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
     var previews = _previews;
     try {
       final listed = asJsonMap(
-        await widget.dependencies.service.invokeAction(
+        await ref.read(buddyServiceProvider).invokeAction(
           'spaces',
           'proxy_list',
           body: {'space': widget.spaceId},
@@ -93,7 +92,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
 
   void _open(PublishedPreview p) => openPreview(
     context,
-    widget.dependencies.service,
+    ref.read(buddyServiceProvider),
     spaceId: widget.spaceId,
     page: p.page,
     title: p.title,
@@ -103,7 +102,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
     final published = await showAppDialog<PublishedPreview>(
       context: context,
       builder: (_) => _PublishDialog(
-        service: widget.dependencies.service,
+        service: ref.read(buddyServiceProvider),
         spaceId: widget.spaceId,
       ),
     );
@@ -135,7 +134,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
     );
     if (ok != true || !mounted) return;
     try {
-      await widget.dependencies.service.invokeAction(
+      await ref.read(buddyServiceProvider).invokeAction(
         'spaces',
         'proxy_delete',
         body: {'proxy': p.id},
@@ -185,7 +184,7 @@ class _SpacePreviewsTabState extends State<SpacePreviewsTab> {
                           separatorBuilder: (_, __) =>
                               SizedBox(height: context.space(10)),
                           itemBuilder: (context, i) => _PreviewCard(
-                            service: widget.dependencies.service,
+                            service: ref.read(buddyServiceProvider),
                             preview: _previews[i],
                             state: state,
                             onOpen: () => _open(_previews[i]),

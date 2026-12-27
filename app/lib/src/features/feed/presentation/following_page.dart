@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/app_layout.dart';
@@ -10,31 +11,22 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../domain/models/feed_post.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../posts/presentation/feed_post_card.dart';
-import 'search_feed_view_model.dart';
+import 'following_feed.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../shared/rich_text/post_editor.dart';
 
 /// The Following feed as its own page: posts, load-more, and Post.
-class FollowingPage extends StatefulWidget {
-  const FollowingPage({
-    required this.model,
-    required this.dependencies,
-    required this.onPost,
-    required this.onLike,
-  });
-
-  final SearchFeedViewModel model;
-  final AppDependencies dependencies;
-  final Future<void> Function() onPost;
-  final void Function(FeedPost post) onLike;
+class FollowingPage extends ConsumerStatefulWidget {
+  const FollowingPage({super.key});
 
   @override
-  State<FollowingPage> createState() => _FollowingPageState();
+  ConsumerState<FollowingPage> createState() => _FollowingPageState();
 }
 
-class _FollowingPageState extends State<FollowingPage> {
+class _FollowingPageState extends ConsumerState<FollowingPage> {
+  FollowingFeedNotifier get _feed => ref.read(followingFeedProvider.notifier);
+
   final _scroll = ScrollController();
 
   @override
@@ -42,12 +34,12 @@ class _FollowingPageState extends State<FollowingPage> {
     super.initState();
     _scroll.addListener(() {
       if (_scroll.hasClients && _scroll.position.extentAfter < 300) {
-        unawaited(widget.model.loadMore());
+        unawaited(_feed.loadMore());
       }
     });
     // A fresh look at the feed, once the page is up.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(widget.model.load());
+      if (mounted) unawaited(_feed.load());
     });
   }
 
@@ -57,8 +49,19 @@ class _FollowingPageState extends State<FollowingPage> {
     super.dispose();
   }
 
+  Future<void> _post() async {
+    final body = await showPostEditor(context, hint: context.l10n.shareYourAnalysis);
+    if (body == null || body.trim().isEmpty) return;
+    final id = await _feed.publish(body.trim());
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(id != null ? context.l10n.postPublished : context.l10n.failedToPublish)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final feed = ref.watch(followingFeedProvider);
     final pad = AppLayout.columnMargin(
       context,
       MediaQuery.sizeOf(context).width,
@@ -71,16 +74,15 @@ class _FollowingPageState extends State<FollowingPage> {
             padding: context.insetsDirectional(const EdgeInsetsDirectional.only(end: 8)),
             child: IconButton(
               tooltip: context.l10n.newPost,
-              onPressed: () => unawaited(widget.onPost()),
+              onPressed: () => unawaited(_post()),
               icon: const Icon(AppIcons.pencil),
             ),
           ),
         ],
       ),
-      body: ListenableBuilder(
-        listenable: widget.model,
-        builder: (context, _) {
-          final posts = widget.model.followingPosts;
+      body: Builder(
+        builder: (context) {
+          final posts = feed.posts;
           if (posts.isEmpty) {
             return _EmptyFeed(
               message: context.l10n.nothingHereYetFollowPeopleOr,
@@ -91,7 +93,7 @@ class _FollowingPageState extends State<FollowingPage> {
           return ListView.builder(
             controller: _scroll,
             padding: EdgeInsets.fromLTRB(pad, context.space(8), pad, context.space(32)),
-            itemCount: posts.length + (widget.model.loadingMore ? 1 : 0),
+            itemCount: posts.length + (feed.loadingMore ? 1 : 0),
             itemBuilder: (context, index) {
               if (index >= posts.length) return const SkeletonPost();
               final post = posts[index];
@@ -99,11 +101,10 @@ class _FollowingPageState extends State<FollowingPage> {
               return FeedPostCard(
                 key: ValueKey('feed-post-$id'),
                 post: post,
-                dependencies: widget.dependencies,
-                onToggleLike: () => widget.onLike(post),
-                onEdited: (body) => widget.model.edited(id, body),
-                onDeleted: () => widget.model.deleted(id),
-                onShared: widget.model.load,
+                onToggleLike: () => _feed.toggleLike(id, post.liked),
+                onEdited: (body) => _feed.edited(id, body),
+                onDeleted: () => _feed.deleted(id),
+                onShared: _feed.load,
               );
             },
           );

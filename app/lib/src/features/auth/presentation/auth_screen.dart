@@ -1,12 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/network/session_store.dart' show Session;
 import '../../../core/platform/platform_mode.dart';
 import '../../../data/services/federated_sign_in.dart';
-import '../../../data/services/session_controller.dart';
+import '../../../data/services/session.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/customization/theme_pack_controller.dart';
 import '../../../design/theme/app_settings.dart';
@@ -18,7 +19,6 @@ import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../design/widgets/sky_backdrop.dart';
 import '../../../design/widgets/soft_card.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/links/marketing_links.dart';
 import '../../../shared/pet/decillion_look.dart';
 import '../../../shared/widgets/app_brand.dart';
@@ -27,57 +27,36 @@ import 'google_sign_in_button.dart';
 import 'sso_sign_in.dart';
 import 'verify_code_dialog.dart';
 import '../../../domain/models/auth_config.dart';
+import '../../../data/providers.dart';
 
 /// Gates the whole app behind authentication. Shows the auth screen until a
 /// session exists, then the main shell.
-class AuthGate extends StatefulWidget {
-  const AuthGate({super.key, required this.dependencies, required this.child});
-
-  final AppDependencies dependencies;
+class AuthGate extends ConsumerStatefulWidget {
+  const AuthGate({super.key, required this.child});
   final Widget child;
 
   @override
-  State<AuthGate> createState() => _AuthGateState();
+  ConsumerState<AuthGate> createState() => _AuthGateState();
 }
 
-class _AuthGateState extends State<AuthGate> {
+class _AuthGateState extends ConsumerState<AuthGate> {
   String? _themeSyncedFor;
 
   @override
   void initState() {
     super.initState();
-    widget.dependencies.sessionController.addListener(_syncViewer);
-    _syncViewer();
+    ref.listenManual(sessionProvider, fireImmediately: true, (_, now) => _syncViewer(now));
   }
 
-  @override
-  void didUpdateWidget(covariant AuthGate old) {
-    super.didUpdateWidget(old);
-    if (old.dependencies.sessionController !=
-        widget.dependencies.sessionController) {
-      old.dependencies.sessionController.removeListener(_syncViewer);
-      widget.dependencies.sessionController.addListener(_syncViewer);
-      _syncViewer();
-    }
-  }
-
-  @override
-  void dispose() {
-    widget.dependencies.sessionController.removeListener(_syncViewer);
-    super.dispose();
-  }
-
-  void _syncViewer() {
-    final session = widget.dependencies.sessionController;
-    if (!session.isReady) return;
-    if (!session.isLoggedIn) {
+  void _syncViewer(SessionState now) {
+    if (!now.ready) return;
+    if (!now.isLoggedIn) {
       DecillionLook.clear();
       _themeSyncedFor = null;
       return;
     }
-    final accountId = session.session?.accountId ?? '';
-    if (_themeSyncedFor != accountId) {
-      _themeSyncedFor = accountId;
+    if (_themeSyncedFor != now.accountId) {
+      _themeSyncedFor = now.accountId;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         unawaited(_pullActiveTheme());
       });
@@ -99,7 +78,7 @@ class _AuthGateState extends State<AuthGate> {
       return;
     }
     final sync = SessionThemeSync(
-      service: widget.dependencies.service,
+      service: ref.read(buddyServiceProvider),
       settings: settings,
       packs: packs,
     );
@@ -108,32 +87,21 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.dependencies.sessionController,
-      builder: (context, _) {
-        if (!widget.dependencies.sessionController.isReady) {
-          return const Scaffold(body: SafeArea(child: SkeletonPage()));
-        }
-        if (!widget.dependencies.sessionController.isLoggedIn) {
-          return PlaceAccent(ColorProps.auth, child: AuthScreen(dependencies: widget.dependencies));
-        }
-        return widget.child;
-      },
-    );
+    final (ready, loggedIn) = ref.watch(sessionProvider.select((s) => (s.ready, s.isLoggedIn)));
+    if (!ready) return const Scaffold(body: SafeArea(child: SkeletonPage()));
+    return loggedIn ? widget.child : const PlaceAccent(ColorProps.auth, child: AuthScreen());
   }
 }
 
 /// Login / register screen against the Buddy auth namespace.
-class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key, required this.dependencies});
-
-  final AppDependencies dependencies;
+class AuthScreen extends ConsumerStatefulWidget {
+  const AuthScreen({super.key});
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
+  ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen>
+class _AuthScreenState extends ConsumerState<AuthScreen>
     with SingleTickerProviderStateMixin {
   late final TabController tabs;
   final handleController = TextEditingController();
@@ -182,7 +150,7 @@ class _AuthScreenState extends State<AuthScreen>
 
   Future<void> _loadPlatform() async {
     try {
-      final info = await widget.dependencies.service.platformInfo();
+      final info = await ref.read(buddyServiceProvider).platformInfo();
       if (mounted) setState(() => _platform = info);
     } catch (_) {
       // The slug's name stands in until the node answers.
@@ -195,13 +163,13 @@ class _AuthScreenState extends State<AuthScreen>
     if (PlatformMode.active) return;
     if (returnedFromSso) {
       try {
-        await completeSso(widget.dependencies, Uri.base);
+        await completeSso(context, Uri.base);
         return;
       } catch (e) {
         _snack(context.l10n.singleSignOnFailed(e));
       }
     }
-    final providers = await ssoProviders(widget.dependencies);
+    final providers = await ssoProviders(context);
     if (mounted) setState(() => _ssoProviders = providers);
   }
 
@@ -217,7 +185,7 @@ class _AuthScreenState extends State<AuthScreen>
     );
     if (email == null || email.trim().isEmpty || !mounted) return;
     try {
-      await signInWithSso(context, widget.dependencies, email.trim());
+      await signInWithSso(context, email.trim());
     } catch (e) {
       _snack('$e');
     }
@@ -236,20 +204,20 @@ class _AuthScreenState extends State<AuthScreen>
     super.dispose();
   }
 
-  SessionController get session => widget.dependencies.sessionController;
+  SessionNotifier get _session => ref.read(sessionProvider.notifier);
+  String? get _failure => ref.read(sessionProvider).error;
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    final controller = session;
     final bool ok;
     if (!_creating) {
-      ok = await controller.login(
+      ok = await _session.login(
         accountController.text.trim(),
         passwordController.text,
       );
       // A node that verifies emails refuses an account that has not been:
       // send the code and take it here.
-      if (!ok && mounted && _needsVerification(controller.error)) {
+      if (!ok && mounted && _needsVerification(_failure)) {
         final account = accountController.text.trim();
         await _verifyEmail(email: account.contains('@') ? account : null);
         return;
@@ -259,7 +227,7 @@ class _AuthScreenState extends State<AuthScreen>
         _snack(context.l10n.enterYourInviteCodeToCreate);
         return;
       }
-      ok = await controller.register(
+      ok = await _session.register(
         handleController.text.trim(),
         emailController.text.trim().toLowerCase(),
         passwordController.text,
@@ -273,7 +241,7 @@ class _AuthScreenState extends State<AuthScreen>
     }
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(controller.error ?? context.l10n.authenticationFailed)),
+        SnackBar(content: Text(_failure ?? context.l10n.authenticationFailed)),
       );
     }
   }
@@ -286,7 +254,7 @@ class _AuthScreenState extends State<AuthScreen>
 
   Future<void> _loadProviders() async {
     try {
-      final config = await widget.dependencies.service.authConfig();
+      final config = await ref.read(buddyServiceProvider).authConfig();
       if (mounted) {
         setState(() => _config = config);
         if (config.signupClosed) tabs.index = 0;
@@ -313,10 +281,10 @@ class _AuthScreenState extends State<AuthScreen>
   }
 
   Future<void> _finishGoogle(String token) async {
-    final ok = await session.oauth('google', token, inviteCode: _inviteCode);
+    final ok = await _session.oauth('google', token, inviteCode: _inviteCode);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(session.error ?? context.l10n.signInFailed)),
+        SnackBar(content: Text(_failure ?? context.l10n.signInFailed)),
       );
     }
   }
@@ -339,10 +307,10 @@ class _AuthScreenState extends State<AuthScreen>
   Future<void> _appleOAuth() async {
     try {
       final token = await FederatedSignIn.instance.authenticateApple();
-      final ok = await session.oauth('apple', token, inviteCode: _inviteCode);
+      final ok = await _session.oauth('apple', token, inviteCode: _inviteCode);
       if (!ok && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(session.error ?? context.l10n.signInFailed)),
+          SnackBar(content: Text(_failure ?? context.l10n.signInFailed)),
         );
       }
     } catch (error) {
@@ -390,7 +358,7 @@ class _AuthScreenState extends State<AuthScreen>
     final email = await _textDialog(title: context.l10n.resetPassword, label: context.l10n.email);
     if (email == null || email.trim().isEmpty || !mounted) return;
     try {
-      await widget.dependencies.service.invokeAction(
+      await ref.read(buddyServiceProvider).invokeAction(
         'auth',
         'password_forgot',
         body: {'email': email.trim(), ...PlatformMode.authField},
@@ -405,7 +373,7 @@ class _AuthScreenState extends State<AuthScreen>
         obscure: true,
       );
       if (password == null || password.isEmpty || !mounted) return;
-      await widget.dependencies.service.invokeAction(
+      await ref.read(buddyServiceProvider).invokeAction(
         'auth',
         'password_reset',
         body: {
@@ -440,7 +408,7 @@ class _AuthScreenState extends State<AuthScreen>
     email = email?.trim();
     if (email == null || email.isEmpty || !mounted) return;
     final address = email;
-    final service = widget.dependencies.service;
+    final service = ref.read(buddyServiceProvider);
     String delivery;
     try {
       delivery = await service.sendVerification(address);
@@ -467,7 +435,7 @@ class _AuthScreenState extends State<AuthScreen>
     );
     if (done != true || !mounted) return;
     if (signedIn != null) {
-      await session.adopt(signedIn!);
+      await _session.adopt(signedIn!);
     } else {
       // Verified, but no password to sign in with: continue on the sign-in tab.
       accountController.text = address;
@@ -478,6 +446,7 @@ class _AuthScreenState extends State<AuthScreen>
 
   @override
   Widget build(BuildContext context) {
+    final busy = ref.watch(sessionProvider.select((s) => s.busy));
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SkyBackdrop(
@@ -487,9 +456,7 @@ class _AuthScreenState extends State<AuthScreen>
               padding: context.insets(const EdgeInsets.all(24)),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
-                child: AnimatedBuilder(
-                  animation: session,
-                  builder: (context, _) => Column(
+                child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const AppBrand(),
@@ -516,11 +483,11 @@ class _AuthScreenState extends State<AuthScreen>
                         ),
                       ),
                       SizedBox(height: context.space(28)),
-                      _panel(context),
+                      _panel(context, busy),
                       SizedBox(height: context.space(12)),
                       if (!PlatformMode.active) const MarketingLinkRow(),
                       SizedBox(height: context.space(16)),
-                      if (session.isBusy)
+                      if (busy)
                         const SizedBox(
                           height: 20,
                           width: 20,
@@ -528,7 +495,6 @@ class _AuthScreenState extends State<AuthScreen>
                         ),
                     ],
                   ),
-                ),
               ),
             ),
           ),
@@ -537,7 +503,7 @@ class _AuthScreenState extends State<AuthScreen>
     );
   }
 
-  Widget _panel(BuildContext context) {
+  Widget _panel(BuildContext context, bool busy) {
     return SoftCard(
       elevated: true,
       padding: context.insets(const EdgeInsets.all(20)),
@@ -613,7 +579,7 @@ class _AuthScreenState extends State<AuthScreen>
             width: double.infinity,
             height: 48,
             child: FilledButton(
-              onPressed: session.isBusy ? null : _submit,
+              onPressed: busy ? null : _submit,
               child: Text(_creating ? context.l10n.createAccount : context.l10n.logIn),
             ),
           ),
@@ -659,7 +625,7 @@ class _AuthScreenState extends State<AuthScreen>
                   width: double.infinity,
                   child: buildGoogleSignInButton(
                     ready: _googleReady,
-                    busy: session.isBusy,
+                    busy: busy,
                     onPressed: _googleOAuth,
                   ),
                 ),
@@ -669,7 +635,7 @@ class _AuthScreenState extends State<AuthScreen>
                   width: double.infinity,
                   height: 48,
                   child: OutlinedButton.icon(
-                    onPressed: session.isBusy ? null : _appleOAuth,
+                    onPressed: busy ? null : _appleOAuth,
                     icon: const Icon(Icons.apple),
                     label: Text(context.l10n.continueWithApple),
                   ),
@@ -680,7 +646,7 @@ class _AuthScreenState extends State<AuthScreen>
                   width: double.infinity,
                   height: 48,
                   child: OutlinedButton.icon(
-                    onPressed: session.isBusy ? null : _sso,
+                    onPressed: busy ? null : _sso,
                     icon: const Icon(AppIcons.building2),
                     label: Text(
                       _ssoProviders.length == 1

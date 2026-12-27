@@ -1,4 +1,3 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/domain/models/post.dart';
 import 'package:buddy/src/domain/models/profile.dart';
@@ -10,6 +9,7 @@ import '../../fake_buddy_service.dart';
 import 'package:buddy/src/features/posts/domain/feed_post_mapper.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/shared/rich_text/post_links.dart';
+import '../../support/test_app.dart';
 
 const _me = '00000000000000010000000000000001';
 const _alice = '00000000000000010000000000000077';
@@ -135,13 +135,13 @@ class _PostsFake extends FakeBuddyService {
 
 void main() {
   late _PostsFake service;
-  late AppDependencies deps;
+  late TestApp deps;
   final opened = <String>[];
 
   setUp(() {
     service = _PostsFake();
-    deps = AppDependencies.withService(service);
-    deps.sessionController.setSession(
+    deps = TestApp(service);
+    deps.signIn(
       const Session(
         accountId: _me,
         handle: 'test',
@@ -162,19 +162,15 @@ void main() {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
+    await tester.pumpWidget(deps.wrap(MaterialApp(
         home: Scaffold(
           body: SingleChildScrollView(
             child: FeedPostCard(
-              post: feedPostFromServer(post),
-              dependencies: deps,
-              onDeleted: onDeleted,
+              post: feedPostFromServer(post), onDeleted: onDeleted,
             ),
           ),
         ),
-      ),
-    );
+      )));
     await tester.pumpAndSettle();
   }
 

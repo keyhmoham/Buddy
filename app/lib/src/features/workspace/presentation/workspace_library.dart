@@ -11,7 +11,6 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../conversation/presentation/widgets/orbit_strip.dart';
@@ -24,6 +23,7 @@ import 'workspace_library_cards.dart';
 import 'workspace_library_files.dart';
 import 'workspace_controller.dart';
 import 'workspace_wallpaper.dart';
+import '../../../data/providers.dart';
 
 class MobileTabs extends StatelessWidget {
   const MobileTabs({
@@ -56,7 +56,6 @@ class LibraryPanel extends StatelessWidget {
     this.spaceBots = const [],
     this.allBots = const [],
     this.flat = false,
-    this.dependencies,
     this.spaceId = '',
     this.roomId = '',
     this.fileRevision = 0,
@@ -88,7 +87,6 @@ class LibraryPanel extends StatelessWidget {
   final List<Bot> allBots;
   final int tab;
   final bool flat;
-  final AppDependencies? dependencies;
   final String spaceId;
   final String roomId;
 
@@ -337,9 +335,7 @@ class LibraryPanel extends StatelessWidget {
                     tools: spaceBots
                         .where((b) => b.isTool && !b.isSandbox)
                         .toList(),
-                    userId: dependencies
-                            ?.sessionController.session?.accountId ??
-                        '',
+                    userId: context.read(accountIdProvider),
                   ),
                 ],
                 SizedBox(height: context.space(12)),
@@ -372,7 +368,6 @@ class LibraryPanel extends StatelessWidget {
           return LibraryRoomCard(
             name: name,
             selected: name == (room ?? WorkspaceController.hallRoom),
-            dependencies: dependencies,
             spaceId: spaceId,
             onTap: () => openRoom(name),
           );
@@ -380,8 +375,7 @@ class LibraryPanel extends StatelessWidget {
       );
     }
     if (tab >= facilitiesTab) {
-      final deps = dependencies;
-      if (deps == null || spaceId.isEmpty) {
+      if (spaceId.isEmpty) {
         return LibraryEmpty(
           icon: AppIcons.cloudOff,
           message: context.l10n.openAWorkspaceToManageIts,
@@ -389,23 +383,22 @@ class LibraryPanel extends StatelessWidget {
       }
       if (tab == facilitiesTab) {
         return WorkspaceFileTree(
-          service: deps.service,
+          service: context.read(buddyServiceProvider),
           spaceId: spaceId,
           selected: openFilePath,
           onOpen: (e) => onOpenFile?.call(e.path),
         );
       }
       if (tab == facilitiesTab + 1) {
-        return SpaceComputerTab(dependencies: deps, spaceId: spaceId);
+        return SpaceComputerTab(spaceId: spaceId);
       }
       if (tab == facilitiesTab + 2) {
         return SpaceMemoryTab(
-          dependencies: deps,
           spaceId: spaceId,
           agents: spaceBots.where((b) => b.isAgent).toList(),
         );
       }
-      return SpacePreviewsTab(dependencies: deps, spaceId: spaceId);
+      return SpacePreviewsTab(spaceId: spaceId);
     }
     if (tab >= 3 && mediaBuilder != null) return mediaBuilder!(context, tab);
     if (tab >= 3) {
@@ -416,7 +409,6 @@ class LibraryPanel extends StatelessWidget {
         roomId: roomId,
         kind: tab,
         fileRevision: fileRevision,
-        dependencies: dependencies,
       );
     }
     if (tab == 1) {
@@ -441,7 +433,6 @@ class LibraryPanel extends StatelessWidget {
           final bot = agents[index];
           return LibraryBotCard(
             bot: bot,
-            dependencies: dependencies,
             spaceId: spaceId,
             onRemove: onRemoveBot == null ? null : () => onRemoveBot!(bot),
           );
@@ -524,7 +515,6 @@ class DirectChatLibrary extends StatelessWidget {
     required this.title,
     required this.tab,
     required this.onTab,
-    required this.dependencies,
     required this.spaceId,
     required this.roomId,
     this.agents = const [],
@@ -550,7 +540,6 @@ class DirectChatLibrary extends StatelessWidget {
   final String title;
   final int tab;
   final ValueChanged<int> onTab;
-  final AppDependencies dependencies;
   final String spaceId;
   final String roomId;
   final List<Bot> agents;
@@ -586,7 +575,6 @@ class DirectChatLibrary extends StatelessWidget {
           allBots: allBots,
           tab: tab,
           flat: !card,
-          dependencies: dependencies,
           spaceId: spaceId,
           roomId: roomId,
           fileRevision: fileRevision,

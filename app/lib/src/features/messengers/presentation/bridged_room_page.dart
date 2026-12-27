@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/inline_text.dart';
@@ -29,7 +30,6 @@ import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/messenger_group.dart';
 import '../../../domain/models/messenger_message.dart';
 import '../../../domain/models/room_message.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/library_presence.dart';
 import '../../conversation/presentation/widgets/body_framing.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
@@ -60,6 +60,7 @@ import 'mini_app/telegram_links.dart';
 import 'profile/chat_profile.dart';
 import '../../../domain/models/found_at.dart';
 import 'found/found_page.dart';
+import '../../../data/providers.dart';
 
 part 'bridged_room_page/agents.dart';
 part 'bridged_room_page/bots.dart';
@@ -80,10 +81,9 @@ part 'bridged_room_page/state.dart';
 ///
 /// What each network can do comes from the chat's own capabilities, so a button the network
 /// cannot honour is not there.
-class BridgedRoomPage extends StatefulWidget {
+class BridgedRoomPage extends ConsumerStatefulWidget {
   const BridgedRoomPage({
     super.key,
-    required this.dependencies,
     required this.repo,
     required this.api,
     required this.chatId,
@@ -94,8 +94,6 @@ class BridgedRoomPage extends StatefulWidget {
     this.openUrl,
     this.embedded = false,
   });
-
-  final AppDependencies dependencies;
   final MessengerRepository repo;
   final MessengerApi api;
   final String chatId;
@@ -107,7 +105,7 @@ class BridgedRoomPage extends StatefulWidget {
   final bool embedded;
 
   @override
-  State<BridgedRoomPage> createState() => _BridgedRoomPageState();
+  ConsumerState<BridgedRoomPage> createState() => _BridgedRoomPageState();
 }
 
 class _BridgedRoomPageState extends _BridgedRoomPageBase
@@ -120,7 +118,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
   Widget _pageOf(String id) => PlaceAccent(
         ColorProps.chat,
         child: BridgedRoomPage(
-          dependencies: widget.dependencies,
           repo: widget.repo,
           api: widget.api,
           chatId: id,
@@ -222,7 +219,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final api = widget.api;
     if (api is! MessengerFinder || messengerLinkOf(u) == null) return false;
     final links = _links ??= NetworkSearch(widget.repo, api as MessengerFinder);
-    return foundActions(widget.dependencies, links).openLink(context, u, login: _chat?.loginId ?? '');
+    return foundActions(links).openLink(context, u, login: _chat?.loginId ?? '');
   }
 
   @override
@@ -354,7 +351,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
     final agent = _agent;
     final summary = summaryOfBridged(chat, imageUrl: widget.api.mediaUrlNow(chat.avatar) ?? '');
     return ChatShell(
-      dependencies: widget.dependencies,
       controller: _shell,
       embedded: widget.embedded,
       chatOnly: _join != null,
@@ -377,7 +373,6 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         room: chat.title,
         messages: rooms,
         me: bridgedMe,
-        dependencies: widget.dependencies,
         spaceId: agent?.spaceId ?? '',
         roomId: agent?.roomId ?? '',
         actions: _actions,

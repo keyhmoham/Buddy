@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
@@ -7,9 +8,8 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../shared/app_dependencies.dart';
 import '../data/gadgets_api.dart';
-import 'gadgets_controller.dart';
+import 'gadgets.dart';
 import 'gadgets_panel.dart';
 import '../../../design/theme/shapes.dart';
 
@@ -20,21 +20,16 @@ import '../../../design/theme/shapes.dart';
 /// long-press opens the menu (minimise, close, open as page, …). Space
 /// gadgets share one layer over the whole workspace; account gadgets float
 /// universally over home and workspaces.
-class Gadget extends StatelessWidget {
+class Gadget extends ConsumerWidget {
   const Gadget({
     super.key,
-    required this.dependencies,
     required this.gadget,
-    required this.controller,
     this.spaceId = '',
     this.roomId = '',
     this.constrainToParent = true,
     this.compact = false,
   });
-
-  final AppDependencies dependencies;
   final GadgetInfo gadget;
-  final GadgetsController controller;
   final String spaceId;
   final String roomId;
 
@@ -45,13 +40,11 @@ class Gadget extends StatelessWidget {
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
-    final layout = controller.layoutOf(gadget.id);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final layout = ref.watch(gadgetsProvider.select((g) => g.layoutOf(gadget.id)));
     if (layout.mode != GadgetMode.open) return const SizedBox.shrink();
     return _FloatingGadget(
-      dependencies: dependencies,
       gadget: gadget,
-      controller: controller,
       layout: layout,
       spaceId: spaceId,
       roomId: roomId,
@@ -61,32 +54,27 @@ class Gadget extends StatelessWidget {
   }
 }
 
-class _FloatingGadget extends StatefulWidget {
+class _FloatingGadget extends ConsumerStatefulWidget {
   const _FloatingGadget({
-    required this.dependencies,
     required this.gadget,
-    required this.controller,
     required this.layout,
     required this.spaceId,
     required this.roomId,
     required this.constrainToParent,
     required this.compact,
   });
-
-  final AppDependencies dependencies;
   final GadgetInfo gadget;
-  final GadgetsController controller;
-  final GadgetState layout;
+  final GadgetLayout layout;
   final String spaceId;
   final String roomId;
   final bool constrainToParent;
   final bool compact;
 
   @override
-  State<_FloatingGadget> createState() => _FloatingGadgetState();
+  ConsumerState<_FloatingGadget> createState() => _FloatingGadgetState();
 }
 
-class _FloatingGadgetState extends State<_FloatingGadget> {
+class _FloatingGadgetState extends ConsumerState<_FloatingGadget> {
   late Offset _offset = widget.layout.offset;
   late Size _size = widget.layout.size;
   bool _dragging = false;
@@ -121,7 +109,7 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
   }
 
   void _onDragEnd() {
-    widget.controller.move(widget.gadget.id, _offset);
+    ref.read(gadgetsProvider.notifier).move(widget.gadget.id, _offset);
     if (mounted) setState(() => _dragging = false);
   }
 
@@ -168,11 +156,10 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
     );
     if (!mounted || choice == null) return;
     if (choice == 'minimise' || choice == 'close') {
-      widget.controller.dock(widget.gadget.id);
+      ref.read(gadgetsProvider.notifier).dock(widget.gadget.id);
     } else if (choice == 'page') {
       await openGadgetPage(
         context,
-        widget.dependencies,
         widget.gadget,
         spaceId: widget.spaceId,
         roomId: widget.roomId,
@@ -217,7 +204,6 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
                     children: [
                       Positioned.fill(
                         child: GadgetView(
-                          dependencies: widget.dependencies,
                           gadget: widget.gadget,
                           spaceId: widget.spaceId,
                           roomId: widget.roomId,
@@ -297,30 +283,23 @@ class _FloatingGadgetState extends State<_FloatingGadget> {
 
 /// The open floaters of one surface. Minimised gadgets draw nothing (the
 /// gadgets manager lists them), and empty areas do not absorb pointer events.
-class GadgetLayer extends StatelessWidget {
+class GadgetLayer extends ConsumerWidget {
   const GadgetLayer({
     super.key,
-    required this.dependencies,
-    required this.controller,
     required this.gadgets,
     this.spaceId = '',
     this.roomId = '',
     this.compact = false,
   });
-
-  final AppDependencies dependencies;
-  final GadgetsController controller;
   final List<GadgetInfo> gadgets;
   final String spaceId;
   final String roomId;
   final bool compact;
 
   @override
-  Widget build(BuildContext context) {
-    final open = [
-      for (final p in gadgets)
-        if (controller.layoutOf(p.id).mode == GadgetMode.open) p
-    ];
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = ref.watch(gadgetsProvider);
+    final open = [for (final g in gadgets) if (shown.isOpen(g.id)) g];
     if (open.isEmpty) return const SizedBox.shrink();
     return Stack(
       fit: StackFit.expand,
@@ -328,9 +307,7 @@ class GadgetLayer extends StatelessWidget {
         for (final p in open)
           Positioned.fill(
             child: Gadget(
-              dependencies: dependencies,
               gadget: p,
-              controller: controller,
               spaceId: spaceId,
               roomId: roomId,
               compact: compact,

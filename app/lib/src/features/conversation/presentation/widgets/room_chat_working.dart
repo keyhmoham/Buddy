@@ -12,10 +12,10 @@ import '../../../../design/tokens/theme_surface.dart';
 import '../../../../design/widgets/glass_surface.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../shared/agui/agui.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/customization/app_style.dart';
+import '../../../../data/providers.dart';
 
 class WorkingIndicator extends StatelessWidget {
   const WorkingIndicator({
@@ -159,14 +159,12 @@ class LogSection extends StatelessWidget {
     required this.body,
     required this.expanded,
     required this.onToggle,
-    this.dependencies,
   });
 
   final String title;
   final String body;
   final bool expanded;
   final VoidCallback onToggle;
-  final AppDependencies? dependencies;
 
   @override
   Widget build(BuildContext context) {
@@ -242,8 +240,8 @@ class LogSection extends StatelessWidget {
                     )
                   : RichPostContent(
                       body,
-                      headers: dependencies?.service.authHeaders() ?? const {},
-                      resolveUrl: dependencies?.service.resolveContentUrl,
+                      headers: context.read(buddyServiceProvider).authHeaders(),
+                      resolveUrl: context.read(buddyServiceProvider).resolveContentUrl,
                     ),
             ),
         ],

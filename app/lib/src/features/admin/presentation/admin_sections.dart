@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../shared/app_dependencies.dart';
 import 'admin_trust_pages.dart';
 import '../../../design/tokens/app_icons.dart';
 import 'admin_ai_email_pages.dart';
@@ -32,7 +31,7 @@ class AdminPage {
   final bool providers;
 
   /// A page that loads and saves on its own.
-  final Widget Function(AppDependencies deps)? custom;
+  final Widget Function()? custom;
 
   /// Whether the page leaves loading to itself.
   bool get standalone => providers || custom != null;

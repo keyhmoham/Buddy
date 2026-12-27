@@ -64,7 +64,7 @@ void main() {
       final deps = fakeDeps(messenger: api);
       await deps.messengers!.init();
       await deps.messengers!.refreshPlatforms();
-      await t.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: deps, repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram', openUrl: (u) async => browser.add(u))));
+      await t.pumpWidget(deps.wrap(MaterialApp(home: BridgedRoomPage(repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram', openUrl: (u) async => browser.add(u)))));
       await t.pump();
       await t.pump();
       await t.tap(find.text('Go'));

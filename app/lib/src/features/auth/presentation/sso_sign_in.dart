@@ -5,7 +5,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../shared/app_dependencies.dart';
+import '../../../data/providers.dart';
 
 /// Single sign-on with the organization's identity provider (OIDC).
 ///
@@ -17,9 +17,9 @@ import '../../../shared/app_dependencies.dart';
 /// sign-in for the web app.
 
 /// The providers this node offers, by name (empty: no SSO here).
-Future<List<String>> ssoProviders(AppDependencies deps) async {
+Future<List<String>> ssoProviders(BuildContext context) async {
   try {
-    final out = await deps.service.invokeAction('enterprise', 'sso_discover',
+    final out = await context.read(buddyServiceProvider).invokeAction('enterprise', 'sso_discover',
         body: {'email': ''}, anonymous: true);
     final list = out is Map ? out['providers'] : null;
     return [if (list is List) for (final p in list) if (p is Map) '${p['name']}'];
@@ -36,8 +36,8 @@ bool get _inAppWebView =>
 
 /// Signs in with the provider that serves [email]. Errors are thrown with
 /// the node's message.
-Future<void> signInWithSso(BuildContext context, AppDependencies deps, String email) async {
-  final out = await deps.service.invokeAction('enterprise', 'sso_start',
+Future<void> signInWithSso(BuildContext context, String email) async {
+  final out = await context.read(buddyServiceProvider).invokeAction('enterprise', 'sso_start',
       body: {'email': email, 'return': '/'}, anonymous: true);
   final url = Uri.parse('${out is Map ? out['url'] : ''}');
   if (kIsWeb) {
@@ -51,18 +51,18 @@ Future<void> signInWithSso(BuildContext context, AppDependencies deps, String em
   if (!context.mounted) return;
   final done = await Navigator.of(context).push<Uri>(
       MaterialPageRoute(fullscreenDialog: true, builder: (_) => _SsoWebView(start: url)));
-  if (done == null) return;
-  await completeSso(deps, done);
+  if (done == null || !context.mounted) return;
+  await completeSso(context, done);
 }
 
 /// Finishes a sign-in that came back to [uri] (/sso/complete?handoff=…).
-Future<void> completeSso(AppDependencies deps, Uri uri) async {
+Future<void> completeSso(BuildContext context, Uri uri) async {
   final error = uri.queryParameters['error'] ?? '';
   if (error.isNotEmpty) throw error;
   final handoff = uri.queryParameters['handoff'] ?? '';
   if (handoff.isEmpty) throw appL10n.data('The sign-in did not finish.');
-  final session = await deps.service.ssoComplete(handoff);
-  await deps.sessionController.adopt(session);
+  final session = context.read(sessionProvider.notifier);
+  await session.adopt(await context.read(buddyServiceProvider).ssoComplete(handoff));
 }
 
 /// On the web, the page the provider sent the person back to.

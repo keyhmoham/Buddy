@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
@@ -7,32 +8,29 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
-import '../../../shared/app_dependencies.dart';
 import '../data/tools_api.dart';
 import 'connect/mcp_connect_dialog.dart';
 import 'tool_frontend_view.dart';
+import '../../../data/providers.dart';
 
 /// A tool opened full screen in a space: its frontend and what its backend is.
-class ToolScreen extends StatefulWidget {
+class ToolScreen extends ConsumerStatefulWidget {
   const ToolScreen({
     super.key,
-    required this.dependencies,
     required this.bot,
     required this.spaceId,
     this.roomId = '',
   });
-
-  final AppDependencies dependencies;
   final Bot bot;
   final String spaceId;
   final String roomId;
 
   @override
-  State<ToolScreen> createState() => _ToolScreenState();
+  ConsumerState<ToolScreen> createState() => _ToolScreenState();
 }
 
-class _ToolScreenState extends State<ToolScreen> {
-  late final ToolsApi _api = ToolsApi.of(widget.dependencies.service);
+class _ToolScreenState extends ConsumerState<ToolScreen> {
+  late final ToolsApi _api = ToolsApi.of(ref.read(buddyServiceProvider));
   ToolInfo? _info;
   ToolFrontendPayload? _payload;
 
@@ -44,7 +42,7 @@ class _ToolScreenState extends State<ToolScreen> {
   bool? _connected;
 
   String get _me =>
-      widget.dependencies.sessionController.session?.accountId ?? '';
+      ref.read(sessionProvider).session?.accountId ?? '';
 
   @override
   void initState() {
@@ -57,7 +55,7 @@ class _ToolScreenState extends State<ToolScreen> {
 
   Future<void> _checkConnection() async {
     try {
-      final state = await widget.dependencies.service
+      final state = await ref.read(buddyServiceProvider)
           .toolConnection(widget.bot.id, widget.spaceId);
       // Only an app each person connects to has a connection to show.
       if (mounted && personalApp(state.auth)) {
@@ -67,7 +65,7 @@ class _ToolScreenState extends State<ToolScreen> {
   }
 
   Future<void> _connect() async {
-    final ok = await connectMcpTool(context, widget.dependencies.service,
+    final ok = await connectMcpTool(context, ref.read(buddyServiceProvider),
         botId: widget.bot.id,
         spaceId: widget.spaceId,
         name: widget.bot.name,

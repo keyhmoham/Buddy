@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
@@ -18,6 +17,7 @@ import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/features/account/presentation/account_area.dart';
+import '../support/test_app.dart';
 
 /// Opens each form outside the admin console at phone and desktop sizes,
 /// fails on layout errors, and writes screenshots when UI_SHOTS is set.
@@ -52,9 +52,9 @@ void main() {
     if (shots != null) await loadFonts();
   });
 
-  AppDependencies deps([FakeBuddyService? service]) {
-    final d = AppDependencies.withService(service ?? FakeBuddyService());
-    d.sessionController.setSession(
+  TestApp deps([FakeBuddyService? service]) {
+    final d = TestApp(service ?? FakeBuddyService());
+    d.signIn(
       const Session(
         accountId: 'me',
         handle: 'test',
@@ -70,10 +70,10 @@ void main() {
   final forms =
       <
         String,
-        (Widget Function(AppDependencies), Future<void> Function(WidgetTester))
+        (Widget Function(), Future<void> Function(WidgetTester))
       >{
         'agent_create': (
-          (d) => Builder(
+          () => Builder(
             builder: (context) => FilledButton(
               onPressed: () => showCreateBotForm(
                 context,
@@ -85,8 +85,7 @@ void main() {
           (t) => t.tap(find.text('open')),
         ),
         'routine_new': (
-          (d) => RoutinesPanel(
-            dependencies: d,
+          () => RoutinesPanel(
             spaceId: FakeBuddyService.atlasId,
             roomId: 'room-1',
             roomName: 'General',
@@ -94,7 +93,7 @@ void main() {
           (t) => t.tap(find.text('Create first routine')),
         ),
         'market_publish': (
-          (d) => MarketScreen(dependencies: d),
+          () => MarketScreen(),
           (t) async {
             await t.tap(find.byTooltip('Create'));
             await t.pumpAndSettle();
@@ -102,11 +101,11 @@ void main() {
           },
         ),
         'wallet_add_credits': (
-          (d) => AccountPanel(dependencies: d, area: AccountArea.wallet),
+          () => AccountPanel(area: AccountArea.wallet),
           (t) => t.tap(find.text('Add credits')),
         ),
         'payout_request': (
-          (d) => Builder(
+          () => Builder(
             builder: (context) => FilledButton(
               onPressed: () => showAccountActionForm(
                 context,
@@ -120,7 +119,7 @@ void main() {
           (t) => t.tap(find.text('open')),
         ),
         'generic_routine': (
-          (d) => Builder(
+          () => Builder(
             builder: (context) => FilledButton(
               onPressed: () => showBackendActionForm(
                 context,
@@ -154,22 +153,18 @@ void main() {
         tester.view.devicePixelRatio = 1;
         try {
           await tester.pumpWidget(
-            AppSettingsScope(
+            deps(form.key == 'routine_new' ? _NoRoutinesService() : null).wrap(AppSettingsScope(
               controller: AppSettingsController(),
               child: MaterialApp(
                 debugShowCheckedModeBanner: false,
                 theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
                 home: Scaffold(
                   body: Center(
-                    child: form.value.$1(
-                      deps(
-                        form.key == 'routine_new' ? _NoRoutinesService() : null,
-                      ),
-                    ),
+                    child: form.value.$1(),
                   ),
                 ),
               ),
-            ),
+            )),
           );
           await tester.pumpAndSettle();
           await form.value.$2(tester);

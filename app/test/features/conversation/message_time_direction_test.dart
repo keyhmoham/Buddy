@@ -1,15 +1,15 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import '../../support/test_app.dart';
 
 /// The time stands under the text, at the end of the line in the direction the app is read in.
 Future<void> _check(WidgetTester tester, {required TextDirection app, required String body, required bool timeOnRight}) async {
   final service = FakeBuddyService();
-  await tester.pumpWidget(MaterialApp(
+  await tester.pumpWidget(TestApp(service).wrap(MaterialApp(
     builder: (context, child) => Directionality(textDirection: app, child: child!),
     home: Scaffold(
       body: RoomChat(
@@ -24,14 +24,12 @@ Future<void> _check(WidgetTester tester, {required TextDirection app, required S
             createdAt: DateTime.utc(2026, 3, 4, 9, 7),
           ),
         ],
-        me: '00000000000000010000000000000001',
-        dependencies: AppDependencies.withService(service),
-        spaceId: FakeBuddyService.atlasId,
+        me: '00000000000000010000000000000001', spaceId: FakeBuddyService.atlasId,
         roomId: 'a1',
         bare: true,
       ),
     ),
-  ));
+  )));
   await tester.pumpAndSettle();
   final text = tester.getRect(find.textContaining(body.split(' ').first, findRichText: true).first);
   final time = tester.getCenter(find.textContaining(RegExp(r'^\d{1,2}:\d{2}$')).first);

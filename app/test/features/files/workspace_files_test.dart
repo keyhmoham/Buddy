@@ -7,8 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/features/desk/data/desk_api.dart';
 import 'package:buddy/src/features/desk/domain/desk_models.dart';
@@ -24,6 +22,7 @@ import 'package:buddy/src/features/files/presentation/file_viewer.dart';
 import '../../fake_buddy_service.dart';
 
 import '../../navigation.dart';
+import '../../support/test_app.dart';
 
 Uint8List _zip(Map<String, String> files) {
   final archive = Archive();
@@ -624,7 +623,7 @@ void main() {
     final client = _DeskClient();
     final service = _Service(client: client);
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
     await openSpaceRoom(tester);
@@ -662,7 +661,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       final service = _Service();
       await tester.pumpWidget(
-        BuddyApp(dependencies: AppDependencies.withService(service)),
+        TestApp(service).app,
       );
       await tester.pumpAndSettle();
       await openSpaceRoom(tester);

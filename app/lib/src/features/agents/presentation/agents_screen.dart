@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
@@ -10,7 +11,6 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../tools/presentation/app_frontend_screen.dart';
@@ -23,19 +23,17 @@ import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/page_metrics.dart';
 import 'agent_status.dart';
 import 'agents_model.dart';
+import '../../../data/providers.dart';
 
 /// The agents and apps the signed-in person created, as the body of the Bots
 /// tab of the Store page. They stay editable after they were created.
-class AgentsScreen extends StatefulWidget {
+class AgentsScreen extends ConsumerStatefulWidget {
   const AgentsScreen({
     super.key,
-    required this.dependencies,
     this.query = '',
     this.padding,
     this.onChanged,
   });
-
-  final AppDependencies dependencies;
 
   /// Only the bots with this in their name.
   final String query;
@@ -53,16 +51,16 @@ class AgentsScreen extends StatefulWidget {
   ];
 
   @override
-  State<AgentsScreen> createState() => AgentsScreenState();
+  ConsumerState<AgentsScreen> createState() => AgentsScreenState();
 }
 
-class AgentsScreenState extends State<AgentsScreen> {
+class AgentsScreenState extends ConsumerState<AgentsScreen> {
   EdgeInsets get _padding =>
       widget.padding ??
       EdgeInsets.symmetric(horizontal: context.metrics.gutter);
 
   late final _model = AgentsModel(
-    widget.dependencies.service,
+    ref.read(buddyServiceProvider),
     onChanged: () => widget.onChanged?.call(),
   )..load();
 
@@ -202,20 +200,20 @@ class AgentsScreenState extends State<AgentsScreen> {
     }
     Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) =>
-            AppFrontendScreen(dependencies: widget.dependencies, bot: bot)));
+            AppFrontendScreen(bot: bot)));
   }
 
   /// An app runs in a space; from here, the owner's home space.
   Future<void> _openTool(Bot bot) async {
-    final deps = widget.dependencies, navigator = Navigator.of(context);
-    final home = deps.sessionController.session?.homeSpaceId ?? '';
+    final navigator = Navigator.of(context);
+    final home = ref.read(sessionProvider).session?.homeSpaceId ?? '';
     if (home.isEmpty) return _say(context.l10n.openTheAppFromAWorkspace);
     await _do(failed: appL10n.couldNotOpen, () async {
       await _model.bringTo(home, bot);
       await navigator.push(
         MaterialPageRoute<void>(
           builder: (_) =>
-              ToolScreen(dependencies: deps, bot: bot, spaceId: home),
+              ToolScreen(bot: bot, spaceId: home),
         ),
       );
       return null;
@@ -226,7 +224,6 @@ class AgentsScreenState extends State<AgentsScreen> {
     await showAdaptivePanel<void>(
       context,
       AgentChatSheet(
-        dependencies: widget.dependencies,
         bot: bot,
       ),
       breakpoint: 720,
@@ -265,7 +262,7 @@ class AgentsScreenState extends State<AgentsScreen> {
         ? BotAvatar(bot: bot, size: context.metrics.avatar)
         // An agent's picture is in its form; an app's is changed here.
         : AvatarEditor(
-            service: widget.dependencies.service,
+            service: ref.read(buddyServiceProvider),
             avatar: bot.avatar,
             name: bot.name,
             icon: AppIcons.puzzle,

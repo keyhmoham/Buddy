@@ -6,7 +6,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import '../../../design/widgets/page_tiles.dart';
 
@@ -125,10 +124,8 @@ class _Empty extends StatelessWidget {
 class SecretsView extends StatefulWidget {
   const SecretsView({
     super.key,
-    required this.dependencies,
     required this.space,
   });
-  final AppDependencies dependencies;
   final String space;
 
   @override
@@ -148,7 +145,6 @@ class _SecretsViewState extends State<SecretsView> {
   Future<void> _load() async {
     final out = await runAction(
       context,
-      widget.dependencies,
       'governance',
       'secret_list',
       {'space': widget.space},
@@ -167,7 +163,6 @@ class _SecretsViewState extends State<SecretsView> {
     if (value == null || value.isEmpty || !mounted) return;
     final out = await runAction(
       context,
-      widget.dependencies,
       'governance',
       'secret_set',
       {'space': widget.space, 'name': name.trim(), 'value': value},
@@ -219,7 +214,6 @@ class _SecretsViewState extends State<SecretsView> {
                       onPressed: () async {
                         final out = await runAction(
                           context,
-                          widget.dependencies,
                           'governance',
                           'secret_delete',
                           {'id': s['id']},

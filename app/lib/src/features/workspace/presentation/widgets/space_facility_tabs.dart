@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
@@ -8,10 +9,10 @@ import '../../../../core/utils/json_read.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../computer/presentation/computer_monitor.dart';
 import '../../../computer/presentation/computer_view.dart';
 import '../../../computer/presentation/space_computer.dart';
+import '../../../../data/providers.dart';
 
 // The space's own facilities, shown as tabs of the workspace's left panel:
 // its computer, the agent team's memory and the published previews. Files,
@@ -21,23 +22,21 @@ import '../../../computer/presentation/space_computer.dart';
 /// The space's computer: its screen, live, and its power. It follows the
 /// node as the computer changes (whoever changed it), so it never needs
 /// refreshing; its buttons wake or sleep it, replace it and open it.
-class SpaceComputerTab extends StatefulWidget {
+class SpaceComputerTab extends ConsumerStatefulWidget {
   const SpaceComputerTab({
     super.key,
-    required this.dependencies,
     required this.spaceId,
   });
-  final AppDependencies dependencies;
   final String spaceId;
   @override
-  State<SpaceComputerTab> createState() => _SpaceComputerTabState();
+  ConsumerState<SpaceComputerTab> createState() => _SpaceComputerTabState();
 }
 
-class _SpaceComputerTabState extends State<SpaceComputerTab> {
+class _SpaceComputerTabState extends ConsumerState<SpaceComputerTab> {
   late SpaceComputer _computer = _of(widget);
 
-  static SpaceComputer _of(SpaceComputerTab w) =>
-      SpaceComputer.of(w.dependencies.service, w.spaceId);
+  SpaceComputer _of(SpaceComputerTab w) =>
+      SpaceComputer.of(ref.read(buddyServiceProvider), w.spaceId);
 
   @override
   void initState() {
@@ -97,7 +96,7 @@ class _SpaceComputerTabState extends State<SpaceComputerTab> {
   }
 
   void _open() =>
-      openComputer(context, widget.dependencies.service, widget.spaceId);
+      openComputer(context, ref.read(buddyServiceProvider), widget.spaceId);
 
   @override
   Widget build(BuildContext context) {

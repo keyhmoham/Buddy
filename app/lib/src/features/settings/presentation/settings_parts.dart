@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/theme_pack.dart';
@@ -9,9 +10,9 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/sky_ui.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../design/customization/app_style.dart';
+import '../../../data/providers.dart';
 
 /// Rebuilds a row with the messengers it counts.
 class RepoRow extends StatelessWidget implements SubtitledRow {
@@ -29,23 +30,21 @@ class RepoRow extends StatelessWidget implements SubtitledRow {
 }
 
 /// Who is signed in; a tap opens the profile, where the picture is changed.
-class AccountCard extends StatelessWidget {
-  const AccountCard({this.dependencies, this.name = '', this.onTap});
-  final AppDependencies? dependencies;
+class AccountCard extends ConsumerWidget {
+  const AccountCard({this.name = '', this.onTap});
   final String name;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final deps = dependencies;
-    final session = deps?.sessionController.session;
-    final handle = session?.handle ?? '';
+  Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionProvider);
+    final handle = session.session?.handle ?? '';
     final shown = name.isNotEmpty ? name : handle;
     return ListCard(
       children: [
         AppRow(
           key: const ValueKey('you-account'),
-          leading: AppAvatar(shown, avatar: deps?.sessionController.avatar),
+          leading: AppAvatar(shown, avatar: session.avatar),
           title: shown.isEmpty ? context.l10n.signedOut : shown,
           subtitle: handle.isEmpty
               ? null

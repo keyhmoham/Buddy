@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -18,9 +19,9 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/space.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../data/providers.dart';
 
 /// A workspace or a direct-chat space the caller can add a listing into.
 class _SpaceChoice {
@@ -35,17 +36,15 @@ class _SpaceChoice {
   final bool direct;
 }
 
-class _AddToDialog extends StatefulWidget {
-  const _AddToDialog({required this.dependencies, required this.listingName});
-
-  final AppDependencies dependencies;
+class _AddToDialog extends ConsumerStatefulWidget {
+  const _AddToDialog({required this.listingName});
   final String listingName;
 
   @override
-  State<_AddToDialog> createState() => _AddToDialogState();
+  ConsumerState<_AddToDialog> createState() => _AddToDialogState();
 }
 
-class _AddToDialogState extends State<_AddToDialog> {
+class _AddToDialogState extends ConsumerState<_AddToDialog> {
   List<_SpaceChoice> _workspaces = const [];
   List<_SpaceChoice> _directs = const [];
   bool _loading = true;
@@ -64,8 +63,8 @@ class _AddToDialogState extends State<_AddToDialog> {
     });
     try {
       final results = await Future.wait([
-        widget.dependencies.service.fetchSpaces(),
-        widget.dependencies.service.fetchChats(),
+        ref.read(buddyServiceProvider).fetchSpaces(),
+        ref.read(buddyServiceProvider).fetchChats(),
       ]);
       if (!mounted) return;
       final spaces = results[0] as List<Workspace>;
@@ -200,16 +199,14 @@ class _AddToDialogState extends State<_AddToDialog> {
 }
 
 /// Dialog that lets the user publish one of their bots to the marketplace.
-class PublishDialog extends StatefulWidget {
-  const PublishDialog({required this.dependencies});
-
-  final AppDependencies dependencies;
+class PublishDialog extends ConsumerStatefulWidget {
+  const PublishDialog();
 
   @override
-  State<PublishDialog> createState() => _PublishDialogState();
+  ConsumerState<PublishDialog> createState() => _PublishDialogState();
 }
 
-class _PublishDialogState extends State<PublishDialog> {
+class _PublishDialogState extends ConsumerState<PublishDialog> {
   List<Bot> _bots = [];
   bool _loading = true;
   String _type = 'agent';
@@ -233,7 +230,7 @@ class _PublishDialogState extends State<PublishDialog> {
 
   Future<void> _load() async {
     try {
-      final bots = await widget.dependencies.service.fetchBots();
+      final bots = await ref.read(buddyServiceProvider).fetchBots();
       setState(() {
         _bots = bots;
         final agents = bots.where((b) => b.kind == _type);
@@ -255,7 +252,7 @@ class _PublishDialogState extends State<PublishDialog> {
     if (bot == null) return;
     final price = creditsToLedger(_price);
     try {
-      await widget.dependencies.service.publishListing(
+      await ref.read(buddyServiceProvider).publishListing(
         botId: bot.id,
         type: _type,
         name: nameController.text.trim().isEmpty
@@ -394,12 +391,11 @@ class _PublishDialogState extends State<PublishDialog> {
 /// Returns whether it was added.
 Future<bool> addMarketListingToSpace(
   BuildContext context,
-  AppDependencies dependencies,
   MarketListing listing,
 ) async {
   final choice = await showAdaptivePanel<_SpaceChoice>(
     context,
-    _AddToDialog(dependencies: dependencies, listingName: listing.name),
+    _AddToDialog(listingName: listing.name),
     maxWidth: 440,
     maxHeight: 560,
   );
@@ -407,7 +403,7 @@ Future<bool> addMarketListingToSpace(
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   try {
-    await dependencies.service.installListing(listing.id, spaceId: choice.id);
+    await context.read(buddyServiceProvider).installListing(listing.id, spaceId: choice.id);
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.addedTo(listing.name, choice.title))),
     );

@@ -26,8 +26,7 @@ mixin _RoomChatMessageActions on _RoomChatBase {
         (AppIcons.reply, appL10n.data('Reply'), 'reply'),
       if (canSocial && actionsApi.canReact)
         (AppIcons.smilePlus, appL10n.data('React'), 'react'),
-      if (widget.dependencies != null &&
-          (actionsApi?.canForwardMessage(m) ?? true) &&
+      if ((actionsApi?.canForwardMessage(m) ?? true) &&
           (m.body.trim().isNotEmpty || m.attachments.isNotEmpty))
         (AppIcons.forwardTo, appL10n.data('Forward'), 'forward'),
       if (m.body.trim().isNotEmpty) (AppIcons.copy, appL10n.data('Copy text'), 'copy'),
@@ -38,7 +37,6 @@ mixin _RoomChatMessageActions on _RoomChatBase {
           m.body.trim().isNotEmpty)
         (AppIcons.pencil, appL10n.data('Edit'), 'edit'),
       if (m.edited &&
-          widget.dependencies != null &&
           (actionsApi?.canViewEditHistory ?? true))
         (AppIcons.history, appL10n.data('Edit history'), 'history'),
       if (canSocial &&
@@ -112,22 +110,17 @@ mixin _RoomChatMessageActions on _RoomChatBase {
           input.text = m.body;
         });
       case 'forward':
-        final deps = widget.dependencies;
-        if (deps != null) {
-          final from = _isMine(m) ? 'you' : _senderOf(m).name;
-          await showForwardMessageSheet(
-            context,
-            dependencies: deps,
-            message: m,
-            fromName: from,
-            excludeSpaceId: widget.spaceId,
-            excludeRoomId: widget.roomId,
-          );
-        }
+        await showForwardMessageSheet(
+          context,
+          message: m,
+          fromName: _isMine(m) ? 'you' : _senderOf(m).name,
+          excludeSpaceId: widget.spaceId,
+          excludeRoomId: widget.roomId,
+        );
       case 'history':
         final api = _actions;
-        final service = widget.dependencies?.service;
-        if (api is ServiceChatActions && service != null) {
+        final service = ref.read(buddyServiceProvider);
+        if (api is ServiceChatActions) {
           await showMessageEditHistory(context, service: service, message: m);
         } else if (api != null) {
           await api.showEditHistory(context, m);

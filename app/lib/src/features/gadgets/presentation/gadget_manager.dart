@@ -2,24 +2,23 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../shared/app_dependencies.dart';
 import '../data/gadgets_api.dart';
 import 'gadget_tile.dart';
-import 'gadgets_controller.dart';
+import 'gadgets.dart';
 import 'gadgets_panel.dart';
+import '../../../data/providers.dart';
 
 /// Opens the gadget manager from [anchor] (the edge handle): a frosted
 /// bottom sheet on compact widths, a floating panel beside the handle on
 /// wider screens.
 Future<void> showGadgetManager(
   BuildContext anchor, {
-  required AppDependencies dependencies,
-  required GadgetsController controller,
   required GlobalKey<NavigatorState> navigatorKey,
   required BuildContext hostContext,
 }) {
@@ -33,7 +32,7 @@ Future<void> showGadgetManager(
     final centre = box.localToGlobal(box.size.center(Offset.zero));
     point = Offset(size.width, centre.dy - panelHeight / 2);
   }
-  unawaited(controller.refresh());
+  unawaited(anchor.read(gadgetsProvider.notifier).refresh());
   // The edge handle lives above the navigator; sheets/panels need a
   // context that has the navigator as an ancestor.
   final nav = navigatorKey.currentContext ?? hostContext;
@@ -43,11 +42,7 @@ Future<void> showGadgetManager(
     maxWidth: 440,
     maxHeight: math.min(panelHeight, size.height - 24),
     isScrollControlled: true,
-    builder: (_) => GadgetManager(
-      dependencies: dependencies,
-      controller: controller,
-      hostContext: nav,
-    ),
+    builder: (_) => GadgetManager(hostContext: nav),
   );
 }
 
@@ -57,33 +52,29 @@ enum _Filter { all, onScreen, minimised }
 /// of their account and the gadgets of the workspace they are in. Each one
 /// can be put on screen, minimised (off screen, kept here), or (for its
 /// owner) removed. Only people remove gadgets; agents only create them.
-class GadgetManager extends StatefulWidget {
+class GadgetManager extends ConsumerStatefulWidget {
   const GadgetManager({
     super.key,
-    required this.dependencies,
-    required this.controller,
     required this.hostContext,
   });
-
-  final AppDependencies dependencies;
-  final GadgetsController controller;
   final BuildContext hostContext;
 
   @override
-  State<GadgetManager> createState() => _GadgetManagerState();
+  ConsumerState<GadgetManager> createState() => _GadgetManagerState();
 }
 
-class _GadgetManagerState extends State<GadgetManager> {
+class _GadgetManagerState extends ConsumerState<GadgetManager> {
   _Filter _filter = _Filter.all;
 
-  GadgetsController get _c => widget.controller;
+  /// What is on screen, as of the last build.
+  late Gadgets _gadgets;
+  GadgetsNotifier get _notifier => ref.read(gadgetsProvider.notifier);
 
-  String get _me =>
-      widget.dependencies.sessionController.session?.accountId ?? '';
+  String get _me => ref.read(accountIdProvider);
 
   /// A gadget's state on screen. Page gadgets of a space have no gadget.
   GadgetMode? _mode(GadgetInfo p) =>
-      _isPage(p) ? null : _c.layoutOf(p.id).mode;
+      _isPage(p) ? null : _gadgets.layoutOf(p.id).mode;
 
   bool _isPage(GadgetInfo p) =>
       !p.appWide && p.placement == GadgetPlacement.page;
@@ -99,13 +90,13 @@ class _GadgetManagerState extends State<GadgetManager> {
     final host = widget.hostContext;
     if (!host.mounted) return;
     unawaited(
-        openGadgetPage(host, widget.dependencies, p, spaceId: _c.spaceId));
+        openGadgetPage(host, p, spaceId: _gadgets.spaceId));
   }
 
   Future<void> _remove(GadgetInfo p) async {
     final messenger = ScaffoldMessenger.maybeOf(widget.hostContext);
     try {
-      await _c.remove(p.id);
+      await _notifier.remove(p.id);
       messenger?.showSnackBar(SnackBar(content: Text('${p.name} removed')));
     } catch (e) {
       messenger?.showSnackBar(
@@ -114,20 +105,16 @@ class _GadgetManagerState extends State<GadgetManager> {
   }
 
   void _minimiseAll() {
-    for (final p in _c.manageable) {
-      if (_mode(p) == GadgetMode.open) _c.dock(p.id);
+    for (final p in _gadgets.manageable) {
+      if (_mode(p) == GadgetMode.open) _notifier.dock(p.id);
     }
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: _c,
-        builder: (context, _) => _build(context),
-      );
-
-  Widget _build(BuildContext context) {
+  Widget build(BuildContext context) {
+    _gadgets = ref.watch(gadgetsProvider);
     final scheme = Theme.of(context).colorScheme;
-    final all = _c.manageable;
+    final all = _gadgets.manageable;
     final universal = [for (final p in all) if (p.appWide && _passes(p)) p];
     final space = [for (final p in all) if (!p.appWide && _passes(p)) p];
     final open =
@@ -136,16 +123,16 @@ class _GadgetManagerState extends State<GadgetManager> {
         all.where((p) => _mode(p) == GadgetMode.docked).length;
 
     final children = <Widget>[
-      if (_c.error != null && all.isEmpty)
+      if (_gadgets.error != null && all.isEmpty)
         Notice(
           icon: AppIcons.cloudOff,
           title: context.l10n.couldNotLoadYourGadgets,
-          body: '${_c.error}',
+          body: '${_gadgets.error}',
           action: FilledButton.tonal(
-              onPressed: () => _c.refresh(force: true),
+              onPressed: () => _notifier.refresh(force: true),
               child: Text(context.l10n.retry)),
         )
-      else if (all.isEmpty && !_c.loading)
+      else if (all.isEmpty && !_gadgets.loading)
         Notice(
           icon: AppIcons.spark,
           title: context.l10n.noGadgetsYet,
@@ -217,7 +204,7 @@ class _GadgetManagerState extends State<GadgetManager> {
                   onPressed: _minimiseAll,
                   icon: Icon(AppIcons.minimize2, size: context.iconSize(19)),
                 ),
-              _c.loading
+              _gadgets.loading
                   ? Padding(
                       padding: context.insets(const EdgeInsets.all(12)),
                       child: const SizedBox(
@@ -227,7 +214,7 @@ class _GadgetManagerState extends State<GadgetManager> {
                     )
                   : IconButton(
                       tooltip: context.l10n.refresh,
-                      onPressed: () => unawaited(_c.refresh(force: true)),
+                      onPressed: () => unawaited(_notifier.refresh(force: true)),
                       icon: Icon(AppIcons.refreshCw, size: context.iconSize(20)),
                     ),
             ]),
@@ -283,14 +270,14 @@ class _GadgetManagerState extends State<GadgetManager> {
         if (mode == null) {
           _openPage(p);
         } else if (mode == GadgetMode.open) {
-          _c.dock(p.id);
+          _notifier.dock(p.id);
         } else {
-          _c.open(p.id);
+          _notifier.open(p.id);
         }
       },
       onMinimise: mode == null || mode == GadgetMode.docked
           ? null
-          : () => _c.dock(p.id),
+          : () => _notifier.dock(p.id),
       onOpenPage: () => _openPage(p),
       onRemove: () => _remove(p),
     );

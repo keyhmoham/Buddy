@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/l10n/inline_text.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
-import '../../core/utils/active_timer.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
 import '../../design/tokens/app_icons.dart';
@@ -17,71 +17,28 @@ import '../../design/widgets/row_parts.dart';
 import '../../design/widgets/segmented_tab_bar.dart';
 import '../../design/widgets/skeleton.dart';
 import '../../domain/models/app_notification.dart';
-import '../app_dependencies.dart';
+import '../../domain/models/invitation.dart';
+import '../notifications.dart';
 import 'avatar.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/widgets/page_metrics.dart';
+import '../../data/providers.dart';
 
 /// The way to the notifications from the top of a page, with how many are
 /// unread.
-class NotificationsBell extends StatefulWidget {
-  const NotificationsBell({
-    super.key,
-    required this.dependencies,
-    this.onOpenSpace,
-  });
-
-  final AppDependencies dependencies;
+class NotificationsBell extends ConsumerWidget {
+  const NotificationsBell({super.key, this.onOpenSpace});
   final ValueChanged<String>? onOpenSpace;
 
   @override
-  State<NotificationsBell> createState() => _NotificationsBellState();
-}
-
-class _NotificationsBellState extends State<NotificationsBell> {
-  int _unread = 0;
-  Timer? _poll;
-
-  @override
-  void initState() {
-    super.initState();
-    _poll = ActiveTimer.periodic(const Duration(seconds: 10), (_) => _load());
-    unawaited(_load());
-  }
-
-  @override
-  void dispose() {
-    _poll?.cancel();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    try {
-      final page = await widget.dependencies.service.fetchNotifications(
-        limit: 1,
-      );
-      if (mounted && page.unread != _unread) {
-        setState(() => _unread = page.unread);
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _open() async {
-    setState(() => _unread = 0);
-    await showNotificationsMenu(
-      context,
-      widget.dependencies,
-      onOpenSpace: widget.onOpenSpace,
-    );
-    if (mounted) unawaited(_load());
-  }
-
-  @override
-  Widget build(BuildContext context) => RoundAction(
+  Widget build(BuildContext context, WidgetRef ref) => RoundAction(
     icon: AppIcons.bell,
     tooltip: context.l10n.notifications,
-    count: _unread,
-    onPressed: _open,
+    count: ref.watch(unreadNotificationsProvider),
+    onPressed: () {
+      ref.read(unreadNotificationsProvider.notifier).clear();
+      unawaited(showNotificationsMenu(context, onOpenSpace: onOpenSpace));
+    },
   );
 }
 
@@ -92,8 +49,7 @@ class _NotificationsBellState extends State<NotificationsBell> {
 /// opens its space through [onOpenSpace] (by name); tapping an invite
 /// notification switches to the Invites tab.
 Future<void> showNotificationsMenu(
-  BuildContext context,
-  AppDependencies dependencies, {
+  BuildContext context, {
   ValueChanged<String>? onOpenSpace,
 }) async {
   final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
@@ -103,7 +59,6 @@ Future<void> showNotificationsMenu(
       context,
       Builder(
         builder: (sheetContext) => _NotificationsBody(
-          dependencies: dependencies,
           onSelect: (n) => Navigator.pop(sheetContext, n),
         ),
       ),
@@ -121,7 +76,6 @@ Future<void> showNotificationsMenu(
         child: Padding(
           padding: context.insets(const EdgeInsets.only(top: 20)),
           child: _NotificationsBody(
-            dependencies: dependencies,
             onSelect: (n) => Navigator.pop(panelContext, n),
           ),
         ),
@@ -132,113 +86,49 @@ Future<void> showNotificationsMenu(
   final open = onOpenSpace;
   if (open == null || picked.space.isEmpty) return;
   try {
-    final spaces = await dependencies.service.fetchSpaces();
+    final spaces = await context.read(buddyServiceProvider).fetchSpaces();
     for (final sp in spaces) {
       if (sp.id == picked.space) return open(sp.name);
     }
   } catch (_) {}
 }
 
-class _NotificationsBody extends StatefulWidget {
-  const _NotificationsBody({required this.dependencies, required this.onSelect});
-  final AppDependencies dependencies;
+class _NotificationsBody extends ConsumerStatefulWidget {
+  const _NotificationsBody({required this.onSelect});
   final ValueChanged<AppNotification> onSelect;
   @override
-  State<_NotificationsBody> createState() => _NotificationsBodyState();
+  ConsumerState<_NotificationsBody> createState() => _NotificationsBodyState();
 }
 
-class _NotificationsBodyState extends State<_NotificationsBody> {
-  List<AppNotification>? items;
-  bool failed = false;
-
-  List<Map<String, dynamic>>? invites;
-  bool invitesFailed = false;
-  bool invitesBusy = false;
+class _NotificationsBodyState extends ConsumerState<_NotificationsBody> {
+  /// An answer to an invitation is on its way.
+  bool _answering = false;
 
   /// 0 = All, 1 = Invites.
-  int tab = 0;
+  int _tab = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-    _loadInvites();
-  }
-
-  Future<void> _load() async {
-    final service = widget.dependencies.service;
+  Future<void> _answer(Invitation invitation, {required bool accept}) async {
+    if (_answering) return;
+    setState(() => _answering = true);
     try {
-      final page = await service.fetchNotifications();
-      if (!mounted) return;
-      setState(() => items = page.items);
-      // Seen now: the unread marks stay for this look, then clear.
-      if (page.unread > 0) await service.markNotificationsRead();
-    } catch (_) {
-      if (mounted) setState(() => failed = true);
-    }
-  }
-
-  Future<void> _loadInvites() async {
-    try {
-      final raw = await widget.dependencies.service.invokeAction(
-        'spaces',
-        'invitations_list',
-      );
-      if (!mounted) return;
-      final map = raw is Map
-          ? Map<String, dynamic>.from(raw)
-          : const <String, dynamic>{};
-      final rows = map['invitations'];
-      setState(() {
-        invites = rows is List
-            ? [
-                for (final e in rows)
-                  if (e is Map) Map<String, dynamic>.from(e),
-              ]
-            : const <Map<String, dynamic>>[];
-        invitesFailed = false;
-      });
-    } catch (_) {
+      await ref.read(invitationsProvider.notifier).answer(invitation, accept: accept);
+    } catch (error) {
       if (mounted) {
-        setState(() {
-          invitesFailed = true;
-          invites = const [];
-        });
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.couldnTOpen(error))));
       }
     }
-  }
-
-  Future<void> _inviteAction(String action, String invitationId) async {
-    if (invitesBusy) return;
-    setState(() => invitesBusy = true);
-    try {
-      await widget.dependencies.service.invokeAction(
-        'spaces',
-        action,
-        body: {'invitation': invitationId},
-      );
-      if (!mounted) return;
-      await _loadInvites();
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.couldnTOpen(error))),
-      );
-    } finally {
-      if (mounted) setState(() => invitesBusy = false);
-    }
+    if (mounted) setState(() => _answering = false);
   }
 
   void _onNotificationTap(AppNotification note) {
-    if (note.kind == 'invite') {
-      setState(() => tab = 1);
-      return;
-    }
+    if (note.kind == 'invite') return setState(() => _tab = 1);
     widget.onSelect(note);
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final invitations = ref.watch(invitationsProvider);
+    return Padding(
     padding: EdgeInsets.symmetric(horizontal: context.metrics.gutter),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -247,25 +137,26 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
         SheetTitle(context.l10n.notifications),
         SegmentedTabBar(
           labels: [context.l10n.all, appL10n.data('Invites')],
-          counts: [0, invites?.length ?? 0],
+          counts: [0, invitations.value?.length ?? 0],
           width: double.infinity,
-          selectedIndex: tab,
-          onTap: (i) => setState(() => tab = i),
+          selectedIndex: _tab,
+          onTap: (i) => setState(() => _tab = i),
         ),
         Flexible(
           child: IndexedStack(
-            index: tab,
+            index: _tab,
             sizing: StackFit.expand,
-            children: [_all(context), _invites(context)],
+            children: [_all(context, invitations), _invites(context, invitations)],
           ),
         ),
       ],
     ),
   );
+  }
 
-  Widget _all(BuildContext context) {
-    final list = items;
-    if (failed) {
+  Widget _all(BuildContext context, AsyncValue<List<Invitation>> invitations) {
+    final read = ref.watch(notificationsProvider), list = read.value;
+    if (read.hasError) {
       return PanelEmpty(
         icon: AppIcons.cloudOff,
         title: context.l10n.couldNotLoad,
@@ -286,16 +177,16 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
           n,
           onTap: () => _onNotificationTap(n),
           // An invitation is answered where it is read.
-          accept: n.kind == 'invite' && (invites?.isNotEmpty ?? false)
-              ? () => setState(() => tab = 1)
+          accept: n.kind == 'invite' && (invitations.value?.isNotEmpty ?? false)
+              ? () => setState(() => _tab = 1)
               : null,
         ),
     ]);
   }
 
-  Widget _invites(BuildContext context) {
-    final rows = invites;
-    if (invitesFailed) {
+  Widget _invites(BuildContext context, AsyncValue<List<Invitation>> invitations) {
+    final rows = invitations.value;
+    if (invitations.hasError) {
       return PanelEmpty(
         icon: AppIcons.cloudOff,
         title: context.l10n.couldNotLoad,
@@ -313,11 +204,8 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
     return _card([
       for (final r in rows)
         _InviteRow(
-          invite: r,
-          image: Avatars.of(r['space_avatar']),
-          busy: invitesBusy,
-          onDecline: () => _inviteAction('invitation_decline', '${r['id'] ?? ''}'),
-          onAccept: () => _inviteAction('invitation_accept', '${r['id'] ?? ''}'),
+          r,
+          onAnswer: _answering ? null : (accept) => _answer(r, accept: accept),
         ),
     ]);
   }
@@ -329,31 +217,19 @@ class _NotificationsBodyState extends State<_NotificationsBody> {
 }
 
 class _InviteRow extends StatelessWidget {
-  const _InviteRow({
-    required this.invite,
-    required this.image,
-    required this.busy,
-    required this.onDecline,
-    required this.onAccept,
-  });
+  const _InviteRow(this.invitation, {required this.onAnswer});
+  final Invitation invitation;
 
-  final Map<String, dynamic> invite;
-  final ImageProvider? image;
-  final bool busy;
-  final VoidCallback onDecline;
-  final VoidCallback onAccept;
+  /// Null while an answer is on its way.
+  final ValueChanged<bool>? onAnswer;
 
   @override
   Widget build(BuildContext context) {
-    String of(Object? map, String key) => map is Map ? '${map[key] ?? ''}' : '';
-    String first(List<Object?> all) =>
-        [for (final v in all) '${v ?? ''}'].firstWhere((v) => v.isNotEmpty, orElse: () => '');
-    final name = first([of(invite['space'], 'name'), invite['space_name'], context.l10n.project]);
-    final from = first([invite['inviter_handle'], of(invite['inviter'], 'handle')]);
-    final when = agoOf(context, DateTime.tryParse('${invite['created_at'] ?? ''}'));
+    final Invitation(:spaceName, :from) = invitation;
+    final when = agoOf(context, invitation.at), answer = onAnswer;
     return AppRow(
-      leading: AppAvatar(name, image: image),
-      title: inlineText(context, 'Invited to $name', 'دعوت به $name'),
+      leading: AppAvatar(spaceName, image: Avatars.of(invitation.picture)),
+      title: inlineText(context, 'Invited to $spaceName', 'دعوت به $spaceName'),
       titleLines: 2,
       subtitle: Text(
         [
@@ -371,11 +247,11 @@ class _InviteRow extends StatelessWidget {
             icon: AppIcons.close,
             iconSize: 20,
             tooltip: context.l10n.decline,
-            onPressed: busy ? null : onDecline,
+            onPressed: answer == null ? null : () => answer(false),
           ),
           RowButton(
             label: context.l10n.accept,
-            onPressed: busy ? null : onAccept,
+            onPressed: answer == null ? null : () => answer(true),
           ),
         ],
       ),

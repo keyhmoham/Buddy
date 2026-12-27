@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/when.dart';
@@ -14,11 +15,10 @@ import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/post.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import '../../assistant/presentation/tasks_panel.dart';
-import '../../assistant/presentation/today_controller.dart';
+import '../../assistant/presentation/today.dart';
 import '../../messengers/presentation/found/found_actions.dart';
 import '../../messengers/presentation/found/found_sheets.dart';
 import '../../messengers/presentation/found/network_results.dart';
@@ -36,17 +36,12 @@ import '../../messengers/presentation/found/found_page.dart';
 class ExploreLanding extends StatefulWidget {
   const ExploreLanding({
     super.key,
-    required this.dependencies,
     required this.search,
-    required this.today,
     required this.posts,
     required this.onFollowing,
     this.shown = true,
   });
-
-  final AppDependencies dependencies;
   final ExploreSearchController search;
-  final TodayController today;
 
   /// The newest posts of those the person follows.
   final List<SocialPost> posts;
@@ -102,7 +97,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) =>
-              ChannelsPage(dependencies: widget.dependencies, choices: net),
+              ChannelsPage(choices: net),
         ),
       ),
     );
@@ -110,7 +105,6 @@ class _ExploreLandingState extends State<ExploreLanding> {
 
   @override
   Widget build(BuildContext context) {
-    final deps = widget.dependencies;
     final c = widget.search;
     String t(String en, String fa) => inlineText(context, en, fa);
     final popular = c.popular;
@@ -124,7 +118,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TodayCard(controller: widget.today, dependencies: deps),
+        const TodayCard(),
         SectionTitle(t('Discover', 'کشف کنید')),
         _Tiles(
           children: [
@@ -141,12 +135,12 @@ class _ExploreLandingState extends State<ExploreLanding> {
             PlaceTile(
               icon: AppIcons.bot,
               label: t('Agents & apps', 'عامل‌ها و برنامه‌ها'),
-              onTap: () => unawaited(market.openMarket(context, deps)),
+              onTap: () => unawaited(market.openMarket(context)),
             ),
             PlaceTile(
               icon: AppIcons.palette,
               label: t('Themes', 'پوسته‌ها'),
-              onTap: () => unawaited(market.openThemes(context, deps)),
+              onTap: () => unawaited(market.openThemes(context)),
             ),
           ],
         ),
@@ -159,7 +153,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
           ListCard(
             children: [
               for (final f in channels.take(_few))
-                _popularRow(foundActions(deps, popular!), f),
+                _popularRow(foundActions(popular!), f),
             ],
           ),
         ],
@@ -222,7 +216,7 @@ class _ExploreLandingState extends State<ExploreLanding> {
       ),
       time: agoOf(context, p.createdAt),
       onTap: () => unawaited(
-        entry.showExplorePost(context, widget.dependencies, p),
+        entry.showExplorePost(context, p),
       ),
     );
   }
@@ -254,29 +248,21 @@ class _Tiles extends StatelessWidget {
 
 /// The day in one card: how much of it is done, what waits for the person and
 /// what comes next. A tap opens the day's page.
-class TodayCard extends StatelessWidget {
-  const TodayCard({
-    super.key,
-    required this.controller,
-    required this.dependencies,
-  });
-
-  final TodayController controller;
-  final AppDependencies dependencies;
+class TodayCard extends ConsumerWidget {
+  const TodayCard({super.key});
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: controller,
-    builder: (context, _) {
+  Widget build(BuildContext context, WidgetRef ref) {
+      final day = ref.watch(todayProvider), waiting = day.count(TodayFilter.needsYou);
       // A node without tasks has no day to show.
-      if (!controller.loaded || !controller.available) {
+      if (!day.loaded || !day.available) {
         return const SizedBox.shrink();
       }
-      final n = localDigits(context, '${controller.needsYou}');
-      final title = controller.needsYou > 0
+      final n = localDigits(context, '$waiting');
+      final title = waiting > 0
           ? inlineText(
               context,
-              controller.needsYou == 1
+              waiting == 1
                   ? '1 task is waiting for you'
                   : '$n tasks are waiting for you',
               '$n کار منتظر شماست',
@@ -292,14 +278,14 @@ class TodayCard extends StatelessWidget {
           key: const ValueKey('home-assistant'),
           borderRadius: context.corners(AppShape.inner),
           onTap: () async {
-            await showTasksPanel(context, dependencies);
-            await controller.load();
+            await showTasksPanel(context);
+            await ref.read(todayProvider.notifier).load();
           },
           child: Padding(
             padding: context.insets(const EdgeInsets.symmetric(horizontal: 14, vertical: 12)),
             child: Row(
               children: [
-                TodayRing(done: controller.done, total: controller.total),
+                TodayRing(done: day.done, total: day.total),
                 SizedBox(width: context.metrics.rowGap),
                 Expanded(
                   child: Column(
@@ -313,7 +299,7 @@ class TodayCard extends StatelessWidget {
                       ),
                       SizedBox(height: context.space(1)),
                       Text(
-                        _next(context),
+                        _next(context, day),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppRow.subtitleStyle(context),
@@ -328,13 +314,12 @@ class TodayCard extends StatelessWidget {
           ),
         ),
       );
-    },
-  );
+  }
 
   /// The next event of the day, else what the brief leads with, else what the
   /// agents are doing.
-  String _next(BuildContext context) {
-    final content = controller.briefContent;
+  String _next(BuildContext context, Today day) {
+    final content = day.briefContent;
     final now = DateTime.now();
     for (final e in jsonList(content['calendar'])) {
       final at = DateTime.tryParse('${e['start']}')?.toLocal();
@@ -356,8 +341,9 @@ class TodayCard extends StatelessWidget {
       ].where((s) => s.isNotEmpty).map(isolated).join(' · ');
       if (line.isNotEmpty) return line;
     }
-    final working = localDigits(context, '${controller.working}');
-    return controller.working > 0
+    final busy = day.count(TodayFilter.working);
+    final working = localDigits(context, '$busy');
+    return busy > 0
         ? inlineText(
             context,
             '$working in progress',

@@ -134,7 +134,7 @@ void main() {
       final deps = fakeDeps(messenger: api);
       final repo = deps.messengers!;
       await repo.init();
-      await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: deps, repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+      await tester.pumpWidget(deps.wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
       await tester.pump();
       await tester.pump();
       await tester.pump();

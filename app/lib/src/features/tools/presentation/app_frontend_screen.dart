@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
@@ -10,9 +11,9 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
 import '../../../elpian/elpian.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/elpian/app_bridge.dart';
 import '../../../shared/elpian/app_frontend_theme.dart';
+import '../../../data/providers.dart';
 
 /// Full-screen sandbox that runs an app's elpian frontend inside the
 /// client. The frontend talks to its wasm backend through the user-signed
@@ -21,23 +22,20 @@ import '../../../shared/elpian/app_frontend_theme.dart';
 /// exposed so sandbox tooling (e.g. the file explorer) can drive the docker
 /// sandbox. The app's color system is injected as a stylesheet so the frontend
 /// follows the host theme.
-class AppFrontendScreen extends StatefulWidget {
+class AppFrontendScreen extends ConsumerStatefulWidget {
   const AppFrontendScreen({
     super.key,
-    required this.dependencies,
     required this.bot,
     this.spaceId = '',
   });
-
-  final AppDependencies dependencies;
   final Bot bot;
   final String spaceId;
 
   @override
-  State<AppFrontendScreen> createState() => _AppFrontendScreenState();
+  ConsumerState<AppFrontendScreen> createState() => _AppFrontendScreenState();
 }
 
-class _AppFrontendScreenState extends State<AppFrontendScreen> {
+class _AppFrontendScreenState extends ConsumerState<AppFrontendScreen> {
   String? _source;
   Map<String, dynamic>? _manifest;
   String? _error;
@@ -52,7 +50,7 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
   Future<void> _load() async {
     try {
       final bundle =
-          await widget.dependencies.service.fetchBotFrontend(widget.bot.id);
+          await ref.read(buddyServiceProvider).fetchBotFrontend(widget.bot.id);
       final decoded = jsonDecode(bundle);
       final manifest = decoded is Map ? decoded['manifest'] : null;
       final source = decoded is Map ? decoded['source'] : null;
@@ -120,9 +118,9 @@ class _AppFrontendScreenState extends State<AppFrontendScreen> {
       return Center(child: Text(appL10n.data('This app has no screen.')));
     }
     final bridge = AppHostBridge(
-      widget.dependencies.service,
+      ref.read(buddyServiceProvider),
       botId: widget.bot.id,
-      userId: widget.dependencies.sessionController.session?.accountId ?? '',
+      userId: ref.read(sessionProvider).session?.accountId ?? '',
       spaceId: widget.spaceId,
     );
     return ElpianVmWidget.fromCode(

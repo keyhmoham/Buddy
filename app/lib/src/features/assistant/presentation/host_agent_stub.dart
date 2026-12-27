@@ -1,12 +1,12 @@
-import '../../../shared/app_dependencies.dart';
+
+import '../../../data/services/buddy_service.dart';
 
 /// Asks the person on this device before a change to their computer.
 typedef HostConfirm = Future<bool> Function(String tool, String summary);
 
 /// No host agent where there is no desktop.
 class HostAgent {
-  HostAgent(this.dependencies, {required this.confirm});
-  final AppDependencies dependencies;
+  HostAgent(BuddyService _, {required this.confirm});
   final HostConfirm confirm;
 
   static bool get supported => false;

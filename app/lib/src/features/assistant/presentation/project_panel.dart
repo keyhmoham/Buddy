@@ -7,7 +7,6 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import 'governance_views.dart';
 import 'responsibilities_view.dart';
@@ -18,11 +17,9 @@ import 'responsibilities_view.dart';
 class ProjectAgentsPanel extends StatelessWidget {
   const ProjectAgentsPanel({
     super.key,
-    required this.dependencies,
     required this.space,
     this.title = '',
   });
-  final AppDependencies dependencies;
   final String space;
   final String title;
 
@@ -48,10 +45,10 @@ class ProjectAgentsPanel extends StatelessWidget {
         ),
         body: TabBarView(
           children: [
-            pad(ResponsibilitiesView(dependencies: dependencies, space: space)),
-            pad(DemonstrationsView(dependencies: dependencies, space: space)),
-            pad(ComputerControlView(dependencies: dependencies, space: space)),
-            pad(SecretsView(dependencies: dependencies, space: space)),
+            pad(ResponsibilitiesView(space: space)),
+            pad(DemonstrationsView(space: space)),
+            pad(ComputerControlView(space: space)),
+            pad(SecretsView(space: space)),
           ],
         ),
       ),
@@ -64,10 +61,8 @@ class ProjectAgentsPanel extends StatelessWidget {
 class DemonstrationsView extends StatefulWidget {
   const DemonstrationsView({
     super.key,
-    required this.dependencies,
     required this.space,
   });
-  final AppDependencies dependencies;
   final String space;
 
   @override
@@ -86,7 +81,6 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
   Future<void> _load() async {
     final out = await runAction(
       context,
-      widget.dependencies,
       'routines',
       'demo_list',
       {'space': widget.space},
@@ -103,7 +97,6 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
   ]) async {
     final out = await runAction(
       context,
-      widget.dependencies,
       'routines',
       action,
       {'space': widget.space, ...body},
@@ -263,10 +256,8 @@ class _DemonstrationsViewState extends State<DemonstrationsView> {
 class ComputerControlView extends StatefulWidget {
   const ComputerControlView({
     super.key,
-    required this.dependencies,
     required this.space,
   });
-  final AppDependencies dependencies;
   final String space;
 
   @override
@@ -285,7 +276,6 @@ class _ComputerControlViewState extends State<ComputerControlView> {
   Future<void> _load() async {
     final out = await runAction(
       context,
-      widget.dependencies,
       'governance',
       'control_state',
       {'space': widget.space},
@@ -296,7 +286,6 @@ class _ComputerControlViewState extends State<ComputerControlView> {
   Future<void> _do(String action) async {
     final out = await runAction(
       context,
-      widget.dependencies,
       'governance',
       action,
       {'space': widget.space},

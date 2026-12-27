@@ -3,13 +3,13 @@ import 'dart:io';
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
 import 'package:buddy/src/features/admin/presentation/admin_screen.dart';
 
 import 'admin_fixtures.dart';
 import 'package:buddy/src/features/admin/presentation/admin_table.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import '../../support/test_app.dart';
 
 const pages = [
   'Overview',
@@ -67,12 +67,11 @@ void main() {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     try {
-      await tester.pumpWidget(MaterialApp(
+      await tester.pumpWidget(TestApp(AdminFakeService(data)).wrap(MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)),
-        home: AdminScreen(
-            dependencies: AppDependencies.withService(AdminFakeService(data))),
-      ));
+        home: AdminScreen(),
+      )));
       await tester.pump(const Duration(milliseconds: 50));
       if (page != 'Overview') {
         final state = tester.state(find.byType(AdminScreen)) as dynamic;

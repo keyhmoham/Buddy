@@ -9,7 +9,7 @@ mixin _ChatListLoading on _ChatListBase {
   @override
   ChatSummary _summaryOf(BridgedChat c) => _summaries[c] ??= summaryOfBridged(
     c,
-    imageUrl: widget.dependencies.messengerApi?.mediaUrlNow(c.avatar) ?? '',
+    imageUrl: ref.read(messengerApiProvider)?.mediaUrlNow(c.avatar) ?? '',
   );
 
   /// The agent record behind a direct chat, when this account owns it.
@@ -27,7 +27,7 @@ mixin _ChatListLoading on _ChatListBase {
   /// What the list reads from the messenger repository. A typing dot or a message of an open chat
   /// changes nothing here, so such events no longer rebuild the list.
   int _repoSig() {
-    final repo = widget.dependencies.messengers;
+    final repo = ref.read(messengersProvider);
     if (repo == null) return 0;
     return Object.hash(
       identityHashCode(repo.chats),
@@ -181,7 +181,7 @@ mixin _ChatListLoading on _ChatListBase {
       _loadAgain = false;
       unawaited(_load());
     }
-    unawaited(widget.dependencies.messengers?.refreshChats());
+    unawaited(ref.read(messengersProvider)?.refreshChats());
     try {
       final requests = await _service.fetchPendingRequests();
       if (mounted && requests.length != _requests) {

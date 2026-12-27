@@ -6,7 +6,6 @@ import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/files/file_types.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/floating_desk.dart';
@@ -24,6 +23,7 @@ import '../../desk/presentation/desk_report_view.dart';
 import '../../desk/domain/desk_models.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
+import '../../../data/providers.dart';
 
 /// A pinned result shown with a tool's app: the app runs once the pin is
 /// opened, not in the preview.
@@ -175,13 +175,11 @@ class MachineFace extends StatelessWidget {
 class DeskFloatLayer extends StatelessWidget {
   const DeskFloatLayer({
     required this.controller,
-    required this.dependencies,
     required this.spaceId,
     required this.roomId,
   });
 
   final DeskController controller;
-  final AppDependencies dependencies;
   final String spaceId;
   final String roomId;
 
@@ -189,7 +187,7 @@ class DeskFloatLayer extends StatelessWidget {
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     return ElpianMediaScope(
-      resolver: ToolMedia.forSpace(dependencies.service, spaceId).call,
+      resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
       child: PlaceAccent(ColorProps.desk, child: FloatingDesk(
         controller: controller,
         topInset: pad.top,
@@ -198,7 +196,6 @@ class DeskFloatLayer extends StatelessWidget {
         onlyPresented: true,
         showDock: false,
         windowContent: (context, window) => DeskSurfaceContent(
-          dependencies: dependencies,
           spaceId: spaceId,
           roomId: roomId,
           window: window,
@@ -252,24 +249,21 @@ class _DeskWindowPortalState extends State<DeskWindowPortal> {
 class DeskSurfaceContent extends StatelessWidget {
   const DeskSurfaceContent({
     super.key,
-    required this.dependencies,
     required this.spaceId,
     required this.roomId,
     required this.window,
   });
-
-  final AppDependencies dependencies;
   final String spaceId;
   final String roomId;
   final DeskWindow window;
 
-  Widget _frontend(String tool, ShownResult? shown) => ToolFrontendView(
+  Widget _frontend(BuildContext context, String tool, ShownResult? shown) => ToolFrontendView(
     key: ValueKey('$tool/${shown?.microtool}/${shown?.args}'),
-    api: ToolsApi.of(dependencies.service),
+    api: ToolsApi.of(context.read(buddyServiceProvider)),
     botId: tool,
     spaceId: spaceId,
     roomId: roomId,
-    userId: dependencies.sessionController.session?.accountId ?? '',
+    userId: context.read(accountIdProvider),
     shown: shown,
   );
 
@@ -294,7 +288,7 @@ class DeskSurfaceContent extends StatelessWidget {
               )
             : LivePreview(
                 key: ValueKey('widget-$id-$page-$widget'),
-                service: dependencies.service,
+                service: context.read(buddyServiceProvider),
                 spaceId: spaceId,
                 title: title,
                 page: page,
@@ -302,7 +296,7 @@ class DeskSurfaceContent extends StatelessWidget {
                 content: (_) => IgnorePointer(
                   child: ElpianAppView(
                     key: ValueKey('elpian-widget-$id-$page-$widget'),
-                    service: dependencies.service,
+                    service: context.read(buddyServiceProvider),
                     page: page,
                     entry: widget,
                     spaceId: spaceId,
@@ -313,7 +307,7 @@ class DeskSurfaceContent extends StatelessWidget {
               ))
       : LivePreview(
           key: ValueKey('web-$id-$page-$elpian'),
-          service: dependencies.service,
+          service: context.read(buddyServiceProvider),
           spaceId: spaceId,
           title: title,
           page: page,
@@ -321,7 +315,7 @@ class DeskSurfaceContent extends StatelessWidget {
               ? null
               : (_) => ElpianAppView(
                   key: ValueKey('elpian-$id-$page-$elpian'),
-                  service: dependencies.service,
+                  service: context.read(buddyServiceProvider),
                   page: page,
                   entry: elpian,
                   spaceId: spaceId,
@@ -337,7 +331,7 @@ class DeskSurfaceContent extends StatelessWidget {
         ? DeskAgUiView(window: w)
         : w.isHtmlReport || w.isElpianReport
         ? DeskReportView(
-            service: dependencies.service,
+            service: context.read(buddyServiceProvider),
             window: w,
             spaceId: spaceId,
             roomId: roomId,
@@ -362,7 +356,7 @@ class DeskSurfaceContent extends StatelessWidget {
                 )
               : ComputerSession(
                   key: ValueKey('computer-${w.id}'),
-                  service: dependencies.service,
+                  service: context.read(buddyServiceProvider),
                   spaceId: spaceId,
                 ))
         : w.isFile
@@ -371,12 +365,12 @@ class DeskSurfaceContent extends StatelessWidget {
               : w.fileId.isNotEmpty
               ? SharedFileWindow(
                   key: ValueKey('shared-${w.id}-${w.fileId}'),
-                  service: dependencies.service,
+                  service: context.read(buddyServiceProvider),
                   fileId: w.fileId,
                 )
               : WorkspaceFileViewer(
                   key: ValueKey('file-${w.id}-${w.filePath}'),
-                  service: dependencies.service,
+                  service: context.read(buddyServiceProvider),
                   spaceId: spaceId,
                   path: w.filePath,
                   showHeader: false,
@@ -392,13 +386,13 @@ class DeskSurfaceContent extends StatelessWidget {
                 )
               : McpAppView(
                   key: ValueKey('app-${w.id}'),
-                  api: ToolsApi.of(dependencies.service),
+                  api: ToolsApi.of(context.read(buddyServiceProvider)),
                   botId: w.tool,
                   spaceId: spaceId,
                   roomId: roomId,
                   microtool: w.microtool,
                   args: w.args,
                 ))
-        : _frontend(w.tool, w.shown);
+        : _frontend(context, w.tool, w.shown);
   }
 }

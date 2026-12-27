@@ -8,7 +8,6 @@ import '../../../design/tokens/theme_roles.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../assistant/presentation/assistant_common.dart';
 import 'admin_cards.dart';
 import 'admin_channels_page.dart';
@@ -16,42 +15,43 @@ import 'admin_directory_page.dart';
 import 'admin_sso_page.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
+import '../../../data/providers.dart';
 
 /// The admin console's host access, connection and enterprise pages. Each is
 /// self-contained: it loads its own settings and saves them with the node's
 /// admin actions.
 
-Widget adminHostAccessPage(AppDependencies deps) =>
-    Padded(_HostAccessAdmin(deps));
+Widget adminHostAccessPage() =>
+    Padded(_HostAccessAdmin());
 
 /// Connector apps: apps whose people connect an account of their own
 /// (Google, through this node's OAuth client; Composio and Arcade, through
 /// a connector hub). Set up here, they are listed in the Apps catalog like
 /// any app, and people add and connect them from Apps.
-Widget adminConnectorAppsPage(AppDependencies deps) => Padded(
+Widget adminConnectorAppsPage() => Padded(
       Builder(
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _GoogleAdmin(deps),
+            _GoogleAdmin(),
             SizedBox(height: context.space(16)),
-            BrokersAdmin(deps),
+            BrokersAdmin(),
           ],
         ),
       ),
     );
 
-Widget adminChannelsPage(AppDependencies deps) => Padded(ChannelsAdmin(deps));
+Widget adminChannelsPage() => Padded(ChannelsAdmin());
 
-Widget adminSsoPage(AppDependencies deps) => Padded(SsoAdmin(deps));
+Widget adminSsoPage() => Padded(SsoAdmin());
 
-Widget adminDirectoryPage(AppDependencies deps) =>
-    Padded(DirectoryAdmin(deps));
+Widget adminDirectoryPage() =>
+    Padded(DirectoryAdmin());
 
 /// The node's switch for agents on people's own computers: the highest
 /// access the node can give, off by default.
 class _HostAccessAdmin extends AdminSettingsForm {
-  const _HostAccessAdmin(super.deps);
+  const _HostAccessAdmin();
   @override
   State<_HostAccessAdmin> createState() => _HostAccessAdminState();
 }
@@ -59,7 +59,7 @@ class _HostAccessAdmin extends AdminSettingsForm {
 class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
   @override
   Future<Map<String, dynamic>> fetch() async => asJsonMap(
-        await widget.deps.service.invokeAction('hostaccess', 'admin_get'),
+        await context.read(buddyServiceProvider).invokeAction('hostaccess', 'admin_get'),
       );
 
   Future<void> _set(bool on) async {
@@ -127,7 +127,7 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
 }
 
 class _GoogleAdmin extends AdminSettingsForm {
-  const _GoogleAdmin(super.deps);
+  const _GoogleAdmin();
   @override
   State<_GoogleAdmin> createState() => _GoogleAdminState();
 }
@@ -140,7 +140,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
   @override
   Future<Map<String, dynamic>> fetch() async {
     final out = asJsonMap(
-      await widget.deps.service.invokeAction('google', 'admin_get'),
+      await context.read(buddyServiceProvider).invokeAction('google', 'admin_get'),
     );
     clientId.text = '${out['client_id'] ?? ''}';
     enabled = out['enabled'] == true;

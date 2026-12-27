@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/theme_chrome.dart';
@@ -9,11 +10,11 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/space.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
 import '../../../shared/widgets/avatar.dart';
 import 'post_actions.dart';
 import 'share_post_parts.dart';
+import '../../../data/providers.dart';
 
 /// Opens the share modal of [post]: the platform's share sheet, a copy of
 /// its text, a repost to the user's public feed or the feed of a space they
@@ -22,31 +23,28 @@ import 'share_post_parts.dart';
 /// to inside the app.
 Future<int?> showSharePostSheet(
   BuildContext context,
-  AppDependencies dependencies,
   FeedPost post,
 ) => showAdaptivePanel<int>(
   context,
-  SharePostSheet(dependencies: dependencies, post: post),
+  SharePostSheet(post: post),
   breakpoint: 720,
   maxWidth: 560,
   maxHeight: 760,
   heightFactor: .9,
 );
 
-class SharePostSheet extends StatefulWidget {
+class SharePostSheet extends ConsumerStatefulWidget {
   const SharePostSheet({
     super.key,
-    required this.dependencies,
     required this.post,
   });
-  final AppDependencies dependencies;
   final FeedPost post;
 
   @override
-  State<SharePostSheet> createState() => _SharePostSheetState();
+  ConsumerState<SharePostSheet> createState() => _SharePostSheetState();
 }
 
-class _SharePostSheetState extends State<SharePostSheet> {
+class _SharePostSheetState extends ConsumerState<SharePostSheet> {
   /// The public feed's key among the feed destinations.
   static const _publicFeed = '';
 
@@ -76,7 +74,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
   }
 
   Future<void> _load() async {
-    final service = widget.dependencies.service;
+    final service = ref.read(buddyServiceProvider);
     try {
       final results = await Future.wait([
         service.fetchSpaces(),
@@ -148,7 +146,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
     final id = post.serverId;
     if (id == null || _selected == 0 || _sending) return;
     setState(() => _sending = true);
-    final service = widget.dependencies.service;
+    final service = ref.read(buddyServiceProvider);
     Future<bool> attempt(Future<Object?> Function() run) async {
       try {
         await run();
@@ -372,7 +370,7 @@ class _SharePostSheetState extends State<SharePostSheet> {
                         return ChatTarget(
                           chat: c,
                           selected: on,
-                          userId: widget.dependencies.sessionController
+                          userId: ref.read(sessionProvider)
                                   .session?.accountId ??
                               '',
                           onTap: () =>

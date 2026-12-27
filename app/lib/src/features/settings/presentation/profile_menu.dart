@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/deferred_loader.dart';
@@ -21,7 +22,6 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/settings_kit.dart' show shortAccountId;
 import '../../../design/widgets/sky_ui.dart';
 import '../../../domain/models/bot.dart' show Wallet;
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/avatar_editor.dart';
@@ -36,6 +36,7 @@ import 'widgets/devices_panel.dart'
 import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../account/presentation/account_area.dart';
+import '../../../data/providers.dart';
 
 // The menu's screens load on first use, each once (DeferredLoader).
 final _developerConsole = DeferredLoader(() => developer.loadLibrary());
@@ -45,7 +46,6 @@ final _settingsScreen = DeferredLoader(() => settings_ui.loadLibrary());
 /// Opens Settings on its Messengers page, where accounts are connected.
 Future<void> openMessengerSettings(
   BuildContext context,
-  AppDependencies dependencies,
 ) async {
   await _settingsScreen.ensure();
   if (!context.mounted) return;
@@ -54,7 +54,6 @@ Future<void> openMessengerSettings(
   await showPageOrDock(
     context,
     (_) => PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(
-      dependencies: dependencies,
       openMessengers: true,
     )),
     barrierLabel: appL10n.data('Close messengers'),
@@ -83,14 +82,11 @@ Future<void> loadProfileScreens() async {
 class YouSettingsTab extends StatefulWidget {
   const YouSettingsTab({
     super.key,
-    required this.dependencies,
     required this.topInset,
     required this.bottomInset,
     this.onOpenWidgets,
     this.paneTop,
   });
-
-  final AppDependencies dependencies;
 
   /// See [SettingsScreen.paneTop].
   final Widget? paneTop;
@@ -135,18 +131,16 @@ class _YouSettingsTabState extends State<YouSettingsTab> {
         ),
       );
     }
-    final deps = widget.dependencies;
     return PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(
       paneTop: widget.paneTop,
-      dependencies: deps,
       embedded: true,
       topInset: widget.topInset,
       bottomInset: widget.bottomInset,
       onOpenDeveloper: () => unawaited(
-        dispatchProfileAction(context, deps, AccountAction.developer),
+        dispatchProfileAction(context, AccountAction.developer),
       ),
       onLogOut: () =>
-          unawaited(dispatchProfileAction(context, deps, AccountAction.logout)),
+          unawaited(dispatchProfileAction(context, AccountAction.logout)),
       profileItems: [
         if (widget.onOpenWidgets != null)
           QuietTile(
@@ -179,8 +173,7 @@ enum AccountAction { wallet, devices, developer, admin, settings, logout }
 /// tab ("You") instead. Chats stay on the home Chats tab — the menu has no
 /// Messages shortcut.
 Future<void> showProfileMenu(
-  BuildContext context,
-  AppDependencies dependencies, {
+  BuildContext context, {
   BuildContext? anchor,
 }) async {
   final compact = MediaQuery.sizeOf(context).width < Breakpoints.expanded;
@@ -192,12 +185,12 @@ Future<void> showProfileMenu(
       maxWidth: 248,
       maxHeight: 280,
       builder: (menuContext) => _DesktopAccountMenu(
-        showAdmin: dependencies.sessionController.isAdmin,
+        showAdmin: context.read(sessionProvider).isAdmin,
         onSelect: (a) => Navigator.pop(menuContext, a),
       ),
     );
     if (action != null) {
-      await dispatchProfileAction(context, dependencies, action);
+      await dispatchProfileAction(context, action);
     }
     return;
   }
@@ -211,8 +204,7 @@ Future<void> showProfileMenu(
         child: Builder(
           builder: (sheetContext) {
             return ProfileMenuBody(
-              dependencies: dependencies,
-              showAdmin: dependencies.sessionController.isAdmin,
+              showAdmin: context.read(sessionProvider).isAdmin,
               onSelect: (a) => Navigator.pop(sheetContext, a),
             );
           },
@@ -222,7 +214,7 @@ Future<void> showProfileMenu(
     isScrollControlled: true,
   );
   if (action != null) {
-    await dispatchProfileAction(context, dependencies, action);
+    await dispatchProfileAction(context, action);
   }
 }
 
@@ -281,7 +273,6 @@ BuildContext? _navContext(BuildContext fallback) {
 
 Future<void> dispatchProfileAction(
   BuildContext context,
-  AppDependencies dependencies,
   AccountAction action,
 ) async {
   try {
@@ -289,13 +280,13 @@ Future<void> dispatchProfileAction(
       case AccountAction.wallet:
         final ctx = _navContext(context);
         if (ctx == null) return;
-        await showAccountPanel(ctx, dependencies, AccountArea.wallet);
+        await showAccountPanel(ctx, AccountArea.wallet);
         return;
       case AccountAction.devices:
         await _devicesPanel.ensure();
         final ctx = _navContext(context);
         if (ctx == null) return;
-        await devices_ui.showDevicesPanel(ctx, dependencies);
+        await devices_ui.showDevicesPanel(ctx);
         return;
       case AccountAction.developer:
         await _developerConsole.ensure();
@@ -304,7 +295,7 @@ Future<void> dispatchProfileAction(
         await Navigator.of(ctx).push(
           MaterialPageRoute<void>(
             builder: (_) =>
-                developer.DeveloperConsole(service: dependencies.service),
+                developer.DeveloperConsole(service: context.read(buddyServiceProvider)),
           ),
         );
         return;
@@ -314,7 +305,7 @@ Future<void> dispatchProfileAction(
         if (ctx == null) return;
         await Navigator.of(ctx).push(
           MaterialPageRoute<void>(
-            builder: (_) => PlaceAccent(ColorProps.admin, child: admin.AdminScreen(dependencies: dependencies)),
+            builder: (_) => PlaceAccent(ColorProps.admin, child: admin.AdminScreen()),
           ),
         );
         return;
@@ -325,12 +316,12 @@ Future<void> dispatchProfileAction(
         await Navigator.of(ctx).push(
           MaterialPageRoute<void>(
             builder: (_) =>
-                PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen(dependencies: dependencies)),
+                PlaceAccent(ColorProps.settings, child: settings_ui.SettingsScreen()),
           ),
         );
         return;
       case AccountAction.logout:
-        await dependencies.sessionController.logout();
+        await context.read(sessionProvider.notifier).logout();
         return;
     }
   } catch (e) {
@@ -346,24 +337,21 @@ Future<void> dispatchProfileAction(
 class ProfileMenuBody extends StatelessWidget {
   const ProfileMenuBody({
     super.key,
-    required this.dependencies,
     required this.showAdmin,
     required this.onSelect,
   });
-
-  final AppDependencies dependencies;
   final bool showAdmin;
   final ValueChanged<AccountAction> onSelect;
 
   @override
   Widget build(BuildContext context) {
-    final session = dependencies.sessionController.session;
+    final session = context.read(sessionProvider).session;
     final handle = session?.handle ?? 'guest';
     Widget? entry(String id) => switch (id) {
       FeatureSlots.profileWallet => QuietTile(
         icon: AppIcons.wallet,
         label: context.l10n.wallet,
-        trailing: _WalletBalance(dependencies: dependencies),
+        trailing: _WalletBalance(),
         onTap: () => onSelect(AccountAction.wallet),
       ),
       FeatureSlots.profileSettings => QuietTile(
@@ -405,14 +393,14 @@ class ProfileMenuBody extends StatelessWidget {
             children: [
               AppRow(
                 leading: AvatarEditor(
-                  service: dependencies.service,
-                  avatar: dependencies.sessionController.avatar,
+                  service: context.read(buddyServiceProvider),
+                  avatar: context.read(sessionProvider).avatar,
                   name: handle,
                   size: context.metrics.avatar,
                   subject: context.l10n.profilePicture,
                   enabled: session?.isLoggedIn ?? false,
                   identity: HaloRingCache.person(session?.accountId ?? ''),
-                  onChanged: dependencies.sessionController.setAvatar),
+                  onChanged: context.read(sessionProvider.notifier).setAvatar),
                 title: '@$handle',
                 titleDirection: TextDirection.ltr,
                 mark: showAdmin
@@ -458,17 +446,15 @@ class ProfileMenuBody extends StatelessWidget {
 
 /// The credits left, at the end of the Wallet row. Nothing until they load,
 /// and nothing if the wallet cannot be read.
-class _WalletBalance extends StatefulWidget {
-  const _WalletBalance({required this.dependencies});
-
-  final AppDependencies dependencies;
+class _WalletBalance extends ConsumerStatefulWidget {
+  const _WalletBalance();
 
   @override
-  State<_WalletBalance> createState() => _WalletBalanceState();
+  ConsumerState<_WalletBalance> createState() => _WalletBalanceState();
 }
 
-class _WalletBalanceState extends State<_WalletBalance> {
-  late final Future<Wallet> _wallet = widget.dependencies.service.fetchWallet();
+class _WalletBalanceState extends ConsumerState<_WalletBalance> {
+  late final Future<Wallet> _wallet = ref.read(buddyServiceProvider).fetchWallet();
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Wallet>(

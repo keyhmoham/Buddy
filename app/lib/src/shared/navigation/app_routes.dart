@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 
 import '../../domain/models/chat_summary.dart';
 import '../../domain/models/uploaded_file.dart';
-import '../app_dependencies.dart';
 
 /// The app's navigator, for what is raised outside any page: the
 /// confirmations of the desktop host agent, a menu whose page has closed.
@@ -29,22 +28,19 @@ abstract class AppRoutes {
   /// A chat: beside the page, in a panel or as a page of its own.
   Future<void> openChat(
     BuildContext context,
-    AppDependencies dependencies,
     ChatSummary chat,
   );
 
   /// The profile of a person.
   Future<void> openAccountProfile(
-    BuildContext context,
-    AppDependencies dependencies, {
+    BuildContext context, {
     required String accountId,
     String handle = '',
   });
 
   /// The profile of something found by name in [section] (Agents, Apps…).
   Future<void> openEntityProfile(
-    BuildContext context,
-    AppDependencies dependencies, {
+    BuildContext context, {
     required String section,
     required String title,
     String id = '',
@@ -53,13 +49,11 @@ abstract class AppRoutes {
   /// Where messengers are connected and set up.
   Future<void> openMessengerSettings(
     BuildContext context,
-    AppDependencies dependencies,
   );
 
   /// The account's menu, at [anchor].
   Future<void> openProfileMenu(
-    BuildContext context,
-    AppDependencies dependencies, {
+    BuildContext context, {
     BuildContext? anchor,
   });
 

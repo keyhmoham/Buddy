@@ -12,7 +12,6 @@ import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/soft_search_field.dart';
 import '../../../domain/models/messenger.dart';
 import '../../../domain/models/messenger_find.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/chat_avatar.dart';
 import '../../messengers/presentation/bridged_summary.dart';
@@ -31,11 +30,8 @@ import '../../messengers/presentation/found/found_page.dart';
 class ChannelsPage extends StatefulWidget {
   const ChannelsPage({
     super.key,
-    required this.dependencies,
     required this.choices,
   });
-
-  final AppDependencies dependencies;
 
   /// The search of Explore, whose choice of networks this page follows.
   final NetworkSearch choices;
@@ -60,7 +56,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
     widget.choices.finder,
     choices: widget.choices,
   );
-  late final _actions = foundActions(widget.dependencies, _search);
+  late final _actions = foundActions(_search);
   final _open = <String>{};
   String? _opening;
 
@@ -109,7 +105,6 @@ class _ChannelsPageState extends State<ChannelsPage> {
                   context,
                   SourcesSheet(
                     search: widget.choices,
-                    dependencies: widget.dependencies,
                   ),
                 ),
               ),
@@ -199,7 +194,6 @@ class _ChannelsPageState extends State<ChannelsPage> {
           child: SearchNetworksRow(
             query: q,
             search: _search,
-            dependencies: widget.dependencies,
           ),
         ),
       ..._section(
@@ -294,7 +288,7 @@ class _ChannelsPageState extends State<ChannelsPage> {
           style: AppRow.subtitleStyle(context),
         ),
         end: const RowArrow(),
-        onTap: () => unawaited(AppRoutes.current.openChat(context, widget.dependencies, chat)),
+        onTap: () => unawaited(AppRoutes.current.openChat(context, chat)),
       );
     }
     final f = a as FoundAt;

@@ -1,8 +1,6 @@
 import 'package:buddy/src/app/app_shell.dart';
-import 'package:buddy/src/app/app.dart';
 import 'dart:convert';
 
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/design/layout/split_pane.dart';
 import 'package:buddy/src/features/desk/presentation/compact_desk.dart';
@@ -15,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/design/layout/pane_layout.dart';
+import '../../support/test_app.dart';
 
 /// The desktop panes of the dashboard tabs: each pair of neighbors is joined
 /// by one handle that resizes it, the chat/desk pairs can trade places, and
@@ -55,8 +54,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BuddyApp(
-        dependencies: AppDependencies.withService(
+      TestApp(
           FakeBuddyService(
             client: BuddyApiClient(
               baseUrl: 'http://node',
@@ -75,8 +73,7 @@ void main() {
               }),
             ),
           ),
-        ),
-      ),
+        ).app,
     );
     await tester.pumpAndSettle();
   }

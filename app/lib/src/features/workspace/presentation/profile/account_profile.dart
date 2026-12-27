@@ -14,7 +14,6 @@ import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_page.dart';
 import '../../../../shared/profile/profile_view.dart';
@@ -22,24 +21,23 @@ import '../../../../shared/widgets/avatar.dart';
 import '../../../posts/presentation/author_posts.dart';
 import 'account_profile_model.dart';
 import 'direct_chat.dart';
+import '../../../../data/providers.dart';
 
 /// A person of Decillion.
 class AccountProfilePage extends StatelessWidget {
   const AccountProfilePage({
     super.key,
-    required this.dependencies,
     this.accountId = '',
     this.handle = '',
   });
-  final AppDependencies dependencies;
   final String accountId;
   final String handle;
 
   @override
   Widget build(BuildContext context) => ProfilePage<AccountProfileModel>(
     create: () => AccountProfileModel(
-      service: dependencies.service,
-      me: dependencies.sessionController.session?.accountId ?? '',
+      service: context.read(buddyServiceProvider),
+      me: context.read(sessionProvider).session?.accountId ?? '',
       accountId: accountId,
       handle: handle,
     ),
@@ -67,7 +65,7 @@ class AccountProfilePage extends StatelessWidget {
           ProfileCommands.message(
             context,
             idle
-                ? () => messageFromProfile(context, model, dependencies, u.id)
+                ? () => messageFromProfile(context, model, u.id)
                 : null,
           ),
           ProfileCommands.join(
@@ -129,7 +127,6 @@ class AccountProfilePage extends StatelessWidget {
           ProfilePlace.posts,
           AuthorPostList(
             model: model,
-            dependencies: dependencies,
             title: context.l10n.recentPosts,
             none: context.l10n.noPostsYet2,
           ),
@@ -154,11 +151,10 @@ class AccountProfilePage extends StatelessWidget {
     showPageOrDock<void>(
       context,
       (_) => _AccountList(
-        dependencies: dependencies,
         title: following ? context.l10n.following2 : context.l10n.followers,
         accounts: following
-            ? dependencies.service.fetchFollowing(accountId: accountId)
-            : dependencies.service.fetchFollowers(accountId: accountId),
+            ? context.read(buddyServiceProvider).fetchFollowing(accountId: accountId)
+            : context.read(buddyServiceProvider).fetchFollowers(accountId: accountId),
       ),
     ),
   );
@@ -167,11 +163,9 @@ class AccountProfilePage extends StatelessWidget {
 /// Who follows someone, or whom they follow.
 class _AccountList extends StatelessWidget {
   const _AccountList({
-    required this.dependencies,
     required this.title,
     required this.accounts,
   });
-  final AppDependencies dependencies;
   final String title;
   final Future<List<AccountSummary>> accounts;
 
@@ -204,7 +198,6 @@ class _AccountList extends StatelessWidget {
                     onTap: () => openProfile<void>(
                       context,
                       (_) => AccountProfilePage(
-                        dependencies: dependencies,
                         accountId: a.id,
                         handle: a.handle,
                       ),

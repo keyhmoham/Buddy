@@ -80,9 +80,9 @@ void main() {
     }
     repo = MessengerRepository(api);
     await repo.init();
-    await tester.pumpWidget(MaterialApp(
-      home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', plugins: host, openUrl: openUrl, agents: agents),
-    ));
+    await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(
+      home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', plugins: host, openUrl: openUrl, agents: agents),
+    )));
     await tester.pump();
     await tester.pump();
     await tester.pump();
@@ -337,7 +337,7 @@ void main() {
           ];
         repo = MessengerRepository(api);
         await repo.init();
-        await tester.pumpWidget(themedHost(pack, dark, BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', agents: FakeAgentApi())));
+        await tester.pumpWidget(fakeDeps(messenger: api).wrap(themedHost(pack, dark, BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp', agents: FakeAgentApi()))));
         for (var i = 0; i < 4; i++) {
           await tester.pump(const Duration(milliseconds: 100));
         }

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/l10n.dart';
 import '../design/customization/feature_slots.dart';
@@ -22,15 +23,15 @@ import '../features/chats/presentation/chat_page.dart';
 import '../features/chats/presentation/chats_page.dart';
 import '../features/desk/presentation/widgets_library.dart';
 import '../features/feed/presentation/search_feed_screen.dart';
-import '../features/gadgets/presentation/gadgets_controller.dart';
+import '../features/gadgets/presentation/gadgets.dart';
 import '../features/settings/presentation/profile_menu.dart';
 import '../features/workspace/presentation/workspace_entry.dart' as workspace_entry;
-import '../shared/app_dependencies.dart';
 import '../shared/pet/decillion_look.dart';
 import '../shared/theme_slots/theme_slot_host.dart';
 import '../shared/widgets/notifications_menu.dart';
 import '../design/customization/app_style.dart';
 import '../shared/rich_text/post_links.dart';
+import '../data/providers.dart';
 
 enum _ShellDestination { chats, explore, you }
 
@@ -41,14 +42,13 @@ enum _ShellDestination { chats, explore, you }
 /// with their labels underneath) and render every
 /// destination inside the content pane, so navigation, back behaviour and
 /// window-size class stay consistent on desktop.
-class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.dependencies});
-  final AppDependencies dependencies;
+class AppShell extends ConsumerStatefulWidget {
+  const AppShell({super.key});
   @override
-  State<AppShell> createState() => _AppShellState();
+  ConsumerState<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends ConsumerState<AppShell> {
   String _workspace = 'Home';
   String? _initialSpaceId;
 
@@ -84,9 +84,9 @@ class _AppShellState extends State<AppShell> {
       _assistantAsks.ring();
       return;
     }
-    final chat = await openAssistantChat(context, widget.dependencies);
+    final chat = await openAssistantChat(context);
     if (mounted && chat != null) {
-      await showChat(context, widget.dependencies, chat);
+      await showChat(context, chat);
     }
   }
 
@@ -99,7 +99,6 @@ class _AppShellState extends State<AppShell> {
       unawaited(
         workspace_entry.showAccountProfile(
           context,
-          widget.dependencies,
           accountId: accountId,
           handle: handle,
         ),
@@ -107,7 +106,7 @@ class _AppShellState extends State<AppShell> {
     };
     // On a desktop where the person let agents use this computer, keep
     // answering them.
-    hostAgentFor(widget.dependencies).restore().ignore();
+    ref.read(hostAgentProvider).restore().ignore();
     unawaited(_firstDay());
   }
 
@@ -115,12 +114,12 @@ class _AppShellState extends State<AppShell> {
   /// asks what they work on; the setup checklist then shows what is left.
   Future<void> _firstDay() async {
     try {
-      final out = await widget.dependencies.service.invokeAction(
+      final out = await ref.read(buddyServiceProvider).invokeAction(
         'proactive',
         'first_day',
       );
       if (!mounted || out is! Map || out['started'] != true) return;
-      await openPanel(context, SetupPanel(dependencies: widget.dependencies));
+      await openPanel(context, SetupPanel());
     } catch (_) {
       // No proactive work on this node.
     }
@@ -225,7 +224,6 @@ class _AppShellState extends State<AppShell> {
               'workspace-desk-$_workspace-${_initialSpaceId ?? ''}-'
               '${_initialRoomId ?? _initialRoom ?? ''}',
             ),
-            dependencies: widget.dependencies,
             initialWorkspace: _workspace,
             initialSpaceId: _initialSpaceId,
             initialRoom: _initialRoom,
@@ -252,7 +250,7 @@ class _AppShellState extends State<AppShell> {
   void _onReturnedHome() {
     if (!mounted) return;
     setState(() => _mobileTab = HomeMobileTab.chats);
-    GadgetsScope.maybeOf(context)?.attach();
+    ref.read(gadgetsProvider.notifier).attach();
   }
 
   /// Workspace Home: pop every route above the feed, or leave the docked
@@ -265,7 +263,7 @@ class _AppShellState extends State<AppShell> {
         _inWorkspace = false;
         _destination = _ShellDestination.chats;
       });
-      GadgetsScope.maybeOf(context)?.attach();
+      ref.read(gadgetsProvider.notifier).attach();
       return;
     }
     final navigator = Navigator.of(context);
@@ -280,7 +278,6 @@ class _AppShellState extends State<AppShell> {
     unawaited(
       workspace_entry.showExplore(
         context,
-        widget.dependencies,
         onOpenSpace: (name) => unawaited(_openWorkspaceWithId(name)),
       ),
     );
@@ -293,8 +290,6 @@ class _AppShellState extends State<AppShell> {
       // Compact: the phone shell owns its own bottom navigation.
       return SearchFeedScreen(
         key: ValueKey('search-feed-$_workspace-$_mobileTab'),
-        dependencies: widget.dependencies,
-        workspace: _workspace,
         onOpenWorkspace: _openWorkspace,
         onOpenSpaceRoom: (spaceId, spaceName, roomName, roomId) =>
             _openWorkspaceRoom(spaceId, spaceName, roomName, roomId),
@@ -318,7 +313,6 @@ class _AppShellState extends State<AppShell> {
     if (_inWorkspace) {
       return workspace_entry.workspaceScreen(
         key: ValueKey('workspace-desk-$_workspaceEpoch'),
-        dependencies: widget.dependencies,
         initialWorkspace: _workspace,
         initialSpaceId: _initialSpaceId,
         initialRoom: _initialRoom,
@@ -332,8 +326,6 @@ class _AppShellState extends State<AppShell> {
       case _ShellDestination.explore:
         return SearchFeedScreen(
           key: ValueKey('search-feed-desktop-$_workspace'),
-          dependencies: widget.dependencies,
-          workspace: _workspace,
           desktopShell: true,
           assistantAsks: _assistantAsks,
           onOpenWorkspace: _openWorkspace,
@@ -343,27 +335,22 @@ class _AppShellState extends State<AppShell> {
         );
       case _ShellDestination.chats:
         return ChatsPage(
-          dependencies: widget.dependencies,
           onOpenSpaceRoom: _openWorkspaceRoom,
           onOpenWorkspace: _openWorkspace,
           assistantAsks: _assistantAsks,
         );
       case _ShellDestination.you:
-        return ListenableBuilder(
-          listenable: widget.dependencies.sessionController,
-          builder: (context, _) => ColoredBox(
+        return ColoredBox(
             color: context.surfaceColor(SurfaceRole.page),
             child: ThemeSlotHost(
               slot: FeatureSlots.homeYou,
               child: PlaceAccent(ColorProps.settings, child: YouSettingsTab(
-                dependencies: widget.dependencies,
                 topInset: 0,
                 bottomInset: 32,
                 paneTop: PageTop(
                   title: context.l10n.you,
                   actions: [
                     NotificationsBell(
-                      dependencies: widget.dependencies,
                       onOpenSpace: _openWorkspace,
                     ),
                   ],
@@ -371,14 +358,12 @@ class _AppShellState extends State<AppShell> {
                 onOpenWidgets: () => unawaited(
                   showWidgetsLibrary(
                     context,
-                    widget.dependencies,
                     onOpenSpace: _openWorkspace,
                   ),
                 ),
               )),
             ),
-          ),
-        );
+          );
     }
   }
 }

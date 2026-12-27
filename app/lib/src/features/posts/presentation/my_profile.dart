@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../core/l10n/inline_text.dart';
@@ -15,28 +16,29 @@ import '../../../design/widgets/app_form.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/profile_parts.dart';
 import '../../../design/widgets/row_parts.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/profile/profile_commands.dart';
 import '../../../shared/profile/profile_page.dart';
 import '../../../shared/profile/profile_view.dart';
 import '../../../shared/widgets/avatar_editor.dart';
 import 'author_posts.dart';
 import 'my_profile_model.dart';
+import '../../../data/providers.dart';
 
 /// The signed-in person's own profile, inside the settings: the same as
 /// everyone's, with what only they can do.
-class MyProfile extends StatefulWidget {
-  const MyProfile({super.key, required this.dependencies});
-  final AppDependencies dependencies;
+class MyProfile extends ConsumerStatefulWidget {
+  const MyProfile({super.key});
 
   @override
-  State<MyProfile> createState() => _MyProfileState();
+  ConsumerState<MyProfile> createState() => _MyProfileState();
 }
 
-class _MyProfileState extends State<MyProfile> {
+class _MyProfileState extends ConsumerState<MyProfile> {
   late final _model = MyProfileModel(
-    service: widget.dependencies.service,
-    session: widget.dependencies.sessionController,
+    service: ref.read(buddyServiceProvider),
+    session: ref.read(sessionProvider.notifier),
+    accountId: ref.read(accountIdProvider),
+    handle: ref.read(sessionProvider).session?.handle ?? 'guest',
   );
   final _draft = TextEditingController();
 
@@ -97,11 +99,11 @@ class _MyProfileState extends State<MyProfile> {
     return ProfileView(
       avatar: AvatarEditor(
         service: m.service,
-        avatar: m.session.avatar,
+        avatar: ref.watch(sessionProvider).avatar,
         name: m.name,
         size: profileAvatarSize,
         subject: l10n.profilePicture,
-        enabled: m.session.session?.isLoggedIn ?? false,
+        enabled: m.accountId.isNotEmpty,
         identity: HaloRingCache.person(m.accountId),
         onChanged: m.setAvatar,
       ),
@@ -150,7 +152,6 @@ class _MyProfileState extends State<MyProfile> {
           ProfilePlace.posts,
           AuthorPostList(
             model: m,
-            dependencies: widget.dependencies,
             title: l10n.yourPosts,
             none: l10n.noPostsYet,
             hint: l10n.publishYourFirstSignalAbove,

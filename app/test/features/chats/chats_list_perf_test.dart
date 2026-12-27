@@ -1,4 +1,3 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/messenger.dart';
 import 'package:buddy/src/features/chats/presentation/messenger_panel.dart';
 import 'package:flutter/material.dart';
@@ -8,6 +7,7 @@ import '../messengers/fakes.dart';
 import '../messengers/themed.dart';
 import 'package:buddy/src/features/chats/presentation/chat_list_tiles.dart';
 import 'package:buddy/src/domain/models/messenger_login.dart';
+import '../../support/test_app.dart';
 
 /// The Chats tab with thousands of chats: it must build only what is on screen, and one chat's
 /// update must rebuild one row.
@@ -31,7 +31,7 @@ void main() {
     logins: [MessengerLogin(id: 'l', name: 'me', state: 'CONNECTED')],
   );
 
-  Future<AppDependencies> open(
+  Future<TestApp> open(
     WidgetTester tester, {
     required bool glass,
   }) async {
@@ -43,13 +43,11 @@ void main() {
       ..platformList = [telegram()]
       ..chatList = [for (var i = 0; i < total; i++) chat(i, last: 'hello $i')];
     final deps = fakeDeps(messenger: api);
-    await tester.pumpWidget(
-      themedHost(
+    await tester.pumpWidget(deps.wrap(themedHost(
         themePacks.first,
         false,
-        MessengerPanel(dependencies: deps, embedded: true),
-      ),
-    );
+        MessengerPanel(embedded: true),
+      )));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
     return deps;

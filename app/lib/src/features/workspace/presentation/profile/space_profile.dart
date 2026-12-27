@@ -13,7 +13,6 @@ import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../domain/models/profile.dart';
 import '../../../../domain/models/space.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_members.dart';
@@ -28,6 +27,7 @@ import 'space_forms.dart';
 import 'space_profile_model.dart';
 import 'space_rooms.dart';
 import 'space_usage.dart';
+import '../../../../data/providers.dart';
 
 /// What the space's page returns when the person left or deleted it, so what
 /// was open of it closes too.
@@ -38,13 +38,11 @@ const leftSpace = 'left';
 class SpaceProfilePage extends StatelessWidget {
   const SpaceProfilePage({
     super.key,
-    required this.dependencies,
     this.spaceId = '',
     this.name = '',
     this.onSearch,
     this.onChanged,
   });
-  final AppDependencies dependencies;
   final String spaceId;
   final String name;
 
@@ -57,8 +55,8 @@ class SpaceProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ProfilePage<SpaceProfileModel>(
     create: () => SpaceProfileModel(
-      service: dependencies.service,
-      me: dependencies.sessionController.session?.accountId ?? '',
+      service: context.read(buddyServiceProvider),
+      me: context.read(sessionProvider).session?.accountId ?? '',
       spaceId: spaceId,
       name: name,
     ),
@@ -70,7 +68,7 @@ class SpaceProfilePage extends StatelessWidget {
     final idle = !model.busy;
     return ProfileView(
       avatar: AvatarEditor(
-        service: dependencies.service,
+        service: context.read(buddyServiceProvider),
         avatar: s.avatar,
         name: s.name,
         size: profileAvatarSize,
@@ -226,7 +224,6 @@ class SpaceProfilePage extends StatelessWidget {
           onTap: () => unawaited(
             AppRoutes.current.openEntityProfile(
               context,
-              dependencies,
               section: 'Agents',
               title: b.name,
               id: b.id,
@@ -320,7 +317,6 @@ class SpaceProfilePage extends StatelessWidget {
       unawaited(
         AppRoutes.current.openAccountProfile(
           context,
-          dependencies,
           accountId: id,
           handle: handle,
         ),
@@ -329,7 +325,6 @@ class SpaceProfilePage extends StatelessWidget {
   void _openRoom(BuildContext context, WorkspaceRoom room) => unawaited(
     AppRoutes.current.openEntityProfile(
       context,
-      dependencies,
       section: 'Rooms',
       title: room.name,
       id: room.id,
@@ -370,7 +365,7 @@ class SpaceProfilePage extends StatelessWidget {
   Future<void> _invite(BuildContext context, SpaceProfileModel model) async {
     final who = await showAppForm<SpaceInvite>(
       context,
-      SpaceInviteForm(service: dependencies.service),
+      SpaceInviteForm(service: context.read(buddyServiceProvider)),
     );
     if (who == null || !context.mounted) return;
     final l10n = context.l10n;

@@ -11,7 +11,6 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/chat_summary.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/notifications_menu.dart';
 import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../workspace/presentation/workspace_entry.dart' as workspace_entry;
@@ -25,13 +24,10 @@ import 'messenger_panel.dart';
 class ChatsPage extends StatefulWidget {
   const ChatsPage({
     super.key,
-    required this.dependencies,
     this.onOpenSpaceRoom,
     this.onOpenWorkspace,
     this.assistantAsks,
   });
-
-  final AppDependencies dependencies;
 
   /// Opens a room on the workspace page (desk, chat, and the rest).
   final void Function(
@@ -74,9 +70,9 @@ class _ChatsPageState extends State<ChatsPage> {
 
   /// The assistant opens beside the list, or over it where there is no room.
   Future<void> _onAssistantAsked() async {
-    final chat = await openAssistantChat(context, widget.dependencies);
+    final chat = await openAssistantChat(context);
     if (!mounted || chat == null) return;
-    if (!_split) return showChat(context, widget.dependencies, chat);
+    if (!_split) return showChat(context, chat);
     setState(() {
       _space = null;
       _selected = chat;
@@ -108,10 +104,8 @@ class _ChatsPageState extends State<ChatsPage> {
     _split = split;
     final list = MessengerPanel(
       bell: NotificationsBell(
-        dependencies: widget.dependencies,
         onOpenSpace: widget.onOpenWorkspace,
       ),
-      dependencies: widget.dependencies,
       embedded: true,
       onOpenSpaceRoom: split && widget.onOpenSpaceRoom != null
           ? _openHere
@@ -140,7 +134,6 @@ class _ChatsPageState extends State<ChatsPage> {
     final detail = space != null
         ? workspace_entry.deferredWorkspaceScreen(
             key: ValueKey('${space.spaceId}/${space.roomId}'),
-            dependencies: widget.dependencies,
             initialWorkspace: space.spaceName,
             initialSpaceId: space.spaceId,
             initialRoom: space.roomName,
@@ -152,13 +145,11 @@ class _ChatsPageState extends State<ChatsPage> {
         : _selected!.isBridged
         ? PlaceAccent(ColorProps.chat, child: BridgedChatView(
             key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
-            dependencies: widget.dependencies,
             chat: _selected!,
             embedded: true,
           ))
         : PlaceAccent(ColorProps.chat, child: ChatPage(
             key: ValueKey('${_selected!.spaceId}/${_selected!.roomId}'),
-            dependencies: widget.dependencies,
             chat: _selected!,
             embedded: true,
           ));

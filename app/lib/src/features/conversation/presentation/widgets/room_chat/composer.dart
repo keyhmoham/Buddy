@@ -229,13 +229,11 @@ mixin _RoomChatComposer on _RoomChatBase {
         ),
       ),
     );
-    final deps = widget.dependencies;
-    final banner = widget.suggestions && deps != null
+    final banner = widget.suggestions
         ? Padding(
             padding: context.insets(const EdgeInsets.only(bottom: 6)),
             child: SuggestionBanner(
-              dependencies: deps,
-              onOpenTasks: () => showTasksPanel(context, deps),
+              onOpenTasks: () => showTasksPanel(context),
             ),
           )
         : null;
@@ -347,7 +345,6 @@ mixin _RoomChatComposer on _RoomChatBase {
         );
       }
     }
-    final deps = widget.dependencies;
     final mic = recordVoice
         ? IconButton(
             tooltip: context.l10n.recordAVoiceMessage,
@@ -355,10 +352,9 @@ mixin _RoomChatComposer on _RoomChatBase {
             onPressed: _sending ? null : () => unawaited(_startVoiceMessage()),
             icon: Icon(AppIcons.mic, size: context.iconSize(22)),
           )
-        : deps == null || _sending || _editing != null
+        : _sending || _editing != null
         ? null
         : DictationButton(
-            dependencies: deps,
             onText: _dictated,
             style: _composerIconStyle(foregroundColor: muted),
           );

@@ -6,7 +6,6 @@ import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
 import '../../computer/presentation/computer_session.dart';
@@ -25,12 +24,12 @@ import '../../tools/presentation/elpian_app/elpian_app_view.dart';
 import '../../tools/presentation/mcp_app_view.dart';
 import '../../tools/presentation/runtime/tool_media.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
+import '../../../data/providers.dart';
 
 /// Desk surface for a direct chat (per-participant layout from the node).
 class DmDeskPanel extends StatelessWidget {
   const DmDeskPanel({
     super.key,
-    required this.dependencies,
     required this.controller,
     required this.spaceId,
     required this.roomId,
@@ -40,8 +39,6 @@ class DmDeskPanel extends StatelessWidget {
     this.board = false,
     this.trailing,
   });
-
-  final AppDependencies dependencies;
   final DeskController controller;
   final String spaceId;
   final String roomId;
@@ -58,7 +55,6 @@ class DmDeskPanel extends StatelessWidget {
 
   Widget _windowContent(BuildContext context, DeskWindow w) =>
       _DmWindowContent(
-        dependencies: dependencies,
         spaceId: spaceId,
         roomId: roomId,
         window: w,
@@ -192,7 +188,7 @@ class DmDeskPanel extends StatelessWidget {
       ),
     );
     final surface = ElpianMediaScope(
-      resolver: ToolMedia.forSpace(dependencies.service, spaceId).call,
+      resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
       child: bottomInset <= 0
           ? desk
           : Padding(
@@ -206,7 +202,7 @@ class DmDeskPanel extends StatelessWidget {
     final pad = MediaQuery.paddingOf(context);
     return _DmWindowPortal(
       layer: ElpianMediaScope(
-        resolver: ToolMedia.forSpace(dependencies.service, spaceId).call,
+        resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
         child: PlaceAccent(ColorProps.desk, child: FloatingDesk(
           controller: controller,
           topInset: pad.top,
@@ -260,13 +256,10 @@ class _DmWindowPortalState extends State<_DmWindowPortal> {
 
 class _DmWindowContent extends StatelessWidget {
   const _DmWindowContent({
-    required this.dependencies,
     required this.spaceId,
     required this.roomId,
     required this.window,
   });
-
-  final AppDependencies dependencies;
   final String spaceId;
   final String roomId;
   final DeskWindow window;
@@ -286,14 +279,14 @@ class _DmWindowContent extends StatelessWidget {
       }
       return ComputerSession(
         key: ValueKey('computer-${w.id}'),
-        service: dependencies.service,
+        service: context.read(buddyServiceProvider),
         spaceId: spaceId,
       );
     }
     if (w.isAgui) return DeskAgUiView(window: w);
     if (w.isHtmlReport || w.isElpianReport) {
       return DeskReportView(
-        service: dependencies.service,
+        service: context.read(buddyServiceProvider),
         window: w,
         spaceId: spaceId,
         roomId: roomId,
@@ -312,13 +305,13 @@ class _DmWindowContent extends StatelessWidget {
       if (w.fileId.isNotEmpty) {
         return SharedFileWindow(
           key: ValueKey('shared-${w.id}-${w.fileId}'),
-          service: dependencies.service,
+          service: context.read(buddyServiceProvider),
           fileId: w.fileId,
         );
       }
       return WorkspaceFileViewer(
         key: ValueKey('file-${w.id}-${w.filePath}'),
-        service: dependencies.service,
+        service: context.read(buddyServiceProvider),
         spaceId: spaceId,
         path: w.filePath,
         showHeader: false,
@@ -336,14 +329,14 @@ class _DmWindowContent extends StatelessWidget {
       }
       return LivePreview(
         key: ValueKey('web-${w.id}-${w.page}'),
-        service: dependencies.service,
+        service: context.read(buddyServiceProvider),
         spaceId: spaceId,
         title: w.label,
         page: w.page,
         content: w.elpian.isEmpty
             ? null
             : (_) => ElpianAppView(
-                service: dependencies.service,
+                service: context.read(buddyServiceProvider),
                 page: w.page,
                 entry: w.elpian,
                 spaceId: spaceId,
@@ -364,7 +357,7 @@ class _DmWindowContent extends StatelessWidget {
       }
       return McpAppView(
         key: ValueKey('app-${w.id}'),
-        api: ToolsApi.of(dependencies.service),
+        api: ToolsApi.of(context.read(buddyServiceProvider)),
         botId: w.tool,
         spaceId: spaceId,
         roomId: roomId,
@@ -374,11 +367,11 @@ class _DmWindowContent extends StatelessWidget {
     }
     return ToolFrontendView(
       key: ValueKey('${w.tool}/${w.microtool}/${w.args}'),
-      api: ToolsApi.of(dependencies.service),
+      api: ToolsApi.of(context.read(buddyServiceProvider)),
       botId: w.tool,
       spaceId: spaceId,
       roomId: roomId,
-      userId: dependencies.sessionController.session?.accountId ?? '',
+      userId: context.read(sessionProvider).session?.accountId ?? '',
       shown: w.shown,
     );
   }

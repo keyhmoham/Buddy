@@ -37,7 +37,6 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                   close();
                   _openSpaceProfile();
                 },
-          dependencies: widget.dependencies,
           spaceId: session.spaceFor(workspace)?.id ?? '',
           roomId: session.currentRoomId,
           fileRevision: session.fileRevision,
@@ -76,7 +75,7 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
     return LibraryPresence(
       probeKey: 'ws/$spaceId/${session.currentRoomId}',
       probe: () => probeRoomLibrary(
-        widget.dependencies.service,
+        ref.read(buddyServiceProvider),
         spaceId,
         session.currentRoomId,
         previews: true,
@@ -104,7 +103,6 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
               workspace: workspace,
               flat: true,
               topContentInset: contentInset,
-              dependencies: widget.dependencies,
               spaceId: session.spaceFor(workspace)?.id ?? '',
             )
           : PlaceAccent(ColorProps.chat, child: RoomChat(
@@ -116,9 +114,8 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
               working: session.workingAgent,
               workingDetail: session.workingDetail,
               me:
-                  widget.dependencies.sessionController.session?.accountId ??
+                  ref.read(sessionProvider).session?.accountId ??
                   '',
-              dependencies: widget.dependencies,
               spaceId: session.spaceFor(workspace)?.id ?? '',
               roomId: session.chatRoomId,
               suggestions: session.spaceFor(workspace)?.home ?? false,
@@ -166,7 +163,6 @@ mixin _WorkspaceScreenLayouts on _WorkspaceScreenBase {
                     room: room,
                     pointer: pointer,
                     controller: deskController,
-                    dependencies: widget.dependencies,
                     spaceId: session.spaceFor(workspace)?.id ?? '',
                     roomId: session.currentRoomId,
                     topContentInset: contentInset,

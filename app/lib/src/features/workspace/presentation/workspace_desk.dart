@@ -6,7 +6,6 @@ import '../../../design/theme/place_accent.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../domain/models/tool_models.dart';
 import '../../../elpian/core/media.dart' show ElpianMediaScope;
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/elpian/frontend_presentation.dart';
 import '../../../shared/ui_kit/compact_summary.dart';
 import '../../desk/domain/desk_models.dart';
@@ -21,6 +20,7 @@ import '../../tools/presentation/runtime/tool_media.dart';
 import '../../tools/presentation/tool_frontend_view.dart';
 import 'workspace_desk_windows.dart';
 import 'workspace_wallpaper.dart';
+import '../../../data/providers.dart';
 
 /// The room's desk: tools' frontends as floating card windows (opened by
 /// people from the library and by agents showing results) and the dock. An
@@ -35,7 +35,6 @@ class CenterDesk extends StatelessWidget {
     required this.room,
     required this.pointer,
     required this.controller,
-    required this.dependencies,
     required this.spaceId,
     required this.roomId,
     this.underlay,
@@ -46,7 +45,6 @@ class CenterDesk extends StatelessWidget {
   final String? room;
   final Offset pointer;
   final DeskController controller;
-  final AppDependencies dependencies;
   final String spaceId;
   final String roomId;
   final Widget? underlay;
@@ -55,13 +53,13 @@ class CenterDesk extends StatelessWidget {
   /// Widget grid, as on a phone. Opening a widget floats its card.
   final bool board;
 
-  Widget _frontend(String tool, ShownResult? shown) => ToolFrontendView(
+  Widget _frontend(BuildContext context, String tool, ShownResult? shown) => ToolFrontendView(
     key: ValueKey('$tool/${shown?.microtool}/${shown?.args}'),
-    api: ToolsApi.of(dependencies.service),
+    api: ToolsApi.of(context.read(buddyServiceProvider)),
     botId: tool,
     spaceId: spaceId,
     roomId: roomId,
-    userId: dependencies.sessionController.session?.accountId ?? '',
+    userId: context.read(accountIdProvider),
     shown: shown,
   );
 
@@ -69,13 +67,12 @@ class CenterDesk extends StatelessWidget {
   /// [FrontendPresentation] says whether in full or as a compact widget.
   Widget _windowContent(BuildContext context, DeskWindow w) =>
       DeskSurfaceContent(
-        dependencies: dependencies,
         spaceId: spaceId,
         roomId: roomId,
         window: w,
       );
 
-  Widget _pinPreview(DeskPin p) => p.isAgui || p.isHtmlReport || p.isElpianReport
+  Widget _pinPreview(BuildContext context, DeskPin p) => p.isAgui || p.isHtmlReport || p.isElpianReport
       ? DeskKindPreview(pin: p)
       : p.isWeb
       ? WebPinPreview(title: p.label)
@@ -91,7 +88,7 @@ class CenterDesk extends StatelessWidget {
       ? FilePreview(path: p.fileId.isEmpty ? p.filePath : p.label)
       : p.isApp
       ? AppPinPreview(name: p.name)
-      : _frontend(p.tool, p.shown);
+      : _frontend(context, p.tool, p.shown);
 
   Widget _emptyState(
     BuildContext context, {
@@ -152,7 +149,7 @@ class CenterDesk extends StatelessWidget {
             // Every window's images, videos and audio load from the space's
             // project files, stored files and the node, as this person.
             child: ElpianMediaScope(
-              resolver: ToolMedia.forSpace(dependencies.service, spaceId).call,
+              resolver: ToolMedia.forSpace(context.read(buddyServiceProvider), spaceId).call,
               // Phones: the windows as compact widgets on a grid, each opened
               // in a bottom sheet, or (by the person's switch) the free
               // whiteboard; wider screens: floating card windows.
@@ -166,7 +163,7 @@ class CenterDesk extends StatelessWidget {
                         controller: controller,
                         topInset: topContentInset,
                         windowContent: _windowContent,
-                        pinPreview: _pinPreview,
+                        pinPreview: (p) => _pinPreview(context, p),
                         emptyState: _emptyState(
                           context,
                           widgets: true,
@@ -187,7 +184,7 @@ class CenterDesk extends StatelessWidget {
                         controller: controller,
                         topInset: topContentInset,
                         windowContent: _windowContent,
-                        pinPreview: _pinPreview,
+                        pinPreview: (p) => _pinPreview(context, p),
                         emptyState: _emptyState(
                           context,
                           widgets: true,
@@ -202,7 +199,7 @@ class CenterDesk extends StatelessWidget {
                             topInset: topContentInset,
                             floatOnOpen: board,
                             windowContent: _windowContent,
-                            pinPreview: _pinPreview,
+                            pinPreview: (p) => _pinPreview(context, p),
                             emptyState: _emptyState(context, widgets: true),
                             layoutSwitch: switchLayout
                                 ? const DeskLayoutSwitch(board: false)
@@ -213,7 +210,7 @@ class CenterDesk extends StatelessWidget {
                             topInset: topContentInset,
                             underlay: underlay,
                             windowContent: _windowContent,
-                            pinPreview: _pinPreview,
+                            pinPreview: (p) => _pinPreview(context, p),
                             emptyState: _emptyState(context, widgets: false),
                           ));
                   },

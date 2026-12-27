@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/customization/app_style.dart';
@@ -7,7 +8,6 @@ import '../../../../design/customization/theme_pack_controller.dart';
 import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/overlay_panels.dart';
 import '../../../../design/widgets/row_parts.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../data/theme_draft_store.dart';
 import '../../domain/studio_scope.dart';
 import 'studio_canvas.dart';
@@ -17,13 +17,13 @@ import 'studio_sheets.dart';
 import 'theme_studio_model.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/theme/shapes.dart';
+import '../../../../data/providers.dart';
 
 Future<void> showThemeStudio(
   BuildContext context,
-  AppDependencies dependencies,
 ) => showFloatingPanel(
   context,
-  ThemeStudioScreen(dependencies: dependencies),
+  ThemeStudioScreen(),
   maxWidth: 1240,
 );
 
@@ -31,15 +31,14 @@ Future<void> showThemeStudio(
 /// sight, in light and dark at once: tap a part to change that part, or turn
 /// a few big dials for the feel of the whole. Every step can be taken back,
 /// and the standards keep each of them readable and easy to use.
-class ThemeStudioScreen extends StatefulWidget {
-  const ThemeStudioScreen({super.key, required this.dependencies});
-  final AppDependencies dependencies;
+class ThemeStudioScreen extends ConsumerStatefulWidget {
+  const ThemeStudioScreen({super.key});
 
   @override
-  State<ThemeStudioScreen> createState() => _ThemeStudioScreenState();
+  ConsumerState<ThemeStudioScreen> createState() => _ThemeStudioScreenState();
 }
 
-class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
+class _ThemeStudioScreenState extends ConsumerState<ThemeStudioScreen> {
   ThemeStudioModel? _made;
   ThemeStudioModel get _model => _made!;
 
@@ -87,7 +86,7 @@ class _ThemeStudioScreenState extends State<ThemeStudioScreen> {
     }
     setState(() => _busy = true);
     try {
-      final created = await widget.dependencies.service.createTheme(
+      final created = await ref.read(buddyServiceProvider).createTheme(
         name: pack.meta.name,
         description: pack.meta.description,
         packJson: pack.encode(),

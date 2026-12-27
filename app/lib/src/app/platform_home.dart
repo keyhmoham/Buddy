@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
@@ -9,8 +10,8 @@ import '../design/tokens/app_icons.dart';
 import '../design/widgets/skeleton.dart';
 import '../features/desk/presentation/web_page_view.dart';
 import '../features/tools/presentation/elpian_app/elpian_app_view.dart';
-import '../shared/app_dependencies.dart';
 import 'app_shell.dart';
+import '../data/providers.dart';
 
 /// Home of a platform's client ([PlatformMode]): the frontend the
 /// platform's organization published — an app the agents of a space built —
@@ -22,16 +23,14 @@ import 'app_shell.dart';
 /// Opening it (and bringing the client back to the foreground) wakes the
 /// platform's computer first, through the frontend's `_decillion/wake`: it may
 /// be asleep, and waking it is for whoever opens the platform, anywhere.
-class PlatformHome extends StatefulWidget {
-  const PlatformHome({super.key, required this.dependencies});
-
-  final AppDependencies dependencies;
+class PlatformHome extends ConsumerStatefulWidget {
+  const PlatformHome({super.key});
 
   @override
-  State<PlatformHome> createState() => _PlatformHomeState();
+  ConsumerState<PlatformHome> createState() => _PlatformHomeState();
 }
 
-class _PlatformHomeState extends State<PlatformHome>
+class _PlatformHomeState extends ConsumerState<PlatformHome>
     with WidgetsBindingObserver {
   PlatformInfo? _info;
   Object? _error;
@@ -83,7 +82,7 @@ class _PlatformHomeState extends State<PlatformHome>
     var failures = 0;
     while (mounted) {
       try {
-        final w = await widget.dependencies.service.platformWake(slug);
+        final w = await ref.read(buddyServiceProvider).platformWake(slug);
         if (w['ready'] == true) {
           if (mounted) {
             setState(() {
@@ -127,7 +126,7 @@ class _PlatformHomeState extends State<PlatformHome>
       _error = null;
     });
     try {
-      final info = await widget.dependencies.service.platformInfo();
+      final info = await ref.read(buddyServiceProvider).platformInfo();
       if (!mounted) return;
       setState(() {
         _info = info;
@@ -146,11 +145,11 @@ class _PlatformHomeState extends State<PlatformHome>
 
   void _openWorkspace() {
     Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => AppShell(dependencies: widget.dependencies),
+      builder: (_) => AppShell(),
     ));
   }
 
-  Future<void> _signOut() => widget.dependencies.sessionController.logout();
+  Future<void> _signOut() => ref.read(sessionProvider.notifier).logout();
 
   Widget _menu() => PopupMenuButton<String>(
         key: const ValueKey('platform-menu'),
@@ -262,9 +261,9 @@ class _PlatformHomeState extends State<PlatformHome>
     final frontend = info.frontend;
     if (frontend == null) {
       // Nothing published yet: the platform's regular workspace.
-      return AppShell(dependencies: widget.dependencies);
+      return AppShell();
     }
-    final service = widget.dependencies.service;
+    final service = ref.read(buddyServiceProvider);
     if (!_awake) return _wakingScreen(info);
     return Scaffold(
       body: SafeArea(

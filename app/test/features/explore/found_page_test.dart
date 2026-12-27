@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/domain/models/messenger_find.dart';
 import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dart';
@@ -21,6 +20,7 @@ import 'package:buddy/src/domain/models/messenger_group.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
 import 'package:buddy/src/features/messengers/presentation/found/messenger_links.dart';
 import 'package:buddy/src/domain/models/found_at.dart';
+import '../../support/test_app.dart';
 
 const ann = 'did:plc:ann';
 String uri(String key) => 'at://$ann/app.bsky.feed.post/$key';
@@ -49,7 +49,7 @@ const annFound = Found(kind: 'people', id: ann, title: 'Ann', handle: 'ann.test'
 
 void main() {
   late FakeFinderApi api;
-  late AppDependencies deps;
+  late TestApp deps;
   late NetworkSearch search;
   final left = <String>[];
 
@@ -81,7 +81,7 @@ void main() {
       deps.messengers!.dispose();
     });
     late BuildContext at;
-    await t.pumpWidget(MaterialApp(
+    await t.pumpWidget(deps.wrap(MaterialApp(
       locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -89,9 +89,9 @@ void main() {
         at = c;
         return const SizedBox();
       })),
-    ));
+    )));
     final s = search.sources.firstWhere((x) => x.platform == platform);
-    unawaited(foundActions(deps, search).open(at, FoundAt(s, f)));
+    unawaited(foundActions(search).open(at, FoundAt(s, f)));
     await t.pump();
     await t.pump(const Duration(milliseconds: 600));
   }

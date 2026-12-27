@@ -19,10 +19,12 @@ mixin VoiceApi on BuddyApi {
   Future<Map<String, dynamic>> callIncoming() =>
       actionMap('users', 'call_incoming');
 
-  /// Poll a call (`users.call_poll`: id, since?).
-  Future<Map<String, dynamic>> callPoll(String id, {String after = ''}) =>
+  /// How a call stands, and the setup messages the other device left after
+  /// [since] (`created_at` of the last one read). It also tells the node that
+  /// this device is still there.
+  Future<Map<String, dynamic>> callPoll(String id, {String since = ''}) =>
       actionMap('users', 'call_poll',
-          body: {'id': id, if (after.isNotEmpty) 'since': after});
+          body: {'id': id, if (since.isNotEmpty) 'since': since});
 
   Future<Map<String, dynamic>> callSignal(
     String id, {

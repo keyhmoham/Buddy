@@ -11,9 +11,10 @@ import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../data/providers.dart';
 
 class DirectoryAdmin extends AdminSettingsForm {
-  const DirectoryAdmin(super.deps);
+  const DirectoryAdmin();
   @override
   State<DirectoryAdmin> createState() => _DirectoryAdminState();
 }
@@ -27,7 +28,7 @@ class _DirectoryAdminState extends AdminSettingsFormState<DirectoryAdmin> {
 
   @override
   Future<Map<String, dynamic>> fetch() async {
-    final service = widget.deps.service;
+    final service = context.read(buddyServiceProvider);
     final results = await Future.wait([
       service.invokeAction('enterprise', 'settings_get'),
       service.invokeAction('enterprise', 'organizations_list'),

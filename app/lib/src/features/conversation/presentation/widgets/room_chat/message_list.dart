@@ -147,7 +147,6 @@ mixin _RoomChatMessageList on _RoomChatBase {
 
   Widget _chatHeader() {
     final scheme = Theme.of(context).colorScheme;
-    final deps = widget.dependencies;
     final count = widget.messages.where((m) => m.kind != 'log').length;
     return Padding(
       padding: context.insetsDirectional(const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12)),
@@ -218,8 +217,7 @@ mixin _RoomChatMessageList on _RoomChatBase {
               ),
             ),
             ..._roomTools(
-              deps,
-              compact: !_roomToolsFit(deps, constraints.maxWidth),
+              compact: !_roomToolsFit(constraints.maxWidth),
             ),
             ...widget.headerActions,
           ],

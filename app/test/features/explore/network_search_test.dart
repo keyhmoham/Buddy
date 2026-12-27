@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
@@ -11,7 +10,6 @@ import 'package:buddy/src/features/messengers/presentation/bridged_room_page.dar
 import 'package:buddy/src/features/explore/presentation/explore_results.dart';
 import 'package:buddy/src/features/explore/presentation/explore_search.dart';
 import 'package:buddy/src/features/messengers/presentation/found/network_search.dart';
-import 'package:buddy/src/features/assistant/presentation/today_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +20,7 @@ import 'fake_finder.dart';
 import 'package:buddy/src/domain/models/messenger_message.dart';
 import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
 import 'package:buddy/src/domain/models/gateway_exception.dart';
+import '../../support/test_app.dart';
 
 Found channel(String id, String title, {String ad = '', int members = 1200}) => Found(kind: 'channels', id: id, title: title, handle: '@$id', members: members, open: 'peek', ad: ad);
 Found post(String id, String text, {String warning = '', BridgedMedia? media}) =>
@@ -29,7 +28,7 @@ Found post(String id, String text, {String warning = '', BridgedMedia? media}) =
 
 void main() {
   late FakeFinderApi api;
-  late AppDependencies deps;
+  late TestApp deps;
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     api = FakeFinderApi()
@@ -241,25 +240,23 @@ void main() {
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
       await t.runAsync(() async => (await ready()).dispose());
-      final today = TodayController(deps);
-      c = ExploreSearchController(deps, today: today);
+      c = ExploreSearchController(deps.service, messengers: deps.messengers, today: () => const []);
       addTearDown(() async {
         c.dispose();
-        today.dispose();
         deps.messengers!.dispose();
       });
-      await t.pumpWidget(MaterialApp(
+      await t.pumpWidget(deps.wrap(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SingleChildScrollView(
             child: ListenableBuilder(
               listenable: c,
-              builder: (_, __) => Column(children: [ExploreSearchHeader(controller: c, dependencies: deps), ExploreResults(controller: c, dependencies: deps, onAsk: (_) {})]),
+              builder: (_, __) => Column(children: [ExploreSearchHeader(controller: c, ), ExploreResults(controller: c, onAsk: (_) {})]),
             ),
           ),
         ),
-      ));
+      )));
       await t.pump();
     }
 

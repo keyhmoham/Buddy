@@ -3,7 +3,9 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../data/providers.dart';
 import '../../core/network/node_address.dart';
 import '../../core/network/read_text.dart';
 import '../../data/services/buddy_service.dart';
@@ -17,11 +19,10 @@ import '../elpian/frontend_presentation.dart';
 import '../ui_kit/kit.dart';
 import 'theme_elpian_host.dart';
 import 'theme_elpian_sdk.dart';
-import 'theme_runtime_scope.dart';
 
 /// Renders a theme Elpian source: static JSON tree and/or a live QuickJS
 /// program with the full theme host (`Decillion.env` / `Decillion.api` / core API).
-class ThemeElpianSurface extends StatefulWidget {
+class ThemeElpianSurface extends ConsumerStatefulWidget {
   const ThemeElpianSurface({
     super.key,
     required this.source,
@@ -40,10 +41,10 @@ class ThemeElpianSurface extends StatefulWidget {
   final String roomId;
 
   @override
-  State<ThemeElpianSurface> createState() => _ThemeElpianSurfaceState();
+  ConsumerState<ThemeElpianSurface> createState() => _ThemeElpianSurfaceState();
 }
 
-class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
+class _ThemeElpianSurfaceState extends ConsumerState<ThemeElpianSurface> {
   late final ElpianEngine _engine = kitEngine();
   final ElpianVmController _vm = ElpianVmController();
   ThemeElpianHost? _host;
@@ -117,7 +118,7 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
   }
 
   Future<void> _loadProgram() async {
-    final service = ThemeRuntimeScope.serviceOf(context);
+    final service = ref.read(buddyServiceProvider);
     setState(() {
       _program = null;
       _error = null;
@@ -136,14 +137,8 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
       final wrapped =
           await ThemeElpianSdk.wrapProgram(source, sdk: widget.source.sdk);
       if (!mounted) return;
-      final svc = service;
-      if (svc == null) {
-        throw StateError(
-          'ThemeRuntimeScope / BuddyService required for live theme panels',
-        );
-      }
       _host = ThemeElpianHost(
-        service: svc,
+        service: service,
         slot: widget.slot,
         spaceId: widget.spaceId,
         roomId: widget.roomId,
@@ -160,14 +155,14 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
     }
   }
 
-  Future<String> _fetchProgram(String path, BuddyService? service) async {
+  Future<String> _fetchProgram(String path, BuddyService service) async {
     if (path.startsWith('http://') || path.startsWith('https://')) {
       final uri = Uri.parse(path);
       return readText(
         uri,
         headers: NodeAddress.headersFor(
           uri,
-          service?.authHeaders() ?? const {},
+          service.authHeaders(),
         ),
       );
     }
@@ -213,7 +208,7 @@ class _ThemeElpianSurfaceState extends State<ThemeElpianSurface> {
     final style = AppStyle.of(context), p = style.palette;
     String hex(Color c) =>
         '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
-    final session = ThemeRuntimeScope.serviceOf(context)?.session;
+    final session = ref.read(sessionProvider).session;
     final display = FrontendPresentation.displayOf(context);
     return {
       'display': display.name,

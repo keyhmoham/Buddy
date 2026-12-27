@@ -53,7 +53,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
       _members[spaceId] = 0;
       unawaited(() async {
         try {
-          final p = await widget.dependencies.service.fetchSpaceProfile(spaceId);
+          final p = await ref.read(buddyServiceProvider).fetchSpaceProfile(spaceId);
           if (mounted && p.memberCount > 0) {
             setState(() => _members[spaceId] = p.memberCount);
           }
@@ -75,7 +75,7 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
         : (roomName.isEmpty || roomName == name
               ? thread
               : '$roomName · $thread');
-    final image = widget.dependencies.service.avatarImage(space?.avatar ?? '');
+    final image = ref.read(buddyServiceProvider).avatarImage(space?.avatar ?? '');
     final members = _memberCount(space?.id ?? '');
     return FloatingChatHeader(
       onTap: space == null ? null : _openSpaceProfile,
@@ -113,27 +113,20 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
   }) {
     if (!anchored &&
         (compact || MediaQuery.sizeOf(context).width < 720)) {
-      return ListenableBuilder(
-        listenable: widget.dependencies.sessionController,
-        builder: (context, _) => _roomPhoneHeader(context, compact),
-      );
+      return _roomPhoneHeader(context, compact);
     }
+    final account = ref.watch(sessionProvider);
     return ThemeSlotHost(
       slot: ThemeChromeSlots.floatingAppBar,
       child: ThemeSlotHost(
         slot: FeatureSlots.workspaceHeader,
-        child: ListenableBuilder(
-          listenable: widget.dependencies.sessionController,
-          builder: (context, _) => WorkspaceHeader(
+        child: WorkspaceHeader(
             room: room,
             compact: compact,
             anchored: anchored,
-            handle: widget.dependencies.sessionController.session?.handle ?? '',
-            accountId:
-                widget.dependencies.sessionController.session?.accountId ?? '',
-            avatar: widget.dependencies.service.avatarImage(
-              widget.dependencies.sessionController.avatar,
-            ),
+            handle: account.session?.handle ?? '',
+            accountId: account.accountId,
+            avatar: ref.read(buddyServiceProvider).avatarImage(account.avatar),
             onBackToFeed: widget.onBackToFeed == null ? null : _leaveToFeed,
             onGoHome: goHome,
             menuActions: room == null ? const [] : _roomMenu(context),
@@ -147,13 +140,11 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
                 ? null
                 : (anchor) => AppRoutes.current.openProfileMenu(
                     context,
-                    widget.dependencies,
                     anchor: anchor,
                   ),
           ),
         ),
-      ),
-    );
+      );
   }
 
   @override
@@ -162,7 +153,6 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
     SearchPanel(
       workspace: workspace,
       spaceId: session.spaceFor(workspace)?.id ?? '',
-      dependencies: widget.dependencies,
     ),
     maxWidth: 920,
   );
@@ -177,7 +167,6 @@ mixin _WorkspaceScreenHeader on _WorkspaceScreenBase {
     final closed = await openProfile<String>(
       context,
       (_) => SpaceProfilePage(
-        dependencies: widget.dependencies,
         spaceId: space.id,
         name: space.name,
         onSearch: () => _search(context),

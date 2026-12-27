@@ -190,9 +190,8 @@ mixin _RoomChatAttaching on _RoomChatBase {
   /// `spaces.file_upload` ids 400. Person↔person and person↔agent DMs both use
   /// this path.
   Future<void> _pickFile(List<XTypeGroup> types) async {
-    final deps = widget.dependencies;
     // Person DMs: users.dm_file_upload (peer account id). Rooms: spaces.file_upload.
-    if (deps == null || !(_actions?.canAttach ?? false)) return;
+    if (!(_actions?.canAttach ?? false)) return;
     final XFile? picked;
     try {
       picked = await openFile(acceptedTypeGroups: types);
@@ -219,11 +218,8 @@ mixin _RoomChatAttaching on _RoomChatBase {
   }
 
   Future<void> _attachFolder() async {
-    final deps = widget.dependencies;
-    if (deps == null) return;
     final folder = await attachProjectFolder(
       context,
-      deps,
       initialSpace: widget.spaceId,
     );
     if (folder == null || !mounted) return;

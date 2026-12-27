@@ -9,7 +9,6 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/profile_parts.dart';
 import '../../../../design/widgets/row_parts.dart';
 import '../../../../domain/models/profile.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/navigation/app_routes.dart';
 import '../../../../shared/profile/profile_commands.dart';
 import '../../../../shared/profile/profile_members.dart';
@@ -18,17 +17,16 @@ import '../../../../shared/profile/profile_view.dart';
 import '../../../../shared/widgets/avatar.dart';
 import '../workspace_format.dart';
 import 'room_profile_model.dart';
+import '../../../../data/providers.dart';
 
 /// A room of a space.
 class RoomProfilePage extends StatelessWidget {
   const RoomProfilePage({
     super.key,
-    required this.dependencies,
     this.roomId = '',
     this.name = '',
     this.spaceId = '',
   });
-  final AppDependencies dependencies;
   final String roomId;
   final String name;
   final String spaceId;
@@ -36,7 +34,7 @@ class RoomProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ProfilePage<RoomProfileModel>(
     create: () => RoomProfileModel(
-      service: dependencies.service,
+      service: context.read(buddyServiceProvider),
       roomId: roomId,
       name: name,
       spaceId: spaceId,
@@ -118,7 +116,6 @@ class RoomProfilePage extends StatelessWidget {
           onTap: () => unawaited(
             AppRoutes.current.openEntityProfile(
               context,
-              dependencies,
               section: 'Spaces',
               title: r.spaceName,
               id: r.spaceId,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
@@ -16,27 +17,26 @@ import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/room_message.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/halo_ring_cache.dart';
+import '../../../data/providers.dart';
 
 /// Opens the questions people and agents asked the caller and are waiting on
 /// (the message namespace's asks), to answer them one by one.
 Future<void> showRequestsPanel(
-        BuildContext context, AppDependencies dependencies) =>
-    showFloatingPanel(context, RequestsPanel(dependencies: dependencies),
+        BuildContext context) =>
+    showFloatingPanel(context, RequestsPanel(),
         maxWidth: 720);
 
-class RequestsPanel extends StatefulWidget {
-  const RequestsPanel({super.key, required this.dependencies});
-  final AppDependencies dependencies;
+class RequestsPanel extends ConsumerStatefulWidget {
+  const RequestsPanel({super.key});
 
   @override
-  State<RequestsPanel> createState() => _RequestsPanelState();
+  ConsumerState<RequestsPanel> createState() => _RequestsPanelState();
 }
 
-class _RequestsPanelState extends State<RequestsPanel> {
+class _RequestsPanelState extends ConsumerState<RequestsPanel> {
   List<Packet> _requests = const [];
   bool _loading = true;
   String? _error;
@@ -53,7 +53,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
       _error = null;
     });
     try {
-      final requests = await widget.dependencies.service.fetchPendingRequests();
+      final requests = await ref.read(buddyServiceProvider).fetchPendingRequests();
       if (mounted) {
         setState(() {
           _requests = requests;
@@ -74,7 +74,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
     final body = await showAppForm<String>(context, _ReplyForm(ask: ask));
     if (body == null || !mounted) return;
     try {
-      await widget.dependencies.service.respondToAsk(ask.id, body);
+      await ref.read(buddyServiceProvider).respondToAsk(ask.id, body);
       if (!mounted) return;
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(context.l10n.answered)));
@@ -90,7 +90,7 @@ class _RequestsPanelState extends State<RequestsPanel> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
-    final me = widget.dependencies.sessionController.session?.accountId ?? '';
+    final me = ref.read(sessionProvider).session?.accountId ?? '';
     return PanelScaffold(
       compact: compact,
       header: PanelHeader(

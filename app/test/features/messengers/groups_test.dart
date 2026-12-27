@@ -429,7 +429,7 @@ void main() {
       phone(tester);
       await setUpRepo();
       api.groupDetails = const GroupDetails(chatId: 'g1', name: 'Team', members: []);
-      await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'g1', platformName: 'WhatsApp')));
+      await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'g1', platformName: 'WhatsApp'))));
       await tester.pump();
       await tester.pump();
       await tester.tap(find.descendant(of: find.byType(FloatingChatHeader), matching: find.text('Team')));
@@ -441,7 +441,7 @@ void main() {
       api = FakeMessengerApi()..chatList = [chatOf()];
       repo = MessengerRepository(api);
       await repo.init();
-      await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+      await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
       await tester.pump();
       await tester.tap(find.descendant(of: find.byType(FloatingChatHeader), matching: find.text('Dana')));
       await tester.pumpAndSettle();

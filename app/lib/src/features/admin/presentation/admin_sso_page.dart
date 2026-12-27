@@ -11,9 +11,10 @@ import 'admin_cards.dart';
 import 'admin_trust_parts.dart';
 import 'admin_widgets.dart';
 import '../../../shared/widgets/avatar.dart';
+import '../../../data/providers.dart';
 
 class SsoAdmin extends AdminSettingsForm {
-  const SsoAdmin(super.deps);
+  const SsoAdmin();
   @override
   State<SsoAdmin> createState() => _SsoAdminState();
 }
@@ -21,7 +22,7 @@ class SsoAdmin extends AdminSettingsForm {
 class _SsoAdminState extends AdminSettingsFormState<SsoAdmin> {
   @override
   Future<Map<String, dynamic>> fetch() async => asJsonMap(
-        await widget.deps.service.invokeAction('enterprise', 'providers_list'),
+        await context.read(buddyServiceProvider).invokeAction('enterprise', 'providers_list'),
       );
 
   Future<void> _edit([Map<String, dynamic> p = const {}]) async {

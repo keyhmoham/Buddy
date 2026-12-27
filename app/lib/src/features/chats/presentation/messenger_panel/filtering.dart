@@ -18,7 +18,7 @@ mixin _ChatListFiltering on _ChatListBase {
 
   @override
   Derived get _d {
-    final repo = widget.dependencies.messengers;
+    final repo = ref.read(messengersProvider);
     final bridged = (repo == null || repo.available != true)
         ? null
         : repo.chats;
@@ -129,7 +129,7 @@ mixin _ChatListFiltering on _ChatListBase {
 
   /// Ids of the networks with a login, or null while that is not known.
   Set<String>? get _connectedIds {
-    final repo = widget.dependencies.messengers;
+    final repo = ref.read(messengersProvider);
     if (repo == null || repo.available != true) return null;
     return repo.connectedIds;
   }

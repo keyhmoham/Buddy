@@ -2,7 +2,7 @@ part of '../settings_screen.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _SettingsScreenBase extends State<SettingsScreen> {
+abstract class _SettingsScreenBase extends ConsumerState<SettingsScreen> {
   bool tradeConfirmations = true;
 
   bool priceAlerts = true;

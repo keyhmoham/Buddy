@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/utils/context_extensions.dart';
@@ -11,29 +12,27 @@ import '../../../../design/tokens/app_icons.dart';
 import '../../../../design/widgets/app_dialog.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../domain/models/bot.dart';
-import '../../../../shared/app_dependencies.dart';
 import '../../../../shared/rich_text/rich_post_content.dart';
 import '../../../../shared/widgets/bot_avatar.dart';
+import '../../../../data/providers.dart';
 
 /// The agent team's memory: the shared AGENTS.md every agent reads, and
 /// each agent's own notes. Written as Markdown, read back rendered.
-class SpaceMemoryTab extends StatefulWidget {
+class SpaceMemoryTab extends ConsumerStatefulWidget {
   const SpaceMemoryTab({
     super.key,
-    required this.dependencies,
     required this.spaceId,
     this.agents = const [],
   });
-  final AppDependencies dependencies;
   final String spaceId;
 
   /// The space's agents, each of which keeps its own notes too.
   final List<Bot> agents;
   @override
-  State<SpaceMemoryTab> createState() => _SpaceMemoryTabState();
+  ConsumerState<SpaceMemoryTab> createState() => _SpaceMemoryTabState();
 }
 
-class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
+class _SpaceMemoryTabState extends ConsumerState<SpaceMemoryTab> {
   final _text = TextEditingController();
 
   /// The agent whose notes are open; empty for the shared notes.
@@ -72,7 +71,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
     var content = '';
     try {
       final result = asJsonMap(
-        await widget.dependencies.service.invokeAction(
+        await ref.read(buddyServiceProvider).invokeAction(
           'spaces',
           'sandbox_files',
           body: {'space': widget.spaceId, 'operation': 'read', 'path': _path},
@@ -97,7 +96,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
     setState(() => _saving = true);
     final content = _text.text;
     try {
-      await widget.dependencies.service.invokeAction(
+      await ref.read(buddyServiceProvider).invokeAction(
         'spaces',
         'sandbox_files',
         body: {
@@ -186,7 +185,7 @@ class _SpaceMemoryTabState extends State<SpaceMemoryTab> {
                   _WhoseChip(
                     label: a.name,
                     bot: a,
-                    userId: widget.dependencies.sessionController
+                    userId: ref.read(sessionProvider)
                             .session?.accountId ??
                         '',
                     selected: a.id == _agent,

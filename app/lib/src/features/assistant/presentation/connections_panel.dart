@@ -8,8 +8,8 @@ import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_inputs.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
+import '../../../data/providers.dart';
 
 /// Where the person reaches their assistant and what it does on its own:
 /// Slack, Teams and SMS, background research and the morning brief. Accounts
@@ -17,10 +17,8 @@ import 'assistant_common.dart';
 class ConnectionsPanel extends StatelessWidget {
   const ConnectionsPanel({
     super.key,
-    required this.dependencies,
     this.embedded = false,
   });
-  final AppDependencies dependencies;
 
   /// Draw the channels in the settings page instead of their own screen.
   final bool embedded;
@@ -32,8 +30,8 @@ class ConnectionsPanel extends StatelessWidget {
     'twilio': 'SMS',
   };
 
-  Future<Map<String, dynamic>> _load() async {
-    final service = dependencies.service;
+  Future<Map<String, dynamic>> _load(BuildContext context) async {
+    final service = context.read(buddyServiceProvider);
     Future<Map<String, dynamic>> safe(String ns, String action) => service
         .invokeAction(ns, action)
         .then(asJsonMap)
@@ -54,7 +52,7 @@ class ConnectionsPanel extends StatelessWidget {
   Widget build(BuildContext context) => LoadedPanel(
     title: context.l10n.connections,
     embedded: embedded,
-    load: _load,
+    load: () => _load(context),
     build: (context, data, reload) {
       final channels = asJsonMap(data['channels']);
       final settings = asJsonMap(asJsonMap(data['proactive'])['settings']);
@@ -109,7 +107,6 @@ class ConnectionsPanel extends StatelessWidget {
             onChanged: (v) async {
               final out = await runAction(
                 context,
-                dependencies,
                 'channels',
                 'binding_set',
                 {'id': b['id'], 'notify': v},
@@ -124,7 +121,6 @@ class ConnectionsPanel extends StatelessWidget {
               onPressed: () async {
                 final out = await runAction(
                   context,
-                  dependencies,
                   'channels',
                   'unlink',
                   {'id': b['id']},
@@ -168,7 +164,7 @@ class ConnectionsPanel extends StatelessWidget {
 
     Future<void> saveProactive(Map<String, dynamic> change) async {
       final out =
-          await runAction(context, dependencies, 'proactive', 'settings_set', {
+          await runAction(context, 'proactive', 'settings_set', {
             'research': proactive['research'] == true,
             'interval_hours': proactive['interval_hours'] ?? 6,
             ...change,
@@ -210,7 +206,6 @@ class ConnectionsPanel extends StatelessWidget {
                   onChanged: (v) async {
                     final out = await runAction(
                       context,
-                      dependencies,
                       'channels',
                       'binding_set',
                       {'id': b['id'], 'notify': v},
@@ -225,7 +220,6 @@ class ConnectionsPanel extends StatelessWidget {
                   onTap: () async {
                     final out = await runAction(
                       context,
-                      dependencies,
                       'channels',
                       'unlink',
                       {'id': b['id']},
@@ -290,7 +284,7 @@ class ConnectionsPanel extends StatelessWidget {
     List<String> available,
     Future<void> Function() reload,
   ) async {
-    final out = await runAction(context, dependencies, 'channels', 'link_code');
+    final out = await runAction(context, 'channels', 'link_code');
     if (out == null || !context.mounted) return;
     await showAppDialog<void>(
       context: context,
@@ -338,7 +332,7 @@ class ConnectionsPanel extends StatelessWidget {
   ) {
     Future<void> save(Map<String, dynamic> change) async {
       final out =
-          await runAction(context, dependencies, 'proactive', 'settings_set', {
+          await runAction(context, 'proactive', 'settings_set', {
             'research': s['research'] == true,
             'interval_hours': s['interval_hours'] ?? 6,
             ...change,

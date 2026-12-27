@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'src/app/app.dart';
-import 'src/app/composition.dart';
 import 'src/app/router.dart';
 import 'src/core/platform/native_text_menu.dart';
 import 'src/design/tokens/app_icons.dart';
@@ -26,7 +26,14 @@ void main() {
     installNativeTextMenu();
   }
   AppRoutes.current = const AppRouter();
-  runApp(BuddyApp(dependencies: createAppDependencies()));
+  runApp(
+    ProviderScope(
+      // A failed read says so on its page, which offers to try again; nothing
+      // is asked again behind the person's back.
+      retry: (_, _) => null,
+      child: const BuddyApp(),
+    ),
+  );
 }
 
 /// Stands where a widget could not be built (release builds only).

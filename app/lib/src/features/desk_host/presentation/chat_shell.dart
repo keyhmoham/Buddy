@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/app_layout.dart';
@@ -11,12 +12,12 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/floating_chat_header.dart';
 import '../../../design/widgets/glass_surface.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../desk/data/desk_api.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'deferred_desk_panel.dart';
+import '../../../data/providers.dart';
 
 /// What a host can ask of the shell.
 class ChatShellController {
@@ -33,10 +34,9 @@ class ChatShellController {
 ///
 /// The sizes, glass, tabs and scrolling here are the direct chat's own, so a chat that is not a
 /// direct chat (a connected messenger's) looks and moves the same.
-class ChatShell extends StatefulWidget {
+class ChatShell extends ConsumerStatefulWidget {
   const ChatShell({
     super.key,
-    required this.dependencies,
     required this.title,
     required this.subtitle,
     required this.avatarBuilder,
@@ -57,7 +57,6 @@ class ChatShell extends StatefulWidget {
 
   /// No desk: a chat the person only looks at has no room of theirs behind it.
   final bool chatOnly;
-  final AppDependencies dependencies;
   final String title;
   final String subtitle;
   final Color? subtitleColor;
@@ -81,12 +80,12 @@ class ChatShell extends StatefulWidget {
   final ChatShellController? controller;
 
   @override
-  State<ChatShell> createState() => _ChatShellState();
+  ConsumerState<ChatShell> createState() => _ChatShellState();
 }
 
-class _ChatShellState extends State<ChatShell> {
+class _ChatShellState extends ConsumerState<ChatShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
-  late final DeskController _desk = DeskController(DeskApi.of(widget.dependencies.service));
+  late final DeskController _desk = DeskController(DeskApi.of(ref.read(buddyServiceProvider)));
 
   /// 0 = Desk, 1 = Chat.
   int _surface = 1;
@@ -215,7 +214,7 @@ class _ChatShellState extends State<ChatShell> {
     if (widget.spaceId.isNotEmpty) {
       chatBody = Stack(fit: StackFit.expand, children: [
         chatBody,
-        WorkspaceGadgets(dependencies: widget.dependencies, spaceId: widget.spaceId, roomId: widget.roomId, compact: true),
+        WorkspaceGadgets(spaceId: widget.spaceId, roomId: widget.roomId, compact: true),
       ]);
     }
     chatBody = KeyedSubtree(key: _chatKey, child: chatBody);
@@ -238,7 +237,6 @@ class _ChatShellState extends State<ChatShell> {
           ),
           side: AppPane(
             child: DeferredDmDeskPanel(
-              dependencies: widget.dependencies,
               controller: _desk,
               spaceId: widget.spaceId,
               roomId: widget.roomId,
@@ -270,7 +268,6 @@ class _ChatShellState extends State<ChatShell> {
             sizing: StackFit.expand,
             children: [
               DeferredDmDeskPanel(
-                dependencies: widget.dependencies,
                 controller: _desk,
                 spaceId: widget.spaceId,
                 roomId: widget.roomId,

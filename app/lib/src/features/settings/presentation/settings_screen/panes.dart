@@ -18,14 +18,13 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
   /// tab bar), then the hub re-reads the preferences it summarises.
   @override
   Future<void> _openPage(_SettingsPane pane) async {
-    final deps = widget.dependencies;
     await Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         // The admin row goes straight to the console, not to a page that
         // only holds its button.
-        builder: (_) => pane == _SettingsPane.admin && deps != null
-            ? PlaceAccent(ColorProps.admin, child: AdminScreen(dependencies: deps))
-            : SettingsScreen._page(pane, dependencies: deps),
+        builder: (_) => pane == _SettingsPane.admin
+            ? PlaceAccent(ColorProps.admin, child: AdminScreen())
+            : SettingsScreen._page(pane),
       ),
     );
     if (mounted) unawaited(_loadPrefs());
@@ -82,29 +81,13 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
   }
 
   List<Widget> _paneSections(_SettingsPane pane, {required bool split}) {
-    final deps = widget.dependencies;
     final settings = AppSettingsScope.of(context);
     final scheme = Theme.of(context).colorScheme;
 
     switch (pane) {
       case _SettingsPane.account:
         return [
-          if (deps != null)
-            AccountPanel(
-              dependencies: deps,
-              area: AccountArea.account,
-              embedded: true,
-            )
-          else
-            SettingsGroup(
-              children: [
-                SettingsEmpty(
-                  icon: AppIcons.circleUserRound,
-                  title: context.l10n.signedOut,
-                  message: context.l10n.signInToManageYourAccount,
-                ),
-              ],
-            ),
+          const AccountPanel(area: AccountArea.account, embedded: true),
         ];
 
       case _SettingsPane.appearance:
@@ -150,7 +133,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
           SectionTitle(
             inlineText(context, 'Theme', 'پوسته'),
             more: more,
-            onMore: deps == null ? null : () => showThemesPage(context, deps),
+            onMore: () => showThemesPage(context),
           ),
           Row(
             children: [
@@ -214,27 +197,22 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         ];
 
       case _SettingsPane.profile:
-        if (deps == null) return const [];
-        return [MyProfile(dependencies: deps)];
+        return [MyProfile()];
 
       case _SettingsPane.wallet:
-        if (deps == null) return const [];
         return [
           AccountPanel(
-            dependencies: deps,
             area: AccountArea.wallet,
             embedded: true,
           ),
         ];
 
       case _SettingsPane.assistant:
-        if (deps == null) return const [];
-        return [SetupPanel(dependencies: deps, embedded: true)];
+        return [SetupPanel(embedded: true)];
 
       case _SettingsPane.connections:
-        if (deps == null) return const [];
         return [
-          ConnectionsPanel(dependencies: deps, embedded: true),
+          ConnectionsPanel(embedded: true),
           SettingsGroup(
             children: [
               LinkTile(
@@ -247,17 +225,15 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         ];
 
       case _SettingsPane.messengers:
-        final repo = deps?.messengers, api = deps?.messengerApi;
+        final repo = ref.read(messengersProvider), api = ref.read(messengerApiProvider);
         if (repo == null || api == null) return const [];
         return [
           MessengersPanel(
             repo: repo,
             api: api,
-            agents: deps?.agentApi,
+            agents: ref.read(agentApiProvider),
             addKey: _addMessenger,
-            onOpenChat: deps == null
-                ? null
-                : (chat) => AppRoutes.current.openChat(context, deps, summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '')),
+            onOpenChat: (chat) => AppRoutes.current.openChat(context, summaryOfBridged(chat, imageUrl: api.mediaUrlNow(chat.avatar) ?? '')),
           ),
         ];
 
@@ -324,8 +300,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
 
       case _SettingsPane.notifications:
         return [
-          if (deps != null)
-            NotifyPrefsPanel(dependencies: deps, embedded: true),
+          NotifyPrefsPanel(embedded: true),
           SettingsGroup(
             caption: context.l10n.alerts,
             children: [
@@ -373,8 +348,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
 
       case _SettingsPane.privacy:
         return [
-          if (deps != null)
-            PrivacySettingsPanel(dependencies: deps, embedded: true),
+          PrivacySettingsPanel(embedded: true),
           SettingsGroup(
             caption: context.l10n.security,
             children: [
@@ -411,8 +385,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         ];
 
       case _SettingsPane.devices:
-        if (deps == null) return const [];
-        return [DevicesPanel(dependencies: deps, embedded: true)];
+        return [DevicesPanel(embedded: true)];
 
       case _SettingsPane.storage:
         return [
@@ -477,7 +450,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
         ];
 
       case _SettingsPane.admin:
-        if (deps == null || !deps.sessionController.isAdmin) return const [];
+        if (!ref.read(sessionProvider).isAdmin) return const [];
         return [
           SettingsGroup(
             footer: context.l10n.peopleRoomsMoneyAndTheNode2,
@@ -487,7 +460,7 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                 label: context.l10n.openAdminConsole,
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => PlaceAccent(ColorProps.admin, child: AdminScreen(dependencies: deps)),
+                    builder: (_) => PlaceAccent(ColorProps.admin, child: AdminScreen()),
                   ),
                 ),
               ),

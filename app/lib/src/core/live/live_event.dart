@@ -39,13 +39,15 @@ class LiveEvent {
 
 /// What a part of the app wants to hear of. An empty field does not limit it.
 class LiveInterest {
-  const LiveInterest(this.topics, {this.space = '', this.room = '', this.id = '', this.person = ''});
+  const LiveInterest(this.topics, {this.space = '', this.room = '', this.id = '', this.among = const {}});
 
   final Set<String> topics;
   final String space;
   final String room;
   final String id;
-  final String person;
+
+  /// Only what concerns nobody else: a conversation is the two in it.
+  final Set<String> among;
 
   bool covers(LiveEvent e) =>
       e.isEverything ||
@@ -53,5 +55,5 @@ class LiveInterest {
           (space.isEmpty || e.space.isEmpty || e.space == space) &&
           (room.isEmpty || e.room.isEmpty || e.room == room) &&
           (id.isEmpty || e.id == id) &&
-          (person.isEmpty || e.people.contains(person));
+          (among.isEmpty || among.containsAll(e.people));
 }

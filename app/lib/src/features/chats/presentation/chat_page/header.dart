@@ -10,9 +10,9 @@ mixin _ChatPageHeader on _ChatPageBase {
     if (!chat.direct || chat.saved || chat.isBuddy || peer == null) return null;
     if (peer.isAgent) {
       if (peer.botId.isEmpty) return null;
-      return () => unawaited(entry.showExploreEntity(context, widget.dependencies, section: 'Agents', title: peer.displayName, id: peer.botId));
+      return () => unawaited(entry.showExploreEntity(context, section: 'Agents', title: peer.displayName, id: peer.botId));
     }
-    return () => unawaited(entry.showAccountProfile(context, widget.dependencies, accountId: peer.id, handle: peer.handle));
+    return () => unawaited(entry.showAccountProfile(context, accountId: peer.id, handle: peer.handle));
   }
 
   /// The arrow (or the cross of a floating panel) at the bar's start.
@@ -44,14 +44,14 @@ mixin _ChatPageHeader on _ChatPageBase {
             case 'block':
               unawaited(_toggleBlock());
             case 'report':
-              unawaited(reportToAdmins(context, _model.service,
+              unawaited(reportToAdmins(context, ref.read(buddyServiceProvider),
                   spaceId: chat.spaceId,
                   roomId: chat.roomId,
-                  peer: chat.direct ? _model.peerId : ''));
+                  peer: chat.direct ? _talk.peerId : ''));
           }
         },
         itemBuilder: (context) => [
-          if (_model.withAi)
+          if (_talk.withAi)
             PopupMenuItem(
               value: 'voice',
               child: ListTile(
@@ -61,7 +61,7 @@ mixin _ChatPageHeader on _ChatPageBase {
               ),
             ),
           // The assistant (an AI chat) cannot be pinned; one pinned before keeps the row so it can be unpinned.
-          if (!_model.withAi || chat.pinned)
+          if (!_talk.withAi || chat.pinned)
           PopupMenuItem(
               value: 'pin',
               child: ListTile(
@@ -142,7 +142,6 @@ mixin _ChatPageHeader on _ChatPageBase {
           if (!mounted) return;
           await call_page.startDirectCall(
             context,
-            widget.dependencies,
             peerId: peer.id,
             peerLabel: chat.title,
           );
@@ -157,7 +156,6 @@ mixin _ChatPageHeader on _ChatPageBase {
           if (!mounted) return;
           await call_page.startDirectCall(
             context,
-            widget.dependencies,
             peerId: peer.id,
             peerLabel: chat.title,
             video: true,
@@ -217,13 +215,13 @@ mixin _ChatPageHeader on _ChatPageBase {
         size: size,
         mood: _voice?.state == LiveState.listening
             ? PetMood.asking
-            : _model.page.working.isNotEmpty
+            : _talk.page.working.isNotEmpty
                 ? PetMood.working
                 : PetMood.idle,
         interactive: true,
       );
     }
-    if (_model.withAi) {
+    if (_talk.withAi) {
       final peer = chat.peer;
       return BotAvatar(
         bot: Bot(
@@ -239,7 +237,7 @@ mixin _ChatPageHeader on _ChatPageBase {
         size: size,
         mood: _voice?.state == LiveState.listening
             ? PetMood.asking
-            : _model.page.working.isNotEmpty
+            : _talk.page.working.isNotEmpty
                 ? PetMood.working
                 : PetMood.idle);
     }

@@ -6,8 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
+import '../../../data/services/buddy_service.dart';
 
 /// Asks the person on this device before a change to their computer.
 typedef HostConfirm = Future<bool> Function(String tool, String summary);
@@ -18,8 +18,8 @@ typedef HostConfirm = Future<bool> Function(String tool, String summary);
 /// folders with links resolved, and commands and writes are confirmed on the
 /// desktop itself.
 class HostAgent {
-  HostAgent(this.dependencies, {required this.confirm});
-  final AppDependencies dependencies;
+  HostAgent(this._service, {required this.confirm});
+  final BuddyService _service;
   final HostConfirm confirm;
 
   static const _hostKey = 'hostaccess.host';
@@ -43,7 +43,7 @@ class HostAgent {
   Future<bool> allowed() async {
     try {
       final out = asJsonMap(
-        await dependencies.service.invokeAction('hostaccess', 'status'),
+        await _service.invokeAction('hostaccess', 'status'),
       );
       return out['host_enabled'] == true;
     } catch (_) {
@@ -64,7 +64,7 @@ class HostAgent {
   Future<void> start(List<String> folders) async {
     if (!supported) return;
     final out = asJsonMap(
-      await dependencies.service.invokeAction(
+      await _service.invokeAction(
         'hostaccess',
         'register',
         body: {
@@ -94,7 +94,7 @@ class HostAgent {
     await prefs.remove(_foldersKey);
     if (_host.isEmpty) return;
     try {
-      await dependencies.service.invokeAction(
+      await _service.invokeAction(
         'hostaccess',
         'set_enabled',
         body: {'host': _host, 'enabled': false},
@@ -107,7 +107,7 @@ class HostAgent {
     while (_running) {
       try {
         final out = asJsonMap(
-          await dependencies.service.invokeAction(
+          await _service.invokeAction(
             'hostaccess',
             'next',
             body: {'host': _host},
@@ -140,7 +140,7 @@ class HostAgent {
     }
     if (output.length > _outputLimit)
       output = output.substring(0, _outputLimit);
-    await dependencies.service.invokeAction(
+    await _service.invokeAction(
       'hostaccess',
       'result',
       body: {

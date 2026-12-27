@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -9,7 +10,6 @@ import '../../../design/tokens/app_shape.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/page_parts.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../tools/presentation/connect/mcp_sign_in.dart';
 import 'admin_forms.dart';
 import 'admin_navigation.dart';
@@ -17,18 +17,18 @@ import 'admin_page_content.dart';
 import 'admin_sections.dart';
 import 'admin_widgets.dart';
 import 'llm_providers_tab.dart';
+import '../../../data/providers.dart';
 
 /// Complete platform administration console. Its hierarchy mirrors the web
 /// console and every card talks to the backend action used by that page.
-class AdminScreen extends StatefulWidget {
-  const AdminScreen({super.key, required this.dependencies});
-  final AppDependencies dependencies;
+class AdminScreen extends ConsumerStatefulWidget {
+  const AdminScreen({super.key});
 
   @override
-  State<AdminScreen> createState() => _AdminScreenState();
+  ConsumerState<AdminScreen> createState() => _AdminScreenState();
 }
 
-class _AdminScreenState extends State<AdminScreen> {
+class _AdminScreenState extends ConsumerState<AdminScreen> {
   int section = 0;
   int page = 0;
   bool loading = false;
@@ -98,7 +98,7 @@ class _AdminScreenState extends State<AdminScreen> {
       selected.calls.map((call) async {
         dynamic value;
         try {
-          value = await widget.dependencies.service.invokeAction(
+          value = await ref.read(buddyServiceProvider).invokeAction(
             call.namespace,
             call.action,
             body: {...call.body, ...?queries[call.label]},
@@ -199,7 +199,7 @@ class _AdminScreenState extends State<AdminScreen> {
       action: call.action,
       initialBody: call.body,
       lookup: (namespace, action, body) =>
-          widget.dependencies.service.invokeAction(
+          ref.read(buddyServiceProvider).invokeAction(
             namespace,
             action,
             body: body,
@@ -208,7 +208,7 @@ class _AdminScreenState extends State<AdminScreen> {
     );
     if (body == null || !mounted) return;
     try {
-      var value = await widget.dependencies.service.invokeAction(
+      var value = await ref.read(buddyServiceProvider).invokeAction(
         call.namespace,
         call.action,
         body: body,
@@ -222,7 +222,7 @@ class _AdminScreenState extends State<AdminScreen> {
         var remaining = _importCount(value, 'remaining');
         for (var round = 0; round < 40 && remaining > 0 && mounted; round++) {
           final before = added;
-          value = await widget.dependencies.service.invokeAction(
+          value = await ref.read(buddyServiceProvider).invokeAction(
             call.namespace,
             call.action,
             body: body,
@@ -253,7 +253,7 @@ class _AdminScreenState extends State<AdminScreen> {
     Map<String, dynamic> body,
   ) async {
     try {
-      final value = await widget.dependencies.service.invokeAction(
+      final value = await ref.read(buddyServiceProvider).invokeAction(
         namespace,
         action,
         body: body,
@@ -427,14 +427,14 @@ class _AdminScreenState extends State<AdminScreen> {
               child: KeyedSubtree(
                 key: ValueKey(current.label),
                 child: current.custom != null
-                    ? current.custom!(widget.dependencies)
+                    ? current.custom!()
                     : current.providers
                     ? Padding(
                         padding: context.insets(EdgeInsets.symmetric(
                           horizontal: width < 600 ? 16 : 28,
                         )),
                         child: LlmProvidersTab(
-                          service: widget.dependencies.service,
+                          service: ref.read(buddyServiceProvider),
                         ),
                       )
                     : AdminPageContent(
@@ -450,7 +450,7 @@ class _AdminScreenState extends State<AdminScreen> {
                         onNavigate: navigateToLabel,
                         onQuery: setQuery,
                         oauthRedirectUri: McpSignIn(
-                          widget.dependencies.service,
+                          ref.read(buddyServiceProvider),
                         ).redirectUri,
                       ),
               ),

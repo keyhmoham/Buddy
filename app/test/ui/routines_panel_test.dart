@@ -3,7 +3,6 @@
 // directory to also write Persian phone screenshots.
 import 'dart:io';
 
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
@@ -17,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../fake_buddy_service.dart';
 import '../features/admin/admin_fixtures.dart' show loadFonts;
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import '../support/test_app.dart';
 
 final _shots = Platform.environment['ROUTINES_SHOTS'];
 
@@ -67,8 +67,8 @@ void main() {
   });
 
   Future<void> pumpPanel(WidgetTester t, String mode, {bool fa = false}) async {
-    final d = AppDependencies.withService(_Fake(mode));
-    d.sessionController.setSession(
+    final d = TestApp(_Fake(mode));
+    d.signIn(
       const Session(
         accountId: 'me',
         handle: 'test',
@@ -81,8 +81,7 @@ void main() {
     t.view.physicalSize = const Size(390, 800);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(
-      RepaintBoundary(
+    await t.pumpWidget(d.wrap(RepaintBoundary(
         key: const ValueKey('shot'),
         child: AppSettingsScope(
           controller: AppSettingsController(),
@@ -103,17 +102,14 @@ void main() {
               textTheme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.dark, accent: const Color(0xFF8B7BFF)).textTheme.apply(fontFamily: fa ? 'Vazirmatn' : null),
             ),
             home: Scaffold(
-              body: RoutinesPanel(
-                dependencies: d,
-                spaceId: FakeBuddyService.atlasId,
+              body: RoutinesPanel(spaceId: FakeBuddyService.atlasId,
                 roomId: 'room-1',
                 roomName: 'General',
               ),
             ),
           ),
         ),
-      ),
-    );
+      )));
     await t.pumpAndSettle();
   }
 

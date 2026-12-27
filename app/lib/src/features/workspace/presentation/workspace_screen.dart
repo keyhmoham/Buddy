@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart' show inlineText;
 import '../../../core/l10n/l10n.dart';
@@ -24,7 +25,6 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/room_message.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
@@ -38,7 +38,7 @@ import '../../conversation/presentation/widgets/room_chat_chrome.dart';
 import '../../desk/presentation/desk_controller.dart';
 import '../../desk/presentation/desk_layout_switch.dart';
 import '../../files/presentation/file_viewer.dart';
-import '../../gadgets/presentation/gadgets_controller.dart';
+import '../../gadgets/presentation/gadgets.dart';
 import '../../gadgets/presentation/gadgets_overlay.dart';
 import '../../tools/presentation/app_frontend_screen.dart';
 import '../../tools/presentation/connect/add_app.dart';
@@ -54,6 +54,7 @@ import 'workspace_library_flyout.dart';
 import 'workspace_social.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../shared/profile/profile_page.dart';
+import '../../../data/providers.dart';
 
 // The rest of what opens with this part of the app, which loads when it is
 // first needed.
@@ -65,10 +66,9 @@ part 'workspace_screen/layouts.dart';
 part 'workspace_screen/room_actions.dart';
 part 'workspace_screen/state.dart';
 
-class WorkspaceScreen extends StatefulWidget {
+class WorkspaceScreen extends ConsumerStatefulWidget {
   const WorkspaceScreen({
     super.key,
-    required this.dependencies,
     this.initialWorkspace = 'Home',
     this.initialSpaceId,
     this.initialRoom,
@@ -77,7 +77,6 @@ class WorkspaceScreen extends StatefulWidget {
     this.onWorkspaceChanged,
     this.desktopShell = false,
   });
-  final AppDependencies dependencies;
   final String initialWorkspace;
 
   /// The shell already docked a navigation rail and owns the window chrome.
@@ -95,7 +94,7 @@ class WorkspaceScreen extends StatefulWidget {
   final VoidCallback? onBackToFeed;
   final ValueChanged<String>? onWorkspaceChanged;
   @override
-  State<WorkspaceScreen> createState() => WorkspaceScreenState();
+  ConsumerState<WorkspaceScreen> createState() => WorkspaceScreenState();
 }
 
 class WorkspaceScreenState extends _WorkspaceScreenBase
@@ -177,7 +176,9 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
   void initState() {
     super.initState();
     session = WorkspaceController(
-      dependencies: widget.dependencies,
+      ref.read(buddyServiceProvider),
+      live: ref.read(liveProvider),
+      accountId: ref.read(accountIdProvider),
       initialWorkspace: widget.initialWorkspace,
       initialSpaceId: widget.initialSpaceId,
       initialRoom: widget.initialRoom,
@@ -281,7 +282,6 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                         ? SocialFeed(
                             key: ValueKey('space-feed-$spaceId'),
                             workspace: workspace,
-                            dependencies: widget.dependencies,
                             spaceId: spaceId,
                             flat: true,
                           )
@@ -291,14 +291,7 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                             messages: chatMessages,
                             working: session.workingAgent,
                             workingDetail: session.workingDetail,
-                            me:
-                                widget
-                                    .dependencies
-                                    .sessionController
-                                    .session
-                                    ?.accountId ??
-                                '',
-                            dependencies: widget.dependencies,
+                            me: ref.watch(accountIdProvider),
                             spaceId: spaceId,
                             roomId: session.chatRoomId,
                             suggestions:
@@ -330,7 +323,6 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                       room: room,
                       pointer: pointer,
                       controller: deskController,
-                      dependencies: widget.dependencies,
                       spaceId: spaceId,
                       roomId: session.currentRoomId,
                       board: true,
@@ -338,7 +330,6 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
                     return DeskWindowPortal(
                       layer: DeskFloatLayer(
                         controller: deskController,
-                        dependencies: widget.dependencies,
                         spaceId: spaceId,
                         roomId: session.currentRoomId,
                       ),
@@ -394,7 +385,6 @@ class WorkspaceScreenState extends _WorkspaceScreenBase
               if ((session.spaceFor(workspace)?.id ?? '').isNotEmpty)
                 Positioned.fill(
                   child: WorkspaceGadgets(
-                    dependencies: widget.dependencies,
                     spaceId: session.spaceFor(workspace)!.id,
                     roomId: session.currentRoomId,
                   ),

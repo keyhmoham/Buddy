@@ -1,11 +1,11 @@
 import 'package:buddy/l10n/app_localizations.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/design/widgets/app_menu.dart';
 import 'package:buddy/src/features/assistant/presentation/project_folder_picker.dart';
+import '../../support/test_app.dart';
 
 class _Service extends FakeBuddyService {
   final calls = <Map<String, dynamic>>[];
@@ -41,23 +41,21 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final service = _Service();
-    final deps = AppDependencies.withService(service);
+    final deps = TestApp(service);
     Map<String, dynamic>? result;
-    await tester.pumpWidget(
-      MaterialApp(
+    await tester.pumpWidget(deps.wrap(MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () async => result = await showAppPicker<Map<String, dynamic>>(
               context: context,
-              builder: (_) => ProjectFolderPicker(dependencies: deps, space: 'sp1'),
+              builder: (_) => ProjectFolderPicker(space: 'sp1'),
             ),
             child: const Text('open'),
           ),
         ),
-      ),
-    );
+      )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byType(DropdownButtonFormField<String>), findsNothing);

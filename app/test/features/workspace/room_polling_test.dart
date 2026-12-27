@@ -4,8 +4,6 @@ import 'package:buddy/src/design/tokens/app_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/api_client.dart';
 import 'package:buddy/src/domain/models/room_work.dart';
 
@@ -13,6 +11,7 @@ import '../../fake_buddy_service.dart';
 import '../../navigation.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
+import '../../support/test_app.dart';
 
 typedef _Page = ({
   List<RoomMessage> messages,
@@ -79,7 +78,7 @@ void main() {
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(
-        BuddyApp(dependencies: AppDependencies.withService(service)));
+        TestApp(service).app);
     await tester.pumpAndSettle();
     await openSpaceRoom(tester);
   }

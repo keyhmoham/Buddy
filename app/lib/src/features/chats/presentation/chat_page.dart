@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
@@ -22,7 +23,6 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/library_presence.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/pet/decillion_look.dart';
@@ -48,7 +48,8 @@ import '../../workspace/presentation/workspace_library.dart';
 import '../../workspace/presentation/workspace_library_flyout.dart';
 import 'agent_voice_sheet.dart';
 import 'widgets/brain_status.dart';
-import 'chat_model.dart';
+import 'conversation.dart';
+import '../../../data/providers.dart';
 
 part 'chat_page/conversation.dart';
 part 'chat_page/desk.dart';
@@ -68,10 +69,9 @@ Future<void> loadChatScreens() async {
 /// The assistant's chat, or null after saying that it could not be opened.
 Future<ChatSummary?> openAssistantChat(
   BuildContext context,
-  AppDependencies dependencies,
 ) async {
   try {
-    return await dependencies.service.openSaved();
+    return await context.read(buddyServiceProvider).openSaved();
   } catch (e) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -90,7 +90,6 @@ Future<ChatSummary?> openAssistantChat(
 /// on the root navigator (so an embedded chats tab never hosts the chat).
 Future<void> showChat(
   BuildContext context,
-  AppDependencies dependencies,
   ChatSummary chat,
 ) {
   final beside = context.getInheritedWidgetOfExactType<ChatBeside>();
@@ -101,7 +100,7 @@ Future<void> showChat(
   // A chat on another messenger has its own page, opened the same way.
   if (chat.isBridged) {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
-    final page = PlaceAccent(ColorProps.chat, child: BridgedChatView(dependencies: dependencies, chat: chat));
+    final page = PlaceAccent(ColorProps.chat, child: BridgedChatView(chat: chat));
     if (wide) {
       return showFloatingPanel(context, page, maxWidth: 720, maxHeight: 860, barrierLabel: context.l10n.closeChat);
     }
@@ -111,7 +110,7 @@ Future<void> showChat(
   if (wide && chat.direct) {
     return showFloatingPanel(
       context,
-      PlaceAccent(ColorProps.chat, child: ChatPage(dependencies: dependencies, chat: chat, asModal: true)),
+      PlaceAccent(ColorProps.chat, child: ChatPage(chat: chat, asModal: true)),
       maxWidth: 720,
       maxHeight: 860,
       barrierLabel: context.l10n.closeChat,
@@ -120,7 +119,7 @@ Future<void> showChat(
   return Navigator.of(context, rootNavigator: true).push<void>(
       MaterialPageRoute<void>(
           builder: (_) =>
-              PlaceAccent(ColorProps.chat, child: ChatPage(dependencies: dependencies, chat: chat))));
+              PlaceAccent(ColorProps.chat, child: ChatPage(chat: chat))));
 }
 
 /// One conversation of the messenger, direct or a project room. Direct chats
@@ -128,10 +127,9 @@ Future<void> showChat(
 /// their own desk. Every direct gets a collapsible avatar header above the
 /// tabs — agents show their creature (as in the Expo client); person↔person
 /// uses that peer's picture. The menu of an AI's chat has a voice call.
-class ChatPage extends StatefulWidget {
+class ChatPage extends ConsumerStatefulWidget {
   const ChatPage({
     super.key,
-    required this.dependencies,
     required this.chat,
     this.asModal = false,
     this.embedded = false,
@@ -140,8 +138,6 @@ class ChatPage extends StatefulWidget {
     this.onBack,
     this.initialDraft = '',
   });
-
-  final AppDependencies dependencies;
   final ChatSummary chat;
 
   /// Text the composer starts with (Explore's "Ask Buddy" hands its query
@@ -165,7 +161,7 @@ class ChatPage extends StatefulWidget {
   final VoidCallback? onBack;
 
   @override
-  State<ChatPage> createState() => _ChatPageState();
+  ConsumerState<ChatPage> createState() => _ChatPageState();
 }
 
 class _ChatPageState extends _ChatPageBase
@@ -175,7 +171,7 @@ class _ChatPageState extends _ChatPageBase
         _ChatPageDesk,
         _ChatPageHeader {
   String get _me =>
-      widget.dependencies.sessionController.session?.accountId ?? '';
+      context.read(sessionProvider).session?.accountId ?? '';
 
   @override
   void _hint(String text) => ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
@@ -187,27 +183,22 @@ class _ChatPageState extends _ChatPageBase
     FeatureVisibility.listenable.addListener(_deskChanged);
     FeatureVisibility.listenable.addListener(_chromeChanged);
     _roomChrome.addListener(_chromeChanged);
-    _model
-      ..addListener(_changed)
-      ..follow();
     unawaited(_boot());
   }
 
-  /// Bind Direct space (desk / mentionable agents), then load messages + agents.
+  /// What needs the chat's own space: its desk, and talking to its agent.
   Future<void> _boot() async {
-    unawaited(_model.showCached());
-    await _model.bind();
+    await _does.bound;
     if (!mounted) return;
     // Wide windows show the desk beside the chat; phones show it as a tab.
     // Both read the same desk, so bind it whenever this direct chat has one.
     _bindDesk();
-    if (_model.withAi) {
+    if (_talk.withAi) {
       _voice = LiveVoiceController(
-        backend: ServiceLiveVoiceBackend(_model.service, peer: _model.peerId),
+        backend: ServiceLiveVoiceBackend(ref.read(buddyServiceProvider), peer: _talk.peerId),
       )..addListener(_changed);
       unawaited(_voice?.loadConfig());
     }
-    await Future.wait([_model.load(), _model.loadAgents()]);
   }
 
   void _changed() {
@@ -216,9 +207,6 @@ class _ChatPageState extends _ChatPageBase
 
   @override
   void dispose() {
-    _model
-      ..removeListener(_changed)
-      ..dispose();
     _desk.removeListener(_deskChanged);
     FeatureVisibility.listenable.removeListener(_deskChanged);
     FeatureVisibility.listenable.removeListener(_chromeChanged);
@@ -232,6 +220,7 @@ class _ChatPageState extends _ChatPageBase
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(_provider);
     return LayoutBuilder(
       builder: (context, box) {
         // The library needs its icon rail plus a readable list, and the chat
@@ -272,38 +261,37 @@ class _ChatPageState extends _ChatPageBase
       child: RoomChat(
         inputController: _draft,
         room: chat.title,
-        messages: _model.page.messages,
+        messages: _talk.page.messages,
         // A talk with one agent: its words lie on the page, with no name or face
         // repeated beside them.
-        plainAgents: _model.withAi,
-        working: chat.saved && _model.page.working.isEmpty ? '' : _model.page.working,
-        workingDetail: _model.page.workingDetail,
+        plainAgents: _talk.withAi,
+        working: chat.saved && _talk.page.working.isEmpty ? '' : _talk.page.working,
+        workingDetail: _talk.page.workingDetail,
         me: _me,
-        dependencies: widget.dependencies,
         spaceId: chat.spaceId,
-        roomId: _model.roomId,
+        roomId: _talk.roomId,
         // Threads are a spaces.room concept — not used for Expo DMs.
         threadRoomId: chat.direct ? '' : chat.roomId,
-        threadTitle: chat.direct ? '' : (_model.thread?.title ?? ''),
-        onThread: chat.direct ? null : _model.openThread,
+        threadTitle: chat.direct ? '' : (_talk.thread?.title ?? ''),
+        onThread: chat.direct ? null : _does.openThread,
         canModerate: chat.canModerate,
-        loading: _model.waiting,
-        mentionable: _model.agents,
+        loading: _talk.waiting,
+        mentionable: _talk.agents,
         direct: chat.direct,
         saved: chat.saved,
-        peerId: _model.peerId,
+        peerId: _talk.peerId,
         onSend: _send,
-        onEdit: (m, body) => _change(() => _model.edit(m, body)),
-        onDelete: (m) => _change(() => _model.delete(m)),
-        onReport: (m) => reportToAdmins(context, _model.service,
+        onEdit: (m, body) => _change(() => _does.edit(m, body)),
+        onDelete: (m) => _change(() => _does.delete(m)),
+        onReport: (m) => reportToAdmins(context, ref.read(buddyServiceProvider),
             spaceId: chat.spaceId,
-            roomId: _model.roomId,
-            peer: chat.direct ? _model.peerId : '',
+            roomId: _talk.roomId,
+            peer: chat.direct ? _talk.peerId : '',
             messageId: m.id),
-        onTyping: chat.saved ? null : _model.typing,
-        typing: _model.page.typing,
+        onTyping: chat.saved ? null : _does.typing,
+        typing: _talk.page.typing,
         receipts: receipts,
-        peerSeenAt: _model.page.peerSeenAt,
+        peerSeenAt: _talk.page.peerSeenAt,
         composerNotice: chat.canSend
             ? null
             : chat.blocked
@@ -363,9 +351,9 @@ class _ChatPageState extends _ChatPageBase
         avatar: useOuterAvatar
             ? null
             : ChatAvatar(chat: chat, size: 42),
-        hasMore: _model.page.hasMore,
-        loadingOlder: _model.loadingOlder,
-        onLoadOlder: _model.loadOlder,
+        hasMore: _talk.page.hasMore,
+        loadingOlder: _talk.loadingOlder,
+        onLoadOlder: _does.loadOlder,
       ),
     );
 
@@ -377,9 +365,8 @@ class _ChatPageState extends _ChatPageBase
         children: [
           chatBody,
           WorkspaceGadgets(
-            dependencies: widget.dependencies,
             spaceId: chat.spaceId,
-            roomId: _model.roomId,
+            roomId: _talk.roomId,
             compact: true,
           ),
         ],
@@ -409,7 +396,7 @@ class _ChatPageState extends _ChatPageBase
                     child: Column(
                       children: [
                         if (chat.isBuddy)
-                          BrainStatusBar(dependencies: widget.dependencies),
+                          const BrainStatusBar(),
                         Expanded(child: chatBody),
                       ],
                     ),
@@ -434,7 +421,6 @@ class _ChatPageState extends _ChatPageBase
             ),
             side: AppPane(
               child: DeferredDmDeskPanel(
-                dependencies: widget.dependencies,
                 controller: _desk,
                 spaceId: chat.spaceId,
                 roomId: chat.roomId,
@@ -457,7 +443,7 @@ class _ChatPageState extends _ChatPageBase
       final column = Column(
         children: [
           if (chat.isBuddy)
-            BrainStatusBar(dependencies: widget.dependencies),
+            const BrainStatusBar(),
           Expanded(child: chatBody),
         ],
       );
@@ -493,7 +479,6 @@ class _ChatPageState extends _ChatPageBase
               sizing: StackFit.expand,
               children: [
                 DeferredDmDeskPanel(
-                  dependencies: widget.dependencies,
                   controller: _desk,
                   spaceId: chat.spaceId,
                   roomId: chat.roomId,
@@ -502,7 +487,7 @@ class _ChatPageState extends _ChatPageBase
                   bottomInset: embedded ? bottomInset : 0,
                   // On the desk the call button joins the desk's bottom
                   // row, after the grid / whiteboard switch.
-                  trailing: _model.withAi
+                  trailing: _talk.withAi
                       ? VoiceFab(
                           active: _voice?.active ?? false,
                           onPressed: _openVoiceSheet,
@@ -513,7 +498,7 @@ class _ChatPageState extends _ChatPageBase
                 Column(
                   children: [
                     if (chat.isBuddy)
-                      BrainStatusBar(dependencies: widget.dependencies),
+                      const BrainStatusBar(),
                     Expanded(child: chatBody),
                   ],
                 ),

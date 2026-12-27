@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/active_timer.dart';
@@ -20,7 +21,6 @@ import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger.dart'
     show BridgedChat;
 import '../../../domain/models/space.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/workspace_picker.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/connected_messengers_page.dart' show MessengersPanel;
@@ -38,6 +38,8 @@ import 'requests_panel.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/page_metrics.dart';
+import '../../../data/providers.dart';
+import '../../../data/repositories/messenger_repository.dart';
 
 part 'messenger_panel/actions.dart';
 part 'messenger_panel/filtering.dart';
@@ -49,10 +51,9 @@ part 'messenger_panel/state.dart';
 /// to the trailing edge on wider screens.
 Future<void> showMessenger(
   BuildContext context,
-  AppDependencies dependencies,
 ) => showFloatingPanel(
   context,
-  MessengerPanel(dependencies: dependencies),
+  MessengerPanel(),
   maxWidth: 760,
   barrierLabel: context.l10n.closeMessages,
 );
@@ -68,10 +69,9 @@ Future<void> showMessenger(
 /// ([AppSheetScope]); this panel's body stays transparent.
 /// With [dense] chrome and rows shrink for a narrow desktop rail — not for
 /// the full-width mobile chats tab.
-class MessengerPanel extends StatefulWidget {
+class MessengerPanel extends ConsumerStatefulWidget {
   const MessengerPanel({
     super.key,
-    required this.dependencies,
     this.embedded = false,
     this.dense = false,
     this.topContentInset = 0,
@@ -81,8 +81,6 @@ class MessengerPanel extends StatefulWidget {
     this.onOpenWorkspace,
     this.onSelect,
   });
-
-  final AppDependencies dependencies;
 
   /// Home-shell tab: no close button.
   final bool embedded;
@@ -126,10 +124,10 @@ class MessengerPanel extends StatefulWidget {
   final ValueChanged<ChatSummary>? onSelect;
 
   @override
-  State<MessengerPanel> createState() => _MessengerPanelState();
+  ConsumerState<MessengerPanel> createState() => _MessengerPanelState();
 }
 
-class _MessengerPanelState extends State<MessengerPanel> {
+class _MessengerPanelState extends ConsumerState<MessengerPanel> {
   final _navigator = GlobalKey<NavigatorState>();
   late final _depth = _DepthObserver(() {
     if (mounted) setState(() {});
@@ -142,7 +140,6 @@ class _MessengerPanelState extends State<MessengerPanel> {
       // the whole screen. The messenger still keeps its snack bars to itself.
       return ScaffoldMessenger(
         child: _ChatList(
-          dependencies: widget.dependencies,
           embedded: widget.embedded,
           dense: widget.dense,
           topContentInset: widget.topContentInset,
@@ -168,7 +165,6 @@ class _MessengerPanelState extends State<MessengerPanel> {
           observers: [_depth],
           onGenerateRoute: (_) {
             final list = _ChatList(
-              dependencies: widget.dependencies,
               embedded: widget.embedded,
               dense: widget.dense,
               topContentInset: widget.topContentInset,
@@ -220,9 +216,8 @@ class _DepthObserver extends NavigatorObserver {
       _set(depth - 1);
 }
 
-class _ChatList extends StatefulWidget {
+class _ChatList extends ConsumerStatefulWidget {
   const _ChatList({
-    required this.dependencies,
     this.onClose,
     this.embedded = false,
     this.dense = false,
@@ -232,8 +227,6 @@ class _ChatList extends StatefulWidget {
     this.onOpenWorkspace,
     this.onSelect,
   });
-
-  final AppDependencies dependencies;
 
   /// See [MessengerPanel.bell].
   final Widget? bell;
@@ -264,7 +257,7 @@ class _ChatList extends StatefulWidget {
   final ValueChanged<ChatSummary>? onSelect;
 
   @override
-  State<_ChatList> createState() => _ChatListState();
+  ConsumerState<_ChatList> createState() => _ChatListState();
 }
 
 class _ChatListState extends _ChatListBase
@@ -274,11 +267,11 @@ class _ChatListState extends _ChatListBase
         _ChatListFiltering,
         _ChatListRows {
   @override
-  BuddyService get _service => widget.dependencies.service;
+  BuddyService get _service => context.read(buddyServiceProvider);
 
   @override
   String get _me =>
-      widget.dependencies.sessionController.session?.accountId ?? '';
+      context.read(sessionProvider).session?.accountId ?? '';
 
   @override
   void initState() {
@@ -286,7 +279,7 @@ class _ChatListState extends _ChatListBase
     unawaited(_showCached());
     _load();
     _poll = ActiveTimer.periodic(const Duration(seconds: 8), (_) => _load());
-    final repo = widget.dependencies.messengers;
+    final repo = _messengers = ref.read(messengersProvider);
     if (repo != null) {
       _lastRepoSig = _repoSig();
       repo.addListener(_messengersChanged);
@@ -302,9 +295,8 @@ class _ChatListState extends _ChatListBase
     _poll?.cancel();
     _repoTimer?.cancel();
     _queryTimer?.cancel();
-    final repo = widget.dependencies.messengers;
-    repo?.removeListener(_messengersChanged);
-    if (_liveRetained) repo?.releaseLive();
+    _messengers?.removeListener(_messengersChanged);
+    if (_liveRetained) _messengers?.releaseLive();
     _search.dispose();
     super.dispose();
   }
@@ -330,7 +322,7 @@ class _ChatListState extends _ChatListBase
         : 24.0;
     // A brand new account: nothing to list, so the messengers to connect take the place of the list,
     // and the search, badges and filter tabs (which have nothing to work on) go.
-    final repo = widget.dependencies.messengers;
+    final repo = context.read(messengersProvider);
     final connectHome =
         !dense &&
         !_loading &&
@@ -340,14 +332,14 @@ class _ChatListState extends _ChatListBase
         _query.isEmpty &&
         repo != null &&
         repo.available == true &&
-        widget.dependencies.messengerApi != null;
+        context.read(messengerApiProvider) != null;
     final connectPanel = connectHome
         ? KeyedSubtree(
             key: const ValueKey('connect-home'),
             child: MessengersPanel(
               repo: repo,
-              api: widget.dependencies.messengerApi!,
-              agents: widget.dependencies.agentApi,
+              api: context.read(messengerApiProvider)!,
+              agents: context.read(agentApiProvider),
             ),
           )
         : null;
@@ -374,13 +366,13 @@ class _ChatListState extends _ChatListBase
       onClose: widget.onClose,
       bare: connectHome,
       onConnect: widget.embedded && !connectHome
-          ? () => unawaited(openMessengerSettings(context, widget.dependencies))
+          ? () => unawaited(openMessengerSettings(context))
           : null,
       requests: _requests,
       onRequests: _requests <= 0
           ? null
           : () async {
-              await showRequestsPanel(context, widget.dependencies);
+              await showRequestsPanel(context);
               if (mounted) unawaited(_load());
             },
     );

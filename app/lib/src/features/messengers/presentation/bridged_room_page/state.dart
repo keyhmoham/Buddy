@@ -2,7 +2,7 @@ part of '../bridged_room_page.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _BridgedRoomPageBase extends State<BridgedRoomPage> {
+abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
   final _input = TextEditingController();
 
   final _chrome = RoomChatChrome();

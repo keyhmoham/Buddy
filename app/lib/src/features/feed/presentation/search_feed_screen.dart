@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/customization/feature_slots.dart';
@@ -19,15 +20,11 @@ import '../../../design/widgets/glow_painter.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/workspace_panel_motion.dart';
 import '../../../domain/models/chat_summary.dart';
-import '../../../domain/models/feed_post.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
-import '../../../shared/rich_text/post_editor.dart';
 import '../../../shared/theme_slots/theme_slot_host.dart';
 import '../../../shared/widgets/floating_app_bar_layout.dart';
 import '../../../shared/widgets/notifications_menu.dart';
 import '../../../shared/widgets/workspace_header.dart';
-import '../../assistant/presentation/today_controller.dart';
 import '../../chats/presentation/chat_page.dart';
 import '../../chats/presentation/messenger_panel.dart';
 import '../../desk/presentation/widgets_library.dart';
@@ -39,9 +36,11 @@ import '../../messengers/presentation/bridged_chat_view.dart';
 import '../../settings/presentation/profile_menu.dart';
 import 'following_page.dart';
 import 'home_tab_bar.dart';
-import 'search_feed_view_model.dart';
+import 'following_feed.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/page_metrics.dart';
+import '../../../data/providers.dart';
+import '../../assistant/presentation/today.dart';
 
 /// Landing page. On a wide screen the feed sits to the left of Buddy
 /// (chat + desk), which fills the right side. On a phone a floating pill
@@ -53,20 +52,15 @@ import '../../../design/widgets/page_metrics.dart';
 /// [assistant] is no tab of its own on a phone: the home opens on Chats.
 enum HomeMobileTab { assistant, chats, explore, you }
 
-class SearchFeedScreen extends StatefulWidget {
+class SearchFeedScreen extends ConsumerStatefulWidget {
   const SearchFeedScreen({
     super.key,
-    required this.dependencies,
-    this.workspace = 'Home',
     this.onOpenWorkspace,
     this.onOpenSpaceRoom,
     this.initialMobileTab = HomeMobileTab.assistant,
     this.desktopShell = false,
     this.assistantAsks,
   });
-
-  final AppDependencies dependencies;
-  final String workspace;
   final ValueChanged<String>? onOpenWorkspace;
 
   /// Desktop shell: the window already has a navigation rail, so this screen
@@ -91,15 +85,13 @@ class SearchFeedScreen extends StatefulWidget {
   final HomeMobileTab initialMobileTab;
 
   @override
-  State<SearchFeedScreen> createState() => _SearchFeedScreenState();
+  ConsumerState<SearchFeedScreen> createState() => _SearchFeedScreenState();
 }
 
-class _SearchFeedScreenState extends State<SearchFeedScreen>
+class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
     with TickerProviderStateMixin {
   /// The posts pane's name in [PaneLayout]: its width and whether it is hidden.
   static const _feedPaneKey = 'home.feed';
-
-  late final SearchFeedViewModel model;
 
   /// The panels' motion, the same as a workspace switch: the feed arrives
   /// like a switched-to workspace and leaves like one.
@@ -109,8 +101,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   );
   final scrollController = ScrollController();
 
-  /// The brief + tasks card's data, and the page's own search.
-  late final TodayController today;
   late final ExploreSearchController exploreSearch;
 
   late String _mobileSlot;
@@ -137,14 +127,11 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       HomeMobileTab.explore => FeatureSlots.homeExplore,
       HomeMobileTab.you => FeatureSlots.homeYou,
     };
-    model = SearchFeedViewModel(
-      dependencies: widget.dependencies,
-      workspace: widget.workspace,
-    );
-    today = TodayController(widget.dependencies)..start();
-    exploreSearch = ExploreSearchController(widget.dependencies, today: today)
-      ..addListener(_onSearchChanged);
-    model.load();
+    exploreSearch = ExploreSearchController(
+      ref.read(buddyServiceProvider),
+      messengers: ref.read(messengersProvider),
+      today: () => ref.read(todayProvider).tasks,
+    )..addListener(_onSearchChanged);
     widget.assistantAsks?.addListener(_onAssistantAsked);
     unawaited(_loadBuddy());
     motion.forward();
@@ -152,7 +139,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   Future<void> _loadBuddy() async {
     try {
-      final chat = await widget.dependencies.service.openSaved();
+      final chat = await ref.read(buddyServiceProvider).openSaved();
       if (!mounted) return;
       setState(() {
         _buddyChat = chat;
@@ -211,23 +198,13 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   }
 
   @override
-  void didUpdateWidget(covariant SearchFeedScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.workspace != widget.workspace) {
-      model.setWorkspace(widget.workspace);
-    }
-  }
-
-  @override
   void dispose() {
     widget.assistantAsks?.removeListener(_onAssistantAsked);
     exploreSearch
       ..removeListener(_onSearchChanged)
       ..dispose();
-    today.dispose();
     scrollController.dispose();
     motion.dispose();
-    model.dispose();
     super.dispose();
   }
 
@@ -291,31 +268,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     }
   }
 
-  Future<void> _openComposer() async {
-    final body = await showPostEditor(
-      context,
-      hint: context.l10n.shareYourAnalysis,
-    );
-    if (body == null || body.trim().isEmpty) return;
-    final id = await model.publish(body.trim());
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          id != null
-              ? context.l10n.postPublished
-              : context.l10n.failedToPublish,
-        ),
-      ),
-    );
-  }
-
-  void _toggleLike(FeedPost post) {
-    final id = post.serverId;
-    if (id == null) return;
-    model.toggleLike(id, post.liked);
-  }
-
   /// Explore: its field and tabs stay at the top, the rest scrolls under them.
   ///
   /// [phone] is the home tab layout, with the floating tab bar over its end.
@@ -336,7 +288,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                 ),
                 child: PlaceAccent(ColorProps.feed, child: ExploreSearchHeader(
                   controller: exploreSearch,
-                  dependencies: widget.dependencies,
                   title: PageTop(
                     title: context.l10n.explore,
                     actions: [_bell()],
@@ -353,10 +304,8 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                       ? ThemeSlotHost(
                           slot: ThemeChromeSlots.feedAssistant,
                           child: PlaceAccent(ColorProps.feed, child: ExploreLanding(
-                            dependencies: widget.dependencies,
                             search: exploreSearch,
-                            today: today,
-                            posts: model.followingRecords,
+                            posts: ref.watch(followingFeedProvider).records,
                             onFollowing: () => unawaited(_openFollowing()),
                             shown:
                                 !phone ||
@@ -365,7 +314,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                         )
                       : PlaceAccent(ColorProps.feed, child: ExploreResults(
                           controller: exploreSearch,
-                          dependencies: widget.dependencies,
                           onAsk: (q) => unawaited(_openAssistant(draft: q)),
                           onOpenSpace: widget.onOpenWorkspace == null
                               ? null
@@ -391,13 +339,11 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     return chat.isBridged
         ? PlaceAccent(ColorProps.chat, child: BridgedChatView(
             key: key,
-            dependencies: widget.dependencies,
             chat: chat,
             embedded: true,
           ))
         : PlaceAccent(ColorProps.chat, child: ChatPage(
             key: key,
-            dependencies: widget.dependencies,
             chat: chat,
             embedded: true,
           ));
@@ -411,13 +357,11 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
 
   /// The way to the notifications, at the top of every tab.
   Widget _bell() => NotificationsBell(
-    dependencies: widget.dependencies,
     onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
   );
 
   void _openWidgets() => showWidgetsLibrary(
     context,
-    widget.dependencies,
     onOpenSpace: widget.onOpenWorkspace == null
         ? null
         : (name) => unawaited(_enterWorkspace(name)),
@@ -469,7 +413,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
       );
     }
     return PlaceAccent(ColorProps.chat, child: ChatPage(
-      dependencies: widget.dependencies,
       chat: _buddyChat!,
       embedded: true,
       bottomInset: bottomInset,
@@ -506,9 +449,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
           // [appBarInset] inside itself so scroll can pass under the bar.
           SafeArea(
             bottom: !compact,
-            child: AnimatedBuilder(
-              animation: model,
-              builder: (context, _) => LayoutBuilder(
+            child: LayoutBuilder(
                 builder: (context, box) {
                   if (compact) {
                     // Every tab sits straight on the page — the pack's scaffold
@@ -524,7 +465,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                     Widget tabBody(String slot) {
                       if (slot == FeatureSlots.homeChats) {
                         return MessengerPanel(
-                          dependencies: widget.dependencies,
                           embedded: true,
                           // The app bar and tab pill below float over this
                           // tab: what it opens must go to the app navigator,
@@ -629,7 +569,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
                   );
                 },
               ),
-            ),
           ),
           // Phones keep the floating pill. Desktop draws its bar in the page
           // column.
@@ -653,7 +592,7 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
   /// The phone's floating tab pill, with the assistant's round button beside
   /// it.
   List<Widget> _phoneTabBar(ColorScheme scheme) {
-    final session = widget.dependencies.sessionController;
+    final account = ref.watch(accountIdProvider);
     final page = context.palette.page;
     return [
       // What scrolls under the bar fades into the page before it.
@@ -682,15 +621,12 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
         bottom: 0,
         child: ThemeSlotHost(
           slot: ThemeChromeSlots.homeTabBar,
-          child: ListenableBuilder(
-            listenable: session,
-            builder: (context, _) => HomeTabBar(
+          child: HomeTabBar(
               selectedSlot: _mobileSlot,
               onSelect: _setMobileSlot,
               assistant: _buddyChat,
-              assistantUserId: session.session?.accountId ?? '',
+              assistantUserId: account,
               onOpenAssistant: _openAssistant,
-            ),
           ),
         ),
       ),
@@ -701,41 +637,31 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
     BuildContext context,
     bool compact, {
     bool anchored = false,
-  }) =>
-      // Rebuilt when the account's avatar changes.
-      ListenableBuilder(
-        listenable: widget.dependencies.sessionController,
-        builder: (context, _) => WorkspaceHeader(
-          compact: compact,
-          anchored: anchored,
-          feed: true,
-          onOpenNotifications: () => showNotificationsMenu(
-            context,
-            widget.dependencies,
-            onOpenSpace: widget.onOpenWorkspace == null
-                ? null
-                : _enterWorkspace,
-          ),
-          unreadNotifications: 0,
-          handle: widget.dependencies.sessionController.session?.handle ?? '',
-          accountId:
-              widget.dependencies.sessionController.session?.accountId ?? '',
-          avatar: widget.dependencies.service.avatarImage(
-            widget.dependencies.sessionController.avatar,
-          ),
-          // Profile and admin live in Settings. Widgets stays: pinned windows
-          // are not a settings section.
-          onOpenWidgetsLibrary: _openWidgets,
-        ),
-      );
+  }) {
+    final session = ref.watch(sessionProvider);
+    return WorkspaceHeader(
+      compact: compact,
+      anchored: anchored,
+      feed: true,
+      onOpenNotifications: () => showNotificationsMenu(
+        context,
+        onOpenSpace: widget.onOpenWorkspace == null ? null : _enterWorkspace,
+      ),
+      unreadNotifications: 0,
+      handle: session.session?.handle ?? '',
+      accountId: session.accountId,
+      avatar: ref.read(buddyServiceProvider).avatarImage(session.avatar),
+      // Profile and admin live in Settings. Widgets stays: pinned windows
+      // are not a settings section.
+      onOpenWidgetsLibrary: _openWidgets,
+    );
+  }
 
   /// Phone "You" tab — the settings hub (account, every settings section,
   /// Wallet, Developer API, Log out) as the one page, like Telegram's
   /// Settings tab.
   Widget _youTab({required double topInset}) {
-    return ListenableBuilder(
-      listenable: widget.dependencies.sessionController,
-      builder: (context, _) => ThemeSlotHost(
+    return ThemeSlotHost(
         slot: FeatureSlots.homeYou,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -751,7 +677,6 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
             ),
             Expanded(
               child: PlaceAccent(ColorProps.settings, child: YouSettingsTab(
-                dependencies: widget.dependencies,
                 topInset: 0,
                 bottomInset: 16 + HomeTabBar.occupied(context),
                 onOpenWidgets: _openWidgets,
@@ -759,19 +684,13 @@ class _SearchFeedScreenState extends State<SearchFeedScreen>
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   /// The posts of the people, agents and spaces the person follows.
   Future<void> _openFollowing() => showPageOrDock(
     context,
-    (_) => PlaceAccent(ColorProps.feed, child: FollowingPage(
-      model: model,
-      dependencies: widget.dependencies,
-      onPost: _openComposer,
-      onLike: _toggleLike,
-    )),
+    (_) => PlaceAccent(ColorProps.feed, child: const FollowingPage()),
   );
 }
 

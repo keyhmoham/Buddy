@@ -11,7 +11,6 @@ import '../../../design/tokens/theme_surface.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
 import 'profile/entity_profile.dart';
@@ -162,13 +161,11 @@ class LibraryRoomCard extends StatelessWidget {
     required this.name,
     required this.selected,
     required this.onTap,
-    this.dependencies,
     this.spaceId = '',
   });
   final String name;
   final bool selected;
   final VoidCallback onTap;
-  final AppDependencies? dependencies;
   final String spaceId;
 
   @override
@@ -192,7 +189,6 @@ class LibraryRoomCard extends StatelessWidget {
             onPressed: () => unawaited(
               openEntityProfile(
                 context,
-                dependencies,
                 section: 'Rooms',
                 title: name,
                 spaceId: spaceId,
@@ -208,12 +204,10 @@ class LibraryBotCard extends StatelessWidget {
   const LibraryBotCard({
     super.key,
     required this.bot,
-    this.dependencies,
     this.spaceId = '',
     this.onRemove,
   });
   final Bot bot;
-  final AppDependencies? dependencies;
   final String spaceId;
   final VoidCallback? onRemove;
 
@@ -225,7 +219,6 @@ class LibraryBotCard extends StatelessWidget {
     onTap: () => unawaited(
       openEntityProfile(
         context,
-        dependencies,
         section: 'Agents',
         title: bot.name,
         id: bot.id,

@@ -7,11 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:buddy/src/features/conversation/presentation/widgets/room_chat.dart';
-import 'package:buddy/src/app/app.dart';
 import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
 import 'package:buddy/src/design/layout/app_layout.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/features/settings/presentation/settings_screen.dart';
 import 'package:buddy/src/design/widgets/glass_surface.dart';
 
@@ -19,6 +17,7 @@ import 'fake_buddy_service.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/explore/presentation/explore_search_header.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
+import 'support/test_app.dart';
 
 void main() {
   tearDown(() {
@@ -70,13 +69,13 @@ void main() {
     });
   }
 
-  AppDependencies app() => AppDependencies.withService(FakeBuddyService());
+  TestApp app() => TestApp(FakeBuddyService());
 
   testWidgets('shows the auth screen before login', (tester) async {
     SharedPreferences.setMockInitialValues({});
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     expect(find.text('Log in'), findsWidgets);
@@ -88,7 +87,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     expect(find.text('Global'), findsNothing);
@@ -138,7 +137,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     Finder navLabel(String label) => find.descendant(
@@ -251,7 +250,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     final service = FakeBuddyService();
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
 
@@ -300,7 +299,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await searchExplore(tester, 'a');
@@ -325,7 +324,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(820, 1180);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeTabBar), findsNothing);
@@ -347,7 +346,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
@@ -385,7 +384,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -419,7 +418,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await tester.tap(
@@ -459,7 +458,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     // Opening Atlas lands on its general room (its desk, then its chat).
@@ -489,7 +488,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await openFromRail(tester, 'You');
@@ -519,7 +518,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
     final button = find.byKey(const ValueKey('connect-messengers'));
     expect(button, findsOneWidget);
@@ -544,7 +543,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     expect(find.text('Discover'), findsOneWidget);
@@ -599,7 +598,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     // Mobile: the You tab is the settings hub, with Wallet and Developer API.
@@ -617,7 +616,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await openYouTab(tester);
@@ -658,11 +657,9 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(
-      BuddyApp(
-        dependencies: AppDependencies.withService(
+      TestApp(
           FakeBuddyService(admin: false),
-        ),
-      ),
+        ).app,
     );
     await tester.pumpAndSettle();
 
@@ -677,7 +674,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await openFromRail(tester, 'You');
@@ -715,7 +712,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
 
@@ -763,7 +760,7 @@ void main() {
     );
 
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
 
@@ -794,7 +791,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
@@ -824,7 +821,7 @@ void main() {
     await seedSession();
     tester.view.physicalSize = const Size(1440, 900);
     tester.view.devicePixelRatio = 1;
-    await tester.pumpWidget(BuddyApp(dependencies: app()));
+    await tester.pumpWidget(app().app);
     await tester.pumpAndSettle();
 
     await openAtlas(tester);
@@ -884,7 +881,7 @@ void main() {
     ];
 
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
     await openAtlas(tester);
@@ -924,7 +921,7 @@ void main() {
     // too), so pump fixed durations instead of pumpAndSettle, which never
     // settles while the animation repeats.
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     // With an agent working, Home's creature animates too: fixed pumps, not pumpAndSettle.
     for (var i = 0; i < 5; i++) {
@@ -986,7 +983,7 @@ void main() {
     ];
 
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
     await openAtlas(tester);
@@ -1004,7 +1001,7 @@ void main() {
 
     final service = FakeBuddyService();
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
     await openAtlas(tester);

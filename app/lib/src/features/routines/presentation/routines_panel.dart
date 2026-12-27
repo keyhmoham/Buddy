@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -13,18 +14,17 @@ import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import 'routine_card.dart';
 import 'routine_form_dialog.dart';
 import 'routine_time_text.dart';
 import '../../../design/theme/shapes.dart';
+import '../../../data/providers.dart';
 
 /// Opens the per-room routines manager as a floating panel (a bottom sheet on
 /// compact widths), the same as the messenger and requests panels. Lists,
 /// creates, edits, pauses and deletes delayed / periodic routines for the room.
 Future<void> showRoutinesSheet(
   BuildContext context,
-  AppDependencies dependencies,
   String spaceId,
   String roomId,
   String roomName, {
@@ -33,7 +33,6 @@ Future<void> showRoutinesSheet(
     showFloatingPanel(
         context,
         RoutinesPanel(
-          dependencies: dependencies,
           spaceId: spaceId,
           roomId: roomId,
           roomName: roomName,
@@ -44,10 +43,9 @@ Future<void> showRoutinesSheet(
 /// The filter tabs above the list, in display order.
 const _filters = ['all', 'active', 'paused', 'done', 'failed'];
 
-class RoutinesPanel extends StatefulWidget {
+class RoutinesPanel extends ConsumerStatefulWidget {
   const RoutinesPanel({
     super.key,
-    required this.dependencies,
     required this.spaceId,
     required this.roomId,
     required this.roomName,
@@ -56,17 +54,15 @@ class RoutinesPanel extends StatefulWidget {
 
   /// Puts the Routines entry away from the chat's menu until there is something new (null: it is not offered).
   final VoidCallback? onHide;
-
-  final AppDependencies dependencies;
   final String spaceId;
   final String roomId;
   final String roomName;
 
   @override
-  State<RoutinesPanel> createState() => _RoutinesPanelState();
+  ConsumerState<RoutinesPanel> createState() => _RoutinesPanelState();
 }
 
-class _RoutinesPanelState extends State<RoutinesPanel> {
+class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
   List<Map<String, dynamic>> _routines = const [];
   bool _loading = true;
   String? _error;
@@ -81,7 +77,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
 
   Future<void> _load() async {
     try {
-      final list = await widget.dependencies.service
+      final list = await ref.read(buddyServiceProvider)
           .fetchRoutines(widget.spaceId, roomId: widget.roomId);
       if (!mounted) return;
       setState(() {
@@ -110,7 +106,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
         context, RoutineFormDialog(agents: _agents()));
     if (result == null || !mounted) return;
     try {
-      await widget.dependencies.service.createRoutine(widget.spaceId,
+      await ref.read(buddyServiceProvider).createRoutine(widget.spaceId,
           roomId: widget.roomId,
           name: result['name'] as String? ?? '',
           type: result['type'] as String,
@@ -129,7 +125,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
         context, RoutineFormDialog(existing: r, agents: _agents()));
     if (result == null || !mounted) return;
     try {
-      await widget.dependencies.service.updateRoutine(r['id'] as String? ?? '',
+      await ref.read(buddyServiceProvider).updateRoutine(r['id'] as String? ?? '',
           name: result['name'] as String? ?? '',
           target: result['target'] as String? ?? '',
           task: result['task'] as String? ?? '',
@@ -145,7 +141,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
     final id = r['id'] as String? ?? '';
     final paused = statusOf(r) == 'paused';
     try {
-      await widget.dependencies.service.setRoutineStatus(id, !paused);
+      await ref.read(buddyServiceProvider).setRoutineStatus(id, !paused);
       await _load();
     } catch (e) {
       _toast('${paused ? 'Resume' : 'Pause'} failed: $e');
@@ -156,7 +152,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
   Future<List<Bot>> _agents() async {
     try {
       final bots =
-          await widget.dependencies.service.fetchSpaceBots(widget.spaceId);
+          await ref.read(buddyServiceProvider).fetchSpaceBots(widget.spaceId);
       return bots.where((b) => b.kind == 'agent').toList();
     } catch (_) {
       return const [];
@@ -172,7 +168,7 @@ class _RoutinesPanelState extends State<RoutinesPanel> {
         destructive: true);
     if (!confirmed || !mounted) return;
     try {
-      await widget.dependencies.service.deleteRoutine(r['id'] as String? ?? '');
+      await ref.read(buddyServiceProvider).deleteRoutine(r['id'] as String? ?? '');
       await _load();
     } catch (e) {
       _toast(context.l10n.deleteFailed(e));

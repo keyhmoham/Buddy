@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
@@ -14,12 +15,12 @@ import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/post.dart';
 import '../../../domain/models/uploaded_file.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
 import 'profile/entity_profile.dart';
 import 'workspace_search_cards.dart';
 import '../../../design/theme/shapes.dart';
 import 'workspace_search_model.dart';
+import '../../../data/providers.dart';
 
 /// The Explore panel's key: where its search, sections and results are (for
 /// tests and anything that needs to tell it from the page under it).
@@ -29,8 +30,7 @@ const exploreKey = ValueKey('explore');
 /// so it has no "in this space" tab. [onOpenSpace] opens a space the user is
 /// a member of by name.
 Future<void> showExplore(
-  BuildContext context,
-  AppDependencies dependencies, {
+  BuildContext context, {
   String query = '',
   ValueChanged<String>? onOpenSpace,
 }) => showFloatingPanel(
@@ -38,7 +38,6 @@ Future<void> showExplore(
   SearchPanel(
     key: exploreKey,
     workspace: '',
-    dependencies: dependencies,
     feed: true,
     initialQuery: query,
     onOpenSpace: onOpenSpace,
@@ -52,14 +51,12 @@ class SearchPanel extends StatefulWidget {
     super.key,
     required this.workspace,
     this.spaceId = '',
-    this.dependencies,
     this.feed = false,
     this.initialQuery = '',
     this.onOpenSpace,
   });
   final String workspace;
   final String spaceId;
-  final AppDependencies? dependencies;
 
   /// Opened from the feed, outside any space: only the platform-wide
   /// sections, without the space/explore tab bar.
@@ -196,7 +193,6 @@ class _SearchPanelState extends State<SearchPanel>
                 spaceId: widget.spaceId,
                 query: query,
                 onOpenSpace: widget.onOpenSpace,
-                dependencies: widget.dependencies,
               ),
             ),
           ),
@@ -238,7 +234,7 @@ class _SearchSectionNav extends StatelessWidget {
   );
 }
 
-class _SearchResults extends StatefulWidget {
+class _SearchResults extends ConsumerStatefulWidget {
   const _SearchResults({
     super.key,
     required this.section,
@@ -248,7 +244,6 @@ class _SearchResults extends StatefulWidget {
     required this.spaceId,
     required this.query,
     this.onOpenSpace,
-    this.dependencies,
   });
   final String section;
   final bool global;
@@ -257,20 +252,19 @@ class _SearchResults extends StatefulWidget {
   final String workspace;
   final String spaceId;
   final String query;
-  final AppDependencies? dependencies;
   @override
-  State<_SearchResults> createState() => _SearchResultsState();
+  ConsumerState<_SearchResults> createState() => _SearchResultsState();
 }
 
 /// Scope + paginated search results. The in-workspace tab searches only the
 /// current space (members, installed agents/tools, space files/messages) while
 /// the Explore tab searches the whole platform, loading more on scroll.
-class _SearchResultsState extends State<_SearchResults> {
+class _SearchResultsState extends ConsumerState<_SearchResults> {
   final ScrollController _scroll = ScrollController();
   late WorkspaceSearchModel _found = _search();
 
   WorkspaceSearchModel _search() => WorkspaceSearchModel(
-    service: widget.dependencies?.service,
+    service: ref.read(buddyServiceProvider),
     section: widget.section,
     global: widget.global,
     feed: widget.feed,
@@ -310,15 +304,14 @@ class _SearchResultsState extends State<_SearchResults> {
 
   /// Opens a result: a chat, a post, a space the user is in, or a profile.
   VoidCallback? _opener(SearchHit hit) {
-    final deps = widget.dependencies;
     final payload = hit.payload;
-    if (payload is ChatSummary && deps != null) {
-      return () => AppRoutes.current.openChat(context, deps, payload);
+    if (payload is ChatSummary) {
+      return () => AppRoutes.current.openChat(context, payload);
     }
     if (payload is SocialPost) {
       return () => showFloatingPanel(
         context,
-        PostPreview(post: payload, dependencies: deps),
+        PostPreview(post: payload),
         maxWidth: 640,
         maxHeight: 700,
         barrierLabel: context.l10n.closePost,
@@ -343,7 +336,6 @@ class _SearchResultsState extends State<_SearchResults> {
     ].contains(widget.section)) {
       return () => openEntityProfile(
         context,
-        deps,
         section: widget.section,
         title: hit.title,
         id: hit.id,
@@ -370,7 +362,6 @@ class _SearchResultsState extends State<_SearchResults> {
   Widget _results(BuildContext context) {
     final section = widget.section, items = _found.items;
     final count = _found.loading ? null : items.length;
-    final deps = widget.dependencies;
     // The results that are rows (not posts or files) share one card.
     final rows = items
         .where((h) => h.payload is! SocialPost && h.payload is! UploadedFile)
@@ -446,21 +437,20 @@ class _SearchResultsState extends State<_SearchResults> {
                   final hit = items[index];
                   final payload = hit.payload;
                   // A post shows in full, as the feed shows it.
-                  if (payload is SocialPost && deps != null) {
+                  if (payload is SocialPost) {
                     return SearchPostCard(
                       key: ValueKey('post-${payload.id}'),
                       post: payload,
-                      dependencies: deps,
                     );
                   }
                   // A file shows as its own card: a player, a picture, a link
                   // or a document.
-                  if (payload is UploadedFile && deps != null) {
+                  if (payload is UploadedFile) {
                     return Padding(
                       padding: context.insets(const EdgeInsets.only(bottom: 10)),
                       child: SearchMediaCard(
                         file: payload,
-                        service: deps.service,
+                        service: ref.read(buddyServiceProvider),
                       ),
                     );
                   }
@@ -493,7 +483,6 @@ class _SearchResultsState extends State<_SearchResults> {
                       spaceId: widget.spaceId,
                       index: index,
                       onOpen: widget.feed ? _opener(hit) : null,
-                      dependencies: widget.dependencies,
                     ),
                   );
                 },
@@ -509,14 +498,12 @@ class _SearchResultsState extends State<_SearchResults> {
 /// Opens what an inline Explore result names: a person, agent, app or space
 /// profile. [section] is one of Users, Agents, Apps, Spaces.
 Future<void> showExploreEntity(
-  BuildContext context,
-  AppDependencies dependencies, {
+  BuildContext context, {
   required String section,
   required String title,
   String id = '',
 }) => openEntityProfile(
   context,
-  dependencies,
   section: section,
   title: title,
   id: id,
@@ -525,11 +512,10 @@ Future<void> showExploreEntity(
 /// Opens a post found by an inline Explore search.
 Future<void> showExplorePost(
   BuildContext context,
-  AppDependencies dependencies,
   SocialPost post,
 ) => showFloatingPanel(
   context,
-  PostPreview(post: post, dependencies: dependencies),
+  PostPreview(post: post),
   maxWidth: 640,
   maxHeight: 700,
   barrierLabel: context.l10n.closePost,

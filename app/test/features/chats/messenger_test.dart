@@ -7,8 +7,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/domain/models/bot.dart';
 import 'package:buddy/src/features/workspace/presentation/workspace_screen.dart';
 import 'package:buddy/src/features/chats/presentation/chat_page.dart';
@@ -19,6 +17,7 @@ import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
 import 'package:buddy/src/domain/models/room_message.dart';
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
+import '../../support/test_app.dart';
 
 Future<void> openAtlas(WidgetTester tester) async {
   await tester.tap(
@@ -130,12 +129,11 @@ void main() {
     addTearDown(tester.view.reset);
     final service = _MessengerService();
     await tester.pumpWidget(
-      BuddyApp(dependencies: AppDependencies.withService(service)),
+      TestApp(service).app,
     );
     await tester.pumpAndSettle();
     final nav = appNavigatorKey.currentContext!;
-    final deps = tester.widget<BuddyApp>(find.byType(BuddyApp)).dependencies;
-    unawaited(showMessenger(nav, deps));
+    unawaited(showMessenger(nav));
     await tester.pumpAndSettle();
     return service;
   }
@@ -153,7 +151,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        BuddyApp(dependencies: AppDependencies.withService(_MessengerService())),
+        TestApp(_MessengerService()).app,
       );
       await tester.pumpAndSettle();
       await tester.tap(
@@ -262,11 +260,9 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      BuddyApp(
-        dependencies: AppDependencies.withService(
+      TestApp(
           service ?? FakeBuddyService(),
-        ),
-      ),
+        ).app,
     );
     await tester.pumpAndSettle();
     await tester.tap(

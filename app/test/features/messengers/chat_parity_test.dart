@@ -11,6 +11,7 @@ import '../../fake_buddy_service.dart';
 import 'fakes.dart';
 import 'themed.dart';
 import 'package:buddy/src/domain/models/chat_summary.dart';
+import '../../support/test_app.dart';
 
 /// A network's chat and a direct chat are laid out the same: the header, the Desk and Chat tabs and
 /// the composer sit at the same places on the same screen.
@@ -21,11 +22,11 @@ void main() {
 }
 
 void parity(Size size) {
-  Future<Map<String, Rect>> rects(WidgetTester tester, Widget page, Size size) async {
+  Future<Map<String, Rect>> rects(WidgetTester tester, TestApp app, Widget page, Size size) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(home: page));
+    await tester.pumpWidget(app.wrap(MaterialApp(home: page)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     Rect of(Finder f) => f.evaluate().isEmpty ? Rect.zero : tester.getRect(f.first);
@@ -43,13 +44,13 @@ void parity(Size size) {
       ..messages['chat1'] = [msg(r'$1', 'Hello', ts: 1)];
     final deps = fakeDeps(messenger: api);
     await deps.messengers!.init();
-    final bridged = await rects(tester, BridgedRoomPage(dependencies: deps, repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram'), size);
+    final bridged = await rects(tester, deps, BridgedRoomPage(repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram'), size);
     await tester.pumpWidget(const SizedBox());
 
     final direct = await rects(
       tester,
+      fakeDeps(),
       ChatPage(
-        dependencies: fakeDeps(),
         chat: ChatSummary(spaceId: FakeBuddyService.homeId, roomId: 'direct-1', direct: true, spaceName: 'Direct', roomName: 'Dana', role: 'owner', peer: ChatPeer(id: 'peer-1', handle: 'dana', name: 'Dana')),
       ),
       size,

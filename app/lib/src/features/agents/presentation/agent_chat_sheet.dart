@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
@@ -7,22 +8,20 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
 import '../../../design/tokens/theme_surface.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../design/theme/shapes.dart';
 import 'agent_status.dart';
+import '../../../data/providers.dart';
 
 /// Chat sheet for talking to an agent (message.ask).
-class AgentChatSheet extends StatefulWidget {
-  const AgentChatSheet({required this.dependencies, required this.bot});
-
-  final AppDependencies dependencies;
+class AgentChatSheet extends ConsumerStatefulWidget {
+  const AgentChatSheet({required this.bot});
   final Bot bot;
 
   @override
-  State<AgentChatSheet> createState() => _AgentChatSheetState();
+  ConsumerState<AgentChatSheet> createState() => _AgentChatSheetState();
 }
 
-class _AgentChatSheetState extends State<AgentChatSheet> {
+class _AgentChatSheetState extends ConsumerState<AgentChatSheet> {
   final controller = TextEditingController();
   final scroll = ScrollController();
   final List<Map<String, String>> _messages = [];
@@ -54,7 +53,7 @@ class _AgentChatSheetState extends State<AgentChatSheet> {
     });
     controller.clear();
     try {
-      final reply = await widget.dependencies.service
+      final reply = await ref.read(buddyServiceProvider)
           .askBot(widget.bot.id, text, history: history);
       if (!mounted) return;
       setState(() {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
@@ -17,21 +18,20 @@ import '../../../design/widgets/page_tiles.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
-import 'today_controller.dart';
+import 'today.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/page_metrics.dart';
+import '../../../data/providers.dart';
 
 /// Opens the day and its tasks: a page on phones, a panel at the side on
 /// wider screens.
 Future<void> showTasksPanel(
   BuildContext context,
-  AppDependencies dependencies,
 ) => showPageOrDock(
   context,
-  (_) => TasksPanel(dependencies: dependencies),
+  (_) => TasksPanel(),
   barrierLabel: context.l10n.closeTasks,
 );
 
@@ -39,30 +39,23 @@ Future<void> showTasksPanel(
 /// what those suggest, work on or finished. Start hands a suggestion to the
 /// lead; a task that needs input takes an answer; a finished one is resolved
 /// or reopened.
-class TasksPanel extends StatefulWidget {
-  const TasksPanel({super.key, required this.dependencies});
-  final AppDependencies dependencies;
+class TasksPanel extends ConsumerStatefulWidget {
+  const TasksPanel({super.key});
 
   @override
-  State<TasksPanel> createState() => _TasksPanelState();
+  ConsumerState<TasksPanel> createState() => _TasksPanelState();
 }
 
-class _TasksPanelState extends State<TasksPanel> {
-  late final _day = TodayController(widget.dependencies)..start();
+class _TasksPanelState extends ConsumerState<TasksPanel> {
+  Today get _day => ref.watch(todayProvider);
+  TodayNotifier get _notifier => ref.read(todayProvider.notifier);
   bool _looking = false;
-
-  @override
-  void dispose() {
-    _day.dispose();
-    super.dispose();
-  }
 
   /// Has the agents look for something to suggest.
   Future<void> _look() async {
     setState(() => _looking = true);
     await runAction(
       context,
-      widget.dependencies,
       'proactive',
       'research_now',
       const {},
@@ -83,9 +76,7 @@ class _TasksPanelState extends State<TasksPanel> {
   };
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _day,
-    builder: (context, _) => Scaffold(
+  Widget build(BuildContext context) => Scaffold(
       appBar: PageAppBar(
         title: Text(context.l10n.today),
         actions: [
@@ -105,12 +96,12 @@ class _TasksPanelState extends State<TasksPanel> {
             child: SegmentedTabBar(
               labels: [for (final f in TodayFilter.values) _name(f)],
               selectedIndex: _day.filter.index,
-              onTap: (i) => _day.pick(TodayFilter.values[i]),
+              onTap: (i) => _notifier.pick(TodayFilter.values[i]),
             ),
           ),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: _day.load,
+              onRefresh: _notifier.load,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
@@ -125,8 +116,7 @@ class _TasksPanelState extends State<TasksPanel> {
           ),
         ],
       ),
-    ),
-  );
+    );
 
   List<Widget> _parts() {
     if (!_day.loaded) {
@@ -149,7 +139,7 @@ class _TasksPanelState extends State<TasksPanel> {
           below: Center(
             child: RowButton(
               label: context.l10n.tryAgain,
-              onPressed: () => unawaited(_day.load()),
+              onPressed: () => unawaited(_notifier.load()),
             ),
           ),
         ),
@@ -179,12 +169,7 @@ class _TasksPanelState extends State<TasksPanel> {
   }
 
   List<Widget> _tasks(TodayFilter f) {
-    final tasks = switch (f) {
-      TodayFilter.needsYou => _day.needsYouTasks,
-      TodayFilter.working => _day.workingTasks,
-      TodayFilter.suggested => _day.suggestedTasks,
-      TodayFilter.done => _day.doneTasks,
-    };
+    final tasks = _day.tasksIn(f);
     if (tasks.isEmpty) return const [];
     return [
       SectionTitle(_name(f)),
@@ -194,8 +179,7 @@ class _TasksPanelState extends State<TasksPanel> {
             TaskRow(
               key: ValueKey('task-${t['id']}'),
               task: t,
-              dependencies: widget.dependencies,
-              reload: _day.load,
+              reload: _notifier.load,
             ),
         ],
       ),
@@ -251,11 +235,9 @@ class TaskRow extends StatelessWidget {
   const TaskRow({
     super.key,
     required this.task,
-    required this.dependencies,
     required this.reload,
   });
   final Map<String, dynamic> task;
-  final AppDependencies dependencies;
   final Future<void> Function() reload;
 
   String get _status => '${task['status']}';
@@ -272,7 +254,7 @@ class TaskRow extends StatelessWidget {
     String action, [
     Map<String, dynamic> extra = const {},
   ]) async {
-    final out = await runAction(context, dependencies, 'proactive', action, {
+    final out = await runAction(context, 'proactive', action, {
       'id': task['id'],
       ...extra,
     });
@@ -414,20 +396,18 @@ class TaskRow extends StatelessWidget {
 
 /// The latest suggestion, shown above the home chat's composer until it is
 /// started or hidden.
-class SuggestionBanner extends StatefulWidget {
+class SuggestionBanner extends ConsumerStatefulWidget {
   const SuggestionBanner({
     super.key,
-    required this.dependencies,
     this.onOpenTasks,
   });
-  final AppDependencies dependencies;
   final VoidCallback? onOpenTasks;
 
   @override
-  State<SuggestionBanner> createState() => _SuggestionBannerState();
+  ConsumerState<SuggestionBanner> createState() => _SuggestionBannerState();
 }
 
-class _SuggestionBannerState extends State<SuggestionBanner> {
+class _SuggestionBannerState extends ConsumerState<SuggestionBanner> {
   Map<String, dynamic> task = const {};
 
   @override
@@ -439,7 +419,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
   Future<void> _load() async {
     try {
       final out = asJsonMap(
-        await widget.dependencies.service.invokeAction(
+        await ref.read(buddyServiceProvider).invokeAction(
           'proactive',
           'suggestion_latest',
         ),
@@ -453,7 +433,6 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
   Future<void> _do(String action) async {
     final out = await runAction(
       context,
-      widget.dependencies,
       'proactive',
       action,
       {'id': task['id']},
@@ -481,7 +460,7 @@ class _SuggestionBannerState extends State<SuggestionBanner> {
               child: InkWell(
                 onTap:
                     widget.onOpenTasks ??
-                    () => showTasksPanel(context, widget.dependencies),
+                    () => showTasksPanel(context),
                 child: Text(
                   '${task['title']}',
                   maxLines: 2,

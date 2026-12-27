@@ -1,13 +1,14 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/features/assistant/presentation/tasks_panel.dart';
 import 'package:buddy/src/features/explore/presentation/explore_landing.dart';
-import 'package:buddy/src/features/assistant/presentation/today_controller.dart';
+import 'package:buddy/src/features/assistant/presentation/today.dart';
 import 'package:buddy/src/design/widgets/segmented_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fake_buddy_service.dart';
+import '../../support/test_app.dart';
+import 'package:buddy/src/core/live/live_event.dart';
 
 /// A node with a task that needs the person, a working
 /// one, a suggestion, a finished one, and a brief with a meeting.
@@ -76,7 +77,7 @@ class _Node extends FakeBuddyService {
 }
 
 /// The card of Explore over [node], loaded.
-Future<TodayController> pumpCard(
+Future<TestApp> pumpCard(
   WidgetTester tester,
   FakeBuddyService node, {
   Locale locale = const Locale('en'),
@@ -84,20 +85,19 @@ Future<TodayController> pumpCard(
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final deps = AppDependencies.withService(node);
-  final controller = TodayController(deps, refresh: const Duration(hours: 1))
-    ..start(poll: false);
-  addTearDown(controller.dispose);
+  final app = TestApp(node);
   await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(body: TodayCard(controller: controller, dependencies: deps)),
+    app.wrap(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const Scaffold(body: TodayCard()),
+      ),
     ),
   );
   await tester.pumpAndSettle();
-  return controller;
+  return app;
 }
 
 /// The Today page over [node].
@@ -105,13 +105,11 @@ Future<void> pumpPage(WidgetTester tester, FakeBuddyService node) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MaterialApp(
+  await tester.pumpWidget(TestApp(node).wrap(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: TasksPanel(dependencies: AppDependencies.withService(node)),
-    ),
-  );
+      home: TasksPanel(),
+    )));
   await tester.pumpAndSettle();
 }
 
@@ -122,11 +120,9 @@ Finder tab(String name) => find.descendant(
 
 void main() {
   testWidgets('the card says how much waits, and opens the day', (tester) async {
-    final day = await pumpCard(tester, _Node());
-    expect(
-      (day.needsYou, day.working, day.suggested, day.done),
-      (1, 1, 1, 1),
-    );
+    final app = await pumpCard(tester, _Node());
+    final day = app.read(todayProvider);
+    expect([for (final f in TodayFilter.values) day.count(f)], [1, 1, 1, 1]);
     expect(find.text('1 task is waiting for you'), findsOneWidget);
     // The ring counts finished tasks of all of them.
     expect(find.text('1/4'), findsOneWidget);
@@ -135,6 +131,19 @@ void main() {
     expect(find.byType(TasksPanel), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the card changes when the node says the day did, and asks nothing before', (tester) async {
+    final node = _Growing();
+    final app = await pumpCard(tester, node);
+    await tester.pump(const Duration(minutes: 10));
+    expect(node.asked, 1);
+
+    node.more = true;
+    app.live.deliver(const LiveEvent('today'));
+    await tester.pumpAndSettle();
+    expect(node.asked, 2);
+    expect(find.text('2 tasks are waiting for you'), findsOneWidget);
   });
 
   testWidgets('the card speaks Persian, digits too', (tester) async {
@@ -192,6 +201,31 @@ void main() {
     expect(find.text('Reopen'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
+}
+
+/// Its tasks change while the app is open.
+class _Growing extends _Node {
+  bool more = false;
+  int asked = 0;
+
+  @override
+  Future<dynamic> invokeAction(
+    String namespace,
+    String action, {
+    Map<String, dynamic> body = const {},
+    Duration? timeout,
+    bool anonymous = false,
+  }) async {
+    final out = await super.invokeAction(namespace, action, body: body);
+    if (action != 'tasks_list') return out;
+    asked++;
+    return {
+      'tasks': [
+        ...(out as Map)['tasks'] as List,
+        if (more) {'id': 't9', 'status': 'needs_input', 'title': 'Sign the lease'},
+      ],
+    };
+  }
 }
 
 class _Empty extends FakeBuddyService {

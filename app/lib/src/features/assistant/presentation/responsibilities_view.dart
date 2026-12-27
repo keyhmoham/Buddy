@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/pack_switch.dart';
@@ -9,27 +10,25 @@ import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/glass_surface.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
+import '../../../data/providers.dart';
 
 /// Standing responsibilities: an instruction an agent runs, as the person,
 /// when an event from a service, an app, an API or the clock matches. The
 /// triggers and their settings come from the node's catalog
 /// (responsibilities.triggers), so a new kind of trigger needs no app update.
-class ResponsibilitiesView extends StatefulWidget {
+class ResponsibilitiesView extends ConsumerStatefulWidget {
   const ResponsibilitiesView({
     super.key,
-    required this.dependencies,
     required this.space,
   });
-  final AppDependencies dependencies;
   final String space;
 
   @override
-  State<ResponsibilitiesView> createState() => _ResponsibilitiesViewState();
+  ConsumerState<ResponsibilitiesView> createState() => _ResponsibilitiesViewState();
 }
 
-class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
+class _ResponsibilitiesViewState extends ConsumerState<ResponsibilitiesView> {
   List<Map<String, dynamic>> rows = const [];
   List<Map<String, dynamic>> triggers = const [];
 
@@ -44,12 +43,11 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
   }
 
   Future<void> _load() async {
-    final deps = widget.dependencies;
     final catalog = triggers.isEmpty
-        ? await runAction(context, deps, 'responsibilities', 'triggers')
+        ? await runAction(context, 'responsibilities', 'triggers')
         : null;
     if (!mounted) return;
-    final out = await runAction(context, deps, 'responsibilities', 'list', {
+    final out = await runAction(context, 'responsibilities', 'list', {
       'space': widget.space,
     });
     if (!mounted) return;
@@ -62,7 +60,7 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
   Future<void> _create() async {
     if (triggers.isEmpty) return;
     final apps =
-        (await widget.dependencies.service.fetchSpaceBots(widget.space))
+        (await ref.read(buddyServiceProvider).fetchSpaceBots(widget.space))
             .where((b) => b.kind == 'tool')
             .map((b) => (id: b.id, name: b.name))
             .toList();
@@ -74,7 +72,6 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
     if (input == null || !mounted) return;
     final out = await runAction(
       context,
-      widget.dependencies,
       'responsibilities',
       'create',
       {'space': widget.space, ...input},
@@ -122,7 +119,6 @@ class _ResponsibilitiesViewState extends State<ResponsibilitiesView> {
   ]) async {
     final out = await runAction(
       context,
-      widget.dependencies,
       'responsibilities',
       action,
       {'id': r['id']},

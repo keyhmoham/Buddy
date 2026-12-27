@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/inline_text.dart';
 import '../../../core/l10n/l10n.dart';
@@ -18,7 +19,6 @@ import '../../../design/widgets/sky_ui.dart';
 import '../../../design/widgets/soft_card.dart';
 import '../../../design/widgets/spark_painter.dart';
 import '../../../domain/models/feed_post.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/rich_text/post_editor.dart';
 import '../../../shared/rich_text/rich_post_cards.dart';
 import '../../../shared/rich_text/rich_post_content.dart';
@@ -31,23 +31,22 @@ import 'share_post_sheet.dart';
 import '../../../design/theme/halo_ring_cache.dart';
 import '../../../design/widgets/page_metrics.dart';
 import '../../../shared/rich_text/post_links.dart';
+import '../../../data/providers.dart';
 
 /// A post as the feed shows it: its author (or, for a shared post, who
 /// shared it with a "Forwarded from" tag naming the original author), its
 /// rich content and media, its tags, likes, comments and sharing. Its menu
 /// lets the author edit or delete it and everyone else report it.
-class FeedPostCard extends StatefulWidget {
+class FeedPostCard extends ConsumerStatefulWidget {
   const FeedPostCard({
     super.key,
     required this.post,
-    required this.dependencies,
     this.onToggleLike,
     this.onEdited,
     this.onDeleted,
     this.onShared,
   });
   final FeedPost post;
-  final AppDependencies dependencies;
   final VoidCallback? onToggleLike;
 
   /// Called with the new body once the author saved an edit.
@@ -60,10 +59,10 @@ class FeedPostCard extends StatefulWidget {
   final VoidCallback? onShared;
 
   @override
-  State<FeedPostCard> createState() => _FeedPostCardState();
+  ConsumerState<FeedPostCard> createState() => _FeedPostCardState();
 }
 
-class _FeedPostCardState extends State<FeedPostCard> {
+class _FeedPostCardState extends ConsumerState<FeedPostCard> {
   bool _busy = false;
 
   /// How many comments the post has once its comments panel counted them.
@@ -81,7 +80,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
   }
 
   bool get _mine {
-    final me = widget.dependencies.sessionController.session?.accountId ?? '';
+    final me = ref.read(sessionProvider).session?.accountId ?? '';
     return me.isNotEmpty && me == post.authorId;
   }
 
@@ -99,12 +98,12 @@ class _FeedPostCardState extends State<FeedPostCard> {
       return;
     }
     final shared =
-        await showSharePostSheet(context, widget.dependencies, post);
+        await showSharePostSheet(context, post);
     if ((shared ?? 0) > 0) widget.onShared?.call();
   }
 
   Future<void> _openComments() => showCommentsSheet(
-      context, widget.dependencies, post,
+      context, post,
       onCount: (n) {
         if (mounted) setState(() => _comments = n);
       });
@@ -119,7 +118,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     }
     setState(() => _busy = true);
     try {
-      await widget.dependencies.service.updatePost(id, body.trim());
+      await ref.read(buddyServiceProvider).updatePost(id, body.trim());
       widget.onEdited?.call(body.trim());
       _snack(context.l10n.postUpdated);
     } catch (e) {
@@ -134,7 +133,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     if (id == null || !await confirmDeletePost(context)) return;
     setState(() => _busy = true);
     try {
-      await widget.dependencies.service.deletePost(id);
+      await ref.read(buddyServiceProvider).deletePost(id);
       widget.onDeleted?.call();
       _snack(context.l10n.postDeleted);
     } catch (e) {
@@ -150,7 +149,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
     final report = await showReportPostDialog(context);
     if (report == null) return;
     try {
-      await widget.dependencies.service
+      await ref.read(buddyServiceProvider)
           .reportPost(id, reason: report.reason, note: report.note);
       _snack(context.l10n.thanksTheAdminsWillReviewThis2);
     } catch (e) {
@@ -249,19 +248,19 @@ class _FeedPostCardState extends State<FeedPostCard> {
                           TextStyle(
                               fontSize: context.text.body, height: 1.55),
                       child: RichPostContent(post.body,
-                          headers: widget.dependencies.service.authHeaders(),
+                          headers: ref.read(buddyServiceProvider).authHeaders(),
                           resolveUrl:
-                              widget.dependencies.service.resolveContentUrl)),
+                              ref.read(buddyServiceProvider).resolveContentUrl)),
                 ),
                 if (post.media.isNotEmpty) ...[
                   SizedBox(height: context.space(AppSpacing.sm)),
                   PostMediaGrid(
                       media: post.media,
                       resolveUrl: (f) =>
-                          widget.dependencies.service.fileContentUrl(f.id),
-                      headers: widget.dependencies.service.authHeaders(),
+                          ref.read(buddyServiceProvider).fileContentUrl(f.id),
+                      headers: ref.read(buddyServiceProvider).authHeaders(),
                       download: (f) =>
-                          widget.dependencies.service.downloadFile(f.id)),
+                          ref.read(buddyServiceProvider).downloadFile(f.id)),
                 ],
                 if (post.chart) ...[
                   SizedBox(height: context.space(AppSpacing.sm)),

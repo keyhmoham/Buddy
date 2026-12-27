@@ -130,7 +130,7 @@ and what a theme can change in [`docs/theming.md`](../docs/theming.md).
 
 ```text
 lib/src/
-├── app/        # start, shell, composition root, router
+├── app/        # start, shell, router
 ├── features/   # one folder for each thing a person does
 ├── shared/     # parts several features show
 ├── elpian/     # the engine of apps' and themes' programs

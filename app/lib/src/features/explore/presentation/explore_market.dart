@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/utils/deferred_loader.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../store/presentation/market_screen.dart' deferred as market;
 import '../../store/presentation/store_pages.dart' deferred as pages;
 import '../../themes/presentation/themes_store_screen.dart' deferred as themes;
@@ -21,41 +20,37 @@ final _loader = DeferredLoader(() async {
 /// Opens the agents and apps, on the market and the person's own.
 Future<void> openMarket(
   BuildContext context,
-  AppDependencies dependencies,
 ) async {
   await _loader.ensure();
   if (!context.mounted) return;
-  await pages.showMarketPage(context, dependencies);
+  await pages.showMarketPage(context);
 }
 
 /// Opens the themes page.
 Future<void> openThemes(
   BuildContext context,
-  AppDependencies dependencies,
 ) async {
   await _loader.ensure();
   if (!context.mounted) return;
-  await pages.showThemesPage(context, dependencies);
+  await pages.showThemesPage(context);
 }
 
 /// Adds an agent or app from the Store to a space the person picks.
 Future<bool> addListing(
   BuildContext context,
-  AppDependencies dependencies,
   MarketListing listing,
 ) async {
   await _loader.ensure();
   if (!context.mounted) return false;
-  return market.addMarketListingToSpace(context, dependencies, listing);
+  return market.addMarketListingToSpace(context, listing);
 }
 
 /// Installs a Store theme and switches to it.
 Future<void> applyListingTheme(
   BuildContext context,
-  AppDependencies dependencies,
   MarketListing listing,
 ) async {
   await _loader.ensure();
   if (!context.mounted) return;
-  await themes.installThemeListingAndApply(context, dependencies, listing);
+  await themes.installThemeListingAndApply(context, listing);
 }

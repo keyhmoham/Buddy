@@ -393,6 +393,29 @@ class RoomChatPage {
     hasMore: hasMore ?? this.hasMore,
   );
 
+  /// Whether [other] looks the same on screen.
+  bool sameAs(RoomChatPage other) =>
+      messages.length == other.messages.length &&
+      messages.indexed.every((m) => m.$2.hasSameContentAs(other.messages[m.$1])) &&
+      working == other.working &&
+      workingDetail == other.workingDetail &&
+      typing.join('\n') == other.typing.join('\n') &&
+      peerSeenAt == other.peerSeenAt &&
+      blocked == other.blocked &&
+      canSend == other.canSend &&
+      hasMore == other.hasMore;
+
+  /// This page with the newest messages read again as [newest]. Older ones that
+  /// were scrolled to stay, and so does whether there are older ones still.
+  RoomChatPage withNewest(RoomChatPage newest) {
+    final all = mergeNewestRoomMessages(messages, newest.messages);
+    return newest.copyWith(messages: all, hasMore: all.length > newest.messages.length ? hasMore : newest.hasMore);
+  }
+
+  /// This page with the messages before its oldest.
+  RoomChatPage withOlder(RoomChatPage older) =>
+      copyWith(messages: mergeOlderRoomMessages(messages, older.messages), hasMore: older.hasMore);
+
   factory RoomChatPage.fromJson(Map<String, dynamic> json) => RoomChatPage(
     messages: _messages(json['messages']),
     working:

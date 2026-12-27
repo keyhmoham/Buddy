@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -10,10 +11,10 @@ import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/space.dart';
-import '../../../shared/app_dependencies.dart';
 import '../data/desk_api.dart';
 import '../domain/desk_models.dart';
 import 'tool_avatar.dart';
+import '../../../data/providers.dart';
 
 /// A pinned window from one room in a workspace's vault.
 class WidgetsLibraryPin {
@@ -39,14 +40,12 @@ class WidgetsLibraryPin {
 /// per workspace; each tab is a grid
 /// of that space's pinned desk widgets and windows.
 Future<void> showWidgetsLibrary(
-  BuildContext context,
-  AppDependencies dependencies, {
+  BuildContext context, {
   ValueChanged<String>? onOpenSpace,
 }) {
   return showFloatingPanel(
     context,
     _WidgetsLibraryPanel(
-      dependencies: dependencies,
       onOpenSpace: onOpenSpace,
     ),
     maxWidth: 980,
@@ -55,20 +54,17 @@ Future<void> showWidgetsLibrary(
   );
 }
 
-class _WidgetsLibraryPanel extends StatefulWidget {
+class _WidgetsLibraryPanel extends ConsumerStatefulWidget {
   const _WidgetsLibraryPanel({
-    required this.dependencies,
     this.onOpenSpace,
   });
-
-  final AppDependencies dependencies;
   final ValueChanged<String>? onOpenSpace;
 
   @override
-  State<_WidgetsLibraryPanel> createState() => _WidgetsLibraryPanelState();
+  ConsumerState<_WidgetsLibraryPanel> createState() => _WidgetsLibraryPanelState();
 }
 
-class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
+class _WidgetsLibraryPanelState extends ConsumerState<_WidgetsLibraryPanel>
     with SingleTickerProviderStateMixin {
   List<Workspace> spaces = const [];
   Map<String, List<WidgetsLibraryPin>> pinsBySpace = const {};
@@ -94,7 +90,7 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
       error = null;
     });
     try {
-      final listed = await widget.dependencies.service.fetchSpaces();
+      final listed = await ref.read(buddyServiceProvider).fetchSpaces();
       final found = await Future.wait(listed.map(_pinsOf));
       if (!mounted) return;
       final bySpace = <String, List<WidgetsLibraryPin>>{
@@ -126,13 +122,13 @@ class _WidgetsLibraryPanelState extends State<_WidgetsLibraryPanel>
     final rooms = <(String, String)>[('home', appL10n.data('Hall'))];
     try {
       final listed =
-          await widget.dependencies.service.fetchRoomsForSpace(space.id);
+          await ref.read(buddyServiceProvider).fetchRoomsForSpace(space.id);
       for (final room in listed) {
         if (room.id.isEmpty) continue;
         rooms.add((room.id, room.name.isEmpty ? appL10n.data('Room') : room.name));
       }
     } catch (_) {}
-    final api = DeskApi.of(widget.dependencies.service);
+    final api = DeskApi.of(ref.read(buddyServiceProvider));
     final out = <WidgetsLibraryPin>[];
     await Future.wait(
       rooms.map((room) async {

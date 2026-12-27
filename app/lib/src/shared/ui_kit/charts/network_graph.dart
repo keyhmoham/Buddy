@@ -1,4 +1,4 @@
-/// A node-link graph: relations between entities (dependencies, flows,
+/// A node-link graph: relations between entities (flows,
 /// org charts, knowledge graphs). Laid out by force simulation, on a circle,
 /// or as layered tree; pans and zooms.
 library;

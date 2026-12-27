@@ -3,9 +3,13 @@
 // already signed in, so a browser test can walk every screen. Build with
 //   flutter build web -t e2e/e2e_main.dart --no-web-resources-cdn
 // and open it with ?lang=fa or ?lang=en (default: the browser's language).
-import 'package:buddy/src/app.dart';
-import 'package:buddy/src/app_dependencies.dart';
+import 'package:buddy/src/app/app.dart';
+import 'package:buddy/src/app/router.dart';
+import 'package:buddy/src/core/live/live_connection.dart';
+import 'package:buddy/src/data/providers.dart';
+import 'package:buddy/src/shared/navigation/app_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fake_buddy_service.dart';
@@ -22,7 +26,15 @@ void main() {
           '"home_space_id":"00000000000000010000000000000002"}',
     if (lang != null) 'buddy.theme': '{"locale":"$lang"}',
   });
+  AppRoutes.current = const AppRouter();
   runApp(
-    BuddyApp(dependencies: AppDependencies.withService(FakeBuddyService())),
+    ProviderScope(
+      overrides: [
+        buddyServiceProvider.overrideWithValue(FakeBuddyService()),
+        liveProvider.overrideWithValue(LiveConnection.still()),
+        messengerApiProvider.overrideWithValue(null),
+      ],
+      child: const BuddyApp(),
+    ),
   );
 }

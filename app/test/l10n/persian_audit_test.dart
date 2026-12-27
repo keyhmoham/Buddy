@@ -6,8 +6,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/l10n/l10n.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
@@ -49,6 +47,7 @@ import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_t
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/features/account/presentation/account_area.dart';
+import '../support/test_app.dart';
 
 /// Latin words that are fine in Persian UI: product, protocol and unit names,
 /// plus words that only appear in fixture data.
@@ -199,9 +198,9 @@ void main() {
     if (out != null) File(out).writeAsStringSync(b.toString());
   });
 
-  AppDependencies deps() {
-    final d = AppDependencies.withService(FakeBuddyService());
-    d.sessionController.setSession(
+  TestApp deps() {
+    final d = TestApp(FakeBuddyService());
+    d.signIn(
       const Session(
         accountId: 'me',
         handle: 'test',
@@ -246,7 +245,7 @@ void main() {
     t.view.physicalSize = size;
     t.view.devicePixelRatio = 1;
     try {
-      await t.pumpWidget(wrap ? host(build()) : build());
+      await t.pumpWidget(wrap ? deps().wrap(host(build())) : build());
       await settle(t);
       await interact?.call();
       await settle(t);
@@ -263,38 +262,36 @@ void main() {
 
   const sizes = {'desktop': Size(1280, 800), 'phone': Size(390, 844)};
   for (final sz in sizes.entries) {
-    final screens = <String, Widget Function(AppDependencies)>{
-      'settings': (d) => SettingsScreen(dependencies: d),
-      'messenger': (d) => MessengerPanel(dependencies: d),
-      'chat_direct': (d) => ChatPage(
-        dependencies: d,
+    final screens = <String, Widget Function()>{
+      'settings': () => SettingsScreen(),
+      'messenger': () => MessengerPanel(),
+      'chat_direct': () => ChatPage(
         chat: FakeBuddyService().chats.firstWhere(
           (c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false),
         ),
       ),
-      'chat_agent': (d) => ChatPage(
-        dependencies: d,
+      'chat_agent': () => ChatPage(
         chat: FakeBuddyService().chats.firstWhere(
           (c) => c.peer?.isAgent ?? false,
         ),
       ),
-      'market': (d) => MarketScreen(dependencies: d),
-      'my_agents': (d) => AgentsScreen(dependencies: d),
-      'market_agents': (d) => MarketScreen(dependencies: d, tab: MarketTab.agents),
+      'market': () => MarketScreen(),
+      'my_agents': () => AgentsScreen(),
+      'market_agents': () => MarketScreen(tab: MarketTab.agents),
     // (Themes page: its built-in pack blurbs are already Persian but name iOS,
     // which the audit reads as untranslated; the phone variant is checked.)
-    if (sz.key == 'phone') 'themes_store': (d) => ThemesStoreScreen(dependencies: d),
-      'tasks': (d) => TasksPanel(dependencies: d),
+    if (sz.key == 'phone') 'themes_store': () => ThemesStoreScreen(),
+      'tasks': () => TasksPanel(),
       for (final area in AccountArea.values)
-        'account_${area.name}': (d) =>
-            AccountPanel(dependencies: d, area: area),
+        'account_${area.name}': () =>
+            AccountPanel(area: area),
     };
     for (final s in screens.entries) {
       testWidgets('fa ${sz.key} · ${s.key}', (t) async {
         await audit(
           t,
           '${sz.key}/${s.key}',
-          () => s.value(deps()),
+          s.value,
           size: sz.value,
         );
       });
@@ -305,15 +302,11 @@ void main() {
     final failures = <String>[];
     t.view.physicalSize = const Size(1440, 900);
     t.view.devicePixelRatio = 1;
-    await t.pumpWidget(
-      host(
-        AdminScreen(
-          dependencies: AppDependencies.withService(
+    await t.pumpWidget(TestApp(
             AdminFakeService(adminFixtures()),
-          ),
-        ),
-      ),
-    );
+          ).wrap(host(
+        AdminScreen(),
+      )));
     await settle(t);
     final state = t.state(find.byType(AdminScreen)) as dynamic;
     for (final label in _adminPages) {
@@ -466,8 +459,7 @@ void main() {
     },
     'messenger': (t) async {
       final nav = appNavigatorKey.currentContext!;
-      final d = t.widget<BuddyApp>(find.byType(BuddyApp)).dependencies;
-      unawaited(showMessenger(nav, d));
+      unawaited(showMessenger(nav));
     },
   };
   for (final f in flows.entries) {
@@ -477,7 +469,7 @@ void main() {
       await audit(
         t,
         'flow/${f.key}',
-        () => BuddyApp(dependencies: AppDependencies.withService(svc)),
+        () => TestApp(svc).app,
         wrap: false,
         interact: () => f.value(t),
       );
@@ -489,7 +481,7 @@ void main() {
     final failures = <String>[];
     t.view.physicalSize = const Size(1280, 800);
     t.view.devicePixelRatio = 1;
-    await t.pumpWidget(host(SettingsScreen(dependencies: deps())));
+    await t.pumpWidget(deps().wrap(host(SettingsScreen())));
     await settle(t);
     for (final pane in [
       'Account & sign-in',
@@ -524,39 +516,35 @@ void main() {
   });
 
   // Panels that the other tests do not reach.
-  final panels = <String, Widget Function(AppDependencies)>{
-    'space_profile': (d) =>
-        SpaceProfilePage(dependencies: d, spaceId: FakeBuddyService.atlasId),
-    'room_profile': (d) => RoomProfilePage(dependencies: d, roomId: 'a1'),
-    'agent_profile': (d) =>
-        BotProfilePage(dependencies: d, isAgent: true, botId: 'agent-1'),
-    'account_profile': (d) =>
-        AccountProfilePage(dependencies: d, accountId: 'u1-0000-0000'),
-    'routines': (d) => Scaffold(
+  final panels = <String, Widget Function()>{
+    'space_profile': () =>
+        SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
+    'room_profile': () => RoomProfilePage(roomId: 'a1'),
+    'agent_profile': () =>
+        BotProfilePage(isAgent: true, botId: 'agent-1'),
+    'account_profile': () =>
+        AccountProfilePage(accountId: 'u1-0000-0000'),
+    'routines': () => Scaffold(
       body: RoutinesPanel(
-        dependencies: d,
         spaceId: FakeBuddyService.atlasId,
         roomId: 'room-1',
         roomName: 'General',
       ),
     ),
     for (final tab in ['computer', 'memory', 'previews'])
-      'space_$tab': (d) => Scaffold(
+      'space_$tab': () => Scaffold(
         body: Center(
           child: SizedBox(
             width: 260,
             height: 600,
             child: switch (tab) {
               'computer' => SpaceComputerTab(
-                dependencies: d,
                 spaceId: FakeBuddyService.atlasId,
               ),
               'memory' => SpaceMemoryTab(
-                dependencies: d,
                 spaceId: FakeBuddyService.atlasId,
               ),
               _ => SpacePreviewsTab(
-                dependencies: d,
                 spaceId: FakeBuddyService.atlasId,
               ),
             },
@@ -566,7 +554,7 @@ void main() {
   };
   for (final p in panels.entries) {
     testWidgets('fa panel · ${p.key}', (t) async {
-      await audit(t, 'panel/${p.key}', () => p.value(deps()));
+      await audit(t, 'panel/${p.key}', p.value);
     });
   }
 
@@ -581,29 +569,28 @@ void main() {
   final interactions =
       <
         String,
-        (Widget Function(AppDependencies), Future<void> Function(WidgetTester))
+        (Widget Function(), Future<void> Function(WidgetTester))
       >{
         'market apps tab': (
-          (d) => MarketScreen(dependencies: d),
+          () => MarketScreen(),
           (t) => tapT(t, 'Apps'),
         ),
         'market create': (
-          (d) => MarketScreen(dependencies: d),
+          () => MarketScreen(),
           (t) async {
             await t.tap(find.byTooltip(tt('Create')));
             await settle(t);
           },
         ),
         'messenger new chat': (
-          (d) => MessengerPanel(dependencies: d),
+          () => MessengerPanel(),
           (t) async {
             await t.tap(find.byTooltip(tt('New')).first, warnIfMissed: false);
             await settle(t);
           },
         ),
         'chat menu': (
-          (d) => ChatPage(
-            dependencies: d,
+          () => ChatPage(
             chat: FakeBuddyService().chats.firstWhere(
               (c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false),
             ),
@@ -622,7 +609,7 @@ void main() {
       await audit(
         t,
         'interaction/${i.key}',
-        () => i.value.$1(deps()),
+        i.value.$1,
         interact: () => i.value.$2(t),
       );
     });
@@ -632,7 +619,7 @@ void main() {
   testWidgets('fa today page · the plus trails, big enough for a finger', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
-    await t.pumpWidget(host(TasksPanel(dependencies: deps())));
+    await t.pumpWidget(deps().wrap(host(TasksPanel())));
     await settle(t);
     final plus = t.getRect(find.byTooltip(tt('Look now')).first);
     expect(plus.height, greaterThanOrEqualTo(44));
@@ -663,13 +650,12 @@ void main() {
   testWidgets('fa phone market page · fixed app bar, back arrow on the right', (t) async {
     t.view.physicalSize = const Size(390, 700);
     t.view.devicePixelRatio = 1;
-    final d = deps();
-    await t.pumpWidget(host(Builder(
+    await t.pumpWidget(deps().wrap(host(Builder(
       builder: (context) => TextButton(
-        onPressed: () => openMarket(context, d),
+        onPressed: () => openMarket(context),
         child: const Text('open agents'),
       ),
-    )));
+    ))));
     await t.tap(find.text('open agents'));
     await settle(t);
     // The title and back arrow are a real AppBar, which the list never moves.
@@ -703,12 +689,10 @@ void main() {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     seed();
-    await t.pumpWidget(host(WorkspaceScreen(
-      dependencies: AppDependencies.withService(roomService()),
-      initialWorkspace: 'Atlas Collective',
+    await t.pumpWidget(TestApp(roomService()).wrap(host(WorkspaceScreen(initialWorkspace: 'Atlas Collective',
       initialSpaceId: FakeBuddyService.atlasId,
       initialRoom: 'general',
-    )));
+    ))));
     await settle(t);
     final menu = find.byIcon(AppIcons.more).first;
     expect(t.getCenter(menu).dx, lessThan(195), reason: 'in Persian the menu is on the left');
@@ -722,11 +706,9 @@ void main() {
   testWidgets('fa chat toolbar · the way back leads, the menu trails', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
-    await t.pumpWidget(host(ChatPage(
-      dependencies: deps(),
-      chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false),
+    await t.pumpWidget(deps().wrap(host(ChatPage(chat: FakeBuddyService().chats.firstWhere((c) => c.peer?.isAgent ?? false),
       onBack: () {},
-    )));
+    ))));
     await settle(t);
     final back = t.getCenter(find.byIcon(AppIcons.chevronBack).first);
     final menu = t.getCenter(find.byIcon(AppIcons.more).first);
@@ -748,9 +730,7 @@ void main() {
     await audit(
       t,
       'auth',
-      () => BuddyApp(
-        dependencies: AppDependencies.withService(FakeBuddyService()),
-      ),
+      () => TestApp(FakeBuddyService()).app,
       wrap: false,
     );
   });

@@ -1,9 +1,7 @@
 import 'dart:convert';
 
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/data/repositories/agent_overlay_repository.dart';
 import 'package:buddy/src/core/network/api_client.dart';
-import 'package:buddy/src/data/services/session_controller.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/data/services/buddy_service.dart';
 import 'package:buddy/src/data/repositories/messenger_repository.dart';
@@ -16,6 +14,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'fakes.dart';
+import '../../support/test_app.dart';
+import 'package:buddy/src/data/providers.dart';
 
 /// A node keeping desks per (space, room), answering spaces.desktop_get / desktop_update.
 class _Node {
@@ -45,16 +45,15 @@ class _Node {
   }
 }
 
-AppDependencies _deps(_Node node, FakeMessengerApi api) {
+TestApp _deps(_Node node, FakeMessengerApi api) {
   final service = BuddyService(BuddyApiClient(baseUrl: 'http://node', httpClient: MockClient(node.handle)));
-  final d = AppDependencies(
-    sessionController: SessionController(service),
-    service: service,
+  final d = TestApp(
+    service,
     messengerApi: api,
     messengers: MessengerRepository(api, pollEvery: const Duration(hours: 1), messagePollEvery: const Duration(hours: 1)),
-    agentApi: DecillionAgentApi(service),
+    agents: DecillionAgentApi(service),
   );
-  d.sessionController.setSession(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: 'home'));
+  d.signIn(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: 'home'));
   return d;
 }
 
@@ -75,7 +74,7 @@ void main() {
       ..messages['chat1'] = [msg(r'$1', 'Hello', ts: 1)];
     final deps = _deps(node, api);
     await deps.messengers!.init();
-    await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: deps, repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram', agents: deps.agentApi)));
+    await tester.pumpWidget(deps.wrap(MaterialApp(home: BridgedRoomPage(repo: deps.messengers!, api: api, chatId: 'chat1', platformName: 'Telegram', agents: deps.read(agentApiProvider)))));
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

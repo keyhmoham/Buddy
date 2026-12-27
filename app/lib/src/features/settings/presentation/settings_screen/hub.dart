@@ -66,7 +66,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
   }
 
   String _messengersText(BuildContext context) {
-    final repo = widget.dependencies?.messengers;
+    final repo = ref.read(messengersProvider);
     final n = repo == null
         ? 0
         : [
@@ -91,7 +91,6 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
     bool isAdmin, {
     bool split = false,
   }) {
-    final signedIn = widget.dependencies != null;
     final packs = ThemePackScope.maybeOf(context);
     final settings = AppSettingsScope.maybeOf(context);
     final pack = packs?.pack ?? DefaultThemePacks.defaultPack;
@@ -136,14 +135,13 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
             AppIcons.lock,
             context.l10n.emailPasswordAndIdentity,
           ),
-          if (signedIn)
-            row(
+          row(
               _SettingsPane.wallet,
               context.l10n.wallet,
               AppIcons.wallet,
               context.l10n.balanceAndPayments,
             ),
-          if (widget.dependencies?.messengers case final messengers?)
+          if (ref.read(messengersProvider) case final messengers?)
             RepoRow(
               repo: messengers,
               builder: (context) => row(
@@ -185,7 +183,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
               'تأییدها و محدودیت‌ها',
             ),
           ),
-          if (embedded && signedIn && widget.onOpenDeveloper != null)
+          if (embedded && widget.onOpenDeveloper != null)
             QuietTile(
               icon: AppIcons.code,
               label: context.l10n.developerApi,
@@ -196,15 +194,13 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
               ),
               onTap: widget.onOpenDeveloper,
             ),
-          if (signedIn)
-            row(
+          row(
               _SettingsPane.connections,
               context.l10n.connections,
               AppIcons.link,
               context.l10n.servicesAppsAndWallets,
             ),
-          if (signedIn)
-            row(
+          row(
               _SettingsPane.assistant,
               context.l10n.setup,
               AppIcons.listChecks,
@@ -221,8 +217,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
             AppIcons.shield,
             context.l10n.visibilityBiometricsAnalytics,
           ),
-          if (signedIn)
-            row(
+          row(
               _SettingsPane.devices,
               context.l10n.devices,
               AppIcons.monitorSmartphone,
@@ -285,9 +280,8 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
       ),
       children: [
         AccountCard(
-          dependencies: widget.dependencies,
           name: _displayName,
-          onTap: signedIn ? () => open(_SettingsPane.profile) : null,
+          onTap: () => open(_SettingsPane.profile),
         ),
         for (final id in settingsSectionsOf(context)) ?group(id),
         if (embedded && widget.onLogOut != null)

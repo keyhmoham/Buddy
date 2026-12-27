@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
@@ -12,7 +13,7 @@ import '../../../../design/widgets/segmented_tab_bar.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
 import '../../../../design/widgets/soft_card.dart';
-import '../../../../shared/app_dependencies.dart';
+import '../../../../data/providers.dart';
 
 const _audiences = [
   ('everyone', 'Everyone'),
@@ -33,22 +34,20 @@ const _fields = [
   ('invites', 'Who may invite you', AppIcons.mail),
 ];
 
-class PrivacySettingsPanel extends StatefulWidget {
+class PrivacySettingsPanel extends ConsumerStatefulWidget {
   const PrivacySettingsPanel({
     super.key,
-    required this.dependencies,
     this.embedded = false,
   });
-  final AppDependencies dependencies;
 
   /// Draw the choices in the settings page instead of a floating panel.
   final bool embedded;
 
   @override
-  State<PrivacySettingsPanel> createState() => _PrivacySettingsPanelState();
+  ConsumerState<PrivacySettingsPanel> createState() => _PrivacySettingsPanelState();
 }
 
-class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
+class _PrivacySettingsPanelState extends ConsumerState<PrivacySettingsPanel> {
   bool _loading = true;
   String? _error;
   final Map<String, String> _prefs = {
@@ -67,7 +66,7 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
       _error = null;
     });
     try {
-      final got = await widget.dependencies.service.privacyGet();
+      final got = await ref.read(buddyServiceProvider).privacyGet();
       if (!mounted) return;
       setState(() {
         for (final f in _fields) {
@@ -89,7 +88,7 @@ class _PrivacySettingsPanelState extends State<PrivacySettingsPanel> {
     final previous = _prefs[key];
     setState(() => _prefs[key] = value);
     try {
-      await widget.dependencies.service.privacySet({key: value});
+      await ref.read(buddyServiceProvider).privacySet({key: value});
     } catch (e) {
       if (!mounted) return;
       setState(() => _prefs[key] = previous ?? 'everyone');

@@ -24,7 +24,7 @@ void main() {
       ..messages['chat1'] = [for (var i = 1; i <= messages; i++) msg('\$$i', 'message number $i', ts: i, me: i.isEven)];
     repo = MessengerRepository(api);
     await repo.init();
-    await tester.pumpWidget(MaterialApp(home: BridgedRoomPage(dependencies: fakeDeps(messenger: api), repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+    await tester.pumpWidget(fakeDeps(messenger: api).wrap(MaterialApp(home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
     await tester.pump();
     await tester.pump();
   }

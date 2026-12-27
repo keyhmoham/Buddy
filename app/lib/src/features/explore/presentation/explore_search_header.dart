@@ -9,7 +9,6 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/soft_search_field.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../messengers/presentation/found/network_results.dart';
 import 'explore_search.dart';
 import '../../../design/customization/app_style.dart';
@@ -20,13 +19,11 @@ class ExploreSearchHeader extends StatefulWidget {
   const ExploreSearchHeader({
     super.key,
     required this.controller,
-    required this.dependencies,
     this.focusNode,
     this.title,
   });
 
   final ExploreSearchController controller;
-  final AppDependencies dependencies;
   final FocusNode? focusNode;
 
   /// Shown above the field while nothing is being searched.
@@ -117,7 +114,6 @@ class _ExploreSearchHeaderState extends State<ExploreSearchHeader> {
                     context,
                     SourcesSheet(
                       search: net,
-                      dependencies: widget.dependencies,
                     ),
                   ),
                 ),

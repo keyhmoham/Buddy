@@ -81,10 +81,8 @@ mixin _SettingsScreenPreferences on _SettingsScreenBase {
 
   @override
   Future<void> _loadPrefs() async {
-    final deps = widget.dependencies;
-    if (deps == null) return;
     try {
-      final tree = await deps.service.fetchMyMetadata();
+      final tree = await ref.read(buddyServiceProvider).fetchMyMetadata();
       final prefs = _prefsOf(tree);
       final profile = tree['profile'];
       if (!mounted) return;
@@ -116,10 +114,8 @@ mixin _SettingsScreenPreferences on _SettingsScreenBase {
 
   @override
   Future<void> _save(String key, Object? value) async {
-    final deps = widget.dependencies;
-    if (deps == null) return;
     try {
-      await deps.service.updateMetadata([
+      await ref.read(buddyServiceProvider).updateMetadata([
         {'op': 'set', 'path': 'profile/preferences/$key', 'value': value},
       ]);
     } catch (_) {}

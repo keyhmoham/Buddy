@@ -1,28 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/tokens/theme_roles.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/widgets/edge_bump_painter.dart';
 import 'gadget_manager.dart';
-import 'gadgets_controller.dart';
+import 'gadgets.dart';
 
 /// The gadgets handle: a bump centered on the screen's right edge, on every
 /// page of the shell. Tapping it opens the [GadgetManager] — a bottom sheet
 /// on phones, a floating panel beside the handle on desktop.
-class GadgetsEdgeHandle extends StatelessWidget {
+class GadgetsEdgeHandle extends ConsumerWidget {
   const GadgetsEdgeHandle({
     super.key,
-    required this.dependencies,
-    required this.controller,
     required this.navigatorKey,
     required this.hostContext,
   });
-
-  final AppDependencies dependencies;
-  final GadgetsController controller;
   final GlobalKey<NavigatorState> navigatorKey;
 
   /// A context under the shell's navigator, kept alive while the manager is
@@ -32,11 +27,10 @@ class GadgetsEdgeHandle extends StatelessWidget {
   static const _width = 28.0, _height = 120.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final onScreen = controller.manageable
-        .where((p) => controller.layoutOf(p.id).mode == GadgetMode.open)
-        .length;
+    final gadgets = ref.watch(gadgetsProvider);
+    final onScreen = gadgets.manageable.where((g) => gadgets.isOpen(g.id)).length;
     return Positioned.fill(
       child: SafeArea(
         child: Align(
@@ -50,8 +44,6 @@ class GadgetsEdgeHandle extends StatelessWidget {
                   builder: (anchor) => GestureDetector(
                     onTap: () => showGadgetManager(
                       anchor,
-                      dependencies: dependencies,
-                      controller: controller,
                       navigatorKey: navigatorKey,
                       hostContext:
                           navigatorKey.currentContext ?? hostContext,

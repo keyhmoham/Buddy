@@ -2,7 +2,7 @@ part of '../room_chat.dart';
 
 /// What the parts of this page share: its state, and the steps one part takes
 /// for another.
-abstract class _RoomChatBase extends State<RoomChat>
+abstract class _RoomChatBase extends ConsumerState<RoomChat>
     implements ChatScrollHost {
   /// Room message ids the caller hid this session (until the parent reloads).
   final Set<String> _hiddenHere = {};
@@ -117,8 +117,8 @@ abstract class _RoomChatBase extends State<RoomChat>
   Future<void> _cancelVoiceMessage();
   Future<void> _sendVoiceMessage();
   Widget _draftChip(DraftAttachment d);
-  bool _roomToolsFit(AppDependencies? deps, double width);
-  List<Widget> _roomTools(AppDependencies? deps, {required bool compact});
+  bool _roomToolsFit(double width);
+  List<Widget> _roomTools({required bool compact});
   void _dictated(String text);
   Widget _chatBubble( BuildContext context, RoomMessage m, { RoomMessage? previous, RoomMessage? next, });
 }

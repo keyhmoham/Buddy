@@ -9,7 +9,6 @@ import '../features/conversation/presentation/widgets/shared_file_viewer.dart'
     as files;
 import '../features/settings/presentation/profile_menu.dart' as settings;
 import '../features/workspace/presentation/workspace_entry.dart' as workspace;
-import '../shared/app_dependencies.dart';
 import '../shared/navigation/app_routes.dart';
 
 /// Every page that one feature opens in another (see [AppRoutes]).
@@ -19,33 +18,28 @@ class AppRouter extends AppRoutes {
   @override
   Future<void> openChat(
     BuildContext context,
-    AppDependencies dependencies,
     ChatSummary chat,
-  ) => chats.showChat(context, dependencies, chat);
+  ) => chats.showChat(context, chat);
 
   @override
   Future<void> openAccountProfile(
-    BuildContext context,
-    AppDependencies dependencies, {
+    BuildContext context, {
     required String accountId,
     String handle = '',
   }) => workspace.showAccountProfile(
     context,
-    dependencies,
     accountId: accountId,
     handle: handle,
   );
 
   @override
   Future<void> openEntityProfile(
-    BuildContext context,
-    AppDependencies dependencies, {
+    BuildContext context, {
     required String section,
     required String title,
     String id = '',
   }) => workspace.showExploreEntity(
     context,
-    dependencies,
     section: section,
     title: title,
     id: id,
@@ -54,15 +48,13 @@ class AppRouter extends AppRoutes {
   @override
   Future<void> openMessengerSettings(
     BuildContext context,
-    AppDependencies dependencies,
-  ) => settings.openMessengerSettings(context, dependencies);
+  ) => settings.openMessengerSettings(context);
 
   @override
   Future<void> openProfileMenu(
-    BuildContext context,
-    AppDependencies dependencies, {
+    BuildContext context, {
     BuildContext? anchor,
-  }) => settings.showProfileMenu(context, dependencies, anchor: anchor);
+  }) => settings.showProfileMenu(context, anchor: anchor);
 
   @override
   Future<void> openSharedFile(

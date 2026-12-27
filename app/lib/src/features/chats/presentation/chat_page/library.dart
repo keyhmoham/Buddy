@@ -13,17 +13,17 @@ mixin _ChatPageLibrary on _ChatPageBase {
   Future<void> _addLibraryBot(Bot bot) async {
     if (chat.spaceId.isEmpty) return;
     try {
-      await _model.service.addBotToSpace(chat.spaceId, bot.id);
+      await _does.addBot(bot);
       if (bot.kind == 'tool' && mounted) {
         await connectMcpToolIfNeeded(
           context,
-          _model.service,
+          ref.read(buddyServiceProvider),
           botId: bot.id,
           spaceId: chat.spaceId,
           name: bot.name,
         );
       }
-      await _model.loadAgents();
+      await _does.loadAgents();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -33,7 +33,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
   }
 
   Future<void> _removeLibraryBot(Bot bot) async {
-    if (_model.isPeer(bot)) {
+    if (_talk.addressees.isPeer(bot)) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -46,7 +46,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
     }
     if (chat.spaceId.isEmpty) return;
     try {
-      await _model.removeBot(bot);
+      await _does.removeBot(bot);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -59,23 +59,23 @@ mixin _ChatPageLibrary on _ChatPageBase {
     if (chat.spaceId.isEmpty) return;
     final added = await showAddApp(
       context,
-      _model.service,
+      ref.read(buddyServiceProvider),
       spaceId: chat.spaceId,
     );
-    if (added) await _model.loadAgents();
+    if (added) await _does.loadAgents();
   }
 
   Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
     if (chat.spaceId.isEmpty) return;
     final connected = await connectMcpTool(
       context,
-      _model.service,
+      ref.read(buddyServiceProvider),
       botId: bot.id,
       spaceId: chat.spaceId,
       name: bot.name,
       reconnect: reconnect,
     );
-    if (connected && mounted) await _model.loadAgents();
+    if (connected && mounted) await _does.loadAgents();
   }
 
   void _openLibraryApp(Bot bot) {
@@ -93,19 +93,18 @@ mixin _ChatPageLibrary on _ChatPageBase {
     tab: _libraryTab,
     // Switching tab only changes what the drawer lists; it must stay open.
     onTab: (tab) => setState(() => _libraryTab = tab),
-    dependencies: widget.dependencies,
     spaceId: chat.spaceId,
     roomId: chat.roomId,
-    agents: _model.agents,
-    apps: _model.apps,
-    allBots: _model.allBots,
+    agents: _talk.agents,
+    apps: _talk.apps,
+    allBots: _talk.allBots,
     onAddBot: _addLibraryBot,
     onRemoveBot: _removeLibraryBot,
     onAddApp: _addLibraryApp,
     onOpenApp: _openLibraryApp,
-    appConnections: _model.connections,
+    appConnections: _talk.connections,
     onConnectApp: _connectLibraryApp,
     card: card,
-    probe: () => probeRoomLibrary(_model.service, chat.spaceId, chat.roomId),
+    probe: () => probeRoomLibrary(ref.read(buddyServiceProvider), chat.spaceId, chat.roomId),
   );
 }

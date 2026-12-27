@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../design/theme/style_context.dart';
@@ -8,7 +9,7 @@ import '../../../../design/widgets/panel_scaffold.dart';
 import '../../../../design/widgets/quiet_list.dart';
 import '../../../../design/widgets/settings_kit.dart';
 import '../../../../design/widgets/skeleton.dart';
-import '../../../../shared/app_dependencies.dart';
+import '../../../../data/providers.dart';
 
 const _categories = [
   ('rooms', 'Rooms', 'Messages in project rooms', AppIcons.messagesSquare),
@@ -17,22 +18,20 @@ const _categories = [
   ('invites', 'Invites', 'Project invitations', AppIcons.mail),
 ];
 
-class NotifyPrefsPanel extends StatefulWidget {
+class NotifyPrefsPanel extends ConsumerStatefulWidget {
   const NotifyPrefsPanel({
     super.key,
-    required this.dependencies,
     this.embedded = false,
   });
-  final AppDependencies dependencies;
 
   /// Draw the switches in the settings page instead of a floating panel.
   final bool embedded;
 
   @override
-  State<NotifyPrefsPanel> createState() => _NotifyPrefsPanelState();
+  ConsumerState<NotifyPrefsPanel> createState() => _NotifyPrefsPanelState();
 }
 
-class _NotifyPrefsPanelState extends State<NotifyPrefsPanel> {
+class _NotifyPrefsPanelState extends ConsumerState<NotifyPrefsPanel> {
   bool _loading = true;
   String? _error;
   final Map<String, bool> _cats = {for (final c in _categories) c.$1: true};
@@ -51,7 +50,7 @@ class _NotifyPrefsPanelState extends State<NotifyPrefsPanel> {
       _error = null;
     });
     try {
-      final got = await widget.dependencies.service.notifyPrefs();
+      final got = await ref.read(buddyServiceProvider).notifyPrefs();
       if (!mounted) return;
       final cats = got['categories'];
       setState(() {
@@ -81,7 +80,7 @@ class _NotifyPrefsPanelState extends State<NotifyPrefsPanel> {
     final previous = _cats[category] ?? true;
     setState(() => _cats[category] = enabled);
     try {
-      await widget.dependencies.service.notifySet(
+      await ref.read(buddyServiceProvider).notifySet(
         category: category,
         enabled: enabled,
       );

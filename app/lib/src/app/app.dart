@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/l10n/l10n.dart';
 import '../core/platform/platform_mode.dart';
@@ -16,11 +17,12 @@ import '../features/auth/presentation/auth_screen.dart';
 import '../features/calls/presentation/call_overlay.dart';
 import '../features/gadgets/presentation/gadgets_overlay.dart';
 import '../features/themes/data/session_theme_sync.dart';
-import '../shared/app_dependencies.dart';
 import '../shared/navigation/app_routes.dart';
-import '../shared/theme_slots/theme_runtime_scope.dart';
 import 'app_shell.dart';
 import 'platform_home.dart' deferred as platform;
+import '../data/providers.dart';
+import '../shared/widgets/avatar.dart';
+import '../shared/pet/decillion_look.dart';
 
 /// A platform's own home (its published frontend), loaded on first use.
 final _platformHome = DeferredLoader(() => platform.loadLibrary());
@@ -28,20 +30,18 @@ final _platformHome = DeferredLoader(() => platform.loadLibrary());
 /// Loads a platform client's home.
 Future<void> loadPlatformHome() async => _platformHome.ensure();
 
-class BuddyApp extends StatefulWidget {
-  const BuddyApp({super.key, required this.dependencies});
-
-  final AppDependencies dependencies;
+class BuddyApp extends ConsumerStatefulWidget {
+  const BuddyApp({super.key});
 
   @override
-  State<BuddyApp> createState() => _BuddyAppState();
+  ConsumerState<BuddyApp> createState() => _BuddyAppState();
 }
 
-class _BuddyAppState extends State<BuddyApp> {
+class _BuddyAppState extends ConsumerState<BuddyApp> {
   final settings = AppSettingsController();
   final themePacks = ThemePackController();
   late final SessionThemeSync _sessionTheme = SessionThemeSync(
-    service: widget.dependencies.service,
+    service: ref.read(buddyServiceProvider),
     settings: settings,
     packs: themePacks,
   );
@@ -52,6 +52,14 @@ class _BuddyAppState extends State<BuddyApp> {
     // Hold the first frame until the cached theme is applied, so a saved
     // light or dark choice does not flash the default on startup.
     WidgetsBinding.instance.deferFirstFrame();
+    final service = ref.read(buddyServiceProvider);
+    Avatars.resolve = service.avatarImage;
+    DecillionLook.fetch = service.fetchDmAssistant;
+    // At work from the start, whatever page is open: the line on which the
+    // node tells what changed, and the person's messengers.
+    ref
+      ..listenManual(liveProvider, (_, _) {})
+      ..listenManual(messengersProvider, (_, _) {});
     themePacks.addListener(_onThemePackChanged);
     settings.addListener(_onAppearanceChanged);
     unawaited(_restoreTheme());
@@ -84,7 +92,7 @@ class _BuddyAppState extends State<BuddyApp> {
   }
 
   void _onAppearanceChanged() {
-    if (!widget.dependencies.sessionController.isLoggedIn) return;
+    if (!ref.read(sessionProvider).isLoggedIn) return;
     _sessionTheme.schedulePush();
   }
 
@@ -151,23 +159,17 @@ class _BuddyAppState extends State<BuddyApp> {
           ],
           localeListResolutionCallback: (locales, supported) =>
               AppLocales.resolve(locales, supported),
-          // Overlay above the navigator so the gadgets edge handle and
-          // GadgetsScope cover home and every pushed workspace.
+          // Overlay above the navigator so the gadgets and their edge handle
+          // cover home and every pushed workspace.
           builder: (context, child) {
             _syncLocale(Localizations.localeOf(context));
             return _LocaleTypography(
               child: _DesktopSnackBarWidth(
-                child: ThemeRuntimeScope(
-                  dependencies: widget.dependencies,
-                  child: AuthGate(
-                    dependencies: widget.dependencies,
-                    child: CallOverlay(
-                      dependencies: widget.dependencies,
-                      child: GadgetsOverlay(
-                        dependencies: widget.dependencies,
-                        navigatorKey: appNavigatorKey,
-                        child: child ?? const SizedBox.shrink(),
-                      ),
+                child: AuthGate(
+                  child: CallOverlay(
+                    child: GadgetsOverlay(
+                      navigatorKey: appNavigatorKey,
+                      child: child ?? const SizedBox.shrink(),
                     ),
                   ),
                 ),
@@ -178,8 +180,8 @@ class _BuddyAppState extends State<BuddyApp> {
           // Deferred so main Buddy builds do not ship PlatformHome's
           // Elpian host in the initial JS chunk.
           home: PlatformMode.active
-              ? _DeferredPlatformHome(dependencies: widget.dependencies)
-              : AppShell(dependencies: widget.dependencies),
+              ? const _DeferredPlatformHome()
+              : const AppShell(),
         ),
       ),
     ),
@@ -187,9 +189,7 @@ class _BuddyAppState extends State<BuddyApp> {
 }
 
 class _DeferredPlatformHome extends StatefulWidget {
-  const _DeferredPlatformHome({required this.dependencies});
-
-  final AppDependencies dependencies;
+  const _DeferredPlatformHome();
 
   @override
   State<_DeferredPlatformHome> createState() => _DeferredPlatformHomeState();
@@ -222,7 +222,7 @@ class _DeferredPlatformHomeState extends State<_DeferredPlatformHome> {
         ),
       );
     }
-    return platform.PlatformHome(dependencies: widget.dependencies);
+    return platform.PlatformHome();
   }
 }
 

@@ -35,7 +35,7 @@ void main() {
     final deps = fakeDeps(messenger: api);
     repo = deps.messengers!;
     await repo.init();
-    await t.pumpWidget(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: BridgedRoomPage(dependencies: deps, repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp')));
+    await t.pumpWidget(deps.wrap(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'WhatsApp'))));
     await t.pump();
     await t.pump();
   }
@@ -110,7 +110,7 @@ void main() {
     t.view.physicalSize = const Size(420, 900);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
-    await t.pumpWidget(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: BridgedRoomPage(dependencies: deps, repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram')));
+    await t.pumpWidget(deps.wrap(MaterialApp(localizationsDelegates: AppLocalizations.localizationsDelegates, supportedLocales: AppLocalizations.supportedLocales, home: BridgedRoomPage(repo: repo, api: api, chatId: 'chat1', platformName: 'Telegram'))));
     await t.pumpAndSettle();
     expect(find.textContaining('message number 30', findRichText: true).hitTestable(), findsOneWidget);
     expect(repo.takeGoTo('chat1'), isNull, reason: 'only once');

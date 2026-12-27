@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
@@ -14,27 +15,24 @@ import '../../../design/widgets/page_parts.dart';
 import '../../../design/widgets/row_parts.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bot.dart';
-import '../../../shared/app_dependencies.dart';
 import 'studio/theme_studio_screen.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/customization/theme_pack_codec.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/widgets/page_metrics.dart';
+import '../../../data/providers.dart';
 
 /// Discover / apply installable theme packs (builtins + marketplace).
-class ThemesStoreScreen extends StatefulWidget {
+class ThemesStoreScreen extends ConsumerStatefulWidget {
   const ThemesStoreScreen({
     super.key,
-    required this.dependencies,
   });
 
-  final AppDependencies dependencies;
-
   @override
-  State<ThemesStoreScreen> createState() => _ThemesStoreScreenState();
+  ConsumerState<ThemesStoreScreen> createState() => _ThemesStoreScreenState();
 }
 
-class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
+class _ThemesStoreScreenState extends ConsumerState<ThemesStoreScreen> {
   List<MarketListing> _listings = [];
   bool _loading = true;
   String? _error;
@@ -51,7 +49,7 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
       _error = null;
     });
     try {
-      final list = await widget.dependencies.service.fetchMarket(
+      final list = await ref.read(buddyServiceProvider).fetchMarket(
         type: 'theme',
         limit: 50,
       );
@@ -70,17 +68,17 @@ class _ThemesStoreScreenState extends State<ThemesStoreScreen> {
   }
 
   Future<void> _applyBuiltin(ThemePack pack) async {
-    await applyBuiltinThemePack(context, widget.dependencies, pack);
+    await applyBuiltinThemePack(context, pack);
     if (mounted) setState(() {});
   }
 
   Future<void> _installListing(MarketListing listing) async {
-    await installThemeListingAndApply(context, widget.dependencies, listing);
+    await installThemeListingAndApply(context, listing);
     if (mounted) setState(() {});
   }
 
   Future<void> _openStudio() async {
-    await showThemeStudio(context, widget.dependencies);
+    await showThemeStudio(context);
     if (mounted) await _load();
   }
 
@@ -308,7 +306,6 @@ class _ThemePoster extends StatelessWidget {
 /// Applies one of the themes that ship with Decillion.
 Future<void> applyBuiltinThemePack(
   BuildContext context,
-  AppDependencies dependencies,
   ThemePack pack,
 ) async {
   final packs = ThemePackScope.of(context);
@@ -317,7 +314,7 @@ Future<void> applyBuiltinThemePack(
   await packs.applyBuiltin(pack.id);
   // Drop the account-level store apply so login cannot restore it.
   try {
-    await dependencies.service.uninstallActiveTheme();
+    await context.read(buddyServiceProvider).uninstallActiveTheme();
   } catch (_) {}
   messenger.showSnackBar(
     SnackBar(content: Text(l10n.applied(l10n.dataLoose(pack.meta.name)))),
@@ -327,15 +324,14 @@ Future<void> applyBuiltinThemePack(
 /// Installs a theme from the Store and switches to it.
 Future<void> installThemeListingAndApply(
   BuildContext context,
-  AppDependencies dependencies,
   MarketListing listing,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = context.l10n;
   final packs = ThemePackScope.of(context);
   try {
-    await dependencies.service.installThemeListing(listing.id);
-    final active = await dependencies.service.fetchActiveTheme();
+    await context.read(buddyServiceProvider).installThemeListing(listing.id);
+    final active = await context.read(buddyServiceProvider).fetchActiveTheme();
     if (active != null) {
       await packs.syncFromServer(
         next: ThemePackCodec.decode(active.packJson),

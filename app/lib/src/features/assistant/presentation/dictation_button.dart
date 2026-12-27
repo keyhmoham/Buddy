@@ -8,7 +8,6 @@ import 'package:record/record.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 
 /// The composer's microphone. It records 16 kHz mono PCM, sends it as WAV to developer.dictate
@@ -17,11 +16,9 @@ import 'assistant_common.dart';
 class DictationButton extends StatefulWidget {
   const DictationButton({
     super.key,
-    required this.dependencies,
     required this.onText,
     this.style,
   });
-  final AppDependencies dependencies;
   final ValueChanged<String> onText;
   /// Optional chrome so the composer can match attach / send geometry.
   final ButtonStyle? style;
@@ -94,7 +91,6 @@ class _DictationButtonState extends State<DictationButton> {
       if (!mounted) return;
       final out = await runAction(
         context,
-        widget.dependencies,
         'developer',
         'dictate',
         {'audio': base64Encode(wav(pcm, _rate)), 'media_type': 'audio/wav'},

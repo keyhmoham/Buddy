@@ -7,7 +7,7 @@ import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_dialog.dart';
 import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/settings_kit.dart';
-import '../../../shared/app_dependencies.dart';
+import '../../../data/providers.dart';
 
 /// Shared plumbing for the assistant's panels: JSON helpers, a loader that
 /// shows errors in place, and calls that report failures in a snack bar.
@@ -29,7 +29,6 @@ String errorText(Object e) {
 /// Calls an action and reports a failure; null when it failed.
 Future<Map<String, dynamic>?> runAction(
   BuildContext context,
-  AppDependencies deps,
   String namespace,
   String action, [
   Map<String, dynamic> body = const {},
@@ -38,7 +37,7 @@ Future<Map<String, dynamic>?> runAction(
   final messenger = ScaffoldMessenger.maybeOf(context);
   try {
     final out = asJsonMap(
-      await deps.service.invokeAction(namespace, action, body: body),
+      await context.read(buddyServiceProvider).invokeAction(namespace, action, body: body),
     );
     if (done != null) messenger?.showSnackBar(SnackBar(content: Text(done)));
     return out;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../data/services/push_notification_service.dart';
@@ -10,39 +11,37 @@ import '../../../design/widgets/panel_scaffold.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/skeleton.dart';
 import '../../../domain/models/bale_pay.dart';
-import '../../../shared/app_dependencies.dart';
 import 'account_forms.dart';
 import 'account_hub_content.dart';
 import 'bale_pay_panel.dart';
 import 'account_area.dart';
+import '../../../data/providers.dart';
 
 /// Opens one account area as a modal panel.
 Future<void> showAccountPanel(
-        BuildContext context, AppDependencies dependencies, AccountArea area) =>
+        BuildContext context, AccountArea area) =>
     showFloatingPanel(
-        context, AccountPanel(dependencies: dependencies, area: area),
+        context, AccountPanel(area: area),
         maxWidth: area == AccountArea.invitations ? 760 : 1000);
 
 /// One account area (invitations, wallet, usage or account), backed directly
 /// by the platform action contract.
-class AccountPanel extends StatefulWidget {
+class AccountPanel extends ConsumerStatefulWidget {
   const AccountPanel({
     super.key,
-    required this.dependencies,
     required this.area,
     this.embedded = false,
   });
-  final AppDependencies dependencies;
   final AccountArea area;
 
   /// Draw the area in the settings page instead of a modal panel.
   final bool embedded;
 
   @override
-  State<AccountPanel> createState() => _AccountPanelState();
+  ConsumerState<AccountPanel> createState() => _AccountPanelState();
 }
 
-class _AccountPanelState extends State<AccountPanel> {
+class _AccountPanelState extends ConsumerState<AccountPanel> {
   bool loading = false;
   Map<String, dynamic> results = const {};
 
@@ -65,7 +64,7 @@ class _AccountPanelState extends State<AccountPanel> {
       try {
         return MapEntry(
             endpoint.label,
-            await widget.dependencies.service.invokeAction(
+            await ref.read(buddyServiceProvider).invokeAction(
                 endpoint.namespace, endpoint.action,
                 body: endpoint.body, timeout: const Duration(minutes: 3)));
       } catch (error) {
@@ -83,7 +82,7 @@ class _AccountPanelState extends State<AccountPanel> {
   /// The wallet shows the Bale button only once the server says it takes payments.
   /// A failure here never blocks the wallet: the button just does not appear.
   Future<void> loadBalePay() async {
-    final api = widget.dependencies.balePay;
+    final api = ref.read(balePayProvider);
     if (widget.area != AccountArea.wallet || api == null) return;
     BalePayInfo info;
     try {
@@ -95,7 +94,7 @@ class _AccountPanelState extends State<AccountPanel> {
   }
 
   Future<void> buyWithBale() async {
-    final api = widget.dependencies.balePay;
+    final api = ref.read(balePayProvider);
     if (api == null || !balePay.canBuy) return;
     await showBalePayPanel(context, api: api, info: balePay, onCredited: () {
       if (mounted) load();
@@ -111,7 +110,7 @@ class _AccountPanelState extends State<AccountPanel> {
     );
     if (request == null || !mounted) return;
     try {
-      final value = await widget.dependencies.service.invokeAction(
+      final value = await ref.read(buddyServiceProvider).invokeAction(
           endpoint.namespace, endpoint.action,
           body: request, timeout: const Duration(minutes: 10));
       if (!mounted) return;
@@ -128,7 +127,7 @@ class _AccountPanelState extends State<AccountPanel> {
 
   Future<void> setNotifications(bool enabled) async {
     try {
-      final notifications = widget.dependencies.sessionController.notifications;
+      final notifications = ref.read(sessionProvider.notifier).notifications;
       final bool changed;
       if (enabled) {
         changed = await notifications.enable();

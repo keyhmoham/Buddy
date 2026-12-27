@@ -28,7 +28,7 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
 
   @override
   Future<void> _loadMentionable(String spaceId) async {
-    final service = widget.dependencies.service;
+    final service = ref.read(buddyServiceProvider);
     try {
       final out = <Bot>[];
       final assistant = await service.fetchDmAssistant();

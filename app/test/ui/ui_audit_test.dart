@@ -5,8 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:buddy/src/app/app.dart';
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/theme/app_theme.dart';
@@ -36,6 +34,7 @@ import 'package:buddy/src/features/workspace/presentation/widgets/space_memory_t
 import 'package:buddy/src/features/feed/presentation/home_tab_bar.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
 import 'package:buddy/src/features/account/presentation/account_area.dart';
+import '../support/test_app.dart';
 
 Future<void> openProfile(WidgetTester tester, {required bool phone}) async {
   if (phone) {
@@ -71,9 +70,9 @@ void main() {
         .clearAllTestValues();
   });
 
-  AppDependencies deps() {
-    final d = AppDependencies.withService(FakeBuddyService());
-    d.sessionController.setSession(
+  TestApp deps() {
+    final d = TestApp(FakeBuddyService());
+    d.signIn(
       const Session(
         accountId: 'me',
         handle: 'test',
@@ -143,61 +142,55 @@ void main() {
     ),
   );
 
-  final screens = <String, Widget Function(AppDependencies)>{
-    'settings': (d) => SettingsScreen(dependencies: d),
-    'messenger': (d) => MessengerPanel(dependencies: d),
-    'chat_direct': (d) => ChatPage(
-          dependencies: d,
+  final screens = <String, Widget Function()>{
+    'settings': () => SettingsScreen(),
+    'messenger': () => MessengerPanel(),
+    'chat_direct': () => ChatPage(
           chat: FakeBuddyService()
               .chats
               .firstWhere((c) => c.direct && !c.saved && !(c.peer?.isAgent ?? false)),
         ),
-    'chat_agent': (d) => ChatPage(
-          dependencies: d,
+    'chat_agent': () => ChatPage(
           chat: FakeBuddyService()
               .chats
               .firstWhere((c) => c.peer?.isAgent ?? false),
         ),
-    'market': (d) => MarketScreen(dependencies: d),
-    'my_bots': (d) => AgentsScreen(dependencies: d),
-    'market_agents': (d) => MarketScreen(dependencies: d, tab: MarketTab.agents),
-    'themes_store': (d) => ThemesStoreScreen(dependencies: d),
+    'market': () => MarketScreen(),
+    'my_bots': () => AgentsScreen(),
+    'market_agents': () => MarketScreen(tab: MarketTab.agents),
+    'themes_store': () => ThemesStoreScreen(),
     for (final area in AccountArea.values)
-      'account_${area.name}': (d) => AccountPanel(dependencies: d, area: area),
+      'account_${area.name}': () => AccountPanel(area: area),
     // The space's facility tabs, at the left panel's width.
     for (final tab in ['computer', 'memory', 'previews'])
-      'space_$tab': (d) => Scaffold(
+      'space_$tab': () => Scaffold(
         body: Center(
           child: SizedBox(
             width: 210,
             height: 600,
             child: switch (tab) {
               'computer' => SpaceComputerTab(
-                dependencies: d,
                 spaceId: FakeBuddyService.atlasId,
               ),
               'memory' => SpaceMemoryTab(
-                dependencies: d,
                 spaceId: FakeBuddyService.atlasId,
               ),
               _ => SpacePreviewsTab(
-                dependencies: d,
                 spaceId: FakeBuddyService.atlasId,
               ),
             },
           ),
         ),
       ),
-    'space_profile': (d) =>
-        SpaceProfilePage(dependencies: d, spaceId: FakeBuddyService.atlasId),
-    'room_profile': (d) => RoomProfilePage(dependencies: d, roomId: 'a1'),
-    'agent_profile': (d) =>
-        BotProfilePage(dependencies: d, isAgent: true, botId: 'agent-1'),
-    'account_profile': (d) =>
-        AccountProfilePage(dependencies: d, accountId: 'u1-0000-0000'),
-    'routines': (d) => Scaffold(
+    'space_profile': () =>
+        SpaceProfilePage(spaceId: FakeBuddyService.atlasId),
+    'room_profile': () => RoomProfilePage(roomId: 'a1'),
+    'agent_profile': () =>
+        BotProfilePage(isAgent: true, botId: 'agent-1'),
+    'account_profile': () =>
+        AccountProfilePage(accountId: 'u1-0000-0000'),
+    'routines': () => Scaffold(
       body: RoutinesPanel(
-        dependencies: d,
         spaceId: FakeBuddyService.atlasId,
         roomId: 'room-1',
         roomName: 'General',
@@ -263,7 +256,7 @@ void main() {
           size.value,
           '${size.key}_${screen.key}',
           () async {
-            await tester.pumpWidget(host(screen.value(deps())));
+            await tester.pumpWidget(deps().wrap(host(screen.value())));
           },
         );
         expect(errors, isEmpty);
@@ -283,11 +276,9 @@ void main() {
           '${size.key}_$name',
           () async {
             await tester.pumpWidget(
-              BuddyApp(
-                dependencies: AppDependencies.withService(
+              TestApp(
                   service ?? FakeBuddyService(),
-                ),
-              ),
+                ).app,
             );
             await tester.pumpAndSettle();
             await interact?.call();
@@ -313,10 +304,7 @@ void main() {
 
       Future<void> openMessages() async {
         final nav = appNavigatorKey.currentContext!;
-        final deps = tester
-            .widget<BuddyApp>(find.byType(BuddyApp))
-            .dependencies;
-        unawaited(showMessenger(nav, deps));
+        unawaited(showMessenger(nav));
         await tester.pumpAndSettle();
       }
 
@@ -469,9 +457,7 @@ void main() {
         '${size.key}_auth',
         () async {
           await tester.pumpWidget(
-            BuddyApp(
-              dependencies: AppDependencies.withService(FakeBuddyService()),
-            ),
+            TestApp(FakeBuddyService()).app,
           );
           await tester.pumpAndSettle();
         },

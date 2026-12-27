@@ -9,7 +9,7 @@ mixin _ChatPageConversation on _ChatPageBase {
     String replyTo = '',
   }) async {
     try {
-      await _model.send(body, mentions, attachments, replyTo: replyTo);
+      await _does.send(body, mentions, attachments, replyTo: replyTo);
     } catch (e) {
       if (mounted) _say(context.l10n.sendFailed(e));
       rethrow;
@@ -35,7 +35,7 @@ mixin _ChatPageConversation on _ChatPageBase {
   Future<void> _togglePin() async {
     final pin = !chat.pinned;
     try {
-      await _model.pin(pin);
+      await _does.pin(pin);
       if (!mounted) return;
       _say(pin ? context.l10n.pinnedToTheTopOfYour : context.l10n.unpinned);
     } catch (e) {
@@ -69,7 +69,7 @@ mixin _ChatPageConversation on _ChatPageBase {
     );
     if (ok != true) return;
     try {
-      await _model.clear();
+      await _does.clear();
       if (mounted && !widget.embedded) {
         await Navigator.of(context).maybePop();
       }
@@ -103,7 +103,7 @@ mixin _ChatPageConversation on _ChatPageBase {
       if (ok != true) return;
     }
     try {
-      await _model.block(block);
+      await _does.block(block);
     } catch (e) {
       _say(context.l10n.couldNot(block ? 'block' : 'unblock', e));
     }

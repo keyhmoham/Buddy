@@ -15,7 +15,6 @@ import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/post.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../../shared/navigation/app_routes.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../../../shared/widgets/bot_avatar.dart';
@@ -29,9 +28,11 @@ import '../../messengers/presentation/found/network_search.dart';
 import '../../messengers/presentation/row_avatar.dart';
 import '../../workspace/presentation/workspace_entry.dart' as entry;
 import 'explore_market.dart' as store;
+import '../../assistant/presentation/today.dart';
 import 'explore_search.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/customization/app_style.dart';
+import '../../../data/providers.dart';
 import '../../../design/widgets/page_metrics.dart';
 
 class ExploreSection {
@@ -105,11 +106,9 @@ class SearchNetworksRow extends StatelessWidget {
   const SearchNetworksRow({
     required this.query,
     required this.search,
-    required this.dependencies,
   });
   final String query;
   final NetworkSearch search;
-  final AppDependencies dependencies;
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +143,7 @@ class SearchNetworksRow extends StatelessWidget {
               ? () => unawaited(
                   showAppSheet<void>(
                     context,
-                    SourcesSheet(search: search, dependencies: dependencies),
+                    SourcesSheet(search: search),
                   ),
                 )
               : search.submit,
@@ -207,14 +206,12 @@ class HitRow extends StatefulWidget {
   const HitRow({
     required this.hit,
     required this.query,
-    required this.dependencies,
     required this.controller,
     this.onOpenSpace,
   });
 
   final ExploreHit hit;
   final String query;
-  final AppDependencies dependencies;
   final ExploreSearchController controller;
   final ValueChanged<String>? onOpenSpace;
 
@@ -224,7 +221,6 @@ class HitRow extends StatefulWidget {
 
 class _HitRowState extends State<HitRow> {
   ExploreHit get hit => widget.hit;
-  AppDependencies get dependencies => widget.dependencies;
   ExploreSearchController get controller => widget.controller;
   bool _acting = false;
 
@@ -241,7 +237,6 @@ class _HitRowState extends State<HitRow> {
 
   Future<void> _entity(String section) => entry.showExploreEntity(
     context,
-    dependencies,
     section: section,
     title: hit.title,
     id: hit.id,
@@ -251,10 +246,10 @@ class _HitRowState extends State<HitRow> {
     final p = hit.payload;
     switch (hit.kind) {
       case HitKind.chats:
-        if (p is ChatSummary) await AppRoutes.current.openChat(context, dependencies, p);
+        if (p is ChatSummary) await AppRoutes.current.openChat(context, p);
       case HitKind.posts:
         if (p is SocialPost) {
-          await entry.showExplorePost(context, dependencies, p);
+          await entry.showExplorePost(context, p);
         }
       case HitKind.people:
         await _entity('Users');
@@ -272,8 +267,8 @@ class _HitRowState extends State<HitRow> {
       case HitKind.themes:
         await _act();
       case HitKind.tasks:
-        await showTasksPanel(context, dependencies);
-        await controller.today.load();
+        await showTasksPanel(context);
+        await context.read(todayProvider.notifier).load();
     }
   }
 
@@ -285,21 +280,20 @@ class _HitRowState extends State<HitRow> {
       final listing = _listing;
       switch (hit.kind) {
         case HitKind.agents || HitKind.apps when listing != null:
-          if (await store.addListing(context, dependencies, listing)) {
+          if (await store.addListing(context, listing)) {
             controller.markInstalled(listing.botId);
           }
         case HitKind.themes when listing != null:
-          await store.applyListingTheme(context, dependencies, listing);
+          await store.applyListingTheme(context, listing);
         case HitKind.tasks:
           final out = await runAction(
             context,
-            dependencies,
             'proactive',
             'task_start',
             {'id': hit.id},
           );
           if (out != null) {
-            await controller.today.load();
+            await context.read(todayProvider.notifier).load();
             await controller.reload();
           }
         default:

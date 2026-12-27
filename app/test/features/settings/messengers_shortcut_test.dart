@@ -1,4 +1,3 @@
-import 'package:buddy/src/shared/app_dependencies.dart';
 import 'package:buddy/src/core/network/session_store.dart';
 import 'package:buddy/src/design/theme/app_settings.dart';
 import 'package:buddy/src/design/tokens/app_icons.dart';
@@ -11,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../fake_buddy_service.dart';
 import 'package:buddy/src/design/customization/default_theme_packs.dart';
+import '../../support/test_app.dart';
 
 void main() {
   testWidgets('the Messengers shortcut opens that page alone, with a Back that leaves it, on a wide screen too', (tester) async {
@@ -19,24 +19,22 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final d = AppDependencies.withService(FakeBuddyService());
-    d.sessionController.setSession(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
-    await tester.pumpWidget(
-      AppSettingsScope(
+    final d = TestApp(FakeBuddyService());
+    d.signIn(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
+    await tester.pumpWidget(d.wrap(AppSettingsScope(
         controller: AppSettingsController(),
         child: MaterialApp(
           theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
           home: Builder(
             builder: (context) => Scaffold(
               body: TextButton(
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(dependencies: d, openMessengers: true))),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsScreen(openMessengers: true))),
                 child: const Text('open'),
               ),
             ),
           ),
         ),
-      ),
-    );
+      )));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);
@@ -55,20 +53,20 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final d = AppDependencies.withService(FakeBuddyService());
-    d.sessionController.setSession(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
+    final d = TestApp(FakeBuddyService());
+    d.signIn(const Session(accountId: '00000000000000010000000000000001', handle: 'test', token: 'x', privateKey: '', publicKey: '', homeSpaceId: FakeBuddyService.homeId));
     await tester.pumpWidget(
-      AppSettingsScope(
+      d.wrap(AppSettingsScope(
         controller: AppSettingsController(),
         child: MaterialApp(
           theme: AppTheme.fromPack(DefaultThemePacks.defaultPack, Brightness.light, accent: const Color(0xFF8B7BFF)),
           home: Builder(
             builder: (context) => Scaffold(
-              body: TextButton(onPressed: () => openMessengerSettings(context, d), child: const Text('open')),
+              body: TextButton(onPressed: () => openMessengerSettings(context), child: const Text('open')),
             ),
           ),
         ),
-      ),
+      )),
     );
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();

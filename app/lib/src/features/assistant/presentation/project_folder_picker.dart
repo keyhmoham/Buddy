@@ -1,36 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/json_read.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
+import '../../../data/providers.dart';
 
 /// Picks a folder of the current project's computer to attach: browse the
 /// workspace, then attach. Agents always get read and write access, so there
 /// is nothing else to choose.
-class ProjectFolderPicker extends StatefulWidget {
+class ProjectFolderPicker extends ConsumerStatefulWidget {
   const ProjectFolderPicker({
     super.key,
-    required this.dependencies,
     required this.space,
     this.onManage,
   });
 
   /// Opens the page of everything that is shared; not offered from that page.
   final void Function(BuildContext context)? onManage;
-  final AppDependencies dependencies;
 
   /// The project whose computer is browsed (the conversation's own).
   final String space;
 
   @override
-  State<ProjectFolderPicker> createState() => _ProjectFolderPickerState();
+  ConsumerState<ProjectFolderPicker> createState() => _ProjectFolderPickerState();
 }
 
-class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
+class _ProjectFolderPickerState extends ConsumerState<ProjectFolderPicker> {
   String path = '';
   List<String> dirs = const [];
   String note = '';
@@ -51,7 +50,7 @@ class _ProjectFolderPickerState extends State<ProjectFolderPicker> {
     });
     try {
       final out = asJsonMap(
-        await widget.dependencies.service.invokeAction(
+        await ref.read(buddyServiceProvider).invokeAction(
           'spaces',
           'sandbox_files',
           body: {'space': widget.space, 'operation': 'list', 'path': path},

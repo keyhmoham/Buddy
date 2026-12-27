@@ -8,9 +8,9 @@ import '../../../data/services/messenger_api.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/messenger_find.dart';
 import '../../../domain/models/post.dart';
-import '../../../shared/app_dependencies.dart';
+import '../../../data/repositories/messenger_repository.dart';
+import '../../../data/services/buddy_service.dart';
 import '../../../shared/rich_text/rich_post_preview.dart';
-import '../../assistant/presentation/today_controller.dart';
 import '../../messengers/presentation/bridged_summary.dart';
 import '../../messengers/presentation/found/network_search.dart';
 import '../../messengers/presentation/network_mark.dart';
@@ -89,8 +89,8 @@ class ExploreHit {
 /// The Explore page's search state: the text, the scope and the answers,
 /// fetched (debounced) from the same services the Explore panel uses.
 class ExploreSearchController extends ChangeNotifier {
-  ExploreSearchController(this.dependencies, {required this.today}) {
-    final repo = dependencies.messengers, api = dependencies.messengerApi;
+  ExploreSearchController(this._service, {this.messengers, required this.today}) {
+    final repo = messengers, api = messengers?.api;
     if (repo != null && api is MessengerFinder) {
       final finder = api as MessengerFinder;
       network = NetworkSearch(repo, finder)..addListener(notifyListeners);
@@ -131,7 +131,7 @@ class ExploreSearchController extends ChangeNotifier {
     };
     return [
       allChats,
-      if (dependencies.messengers?.hasAccounts ?? false) FindKinds.messages,
+      if (messengers?.hasAccounts ?? false) FindKinds.messages,
       for (final m in order)
         if (offered.contains(m)) m,
     ];
@@ -159,8 +159,13 @@ class ExploreSearchController extends ChangeNotifier {
   /// The person pressed search: the words go to the messengers too.
   void submit() => network?.submit();
 
-  final AppDependencies dependencies;
-  final TodayController today;
+  final BuddyService _service;
+
+  /// The person's messengers; null when this node or build has none.
+  final MessengerRepository? messengers;
+
+  /// The day's tasks, which are searched too.
+  final List<Map<String, dynamic>> Function() today;
 
   /// One more than the page shows of a kind, to know whether there are more.
   static const _perGroup = 4;
@@ -297,7 +302,7 @@ _open || !resting;
   Future<void> _loadInstalled() async {
     if (installedBotIds.isNotEmpty) return;
     try {
-      final mine = await dependencies.service.fetchBots();
+      final mine = await _service.fetchBots();
       installedBotIds = {for (final b in mine) b.id};
     } catch (_) {}
   }
@@ -307,7 +312,7 @@ _open || !resting;
     String q,
     int limit,
   ) async {
-    final service = dependencies.service;
+    final service = _service;
     switch (kind) {
       case HitKind.people:
         final users = await service.searchUsers(q, limit: limit, offset: 0);
@@ -420,7 +425,7 @@ _open || !resting;
             (a ?? '').toLowerCase().contains(needle) ||
             (b ?? '').toLowerCase().contains(needle);
         return [
-          for (final t in today.tasks)
+          for (final t in today())
             if (hit('${t['title']}', '${t['summary']}'))
               ExploreHit(
                 kind: kind,
@@ -447,7 +452,7 @@ _open || !resting;
 
   /// The chats of the person's messengers whose names hold the words, from the list this device already has.
   List<ChatSummary> _messengerChats(String q) {
-    final repo = dependencies.messengers;
+    final repo = messengers;
     if (repo == null) return const [];
     return [
       for (final c in repo.chats)

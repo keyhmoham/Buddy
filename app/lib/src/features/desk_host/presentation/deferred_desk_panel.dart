@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../core/utils/deferred_loader.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../desk/presentation/desk_controller.dart';
 import 'dm_desk_panel.dart' deferred as dm_desk;
 
@@ -16,7 +15,6 @@ Future<void> loadDeskPanel() async => _dmDesk.ensure();
 /// painted — keeps that stack out of the Pulse/chats entry chunk.
 class DeferredDmDeskPanel extends StatefulWidget {
   const DeferredDmDeskPanel({
-    required this.dependencies,
     required this.controller,
     required this.spaceId,
     required this.roomId,
@@ -26,8 +24,6 @@ class DeferredDmDeskPanel extends StatefulWidget {
     this.board = false,
     this.trailing,
   });
-
-  final AppDependencies dependencies;
   final DeskController controller;
   final String spaceId;
   final String roomId;
@@ -67,7 +63,6 @@ class DeferredDmDeskPanelState extends State<DeferredDmDeskPanel> {
       );
     }
     return dm_desk.DmDeskPanel(
-      dependencies: widget.dependencies,
       controller: widget.controller,
       spaceId: widget.spaceId,
       roomId: widget.roomId,

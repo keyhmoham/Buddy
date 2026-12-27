@@ -247,13 +247,11 @@ void main() {
       ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      themedHost(
+    await tester.pumpWidget(fakeDeps().wrap(themedHost(
         DefaultThemePacks.sky,
         false,
-        ThemeStudioScreen(dependencies: fakeDeps()),
-      ),
-    );
+        ThemeStudioScreen(),
+      )));
     await tester.pumpAndSettle();
   }
 

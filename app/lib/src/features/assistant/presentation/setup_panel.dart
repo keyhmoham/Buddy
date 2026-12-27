@@ -9,9 +9,9 @@ import '../../../design/tokens/app_spacing.dart';
 import '../../../design/widgets/quiet_list.dart';
 import '../../../design/widgets/settings_kit.dart';
 import '../../../design/widgets/soft_card.dart';
-import '../../../shared/app_dependencies.dart';
 import 'assistant_common.dart';
 import '../../../design/widgets/corner_clip.dart';
+import '../../../data/providers.dart';
 
 /// The setup checklist: what the person's assistant depends on, each Ready,
 /// Not checked or Needs setup from the node's real answer, with how to fix
@@ -20,11 +20,9 @@ import '../../../design/widgets/corner_clip.dart';
 class SetupPanel extends StatelessWidget {
   const SetupPanel({
     super.key,
-    required this.dependencies,
     this.notifications = '',
     this.embedded = false,
   });
-  final AppDependencies dependencies;
 
   /// Draw the checklist in the settings page instead of its own screen.
   final bool embedded;
@@ -38,7 +36,7 @@ class SetupPanel extends StatelessWidget {
     title: context.l10n.setup,
     embedded: embedded,
     load: () async => asJsonMap(
-      await dependencies.service.invokeAction(
+      await context.read(buddyServiceProvider).invokeAction(
         'proactive',
         'setup_check',
         body: {if (notifications.isNotEmpty) 'notifications': notifications},

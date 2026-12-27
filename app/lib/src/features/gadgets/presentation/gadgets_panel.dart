@@ -4,10 +4,10 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/deferred_loader.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../design/widgets/page_app_bar.dart';
-import '../../../shared/app_dependencies.dart';
 import '../../computer/presentation/preview_view.dart';
 import '../../tools/presentation/elpian_app/elpian_app_view.dart' deferred as elpian_app;
 import '../data/gadgets_api.dart';
+import '../../../data/providers.dart';
 
 /// The App UI view library, loaded on first use (once).
 final _elpianApp = DeferredLoader(() => elpian_app.loadLibrary());
@@ -20,20 +20,17 @@ Future<void> loadGadgetViews() async => _elpianApp.ensure();
 class GadgetView extends StatelessWidget {
   const GadgetView({
     super.key,
-    required this.dependencies,
     required this.gadget,
     this.spaceId = '',
     this.roomId = '',
   });
-
-  final AppDependencies dependencies;
   final GadgetInfo gadget;
   final String spaceId;
   final String roomId;
 
   @override
   Widget build(BuildContext context) {
-    final service = dependencies.service;
+    final service = context.read(buddyServiceProvider);
     final space = gadget.appWide ? spaceId : gadget.spaceId;
     if (!gadget.isApp) {
       return Center(
@@ -137,11 +134,9 @@ class _DeferredElpianAppViewState extends State<_DeferredElpianAppView> {
 }
 
 /// Opens [gadget] as a page of its own, whatever its placement.
-Future<void> openGadgetPage(BuildContext context, AppDependencies dependencies,
-    GadgetInfo gadget,
+Future<void> openGadgetPage(BuildContext context, GadgetInfo gadget,
     {String spaceId = '', String roomId = ''}) {
   final view = GadgetView(
-      dependencies: dependencies,
       gadget: gadget,
       spaceId: spaceId,
       roomId: roomId);
