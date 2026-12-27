@@ -111,6 +111,40 @@ const _tutorials = <String, LoginTutorial>{
     ],
     'Rubika has no official API for personal accounts, so this uses the private protocol its web app uses. Rubika can change it or block accounts that use it.',
   ),
+  'soroush:login': LoginTutorial('Connect a Soroush Plus bot', [
+    'Make a bot with Soroush Plus\'s own bot maker and copy its token (it looks like 123456:ABC-DEF...).',
+    'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
+  ], 'This connects the bot, not your own Soroush Plus chats.'),
+  'rubika:bot': LoginTutorial('Connect a Rubika bot', [
+    'In Rubika, open @BotFather, make a bot and copy its token.',
+    'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.',
+  ], 'This uses Rubika\'s official bot API. It connects the bot, not your own Rubika chats.'),
+  'eitaa:phone': LoginTutorial(
+    'Connect Eitaa',
+    [
+      'Choose the country and type your Eitaa phone number.',
+      'Eitaa sends you a code (look in the Eitaa app too). Type it on the next screen, and then your password, if you set one.',
+    ],
+    'Eitaa has no official API for personal accounts, so this uses the private protocol its web app uses. Eitaa can change it or block accounts that use it.',
+  ),
+  'basalam:login': LoginTutorial('Connect Basalam', [
+    'In Basalam\'s developer panel (developers.basalam.com), make an access token for your own account.',
+    'Allow it to read and write chats and to read your profile (customer.chat.read, customer.chat.write, customer.profile.read).',
+    'Paste it here and press Continue.',
+  ], 'The token opens your Basalam chats: do not share it. You can revoke it in Basalam\'s panel.'),
+  'goftino:login': LoginTutorial('Connect Goftino', [
+    'In your Goftino panel, open the settings and copy the key from the API section.',
+    'Type the email of the operator you answer as. Your messages are sent under that name.',
+  ], 'The key opens all chats of your website, not only yours.'),
+  'gap:login': LoginTutorial('Connect a Gap bot', [
+    'Make a bot in Gap\'s developer center (developer.gap.im) and copy its token.',
+    'Type the bot\'s username and token here. The next screen gives you an address to enter in Gap.',
+  ], 'This connects the bot, not your own Gap chats.'),
+  'gap:address': LoginTutorial('Tell Gap where to deliver', [
+    'Copy the whole address below.',
+    'Open your bot in Gap\'s developer center, paste it as the callback address and save.',
+    'Come back and press Continue, then write to your bot from Gap to try it.',
+  ], 'Keep this address to yourself: whoever has it can put messages into your chats here.'),
   'zulip:login': LoginTutorial('Connect Zulip', [
     'Server is your organization\'s address, for example https://yourorg.zulipchat.com.',
     'Email is the one you sign in with.',

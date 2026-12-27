@@ -134,7 +134,34 @@ class PlatformTraits {
     'rubika': PlatformTraits(
       color: Color(0xFFD81B60),
       short: 'RU',
-      connectHint: 'Use your phone number and the SMS code. Unofficial: Rubika may change this or block accounts that use it.',
+      connectHint:
+          'Use your phone number and the SMS code. Unofficial: Rubika may change this or block accounts that use it.',
+    ),
+    'soroush': PlatformTraits(
+      color: Color(0xFF1E88E5),
+      short: 'SP',
+      connectHint: 'Use a bot token from Soroush Plus. Your own Soroush Plus chats cannot be connected.',
+    ),
+    'eitaa': PlatformTraits(
+      color: Color(0xFFF57C00),
+      short: 'EI',
+      connectHint:
+          'Use your phone number and the code. Unofficial: Eitaa may change this or block accounts that use it.',
+    ),
+    'basalam': PlatformTraits(
+      color: Color(0xFF00A693),
+      short: 'BM',
+      connectHint: 'Use an access token from Basalam\'s developer panel.',
+    ),
+    'goftino': PlatformTraits(
+      color: Color(0xFF5C6BC0),
+      short: 'GO',
+      connectHint: 'Use your Goftino API key and an operator\'s email.',
+    ),
+    'gap': PlatformTraits(
+      color: Color(0xFF26A69A),
+      short: 'GP',
+      connectHint: 'Use a bot token from Gap. Your own Gap chats cannot be connected.',
     ),
     'imessage': PlatformTraits(color: Color(0xFF34C759), short: 'iM', connectHint: ''),
     'googlechat': PlatformTraits(color: Color(0xFF00AC47), short: 'GC', connectHint: ''),
