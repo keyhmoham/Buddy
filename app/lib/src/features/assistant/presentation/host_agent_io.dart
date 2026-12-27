@@ -186,7 +186,8 @@ class HostAgent {
     }
     for (final folder in _folders) {
       final root = await Directory(_expand(folder)).resolveSymbolicLinks();
-      if (real == root || real.startsWith('$root${Platform.pathSeparator}')) {
+      final under = root.endsWith(Platform.pathSeparator) ? root : '$root${Platform.pathSeparator}';
+      if (real == root || real.startsWith(under)) {
         return real;
       }
     }
