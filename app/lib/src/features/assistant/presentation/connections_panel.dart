@@ -64,7 +64,7 @@ class ConnectionsPanel extends StatelessWidget {
         if (hasChannels)
           SettingsGroup(
             caption: context.l10n.telegramSlackTeamsAndSms,
-            footer: bindings.isEmpty && available.isNotEmpty ? context.l10n.talkToYourAgentsAnswerApprovals : null,
+            footer: bindings.isEmpty && available.isNotEmpty ? context.l10n.talkToYourAgentsWhereYouAre : null,
             children: [
               if (available.isEmpty && bindings.isEmpty)
                 SettingsEmpty(
@@ -109,7 +109,7 @@ class ConnectionsPanel extends StatelessWidget {
             caption: context.l10n.onItsOwn,
             footer:
                 '${'${proactive['last_result'] ?? ''}'.isNotEmpty ? context.l10n.lastLookResult('${proactive['last_result']}') : ''}'
-                '${context.l10n.whatYourAssistantDoesAway}',
+                '${context.l10n.whatYourAssistantLooksThrough}',
             children: [
               QuietSwitchTile(
                 icon: AppIcons.sunrise,

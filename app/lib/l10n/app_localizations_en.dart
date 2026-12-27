@@ -792,9 +792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get form => 'Form';
 
   @override
-  String get approval => 'Approval';
-
-  @override
   String get secret => 'Secret';
 
   @override
@@ -997,8 +994,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get letAgentsUsePeopleSOwn => 'Let agents use people\'s own computers?';
 
   @override
-  String get peopleCouldThenConnectTheirComputer =>
-      'People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Every command and write is still decided by the policy and confirmed on the computer, but this reaches outside the project computers. Turn it on only if your organization accepts that.';
+  String get peopleCouldConnectTheirComputer =>
+      'People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Each command and write is asked on that computer first, but this reaches outside the project computers. Turn it on only if your organization accepts that.';
 
   @override
   String get turnOn => 'Turn on';
@@ -1022,8 +1019,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offTheDefaultAgentsStayOn => 'Off (the default). Agents stay on project computers only.';
 
   @override
-  String get peopleConnectTheirOwnGmailAnd =>
-      'People connect their own Gmail and Calendar with this OAuth client. Their agents read for triage and the morning brief, draft replies and ask before sending.';
+  String get peopleConnectTheirGmailAndCalendar =>
+      'People connect their own Gmail and Calendar with this OAuth client. Their agents read for triage and the morning brief, and write and send mail when asked.';
 
   @override
   String get talkingToAFakeGoogleDecillion =>
@@ -1054,8 +1051,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveGoogle => 'Save Google';
 
   @override
-  String get peopleLinkTheirTelegramSlackTeams =>
-      'People link their Telegram, Slack, Teams or phone number in Settings → Connections, then talk to their agents, answer approvals and get their brief there.';
+  String get peopleLinkTheirChatApps =>
+      'People link their Telegram, Slack, Teams or phone number in Settings → Connections, then talk to their agents and get their brief there.';
 
   @override
   String theBotIsSetUpIn(Object app_id) {
@@ -2282,9 +2279,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get citeTheSourceOfEveryFigure => 'Cite the source of every figure you use.';
-
-  @override
-  String get askBeforeAnyActionThatSpends => 'Ask before any action that spends more than 100 credits.';
 
   @override
   String get keepAnswersShortAndLeadWith => 'Keep answers short and lead with the conclusion.';
@@ -3770,9 +3764,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get policy => 'Policy';
-
-  @override
-  String get whatAgentsMayDoAskAbout => 'What agents may do, ask about or never do';
 
   @override
   String get audit => 'Audit';
@@ -6684,9 +6675,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get agentsActions => 'Agents & actions';
 
   @override
-  String get approvals => 'Approvals';
-
-  @override
   String get connections => 'Connections';
 
   @override
@@ -6746,18 +6734,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connectedApps => 'Connected apps';
 
   @override
-  String get safety => 'Safety';
-
-  @override
-  String get agentsAlwaysAskFirstWhenA => 'Agents always ask first when a rule here says so.';
-
-  @override
-  String get confirmSensitiveActions => 'Confirm sensitive actions';
-
-  @override
-  String get askBeforeAnAgentTakesA => 'Ask before an agent takes a sensitive action';
-
-  @override
   String get defaults => 'Defaults';
 
   @override
@@ -6786,15 +6762,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get asia => 'Asia';
-
-  @override
-  String get limits => 'Limits';
-
-  @override
-  String get agentLimits => 'Agent limits';
-
-  @override
-  String get spendingCapsAndAllowedActionDefaults => 'Spending caps and allowed action defaults';
 
   @override
   String get alerts => 'Alerts';
@@ -7253,8 +7220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get telegramSlackTeamsAndSms => 'Telegram, Slack, Teams and SMS';
 
   @override
-  String get talkToYourAgentsAnswerApprovals =>
-      'Talk to your agents, answer approvals and get your brief where you already are.';
+  String get talkToYourAgentsWhereYouAre => 'Talk to your agents and get your brief where you already are.';
 
   @override
   String get sendMeBriefsAndFinishedTasks => 'Send me briefs and finished tasks here';
@@ -8301,10 +8267,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkCopied => 'Link copied';
-
-  @override
-  String get createAProjectAddAgentsAnd =>
-      'Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.';
 
   @override
   String get thisApp2 => 'this app';
@@ -10111,8 +10073,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get whatYourAssistantDoesAway =>
-      'What your assistant does while you are away. It only reads: anything else waits for you.';
+  String get whatYourAssistantLooksThrough =>
+      'What your assistant looks through while you are away. It only suggests: you start what you want.';
 
   @override
   String projectWorkspacePath(Object project, Object path) {

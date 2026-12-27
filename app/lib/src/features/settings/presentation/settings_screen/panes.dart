@@ -206,19 +206,6 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
       case _SettingsPane.agents:
         return [
           SettingsGroup(
-            caption: context.l10n.safety,
-            footer: context.l10n.agentsAlwaysAskFirstWhenA,
-            children: [
-              QuietSwitchTile(
-                icon: AppIcons.clipboardCheck,
-                label: context.l10n.confirmSensitiveActions,
-                subtitle: context.l10n.askBeforeAnAgentTakesA,
-                value: _chosen('tradeConfirmations', true),
-                onChanged: (v) => _choose('tradeConfirmations', v),
-              ),
-            ],
-          ),
-          SettingsGroup(
             caption: context.l10n.defaults,
             children: [
               SettingsChoiceRow<String>(
@@ -245,16 +232,6 @@ mixin _SettingsScreenPanes on _SettingsScreenBase {
                   AppChoice('Other', context.l10n.other),
                 ],
                 onChanged: (v) => _choose('region', v),
-              ),
-            ],
-          ),
-          SettingsGroup(
-            caption: context.l10n.limits,
-            children: [
-              LinkTile(
-                icon: AppIcons.shield,
-                label: context.l10n.agentLimits,
-                subtitle: context.l10n.spendingCapsAndAllowedActionDefaults,
               ),
             ],
           ),

@@ -1580,12 +1580,6 @@ abstract class AppLocalizations {
   /// **'Form'**
   String get form;
 
-  /// No description provided for @approval.
-  ///
-  /// In en, this message translates to:
-  /// **'Approval'**
-  String get approval;
-
   /// No description provided for @secret.
   ///
   /// In en, this message translates to:
@@ -1964,11 +1958,11 @@ abstract class AppLocalizations {
   /// **'Let agents use people\'\'s own computers?'**
   String get letAgentsUsePeopleSOwn;
 
-  /// No description provided for @peopleCouldThenConnectTheirComputer.
+  /// No description provided for @peopleCouldConnectTheirComputer.
   ///
   /// In en, this message translates to:
-  /// **'People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Every command and write is still decided by the policy and confirmed on the computer, but this reaches outside the project computers. Turn it on only if your organization accepts that.'**
-  String get peopleCouldThenConnectTheirComputer;
+  /// **'People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Each command and write is asked on that computer first, but this reaches outside the project computers. Turn it on only if your organization accepts that.'**
+  String get peopleCouldConnectTheirComputer;
 
   /// No description provided for @turnOn.
   ///
@@ -2006,11 +2000,11 @@ abstract class AppLocalizations {
   /// **'Off (the default). Agents stay on project computers only.'**
   String get offTheDefaultAgentsStayOn;
 
-  /// No description provided for @peopleConnectTheirOwnGmailAnd.
+  /// No description provided for @peopleConnectTheirGmailAndCalendar.
   ///
   /// In en, this message translates to:
-  /// **'People connect their own Gmail and Calendar with this OAuth client. Their agents read for triage and the morning brief, draft replies and ask before sending.'**
-  String get peopleConnectTheirOwnGmailAnd;
+  /// **'People connect their own Gmail and Calendar with this OAuth client. Their agents read for triage and the morning brief, and write and send mail when asked.'**
+  String get peopleConnectTheirGmailAndCalendar;
 
   /// No description provided for @talkingToAFakeGoogleDecillion.
   ///
@@ -2066,11 +2060,11 @@ abstract class AppLocalizations {
   /// **'Save Google'**
   String get saveGoogle;
 
-  /// No description provided for @peopleLinkTheirTelegramSlackTeams.
+  /// No description provided for @peopleLinkTheirChatApps.
   ///
   /// In en, this message translates to:
-  /// **'People link their Telegram, Slack, Teams or phone number in Settings → Connections, then talk to their agents, answer approvals and get their brief there.'**
-  String get peopleLinkTheirTelegramSlackTeams;
+  /// **'People link their Telegram, Slack, Teams or phone number in Settings → Connections, then talk to their agents and get their brief there.'**
+  String get peopleLinkTheirChatApps;
 
   /// No description provided for @theBotIsSetUpIn.
   ///
@@ -4291,12 +4285,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cite the source of every figure you use.'**
   String get citeTheSourceOfEveryFigure;
-
-  /// No description provided for @askBeforeAnyActionThatSpends.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask before any action that spends more than 100 credits.'**
-  String get askBeforeAnyActionThatSpends;
 
   /// No description provided for @keepAnswersShortAndLeadWith.
   ///
@@ -7063,12 +7051,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Policy'**
   String get policy;
-
-  /// No description provided for @whatAgentsMayDoAskAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'What agents may do, ask about or never do'**
-  String get whatAgentsMayDoAskAbout;
 
   /// No description provided for @audit.
   ///
@@ -12212,12 +12194,6 @@ abstract class AppLocalizations {
   /// **'Agents & actions'**
   String get agentsActions;
 
-  /// No description provided for @approvals.
-  ///
-  /// In en, this message translates to:
-  /// **'Approvals'**
-  String get approvals;
-
   /// No description provided for @connections.
   ///
   /// In en, this message translates to:
@@ -12332,30 +12308,6 @@ abstract class AppLocalizations {
   /// **'Connected apps'**
   String get connectedApps;
 
-  /// No description provided for @safety.
-  ///
-  /// In en, this message translates to:
-  /// **'Safety'**
-  String get safety;
-
-  /// No description provided for @agentsAlwaysAskFirstWhenA.
-  ///
-  /// In en, this message translates to:
-  /// **'Agents always ask first when a rule here says so.'**
-  String get agentsAlwaysAskFirstWhenA;
-
-  /// No description provided for @confirmSensitiveActions.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm sensitive actions'**
-  String get confirmSensitiveActions;
-
-  /// No description provided for @askBeforeAnAgentTakesA.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask before an agent takes a sensitive action'**
-  String get askBeforeAnAgentTakesA;
-
   /// No description provided for @defaults.
   ///
   /// In en, this message translates to:
@@ -12415,24 +12367,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asia'**
   String get asia;
-
-  /// No description provided for @limits.
-  ///
-  /// In en, this message translates to:
-  /// **'Limits'**
-  String get limits;
-
-  /// No description provided for @agentLimits.
-  ///
-  /// In en, this message translates to:
-  /// **'Agent limits'**
-  String get agentLimits;
-
-  /// No description provided for @spendingCapsAndAllowedActionDefaults.
-  ///
-  /// In en, this message translates to:
-  /// **'Spending caps and allowed action defaults'**
-  String get spendingCapsAndAllowedActionDefaults;
 
   /// No description provided for @alerts.
   ///
@@ -13280,11 +13214,11 @@ abstract class AppLocalizations {
   /// **'Telegram, Slack, Teams and SMS'**
   String get telegramSlackTeamsAndSms;
 
-  /// No description provided for @talkToYourAgentsAnswerApprovals.
+  /// No description provided for @talkToYourAgentsWhereYouAre.
   ///
   /// In en, this message translates to:
-  /// **'Talk to your agents, answer approvals and get your brief where you already are.'**
-  String get talkToYourAgentsAnswerApprovals;
+  /// **'Talk to your agents and get your brief where you already are.'**
+  String get talkToYourAgentsWhereYouAre;
 
   /// No description provided for @sendMeBriefsAndFinishedTasks.
   ///
@@ -15079,12 +15013,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link copied'**
   String get linkCopied;
-
-  /// No description provided for @createAProjectAddAgentsAnd.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.'**
-  String get createAProjectAddAgentsAnd;
 
   /// No description provided for @thisApp2.
   ///
@@ -18272,11 +18200,11 @@ abstract class AppLocalizations {
   /// **'Last look: {result}\n'**
   String lastLookResult(Object result);
 
-  /// No description provided for @whatYourAssistantDoesAway.
+  /// No description provided for @whatYourAssistantLooksThrough.
   ///
   /// In en, this message translates to:
-  /// **'What your assistant does while you are away. It only reads: anything else waits for you.'**
-  String get whatYourAssistantDoesAway;
+  /// **'What your assistant looks through while you are away. It only suggests: you start what you want.'**
+  String get whatYourAssistantLooksThrough;
 
   /// No description provided for @projectWorkspacePath.
   ///

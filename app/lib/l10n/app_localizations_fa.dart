@@ -798,9 +798,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get form => 'فرم';
 
   @override
-  String get approval => 'تأیید';
-
-  @override
   String get secret => 'رمز';
 
   @override
@@ -1004,8 +1001,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get letAgentsUsePeopleSOwn => 'به عامل‌ها اجازه‌ی استفاده از رایانه‌های شخصی افراد داده شود؟';
 
   @override
-  String get peopleCouldThenConnectTheirComputer =>
-      'آنگاه مردم می‌توانند رایانه‌ی خود را از طریق برنامه‌ی دسکتاپ وصل کنند و به عامل‌هایشان اجازه دهند در پوشه‌هایی که به اشتراک می‌گذارند فرمان اجرا و فایل تغییر دهند. هر فرمان و نوشتن همچنان با سیاست تعیین و روی رایانه تأیید می‌شود، اما این دسترسی از رایانه‌های پروژه فراتر می‌رود. فقط اگر سازمان شما این را می‌پذیرد روشنش کنید.';
+  String get peopleCouldConnectTheirComputer =>
+      'آنگاه مردم می‌توانند رایانه‌ی خود را از طریق برنامه‌ی دسکتاپ وصل کنند و به عامل‌هایشان اجازه دهند در پوشه‌هایی که به اشتراک می‌گذارند فرمان اجرا و فایل تغییر دهند. هر فرمان و نوشتن ابتدا روی همان رایانه پرسیده می‌شود، اما این دسترسی از رایانه‌های پروژه فراتر می‌رود. فقط اگر سازمان شما این را می‌پذیرد روشنش کنید.';
 
   @override
   String get turnOn => 'روشن کردن';
@@ -1029,8 +1026,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get offTheDefaultAgentsStayOn => 'خاموش (پیش‌فرض). عامل‌ها فقط روی رایانه‌های پروژه می‌مانند.';
 
   @override
-  String get peopleConnectTheirOwnGmailAnd =>
-      'مردم Gmail و تقویم خودشان را با این کلاینت OAuth وصل می‌کنند. عامل‌هایشان برای اولویت‌بندی و خلاصه‌ی صبحگاهی می‌خوانند، پاسخ پیش‌نویس می‌کنند و پیش از ارسال می‌پرسند.';
+  String get peopleConnectTheirGmailAndCalendar =>
+      'مردم Gmail و تقویم خودشان را با این کلاینت OAuth وصل می‌کنند. عامل‌هایشان برای اولویت‌بندی و خلاصه‌ی صبحگاهی می‌خوانند و وقتی از آن‌ها خواسته شود ایمیل می‌نویسند و می‌فرستند.';
 
   @override
   String get talkingToAFakeGoogleDecillion =>
@@ -1061,8 +1058,8 @@ class AppLocalizationsFa extends AppLocalizations {
   String get saveGoogle => 'ذخیره‌ی گوگل';
 
   @override
-  String get peopleLinkTheirTelegramSlackTeams =>
-      'مردم تلگرام، اسلک، تیمز یا شماره‌ی تلفن خود را در «تنظیمات ← اتصال‌ها» وصل می‌کنند و سپس همان‌جا با عامل‌هایشان گفتگو می‌کنند، به تأییدها پاسخ می‌دهند و خلاصه‌ی خود را می‌گیرند.';
+  String get peopleLinkTheirChatApps =>
+      'مردم تلگرام، اسلک، تیمز یا شماره‌ی تلفن خود را در «تنظیمات ← اتصال‌ها» وصل می‌کنند و سپس همان‌جا با عامل‌هایشان گفتگو می‌کنند و خلاصه‌ی خود را می‌گیرند.';
 
   @override
   String theBotIsSetUpIn(Object app_id) {
@@ -2330,9 +2327,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get citeTheSourceOfEveryFigure => 'منبع هر رقمی را که استفاده می‌کنید ذکر کنید.';
-
-  @override
-  String get askBeforeAnyActionThatSpends => 'پیش از هر کنشی که بیش از ۱۰۰ اعتبار خرج می‌کند بپرس.';
 
   @override
   String get keepAnswersShortAndLeadWith => 'پاسخ‌ها را کوتاه نگه دار و با نتیجه شروع کن.';
@@ -3889,9 +3883,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get policy => 'سیاست';
-
-  @override
-  String get whatAgentsMayDoAskAbout => 'آنچه عامل‌ها می‌توانند انجام دهند، درباره‌ی آن بپرسند یا هرگز انجام ندهند';
 
   @override
   String get audit => 'ممیزی';
@@ -6880,9 +6871,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get agentsActions => 'عامل‌ها و کنش‌ها';
 
   @override
-  String get approvals => 'تأییدها';
-
-  @override
   String get connections => 'اتصال‌ها';
 
   @override
@@ -6942,18 +6930,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get connectedApps => 'برنامه‌های متصل';
 
   @override
-  String get safety => 'ایمنی';
-
-  @override
-  String get agentsAlwaysAskFirstWhenA => 'وقتی یک قاعده‌ی اینجا بگوید، عامل‌ها همیشه ابتدا می‌پرسند.';
-
-  @override
-  String get confirmSensitiveActions => 'تأیید کنش‌های حساس';
-
-  @override
-  String get askBeforeAnAgentTakesA => 'پیش از اینکه عامل کنش حساسی انجام دهد بپرس';
-
-  @override
   String get defaults => 'پیش‌فرض‌ها';
 
   @override
@@ -6982,15 +6958,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get asia => 'آسیا';
-
-  @override
-  String get limits => 'محدودیت‌ها';
-
-  @override
-  String get agentLimits => 'محدودیت‌های عامل';
-
-  @override
-  String get spendingCapsAndAllowedActionDefaults => 'سقف هزینه و پیش‌فرض‌های کنش‌های مجاز';
 
   @override
   String get alerts => 'هشدارها';
@@ -7460,8 +7427,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get telegramSlackTeamsAndSms => 'تلگرام، اسلک، تیمز و پیامک';
 
   @override
-  String get talkToYourAgentsAnswerApprovals =>
-      'با عامل‌هایتان گفتگو کنید، به تأییدها پاسخ دهید و خلاصه‌تان را همان‌جا که هستید بگیرید.';
+  String get talkToYourAgentsWhereYouAre => 'با عامل‌هایتان گفتگو کنید و خلاصه‌تان را همان‌جا که هستید بگیرید.';
 
   @override
   String get sendMeBriefsAndFinishedTasks => 'خلاصه‌ها و وظایف انجام‌شده را همین‌جا برایم بفرست';
@@ -8533,10 +8499,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get linkCopied => 'پیوند کپی شد';
-
-  @override
-  String get createAProjectAddAgentsAnd =>
-      'یک پروژه بسازید، عامل‌ها و برنامه‌ها را اضافه کنید و در اتاق‌ها و گفتگوها کار کنید. دستیار شخصی Decillion شما گفتگوی مخصوص خودش را دارد. افراد را دعوت کنید، فایل‌ها را به اشتراک بگذارید و بگذارید عامل‌ها با تأیید شما پژوهش و کارهای روتین را انجام دهند.';
 
   @override
   String get thisApp2 => 'این برنامه';
@@ -10377,8 +10339,8 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get whatYourAssistantDoesAway =>
-      'کارهایی که دستیارتان در نبود شما انجام می‌دهد. فقط می‌خواند: هر کار دیگری منتظر شما می‌ماند.';
+  String get whatYourAssistantLooksThrough =>
+      'چیزهایی که دستیارتان در نبود شما مرور می‌کند. فقط پیشنهاد می‌دهد: آنچه را می‌خواهید خودتان شروع می‌کنید.';
 
   @override
   String projectWorkspacePath(Object project, Object path) {

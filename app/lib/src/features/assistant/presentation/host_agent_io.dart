@@ -12,11 +12,9 @@ import 'assistant_common.dart';
 /// Asks the person on this device before a change to their computer.
 typedef HostConfirm = Future<bool> Function(String tool, String summary);
 
-/// Runs the person's agents' calls on this computer. Every call already
-/// passed the node's policy (which by default asks before anything that
-/// changes the computer); here each path is checked again against the shared
-/// folders with links resolved, and commands and writes are confirmed on the
-/// desktop itself.
+/// Runs the person's agents' calls on this computer: each path is checked
+/// against the shared folders with links resolved, and commands and writes are
+/// confirmed on the desktop itself.
 class HostAgent {
   HostAgent(this._service, {required this.confirm});
   final BuddyService _service;

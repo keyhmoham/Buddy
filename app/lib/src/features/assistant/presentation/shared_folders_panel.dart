@@ -25,8 +25,7 @@ final hostAgentProvider = Provider<HostAgent>(
   (ref) => HostAgent(ref.watch(buddyServiceProvider), confirm: _confirmOnDesktop),
 );
 
-/// Every command and write is confirmed on the desktop itself, on top of
-/// the node's own policy.
+/// Every command and write is confirmed on the desktop itself.
 Future<bool> _confirmOnDesktop(String tool, String summary) async {
   final context = appNavigatorKey.currentContext;
   if (context == null) return false;

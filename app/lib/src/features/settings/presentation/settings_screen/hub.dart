@@ -118,7 +118,7 @@ mixin _SettingsScreenHub on _SettingsScreenBase {
             _SettingsPane.agents,
             context.l10n.agentsActions,
             AppIcons.bot,
-            inlineText(context, 'Confirmations and limits', 'تأییدها و محدودیت‌ها'),
+            inlineText(context, 'Currency and region', 'واحد پول و منطقه'),
           ),
           if (embedded && widget.onOpenDeveloper != null)
             QuietTile(

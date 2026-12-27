@@ -65,7 +65,7 @@ class _HostAccessAdminState extends AdminSettingsFormState<_HostAccessAdmin> {
         context: context,
         builder: (context) => AlertDialog(
           title: AdminText(context.l10n.letAgentsUsePeopleSOwn),
-          content: AdminText(context.l10n.peopleCouldThenConnectTheirComputer),
+          content: AdminText(context.l10n.peopleCouldConnectTheirComputer),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: AdminText(context.l10n.cancel)),
             FilledButton(onPressed: () => Navigator.pop(context, true), child: AdminText(context.l10n.turnOn)),
@@ -140,7 +140,7 @@ class _GoogleAdminState extends AdminSettingsFormState<_GoogleAdmin> {
   Widget body(Map<String, dynamic> d) => AdminSectionCard(
     title: 'Google',
     icon: AppIcons.mail,
-    subtitle: context.l10n.peopleConnectTheirOwnGmailAnd,
+    subtitle: context.l10n.peopleConnectTheirGmailAndCalendar,
     trailing: enabled ? const AdminStatusPill('live') : const AdminStatusPill('disabled'),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

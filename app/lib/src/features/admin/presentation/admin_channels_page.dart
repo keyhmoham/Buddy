@@ -86,7 +86,7 @@ class _ChannelsAdminState extends AdminSettingsFormState<ChannelsAdmin> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AdminText(
-          context.l10n.peopleLinkTheirTelegramSlackTeams,
+          context.l10n.peopleLinkTheirChatApps,
           style: TextStyle(
             fontSize: context.text.label,
             height: 1.35,

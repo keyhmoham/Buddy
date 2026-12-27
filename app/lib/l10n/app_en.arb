@@ -352,7 +352,6 @@
   "question": "Question",
   "choices": "Choices",
   "form": "Form",
-  "approval": "Approval",
   "secret": "Secret",
   "handover": "Handover",
   "suggestion": "Suggestion",
@@ -446,7 +445,7 @@
   "creditsImage": "Credits / image",
   "copied": "Copied",
   "letAgentsUsePeopleSOwn": "Let agents use people''s own computers?",
-  "peopleCouldThenConnectTheirComputer": "People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Every command and write is still decided by the policy and confirmed on the computer, but this reaches outside the project computers. Turn it on only if your organization accepts that.",
+  "peopleCouldConnectTheirComputer": "People could then connect their computer through the desktop app and let their agents run commands and change files in folders they share there. Each command and write is asked on that computer first, but this reaches outside the project computers. Turn it on only if your organization accepts that.",
   "turnOn": "Turn on",
   "hostAccess": "Host access",
   "byDefaultAgentsWorkOnlyOn": "By default agents work only on project computers. Letting them reach people’s own computers through the desktop app is the highest access this node can give.",
@@ -458,7 +457,7 @@
     }
   },
   "offTheDefaultAgentsStayOn": "Off (the default). Agents stay on project computers only.",
-  "peopleConnectTheirOwnGmailAnd": "People connect their own Gmail and Calendar with this OAuth client. Their agents read for triage and the morning brief, draft replies and ask before sending.",
+  "peopleConnectTheirGmailAndCalendar": "People connect their own Gmail and Calendar with this OAuth client. Their agents read for triage and the morning brief, and write and send mail when asked.",
   "talkingToAFakeGoogleDecillion": "Talking to a fake Google (DECILLION_FAKE_GOOGLE_URL): for development only.",
   "authorizedRedirectUriAddItTo": "Authorized redirect URI (add it to the OAuth client)",
   "scopes": "Scopes",
@@ -468,7 +467,7 @@
   "clientId2": "Client ID",
   "savedLeaveEmptyToKeepIt": "Saved. Leave empty to keep it.",
   "saveGoogle": "Save Google",
-  "peopleLinkTheirTelegramSlackTeams": "People link their Telegram, Slack, Teams or phone number in Settings → Connections, then talk to their agents, answer approvals and get their brief there.",
+  "peopleLinkTheirChatApps": "People link their Telegram, Slack, Teams or phone number in Settings → Connections, then talk to their agents and get their brief there.",
   "theBotIsSetUpIn": "The bot @{app_id} is set up in the node''s environment.",
   "@theBotIsSetUpIn": {
     "placeholders": {
@@ -1072,7 +1071,6 @@
   },
   "alwaysAnswerInTheUserS": "Always answer in the user’s language.",
   "citeTheSourceOfEveryFigure": "Cite the source of every figure you use.",
-  "askBeforeAnyActionThatSpends": "Ask before any action that spends more than 100 credits.",
   "keepAnswersShortAndLeadWith": "Keep answers short and lead with the conclusion.",
   "tooLongShortenToCharactersTo": "Too long: shorten to {limit} characters to save",
   "@tooLongShortenToCharactersTo": {
@@ -1827,7 +1825,6 @@
   "siteEmailsAndWording": "Site emails and wording",
   "governance": "Governance",
   "policy": "Policy",
-  "whatAgentsMayDoAskAbout": "What agents may do, ask about or never do",
   "audit": "Audit",
   "everyAgentActionWhoStartedIt": "Every agent action, who started it and why",
   "agentsOnPeopleSOwnComputers": "Agents on people''s own computers (off by default)",
@@ -3520,7 +3517,6 @@
     }
   },
   "agentsActions": "Agents & actions",
-  "approvals": "Approvals",
   "connections": "Connections",
   "servicesAppsAndWallets": "Services, apps and wallets",
   "whatsappTelegramSignalAndMore": "WhatsApp, Telegram, Signal and more",
@@ -3546,10 +3542,6 @@
   "reduceMotion": "Reduce motion",
   "compactNumbers": "Compact numbers",
   "connectedApps": "Connected apps",
-  "safety": "Safety",
-  "agentsAlwaysAskFirstWhenA": "Agents always ask first when a rule here says so.",
-  "confirmSensitiveActions": "Confirm sensitive actions",
-  "askBeforeAnAgentTakesA": "Ask before an agent takes a sensitive action",
   "defaults": "Defaults",
   "currency": "Currency",
   "usd": "USD $",
@@ -3560,9 +3552,6 @@
   "unitedStates": "United States",
   "europe": "Europe",
   "asia": "Asia",
-  "limits": "Limits",
-  "agentLimits": "Agent limits",
-  "spendingCapsAndAllowedActionDefaults": "Spending caps and allowed action defaults",
   "alerts": "Alerts",
   "agentAndWorkspaceAlerts": "Agent and workspace alerts",
   "updatesFromAgentsAndSharedWorkspaces": "Updates from agents and shared workspaces",
@@ -3789,7 +3778,7 @@
   "gmailCalendarAndOtherAccounts": "Gmail, Calendar and other accounts",
   "accountsAreAppsAddGoogleOr": "Accounts are apps: add Google (or another app) to a project from its Apps, and connect your own account there. Connecting Google adds it to your home project.",
   "telegramSlackTeamsAndSms": "Telegram, Slack, Teams and SMS",
-  "talkToYourAgentsAnswerApprovals": "Talk to your agents, answer approvals and get your brief where you already are.",
+  "talkToYourAgentsWhereYouAre": "Talk to your agents and get your brief where you already are.",
   "sendMeBriefsAndFinishedTasks": "Send me briefs and finished tasks here",
   "unlink": "Unlink {provider}",
   "@unlink": {
@@ -4449,7 +4438,6 @@
   "opensInTheApp": "Opens in the app",
   "asleepWakesWhenOpened": "Asleep · wakes when opened",
   "linkCopied": "Link copied",
-  "createAProjectAddAgentsAnd": "Create a project, add agents and apps, and work in rooms and chats. Your personal Decillion assistant has a chat of its own. Invite people, share files, and let agents handle research and routine work with your approval.",
   "thisApp2": "this app",
   "connectYourAccount2": "Connect your {account} account",
   "@connectYourAccount2": {
@@ -5497,7 +5485,7 @@
       "result": {}
     }
   },
-  "whatYourAssistantDoesAway": "What your assistant does while you are away. It only reads: anything else waits for you.",
+  "whatYourAssistantLooksThrough": "What your assistant looks through while you are away. It only suggests: you start what you want.",
   "projectWorkspacePath": "{project} · /workspace/{path}",
   "@projectWorkspacePath": {
     "placeholders": {
