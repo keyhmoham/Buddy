@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:record/record.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
 import 'assistant_common.dart';
@@ -48,14 +49,10 @@ class _DictationButtonState extends State<DictationButton> {
   }
 
   Future<void> _start() async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final messenger = context.messenger;
     try {
       if (!await _recorder.hasPermission()) {
-        messenger?.showSnackBar(
-          SnackBar(
-            content: Text(appL10n.allowTheMicrophoneForBuddyTo),
-          ),
-        );
+        messenger(appL10n.allowTheMicrophoneForBuddyTo);
         return;
       }
       _pcm.clear();
@@ -70,7 +67,7 @@ class _DictationButtonState extends State<DictationButton> {
       _cap = Timer(_limit, _stop);
       setState(() => state = _State.recording);
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(errorText(e))));
+      messenger(errorText(e));
     }
   }
 

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/feed_post.dart';
 import '../../../domain/models/post.dart';
@@ -94,7 +95,7 @@ class FollowingFeedNotifier extends Notifier<FollowingFeed> {
       final (followed, spaces, mine) = await (
         _service.fetchFeed(following: true, limit: pageSize),
         _service.fetchSpacesFeed(limit: pageSize),
-        _service.fetchSpaces(),
+        ref.read(mySpacesProvider.future),
       ).wait;
       if (!ref.mounted) return;
       state = FollowingFeed(

@@ -19,7 +19,7 @@ mixin _$OpenWorkspace implements DiagnosticableTreeMixin {
  ConversationAt? get talk;/// The agents and apps that are in the space.
  List<Bot> get spaceBots;/// Which apps of the space each person connects with an own account, and
 /// whether this person has, by bot.
- Map<String, ({String auth, bool connected, String name})> get connections;
+ SpaceConnections get connections;
 /// Create a copy of OpenWorkspace
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -56,7 +56,7 @@ abstract mixin class $OpenWorkspaceCopyWith<$Res>  {
   factory $OpenWorkspaceCopyWith(OpenWorkspace value, $Res Function(OpenWorkspace) _then) = _$OpenWorkspaceCopyWithImpl;
 @useResult
 $Res call({
- String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, Map<String, ({String auth, bool connected, String name})> connections
+ String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, SpaceConnections connections
 });
 
 
@@ -81,7 +81,7 @@ as Workspace?,rooms: null == rooms ? _self.rooms : rooms // ignore: cast_nullabl
 as List<WorkspaceRoom>,talk: freezed == talk ? _self.talk : talk // ignore: cast_nullable_to_non_nullable
 as ConversationAt?,spaceBots: null == spaceBots ? _self.spaceBots : spaceBots // ignore: cast_nullable_to_non_nullable
 as List<Bot>,connections: null == connections ? _self.connections : connections // ignore: cast_nullable_to_non_nullable
-as Map<String, ({String auth, bool connected, String name})>,
+as SpaceConnections,
   ));
 }
 
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  SpaceConnections connections)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OpenWorkspace() when $default != null:
 return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections);case _:
@@ -187,7 +187,7 @@ return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  SpaceConnections connections)  $default,) {final _that = this;
 switch (_that) {
 case _OpenWorkspace():
 return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections);case _:
@@ -207,7 +207,7 @@ return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  Map<String, ({String auth, bool connected, String name})> connections)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  Workspace? space,  List<WorkspaceRoom> rooms,  ConversationAt? talk,  List<Bot> spaceBots,  SpaceConnections connections)?  $default,) {final _that = this;
 switch (_that) {
 case _OpenWorkspace() when $default != null:
 return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_that.connections);case _:
@@ -222,7 +222,7 @@ return $default(_that.name,_that.space,_that.rooms,_that.talk,_that.spaceBots,_t
 
 
 class _OpenWorkspace extends OpenWorkspace with DiagnosticableTreeMixin {
-  const _OpenWorkspace({required this.name, this.space, final  List<WorkspaceRoom> rooms = const [], this.talk, final  List<Bot> spaceBots = const [], final  Map<String, ({String auth, bool connected, String name})> connections = const {}}): _rooms = rooms,_spaceBots = spaceBots,_connections = connections,super._();
+  const _OpenWorkspace({required this.name, this.space, final  List<WorkspaceRoom> rooms = const [], this.talk, final  List<Bot> spaceBots = const [], final  SpaceConnections connections = const {}}): _rooms = rooms,_spaceBots = spaceBots,_connections = connections,super._();
   
 
 /// The name to show until [space] is known.
@@ -248,10 +248,10 @@ class _OpenWorkspace extends OpenWorkspace with DiagnosticableTreeMixin {
 
 /// Which apps of the space each person connects with an own account, and
 /// whether this person has, by bot.
- final  Map<String, ({String auth, bool connected, String name})> _connections;
+ final  SpaceConnections _connections;
 /// Which apps of the space each person connects with an own account, and
 /// whether this person has, by bot.
-@override@JsonKey() Map<String, ({String auth, bool connected, String name})> get connections {
+@override@JsonKey() SpaceConnections get connections {
   if (_connections is EqualUnmodifiableMapView) return _connections;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableMapView(_connections);
@@ -294,7 +294,7 @@ abstract mixin class _$OpenWorkspaceCopyWith<$Res> implements $OpenWorkspaceCopy
   factory _$OpenWorkspaceCopyWith(_OpenWorkspace value, $Res Function(_OpenWorkspace) _then) = __$OpenWorkspaceCopyWithImpl;
 @override @useResult
 $Res call({
- String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, Map<String, ({String auth, bool connected, String name})> connections
+ String name, Workspace? space, List<WorkspaceRoom> rooms, ConversationAt? talk, List<Bot> spaceBots, SpaceConnections connections
 });
 
 
@@ -319,7 +319,7 @@ as Workspace?,rooms: null == rooms ? _self._rooms : rooms // ignore: cast_nullab
 as List<WorkspaceRoom>,talk: freezed == talk ? _self.talk : talk // ignore: cast_nullable_to_non_nullable
 as ConversationAt?,spaceBots: null == spaceBots ? _self._spaceBots : spaceBots // ignore: cast_nullable_to_non_nullable
 as List<Bot>,connections: null == connections ? _self._connections : connections // ignore: cast_nullable_to_non_nullable
-as Map<String, ({String auth, bool connected, String name})>,
+as SpaceConnections,
   ));
 }
 

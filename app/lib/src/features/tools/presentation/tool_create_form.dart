@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -269,8 +270,7 @@ class _ToolFormState extends State<_ToolForm> {
         onSubmit: () {
           final problem = _problem();
           if (problem != null) {
-            ScaffoldMessenger.maybeOf(context)
-                ?.showSnackBar(SnackBar(content: Text(problem)));
+            context.showMessage(problem);
             return;
           }
           final initial = widget.initial;

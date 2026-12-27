@@ -39,7 +39,7 @@ abstract class OpenWorkspace with _$OpenWorkspace {
 
     /// Which apps of the space each person connects with an own account, and
     /// whether this person has, by bot.
-    @Default({}) Map<String, ({String auth, bool connected, String name})> connections,
+    @Default({}) SpaceConnections connections,
   }) = _OpenWorkspace;
 
   const OpenWorkspace._();
@@ -66,6 +66,7 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
 
   final WorkspaceAt _at;
   final List<LiveReader> _readers = [];
+  List<ProviderSubscription<Object?>> _helpers = const [];
 
   /// The thread each room was left on.
   final Map<String, RoomThread> _threads = {};
@@ -112,7 +113,6 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
     if (!ref.mounted || state.spaceId != space.id) return;
     final open = state.rooms.where((r) => roomId.isNotEmpty ? r.id == roomId : r.name == room).firstOrNull;
     if (open != null && state.talk == null) openRoom(open.name);
-    await loadSpaceBots();
   }
 
   void _silence() {
@@ -120,6 +120,10 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
       r.close();
     }
     _readers.clear();
+    for (final h in _helpers) {
+      h.close();
+    }
+    _helpers = const [];
   }
 
   /// Hears of what changes around the conversation.
@@ -131,8 +135,18 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
     _readers.addAll([
       reader(const {'space'}, loadSpace),
       reader(const {'rooms'}, loadRooms),
-      reader(const {'members'}, loadSpaceBots),
     ]);
+    _helpers = [
+      ref.listen<AsyncValue<List<Bot>>>(spaceBotsProvider(space), fireImmediately: true, (_, now) {
+        if (now.value case final bots?) {
+          ToolAvatar.remember({for (final b in bots) b.id: b.avatar});
+          state = state.copyWith(spaceBots: bots);
+        }
+      }),
+      ref.listen<AsyncValue<SpaceConnections>>(spaceConnectionsProvider(space), fireImmediately: true, (_, now) {
+        if (now.value case final connections?) state = state.copyWith(connections: connections);
+      }),
+    ];
   }
 
   /// Reads something of the space on screen and puts it there, unless another
@@ -155,13 +169,11 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
 
   Future<void> loadRooms() => _put(_service.fetchRoomsForSpace, (rooms) => state.copyWith(rooms: rooms));
 
-  Future<void> loadSpaceBots() async {
-    await _put(_service.fetchSpaceBots, (bots) {
-      ToolAvatar.remember({for (final b in bots) b.id: b.avatar});
-      return state.copyWith(spaceBots: bots);
-    });
-    await _put(_service.toolConnections, (links) => state.copyWith(connections: links));
-  }
+  /// An agent or an app came, went or was connected here: the node says so
+  /// too, a moment later.
+  void helpersChanged() => ref
+    ..invalidate(spaceBotsProvider(state.spaceId))
+    ..invalidate(spaceConnectionsProvider(state.spaceId));
 
   // ---- what the person does ----
 
@@ -201,12 +213,12 @@ class WorkspaceNotifier extends Notifier<OpenWorkspace> {
 
   Future<void> addBot(Bot bot) async {
     await _service.addBotToSpace(state.spaceId, bot.id);
-    await loadSpaceBots();
+    helpersChanged();
   }
 
   Future<void> removeBot(Bot bot) async {
     await _service.removeBotFromSpace(state.spaceId, bot.id);
-    await loadSpaceBots();
+    helpersChanged();
   }
 
   Future<void> createRoom({

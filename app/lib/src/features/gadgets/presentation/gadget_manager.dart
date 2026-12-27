@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
 import '../../../design/theme/theme_chrome.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -94,13 +95,12 @@ class _GadgetManagerState extends ConsumerState<GadgetManager> {
   }
 
   Future<void> _remove(GadgetInfo p) async {
-    final messenger = ScaffoldMessenger.maybeOf(widget.hostContext);
+    final messenger = widget.hostContext.messenger;
     try {
       await _notifier.remove(p.id);
-      messenger?.showSnackBar(SnackBar(content: Text('${p.name} removed')));
+      messenger('${p.name} removed');
     } catch (e) {
-      messenger?.showSnackBar(
-          SnackBar(content: Text(appL10n.couldNotRemove(p.name, e))));
+      messenger(appL10n.couldNotRemove(p.name, e));
     }
   }
 

@@ -15,31 +15,7 @@ mixin _BridgedRoomPageAgents on _BridgedRoomPageBase {
   /// The twin room became known: the agents that can be mentioned are the ones in it.
   void _agentChanged() {
     if (!mounted) return;
-    final a = _agent;
-    // A chat that runs on the device is never seen by the node, so it cannot run a mention: the @ list stays empty there
-    // rather than let "@agent …" go to the network as plain text.
-    if (a != null && a.hasDesk && _botsFor != a.spaceId && !isLocalChat(widget.chatId)) {
-      _botsFor = a.spaceId;
-      unawaited(_loadMentionable(a.spaceId));
-      unawaited(_loadLibrary(a.spaceId));
-    }
     setState(() {});
-  }
-
-  @override
-  Future<void> _loadMentionable(String spaceId) async {
-    final service = ref.read(buddyServiceProvider);
-    try {
-      final out = <Bot>[];
-      final assistant = await service.fetchDmAssistant();
-      if (assistant != null) out.add(assistant);
-      for (final b in await service.fetchSpaceBots(spaceId)) {
-        if (b.isAgent && !out.any((o) => o.id == b.id || o.accountId == b.accountId)) out.add(b);
-      }
-      if (mounted) setState(() => _mentionable = out);
-    } catch (_) {
-      // Without them the @ button says there are none; the chat itself works.
-    }
   }
 
   void _prefetch(List<BridgedMessage> msgs, BridgedChat chat) {

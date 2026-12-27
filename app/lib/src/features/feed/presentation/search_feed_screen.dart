@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
-import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/customization/feature_slots.dart';
 import '../../../design/customization/props/color_props.dart';
@@ -115,10 +115,6 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
   String _draft = '';
   int _drafts = 0;
 
-  ChatSummary? _buddyChat;
-  Object? _buddyError;
-  bool _buddyLoading = true;
-
   @override
   void initState() {
     super.initState();
@@ -134,26 +130,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
       today: () => ref.read(todayProvider).tasks,
     )..addListener(_onSearchChanged);
     widget.assistantAsks?.addListener(_onAssistantAsked);
-    unawaited(_loadBuddy());
     motion.forward();
-  }
-
-  Future<void> _loadBuddy() async {
-    try {
-      final chat = await ref.read(buddyServiceProvider).openSaved();
-      if (!mounted) return;
-      setState(() {
-        _buddyChat = chat;
-        _buddyLoading = false;
-        _buddyError = null;
-      });
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _buddyError = e;
-        _buddyLoading = false;
-      });
-    }
   }
 
   /// Opens the workspace called [name] once the feed's panels have left.
@@ -232,18 +209,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
     if (_assistantOpen) return;
     _assistantOpen = true;
     try {
-      if (_buddyChat == null) {
-        setState(() {
-          _buddyLoading = true;
-          _buddyError = null;
-        });
-        await _loadBuddy();
-        if (!mounted) return;
-        if (_buddyChat == null) {
-          context.showMessage(context.l10n.couldNotOpenDecillionAssistant3('$_buddyError'));
-          return;
-        }
-      }
+      if (await openAssistantChat(context) == null || !mounted) return;
       await showAppSheet<void>(
         context,
         Builder(
@@ -372,11 +338,13 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
     double topInset = 0,
     VoidCallback? onBack,
     String initialDraft = '',
-  }) {
-    if (_buddyLoading) {
+  }) => Consumer(builder: (context, ref, _) {
+    final read = ref.watch(assistantChatProvider);
+    final chat = read.value;
+    if (chat == null && read.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_buddyChat == null) {
+    if (chat == null) {
       return Center(
         child: Padding(
           padding: context.insets(const EdgeInsets.all(24)),
@@ -384,22 +352,12 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                _buddyError == null
-                    ? context.l10n.couldNotOpenDecillionAssistant2
-                    : context.l10n.couldNotOpenDecillionAssistant3(
-                        '$_buddyError',
-                      ),
+                context.l10n.couldNotOpenDecillionAssistant3('${read.error}'),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: context.space(12)),
               FilledButton(
-                onPressed: () {
-                  setState(() {
-                    _buddyLoading = true;
-                    _buddyError = null;
-                  });
-                  unawaited(_loadBuddy());
-                },
+                onPressed: () => ref.invalidate(assistantChatProvider),
                 child: Text(context.l10n.retry),
               ),
             ],
@@ -408,14 +366,14 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
       );
     }
     return PlaceAccent(ColorProps.chat, child: ChatPage(
-      chat: _buddyChat!,
+      chat: chat,
       embedded: true,
       bottomInset: bottomInset,
       topInset: topInset,
       onBack: onBack,
       initialDraft: initialDraft,
     ));
-  }
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -619,7 +577,7 @@ class _SearchFeedScreenState extends ConsumerState<SearchFeedScreen>
           child: HomeTabBar(
               selectedSlot: _mobileSlot,
               onSelect: _setMobileSlot,
-              assistant: _buddyChat,
+              assistant: ref.watch(assistantChatProvider).value,
               assistantUserId: account,
               onOpenAssistant: _openAssistant,
           ),

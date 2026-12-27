@@ -2,28 +2,11 @@ part of '../bridged_room_page.dart';
 
 /// Library.
 mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
-  @override
-  Future<void> _loadLibrary(String spaceId) async {
-    final service = ref.read(buddyServiceProvider);
-    try {
-      final bots = await service.fetchSpaceBots(spaceId);
-      var connections = const <String, ({String auth, bool connected, String name})>{};
-      try {
-        connections = await service.toolConnections(spaceId);
-      } catch (_) {}
-      if (!mounted) return;
-      setState(() {
-        _apps = [for (final b in bots) if (b.isTool && !b.isSandbox) b];
-        _connections = connections;
-      });
-    } catch (_) {}
-  }
-
-  Future<void> _reloadLibrary() async {
-    final a = _agent;
-    if (a == null || !a.hasDesk) return;
-    await _loadMentionable(a.spaceId);
-    await _loadLibrary(a.spaceId);
+  void _helpersChanged(String space) {
+    if (!mounted) return;
+    ref
+      ..invalidate(spaceBotsProvider(space))
+      ..invalidate(spaceConnectionsProvider(space));
   }
 
   Future<void> _addLibraryBot(Bot bot) async {
@@ -34,7 +17,7 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
       if (bot.kind == 'tool' && mounted) {
         await connectMcpToolIfNeeded(context, botId: bot.id, spaceId: space, name: bot.name);
       }
-      await _reloadLibrary();
+      _helpersChanged(space);
     } catch (e) {
       say(appL10n.couldNotAdd(e));
     }
@@ -45,7 +28,7 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     if (space.isEmpty) return;
     try {
       await ref.read(buddyServiceProvider).removeBotFromSpace(space, bot.id);
-      await _reloadLibrary();
+      _helpersChanged(space);
     } catch (e) {
       say(appL10n.couldNotRemove2(e));
     }
@@ -55,18 +38,19 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
     final space = _agent?.spaceId ?? '';
     if (space.isEmpty) return;
     final added = await showAddApp(context, spaceId: space);
-    if (added) await _reloadLibrary();
+    if (added) _helpersChanged(space);
   }
 
   Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
     final space = _agent?.spaceId ?? '';
     if (space.isEmpty) return;
     final ok = await connectMcpTool(context, botId: bot.id, spaceId: space, name: bot.name, reconnect: reconnect);
-    if (ok && mounted) await _reloadLibrary();
+    if (ok && mounted) _helpersChanged(space);
   }
 
-  Widget _library(BridgedChat chat, {bool card = false}) {
+  Widget _library(BridgedChat chat, {bool card = false}) => Consumer(builder: (context, ref, _) {
     final a = _agent;
+    final helpers = _helpersIn(ref);
     return DirectChatLibrary(
       title: chat.title,
       tab: _libraryTab,
@@ -74,15 +58,15 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
       onTab: (t) => setState(() => _libraryTab = t),
       spaceId: a?.spaceId ?? '',
       roomId: a?.roomId ?? '',
-      agents: _mentionable,
-      apps: _apps,
+      agents: helpers?.agents ?? const [],
+      apps: helpers?.apps ?? const [],
       onAddBot: _addLibraryBot,
       onRemoveBot: _removeLibraryBot,
       onAddApp: _addLibraryApp,
       onOpenApp: (bot) {
         if (bot.isUnifiedTool) _shell.openApp(bot.id, bot.name);
       },
-      appConnections: _connections,
+      appConnections: helpers?.connections ?? const {},
       onConnectApp: _connectLibraryApp,
       card: card,
       presence: isLocalChat(chat.id)
@@ -98,5 +82,5 @@ mixin _BridgedRoomPageLibrary on _BridgedRoomPageBase {
               kinds: _mediaKinds[tab] ?? const ['media'],
             ),
     );
-  }
+  });
 }

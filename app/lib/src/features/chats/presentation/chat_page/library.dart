@@ -22,7 +22,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
           name: bot.name,
         );
       }
-      await _does.loadAgents();
+      _does.helpersChanged();
     } catch (e) {
       if (!mounted) return;
       context.showMessage(context.l10n.couldNotAdd(e));
@@ -50,7 +50,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
       context,
       spaceId: chat.spaceId,
     );
-    if (added) await _does.loadAgents();
+    if (added) _does.helpersChanged();
   }
 
   Future<void> _connectLibraryApp(Bot bot, bool reconnect) async {
@@ -62,7 +62,7 @@ mixin _ChatPageLibrary on _ChatPageBase {
       name: bot.name,
       reconnect: reconnect,
     );
-    if (connected && mounted) await _does.loadAgents();
+    if (connected && mounted) _does.helpersChanged();
   }
 
   void _openLibraryApp(Bot bot) {

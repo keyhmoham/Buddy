@@ -26,7 +26,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       name: bot.name,
       reconnect: reconnect,
     );
-    if (connected && mounted) await _does.loadSpaceBots();
+    if (connected && mounted) _does.helpersChanged();
   }
 
   @override
@@ -58,7 +58,7 @@ mixin _WorkspaceScreenRoomActions on _WorkspaceScreenBase {
       context,
       spaceId: spaceId,
     );
-    if (added && mounted) await _does.loadSpaceBots();
+    if (added && mounted) _does.helpersChanged();
   }
 
   @override

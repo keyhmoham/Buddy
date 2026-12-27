@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/l10n/when.dart';
 import '../../core/utils/context_extensions.dart';
 import '../../data/providers.dart';
+import '../../data/repositories/my_places.dart';
 import '../../design/customization/app_style.dart';
 import '../../design/layout/breakpoints.dart';
 import '../../design/theme/style_context.dart';
@@ -87,7 +88,7 @@ Future<void> showNotificationsMenu(
   final open = onOpenSpace;
   if (open == null || picked.space.isEmpty) return;
   try {
-    final spaces = await context.read(buddyServiceProvider).fetchSpaces();
+    final spaces = await context.read(mySpacesProvider.future);
     for (final sp in spaces) {
       if (sp.id == picked.space) return open(sp.name);
     }

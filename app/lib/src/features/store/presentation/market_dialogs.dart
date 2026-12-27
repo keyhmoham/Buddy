@@ -350,18 +350,14 @@ Future<bool> addMarketListingToSpace(
     maxHeight: 560,
   );
   if (choice == null || !context.mounted) return false;
-  final messenger = ScaffoldMessenger.of(context);
+  final messenger = context.messenger;
   final l10n = context.l10n;
   try {
     await context.read(buddyServiceProvider).installListing(listing.id, spaceId: choice.id);
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.addedTo(listing.name, choice.title))),
-    );
+    messenger(l10n.addedTo(listing.name, choice.title));
     return true;
   } catch (e) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.couldNotAdd2(listing.name, e))),
-    );
+    messenger(l10n.couldNotAdd2(listing.name, e));
     return false;
   }
 }

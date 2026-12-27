@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
 import '../../../../core/utils/file_ids.dart';
 import '../../../../data/providers.dart';
 import '../../../../design/theme/shapes.dart';
@@ -89,20 +90,14 @@ class SharedFileViewer extends StatelessWidget {
   Future<void> _save(BuildContext context) async {
     final get = download;
     if (get == null) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final messenger = context.messenger;
     try {
       final saved = await saveBytes(file.name, await get(file));
-      messenger?.showSnackBar(
-        SnackBar(
-          content: Text(
-            saved.isEmpty
+      messenger(saved.isEmpty
                 ? appL10n.downloaded(file.name)
-                : appL10n.downloaded2(file.name, saved),
-          ),
-        ),
-      );
+                : appL10n.downloaded2(file.name, saved));
     } catch (e) {
-      messenger?.showSnackBar(SnackBar(content: Text(appL10n.downloadFailed(e))));
+      messenger(appL10n.downloadFailed(e));
     }
   }
 

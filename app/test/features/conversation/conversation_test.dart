@@ -44,8 +44,9 @@ void main() {
     final node = _Node(), app = TestApp(node)..signIn();
     final page = app.container.listen(conversationProvider((chat: chat, thread: null)), (_, _) {});
     addTearDown(page.close);
-    await tester.pump();
-    await tester.pump();
+    // With a duration, so that Riverpod's own (zero) timers run too.
+    await tester.pump(Duration.zero);
+    await tester.pump(Duration.zero);
     return (node: node, app: app, talk: page.read);
   }
 

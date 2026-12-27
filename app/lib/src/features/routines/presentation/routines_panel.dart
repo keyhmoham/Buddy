@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
-import '../../../data/repositories/my_places.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
@@ -17,7 +16,6 @@ import '../../../design/widgets/overlay_panels.dart';
 import '../../../design/widgets/panel_header.dart';
 import '../../../design/widgets/segmented_tab_bar.dart';
 import '../../../design/widgets/skeleton.dart';
-import '../../../domain/models/bot.dart';
 import 'routine_card.dart';
 import 'routine_form_dialog.dart';
 import 'routine_time_text.dart';
@@ -96,7 +94,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
 
   Future<void> _create() async {
     final result = await showAppForm<Map<String, dynamic>>(
-        context, RoutineFormDialog(agents: _agents()));
+        context, RoutineFormDialog(space: widget.spaceId));
     if (result == null || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).createRoutine(widget.spaceId,
@@ -115,7 +113,7 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
 
   Future<void> _edit(Map<String, dynamic> r) async {
     final result = await showAppForm<Map<String, dynamic>>(
-        context, RoutineFormDialog(existing: r, agents: _agents()));
+        context, RoutineFormDialog(existing: r, space: widget.spaceId));
     if (result == null || !mounted) return;
     try {
       await ref.read(buddyServiceProvider).updateRoutine(r['id'] as String? ?? '',
@@ -142,16 +140,6 @@ class _RoutinesPanelState extends ConsumerState<RoutinesPanel> {
   }
 
   /// The workspace's agents a routine can hand its task to.
-  Future<List<Bot>> _agents() async {
-    try {
-      final bots =
-          await ref.read(spaceBotsProvider(widget.spaceId).future);
-      return bots.where((b) => b.kind == 'agent').toList();
-    } catch (_) {
-      return const [];
-    }
-  }
-
   Future<void> _delete(Map<String, dynamic> r) async {
     final confirmed = await confirmAppAction(context,
         icon: AppIcons.trash2,

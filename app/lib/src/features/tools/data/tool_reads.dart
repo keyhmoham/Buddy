@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/json_read.dart';
 import '../../../data/providers.dart';
+import '../../../domain/models/tool_models.dart';
+import 'tools_api.dart';
 
 /// The program an app brings for its own screen.
 final appFrontendProvider = FutureProvider.autoDispose.family<({String source, String? version}), String>((ref, bot) async {
@@ -19,3 +21,8 @@ final toolConnectionProvider = FutureProvider.autoDispose
       ref.follow(const {'connections'});
       return ref.watch(buddyServiceProvider).toolConnection(of.bot, of.space);
     });
+
+/// What an app is made of: its backend and its frontend.
+final toolInfoProvider = FutureProvider.autoDispose.family<ToolInfo, String>(
+  (ref, bot) => ToolsApi.of(ref.watch(buddyServiceProvider)).get(bot),
+);

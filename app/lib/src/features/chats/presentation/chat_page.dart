@@ -9,6 +9,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/context_extensions.dart';
 import '../../../core/utils/deferred_loader.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/layout/app_layout.dart';
 import '../../../design/layout/breakpoints.dart';
@@ -72,7 +73,9 @@ Future<ChatSummary?> openAssistantChat(
   BuildContext context,
 ) async {
   try {
-    return await context.read(buddyServiceProvider).openSaved();
+    final app = ProviderScope.containerOf(context, listen: false);
+    if (app.read(assistantChatProvider).hasError) app.invalidate(assistantChatProvider);
+    return await app.read(assistantChatProvider.future);
   } catch (e) {
     if (context.mounted) {
       context.showMessage(context.l10n.couldNotOpenDecillionAssistant3('$e'));

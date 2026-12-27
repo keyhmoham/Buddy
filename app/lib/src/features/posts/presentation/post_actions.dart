@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -247,7 +248,7 @@ Future<void> sharePostExternally(BuildContext context, FeedPost post) async {
   final origin = box != null && box.hasSize
       ? box.localToGlobal(Offset.zero) & box.size
       : null;
-  final messenger = ScaffoldMessenger.maybeOf(context);
+  final messenger = context.messenger;
   try {
     // Where the platform has no share sheet, share_plus falls back to an
     // email draft; it only throws when it cannot do either.
@@ -260,10 +261,6 @@ Future<void> sharePostExternally(BuildContext context, FeedPost post) async {
     );
   } catch (_) {
     await Clipboard.setData(ClipboardData(text: text));
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text(appL10n.sharingIsNotAvailableHereThe2),
-      ),
-    );
+    messenger(appL10n.sharingIsNotAvailableHereThe2);
   }
 }

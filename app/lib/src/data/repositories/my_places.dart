@@ -28,3 +28,26 @@ final spaceBotsProvider = FutureProvider.autoDispose.family<List<Bot>, String>((
   ref.follow(const {'members'}, space: space);
   return ref.watch(buddyServiceProvider).fetchSpaceBots(space);
 });
+
+/// The person's chat with their assistant.
+final assistantChatProvider = FutureProvider<ChatSummary>((ref) {
+  ref.watch(accountIdProvider);
+  return ref.watch(buddyServiceProvider).openSaved();
+});
+
+/// Which apps of a space each person uses with an own account, and whether
+/// this person has connected theirs, by bot.
+typedef SpaceConnections = Map<String, ({String auth, bool connected, String name})>;
+
+final spaceConnectionsProvider = FutureProvider.autoDispose.family<SpaceConnections, String>((ref, space) {
+  ref
+    ..follow(const {'members'}, space: space)
+    ..follow(const {'connections'});
+  return ref.watch(buddyServiceProvider).toolConnections(space);
+});
+
+/// The person's own assistant; null on a node without one.
+final assistantProvider = FutureProvider<Bot?>((ref) {
+  ref.watch(accountIdProvider);
+  return ref.watch(buddyServiceProvider).fetchDmAssistant();
+});

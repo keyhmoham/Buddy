@@ -9,6 +9,7 @@ import '../../../design/widgets/page_app_bar.dart';
 import '../../../design/widgets/status_tag.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/tool_models.dart';
+import '../data/tool_reads.dart';
 import '../data/tools_api.dart';
 import 'connect/mcp_connect_dialog.dart';
 import 'tool_frontend_view.dart';
@@ -31,56 +32,38 @@ class ToolScreen extends ConsumerStatefulWidget {
 
 class _ToolScreenState extends ConsumerState<ToolScreen> {
   late final ToolsApi _api = ToolsApi.of(ref.read(buddyServiceProvider));
-  ToolInfo? _info;
   ToolFrontendPayload? _payload;
 
   /// Bumped to reload the frontend (e.g. after connecting an account).
   int _generations = 0;
 
-  /// For a tool each person connects with their own account: whether the
-  /// caller has connected it in this space (null until known).
-  bool? _connected;
-
   String get _me =>
       ref.read(sessionProvider).session?.accountId ?? '';
 
-  @override
-  void initState() {
-    super.initState();
-    _api.get(widget.bot.id).then((info) {
-      if (mounted) setState(() => _info = info);
-      if (widget.spaceId.isNotEmpty) _checkConnection();
-    }).catchError((Object _) {});
-  }
+  void _askAgain() => ref.invalidate(toolConnectionProvider((bot: widget.bot.id, space: widget.spaceId)));
 
-  Future<void> _checkConnection() async {
-    try {
-      final state = await ref.read(buddyServiceProvider)
-          .toolConnection(widget.bot.id, widget.spaceId);
-      // Only an app each person connects to has a connection to show.
-      if (mounted && personalApp(state.auth)) {
-        setState(() => _connected = state.connected);
-      }
-    } catch (_) {}
-  }
-
-  Future<void> _connect() async {
+  Future<void> _connect(bool connected) async {
     final ok = await connectMcpTool(context,
         botId: widget.bot.id,
         spaceId: widget.spaceId,
         name: widget.bot.name,
-        reconnect: _connected == true);
+        reconnect: connected);
     if (ok && mounted) {
-      setState(() {
-        _connected = true;
-        _generations++; // reload what the tool shows, now as the person
-      });
+      _askAgain();
+      setState(() => _generations++); // reload what the tool shows, now as the person
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final info = _info;
+    final info = ref.watch(toolInfoProvider(widget.bot.id)).value;
+    // Only an app each person connects to has a connection to show.
+    final connected = widget.spaceId.isEmpty || info == null
+        ? null
+        : switch (ref.watch(toolConnectionProvider((bot: widget.bot.id, space: widget.spaceId))).value) {
+            final account? when personalApp(account.auth) => account.connected,
+            _ => null,
+          };
     return Scaffold(
       appBar: PageAppBar(
         title: Text(_payload?.title.isNotEmpty == true
@@ -95,14 +78,14 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
               StatusTag(info.frontendMode.label,
                   Theme.of(context).colorScheme.tertiary),
           ],
-          if (_connected != null)
+          if (connected != null)
             IconButton(
-              tooltip: _connected!
+              tooltip: connected
                   ? context.l10n.reconnectYourAccount
                   : context.l10n.connectYourAccount,
               icon: Icon(
-                  _connected! ? AppIcons.link : AppIcons.unlink),
-              onPressed: _connect,
+                  connected ? AppIcons.link : AppIcons.unlink),
+              onPressed: () => _connect(connected),
             ),
           SizedBox(width: context.space(8)),
         ],
@@ -115,7 +98,7 @@ class _ToolScreenState extends ConsumerState<ToolScreen> {
         roomId: widget.roomId,
         userId: _me,
         onConnected: () {
-          if (mounted) setState(() => _connected = true);
+          if (mounted) _askAgain();
         },
         onLoaded: (p) {
           if (mounted) setState(() => _payload = p);

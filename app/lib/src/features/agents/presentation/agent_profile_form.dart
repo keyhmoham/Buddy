@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../../core/l10n/l10n.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../design/tokens/app_icons.dart';
 import '../../../design/widgets/app_form.dart';
 
@@ -34,8 +36,7 @@ class _ProfileFormState extends State<ProfileForm> {
         submit: context.l10n.saveChanges,
         onSubmit: () {
           if (name.text.trim().isEmpty) {
-            ScaffoldMessenger.maybeOf(context)
-                ?.showSnackBar(SnackBar(content: Text(context.l10n.nameTheApp)));
+            context.showMessage(context.l10n.nameTheApp);
             return;
           }
           Navigator.pop(context, (name.text.trim(), description.text.trim()));

@@ -8,10 +8,12 @@ import '../../../core/live/live_connection.dart';
 import '../../../core/live/live_event.dart';
 import '../../../core/live/live_reader.dart';
 import '../../../data/providers.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../data/services/buddy_service.dart';
 import '../../../domain/models/bot.dart';
 import '../../../domain/models/chat_summary.dart';
 import '../../../domain/models/room_message.dart';
+import '../data/chat_helpers.dart';
 import '../data/room_presence.dart';
 import '../domain/addressees.dart';
 
@@ -83,7 +85,8 @@ class ConversationNotifier extends Notifier<Conversation> {
     await bound;
     if (!ref.mounted) return;
     _follow();
-    await Future.wait([load(), loadAgents()]);
+    _meetHelpers();
+    await load();
   }
 
   Future<void> _bind() async {
@@ -228,44 +231,30 @@ class ConversationNotifier extends Notifier<Conversation> {
 
   static String? _filled(String s) => s.isEmpty ? null : s;
 
-  /// Reads who can be named in the chat, and the apps of its space.
-  Future<void> loadAgents() async {
+  /// Knows who can be named in the chat, and the apps of its space.
+  void _meetHelpers() {
     final chat = state.chat;
-    try {
-      final bots = chat.spaceId.isEmpty ? const <Bot>[] : await _service.fetchSpaceBots(chat.spaceId);
-      final agents = <Bot>[];
-      void add(Bot? b) {
-        if (b == null || b.id.isEmpty) return;
-        if (agents.any((a) => a.id == b.id || (a.accountId.isNotEmpty && a.accountId == b.accountId))) return;
-        agents.add(b);
-      }
-
-      if (chat.direct && !chat.saved) add(await _service.fetchDmAssistant());
-      bots.where((b) => b.isAgent).forEach(add);
-      final peer = chat.peer;
-      if (chat.direct && peer != null && peer.isAgent && !agents.any(Addressees(peer, agents).isPeer)) {
-        add(await _quietly(_service.fetchBot(peer.botId.isNotEmpty ? peer.botId : peer.id)));
-      }
-      final inSpace = chat.direct && chat.spaceId.isNotEmpty;
-      final links = inSpace ? await _quietly(_service.toolConnections(chat.spaceId)) : null;
-      if (!ref.mounted) return;
-      state = state.copyWith(
-        agents: agents,
-        apps: [for (final b in bots) if (b.isTool && !b.isSandbox) b],
-        connections: links ?? const {},
-      );
-    } catch (_) {
-      // Naming an agent waits for the next visit.
-    }
+    final agent = chat.direct && (chat.peer?.isAgent ?? false) ? chat.peer : null;
+    ref.listen(
+      chatHelpersProvider((
+        space: chat.spaceId,
+        invited: chat.direct && !chat.saved,
+        agent: agent == null ? null : (id: agent.id, botId: agent.botId),
+      )),
+      fireImmediately: true,
+      (_, now) {
+        if (now.value case final helpers?) {
+          state = state.copyWith(agents: helpers.agents, apps: helpers.apps, connections: helpers.connections);
+        }
+      },
+    );
   }
 
-  static Future<T?> _quietly<T>(Future<T> read) async {
-    try {
-      return await read;
-    } catch (_) {
-      return null;
-    }
-  }
+  /// An agent or an app came, went or was connected here: the node says so
+  /// too, a moment later.
+  void helpersChanged() => ref
+    ..invalidate(spaceBotsProvider(state.chat.spaceId))
+    ..invalidate(spaceConnectionsProvider(state.chat.spaceId));
 
   void typing() => unawaited(
     (state.chat.direct
@@ -312,12 +301,12 @@ class ConversationNotifier extends Notifier<Conversation> {
 
   Future<void> addBot(Bot bot) async {
     await _service.addBotToSpace(state.chat.spaceId, bot.id);
-    await loadAgents();
+    helpersChanged();
   }
 
   Future<void> removeBot(Bot bot) async {
     await _service.removeBotFromSpace(state.chat.spaceId, bot.id);
-    await loadAgents();
+    helpersChanged();
   }
 }
 

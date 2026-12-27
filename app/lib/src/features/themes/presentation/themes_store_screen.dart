@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/billing_units.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
 import '../../../design/customization/app_style.dart';
 import '../../../design/customization/default_theme_packs.dart';
@@ -287,7 +288,7 @@ Future<void> applyBuiltinThemePack(
   ThemePack pack,
 ) async {
   final packs = ThemePackScope.of(context);
-  final messenger = ScaffoldMessenger.of(context);
+  final messenger = context.messenger;
   final l10n = context.l10n;
   final service = context.read(buddyServiceProvider);
   await packs.applyBuiltin(pack.id);
@@ -295,9 +296,7 @@ Future<void> applyBuiltinThemePack(
   try {
     await service.uninstallActiveTheme();
   } catch (_) {}
-  messenger.showSnackBar(
-    SnackBar(content: Text(l10n.applied(l10n.dataLoose(pack.meta.name)))),
-  );
+  messenger(l10n.applied(l10n.dataLoose(pack.meta.name)));
 }
 
 /// Installs a theme from the Store and switches to it.
@@ -305,7 +304,7 @@ Future<void> installThemeListingAndApply(
   BuildContext context,
   MarketListing listing,
 ) async {
-  final messenger = ScaffoldMessenger.of(context);
+  final messenger = context.messenger;
   final l10n = context.l10n;
   final packs = ThemePackScope.of(context);
   try {
@@ -319,12 +318,8 @@ Future<void> installThemeListingAndApply(
         botId: listing.botId,
       );
     }
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.themeApplied(listing.name))),
-    );
+    messenger(l10n.themeApplied(listing.name));
   } catch (e) {
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.couldNotInstallTheme(e))),
-    );
+    messenger(l10n.couldNotInstallTheme(e));
   }
 }

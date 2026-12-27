@@ -15,6 +15,7 @@ import '../../../data/messenger_plugins/plugin_host.dart';
 import '../../../data/providers.dart';
 import '../../../data/repositories/agent_overlay_repository.dart';
 import '../../../data/repositories/messenger_repository.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../data/services/messenger_api.dart';
 import '../../../design/customization/props/color_props.dart';
 import '../../../design/layout/feature_visibility.dart';
@@ -34,6 +35,7 @@ import '../../../domain/models/messenger_group.dart';
 import '../../../domain/models/messenger_message.dart';
 import '../../../domain/models/room_message.dart';
 import '../../../shared/library_presence.dart';
+import '../../conversation/data/chat_helpers.dart';
 import '../../conversation/presentation/widgets/body_framing.dart';
 import '../../conversation/presentation/widgets/room_chat.dart';
 import '../../conversation/presentation/widgets/room_chat_chrome.dart';
@@ -372,7 +374,7 @@ class _BridgedRoomPageState extends _BridgedRoomPageBase
         spaceId: agent?.spaceId ?? '',
         roomId: agent?.roomId ?? '',
         actions: _actions,
-        mentionable: _mentionable,
+        mentionable: _helpersIn(ref)?.agents ?? const [],
         onSend: _send,
         onEdit: _edit,
         onDelete: _delete,

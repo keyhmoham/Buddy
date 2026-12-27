@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/context_extensions.dart';
 import '../../../../data/providers.dart';
 import '../../../../data/repositories/my_places.dart';
 import '../../../../design/theme/shapes.dart';
@@ -147,19 +148,17 @@ class _ForwardMessageSheetState extends ConsumerState<ForwardMessageSheet> {
     if (!mounted) return;
     final done = results.where((ok) => ok).length;
     final failed = results.length - done;
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final messenger = context.messenger;
     if (failed == 0) {
       Navigator.pop(context, done);
-      messenger?.showSnackBar(SnackBar(
-          content: Text(done == 1
+      messenger(done == 1
               ? context.l10n.forwarded
-              : context.l10n.forwardedToChats(done))));
+              : context.l10n.forwardedToChats(done));
     } else {
       setState(() => _sending = false);
-      messenger?.showSnackBar(SnackBar(
-          content: Text(done == 0
+      messenger(done == 0
               ? context.l10n.couldNotForwardTheMessage
-              : context.l10n.forwardedToFailed(done, failed))));
+              : context.l10n.forwardedToFailed(done, failed));
     }
   }
 

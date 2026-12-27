@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/l10n/inline_text.dart';
+import '../../core/utils/context_extensions.dart';
 import '../customization/app_style.dart';
 import '../theme/style_context.dart';
 import '../tokens/app_icons.dart';
@@ -276,12 +277,7 @@ class ProfileRow extends StatelessWidget {
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(inlineText(context, 'Copied', 'کپی شد')),
-        duration: const Duration(seconds: 1),
-      ),
-    );
+    context.showMessage(inlineText(context, 'Copied', 'کپی شد'));
   }
 
   @override

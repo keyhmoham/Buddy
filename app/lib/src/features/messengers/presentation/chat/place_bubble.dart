@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/map/map_config.dart';
+import '../../../../core/utils/context_extensions.dart';
 import '../../../../design/theme/shapes.dart';
 import '../../../../design/theme/style_context.dart';
 import '../../../../design/tokens/app_icons.dart';
@@ -116,7 +117,7 @@ class ContactBubble extends StatelessWidget {
               key: const ValueKey('contact-copy'),
               onTap: () {
                 unawaited(Clipboard.setData(ClipboardData(text: contact.phone)));
-                ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(context.l10n.contactCopied), duration: const Duration(seconds: 2)));
+                context.showMessage(context.l10n.contactCopied);
               },
               child: Padding(
                 padding: context.insets(const EdgeInsets.symmetric(vertical: 8)),

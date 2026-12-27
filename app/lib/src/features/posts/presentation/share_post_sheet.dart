@@ -159,25 +159,15 @@ class _SharePostSheetState extends ConsumerState<SharePostSheet> {
     if (!mounted) return;
     final done = results.where((ok) => ok).length;
     final failed = results.length - done;
-    final messenger = ScaffoldMessenger.maybeOf(context);
+    final messenger = context.messenger;
     if (failed == 0) {
       Navigator.pop(context, done);
-      messenger?.showSnackBar(
-        SnackBar(
-          content: Text(done == 1 ? context.l10n.shared : context.l10n.sharedToPlaces(done)),
-        ),
-      );
+      messenger(done == 1 ? context.l10n.shared : context.l10n.sharedToPlaces(done));
     } else {
       setState(() => _sending = false);
-      messenger?.showSnackBar(
-        SnackBar(
-          content: Text(
-            done == 0
+      messenger(done == 0
                 ? context.l10n.couldNotShareThePost
-                : context.l10n.sharedToFailed(done, failed),
-          ),
-        ),
-      );
+                : context.l10n.sharedToFailed(done, failed));
     }
   }
 

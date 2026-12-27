@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/l10n/when.dart';
+import '../../../core/utils/context_extensions.dart';
 import '../../../data/providers.dart';
 import '../../../design/layout/breakpoints.dart';
 import '../../../design/theme/halo_ring_cache.dart';
@@ -36,12 +37,12 @@ class RequestsPanel extends ConsumerWidget {
   Future<void> _answer(BuildContext context, WidgetRef ref, Packet ask) async {
     final body = await showAppForm<String>(context, _ReplyForm(ask: ask));
     if (body == null || !context.mounted) return;
-    final (messenger, l10n) = (ScaffoldMessenger.of(context), context.l10n);
+    final (messenger, l10n) = (context.messenger, context.l10n);
     try {
       await ref.read(requestsProvider.notifier).answer(ask, body);
-      messenger.showSnackBar(SnackBar(content: Text(l10n.answered)));
+      messenger(l10n.answered);
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(inLanguage('Failed: $e', 'انجام نشد: $e'))));
+      messenger(inLanguage('Failed: $e', 'انجام نشد: $e'));
     }
   }
 

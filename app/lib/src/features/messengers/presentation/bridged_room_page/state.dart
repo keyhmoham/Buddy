@@ -16,10 +16,6 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
 
   AgentChatController? _agent;
 
-  List<Bot> _mentionable = const [];
-
-  String _botsFor = '';
-
   late final int _unreadAtOpen;
 
   String _lastSeen = '';
@@ -38,22 +34,25 @@ abstract class _BridgedRoomPageBase extends ConsumerState<BridgedRoomPage> {
   /// What the network's plugins add to the attach menu, asked once when the chat opens.
   List<ComposerEntry> _entries = const [];
 
-  List<Bot> _apps = const [];
-
-
-  Map<String, ({String auth, bool connected, String name})> _connections = const {};
-
   int _libraryTab = 1;
 
   final _shell = ChatShellController();
+
+  /// The person's agents and the apps of the chat's twin room, once there is
+  /// one. A chat that runs on the device is never seen by the node, so it
+  /// cannot run a mention: the @ list stays empty there rather than let
+  /// "@agent …" go to the network as plain text.
+  ChatHelpers? _helpersIn(WidgetRef ref) {
+    final a = _agent;
+    if (a == null || !a.hasDesk || isLocalChat(widget.chatId)) return null;
+    return ref.watch(chatHelpersProvider((space: a.spaceId, invited: true, agent: null))).value;
+  }
 
   void _openThread(String id);
   BridgedChat? get _chat;
   Future<String> Function()? get _join;
   String get _platformName;
   Future<bool> _openHere(Uri u);
-  Future<void> _loadMentionable(String spaceId);
   String _errorText(Object e);
   Future<void> _openUrl(Uri u);
-  Future<void> _loadLibrary(String spaceId);
 }

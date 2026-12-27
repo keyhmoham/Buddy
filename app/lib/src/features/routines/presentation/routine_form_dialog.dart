@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/l10n.dart';
+import '../../../data/repositories/my_places.dart';
 import '../../../design/theme/shapes.dart';
 import '../../../design/theme/style_context.dart';
 import '../../../design/tokens/app_icons.dart';
@@ -11,16 +13,16 @@ import '../../../design/widgets/app_time_fields.dart';
 import '../../../domain/models/bot.dart';
 import 'routine_time_text.dart';
 
-class RoutineFormDialog extends StatefulWidget {
-  const RoutineFormDialog({super.key, this.existing, required this.agents});
+class RoutineFormDialog extends ConsumerStatefulWidget {
+  const RoutineFormDialog({super.key, this.existing, required this.space});
   final Map<String, dynamic>? existing;
-  final Future<List<Bot>> agents;
+  final String space;
 
   @override
-  State<RoutineFormDialog> createState() => _RoutineFormDialogState();
+  ConsumerState<RoutineFormDialog> createState() => _RoutineFormDialogState();
 }
 
-class _RoutineFormDialogState extends State<RoutineFormDialog> {
+class _RoutineFormDialogState extends ConsumerState<RoutineFormDialog> {
   late final name =
       TextEditingController(text: widget.existing?['name'] as String? ?? '');
   late final task =
@@ -30,14 +32,10 @@ class _RoutineFormDialogState extends State<RoutineFormDialog> {
       (widget.existing?['interval_sec'] as num?)?.toInt() ?? 3600;
   late String target = widget.existing?['target'] as String? ?? '';
   late String type = widget.existing?['type'] as String? ?? 'delayed';
-  List<Bot> agents = const [];
 
   @override
   void initState() {
     super.initState();
-    widget.agents.then((value) {
-      if (mounted) setState(() => agents = value);
-    });
     task.addListener(_changed);
   }
 
@@ -58,6 +56,10 @@ class _RoutineFormDialogState extends State<RoutineFormDialog> {
   @override
   Widget build(BuildContext context) {
     final editing = widget.existing != null;
+    final agents = [
+      for (final bot in ref.watch(spaceBotsProvider(widget.space)).value ?? const <Bot>[])
+        if (bot.kind == 'agent') bot,
+    ];
     final known = agents.any((a) => a.id == target);
     return AppFormFrame(
       icon: editing ? AppIcons.calendarCog : AppIcons.alarmClockPlus,
