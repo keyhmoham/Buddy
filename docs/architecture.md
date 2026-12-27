@@ -97,6 +97,8 @@ singletons.
 * **A `ChangeNotifier`** stays where one page or window makes it, owns it and ends
   it (the board of a desk, a live call), and for the messengers, whose thousands
   of chats are changed in place. The architecture test names them all.
+* **A page loaded on first use** (`deferred as`) is opened by a function beside
+  its import, never from inside a `mixin`: the release build for phones fails on it.
 * **After an `await`**, a widget or a provider may be gone. Check `mounted` or
   `ref.mounted` before `ref`, and take what must still be done (signing out,
   taking an app back) from `ref` before the `await`.

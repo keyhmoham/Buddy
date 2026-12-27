@@ -142,21 +142,13 @@ mixin _ChatPageHeader on _ChatPageBase {
         tooltip: context.l10n.voiceCall,
         visualDensity: VisualDensity.compact,
         icon: Icon(AppIcons.phone, size: context.iconSize(20)),
-        onPressed: () async {
-          await _callPage.ensure();
-          if (!mounted) return;
-          await call_page.startDirectCall(context, peerId: peer.id, peerLabel: chat.title);
-        },
+        onPressed: () => _startCall(context, peerId: peer.id, peerLabel: chat.title),
       ),
       IconButton(
         tooltip: context.l10n.videoCall,
         visualDensity: VisualDensity.compact,
         icon: Icon(AppIcons.video, size: context.iconSize(20)),
-        onPressed: () async {
-          await _callPage.ensure();
-          if (!mounted) return;
-          await call_page.startDirectCall(context, peerId: peer.id, peerLabel: chat.title, video: true);
-        },
+        onPressed: () => _startCall(context, peerId: peer.id, peerLabel: chat.title, video: true),
       ),
     ];
   }

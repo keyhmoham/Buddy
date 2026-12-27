@@ -68,6 +68,20 @@ Future<void> loadChatScreens() async {
   await loadDeskPanel();
 }
 
+/// Calls [peerId] on the call page, once that page has loaded.
+///
+/// A function of its own because a mixin may not name a deferred library:
+/// the release compiler for phones fails on it.
+Future<void> _startCall(
+  BuildContext context, {
+  required String peerId,
+  required String peerLabel,
+  bool video = false,
+}) async {
+  await _callPage.ensure();
+  if (context.mounted) await call_page.startDirectCall(context, peerId: peerId, peerLabel: peerLabel, video: video);
+}
+
 /// The assistant's chat, or null after saying that it could not be opened.
 Future<ChatSummary?> openAssistantChat(BuildContext context) async {
   try {

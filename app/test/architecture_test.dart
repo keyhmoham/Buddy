@@ -336,6 +336,29 @@ void main() {
     );
   });
 
+  test('no mixin names a library that is loaded later', () {
+    final deferred = RegExp(r'deferred as (\w+);');
+    expect(
+      [
+        for (final MapEntry(key: path, value: lines) in sources.entries)
+          for (final name in [for (final line in lines) ?deferred.firstMatch(line)?[1]])
+            for (final part in [
+              path,
+              for (final line in lines)
+                if (line.startsWith("part '")) Uri.parse(path).resolve(import.firstMatch(line)![1]!).path,
+            ])
+              for (final body in RegExp(
+                r'^(?:base )?mixin .*?^\}',
+                multiLine: true,
+                dotAll: true,
+              ).allMatches(sources[part]!.join('\n')))
+                if (body[0]!.contains(RegExp('\\b$name\\.'))) '$part: $name',
+      ],
+      isEmpty,
+      reason: 'the release build for phones fails on it: use a function beside the import',
+    );
+  });
+
   test('a page watches what it shows, it does not load it', () {
     expect(filesWith(RegExp(r'\bFutureBuilder\b|\bStreamBuilder\b')), {
       // A file on this device, and the choices a caller already asked for.
