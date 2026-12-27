@@ -1,3 +1,4 @@
+import 'package:buddy/src/core/l10n/more_fa.dart';
 import 'package:buddy/src/features/messengers/presentation/login/login_tutorials.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,5 +15,18 @@ void main() {
       'Sign in to Google Voice',
     );
     expect(tutorialFor('telegram', 'Telegram', 'x.complete', 'complete'), isNull);
+  });
+
+  test('the Iranian networks have a guide for their first step, in Persian too', () {
+    for (final (id, step) in [
+      ('bale', 'login'), ('igap', 'phone'), ('rubika', 'phone'), ('rubika', 'bot'), ('soroush', 'login'), //
+      ('eitaa', 'phone'), ('basalam', 'login'), ('goftino', 'login'), ('gap', 'login'), ('gap', 'address'),
+    ]) {
+      final t = tutorialFor(id, id, 'fi.mau.$id.$step', 'user_input');
+      expect(t, isNotNull, reason: '$id $step');
+      for (final text in [t!.title, ...t.steps, t.note!]) {
+        expect(moreFa, contains(text), reason: '$id $step');
+      }
+    }
   });
 }

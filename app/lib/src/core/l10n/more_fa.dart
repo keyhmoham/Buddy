@@ -95,8 +95,65 @@ const moreFa = <String, String>{
       'توکنی که می‌دهد را کپی کنید (شبیه 123456:ABC-DEF... است).',
   'Paste it here and press Continue. The chats people have with that bot will appear in Decillion.':
       'اینجا بچسبانید و ادامه را بزنید. گفت‌وگوهایی که مردم با آن ربات دارند در Decillion دیده می‌شود.',
-  'This connects the bot, not your own Bale chats: Bale has no API for reading a personal account. You can revoke the token in @botfather at any time.':
-      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در بله: بله راهی برای خواندن حساب شخصی ندارد. هر زمان بخواهید توکن را در @botfather باطل کنید.',
+  'This connects the bot, not your own Bale chats: Bale\'s official API is for bots only. You can revoke the token in @botfather at any time.':
+      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در بله: API رسمی بله فقط برای ربات‌هاست. هر زمان بخواهید توکن را در @botfather باطل کنید.',
+  'Connect iGap': 'اتصال آی‌گپ',
+  'Choose the country and type your iGap phone number. For a number that is not Iranian, also type the two letters of its country (for example DE).':
+      'کشور را انتخاب کنید و شماره آی‌گپ خود را بنویسید. اگر شماره ایرانی نیست، دو حرف کشورش را هم بنویسید (مثلاً DE).',
+  'iGap sends you a code by SMS. Type it on the next screen (and then your password, if you set one).':
+      'آی‌گپ یک کد پیامکی می‌فرستد. آن را در صفحه بعد بنویسید (و اگر رمز گذاشته باشید، بعد از آن رمز را).',
+  'This uses iGap\'s public developer protocol from 2018 and has not been tried against iGap\'s servers: it may be refused.':
+      'این روش از پروتکل عمومی توسعه‌دهندگان آی‌گپ مربوط به سال ۲۰۱۸ استفاده می‌کند و روی سرورهای آی‌گپ آزمایش نشده است؛ ممکن است رد شود.',
+  'Connect Rubika': 'اتصال روبیکا',
+  'Choose the country and type your Rubika phone number.': 'کشور را انتخاب کنید و شماره روبیکای خود را بنویسید.',
+  'Rubika sends a code by SMS (and asks for your password first, if you set one). Type it on the next screen.':
+      'روبیکا یک کد پیامکی می‌فرستد (و اگر رمز گذاشته باشید اول رمز را می‌خواهد). آن را در صفحه بعد بنویسید.',
+  'Rubika has no official API for personal accounts, so this uses the private protocol its web app uses. Rubika can change it or block accounts that use it.':
+      'روبیکا برای حساب شخصی API رسمی ندارد، پس این روش از پروتکل خصوصی برنامه وب آن استفاده می‌کند. روبیکا می‌تواند آن را عوض کند یا حساب‌های استفاده‌کننده را مسدود کند.',
+  'Connect a Soroush Plus bot': 'اتصال ربات سروش پلاس',
+  'Make a bot with Soroush Plus\'s own bot maker and copy its token (it looks like 123456:ABC-DEF...).':
+      'با ربات‌ساز خود سروش پلاس یک ربات بسازید و توکنش را کپی کنید (شبیه 123456:ABC-DEF... است).',
+  'This connects the bot, not your own Soroush Plus chats.':
+      'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در سروش پلاس.',
+  'Connect a Rubika bot': 'اتصال ربات روبیکا',
+  'In Rubika, open @BotFather, make a bot and copy its token.':
+      'در روبیکا @BotFather را باز کنید، یک ربات بسازید و توکنش را کپی کنید.',
+  'This uses Rubika\'s official bot API. It connects the bot, not your own Rubika chats.':
+      'این روش از API رسمی ربات روبیکا استفاده می‌کند. فقط ربات وصل می‌شود، نه گفت‌وگوهای شخصی شما در روبیکا.',
+  'Connect Eitaa': 'اتصال ایتا',
+  'Choose the country and type your Eitaa phone number.': 'کشور را انتخاب کنید و شماره ایتای خود را بنویسید.',
+  'Eitaa sends you a code (look in the Eitaa app too). Type it on the next screen, and then your password, if you set one.':
+      'ایتا یک کد می‌فرستد (داخل خود برنامه ایتا را هم ببینید). آن را در صفحه بعد بنویسید و اگر رمز گذاشته باشید، بعد از آن رمز را.',
+  'Eitaa has no official API for personal accounts, so this uses the private protocol its web app uses. Eitaa can change it or block accounts that use it.':
+      'ایتا برای حساب شخصی API رسمی ندارد، پس این روش از پروتکل خصوصی برنامه وب آن استفاده می‌کند. ایتا می‌تواند آن را عوض کند یا حساب‌های استفاده‌کننده را مسدود کند.',
+  'Connect Basalam': 'اتصال باسلام',
+  'In Basalam\'s developer panel (developers.basalam.com), make an access token for your own account.':
+      'در پنل توسعه‌دهندگان باسلام (developers.basalam.com) برای حساب خودتان یک توکن دسترسی بسازید.',
+  'Allow it to read and write chats and to read your profile (customer.chat.read, customer.chat.write, customer.profile.read).':
+      'به آن اجازه خواندن و نوشتن گفت‌وگو و خواندن پروفایل بدهید (customer.chat.read، customer.chat.write، customer.profile.read).',
+  'The token opens your Basalam chats: do not share it. You can revoke it in Basalam\'s panel.':
+      'این توکن گفت‌وگوهای باسلام شما را باز می‌کند؛ آن را به کسی ندهید. می‌توانید آن را در پنل باسلام باطل کنید.',
+  'Connect Goftino': 'اتصال گفتینو',
+  'In your Goftino panel, open the settings and copy the key from the API section.':
+      'در پنل گفتینو تنظیمات را باز کنید و کلید را از بخش API کپی کنید.',
+  'Type the email of the operator you answer as. Your messages are sent under that name.':
+      'ایمیل اپراتوری را که با نام او پاسخ می‌دهید بنویسید. پیام‌های شما با همان نام فرستاده می‌شود.',
+  'The key opens all chats of your website, not only yours.':
+      'این کلید همه گفت‌وگوهای وب‌سایت شما را باز می‌کند، نه فقط مال شما را.',
+  'Connect a Gap bot': 'اتصال ربات گپ',
+  'Make a bot in Gap\'s developer center (developer.gap.im) and copy its token.':
+      'در مرکز توسعه‌دهندگان گپ (developer.gap.im) یک ربات بسازید و توکنش را کپی کنید.',
+  'Type the bot\'s username and token here. The next screen gives you an address to enter in Gap.':
+      'نام کاربری و توکن ربات را اینجا بنویسید. صفحه بعد نشانی‌ای می‌دهد که باید در گپ وارد کنید.',
+  'This connects the bot, not your own Gap chats.': 'این فقط ربات را وصل می‌کند، نه گفت‌وگوهای شخصی شما در گپ.',
+  'Tell Gap where to deliver': 'به گپ بگویید پیام‌ها را کجا بفرستد',
+  'Copy the whole address below.': 'نشانی پایین را کامل کپی کنید.',
+  'Open your bot in Gap\'s developer center, paste it as the callback address and save.':
+      'ربات خود را در مرکز توسعه‌دهندگان گپ باز کنید، آن را به‌عنوان نشانی callback بچسبانید و ذخیره کنید.',
+  'Come back and press Continue, then write to your bot from Gap to try it.':
+      'برگردید و ادامه را بزنید، سپس برای آزمایش از گپ به رباتتان پیام بدهید.',
+  'Keep this address to yourself: whoever has it can put messages into your chats here.':
+      'این نشانی را به کسی ندهید: هر کس آن را داشته باشد می‌تواند در گفت‌وگوهای شما اینجا پیام بگذارد.',
   'Connect Zulip': 'اتصال Zulip',
   'Server is your organization\'s address, for example https://yourorg.zulipchat.com.':
       'Server نشانی سازمان شماست، مانند https://yourorg.zulipchat.com.',
