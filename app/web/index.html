@@ -128,7 +128,13 @@
         document.getElementById('buddy-boot-again').textContent = 'تلاش دوباره';
       }
       document.getElementById('buddy-boot-again').addEventListener('click', function () { location.reload(); });
-      var slow = setTimeout(function () { boot.classList.add('buddy-boot-slow'); }, 20000);
+      function say() { boot.classList.add('buddy-boot-slow'); }
+      var slow = setTimeout(say, 20000);
+      // For flutter_bootstrap.js, which fetches the app: how much of it is here, and that it gave up.
+      window.buddyBoot = {
+        progress: function (part) { why.textContent = Math.floor(part * 100) + '%'; },
+        failed: function (message) { why.textContent = 'Not loaded: ' + message; say(); }
+      };
       window.addEventListener('flutter-first-frame', function () {
         clearTimeout(slow);
         window.removeEventListener('error', failed, true);
@@ -145,7 +151,25 @@
     });
   </script>
   <!-- Only there when the 3D engine is installed (packages/elpian_godot_native). -->
-  <script src="elpian_godot_web.js" data-optional></script>
+  <script src="elpian_godot_web.js" data-optional async></script>
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // A connection that drops this first script, or goes silent on it, gets a few more tries. Each has an address of
+    // its own: the browser would make a second request for the same one wait for the first.
+    (function watch(script, again) {
+      function retry() {
+        clearTimeout(silent);
+        script.onerror = null;
+        if (window._flutter || again > 4) return;
+        var next = document.createElement('script');
+        next.src = 'flutter_bootstrap.js?again=' + again;
+        document.body.appendChild(next);
+        watch(next, again + 1);
+      }
+      var silent = setTimeout(retry, 10000);
+      script.onload = function () { clearTimeout(silent); };
+      script.onerror = function () { clearTimeout(silent); setTimeout(retry, 1000); };
+    })(document.currentScript.previousElementSibling, 1);
+  </script>
 </body>
 </html>
